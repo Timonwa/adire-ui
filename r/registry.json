@@ -386,6 +386,20 @@
 			]
 		},
 		{
+			"name": "skeleton",
+			"type": "registry:ui",
+			"title": "Skeleton",
+			"description": "Loading bones over the shimmer utility \u2014 text/circle/rect shapes, multi-line text stacks, hidden from assistive tech.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/skeleton.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/skeleton.tsx"
+				}
+			]
+		},
+		{
 			"name": "button",
 			"type": "registry:ui",
 			"title": "Button",
@@ -648,6 +662,20 @@
 					"path": "registry/base/separator.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/base/separator.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "skeleton-story",
+			"type": "registry:item",
+			"title": "Skeleton \u2014 Storybook story",
+			"description": "Optional: the Skeleton story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/skeleton"],
+			"files": [
+				{
+					"path": "registry/base/skeleton.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/skeleton.stories.tsx"
 				}
 			]
 		}
