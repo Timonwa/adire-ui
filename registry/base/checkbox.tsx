@@ -12,7 +12,7 @@ export type CheckboxTone =
 	| "warning"
 	| "danger"
 	| "info";
-export type CheckboxSize = "sm" | "md" | "lg";
+export type CheckboxSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
 
 /* accent-color drives the native check — recoloring is one property per tone,
    and the browser keeps auto-contrast, indeterminate, and forced-colors. */
@@ -27,9 +27,13 @@ const TONES: Record<CheckboxTone, string> = {
 };
 
 const SIZES: Record<CheckboxSize, { box: string; label: string; description: string }> = {
+	xs: { box: "size-3.5", label: "text-xs", description: "text-[0.625rem]" },
 	sm: { box: "size-4", label: "text-sm", description: "text-xs" },
 	md: { box: "size-[1.125rem]", label: "text-sm", description: "text-xs" },
 	lg: { box: "size-5", label: "text-base", description: "text-sm" },
+	xl: { box: "size-6", label: "text-lg", description: "text-base" },
+	"2xl": { box: "size-7", label: "text-xl", description: "text-lg" },
+	"3xl": { box: "size-8", label: "text-2xl", description: "text-xl" },
 };
 
 export interface CheckboxProps

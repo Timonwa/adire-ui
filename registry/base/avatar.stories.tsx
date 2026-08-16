@@ -22,7 +22,7 @@ const meta = {
 		},
 		radius: {
 			control: "select",
-			options: ["sm", "md", "lg", "xl", "full"],
+			options: ["none", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "full", "pill"],
 			description: "Corner rounding",
 		},
 		tone: {

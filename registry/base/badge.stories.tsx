@@ -26,12 +26,12 @@ const meta = {
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl"],
+			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
 			description: "Padding and text size",
 		},
 		radius: {
 			control: "select",
-			options: ["sm", "md", "lg", "full", "pill"],
+			options: ["none", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "full", "pill"],
 			description: "Corner rounding",
 		},
 		dot: { control: "boolean", description: "Leading status dot in the tone's color" },
@@ -101,7 +101,7 @@ export const WithDot: Story = {
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-			{(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
+			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
 				<Badge {...args} key={size} size={size}>
 					{size}
 				</Badge>

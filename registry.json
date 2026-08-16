@@ -215,6 +215,22 @@
       ]
     },
     {
+      "name": "chip",
+      "type": "registry:ui",
+      "title": "Chip",
+      "description": "Togglable pill button with aria-pressed \u2014 filter rows, preset pickers. Quiet until selected; tone shows on selection.",
+      "registryDependencies": [
+        "@timonwa/cn"
+      ],
+      "files": [
+        {
+          "path": "registry/base/chip.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/base/chip.tsx"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
@@ -307,6 +323,22 @@
           "path": "registry/base/checkbox.stories.tsx",
           "type": "registry:file",
           "target": "components/ui/base/checkbox.stories.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chip-story",
+      "type": "registry:item",
+      "title": "Chip \u2014 Storybook story",
+      "description": "Optional: the Chip story with interaction tests, for projects that run Storybook.",
+      "registryDependencies": [
+        "@timonwa/chip"
+      ],
+      "files": [
+        {
+          "path": "registry/base/chip.stories.tsx",
+          "type": "registry:file",
+          "target": "components/ui/base/chip.stories.tsx"
         }
       ]
     }

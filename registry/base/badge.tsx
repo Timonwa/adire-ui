@@ -10,8 +10,8 @@ export type BadgeTone =
 	| "warning"
 	| "danger"
 	| "info";
-export type BadgeSize = "xs" | "sm" | "md" | "lg" | "xl";
-export type BadgeRadius = "sm" | "md" | "lg" | "full" | "pill";
+export type BadgeSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type BadgeRadius = "none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
 
 /* Same variant × tone language as Button, minus the interactive variants —
    a badge is read, never pressed. */
@@ -51,12 +51,19 @@ const SIZES: Record<BadgeSize, string> = {
 	md: "px-2.5 py-0.5 text-xs",
 	lg: "px-3 py-1 text-sm",
 	xl: "px-3.5 py-1 text-base",
+	"2xl": "px-4 py-1.5 text-lg",
+	"3xl": "px-5 py-2 text-xl",
 };
 
 const RADII: Record<BadgeRadius, string> = {
+	none: "rounded-none",
+	xs: "rounded-xs",
 	sm: "rounded-sm",
 	md: "rounded-md",
 	lg: "rounded-lg",
+	xl: "rounded-xl",
+	"2xl": "rounded-2xl",
+	"3xl": "rounded-3xl",
 	full: "rounded-full",
 	pill: "rounded-pill",
 };

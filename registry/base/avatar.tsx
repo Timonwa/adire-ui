@@ -5,7 +5,7 @@ import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
 
 export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
-export type AvatarRadius = "sm" | "md" | "lg" | "xl" | "full";
+export type AvatarRadius = "none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
 export type AvatarTone =
 	| "auto"
 	| "primary"
@@ -27,11 +27,16 @@ const SIZES: Record<AvatarSize, string> = {
 };
 
 const RADII: Record<AvatarRadius, string> = {
+	none: "rounded-none",
+	xs: "rounded-xs",
 	sm: "rounded-sm",
 	md: "rounded-md",
 	lg: "rounded-lg",
 	xl: "rounded-xl",
+	"2xl": "rounded-2xl",
+	"3xl": "rounded-3xl",
 	full: "rounded-full",
+	pill: "rounded-pill",
 };
 
 /* Initials chips use the soft tone treatment so they read as identity, not action. */

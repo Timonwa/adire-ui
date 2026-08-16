@@ -17,7 +17,7 @@ const meta = {
 		},
 		size: {
 			control: "select",
-			options: ["sm", "md", "lg"],
+			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
 			description: "Text size, dot size, and rhythm",
 		},
 	},
@@ -80,7 +80,7 @@ export const MixedTones: Story = {
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>
-			{(["sm", "md", "lg"] as const).map((size) => (
+			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
 				<BulletList {...args} key={size} size={size}>
 					<BulletListItem>Size {size} — first line</BulletListItem>
 					<BulletListItem>

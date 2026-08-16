@@ -20,7 +20,7 @@ const meta = {
 			options: ["primary", "secondary", "neutral", "success", "warning", "danger", "info"],
 			description: "Check color via accent-color",
 		},
-		size: { control: "select", options: ["sm", "md", "lg"], description: "Box and text size" },
+		size: { control: "select", options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"], description: "Box and text size" },
 		indeterminate: { control: "boolean", description: "Mixed state for select-all parents" },
 		disabled: { control: "boolean" },
 	},
@@ -88,7 +88,7 @@ export const Tones: Story = {
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(["sm", "md", "lg"] as const).map((size) => (
+			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
 				<Checkbox {...args} key={size} size={size} label={`Size ${size}`} defaultChecked />
 			))}
 		</div>
