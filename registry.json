@@ -456,6 +456,20 @@
 			]
 		},
 		{
+			"name": "tag",
+			"type": "registry:ui",
+			"title": "Tag",
+			"description": "Categorical label \u2014 keywords, applied filters, assignees. Optional leading icon and remove button whose name includes the tag text.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/tag.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/tag.tsx"
+				}
+			]
+		},
+		{
 			"name": "button",
 			"type": "registry:ui",
 			"title": "Button",
@@ -788,6 +802,20 @@
 					"path": "registry/base/dual-toggle.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/base/dual-toggle.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "tag-story",
+			"type": "registry:item",
+			"title": "Tag \u2014 Storybook story",
+			"description": "Optional: the Tag story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/tag"],
+			"files": [
+				{
+					"path": "registry/base/tag.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/tag.stories.tsx"
 				}
 			]
 		}
