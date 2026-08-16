@@ -1,16 +1,4 @@
-/* Theme selection — exactly one theme import is active. To switch, install
-   another theme (npx shadcn add @timonwa/theme-ocean) and point this line at
-   it. Themes live side by side in ./themes/; only the imported one applies. */
+/* Theme selection — managed by theme installs: `npx shadcn add
+   @timonwa/theme-ocean` rewrites this file to point at ocean. Do not add
+   project tweaks here; they belong in overrides.css, which survives switches. */
 @import "./themes/lilac.css";
-
-/* Project overrides — anything below wins over the imported theme. Adjust
-   tokens for this project here instead of editing the theme file, so the theme
-   stays swappable:
-
-   @theme {
-     --color-primary-600: #0f766e;
-   }
-   :root {
-     --accent: var(--color-primary-600);
-   }
-*/

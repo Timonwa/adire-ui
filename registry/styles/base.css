@@ -30,9 +30,10 @@
 		}
 	}
 
-	/* Anything targeted by a fragment link clears a fixed header when scrolled to. */
+	/* Anything targeted by a fragment link clears a fixed header when scrolled to.
+	   Set --header-height once in the app if its header is taller. */
 	[id] {
-		scroll-margin-top: 5rem;
+		scroll-margin-top: var(--header-height, 5rem);
 	}
 
 	html,
@@ -87,14 +88,8 @@
 		opacity: 1;
 	}
 
+	/* Preflight sets cursor: default on buttons; the house style is pointer. */
 	button {
 		cursor: pointer;
-	}
-
-	/* Media never overflows its container. */
-	img,
-	video {
-		height: auto;
-		max-width: 100%;
 	}
 }

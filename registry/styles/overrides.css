@@ -1,0 +1,12 @@
+/* --- Project overrides ---
+   Anything here wins over the active theme (imported before this file). Adjust
+   tokens for THIS project here — never edit the theme files, and never put
+   overrides in themes.css (installing a theme rewrites it). Example:
+
+   @theme {
+     --color-primary-600: #0f766e;
+   }
+   :root {
+     --accent: var(--color-primary-600);
+   }
+*/

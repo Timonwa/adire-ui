@@ -7,10 +7,7 @@
       "name": "styles",
       "type": "registry:item",
       "title": "Styles",
-      "description": "The house stylesheet structure \u2014 globals.css importing themes.css (the token contract), base, typography, animations, utilities, and components. Defaults to the lilac theme; install a different theme in the same command to pick another: `add @timonwa/styles @timonwa/theme-ocean`.",
-      "registryDependencies": [
-        "@timonwa/theme-lilac"
-      ],
+      "description": "The house stylesheet structure \u2014 globals.css importing themes.css (the active theme selector), overrides.css (project tweaks that survive theme switches), base, typography, animations, utilities, and components. Defaults to the lilac theme; name another in the same command to start with it instead: `add @timonwa/styles @timonwa/theme-ocean`.",
       "files": [
         {
           "path": "registry/styles/globals.css",
@@ -18,9 +15,19 @@
           "target": "~/src/styles/globals.css"
         },
         {
+          "path": "registry/styles/themes/lilac.css",
+          "type": "registry:file",
+          "target": "~/src/styles/themes/lilac.css"
+        },
+        {
           "path": "registry/styles/themes.css",
           "type": "registry:file",
           "target": "~/src/styles/themes.css"
+        },
+        {
+          "path": "registry/styles/overrides.css",
+          "type": "registry:file",
+          "target": "~/src/styles/overrides.css"
         },
         {
           "path": "registry/styles/base.css",
@@ -53,12 +60,17 @@
       "name": "theme-lilac",
       "type": "registry:item",
       "title": "Theme: Lilac",
-      "description": "Muted purple on lilac neutrals \u2014 the default theme. Installs to src/styles/themes/lilac.css; activate it via the import in themes.css.",
+      "description": "Muted purple on lilac neutrals \u2014 the default theme. Installs themes/lilac.css and points themes.css at it.",
       "files": [
         {
           "path": "registry/styles/themes/lilac.css",
           "type": "registry:file",
           "target": "~/src/styles/themes/lilac.css"
+        },
+        {
+          "path": "registry/styles/themes.css",
+          "type": "registry:file",
+          "target": "~/src/styles/themes.css"
         }
       ]
     },
@@ -66,12 +78,17 @@
       "name": "theme-ocean",
       "type": "registry:item",
       "title": "Theme: Ocean",
-      "description": "Cool teal on sea-glass neutrals. Installs to src/styles/themes/ocean.css; activate it via the import in themes.css.",
+      "description": "Cool teal on sea-glass neutrals. Installs themes/ocean.css and points themes.css at it.",
       "files": [
         {
           "path": "registry/styles/themes/ocean.css",
           "type": "registry:file",
           "target": "~/src/styles/themes/ocean.css"
+        },
+        {
+          "path": "registry/styles/selectors/ocean.css",
+          "type": "registry:file",
+          "target": "~/src/styles/themes.css"
         }
       ]
     },
@@ -79,12 +96,17 @@
       "name": "theme-ember",
       "type": "registry:item",
       "title": "Theme: Ember",
-      "description": "Warm terracotta on sandstone neutrals. Installs to src/styles/themes/ember.css; activate it via the import in themes.css.",
+      "description": "Warm terracotta on sandstone neutrals. Installs themes/ember.css and points themes.css at it.",
       "files": [
         {
           "path": "registry/styles/themes/ember.css",
           "type": "registry:file",
           "target": "~/src/styles/themes/ember.css"
+        },
+        {
+          "path": "registry/styles/selectors/ember.css",
+          "type": "registry:file",
+          "target": "~/src/styles/themes.css"
         }
       ]
     },
@@ -92,12 +114,17 @@
       "name": "theme-slate",
       "type": "registry:item",
       "title": "Theme: Slate",
-      "description": "Steel-blue ink on cool graphite neutrals. Installs to src/styles/themes/slate.css; activate it via the import in themes.css.",
+      "description": "Steel-blue ink on cool graphite neutrals. Installs themes/slate.css and points themes.css at it.",
       "files": [
         {
           "path": "registry/styles/themes/slate.css",
           "type": "registry:file",
           "target": "~/src/styles/themes/slate.css"
+        },
+        {
+          "path": "registry/styles/selectors/slate.css",
+          "type": "registry:file",
+          "target": "~/src/styles/themes.css"
         }
       ]
     },
