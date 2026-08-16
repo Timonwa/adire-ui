@@ -199,6 +199,22 @@
       ]
     },
     {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Native checkbox with label pairing, helper description, indeterminate, tones, and sizes \u2014 the engine stays the browser's for free a11y.",
+      "registryDependencies": [
+        "@timonwa/cn"
+      ],
+      "files": [
+        {
+          "path": "registry/base/checkbox.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/base/checkbox.tsx"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
@@ -275,6 +291,22 @@
           "path": "registry/base/bullet-list.stories.tsx",
           "type": "registry:file",
           "target": "components/ui/base/bullet-list.stories.tsx"
+        }
+      ]
+    },
+    {
+      "name": "checkbox-story",
+      "type": "registry:item",
+      "title": "Checkbox \u2014 Storybook story",
+      "description": "Optional: the Checkbox story with interaction tests, for projects that run Storybook.",
+      "registryDependencies": [
+        "@timonwa/checkbox"
+      ],
+      "files": [
+        {
+          "path": "registry/base/checkbox.stories.tsx",
+          "type": "registry:file",
+          "target": "components/ui/base/checkbox.stories.tsx"
         }
       ]
     }
