@@ -218,6 +218,20 @@
 			]
 		},
 		{
+			"name": "dual-toggle",
+			"type": "registry:ui",
+			"title": "Dual toggle",
+			"description": "Two labeled values with a switch-style track between them (Monthly/Yearly) \u2014 radio semantics under a switch look, so it announces as a choice.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/dual-toggle.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/dual-toggle.tsx"
+				}
+			]
+		},
+		{
 			"name": "external-link",
 			"type": "registry:ui",
 			"title": "External link",
@@ -760,6 +774,20 @@
 					"path": "registry/base/switch.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/base/switch.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "dual-toggle-story",
+			"type": "registry:item",
+			"title": "Dual toggle \u2014 Storybook story",
+			"description": "Optional: the DualToggle story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/dual-toggle"],
+			"files": [
+				{
+					"path": "registry/base/dual-toggle.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/dual-toggle.stories.tsx"
 				}
 			]
 		}

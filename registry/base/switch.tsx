@@ -96,6 +96,8 @@ export interface SwitchProps extends Omit<
 	description?: ReactNode;
 	tone?: SwitchTone;
 	size?: SwitchSize;
+	/** Which side of the control the label sits — "start" for settings rows. */
+	labelPlacement?: "start" | "end";
 }
 
 /**
@@ -107,6 +109,7 @@ export function Switch({
 	description,
 	tone = "primary",
 	size = "md",
+	labelPlacement = "end",
 	className,
 	id,
 	disabled,
@@ -157,7 +160,14 @@ export function Switch({
 	return (
 		<span
 			className={cn(
-				"flex items-start gap-2.5",
+				/* inline-flex so the row hugs its content; add w-full for a
+				   settings row, where justify-between spreads label and control. */
+				"inline-flex items-start gap-2.5",
+				/* Placement flips visual order only — DOM order (and so focus and
+				   announcement order) stays control-first either way. Settings rows
+				   center the control against the whole text block, iOS-style. */
+				labelPlacement === "start" &&
+					"flex-row-reverse items-center justify-between",
 				disabled && "cursor-not-allowed opacity-70",
 				className,
 			)}

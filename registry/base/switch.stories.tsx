@@ -35,6 +35,11 @@ const meta = {
 			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
 			description: "Track, thumb, and text size",
 		},
+		labelPlacement: {
+			control: "select",
+			options: ["start", "end"],
+			description: "Label before or after the control",
+		},
 		disabled: { control: "boolean" },
 	},
 } satisfies Meta<typeof Switch>;
@@ -66,6 +71,43 @@ export const WithDescription: Story = {
 			canvas.getByRole("switch", { name: "Weekly digest" }),
 		).toHaveAccessibleDescription("One email, every Monday morning.");
 	},
+};
+
+/** Label first — sits snug against the control by default. */
+export const LabelStart: Story = {
+	args: {
+		labelPlacement: "start",
+		label: "Two-factor authentication",
+		description: "Ask for a code on every sign-in.",
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByText("Two-factor authentication"));
+		await expect(
+			canvas.getByRole("switch", { name: "Two-factor authentication" }),
+		).toBeChecked();
+	},
+};
+
+/** The settings row: add w-full and the control right-aligns across the row —
+    the gap is the container, not the component. */
+export const SettingsRow: Story = {
+	args: {
+		labelPlacement: "start",
+		label: "Two-factor authentication",
+		description: "Ask for a code on every sign-in.",
+	},
+	render: (args) => (
+		<div style={{ width: "max-content", display: "grid", gap: "1rem" }}>
+			<Switch {...args} className="w-full" />
+			<Switch
+				{...args}
+				// className="w-full"
+				label="Email notifications"
+				description="Product news and release notes."
+			/>
+		</div>
+	),
 };
 
 /** Every tone (pre-checked to show the track color). */
