@@ -2,11 +2,15 @@
   "name": "ui-library",
   "version": "0.0.0",
   "private": true,
-  "description": "Timonwa's shadcn-style component registry — components install into your app as source you own.",
+  "description": "Timonwa's shadcn-style component registry \u2014 components install into your app as source you own.",
   "scripts": {
-    "build": "shadcn build --output r"
+    "build": "shadcn build --output r",
+    "check:css": "for f in registry/styles/globals.css registry/styles/themes/*.css; do tailwindcss -i $f -o /dev/null || exit 1; done",
+    "verify": "pnpm check:css && pnpm build"
   },
   "devDependencies": {
-    "shadcn": "^3.4.0"
+    "@tailwindcss/cli": "^4.3.3",
+    "shadcn": "^3.4.0",
+    "tailwindcss": "^4.3.3"
   }
 }

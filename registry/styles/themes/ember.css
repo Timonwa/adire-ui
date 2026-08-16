@@ -1,58 +1,284 @@
-/* Theme: ember — warm terracotta on sandstone neutrals. */
+/* Theme: ember — warm terracotta on sandstone neutrals.
+   Architecture: Layer 1 primitives (full 50–950 scales) → Layer 2 semantics
+   (purpose-named, light + dark). Components style against SEMANTIC tokens only;
+   a theme swaps the primitives and remaps a handful of semantics. */
+
+/* ============================================================
+   Layer 1 — Primitives. Components never use these directly.
+   ============================================================ */
 @theme {
-	/* Font — expose --font-family from your font loader (e.g. next/font). */
+	/* Fonts — expose the custom properties from your font loader (e.g. next/font).
+	   --font-display exists so headings can take a display face; it falls back to
+	   the sans stack until an app sets one. */
 	--font-sans:
 		var(--font-family, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
+	--font-display: var(--font-family-display, var(--font-family, ui-sans-serif)),
+		ui-sans-serif, system-ui, sans-serif;
+	--font-mono:
+		var(--font-family-mono, ui-monospace), ui-monospace, "SF Mono", monospace;
 
-	/* Semantic tokens (light mode defaults). Swap the values per app; keep the
-	   names — every component styles against them. */
-	--color-bg: #f4e8e0;
-	--color-text: #3b3330;
-	--color-muted: #75655d;
-	--color-accent: #a44a25;
-	--color-accent-strong: #8a3c1e;
-	--color-accent-soft: rgba(164, 74, 37, 0.14);
-	--color-on-accent: #ffffff;
+	/* Accent — the brand hue. */
+	--color-accent-50: #faf3ee;
+	--color-accent-100: #f4e8e0;
+	--color-accent-200: #ecd4c4;
+	--color-accent-300: #dfb598;
+	--color-accent-400: #d98b63;
+	--color-accent-500: #c2683f;
+	--color-accent-600: #a44a25;
+	--color-accent-700: #8a3c1e;
+	--color-accent-800: #70311c;
+	--color-accent-900: #5c2a1b;
+	--color-accent-950: #33140b;
 
-	/* Danger leans crimson so it never reads as the terracotta accent. */
-	--color-danger: #9e1b1b;
-	--color-on-danger: #ffffff;
+	/* Neutral — grays tinted toward the brand hue. */
+	--color-neutral-50: #faf8f7;
+	--color-neutral-100: #f2eeec;
+	--color-neutral-200: #e5dedb;
+	--color-neutral-300: #d1c7c2;
+	--color-neutral-400: #a99d97;
+	--color-neutral-500: #837770;
+	--color-neutral-600: #6b6058;
+	--color-neutral-700: #554b45;
+	--color-neutral-800: #403833;
+	--color-neutral-900: #2c2521;
+	--color-neutral-950: #1a1512;
 
-	--color-card-bg: rgba(252, 248, 244, 0.18);
-	--color-card-border: rgba(164, 74, 37, 0.18);
+	/* Status hues — consistent across all themes. */
+	--color-success-50: #f2f9f4;
+	--color-success-100: #e0f1e5;
+	--color-success-200: #c2e3cc;
+	--color-success-300: #94cda7;
+	--color-success-400: #5faf7b;
+	--color-success-500: #3a9159;
+	--color-success-600: #277946;
+	--color-success-700: #1f6139;
+	--color-success-800: #1c4e30;
+	--color-success-900: #184029;
+	--color-success-950: #0b2416;
 
-	--color-glass-bg: rgba(252, 248, 244, 0.14);
-	--color-glass-border: rgba(252, 248, 244, 0.45);
+	--color-warning-50: #fdf8ed;
+	--color-warning-100: #f9edcc;
+	--color-warning-200: #f2d994;
+	--color-warning-300: #ecc35c;
+	--color-warning-400: #e5ab35;
+	--color-warning-500: #d18d1f;
+	--color-warning-600: #b06d17;
+	--color-warning-700: #8d4f16;
+	--color-warning-800: #743f19;
+	--color-warning-900: #603419;
+	--color-warning-950: #371a0a;
 
-	/* Radii. */
+	--color-danger-50: #fcf3f2;
+	--color-danger-100: #f9e5e3;
+	--color-danger-200: #f4cfcc;
+	--color-danger-300: #ecaca7;
+	--color-danger-400: #e07c74;
+	--color-danger-500: #d05348;
+	--color-danger-600: #b3261e;
+	--color-danger-700: #9e1b1b;
+	--color-danger-800: #83191c;
+	--color-danger-900: #6e1a1e;
+	--color-danger-950: #3c0a0c;
+
+	--color-info-50: #f1f7fb;
+	--color-info-100: #e1eef7;
+	--color-info-200: #c3ddee;
+	--color-info-300: #92c2e0;
+	--color-info-400: #5aa1cd;
+	--color-info-500: #3585b8;
+	--color-info-600: #256b9c;
+	--color-info-700: #1f567e;
+	--color-info-800: #1e4968;
+	--color-info-900: #1e3e57;
+	--color-info-950: #132837;
+
+	/* Radius scale — one token edit moves an app between sharp and pill. */
+	--radius-xs: 0.125rem;
+	--radius-sm: 0.25rem;
+	--radius-md: 0.5rem;
+	--radius-lg: 0.75rem;
+	--radius-xl: 1rem;
+	--radius-2xl: 1.5rem;
 	--radius-pill: 3.125rem;
-
-	/* Shadows. */
-	--shadow-glass: 0 10px 32px rgba(164, 74, 37, 0.12);
-	--shadow-hover: 0 14px 32px rgba(164, 74, 37, 0.22);
-	--shadow-cta: 0 6px 18px rgba(164, 74, 37, 0.3);
-	--shadow-cta-hover: 0 12px 26px rgba(164, 74, 37, 0.4);
 }
 
-/* Dark mode — token overrides only; components never branch on the theme. */
+/* ============================================================
+   Layer 2 — Semantics. The contract components style against.
+   Raw vars here; @theme inline below exposes them as utilities.
+   ============================================================ */
+:root {
+	/* Surfaces. */
+	--bg: var(--color-accent-100);
+	--bg-subtle: var(--color-accent-50);
+	--surface: rgba(252, 248, 244, 0.18);
+	--surface-raised: #faf8f7;
+	--overlay: rgba(26, 21, 18, 0.5);
+	--glass-bg: rgba(252, 248, 244, 0.14);
+	--glass-border: rgba(252, 248, 244, 0.45);
+	--card-bg: var(--surface);
+	--card-border: rgba(164, 74, 37, 0.18);
+
+	/* Text. */
+	--text: #3b3330;
+	--muted: var(--color-neutral-600);
+	--subtle: var(--color-neutral-500);
+	--disabled: var(--color-neutral-400);
+	--on-accent: #ffffff;
+	--on-danger: #ffffff;
+	--link: var(--color-accent-600);
+
+	/* Borders. */
+	--border: var(--color-neutral-200);
+	--border-strong: var(--color-neutral-300);
+	--border-focus: var(--color-accent-600);
+
+	/* Interactive. */
+	--accent: var(--color-accent-600);
+	--accent-strong: var(--color-accent-700);
+	--accent-soft: rgba(164, 74, 37, 0.14);
+	--danger: var(--color-danger-600);
+
+	/* Status triads — what Alert, Badge, Toast, and form states share. */
+	--success-bg: var(--color-success-50);
+	--success-border: var(--color-success-300);
+	--success-text: var(--color-success-700);
+	--warning-bg: var(--color-warning-50);
+	--warning-border: var(--color-warning-300);
+	--warning-text: var(--color-warning-700);
+	--danger-bg: var(--color-danger-50);
+	--danger-border: var(--color-danger-300);
+	--danger-text: var(--color-danger-700);
+	--info-bg: var(--color-info-50);
+	--info-border: var(--color-info-300);
+	--info-text: var(--color-info-700);
+
+	/* Shadows — elevation ramp + purpose shadows, tinted to the accent. Raw names
+	   differ from the utility names (--elevation-*, --*-shadow) so the @theme
+	   inline mapping below can't be circular. */
+	--elevation-1: 0 1px 3px rgba(164, 74, 37, 0.08);
+	--elevation-2: 0 4px 12px rgba(164, 74, 37, 0.1);
+	--elevation-3: 0 10px 32px rgba(164, 74, 37, 0.12);
+	--elevation-4: 0 18px 46px rgba(164, 74, 37, 0.18);
+	--glass-shadow: var(--elevation-3);
+	--hover-shadow: 0 14px 32px rgba(164, 74, 37, 0.22);
+	--cta-shadow: 0 6px 18px rgba(164, 74, 37, 0.3);
+	--cta-hover-shadow: 0 12px 26px rgba(164, 74, 37, 0.4);
+
+	/* Motion durations — one clock for every component. */
+	--duration-fast: 120ms;
+	--duration-base: 200ms;
+	--duration-slow: 350ms;
+
+	/* Z-index ramp — overlays never fight. */
+	--z-sticky: 100;
+	--z-dropdown: 200;
+	--z-overlay: 300;
+	--z-modal: 400;
+	--z-popover: 500;
+	--z-toast: 600;
+}
+
+/* Dark mode — semantic remapping only; primitives and components never change. */
 [data-theme="dark"] {
-	--color-bg: #191010;
-	--color-text: #eee0d8;
-	--color-muted: #a4928a;
-	--color-accent: #d98b63;
-	--color-accent-strong: #e6a37f;
-	--color-accent-soft: rgba(217, 139, 99, 0.16);
-	--color-on-accent: #191010;
+	--bg: #191010;
+	--bg-subtle: var(--color-neutral-950);
+	--surface: rgba(46, 30, 24, 0.35);
+	--surface-raised: #2b1e17;
+	--overlay: rgba(0, 0, 0, 0.6);
+	--glass-bg: rgba(36, 22, 17, 0.3);
+	--glass-border: rgba(217, 139, 99, 0.2);
+	--card-bg: var(--surface);
+	--card-border: rgba(217, 139, 99, 0.18);
 
-	--color-danger: #f0a099;
-	--color-on-danger: #2b0908;
+	--text: #eee0d8;
+	--muted: #a4928a;
+	--subtle: var(--color-neutral-500);
+	--disabled: var(--color-neutral-700);
+	--on-accent: #191010;
+	--on-danger: #2b0908;
+	--link: var(--color-accent-400);
 
-	--color-card-bg: rgba(46, 30, 24, 0.35);
-	--color-card-border: rgba(217, 139, 99, 0.18);
+	--border: var(--color-neutral-800);
+	--border-strong: var(--color-neutral-700);
+	--border-focus: var(--color-accent-400);
 
-	--color-glass-bg: rgba(36, 22, 17, 0.3);
-	--color-glass-border: rgba(217, 139, 99, 0.2);
+	--accent: var(--color-accent-400);
+	--accent-strong: var(--color-accent-300);
+	--accent-soft: rgba(217, 139, 99, 0.16);
+	--danger: var(--color-danger-400);
 
-	--shadow-glass: 0 10px 32px rgba(0, 0, 0, 0.45);
-	--shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.55);
+	--success-bg: rgba(39, 121, 70, 0.15);
+	--success-border: var(--color-success-800);
+	--success-text: var(--color-success-300);
+	--warning-bg: rgba(176, 109, 23, 0.15);
+	--warning-border: var(--color-warning-800);
+	--warning-text: var(--color-warning-300);
+	--danger-bg: rgba(179, 38, 30, 0.15);
+	--danger-border: var(--color-danger-800);
+	--danger-text: var(--color-danger-300);
+	--info-bg: rgba(37, 107, 156, 0.15);
+	--info-border: var(--color-info-800);
+	--info-text: var(--color-info-300);
+
+	--elevation-1: 0 1px 3px rgba(0, 0, 0, 0.35);
+	--elevation-2: 0 4px 12px rgba(0, 0, 0, 0.4);
+	--elevation-3: 0 10px 32px rgba(0, 0, 0, 0.45);
+	--elevation-4: 0 18px 46px rgba(0, 0, 0, 0.55);
+	--hover-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+	--cta-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+	--cta-hover-shadow: 0 12px 26px rgba(0, 0, 0, 0.5);
+}
+
+/* Expose semantics as Tailwind utilities (bg-accent, text-muted, border-border,
+   shadow-cta, rounded-pill, …). `inline` because the values reference vars that
+   change with [data-theme]. */
+@theme inline {
+	--color-bg: var(--bg);
+	--color-bg-subtle: var(--bg-subtle);
+	--color-surface: var(--surface);
+	--color-surface-raised: var(--surface-raised);
+	--color-overlay: var(--overlay);
+	--color-glass-bg: var(--glass-bg);
+	--color-glass-border: var(--glass-border);
+	--color-card-bg: var(--card-bg);
+	--color-card-border: var(--card-border);
+
+	--color-text: var(--text);
+	--color-muted: var(--muted);
+	--color-subtle: var(--subtle);
+	--color-disabled: var(--disabled);
+	--color-on-accent: var(--on-accent);
+	--color-on-danger: var(--on-danger);
+	--color-link: var(--link);
+
+	--color-border: var(--border);
+	--color-border-strong: var(--border-strong);
+	--color-border-focus: var(--border-focus);
+
+	--color-accent: var(--accent);
+	--color-accent-strong: var(--accent-strong);
+	--color-accent-soft: var(--accent-soft);
+	--color-danger: var(--danger);
+
+	--color-success-bg: var(--success-bg);
+	--color-success-border: var(--success-border);
+	--color-success-text: var(--success-text);
+	--color-warning-bg: var(--warning-bg);
+	--color-warning-border: var(--warning-border);
+	--color-warning-text: var(--warning-text);
+	--color-danger-bg: var(--danger-bg);
+	--color-danger-border: var(--danger-border);
+	--color-danger-text: var(--danger-text);
+	--color-info-bg: var(--info-bg);
+	--color-info-border: var(--info-border);
+	--color-info-text: var(--info-text);
+
+	--shadow-1: var(--elevation-1);
+	--shadow-2: var(--elevation-2);
+	--shadow-3: var(--elevation-3);
+	--shadow-4: var(--elevation-4);
+	--shadow-glass: var(--glass-shadow);
+	--shadow-hover: var(--hover-shadow);
+	--shadow-cta: var(--cta-shadow);
+	--shadow-cta-hover: var(--cta-hover-shadow);
 }
