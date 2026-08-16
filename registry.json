@@ -274,6 +274,20 @@
 			]
 		},
 		{
+			"name": "image",
+			"type": "registry:ui",
+			"title": "Image",
+			"description": "Framework-agnostic image with aspect presets, loading shimmer, and a failure fallback \u2014 never a broken-image glyph.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/image.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/image.tsx"
+				}
+			]
+		},
+		{
 			"name": "button",
 			"type": "registry:ui",
 			"title": "Button",
@@ -424,6 +438,20 @@
 					"path": "registry/base/icon-button.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/base/icon-button.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "image-story",
+			"type": "registry:item",
+			"title": "Image \u2014 Storybook story",
+			"description": "Optional: the Image story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/image"],
+			"files": [
+				{
+					"path": "registry/base/image.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/image.stories.tsx"
 				}
 			]
 		}
