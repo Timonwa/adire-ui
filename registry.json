@@ -330,6 +330,20 @@
 			]
 		},
 		{
+			"name": "progress-bar",
+			"type": "registry:ui",
+			"title": "Progress bar",
+			"description": "Determinate or indeterminate progress with real progressbar semantics \u2014 tone-matched track and fill, value clamping, optional percentage.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/progress-bar.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/progress-bar.tsx"
+				}
+			]
+		},
+		{
 			"name": "button",
 			"type": "registry:ui",
 			"title": "Button",
@@ -536,6 +550,20 @@
 					"path": "registry/base/overlay.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/base/overlay.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "progress-bar-story",
+			"type": "registry:item",
+			"title": "Progress bar \u2014 Storybook story",
+			"description": "Optional: the ProgressBar story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/progress-bar"],
+			"files": [
+				{
+					"path": "registry/base/progress-bar.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/progress-bar.stories.tsx"
 				}
 			]
 		}

@@ -1,0 +1,121 @@
+import type { HTMLAttributes } from "react";
+import { cn } from "@/lib/utils/cn";
+
+export type ProgressBarTone =
+	| "primary"
+	| "secondary"
+	| "neutral"
+	| "success"
+	| "warning"
+	| "danger"
+	| "info";
+export type ProgressBarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type ProgressBarRadius =
+	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
+
+const TONES: Record<ProgressBarTone, { track: string; fill: string }> = {
+	primary: { track: "bg-accent-soft", fill: "bg-accent" },
+	secondary: { track: "bg-secondary-soft", fill: "bg-secondary" },
+	neutral: { track: "bg-neutral-soft", fill: "bg-neutral-tone" },
+	success: { track: "bg-success-soft", fill: "bg-success" },
+	warning: { track: "bg-warning-soft", fill: "bg-warning" },
+	danger: { track: "bg-danger-soft", fill: "bg-danger" },
+	info: { track: "bg-info-soft", fill: "bg-info" },
+};
+
+/* Bar thickness ladder. */
+const SIZES: Record<ProgressBarSize, string> = {
+	xs: "h-1",
+	sm: "h-1.5",
+	md: "h-2",
+	lg: "h-2.5",
+	xl: "h-3",
+	"2xl": "h-4",
+	"3xl": "h-5",
+};
+
+const RADII: Record<ProgressBarRadius, string> = {
+	none: "rounded-none",
+	xs: "rounded-xs",
+	sm: "rounded-sm",
+	md: "rounded-md",
+	lg: "rounded-lg",
+	xl: "rounded-xl",
+	"2xl": "rounded-2xl",
+	"3xl": "rounded-3xl",
+	full: "rounded-full",
+	pill: "rounded-pill",
+};
+
+export interface ProgressBarProps extends HTMLAttributes<HTMLDivElement> {
+	/** 0–max; omit for indeterminate (unknown duration). */
+	value?: number;
+	max?: number;
+	/** Accessible name — what is progressing ("Uploading photos"). */
+	label: string;
+	/** Visible percentage at the reading end. */
+	showValue?: boolean;
+	tone?: ProgressBarTone;
+	size?: ProgressBarSize;
+	radius?: ProgressBarRadius;
+}
+
+/** Determinate or indeterminate progress with real progressbar semantics. */
+export function ProgressBar({
+	value,
+	max = 100,
+	label,
+	showValue = false,
+	tone = "primary",
+	size = "md",
+	radius = "pill",
+	className,
+	...props
+}: ProgressBarProps) {
+	const indeterminate = value === undefined;
+	const clamped = indeterminate ? 0 : Math.min(Math.max(value, 0), max);
+	const percent = indeterminate ? 0 : Math.round((clamped / max) * 100);
+	const tones = TONES[tone];
+
+	return (
+		<div className={cn("flex items-center gap-3", className)} {...props}>
+			<div
+				role="progressbar"
+				aria-label={label}
+				aria-valuemin={indeterminate ? undefined : 0}
+				aria-valuemax={indeterminate ? undefined : max}
+				aria-valuenow={indeterminate ? undefined : clamped}
+				className={cn(
+					"relative w-full overflow-hidden",
+					tones.track,
+					SIZES[size],
+					RADII[radius],
+				)}
+			>
+				{indeterminate ? (
+					<span
+						className={cn(
+							"absolute inset-y-0 w-2/5 motion-safe:animate-progress-sweep",
+							tones.fill,
+							RADII[radius],
+						)}
+					/>
+				) : (
+					<span
+						className={cn(
+							"block h-full transition-[width] duration-slow ease-out-expo",
+							tones.fill,
+							RADII[radius],
+						)}
+						style={{ width: `${percent}%` }}
+					/>
+				)}
+			</div>
+			{showValue && !indeterminate && (
+				<span className="shrink-0 text-sm text-muted tabular-nums">
+					{percent}%
+				</span>
+			)}
+		</div>
+	);
+}

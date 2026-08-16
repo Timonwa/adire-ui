@@ -61,7 +61,11 @@ function DismissDemo() {
 	const [open, setOpen] = useState(true);
 	return (
 		<div style={{ padding: "2rem", minHeight: "14rem" }}>
-			<button type="button" onClick={() => setOpen(true)} className="border rounded px-3 py-1">
+			<button
+				type="button"
+				onClick={() => setOpen(true)}
+				className="border rounded px-3 py-1"
+			>
 				Show overlay
 			</button>
 			<Overlay
