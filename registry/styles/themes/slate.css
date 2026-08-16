@@ -146,8 +146,8 @@
 	--link: var(--color-secondary-600);
 
 	/* Borders. */
-	--border: var(--color-foundation-200);
-	--border-strong: var(--color-foundation-300);
+	--border: var(--color-foundation-300);
+	--border-strong: var(--color-foundation-400);
 	--border-focus: var(--color-primary-600);
 
 	/* Interactive. */

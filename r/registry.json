@@ -372,6 +372,20 @@
 			]
 		},
 		{
+			"name": "separator",
+			"type": "registry:ui",
+			"title": "Separator",
+			"description": "Token-colored dividing line \u2014 horizontal, vertical, or labeled (the OR divider). Decorative by default; opt into the separator role for real structure.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/separator.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/separator.tsx"
+				}
+			]
+		},
+		{
 			"name": "button",
 			"type": "registry:ui",
 			"title": "Button",
@@ -620,6 +634,20 @@
 					"path": "registry/base/select.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/base/select.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "separator-story",
+			"type": "registry:item",
+			"title": "Separator \u2014 Storybook story",
+			"description": "Optional: the Separator story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/separator"],
+			"files": [
+				{
+					"path": "registry/base/separator.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/separator.stories.tsx"
 				}
 			]
 		}

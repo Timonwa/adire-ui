@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "separator-story",
+  "title": "Separator — Storybook story",
+  "description": "Optional: the Separator story with interaction tests, for projects that run Storybook.",
+  "registryDependencies": [
+    "@timonwa/separator"
+  ],
+  "files": [
+    {
+      "path": "registry/base/separator.stories.tsx",
+      "content": "import type { Meta, StoryObj } from \"@storybook/react-vite\";\nimport { expect, within } from \"storybook/test\";\nimport { Separator } from \"@/components/ui/base/separator\";\n\nconst meta = {\n\ttitle: \"Base/Separator\",\n\tcomponent: Separator,\n\targs: {\n\t\torientation: \"horizontal\",\n\t\tdecorative: true,\n\t},\n\targTypes: {\n\t\torientation: {\n\t\t\tcontrol: \"select\",\n\t\t\toptions: [\"horizontal\", \"vertical\"],\n\t\t},\n\t\tdecorative: {\n\t\t\tcontrol: \"boolean\",\n\t\t\tdescription: \"Visual only (hidden from AT) vs a real separator role\",\n\t\t},\n\t\tlabel: { control: \"text\", description: 'Centered text — the \"OR\" divider' },\n\t},\n\trender: (args) => (\n\t\t<div style={{ width: \"18rem\" }}>\n\t\t\t<p>Sign in with your email and password.</p>\n\t\t\t<Separator {...args} className=\"my-4\" />\n\t\t\t<p>Or continue with a provider.</p>\n\t\t</div>\n\t),\n} satisfies Meta<typeof Separator>;\n\nexport default meta;\ntype Story = StoryObj<typeof meta>;\n\nexport const Default: Story = {};\n\nexport const Labeled: Story = {\n\targs: { label: \"OR\" },\n\tplay: async ({ canvasElement }) => {\n\t\tconst canvas = within(canvasElement);\n\t\tawait expect(canvas.getByText(\"OR\")).toBeVisible();\n\t},\n};\n\n/** Vertical — dividing inline items like toolbar groups. */\nexport const Vertical: Story = {\n\trender: (args) => (\n\t\t<div\n\t\t\tstyle={{\n\t\t\t\tdisplay: \"flex\",\n\t\t\t\tgap: \"0.75rem\",\n\t\t\t\talignItems: \"center\",\n\t\t\t\theight: \"2rem\",\n\t\t\t}}\n\t\t>\n\t\t\t<span>Cut</span>\n\t\t\t<Separator {...args} orientation=\"vertical\" />\n\t\t\t<span>Copy</span>\n\t\t\t<Separator {...args} orientation=\"vertical\" />\n\t\t\t<span>Paste</span>\n\t\t</div>\n\t),\n};\n\n/** Meaningful structure — decorative=false exposes the separator role. */\nexport const Semantic: Story = {\n\targs: { decorative: false },\n\tplay: async ({ canvasElement }) => {\n\t\tconst canvas = within(canvasElement);\n\t\tawait expect(canvas.getByRole(\"separator\")).toBeVisible();\n\t},\n};\n\n/** Decorative (default) — invisible to assistive tech. */\nexport const Decorative: Story = {\n\tplay: async ({ canvasElement }) => {\n\t\tconst canvas = within(canvasElement);\n\t\tawait expect(canvas.queryByRole(\"separator\")).not.toBeInTheDocument();\n\t},\n};\n",
+      "type": "registry:file",
+      "target": "components/ui/base/separator.stories.tsx"
+    }
+  ],
+  "type": "registry:item"
+}
