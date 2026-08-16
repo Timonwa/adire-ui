@@ -1,0 +1,57 @@
+/* Theme: ocean — cool teal on sea-glass neutrals. */
+@theme {
+	/* Font — expose --font-family from your font loader (e.g. next/font). */
+	--font-sans:
+		var(--font-family, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
+
+	/* Semantic tokens (light mode defaults). Swap the values per app; keep the
+	   names — every component styles against them. */
+	--color-bg: #e2ecef;
+	--color-text: #2c3439;
+	--color-muted: #5f6b70;
+	--color-accent: #2f7186;
+	--color-accent-strong: #245d70;
+	--color-accent-soft: rgba(47, 113, 134, 0.14);
+	--color-on-accent: #ffffff;
+
+	--color-danger: #b3261e;
+	--color-on-danger: #ffffff;
+
+	--color-card-bg: rgba(248, 251, 250, 0.18);
+	--color-card-border: rgba(47, 113, 134, 0.18);
+
+	--color-glass-bg: rgba(248, 251, 250, 0.14);
+	--color-glass-border: rgba(248, 251, 250, 0.45);
+
+	/* Radii. */
+	--radius-pill: 3.125rem;
+
+	/* Shadows. */
+	--shadow-glass: 0 10px 32px rgba(47, 113, 134, 0.12);
+	--shadow-hover: 0 14px 32px rgba(47, 113, 134, 0.22);
+	--shadow-cta: 0 6px 18px rgba(47, 113, 134, 0.3);
+	--shadow-cta-hover: 0 12px 26px rgba(47, 113, 134, 0.4);
+}
+
+/* Dark mode — token overrides only; components never branch on the theme. */
+[data-theme="dark"] {
+	--color-bg: #0e1519;
+	--color-text: #dce8ec;
+	--color-muted: #8fa0a6;
+	--color-accent: #6fb1c4;
+	--color-accent-strong: #8fc6d6;
+	--color-accent-soft: rgba(111, 177, 196, 0.16);
+	--color-on-accent: #0e1519;
+
+	--color-danger: #ec928e;
+	--color-on-danger: #2b0908;
+
+	--color-card-bg: rgba(22, 36, 42, 0.35);
+	--color-card-border: rgba(111, 177, 196, 0.18);
+
+	--color-glass-bg: rgba(16, 28, 33, 0.3);
+	--color-glass-border: rgba(111, 177, 196, 0.2);
+
+	--shadow-glass: 0 10px 32px rgba(0, 0, 0, 0.45);
+	--shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.55);
+}

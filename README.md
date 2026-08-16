@@ -29,7 +29,8 @@ Files land in your source tree (`src/styles/*.css`, `components/ui/base/button.t
 
 | Item | What it is |
 | --- | --- |
-| `styles` | The stylesheet structure — `globals.css` importing `themes.css` (semantic token contract, light + dark), `base.css`, `typography.css`, `utilities.css` |
+| `styles` | The stylesheet structure — `globals.css` importing `themes.css` (the token contract, light + dark), `base.css`, `typography.css`, `animations.css`, `utilities.css`, `components.css` |
+| `theme-lilac` / `theme-ocean` / `theme-ember` / `theme-slate` | Complete palettes (light + dark, matched shadows and glass) that install over `themes.css` — pick one, or use it as the starting point for a custom palette |
 | `cn` | Class-name merge with Tailwind conflict resolution (clsx + tailwind-merge) |
 | `button` | Polymorphic button — renders an anchor when `href` is set; variants, sizes, radius, loading, and a `buttonClasses()` escape hatch |
 

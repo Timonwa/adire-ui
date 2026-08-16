@@ -2,7 +2,9 @@
 @import "./themes.css";
 @import "./base.css";
 @import "./typography.css";
+@import "./animations.css";
 @import "./utilities.css";
+@import "./components.css";
 
 /* Attribute-based dark mode — a theme toggle sets [data-theme="dark"] on <html>. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

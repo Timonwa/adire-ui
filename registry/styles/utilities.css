@@ -1,11 +1,6 @@
-/* --- Motion tokens ---
-   Use these everywhere so cadence stays consistent across hover, enter, and
-   exit animations. `out-expo` is the default hover ease — quick start, gentle
-   settle. */
-@theme {
-	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-	--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-}
+/* --- Utility classes ---
+   Single-purpose classes components and apps compose with Tailwind utilities.
+   Motion tokens and keyframes live in animations.css; tokens in themes.css. */
 
 /* Focus ring for keyboard nav. */
 @utility focus-ring {

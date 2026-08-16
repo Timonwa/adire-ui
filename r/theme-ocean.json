@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "theme-ocean",
+  "title": "Theme: Ocean",
+  "description": "Cool teal on sea-glass neutrals. Installs over themes.css.",
+  "files": [
+    {
+      "path": "registry/styles/themes/ocean.css",
+      "content": "/* Theme: ocean — cool teal on sea-glass neutrals. */\n@theme {\n\t/* Font — expose --font-family from your font loader (e.g. next/font). */\n\t--font-sans:\n\t\tvar(--font-family, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;\n\n\t/* Semantic tokens (light mode defaults). Swap the values per app; keep the\n\t   names — every component styles against them. */\n\t--color-bg: #e2ecef;\n\t--color-text: #2c3439;\n\t--color-muted: #5f6b70;\n\t--color-accent: #2f7186;\n\t--color-accent-strong: #245d70;\n\t--color-accent-soft: rgba(47, 113, 134, 0.14);\n\t--color-on-accent: #ffffff;\n\n\t--color-danger: #b3261e;\n\t--color-on-danger: #ffffff;\n\n\t--color-card-bg: rgba(248, 251, 250, 0.18);\n\t--color-card-border: rgba(47, 113, 134, 0.18);\n\n\t--color-glass-bg: rgba(248, 251, 250, 0.14);\n\t--color-glass-border: rgba(248, 251, 250, 0.45);\n\n\t/* Radii. */\n\t--radius-pill: 3.125rem;\n\n\t/* Shadows. */\n\t--shadow-glass: 0 10px 32px rgba(47, 113, 134, 0.12);\n\t--shadow-hover: 0 14px 32px rgba(47, 113, 134, 0.22);\n\t--shadow-cta: 0 6px 18px rgba(47, 113, 134, 0.3);\n\t--shadow-cta-hover: 0 12px 26px rgba(47, 113, 134, 0.4);\n}\n\n/* Dark mode — token overrides only; components never branch on the theme. */\n[data-theme=\"dark\"] {\n\t--color-bg: #0e1519;\n\t--color-text: #dce8ec;\n\t--color-muted: #8fa0a6;\n\t--color-accent: #6fb1c4;\n\t--color-accent-strong: #8fc6d6;\n\t--color-accent-soft: rgba(111, 177, 196, 0.16);\n\t--color-on-accent: #0e1519;\n\n\t--color-danger: #ec928e;\n\t--color-on-danger: #2b0908;\n\n\t--color-card-bg: rgba(22, 36, 42, 0.35);\n\t--color-card-border: rgba(111, 177, 196, 0.18);\n\n\t--color-glass-bg: rgba(16, 28, 33, 0.3);\n\t--color-glass-border: rgba(111, 177, 196, 0.2);\n\n\t--shadow-glass: 0 10px 32px rgba(0, 0, 0, 0.45);\n\t--shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.55);\n}\n",
+      "type": "registry:file",
+      "target": "~/src/styles/themes.css"
+    }
+  ],
+  "type": "registry:item"
+}

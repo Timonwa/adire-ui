@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "theme-slate",
+  "title": "Theme: Slate",
+  "description": "Steel-blue ink on cool graphite neutrals. Installs over themes.css.",
+  "files": [
+    {
+      "path": "registry/styles/themes/slate.css",
+      "content": "/* Theme: slate — steel-blue ink on cool graphite neutrals. */\n@theme {\n\t/* Font — expose --font-family from your font loader (e.g. next/font). */\n\t--font-sans:\n\t\tvar(--font-family, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;\n\n\t/* Semantic tokens (light mode defaults). Swap the values per app; keep the\n\t   names — every component styles against them. */\n\t--color-bg: #eceff2;\n\t--color-text: #33383e;\n\t--color-muted: #666d75;\n\t--color-accent: #475a6b;\n\t--color-accent-strong: #364a5a;\n\t--color-accent-soft: rgba(71, 90, 107, 0.14);\n\t--color-on-accent: #ffffff;\n\n\t--color-danger: #b3261e;\n\t--color-on-danger: #ffffff;\n\n\t--color-card-bg: rgba(250, 251, 252, 0.18);\n\t--color-card-border: rgba(71, 90, 107, 0.18);\n\n\t--color-glass-bg: rgba(250, 251, 252, 0.14);\n\t--color-glass-border: rgba(250, 251, 252, 0.45);\n\n\t/* Radii. */\n\t--radius-pill: 3.125rem;\n\n\t/* Shadows. */\n\t--shadow-glass: 0 10px 32px rgba(71, 90, 107, 0.12);\n\t--shadow-hover: 0 14px 32px rgba(71, 90, 107, 0.22);\n\t--shadow-cta: 0 6px 18px rgba(71, 90, 107, 0.3);\n\t--shadow-cta-hover: 0 12px 26px rgba(71, 90, 107, 0.4);\n}\n\n/* Dark mode — token overrides only; components never branch on the theme. */\n[data-theme=\"dark\"] {\n\t--color-bg: #101418;\n\t--color-text: #e2e6ea;\n\t--color-muted: #969ea6;\n\t--color-accent: #8ba7bd;\n\t--color-accent-strong: #a5bfd3;\n\t--color-accent-soft: rgba(139, 167, 189, 0.16);\n\t--color-on-accent: #101418;\n\n\t--color-danger: #ec928e;\n\t--color-on-danger: #2b0908;\n\n\t--color-card-bg: rgba(26, 32, 38, 0.35);\n\t--color-card-border: rgba(139, 167, 189, 0.18);\n\n\t--color-glass-bg: rgba(20, 26, 31, 0.3);\n\t--color-glass-border: rgba(139, 167, 189, 0.2);\n\n\t--shadow-glass: 0 10px 32px rgba(0, 0, 0, 0.45);\n\t--shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.55);\n}\n",
+      "type": "registry:file",
+      "target": "~/src/styles/themes.css"
+    }
+  ],
+  "type": "registry:item"
+}

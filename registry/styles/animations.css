@@ -1,0 +1,34 @@
+/* --- Motion ---
+   Every shared easing token and keyframe lives here, so animation cadence is
+   one decision made once. Components ship their keyframes into this file in
+   the same change that adds the component. */
+
+@theme {
+	/* Default hover ease — quick start, gentle settle. */
+	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+	/* Mapped to animate-* utilities. */
+	--animate-fade-in: fade-in 200ms var(--ease-out-expo);
+	--animate-slide-up: slide-up 300ms var(--ease-out-expo);
+
+	@keyframes fade-in {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+
+	@keyframes slide-up {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+}

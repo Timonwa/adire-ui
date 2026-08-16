@@ -30,9 +30,71 @@
           "target": "~/src/styles/typography.css"
         },
         {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "~/src/styles/animations.css"
+        },
+        {
           "path": "registry/styles/utilities.css",
           "type": "registry:file",
           "target": "~/src/styles/utilities.css"
+        },
+        {
+          "path": "registry/styles/components.css",
+          "type": "registry:file",
+          "target": "~/src/styles/components.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-lilac",
+      "type": "registry:item",
+      "title": "Theme: Lilac",
+      "description": "Muted purple on lilac neutrals — the default theme. Installs over themes.css.",
+      "files": [
+        {
+          "path": "registry/styles/themes.css",
+          "type": "registry:file",
+          "target": "~/src/styles/themes.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-ocean",
+      "type": "registry:item",
+      "title": "Theme: Ocean",
+      "description": "Cool teal on sea-glass neutrals. Installs over themes.css.",
+      "files": [
+        {
+          "path": "registry/styles/themes/ocean.css",
+          "type": "registry:file",
+          "target": "~/src/styles/themes.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-ember",
+      "type": "registry:item",
+      "title": "Theme: Ember",
+      "description": "Warm terracotta on sandstone neutrals. Installs over themes.css.",
+      "files": [
+        {
+          "path": "registry/styles/themes/ember.css",
+          "type": "registry:file",
+          "target": "~/src/styles/themes.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-slate",
+      "type": "registry:item",
+      "title": "Theme: Slate",
+      "description": "Steel-blue ink on cool graphite neutrals. Installs over themes.css.",
+      "files": [
+        {
+          "path": "registry/styles/themes/slate.css",
+          "type": "registry:file",
+          "target": "~/src/styles/themes.css"
         }
       ]
     },

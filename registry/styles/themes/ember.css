@@ -1,0 +1,58 @@
+/* Theme: ember — warm terracotta on sandstone neutrals. */
+@theme {
+	/* Font — expose --font-family from your font loader (e.g. next/font). */
+	--font-sans:
+		var(--font-family, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
+
+	/* Semantic tokens (light mode defaults). Swap the values per app; keep the
+	   names — every component styles against them. */
+	--color-bg: #f4e8e0;
+	--color-text: #3b3330;
+	--color-muted: #75655d;
+	--color-accent: #a44a25;
+	--color-accent-strong: #8a3c1e;
+	--color-accent-soft: rgba(164, 74, 37, 0.14);
+	--color-on-accent: #ffffff;
+
+	/* Danger leans crimson so it never reads as the terracotta accent. */
+	--color-danger: #9e1b1b;
+	--color-on-danger: #ffffff;
+
+	--color-card-bg: rgba(252, 248, 244, 0.18);
+	--color-card-border: rgba(164, 74, 37, 0.18);
+
+	--color-glass-bg: rgba(252, 248, 244, 0.14);
+	--color-glass-border: rgba(252, 248, 244, 0.45);
+
+	/* Radii. */
+	--radius-pill: 3.125rem;
+
+	/* Shadows. */
+	--shadow-glass: 0 10px 32px rgba(164, 74, 37, 0.12);
+	--shadow-hover: 0 14px 32px rgba(164, 74, 37, 0.22);
+	--shadow-cta: 0 6px 18px rgba(164, 74, 37, 0.3);
+	--shadow-cta-hover: 0 12px 26px rgba(164, 74, 37, 0.4);
+}
+
+/* Dark mode — token overrides only; components never branch on the theme. */
+[data-theme="dark"] {
+	--color-bg: #191010;
+	--color-text: #eee0d8;
+	--color-muted: #a4928a;
+	--color-accent: #d98b63;
+	--color-accent-strong: #e6a37f;
+	--color-accent-soft: rgba(217, 139, 99, 0.16);
+	--color-on-accent: #191010;
+
+	--color-danger: #f0a099;
+	--color-on-danger: #2b0908;
+
+	--color-card-bg: rgba(46, 30, 24, 0.35);
+	--color-card-border: rgba(217, 139, 99, 0.18);
+
+	--color-glass-bg: rgba(36, 22, 17, 0.3);
+	--color-glass-border: rgba(217, 139, 99, 0.2);
+
+	--shadow-glass: 0 10px 32px rgba(0, 0, 0, 0.45);
+	--shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.55);
+}

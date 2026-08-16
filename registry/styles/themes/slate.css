@@ -1,0 +1,57 @@
+/* Theme: slate — steel-blue ink on cool graphite neutrals. */
+@theme {
+	/* Font — expose --font-family from your font loader (e.g. next/font). */
+	--font-sans:
+		var(--font-family, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
+
+	/* Semantic tokens (light mode defaults). Swap the values per app; keep the
+	   names — every component styles against them. */
+	--color-bg: #eceff2;
+	--color-text: #33383e;
+	--color-muted: #666d75;
+	--color-accent: #475a6b;
+	--color-accent-strong: #364a5a;
+	--color-accent-soft: rgba(71, 90, 107, 0.14);
+	--color-on-accent: #ffffff;
+
+	--color-danger: #b3261e;
+	--color-on-danger: #ffffff;
+
+	--color-card-bg: rgba(250, 251, 252, 0.18);
+	--color-card-border: rgba(71, 90, 107, 0.18);
+
+	--color-glass-bg: rgba(250, 251, 252, 0.14);
+	--color-glass-border: rgba(250, 251, 252, 0.45);
+
+	/* Radii. */
+	--radius-pill: 3.125rem;
+
+	/* Shadows. */
+	--shadow-glass: 0 10px 32px rgba(71, 90, 107, 0.12);
+	--shadow-hover: 0 14px 32px rgba(71, 90, 107, 0.22);
+	--shadow-cta: 0 6px 18px rgba(71, 90, 107, 0.3);
+	--shadow-cta-hover: 0 12px 26px rgba(71, 90, 107, 0.4);
+}
+
+/* Dark mode — token overrides only; components never branch on the theme. */
+[data-theme="dark"] {
+	--color-bg: #101418;
+	--color-text: #e2e6ea;
+	--color-muted: #969ea6;
+	--color-accent: #8ba7bd;
+	--color-accent-strong: #a5bfd3;
+	--color-accent-soft: rgba(139, 167, 189, 0.16);
+	--color-on-accent: #101418;
+
+	--color-danger: #ec928e;
+	--color-on-danger: #2b0908;
+
+	--color-card-bg: rgba(26, 32, 38, 0.35);
+	--color-card-border: rgba(139, 167, 189, 0.18);
+
+	--color-glass-bg: rgba(20, 26, 31, 0.3);
+	--color-glass-border: rgba(139, 167, 189, 0.2);
+
+	--shadow-glass: 0 10px 32px rgba(0, 0, 0, 0.45);
+	--shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.55);
+}
