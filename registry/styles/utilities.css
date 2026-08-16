@@ -34,6 +34,27 @@
 	border-radius: var(--radius-md);
 }
 
+/* Ambient gradient — a slow-drifting tinted glow behind an element (featured
+   cards, hero accents). Painted via ::before so the element's own background
+   stays intact; reduced motion is handled globally in base.css. */
+@utility ambient-gradient {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+
+	&::before {
+		content: "";
+		position: absolute;
+		inset: -20%;
+		background: var(--gradient-ambient);
+		background-size: 200% 200%;
+		animation: var(--animate-pulse-gradient);
+		pointer-events: none;
+		z-index: -1;
+		filter: blur(2px);
+	}
+}
+
 /* Focus ring for keyboard nav. */
 @utility focus-ring {
 	&:focus-visible {

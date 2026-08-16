@@ -174,6 +174,9 @@
 	--cta-shadow: 0 6px 18px rgba(47, 113, 134, 0.3);
 	--cta-hover-shadow: 0 12px 26px rgba(47, 113, 134, 0.4);
 
+	/* Ambient gradient — a slow-drifting tinted glow behind an element	   (consumed by the ambient-gradient utility); shared by light and dark. */
+	--gradient-ambient: linear-gradient(135deg, rgba(47, 113, 134, 0.35) 0%, rgba(240, 246, 248, 0.2) 50%, rgba(47, 113, 134, 0.3) 100%);
+
 	/* Motion durations — one clock for every component. */
 	--duration-fast: 120ms;
 	--duration-base: 200ms;

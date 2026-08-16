@@ -26,6 +26,8 @@
 	--animate-scale-out: scale-out var(--duration-fast, 120ms) var(--ease-in-out-soft);
 	/* Loading states. */
 	--animate-shimmer: shimmer 2s linear infinite;
+	/* Ambient pulse for the ambient-gradient utility. */
+	--animate-pulse-gradient: pulse-gradient 6s ease-in-out infinite;
 
 	@keyframes fade-in {
 		from {
@@ -108,6 +110,17 @@
 		to {
 			opacity: 0;
 			transform: scale(0.96);
+		}
+	}
+
+	/* Slow drift across an oversized gradient — ambient, not attention-seeking. */
+	@keyframes pulse-gradient {
+		0%,
+		100% {
+			background-position: 0% 50%;
+		}
+		50% {
+			background-position: 100% 50%;
 		}
 	}
 
