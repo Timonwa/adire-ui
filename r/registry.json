@@ -470,6 +470,20 @@
 			]
 		},
 		{
+			"name": "textarea",
+			"type": "registry:ui",
+			"title": "Textarea",
+			"description": "Multi-line field with Input's anatomy plus optional auto-grow (bounded by maxRows) and a character counter.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/textarea.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/textarea.tsx"
+				}
+			]
+		},
+		{
 			"name": "button",
 			"type": "registry:ui",
 			"title": "Button",
@@ -816,6 +830,20 @@
 					"path": "registry/base/tag.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/base/tag.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "textarea-story",
+			"type": "registry:item",
+			"title": "Textarea \u2014 Storybook story",
+			"description": "Optional: the Textarea story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/textarea"],
+			"files": [
+				{
+					"path": "registry/base/textarea.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/textarea.stories.tsx"
 				}
 			]
 		}
