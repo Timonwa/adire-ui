@@ -130,8 +130,8 @@
 
 	/* Text. */
 	--text: #33383e;
-	--muted: var(--color-foundation-600);
-	--subtle: var(--color-foundation-500);
+	--muted: var(--color-foundation-700);
+	--subtle: var(--color-foundation-600);
 	--disabled: var(--color-foundation-400);
 	--on-accent: #ffffff;
 	--on-danger: #ffffff;
@@ -205,7 +205,7 @@
 
 	--text: #e2e6ea;
 	--muted: #969ea6;
-	--subtle: var(--color-foundation-500);
+	--subtle: var(--color-foundation-400);
 	--disabled: var(--color-foundation-700);
 	--on-accent: #101418;
 	--on-danger: #2b0908;
