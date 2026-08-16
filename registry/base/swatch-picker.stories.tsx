@@ -1,0 +1,120 @@
+import { useState } from "react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
+import { SwatchPicker } from "@/components/ui/base/swatch-picker";
+
+const meta = {
+	title: "Base/SwatchPicker",
+	component: SwatchPicker,
+	args: {
+		label: "Label color",
+		size: "md",
+		value: "",
+		onChange: () => {},
+	},
+	argTypes: {
+		label: { control: "text", description: "Group name for assistive tech" },
+		value: { control: "text", description: "Selected token; empty = none" },
+		size: {
+			control: "select",
+			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			description: "Swatch diameter",
+		},
+	},
+} satisfies Meta<typeof SwatchPicker>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+function PickerDemo({
+	size,
+}: {
+	size?: Parameters<typeof SwatchPicker>[0]["size"];
+}) {
+	const [color, setColor] = useState("");
+	return (
+		<div style={{ display: "grid", gap: "0.75rem" }}>
+			<SwatchPicker
+				label="Label color"
+				value={color}
+				onChange={setColor}
+				size={size}
+			/>
+			<output>
+				{color ? (
+					<span
+						style={{
+							background: color,
+							color: "white",
+							padding: "0.125rem 0.5rem",
+							borderRadius: "1rem",
+							fontSize: "0.875rem",
+						}}
+					>
+						picked
+					</span>
+				) : (
+					"none"
+				)}
+			</output>
+		</div>
+	);
+}
+
+/** Pick, see the token applied, toggle off by clicking again. */
+export const Default: Story = {
+	render: () => <PickerDemo />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const teal = canvas.getByRole("button", { name: "Teal" });
+		await userEvent.click(teal);
+		await expect(
+			canvas.getByRole("button", { name: "Teal", pressed: true }),
+		).toBeVisible();
+		await expect(canvas.getByText("picked")).toBeVisible();
+		/* Clicking the selected swatch clears the choice. */
+		await userEvent.click(teal);
+		await expect(canvas.getByText("none")).toBeVisible();
+	},
+};
+
+/** The group is named; every swatch has a hue name. */
+export const Accessibility: Story = {
+	render: () => <PickerDemo />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("group", { name: "Label color" }),
+		).toBeVisible();
+		for (const name of [
+			"Light gray",
+			"Gray",
+			"Brown",
+			"Orange",
+			"Amber",
+			"Green",
+			"Teal",
+			"Blue",
+			"Purple",
+			"Pink",
+			"Red",
+		]) {
+			await expect(canvas.getByRole("button", { name })).toBeVisible();
+		}
+	},
+};
+
+export const Sizes: Story = {
+	render: (args) => (
+		<div style={{ display: "grid", gap: "1rem" }}>
+			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+				<SwatchPicker
+					{...args}
+					key={size}
+					size={size}
+					label={`Swatches ${size}`}
+				/>
+			))}
+		</div>
+	),
+};

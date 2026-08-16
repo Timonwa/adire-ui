@@ -414,6 +414,20 @@
 			]
 		},
 		{
+			"name": "swatch-picker",
+			"type": "registry:ui",
+			"title": "Swatch picker",
+			"description": "Color-coding picker over the decorative tint tokens \u2014 picks survive theme swaps; click the selected swatch to clear.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/swatch-picker.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/swatch-picker.tsx"
+				}
+			]
+		},
+		{
 			"name": "button",
 			"type": "registry:ui",
 			"title": "Button",
@@ -704,6 +718,20 @@
 					"path": "registry/base/spinner.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/base/spinner.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "swatch-picker-story",
+			"type": "registry:item",
+			"title": "Swatch picker \u2014 Storybook story",
+			"description": "Optional: the SwatchPicker story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/swatch-picker"],
+			"files": [
+				{
+					"path": "registry/base/swatch-picker.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/swatch-picker.stories.tsx"
 				}
 			]
 		}

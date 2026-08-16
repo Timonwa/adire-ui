@@ -115,6 +115,21 @@
 	--color-info-900: #1e3e57;
 	--color-info-950: #132837;
 
+	/* Decorative tints — for user-pickable color coding (labels, calendars,
+	   tags). Numbered, not color-named, and identical across themes so stored
+	   picks stay valid; consumed by swatch-picker. */
+	--color-tint-1: #a6a6ab;
+	--color-tint-2: #57575e;
+	--color-tint-3: #8f6a4e;
+	--color-tint-4: #c96f2f;
+	--color-tint-5: #d1a01f;
+	--color-tint-6: #3a9159;
+	--color-tint-7: #37918d;
+	--color-tint-8: #3585b8;
+	--color-tint-9: #8b5fa8;
+	--color-tint-10: #c05f8f;
+	--color-tint-11: #d05348;
+
 	/* Radius — Tailwind's default rounded-* scale stays intact; pill is additive. */
 	--radius-pill: 3.125rem;
 }
