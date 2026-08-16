@@ -246,6 +246,20 @@
 			]
 		},
 		{
+			"name": "icon-badge",
+			"type": "registry:ui",
+			"title": "Icon badge",
+			"description": "Tinted tile wrapping an icon \u2014 feature lists, stat cards, empty states. Decorative by default; label it when it carries meaning.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/icon-badge.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/icon-badge.tsx"
+				}
+			]
+		},
+		{
 			"name": "button",
 			"type": "registry:ui",
 			"title": "Button",
@@ -368,6 +382,20 @@
 					"path": "registry/base/gradient.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/base/gradient.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "icon-badge-story",
+			"type": "registry:item",
+			"title": "Icon badge \u2014 Storybook story",
+			"description": "Optional: the IconBadge story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/icon-badge"],
+			"files": [
+				{
+					"path": "registry/base/icon-badge.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/icon-badge.stories.tsx"
 				}
 			]
 		}
