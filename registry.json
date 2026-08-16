@@ -7,13 +7,20 @@
       "name": "styles",
       "type": "registry:item",
       "title": "Styles",
-      "description": "The house stylesheet structure — globals.css importing themes.css (the token contract), base, typography, animations, utilities, and components. Defaults to the lilac theme; install a different theme in the same command to pick another: `add @timonwa/styles @timonwa/theme-ocean`.",
-      "registryDependencies": ["@timonwa/theme-lilac"],
+      "description": "The house stylesheet structure \u2014 globals.css importing themes.css (the token contract), base, typography, animations, utilities, and components. Defaults to the lilac theme; install a different theme in the same command to pick another: `add @timonwa/styles @timonwa/theme-ocean`.",
+      "registryDependencies": [
+        "@timonwa/theme-lilac"
+      ],
       "files": [
         {
           "path": "registry/styles/globals.css",
           "type": "registry:file",
           "target": "~/src/styles/globals.css"
+        },
+        {
+          "path": "registry/styles/themes.css",
+          "type": "registry:file",
+          "target": "~/src/styles/themes.css"
         },
         {
           "path": "registry/styles/base.css",
@@ -46,12 +53,12 @@
       "name": "theme-lilac",
       "type": "registry:item",
       "title": "Theme: Lilac",
-      "description": "Muted purple on lilac neutrals — the default theme. Installs over themes.css.",
+      "description": "Muted purple on lilac neutrals \u2014 the default theme. Installs to src/styles/themes/lilac.css; activate it via the import in themes.css.",
       "files": [
         {
           "path": "registry/styles/themes/lilac.css",
           "type": "registry:file",
-          "target": "~/src/styles/themes.css"
+          "target": "~/src/styles/themes/lilac.css"
         }
       ]
     },
@@ -59,12 +66,12 @@
       "name": "theme-ocean",
       "type": "registry:item",
       "title": "Theme: Ocean",
-      "description": "Cool teal on sea-glass neutrals. Installs over themes.css.",
+      "description": "Cool teal on sea-glass neutrals. Installs to src/styles/themes/ocean.css; activate it via the import in themes.css.",
       "files": [
         {
           "path": "registry/styles/themes/ocean.css",
           "type": "registry:file",
-          "target": "~/src/styles/themes.css"
+          "target": "~/src/styles/themes/ocean.css"
         }
       ]
     },
@@ -72,12 +79,12 @@
       "name": "theme-ember",
       "type": "registry:item",
       "title": "Theme: Ember",
-      "description": "Warm terracotta on sandstone neutrals. Installs over themes.css.",
+      "description": "Warm terracotta on sandstone neutrals. Installs to src/styles/themes/ember.css; activate it via the import in themes.css.",
       "files": [
         {
           "path": "registry/styles/themes/ember.css",
           "type": "registry:file",
-          "target": "~/src/styles/themes.css"
+          "target": "~/src/styles/themes/ember.css"
         }
       ]
     },
@@ -85,12 +92,12 @@
       "name": "theme-slate",
       "type": "registry:item",
       "title": "Theme: Slate",
-      "description": "Steel-blue ink on cool graphite neutrals. Installs over themes.css.",
+      "description": "Steel-blue ink on cool graphite neutrals. Installs to src/styles/themes/slate.css; activate it via the import in themes.css.",
       "files": [
         {
           "path": "registry/styles/themes/slate.css",
           "type": "registry:file",
-          "target": "~/src/styles/themes.css"
+          "target": "~/src/styles/themes/slate.css"
         }
       ]
     },
@@ -99,7 +106,10 @@
       "type": "registry:lib",
       "title": "cn",
       "description": "Class-name merge with Tailwind conflict resolution (clsx + tailwind-merge).",
-      "dependencies": ["clsx", "tailwind-merge"],
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
       "files": [
         {
           "path": "registry/lib/cn.ts",
@@ -112,8 +122,10 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "Polymorphic button — renders an anchor when href is set. Variants, sizes, radius, loading, and a buttonClasses() escape hatch for styling non-buttons.",
-      "registryDependencies": ["@timonwa/cn"],
+      "description": "Polymorphic button \u2014 renders an anchor when href is set. Variants, sizes, radius, loading, and a buttonClasses() escape hatch for styling non-buttons.",
+      "registryDependencies": [
+        "@timonwa/cn"
+      ],
       "files": [
         {
           "path": "registry/base/button/button.tsx",

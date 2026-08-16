@@ -1,18 +1,13 @@
 #!/usr/bin/env bash
-# Compile-checks every stylesheet. globals.css imports ./themes.css, which only
-# exists in a consumer app (a theme item writes it), so we stage a copy with the
-# default theme in place and compile against every theme in turn.
+# Compile-checks every stylesheet: the full globals bundle (with the default
+# theme selected in themes.css), then every theme file standalone.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-STAGE=".check-css"
-rm -rf "$STAGE"
-cp -r registry/styles "$STAGE"
+pnpm exec tailwindcss -i registry/styles/globals.css -o /dev/null
+echo "globals.css compiles"
 
 for theme in registry/styles/themes/*.css; do
-  cp "$theme" "$STAGE/themes.css"
-  pnpm exec tailwindcss -i "$STAGE/globals.css" -o /dev/null
-  echo "globals + $(basename "$theme") compile"
+  pnpm exec tailwindcss -i "$theme" -o /dev/null
+  echo "$(basename "$theme") compiles"
 done
-
-rm -rf "$STAGE"
