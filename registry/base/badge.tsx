@@ -11,7 +11,8 @@ export type BadgeTone =
 	| "danger"
 	| "info";
 export type BadgeSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
-export type BadgeRadius = "none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
+export type BadgeRadius =
+	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
 
 /* Same variant × tone language as Button, minus the interactive variants —
    a badge is read, never pressed. */
@@ -100,7 +101,10 @@ export function Badge({
 			{...props}
 		>
 			{dot && (
-				<span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />
+				<span
+					aria-hidden="true"
+					className="size-1.5 shrink-0 rounded-full bg-current"
+				/>
 			)}
 			{children}
 		</span>

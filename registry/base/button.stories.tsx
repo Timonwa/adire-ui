@@ -23,7 +23,15 @@ const meta = {
 		},
 		tone: {
 			control: "select",
-			options: ["primary", "secondary", "neutral", "success", "warning", "danger", "info"],
+			options: [
+				"primary",
+				"secondary",
+				"neutral",
+				"success",
+				"warning",
+				"danger",
+				"info",
+			],
 			description: "Which color family it speaks",
 		},
 		size: {
@@ -33,12 +41,32 @@ const meta = {
 		},
 		radius: {
 			control: "select",
-			options: ["none", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "full", "pill"],
+			options: [
+				"none",
+				"xs",
+				"sm",
+				"md",
+				"lg",
+				"xl",
+				"2xl",
+				"3xl",
+				"full",
+				"pill",
+			],
 			description: "Corner rounding",
 		},
-		loading: { control: "boolean", description: "Shows a spinner and blocks interaction" },
-		fullWidth: { control: "boolean", description: "Stretches to the container width" },
-		href: { control: "text", description: "Renders an anchor instead of a button" },
+		loading: {
+			control: "boolean",
+			description: "Shows a spinner and blocks interaction",
+		},
+		fullWidth: {
+			control: "boolean",
+			description: "Stretches to the container width",
+		},
+		href: {
+			control: "text",
+			description: "Renders an anchor instead of a button",
+		},
 		children: { control: "text" },
 	},
 } satisfies Meta<typeof Button>;
@@ -71,7 +99,10 @@ export const Matrix: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
 			{ALL_VARIANTS.map((variant) => (
-				<div key={variant} style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+				<div
+					key={variant}
+					style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}
+				>
 					{ALL_TONES.map((tone) => (
 						<Button {...args} key={tone} variant={variant} tone={tone}>
 							{`${variant} ${tone}`}
@@ -99,7 +130,20 @@ export const Sizes: Story = {
 export const Radii: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-			{(["none", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "full", "pill"] as const).map((radius) => (
+			{(
+				[
+					"none",
+					"xs",
+					"sm",
+					"md",
+					"lg",
+					"xl",
+					"2xl",
+					"3xl",
+					"full",
+					"pill",
+				] as const
+			).map((radius) => (
 				<Button {...args} key={radius} radius={radius}>
 					{radius}
 				</Button>

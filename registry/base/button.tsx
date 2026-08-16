@@ -1,4 +1,8 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
+import type {
+	AnchorHTMLAttributes,
+	ButtonHTMLAttributes,
+	ReactNode,
+} from "react";
 import { cn } from "@/lib/utils/cn";
 
 export type ButtonVariant = "solid" | "soft" | "outline" | "ghost" | "link";
@@ -12,16 +16,7 @@ export type ButtonTone =
 	| "info";
 export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
 export type ButtonRadius =
-	| "none"
-	| "xs"
-	| "sm"
-	| "md"
-	| "lg"
-	| "xl"
-	| "2xl"
-	| "3xl"
-	| "full"
-	| "pill";
+	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
 
 /* variant = how it's painted; tone = which color family. Every entry resolves
    from semantic tokens only, so all 35 combinations are dark-aware for free. */
@@ -37,7 +32,8 @@ const VARIANTS: Record<ButtonVariant, Record<ButtonTone, string>> = {
 	},
 	soft: {
 		primary: "bg-accent-soft text-accent-strong hover:bg-accent-soft-hover",
-		secondary: "bg-secondary-soft text-secondary-strong hover:bg-secondary-soft-hover",
+		secondary:
+			"bg-secondary-soft text-secondary-strong hover:bg-secondary-soft-hover",
 		neutral: "bg-neutral-soft text-text hover:bg-neutral-soft-hover",
 		success: "bg-success-soft text-success-text hover:bg-success-soft-hover",
 		warning: "bg-warning-soft text-warning-text hover:bg-warning-soft-hover",
@@ -46,10 +42,12 @@ const VARIANTS: Record<ButtonVariant, Record<ButtonTone, string>> = {
 	},
 	outline: {
 		primary: "border border-accent text-accent-strong hover:bg-accent-soft",
-		secondary: "border border-secondary text-secondary-strong hover:bg-secondary-soft",
+		secondary:
+			"border border-secondary text-secondary-strong hover:bg-secondary-soft",
 		neutral: "border border-border-strong text-text hover:bg-neutral-soft",
 		success: "border border-success text-success-text hover:bg-success-soft",
-		warning: "border border-warning-border text-warning-text hover:bg-warning-soft",
+		warning:
+			"border border-warning-border text-warning-text hover:bg-warning-soft",
 		danger: "border border-danger text-danger-text hover:bg-danger-soft",
 		info: "border border-info text-info-text hover:bg-info-soft",
 	},
@@ -134,12 +132,19 @@ interface ButtonCommonProps extends ButtonStyleProps {
 
 /** With `href` the button renders as an anchor, so links never nest a button inside an `<a>`. */
 export type ButtonProps =
-	| (ButtonCommonProps & ButtonHTMLAttributes<HTMLButtonElement> & { href?: undefined })
-	| (ButtonCommonProps & AnchorHTMLAttributes<HTMLAnchorElement> & { href: string });
+	| (ButtonCommonProps &
+			ButtonHTMLAttributes<HTMLButtonElement> & { href?: undefined })
+	| (ButtonCommonProps &
+			AnchorHTMLAttributes<HTMLAnchorElement> & { href: string });
 
 function Spinner() {
 	return (
-		<svg className="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+		<svg
+			className="size-4 animate-spin"
+			viewBox="0 0 24 24"
+			fill="none"
+			aria-hidden="true"
+		>
 			<circle
 				className="opacity-25"
 				cx="12"
@@ -169,7 +174,14 @@ export function Button(props: ButtonProps) {
 		children,
 		...rest
 	} = props;
-	const classes = buttonClasses({ variant, tone, size, radius, fullWidth, className });
+	const classes = buttonClasses({
+		variant,
+		tone,
+		size,
+		radius,
+		fullWidth,
+		className,
+	});
 	const content = (
 		<>
 			{loading && <Spinner />}
@@ -178,18 +190,27 @@ export function Button(props: ButtonProps) {
 	);
 
 	if (rest.href !== undefined) {
-		const { href, ...anchorProps } = rest as AnchorHTMLAttributes<HTMLAnchorElement> & {
-			href: string;
-		};
+		const { href, ...anchorProps } =
+			rest as AnchorHTMLAttributes<HTMLAnchorElement> & {
+				href: string;
+			};
 		return (
-			<a href={href} className={classes} aria-busy={loading || undefined} {...anchorProps}>
+			<a
+				href={href}
+				className={classes}
+				aria-busy={loading || undefined}
+				{...anchorProps}
+			>
 				{content}
 			</a>
 		);
 	}
 
-	const { type = "button", disabled, ...buttonProps } =
-		rest as ButtonHTMLAttributes<HTMLButtonElement>;
+	const {
+		type = "button",
+		disabled,
+		...buttonProps
+	} = rest as ButtonHTMLAttributes<HTMLButtonElement>;
 	return (
 		<button
 			type={type}

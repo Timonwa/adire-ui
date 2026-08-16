@@ -6,8 +6,14 @@ import "./preview-themes.css";
    built-in backgrounds addon is disabled — it would fight the token model.
    The toolbar toggle below drives the attribute instead. */
 const withTheme: Decorator = (Story, context) => {
-	document.documentElement.setAttribute("data-theme", context.globals.theme ?? "light");
-	document.documentElement.setAttribute("data-brand", context.globals.brand ?? "lilac");
+	document.documentElement.setAttribute(
+		"data-theme",
+		context.globals.theme ?? "light",
+	);
+	document.documentElement.setAttribute(
+		"data-brand",
+		context.globals.brand ?? "lilac",
+	);
 	document.documentElement.style.background = "var(--color-bg)";
 	return <Story />;
 };

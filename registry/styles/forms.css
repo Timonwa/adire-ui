@@ -19,17 +19,17 @@
 	   outline. :where() keeps specificity at zero so the Input component and
 	   utilities override cleanly. */
 	input:where(
-			:not(
-					[type="checkbox"],
-					[type="radio"],
-					[type="range"],
-					[type="file"],
-					[type="button"],
-					[type="submit"],
-					[type="reset"],
-					[type="color"]
-				)
-		),
+		:not(
+			[type="checkbox"],
+			[type="radio"],
+			[type="range"],
+			[type="file"],
+			[type="button"],
+			[type="submit"],
+			[type="reset"],
+			[type="color"]
+		)
+	),
 	select,
 	textarea {
 		padding: 0.5rem 0.75rem;
@@ -41,13 +41,17 @@
 			box-shadow var(--duration-fast) ease;
 	}
 
-	input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])):hover:not(:disabled, :focus),
+	input:where(
+			:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])
+		):hover:not(:disabled, :focus),
 	select:hover:not(:disabled, :focus),
 	textarea:hover:not(:disabled, :focus) {
 		border-color: var(--color-accent);
 	}
 
-	input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])):focus,
+	input:where(
+			:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])
+		):focus,
 	select:focus,
 	textarea:focus {
 		outline: none;

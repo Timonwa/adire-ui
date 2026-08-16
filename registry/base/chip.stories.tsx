@@ -14,13 +14,28 @@ const meta = {
 		onClick: fn(),
 	},
 	argTypes: {
-		selected: { control: "boolean", description: "Pressed state, announced via aria-pressed" },
+		selected: {
+			control: "boolean",
+			description: "Pressed state, announced via aria-pressed",
+		},
 		tone: {
 			control: "select",
-			options: ["primary", "secondary", "neutral", "success", "warning", "danger", "info"],
+			options: [
+				"primary",
+				"secondary",
+				"neutral",
+				"success",
+				"warning",
+				"danger",
+				"info",
+			],
 			description: "Color family when selected — unselected chips stay quiet",
 		},
-		size: { control: "select", options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"], description: "Height preset" },
+		size: {
+			control: "select",
+			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			description: "Height preset",
+		},
 		children: { control: "text" },
 	},
 } satisfies Meta<typeof Chip>;
@@ -42,7 +57,9 @@ export const Selected: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		/* pressed: true — the state is announced, not just painted. */
-		await expect(canvas.getByRole("button", { name: "Filter", pressed: true })).toBeVisible();
+		await expect(
+			canvas.getByRole("button", { name: "Filter", pressed: true }),
+		).toBeVisible();
 	},
 };
 
@@ -54,7 +71,15 @@ export const Tones: Story = {
 				unselected
 			</Chip>
 			{(
-				["primary", "secondary", "neutral", "success", "warning", "danger", "info"] as const
+				[
+					"primary",
+					"secondary",
+					"neutral",
+					"success",
+					"warning",
+					"danger",
+					"info",
+				] as const
 			).map((tone) => (
 				<Chip {...args} key={tone} tone={tone} selected>
 					{tone}
@@ -80,12 +105,18 @@ function FilterRowDemo() {
 	const [active, setActive] = useState<string[]>(["Design"]);
 	const toggle = (name: string) =>
 		setActive((current) =>
-			current.includes(name) ? current.filter((x) => x !== name) : [...current, name],
+			current.includes(name)
+				? current.filter((x) => x !== name)
+				: [...current, name],
 		);
 	return (
 		<div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
 			{["Design", "Engineering", "Marketing", "Research"].map((name) => (
-				<Chip key={name} selected={active.includes(name)} onClick={() => toggle(name)}>
+				<Chip
+					key={name}
+					selected={active.includes(name)}
+					onClick={() => toggle(name)}
+				>
 					{name}
 				</Chip>
 			))}
@@ -98,13 +129,17 @@ export const FilterRow: Story = {
 	render: () => <FilterRowDemo />,
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("button", { name: "Design", pressed: true })).toBeVisible();
+		await expect(
+			canvas.getByRole("button", { name: "Design", pressed: true }),
+		).toBeVisible();
 		await userEvent.click(canvas.getByRole("button", { name: "Engineering" }));
 		await expect(
 			canvas.getByRole("button", { name: "Engineering", pressed: true }),
 		).toBeVisible();
 		await userEvent.click(canvas.getByRole("button", { name: "Design" }));
-		await expect(canvas.getByRole("button", { name: "Design", pressed: false })).toBeVisible();
+		await expect(
+			canvas.getByRole("button", { name: "Design", pressed: false }),
+		).toBeVisible();
 	},
 };
 

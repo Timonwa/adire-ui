@@ -10,7 +10,9 @@ export default defineConfig({
 		projects: [
 			{
 				plugins: [
-					storybookTest({ configDir: fileURLToPath(new URL("./.storybook", import.meta.url)) }),
+					storybookTest({
+						configDir: fileURLToPath(new URL("./.storybook", import.meta.url)),
+					}),
 				],
 				test: {
 					name: "storybook",

@@ -13,7 +13,10 @@ const meta = {
 	},
 	argTypes: {
 		src: { control: "text", description: "Image URL — wins over initials" },
-		name: { control: "text", description: "Drives initials, auto tone, and alt text" },
+		name: {
+			control: "text",
+			description: "Drives initials, auto tone, and alt text",
+		},
 		alt: { control: "text", description: "Image alt; defaults to the name" },
 		size: {
 			control: "select",
@@ -22,13 +25,34 @@ const meta = {
 		},
 		radius: {
 			control: "select",
-			options: ["none", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "full", "pill"],
+			options: [
+				"none",
+				"xs",
+				"sm",
+				"md",
+				"lg",
+				"xl",
+				"2xl",
+				"3xl",
+				"full",
+				"pill",
+			],
 			description: "Corner rounding",
 		},
 		tone: {
 			control: "select",
-			options: ["auto", "primary", "secondary", "neutral", "success", "warning", "danger", "info"],
-			description: "Initials-chip color; auto derives a stable tone from the name",
+			options: [
+				"auto",
+				"primary",
+				"secondary",
+				"neutral",
+				"success",
+				"warning",
+				"danger",
+				"info",
+			],
+			description:
+				"Initials-chip color; auto derives a stable tone from the name",
 		},
 	},
 } satisfies Meta<typeof Avatar>;
@@ -90,11 +114,16 @@ export const Sizes: Story = {
 export const AutoTones: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-			{["Ada Lovelace", "Grace Hopper", "Alan Turing", "Katherine Johnson", "Tim Berners-Lee", "Margaret Hamilton"].map(
-				(name) => (
-					<Avatar {...args} key={name} name={name} />
-				),
-			)}
+			{[
+				"Ada Lovelace",
+				"Grace Hopper",
+				"Alan Turing",
+				"Katherine Johnson",
+				"Tim Berners-Lee",
+				"Margaret Hamilton",
+			].map((name) => (
+				<Avatar {...args} key={name} name={name} />
+			))}
 		</div>
 	),
 };
@@ -104,7 +133,15 @@ export const Tones: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
 			{(
-				["primary", "secondary", "neutral", "success", "warning", "danger", "info"] as const
+				[
+					"primary",
+					"secondary",
+					"neutral",
+					"success",
+					"warning",
+					"danger",
+					"info",
+				] as const
 			).map((tone) => (
 				<Avatar {...args} key={tone} tone={tone} name={tone} />
 			))}
@@ -117,7 +154,20 @@ export const Radii: Story = {
 	args: { size: "xl" },
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-			{(["none", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "full", "pill"] as const).map((radius) => (
+			{(
+				[
+					"none",
+					"xs",
+					"sm",
+					"md",
+					"lg",
+					"xl",
+					"2xl",
+					"3xl",
+					"full",
+					"pill",
+				] as const
+			).map((radius) => (
 				<Avatar {...args} key={radius} radius={radius} />
 			))}
 		</div>
@@ -127,14 +177,16 @@ export const Radii: Story = {
 export const Group: Story = {
 	render: (args) => (
 		<div style={{ display: "flex" }}>
-			{["Ada Lovelace", "Grace Hopper", "Alan Turing", "Katherine Johnson"].map((name, index) => (
-				<Avatar
-					{...args}
-					key={name}
-					name={name}
-					className={index > 0 ? "-ms-2 ring-2 ring-bg" : "ring-2 ring-bg"}
-				/>
-			))}
+			{["Ada Lovelace", "Grace Hopper", "Alan Turing", "Katherine Johnson"].map(
+				(name, index) => (
+					<Avatar
+						{...args}
+						key={name}
+						name={name}
+						className={index > 0 ? "-ms-2 ring-2 ring-bg" : "ring-2 ring-bg"}
+					/>
+				),
+			)}
 		</div>
 	),
 };

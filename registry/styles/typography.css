@@ -14,7 +14,10 @@
 	h6 {
 		font-family: var(--font-display);
 		font-weight: 700;
-		color: var(--color-text);
+		/* Headings use the --heading token (defined in every theme, = text color
+		   by default; retune it for distinct headings). Colored surfaces (heroes,
+		   gradient sections) override explicitly with color: inherit. */
+		color: var(--color-heading);
 		line-height: 1.2;
 		/* Headings never orphan a single word onto the last line. */
 		text-wrap: balance;

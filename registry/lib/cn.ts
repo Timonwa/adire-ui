@@ -6,5 +6,5 @@ import { twMerge } from "tailwind-merge";
  * caller's `className` can override a component's defaults.
  */
 export function cn(...inputs: ClassValue[]): string {
-  return twMerge(clsx(inputs));
+	return twMerge(clsx(inputs));
 }

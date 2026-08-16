@@ -1,0 +1,5 @@
+node_modules/
+r/
+pnpm-lock.yaml
+.storybook/preview-themes.css
+.check-css/

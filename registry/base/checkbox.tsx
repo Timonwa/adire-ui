@@ -26,7 +26,10 @@ const TONES: Record<CheckboxTone, string> = {
 	info: "accent-info",
 };
 
-const SIZES: Record<CheckboxSize, { box: string; label: string; description: string }> = {
+const SIZES: Record<
+	CheckboxSize,
+	{ box: string; label: string; description: string }
+> = {
 	xs: { box: "size-3.5", label: "text-xs", description: "text-[0.625rem]" },
 	sm: { box: "size-4", label: "text-sm", description: "text-xs" },
 	md: { box: "size-[1.125rem]", label: "text-sm", description: "text-xs" },
@@ -36,8 +39,10 @@ const SIZES: Record<CheckboxSize, { box: string; label: string; description: str
 	"3xl": { box: "size-8", label: "text-2xl", description: "text-xl" },
 };
 
-export interface CheckboxProps
-	extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "type"> {
+export interface CheckboxProps extends Omit<
+	InputHTMLAttributes<HTMLInputElement>,
+	"size" | "type"
+> {
 	/** Visible label; when omitted, pass aria-label so the box still has a name. */
 	label?: ReactNode;
 	/** Muted helper line under the label, wired via aria-describedby. */
@@ -77,7 +82,12 @@ export function Checkbox({
 			id={inputId}
 			disabled={disabled}
 			aria-describedby={description ? descriptionId : undefined}
-			className={cn("mt-0.5", SIZES[size].box, TONES[tone], !label && className)}
+			className={cn(
+				"mt-0.5",
+				SIZES[size].box,
+				TONES[tone],
+				!label && className,
+			)}
 			{...props}
 		/>
 	);
@@ -88,7 +98,11 @@ export function Checkbox({
 	   the description reaches the control via aria-describedby, not the name. */
 	return (
 		<span
-			className={cn("flex items-start gap-2.5", disabled && "cursor-not-allowed opacity-70", className)}
+			className={cn(
+				"flex items-start gap-2.5",
+				disabled && "cursor-not-allowed opacity-70",
+				className,
+			)}
 		>
 			{input}
 			<span className="min-w-0">

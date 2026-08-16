@@ -12,7 +12,15 @@ const meta = {
 	argTypes: {
 		tone: {
 			control: "select",
-			options: ["primary", "secondary", "neutral", "success", "warning", "danger", "info"],
+			options: [
+				"primary",
+				"secondary",
+				"neutral",
+				"success",
+				"warning",
+				"danger",
+				"info",
+			],
 			description: "Dot color for the whole list; items can override per line",
 		},
 		size: {
@@ -54,7 +62,15 @@ export const Tones: Story = {
 			}}
 		>
 			{(
-				["primary", "secondary", "neutral", "success", "warning", "danger", "info"] as const
+				[
+					"primary",
+					"secondary",
+					"neutral",
+					"success",
+					"warning",
+					"danger",
+					"info",
+				] as const
 			).map((tone) => (
 				<BulletList {...args} key={tone} tone={tone}>
 					<BulletListItem>First {tone} point</BulletListItem>
@@ -69,10 +85,14 @@ export const Tones: Story = {
 export const MixedTones: Story = {
 	render: (args) => (
 		<BulletList {...args}>
-			<BulletListItem tone="success">Ships with every base component</BulletListItem>
+			<BulletListItem tone="success">
+				Ships with every base component
+			</BulletListItem>
 			<BulletListItem tone="success">Dark mode included</BulletListItem>
 			<BulletListItem tone="danger">Requires Tailwind v4</BulletListItem>
-			<BulletListItem tone="warning">Storybook optional but recommended</BulletListItem>
+			<BulletListItem tone="warning">
+				Storybook optional but recommended
+			</BulletListItem>
 		</BulletList>
 	),
 };
@@ -84,8 +104,9 @@ export const Sizes: Story = {
 				<BulletList {...args} key={size} size={size}>
 					<BulletListItem>Size {size} — first line</BulletListItem>
 					<BulletListItem>
-						Size {size} — a longer line that wraps to prove the dot stays pinned to the first
-						line of text instead of centering against the whole paragraph
+						Size {size} — a longer line that wraps to prove the dot stays pinned
+						to the first line of text instead of centering against the whole
+						paragraph
 					</BulletListItem>
 				</BulletList>
 			))}

@@ -5,7 +5,8 @@ import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
 
 export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
-export type AvatarRadius = "none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
+export type AvatarRadius =
+	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
 export type AvatarTone =
 	| "auto"
 	| "primary"
@@ -98,7 +99,8 @@ export function Avatar({
 	const [imageFailed, setImageFailed] = useState(false);
 	const showImage = Boolean(src) && !imageFailed;
 	const initials = name ? initialsFromName(name) : "";
-	const resolvedTone = tone === "auto" ? (name ? toneFromName(name) : "neutral") : tone;
+	const resolvedTone =
+		tone === "auto" ? (name ? toneFromName(name) : "neutral") : tone;
 
 	return (
 		<span
@@ -111,7 +113,10 @@ export function Avatar({
 				TONES[resolvedTone],
 				className,
 			)}
-			{...(!showImage && { role: "img", "aria-label": alt ?? name ?? "avatar" })}
+			{...(!showImage && {
+				role: "img",
+				"aria-label": alt ?? name ?? "avatar",
+			})}
 			{...props}
 		>
 			{showImage ? (

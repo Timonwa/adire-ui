@@ -1,378 +1,375 @@
 {
-  "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "timonwa",
-  "homepage": "https://github.com/Timonwa/ui-library",
-  "items": [
-    {
-      "name": "styles",
-      "type": "registry:item",
-      "title": "Styles",
-      "description": "The house stylesheet structure \u2014 globals.css importing themes.css (the active theme selector), overrides.css (project tweaks that survive theme switches), base, typography, forms (native controls on brand), animations, utilities, and components. Defaults to the lilac theme; name another in the same command to start with it instead: `add @timonwa/styles @timonwa/theme-ocean`.",
-      "files": [
-        {
-          "path": "registry/styles/globals.css",
-          "type": "registry:file",
-          "target": "~/src/styles/globals.css"
-        },
-        {
-          "path": "registry/styles/themes/lilac.css",
-          "type": "registry:file",
-          "target": "~/src/styles/themes/lilac.css"
-        },
-        {
-          "path": "registry/styles/themes.css",
-          "type": "registry:file",
-          "target": "~/src/styles/themes.css"
-        },
-        {
-          "path": "registry/styles/overrides.css",
-          "type": "registry:file",
-          "target": "~/src/styles/overrides.css"
-        },
-        {
-          "path": "registry/styles/base.css",
-          "type": "registry:file",
-          "target": "~/src/styles/base.css"
-        },
-        {
-          "path": "registry/styles/typography.css",
-          "type": "registry:file",
-          "target": "~/src/styles/typography.css"
-        },
-        {
-          "path": "registry/styles/forms.css",
-          "type": "registry:file",
-          "target": "~/src/styles/forms.css"
-        },
-        {
-          "path": "registry/styles/animations.css",
-          "type": "registry:file",
-          "target": "~/src/styles/animations.css"
-        },
-        {
-          "path": "registry/styles/utilities.css",
-          "type": "registry:file",
-          "target": "~/src/styles/utilities.css"
-        },
-        {
-          "path": "registry/styles/components.css",
-          "type": "registry:file",
-          "target": "~/src/styles/components.css"
-        }
-      ]
-    },
-    {
-      "name": "theme-lilac",
-      "type": "registry:item",
-      "title": "Theme: Lilac",
-      "description": "Muted purple on lilac neutrals \u2014 the default theme. Installs themes/lilac.css and points themes.css at it.",
-      "files": [
-        {
-          "path": "registry/styles/themes/lilac.css",
-          "type": "registry:file",
-          "target": "~/src/styles/themes/lilac.css"
-        },
-        {
-          "path": "registry/styles/themes.css",
-          "type": "registry:file",
-          "target": "~/src/styles/themes.css"
-        }
-      ]
-    },
-    {
-      "name": "theme-ocean",
-      "type": "registry:item",
-      "title": "Theme: Ocean",
-      "description": "Cool teal on sea-glass neutrals. Installs themes/ocean.css and points themes.css at it.",
-      "files": [
-        {
-          "path": "registry/styles/themes/ocean.css",
-          "type": "registry:file",
-          "target": "~/src/styles/themes/ocean.css"
-        },
-        {
-          "path": "registry/styles/selectors/ocean.css",
-          "type": "registry:file",
-          "target": "~/src/styles/themes.css"
-        }
-      ]
-    },
-    {
-      "name": "theme-ember",
-      "type": "registry:item",
-      "title": "Theme: Ember",
-      "description": "Warm terracotta on sandstone neutrals. Installs themes/ember.css and points themes.css at it.",
-      "files": [
-        {
-          "path": "registry/styles/themes/ember.css",
-          "type": "registry:file",
-          "target": "~/src/styles/themes/ember.css"
-        },
-        {
-          "path": "registry/styles/selectors/ember.css",
-          "type": "registry:file",
-          "target": "~/src/styles/themes.css"
-        }
-      ]
-    },
-    {
-      "name": "theme-slate",
-      "type": "registry:item",
-      "title": "Theme: Slate",
-      "description": "Steel-blue ink on cool graphite neutrals. Installs themes/slate.css and points themes.css at it.",
-      "files": [
-        {
-          "path": "registry/styles/themes/slate.css",
-          "type": "registry:file",
-          "target": "~/src/styles/themes/slate.css"
-        },
-        {
-          "path": "registry/styles/selectors/slate.css",
-          "type": "registry:file",
-          "target": "~/src/styles/themes.css"
-        }
-      ]
-    },
-    {
-      "name": "cn",
-      "type": "registry:lib",
-      "title": "cn",
-      "description": "Class-name merge with Tailwind conflict resolution (clsx + tailwind-merge).",
-      "dependencies": [
-        "clsx",
-        "tailwind-merge"
-      ],
-      "files": [
-        {
-          "path": "registry/lib/cn.ts",
-          "type": "registry:lib",
-          "target": "lib/utils/cn.ts"
-        }
-      ]
-    },
-    {
-      "name": "avatar",
-      "type": "registry:ui",
-      "title": "Avatar",
-      "description": "Identity fallback ladder: image \u2192 initials \u2192 silhouette. Auto tone derives a stable color per name; a failed image falls back to initials automatically.",
-      "registryDependencies": [
-        "@timonwa/cn"
-      ],
-      "files": [
-        {
-          "path": "registry/base/avatar.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/base/avatar.tsx"
-        }
-      ]
-    },
-    {
-      "name": "badge",
-      "type": "registry:ui",
-      "title": "Badge",
-      "description": "Passive status/count label \u2014 variant (solid/soft/outline) \u00d7 tone, optional status dot. For a clickable pill, use chip.",
-      "registryDependencies": [
-        "@timonwa/cn"
-      ],
-      "files": [
-        {
-          "path": "registry/base/badge.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/base/badge.tsx"
-        }
-      ]
-    },
-    {
-      "name": "bullet-list",
-      "type": "registry:ui",
-      "title": "Bullet list",
-      "description": "Themed bulleted list with tone-colored dots and per-item tone overrides \u2014 feature lists, benefit rows. Real ul/li semantics.",
-      "registryDependencies": [
-        "@timonwa/cn"
-      ],
-      "files": [
-        {
-          "path": "registry/base/bullet-list.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/base/bullet-list.tsx"
-        }
-      ]
-    },
-    {
-      "name": "checkbox",
-      "type": "registry:ui",
-      "title": "Checkbox",
-      "description": "Native checkbox with label pairing, helper description, indeterminate, tones, and sizes \u2014 the engine stays the browser's for free a11y.",
-      "registryDependencies": [
-        "@timonwa/cn"
-      ],
-      "files": [
-        {
-          "path": "registry/base/checkbox.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/base/checkbox.tsx"
-        }
-      ]
-    },
-    {
-      "name": "chip",
-      "type": "registry:ui",
-      "title": "Chip",
-      "description": "Togglable pill button with aria-pressed \u2014 filter rows, preset pickers. Quiet until selected; tone shows on selection.",
-      "registryDependencies": [
-        "@timonwa/cn"
-      ],
-      "files": [
-        {
-          "path": "registry/base/chip.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/base/chip.tsx"
-        }
-      ]
-    },
-    {
-      "name": "external-link",
-      "type": "registry:ui",
-      "title": "External link",
-      "description": "Offsite anchor: new tab, rel hardened against tab-napping, screen-reader new-tab note, optional RTL-flipping arrow.",
-      "registryDependencies": [
-        "@timonwa/cn"
-      ],
-      "files": [
-        {
-          "path": "registry/base/external-link.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/base/external-link.tsx"
-        }
-      ]
-    },
-    {
-      "name": "button",
-      "type": "registry:ui",
-      "title": "Button",
-      "description": "Polymorphic button \u2014 renders an anchor when href is set. Variants, sizes, radius, loading, and a buttonClasses() escape hatch for styling non-buttons.",
-      "registryDependencies": [
-        "@timonwa/cn"
-      ],
-      "files": [
-        {
-          "path": "registry/base/button.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/base/button.tsx"
-        }
-      ]
-    },
-    {
-      "name": "button-story",
-      "type": "registry:item",
-      "title": "Button \u2014 Storybook story",
-      "description": "Optional: the Button story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": [
-        "@timonwa/button"
-      ],
-      "files": [
-        {
-          "path": "registry/base/button.stories.tsx",
-          "type": "registry:file",
-          "target": "components/ui/base/button.stories.tsx"
-        }
-      ]
-    },
-    {
-      "name": "avatar-story",
-      "type": "registry:item",
-      "title": "Avatar \u2014 Storybook story",
-      "description": "Optional: the Avatar story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": [
-        "@timonwa/avatar"
-      ],
-      "files": [
-        {
-          "path": "registry/base/avatar.stories.tsx",
-          "type": "registry:file",
-          "target": "components/ui/base/avatar.stories.tsx"
-        }
-      ]
-    },
-    {
-      "name": "badge-story",
-      "type": "registry:item",
-      "title": "Badge \u2014 Storybook story",
-      "description": "Optional: the Badge story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": [
-        "@timonwa/badge"
-      ],
-      "files": [
-        {
-          "path": "registry/base/badge.stories.tsx",
-          "type": "registry:file",
-          "target": "components/ui/base/badge.stories.tsx"
-        }
-      ]
-    },
-    {
-      "name": "bullet-list-story",
-      "type": "registry:item",
-      "title": "Bullet list \u2014 Storybook story",
-      "description": "Optional: the BulletList story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": [
-        "@timonwa/bullet-list"
-      ],
-      "files": [
-        {
-          "path": "registry/base/bullet-list.stories.tsx",
-          "type": "registry:file",
-          "target": "components/ui/base/bullet-list.stories.tsx"
-        }
-      ]
-    },
-    {
-      "name": "checkbox-story",
-      "type": "registry:item",
-      "title": "Checkbox \u2014 Storybook story",
-      "description": "Optional: the Checkbox story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": [
-        "@timonwa/checkbox"
-      ],
-      "files": [
-        {
-          "path": "registry/base/checkbox.stories.tsx",
-          "type": "registry:file",
-          "target": "components/ui/base/checkbox.stories.tsx"
-        }
-      ]
-    },
-    {
-      "name": "chip-story",
-      "type": "registry:item",
-      "title": "Chip \u2014 Storybook story",
-      "description": "Optional: the Chip story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": [
-        "@timonwa/chip"
-      ],
-      "files": [
-        {
-          "path": "registry/base/chip.stories.tsx",
-          "type": "registry:file",
-          "target": "components/ui/base/chip.stories.tsx"
-        }
-      ]
-    },
-    {
-      "name": "external-link-story",
-      "type": "registry:item",
-      "title": "External link \u2014 Storybook story",
-      "description": "Optional: the ExternalLink story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": [
-        "@timonwa/external-link"
-      ],
-      "files": [
-        {
-          "path": "registry/base/external-link.stories.tsx",
-          "type": "registry:file",
-          "target": "components/ui/base/external-link.stories.tsx"
-        }
-      ]
-    }
-  ]
+	"$schema": "https://ui.shadcn.com/schema/registry.json",
+	"name": "timonwa",
+	"homepage": "https://github.com/Timonwa/ui-library",
+	"items": [
+		{
+			"name": "styles",
+			"type": "registry:item",
+			"title": "Styles",
+			"description": "The house stylesheet structure \u2014 globals.css importing themes.css (the active theme selector), overrides.css (project tweaks that survive theme switches), base, typography, forms (native controls on brand), animations, utilities, and components. Defaults to the lilac theme; name another in the same command to start with it instead: `add @timonwa/styles @timonwa/theme-ocean`.",
+			"files": [
+				{
+					"path": "registry/styles/globals.css",
+					"type": "registry:file",
+					"target": "~/src/styles/globals.css"
+				},
+				{
+					"path": "registry/styles/themes/lilac.css",
+					"type": "registry:file",
+					"target": "~/src/styles/themes/lilac.css"
+				},
+				{
+					"path": "registry/styles/themes.css",
+					"type": "registry:file",
+					"target": "~/src/styles/themes.css"
+				},
+				{
+					"path": "registry/styles/overrides.css",
+					"type": "registry:file",
+					"target": "~/src/styles/overrides.css"
+				},
+				{
+					"path": "registry/styles/base.css",
+					"type": "registry:file",
+					"target": "~/src/styles/base.css"
+				},
+				{
+					"path": "registry/styles/typography.css",
+					"type": "registry:file",
+					"target": "~/src/styles/typography.css"
+				},
+				{
+					"path": "registry/styles/forms.css",
+					"type": "registry:file",
+					"target": "~/src/styles/forms.css"
+				},
+				{
+					"path": "registry/styles/animations.css",
+					"type": "registry:file",
+					"target": "~/src/styles/animations.css"
+				},
+				{
+					"path": "registry/styles/utilities.css",
+					"type": "registry:file",
+					"target": "~/src/styles/utilities.css"
+				},
+				{
+					"path": "registry/styles/components.css",
+					"type": "registry:file",
+					"target": "~/src/styles/components.css"
+				}
+			]
+		},
+		{
+			"name": "theme-lilac",
+			"type": "registry:item",
+			"title": "Theme: Lilac",
+			"description": "Muted purple on lilac neutrals \u2014 the default theme. Installs themes/lilac.css and points themes.css at it.",
+			"files": [
+				{
+					"path": "registry/styles/themes/lilac.css",
+					"type": "registry:file",
+					"target": "~/src/styles/themes/lilac.css"
+				},
+				{
+					"path": "registry/styles/themes.css",
+					"type": "registry:file",
+					"target": "~/src/styles/themes.css"
+				}
+			]
+		},
+		{
+			"name": "theme-ocean",
+			"type": "registry:item",
+			"title": "Theme: Ocean",
+			"description": "Cool teal on sea-glass neutrals. Installs themes/ocean.css and points themes.css at it.",
+			"files": [
+				{
+					"path": "registry/styles/themes/ocean.css",
+					"type": "registry:file",
+					"target": "~/src/styles/themes/ocean.css"
+				},
+				{
+					"path": "registry/styles/selectors/ocean.css",
+					"type": "registry:file",
+					"target": "~/src/styles/themes.css"
+				}
+			]
+		},
+		{
+			"name": "theme-ember",
+			"type": "registry:item",
+			"title": "Theme: Ember",
+			"description": "Warm terracotta on sandstone neutrals. Installs themes/ember.css and points themes.css at it.",
+			"files": [
+				{
+					"path": "registry/styles/themes/ember.css",
+					"type": "registry:file",
+					"target": "~/src/styles/themes/ember.css"
+				},
+				{
+					"path": "registry/styles/selectors/ember.css",
+					"type": "registry:file",
+					"target": "~/src/styles/themes.css"
+				}
+			]
+		},
+		{
+			"name": "theme-slate",
+			"type": "registry:item",
+			"title": "Theme: Slate",
+			"description": "Steel-blue ink on cool graphite neutrals. Installs themes/slate.css and points themes.css at it.",
+			"files": [
+				{
+					"path": "registry/styles/themes/slate.css",
+					"type": "registry:file",
+					"target": "~/src/styles/themes/slate.css"
+				},
+				{
+					"path": "registry/styles/selectors/slate.css",
+					"type": "registry:file",
+					"target": "~/src/styles/themes.css"
+				}
+			]
+		},
+		{
+			"name": "cn",
+			"type": "registry:lib",
+			"title": "cn",
+			"description": "Class-name merge with Tailwind conflict resolution (clsx + tailwind-merge).",
+			"dependencies": ["clsx", "tailwind-merge"],
+			"files": [
+				{
+					"path": "registry/lib/cn.ts",
+					"type": "registry:lib",
+					"target": "lib/utils/cn.ts"
+				}
+			]
+		},
+		{
+			"name": "avatar",
+			"type": "registry:ui",
+			"title": "Avatar",
+			"description": "Identity fallback ladder: image \u2192 initials \u2192 silhouette. Auto tone derives a stable color per name; a failed image falls back to initials automatically.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/avatar.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/avatar.tsx"
+				}
+			]
+		},
+		{
+			"name": "badge",
+			"type": "registry:ui",
+			"title": "Badge",
+			"description": "Passive status/count label \u2014 variant (solid/soft/outline) \u00d7 tone, optional status dot. For a clickable pill, use chip.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/badge.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/badge.tsx"
+				}
+			]
+		},
+		{
+			"name": "bullet-list",
+			"type": "registry:ui",
+			"title": "Bullet list",
+			"description": "Themed bulleted list with tone-colored dots and per-item tone overrides \u2014 feature lists, benefit rows. Real ul/li semantics.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/bullet-list.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/bullet-list.tsx"
+				}
+			]
+		},
+		{
+			"name": "checkbox",
+			"type": "registry:ui",
+			"title": "Checkbox",
+			"description": "Native checkbox with label pairing, helper description, indeterminate, tones, and sizes \u2014 the engine stays the browser's for free a11y.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/checkbox.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/checkbox.tsx"
+				}
+			]
+		},
+		{
+			"name": "chip",
+			"type": "registry:ui",
+			"title": "Chip",
+			"description": "Togglable pill button with aria-pressed \u2014 filter rows, preset pickers. Quiet until selected; tone shows on selection.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/chip.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/chip.tsx"
+				}
+			]
+		},
+		{
+			"name": "external-link",
+			"type": "registry:ui",
+			"title": "External link",
+			"description": "Offsite anchor: new tab, rel hardened against tab-napping, screen-reader new-tab note, optional RTL-flipping arrow.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/external-link.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/external-link.tsx"
+				}
+			]
+		},
+		{
+			"name": "gradient",
+			"type": "registry:ui",
+			"title": "Gradient",
+			"description": "Token-driven decorative gradient \u2014 linear/radial/conic, role-named presets, custom stops, and clipText for gradient headings.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/gradient.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/gradient.tsx"
+				}
+			]
+		},
+		{
+			"name": "button",
+			"type": "registry:ui",
+			"title": "Button",
+			"description": "Polymorphic button \u2014 renders an anchor when href is set. Variants, sizes, radius, loading, and a buttonClasses() escape hatch for styling non-buttons.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/button.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/button.tsx"
+				}
+			]
+		},
+		{
+			"name": "button-story",
+			"type": "registry:item",
+			"title": "Button \u2014 Storybook story",
+			"description": "Optional: the Button story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/button"],
+			"files": [
+				{
+					"path": "registry/base/button.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/button.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "avatar-story",
+			"type": "registry:item",
+			"title": "Avatar \u2014 Storybook story",
+			"description": "Optional: the Avatar story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/avatar"],
+			"files": [
+				{
+					"path": "registry/base/avatar.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/avatar.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "badge-story",
+			"type": "registry:item",
+			"title": "Badge \u2014 Storybook story",
+			"description": "Optional: the Badge story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/badge"],
+			"files": [
+				{
+					"path": "registry/base/badge.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/badge.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "bullet-list-story",
+			"type": "registry:item",
+			"title": "Bullet list \u2014 Storybook story",
+			"description": "Optional: the BulletList story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/bullet-list"],
+			"files": [
+				{
+					"path": "registry/base/bullet-list.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/bullet-list.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "checkbox-story",
+			"type": "registry:item",
+			"title": "Checkbox \u2014 Storybook story",
+			"description": "Optional: the Checkbox story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/checkbox"],
+			"files": [
+				{
+					"path": "registry/base/checkbox.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/checkbox.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "chip-story",
+			"type": "registry:item",
+			"title": "Chip \u2014 Storybook story",
+			"description": "Optional: the Chip story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/chip"],
+			"files": [
+				{
+					"path": "registry/base/chip.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/chip.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "external-link-story",
+			"type": "registry:item",
+			"title": "External link \u2014 Storybook story",
+			"description": "Optional: the ExternalLink story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/external-link"],
+			"files": [
+				{
+					"path": "registry/base/external-link.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/external-link.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "gradient-story",
+			"type": "registry:item",
+			"title": "Gradient \u2014 Storybook story",
+			"description": "Optional: the Gradient story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/gradient"],
+			"files": [
+				{
+					"path": "registry/base/gradient.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/gradient.stories.tsx"
+				}
+			]
+		}
+	]
 }

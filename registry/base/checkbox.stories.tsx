@@ -13,15 +13,36 @@ const meta = {
 		onChange: fn(),
 	},
 	argTypes: {
-		label: { control: "text", description: "Visible label; omit + aria-label for box-only" },
-		description: { control: "text", description: "Muted helper line under the label" },
+		label: {
+			control: "text",
+			description: "Visible label; omit + aria-label for box-only",
+		},
+		description: {
+			control: "text",
+			description: "Muted helper line under the label",
+		},
 		tone: {
 			control: "select",
-			options: ["primary", "secondary", "neutral", "success", "warning", "danger", "info"],
+			options: [
+				"primary",
+				"secondary",
+				"neutral",
+				"success",
+				"warning",
+				"danger",
+				"info",
+			],
 			description: "Check color via accent-color",
 		},
-		size: { control: "select", options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"], description: "Box and text size" },
-		indeterminate: { control: "boolean", description: "Mixed state for select-all parents" },
+		size: {
+			control: "select",
+			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			description: "Box and text size",
+		},
+		indeterminate: {
+			control: "boolean",
+			description: "Mixed state for select-all parents",
+		},
 		disabled: { control: "boolean" },
 	},
 } satisfies Meta<typeof Checkbox>;
@@ -33,7 +54,9 @@ export const Default: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		/* Clicking the LABEL toggles the box — proves the pairing is real. */
-		const box = canvas.getByRole("checkbox", { name: "Email me about updates" });
+		const box = canvas.getByRole("checkbox", {
+			name: "Email me about updates",
+		});
 		await userEvent.click(canvas.getByText("Email me about updates"));
 		await expect(box).toBeChecked();
 		await expect(args.onChange).toHaveBeenCalledOnce();
@@ -77,9 +100,23 @@ export const Tones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
 			{(
-				["primary", "secondary", "neutral", "success", "warning", "danger", "info"] as const
+				[
+					"primary",
+					"secondary",
+					"neutral",
+					"success",
+					"warning",
+					"danger",
+					"info",
+				] as const
 			).map((tone) => (
-				<Checkbox {...args} key={tone} tone={tone} label={tone} defaultChecked />
+				<Checkbox
+					{...args}
+					key={tone}
+					tone={tone}
+					label={tone}
+					defaultChecked
+				/>
 			))}
 		</div>
 	),
@@ -89,7 +126,13 @@ export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
 			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
-				<Checkbox {...args} key={size} size={size} label={`Size ${size}`} defaultChecked />
+				<Checkbox
+					{...args}
+					key={size}
+					size={size}
+					label={`Size ${size}`}
+					defaultChecked
+				/>
 			))}
 		</div>
 	),
@@ -100,6 +143,8 @@ export const Unlabeled: Story = {
 	args: { label: undefined, "aria-label": "Select row" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("checkbox", { name: "Select row" })).toBeVisible();
+		await expect(
+			canvas.getByRole("checkbox", { name: "Select row" }),
+		).toBeVisible();
 	},
 };

@@ -1,8 +1,10 @@
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
-export interface ExternalLinkProps
-	extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> {
+export interface ExternalLinkProps extends Omit<
+	AnchorHTMLAttributes<HTMLAnchorElement>,
+	"href"
+> {
 	href: string;
 	children: ReactNode;
 	/** Trailing ↗ arrow marking the link as external. */

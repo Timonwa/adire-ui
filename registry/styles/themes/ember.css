@@ -15,9 +15,16 @@
 	/* Fonts — expose the custom properties from your font loader (e.g. next/font).
 	   --font-display exists so headings can take a display face; it falls back to
 	   the sans stack until an app sets one. */
-	--font-sans: var(--font-family, ui-sans-serif), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-	--font-display: var(--font-family-display, var(--font-family, ui-sans-serif)), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-	--font-mono: var(--font-family-mono, ui-monospace), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+	--font-sans:
+		var(--font-family, ui-sans-serif), ui-sans-serif, system-ui, sans-serif,
+		"Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	--font-display:
+		var(--font-family-display, var(--font-family, ui-sans-serif)),
+		ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+		"Segoe UI Symbol", "Noto Color Emoji";
+	--font-mono:
+		var(--font-family-mono, ui-monospace), ui-monospace, SFMono-Regular, Menlo,
+		Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
 	/* Primary — the brand's leading hue. */
 	--color-primary-50: #faf3ee;
@@ -130,6 +137,7 @@
 
 	/* Text. */
 	--text: #3b3330;
+	--heading: var(--color-foundation-950);
 	--muted: var(--color-foundation-700);
 	--subtle: var(--color-foundation-600);
 	--disabled: var(--color-foundation-400);
@@ -153,12 +161,20 @@
 	   color-mix so themes need no extra literals. */
 	--secondary: var(--color-secondary-600);
 	--secondary-strong: var(--color-secondary-700);
-	--secondary-soft: color-mix(in srgb, var(--color-secondary-600) 14%, transparent);
+	--secondary-soft: color-mix(
+		in srgb,
+		var(--color-secondary-600) 14%,
+		transparent
+	);
 	--on-secondary: #ffffff;
 
 	--neutral: var(--color-foundation-700);
 	--neutral-strong: var(--color-foundation-800);
-	--neutral-soft: color-mix(in srgb, var(--color-foundation-600) 14%, transparent);
+	--neutral-soft: color-mix(
+		in srgb,
+		var(--color-foundation-600) 14%,
+		transparent
+	);
 	--on-neutral: #ffffff;
 
 	--success: var(--color-success-600);
@@ -217,7 +233,12 @@
 	--cta-hover-shadow: 0 12px 26px rgba(164, 74, 37, 0.4);
 
 	/* Ambient gradient — a slow-drifting tinted glow behind an element	   (consumed by the ambient-gradient utility); shared by light and dark. */
-	--gradient-ambient: linear-gradient(135deg, rgba(164, 74, 37, 0.35) 0%, rgba(250, 243, 238, 0.2) 50%, rgba(164, 74, 37, 0.3) 100%);
+	--gradient-ambient: linear-gradient(
+		135deg,
+		rgba(164, 74, 37, 0.35) 0%,
+		rgba(250, 243, 238, 0.2) 50%,
+		rgba(164, 74, 37, 0.3) 100%
+	);
 
 	/* Motion durations — one clock for every component. */
 	--duration-fast: 120ms;
@@ -246,6 +267,7 @@
 	--card-border: rgba(217, 139, 99, 0.18);
 
 	--text: #eee0d8;
+	--heading: var(--color-foundation-50);
 	--muted: #a4928a;
 	--subtle: var(--color-foundation-400);
 	--disabled: var(--color-foundation-700);
@@ -264,12 +286,20 @@
 
 	--secondary: var(--color-secondary-400);
 	--secondary-strong: var(--color-secondary-300);
-	--secondary-soft: color-mix(in srgb, var(--color-secondary-400) 16%, transparent);
+	--secondary-soft: color-mix(
+		in srgb,
+		var(--color-secondary-400) 16%,
+		transparent
+	);
 	--on-secondary: var(--color-secondary-950);
 
 	--neutral: var(--color-foundation-300);
 	--neutral-strong: var(--color-foundation-200);
-	--neutral-soft: color-mix(in srgb, var(--color-foundation-400) 16%, transparent);
+	--neutral-soft: color-mix(
+		in srgb,
+		var(--color-foundation-400) 16%,
+		transparent
+	);
 	--on-neutral: var(--color-foundation-950);
 
 	--success: var(--color-success-400);
@@ -327,6 +357,7 @@
 	--color-card-border: var(--card-border);
 
 	--color-text: var(--text);
+	--color-heading: var(--heading);
 	--color-muted: var(--muted);
 	--color-subtle: var(--subtle);
 	--color-disabled: var(--disabled);

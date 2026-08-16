@@ -14,7 +14,10 @@ const meta = {
 	argTypes: {
 		href: { control: "text" },
 		children: { control: "text" },
-		showIcon: { control: "boolean", description: "Trailing ↗ arrow marking it external" },
+		showIcon: {
+			control: "boolean",
+			description: "Trailing ↗ arrow marking it external",
+		},
 		announceNewTab: {
 			control: "boolean",
 			description: "Screen-reader '(opens in new tab)' suffix",
@@ -29,7 +32,9 @@ export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		/* The accessible name includes the new-tab note; the visible text doesn't. */
-		const link = canvas.getByRole("link", { name: "Visit the docs (opens in new tab)" });
+		const link = canvas.getByRole("link", {
+			name: "Visit the docs (opens in new tab)",
+		});
 		await expect(link).toHaveAttribute("target", "_blank");
 		await expect(link).toHaveAttribute("rel", "noopener noreferrer");
 	},
@@ -43,8 +48,9 @@ export const WithIcon: Story = {
 export const Inline: Story = {
 	render: (args) => (
 		<p style={{ maxWidth: "40ch" }}>
-			The full changelog lives on <ExternalLink {...args}>the releases page</ExternalLink>{" "}
-			alongside migration notes for every version.
+			The full changelog lives on{" "}
+			<ExternalLink {...args}>the releases page</ExternalLink> alongside
+			migration notes for every version.
 		</p>
 	),
 };

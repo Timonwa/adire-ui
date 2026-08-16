@@ -34,6 +34,7 @@ def ratio(a, b):
 
 PAIRS = [
     ('--text', '--bg', 4.5, 'body text'),
+    ('--heading', '--bg', 4.5, 'heading'),
     ('--muted', '--bg', 4.5, 'muted text'),
     ('--subtle', '--bg', 4.5, 'subtle/placeholder'),
     ('--link', '--bg', 4.5, 'link'),
