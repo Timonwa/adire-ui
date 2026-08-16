@@ -182,7 +182,7 @@ export const WithButton: Story = {
 export const Loading: Story = {
 	args: {
 		loading: true,
-		variant: "",
+		variant: "soft",
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
