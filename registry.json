@@ -288,6 +288,20 @@
 			]
 		},
 		{
+			"name": "input",
+			"type": "registry:ui",
+			"title": "Input",
+			"description": "Text field with label, helper/error wiring (aria-invalid + aria-describedby), start/end adornments, and the Button height ladder.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/input.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/input.tsx"
+				}
+			]
+		},
+		{
 			"name": "button",
 			"type": "registry:ui",
 			"title": "Button",
@@ -452,6 +466,20 @@
 					"path": "registry/base/image.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/base/image.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "input-story",
+			"type": "registry:item",
+			"title": "Input \u2014 Storybook story",
+			"description": "Optional: the Input story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/input"],
+			"files": [
+				{
+					"path": "registry/base/input.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/input.stories.tsx"
 				}
 			]
 		}
