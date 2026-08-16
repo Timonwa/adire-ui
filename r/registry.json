@@ -183,6 +183,22 @@
       ]
     },
     {
+      "name": "bullet-list",
+      "type": "registry:ui",
+      "title": "Bullet list",
+      "description": "Themed bulleted list with tone-colored dots and per-item tone overrides \u2014 feature lists, benefit rows. Real ul/li semantics.",
+      "registryDependencies": [
+        "@timonwa/cn"
+      ],
+      "files": [
+        {
+          "path": "registry/base/bullet-list.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/base/bullet-list.tsx"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
@@ -243,6 +259,22 @@
           "path": "registry/base/badge.stories.tsx",
           "type": "registry:file",
           "target": "components/ui/base/badge.stories.tsx"
+        }
+      ]
+    },
+    {
+      "name": "bullet-list-story",
+      "type": "registry:item",
+      "title": "Bullet list \u2014 Storybook story",
+      "description": "Optional: the BulletList story with interaction tests, for projects that run Storybook.",
+      "registryDependencies": [
+        "@timonwa/bullet-list"
+      ],
+      "files": [
+        {
+          "path": "registry/base/bullet-list.stories.tsx",
+          "type": "registry:file",
+          "target": "components/ui/base/bullet-list.stories.tsx"
         }
       ]
     }
