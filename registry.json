@@ -428,6 +428,20 @@
 			]
 		},
 		{
+			"name": "switch",
+			"type": "registry:ui",
+			"title": "Switch",
+			"description": "Toggle switch over a real checkbox \u2014 role=switch semantics, tones, sizes, RTL-mirroring thumb travel.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/switch.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/switch.tsx"
+				}
+			]
+		},
+		{
 			"name": "button",
 			"type": "registry:ui",
 			"title": "Button",
@@ -732,6 +746,20 @@
 					"path": "registry/base/swatch-picker.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/base/swatch-picker.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "switch-story",
+			"type": "registry:item",
+			"title": "Switch \u2014 Storybook story",
+			"description": "Optional: the Switch story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/switch"],
+			"files": [
+				{
+					"path": "registry/base/switch.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/switch.stories.tsx"
 				}
 			]
 		}
