@@ -302,6 +302,20 @@
 			]
 		},
 		{
+			"name": "label",
+			"type": "registry:ui",
+			"title": "Label",
+			"description": "Field caption for hand-composed layouts \u2014 required marker, end hint, the size ladder. Input/Checkbox embed their own.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/label.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/label.tsx"
+				}
+			]
+		},
+		{
 			"name": "button",
 			"type": "registry:ui",
 			"title": "Button",
@@ -480,6 +494,20 @@
 					"path": "registry/base/input.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/base/input.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "label-story",
+			"type": "registry:item",
+			"title": "Label \u2014 Storybook story",
+			"description": "Optional: the Label story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/label"],
+			"files": [
+				{
+					"path": "registry/base/label.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/label.stories.tsx"
 				}
 			]
 		}

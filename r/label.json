@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "label",
+  "title": "Label",
+  "description": "Field caption for hand-composed layouts — required marker, end hint, the size ladder. Input/Checkbox embed their own.",
+  "registryDependencies": [
+    "@timonwa/cn"
+  ],
+  "files": [
+    {
+      "path": "registry/base/label.tsx",
+      "content": "import type { LabelHTMLAttributes, ReactNode } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\n\nexport type LabelSize = \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"3xl\";\n\nconst SIZES: Record<LabelSize, string> = {\n\txs: \"text-xs\",\n\tsm: \"text-xs\",\n\tmd: \"text-sm\",\n\tlg: \"text-sm\",\n\txl: \"text-base\",\n\t\"2xl\": \"text-lg\",\n\t\"3xl\": \"text-xl\",\n};\n\nexport interface LabelProps extends LabelHTMLAttributes<HTMLLabelElement> {\n\tsize?: LabelSize;\n\t/** Adds the danger * marker (visual only — set required on the control itself). */\n\trequired?: boolean;\n\t/** Muted note at the reading end — \"Optional\", character counts, hints. */\n\thint?: ReactNode;\n}\n\n/**\n * Field caption for custom layouts — Input/Checkbox embed their own; use this\n * when composing fields by hand so captions stay identical. Always pair with\n * htmlFor: an unassociated label helps nobody.\n */\nexport function Label({\n\tsize = \"md\",\n\trequired = false,\n\thint,\n\tclassName,\n\tchildren,\n\t...props\n}: LabelProps) {\n\treturn (\n\t\t<label\n\t\t\tclassName={cn(\n\t\t\t\t\"flex items-baseline justify-between gap-2 font-medium text-text\",\n\t\t\t\tSIZES[size],\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t\t{...props}\n\t\t>\n\t\t\t<span>\n\t\t\t\t{children}\n\t\t\t\t{required && (\n\t\t\t\t\t<span aria-hidden=\"true\" className=\"text-danger\">\n\t\t\t\t\t\t{\" \"}\n\t\t\t\t\t\t*\n\t\t\t\t\t</span>\n\t\t\t\t)}\n\t\t\t</span>\n\t\t\t{hint && <span className=\"font-normal text-subtle\">{hint}</span>}\n\t\t</label>\n\t);\n}\n",
+      "type": "registry:ui",
+      "target": "components/ui/base/label.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

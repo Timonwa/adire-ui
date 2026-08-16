@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "label-story",
+  "title": "Label — Storybook story",
+  "description": "Optional: the Label story with interaction tests, for projects that run Storybook.",
+  "registryDependencies": [
+    "@timonwa/label"
+  ],
+  "files": [
+    {
+      "path": "registry/base/label.stories.tsx",
+      "content": "import type { Meta, StoryObj } from \"@storybook/react-vite\";\nimport { expect, userEvent, within } from \"storybook/test\";\nimport { Label } from \"@/components/ui/base/label\";\n\nconst meta = {\n\ttitle: \"Base/Label\",\n\tcomponent: Label,\n\targs: {\n\t\tchildren: \"Display name\",\n\t\tsize: \"md\",\n\t\trequired: false,\n\t\thtmlFor: \"demo-field\",\n\t},\n\targTypes: {\n\t\tchildren: { control: \"text\" },\n\t\tsize: {\n\t\t\tcontrol: \"select\",\n\t\t\toptions: [\"xs\", \"sm\", \"md\", \"lg\", \"xl\", \"2xl\", \"3xl\"],\n\t\t\tdescription: \"Caption text size\",\n\t\t},\n\t\trequired: { control: \"boolean\", description: \"Visual * marker\" },\n\t\thint: { control: \"text\", description: \"Muted note at the reading end\" },\n\t\thtmlFor: { control: \"text\", description: \"Always pair with a control id\" },\n\t},\n} satisfies Meta<typeof Label>;\n\nexport default meta;\ntype Story = StoryObj<typeof meta>;\n\n/** Composed by hand with a bare input — clicking the label focuses the field. */\nexport const Default: Story = {\n\trender: (args) => (\n\t\t<div style={{ display: \"grid\", gap: \"0.375rem\", maxWidth: \"20rem\" }}>\n\t\t\t<Label {...args} />\n\t\t\t<input id=\"demo-field\" aria-label=\"Display name\" />\n\t\t</div>\n\t),\n\tplay: async ({ canvasElement }) => {\n\t\tconst canvas = within(canvasElement);\n\t\tawait userEvent.click(canvas.getByText(\"Display name\"));\n\t\tawait expect(canvas.getByRole(\"textbox\")).toHaveFocus();\n\t},\n};\n\nexport const Required: Story = {\n\targs: { required: true },\n};\n\nexport const WithHint: Story = {\n\targs: { hint: \"Optional\" },\n\tplay: async ({ canvasElement }) => {\n\t\tconst canvas = within(canvasElement);\n\t\tawait expect(canvas.getByText(\"Optional\")).toBeVisible();\n\t},\n};\n\nexport const Sizes: Story = {\n\trender: (args) => (\n\t\t<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n\t\t\t{([\"xs\", \"sm\", \"md\", \"lg\", \"xl\", \"2xl\", \"3xl\"] as const).map((size) => (\n\t\t\t\t<Label {...args} key={size} size={size} htmlFor={`f-${size}`}>\n\t\t\t\t\tSize {size}\n\t\t\t\t</Label>\n\t\t\t))}\n\t\t</div>\n\t),\n};\n",
+      "type": "registry:file",
+      "target": "components/ui/base/label.stories.tsx"
+    }
+  ],
+  "type": "registry:item"
+}
