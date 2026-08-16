@@ -1,6 +1,7 @@
 import { useId } from "react";
 import type { ReactNode, SelectHTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
+import { Spinner } from "@/components/ui/base/spinner";
 
 export type SelectSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
 
@@ -115,26 +116,7 @@ export function Select({
 			</select>
 			{/* Own chevron (spinner while loading) — logical end position, so it mirrors in RTL. */}
 			{loading ? (
-				<svg
-					viewBox="0 0 24 24"
-					fill="none"
-					aria-hidden="true"
-					className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 animate-spin text-subtle"
-				>
-					<circle
-						className="opacity-25"
-						cx="12"
-						cy="12"
-						r="10"
-						stroke="currentColor"
-						strokeWidth="4"
-					/>
-					<path
-						className="opacity-75"
-						fill="currentColor"
-						d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"
-					/>
-				</svg>
+				<Spinner className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle" />
 			) : (
 				<svg
 					viewBox="0 0 24 24"

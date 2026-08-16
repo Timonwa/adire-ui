@@ -4,6 +4,7 @@ import type {
 	ReactNode,
 } from "react";
 import { cn } from "@/lib/utils/cn";
+import { Spinner } from "@/components/ui/base/spinner";
 
 export type ButtonVariant = "solid" | "soft" | "outline" | "ghost" | "link";
 export type ButtonTone =
@@ -137,31 +138,6 @@ export type ButtonProps =
 	| (ButtonCommonProps &
 			AnchorHTMLAttributes<HTMLAnchorElement> & { href: string });
 
-function Spinner() {
-	return (
-		<svg
-			className="size-4 animate-spin"
-			viewBox="0 0 24 24"
-			fill="none"
-			aria-hidden="true"
-		>
-			<circle
-				className="opacity-25"
-				cx="12"
-				cy="12"
-				r="10"
-				stroke="currentColor"
-				strokeWidth="4"
-			/>
-			<path
-				className="opacity-75"
-				fill="currentColor"
-				d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"
-			/>
-		</svg>
-	);
-}
-
 export function Button(props: ButtonProps) {
 	const {
 		variant = "solid",
@@ -184,7 +160,8 @@ export function Button(props: ButtonProps) {
 	});
 	const content = (
 		<>
-			{loading && <Spinner />}
+			{/* size-[1em] — the spinner scales with the button's text size. */}
+			{loading && <Spinner className="size-[1em]" />}
 			{children}
 		</>
 	);

@@ -264,7 +264,7 @@
 			"type": "registry:ui",
 			"title": "Icon button",
 			"description": "Square button for a single icon \u2014 composes buttonClasses so it always matches Button; the required label is the screen reader's text.",
-			"registryDependencies": ["@timonwa/button"],
+			"registryDependencies": ["@timonwa/button", "@timonwa/spinner"],
 			"files": [
 				{
 					"path": "registry/base/icon-button.tsx",
@@ -362,7 +362,7 @@
 			"type": "registry:ui",
 			"title": "Select",
 			"description": "Native select with Input's anatomy \u2014 label, helper/error wiring, the height ladder, own RTL-mirroring chevron. Custom pickers are the blocks-tier Dropdown.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@timonwa/cn", "@timonwa/spinner"],
 			"files": [
 				{
 					"path": "registry/base/select.tsx",
@@ -400,11 +400,25 @@
 			]
 		},
 		{
+			"name": "spinner",
+			"type": "registry:ui",
+			"title": "Spinner",
+			"description": "The one loading spinner \u2014 current-color by default for embedding; label it (role=status) when standalone.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/spinner.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/spinner.tsx"
+				}
+			]
+		},
+		{
 			"name": "button",
 			"type": "registry:ui",
 			"title": "Button",
 			"description": "Polymorphic button \u2014 renders an anchor when href is set. Variants, sizes, radius, loading, and a buttonClasses() escape hatch for styling non-buttons.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@timonwa/cn", "@timonwa/spinner"],
 			"files": [
 				{
 					"path": "registry/base/button.tsx",
@@ -676,6 +690,20 @@
 					"path": "registry/base/skeleton.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/base/skeleton.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "spinner-story",
+			"type": "registry:item",
+			"title": "Spinner \u2014 Storybook story",
+			"description": "Optional: the Spinner story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/spinner"],
+			"files": [
+				{
+					"path": "registry/base/spinner.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/spinner.stories.tsx"
 				}
 			]
 		}

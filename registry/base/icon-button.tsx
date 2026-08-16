@@ -1,5 +1,6 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
+import { Spinner } from "@/components/ui/base/spinner";
 import {
 	buttonClasses,
 	type ButtonRadius,
@@ -47,33 +48,6 @@ export type IconButtonProps =
 			Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "aria-label"> & {
 				href: string;
 			});
-
-/* Same spinner as Button; the spinner component (base tier, at "s") will
-   consolidate both copies when it lands. */
-function Spinner() {
-	return (
-		<svg
-			viewBox="0 0 24 24"
-			fill="none"
-			aria-hidden="true"
-			className="animate-spin"
-		>
-			<circle
-				className="opacity-25"
-				cx="12"
-				cy="12"
-				r="10"
-				stroke="currentColor"
-				strokeWidth="4"
-			/>
-			<path
-				className="opacity-75"
-				fill="currentColor"
-				d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"
-			/>
-		</svg>
-	);
-}
 
 /** Square button for a single icon — the label is the screen reader's text. */
 export function IconButton(props: IconButtonProps) {
