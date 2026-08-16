@@ -104,17 +104,6 @@
 		border-top: 1px solid var(--color-border);
 	}
 
-	/* Browsers center-bold table headers; left-align and tone them instead. */
-	th {
-		text-align: left;
-		font-weight: 600;
-	}
-
-	caption {
-		color: var(--color-muted);
-		text-align: left;
-	}
-
 	/* Tabular numbers wherever digits align in columns. */
 	table,
 	time,

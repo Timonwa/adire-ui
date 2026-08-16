@@ -105,6 +105,30 @@
 		cursor: pointer;
 	}
 
+	/* Tables — readable by default: padded cells, token row borders, toned
+	   headers. The DataTable component refines; a bare <table> already works. */
+	th,
+	td {
+		padding: 0.5rem 0.75rem;
+	}
+
+	th {
+		text-align: left;
+		font-weight: 600;
+		color: var(--color-muted);
+		border-bottom: 1px solid var(--color-border-strong);
+	}
+
+	tbody tr:not(:last-child) td {
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	caption {
+		color: var(--color-muted);
+		text-align: left;
+		margin-bottom: 0.5rem;
+	}
+
 	/* A display utility must never un-hide hidden content. */
 	[hidden] {
 		display: none !important;

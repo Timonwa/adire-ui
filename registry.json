@@ -7,7 +7,7 @@
       "name": "styles",
       "type": "registry:item",
       "title": "Styles",
-      "description": "The house stylesheet structure \u2014 globals.css importing themes.css (the active theme selector), overrides.css (project tweaks that survive theme switches), base, typography, animations, utilities, and components. Defaults to the lilac theme; name another in the same command to start with it instead: `add @timonwa/styles @timonwa/theme-ocean`.",
+      "description": "The house stylesheet structure \u2014 globals.css importing themes.css (the active theme selector), overrides.css (project tweaks that survive theme switches), base, typography, forms (native controls on brand), animations, utilities, and components. Defaults to the lilac theme; name another in the same command to start with it instead: `add @timonwa/styles @timonwa/theme-ocean`.",
       "files": [
         {
           "path": "registry/styles/globals.css",
@@ -38,6 +38,11 @@
           "path": "registry/styles/typography.css",
           "type": "registry:file",
           "target": "~/src/styles/typography.css"
+        },
+        {
+          "path": "registry/styles/forms.css",
+          "type": "registry:file",
+          "target": "~/src/styles/forms.css"
         },
         {
           "path": "registry/styles/animations.css",

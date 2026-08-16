@@ -1,0 +1,161 @@
+/* --- Forms ---
+   Native controls themed to the tokens, so a bare <input type="checkbox"> or
+   <progress> is on-brand before any component exists. Components refine these;
+   they never replace the native semantics. Checkboxes/radios stay native
+   (accent-color in base.css drives their checked/active states) because the
+   browser auto-contrasts the checkmark per theme and keeps indeterminate,
+   forced-colors, and print behavior — appearance:none would forfeit all that. */
+
+@layer base {
+	/* Any disabled control dims the same way; the cursor comes from base.css. */
+	input:disabled,
+	select:disabled,
+	textarea:disabled {
+		opacity: 0.5;
+	}
+
+	/* Checkboxes and radios — sized and aligned; color comes from accent-color.
+	   Hover gets a soft halo (box-shadow paints outside the native drawing, so
+	   it works without redrawing the control). */
+	input[type="checkbox"],
+	input[type="radio"] {
+		width: 1.125rem;
+		height: 1.125rem;
+		flex-shrink: 0;
+		vertical-align: middle;
+		cursor: pointer;
+		border-radius: var(--radius-sm);
+		transition: box-shadow var(--duration-fast) ease;
+	}
+
+	input[type="radio"] {
+		border-radius: 50%;
+	}
+
+	input[type="checkbox"]:hover:not(:disabled),
+	input[type="radio"]:hover:not(:disabled) {
+		box-shadow: 0 0 0 3px var(--color-accent-soft);
+	}
+
+	/* Range — accent-color themes the thumb; the track needs doing by hand. */
+	input[type="range"] {
+		appearance: none;
+		height: 1.25rem;
+		background: transparent;
+	}
+
+	input[type="range"]::-webkit-slider-runnable-track {
+		height: 0.375rem;
+		border-radius: var(--radius-pill);
+		background: var(--color-accent-soft);
+	}
+
+	input[type="range"]:not(:disabled) {
+		cursor: pointer;
+	}
+
+	input[type="range"]::-webkit-slider-thumb {
+		appearance: none;
+		width: 1.125rem;
+		height: 1.125rem;
+		margin-top: -0.375rem;
+		border-radius: 50%;
+		background: var(--color-accent);
+		border: none;
+		transition:
+			background-color var(--duration-fast) ease,
+			box-shadow var(--duration-fast) ease;
+	}
+
+	input[type="range"]:hover:not(:disabled)::-webkit-slider-thumb {
+		box-shadow: 0 0 0 4px var(--color-accent-soft);
+	}
+
+	input[type="range"]:active::-webkit-slider-thumb {
+		background: var(--color-accent-strong);
+	}
+
+	input[type="range"]::-moz-range-track {
+		height: 0.375rem;
+		border-radius: var(--radius-pill);
+		background: var(--color-accent-soft);
+	}
+
+	input[type="range"]::-moz-range-thumb {
+		width: 1.125rem;
+		height: 1.125rem;
+		border-radius: 50%;
+		background: var(--color-accent);
+		border: none;
+		transition:
+			background-color var(--duration-fast) ease,
+			box-shadow var(--duration-fast) ease;
+	}
+
+	input[type="range"]:hover:not(:disabled)::-moz-range-thumb {
+		box-shadow: 0 0 0 4px var(--color-accent-soft);
+	}
+
+	input[type="range"]:active::-moz-range-thumb {
+		background: var(--color-accent-strong);
+	}
+
+	/* Progress — token track and brand fill. */
+	progress {
+		appearance: none;
+		height: 0.5rem;
+		border: none;
+		border-radius: var(--radius-pill);
+		overflow: hidden;
+		background: var(--color-accent-soft);
+	}
+
+	progress::-webkit-progress-bar {
+		background: var(--color-accent-soft);
+		border-radius: var(--radius-pill);
+	}
+
+	progress::-webkit-progress-value {
+		background: var(--color-accent);
+		border-radius: var(--radius-pill);
+		transition: width var(--duration-slow) var(--ease-out-expo);
+	}
+
+	progress::-moz-progress-bar {
+		background: var(--color-accent);
+		border-radius: var(--radius-pill);
+	}
+
+	/* Meter — status-colored by the browser's optimum buckets; theme the track. */
+	meter {
+		background: var(--color-accent-soft);
+		border-radius: var(--radius-pill);
+	}
+
+	/* The file input's button reads as a quiet secondary button. */
+	::file-selector-button {
+		font: inherit;
+		color: var(--color-accent);
+		background: var(--color-accent-soft);
+		border: none;
+		border-radius: var(--radius-pill);
+		padding: 0.375rem 0.875rem;
+		margin-right: 0.75rem;
+		cursor: pointer;
+		transition: background-color var(--duration-fast) ease;
+	}
+
+	::file-selector-button:hover {
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+	}
+
+	::file-selector-button:active {
+		background: var(--color-accent-strong);
+		color: var(--color-on-accent);
+	}
+
+	input[type="file"]:disabled::file-selector-button {
+		cursor: not-allowed;
+	}
+}
