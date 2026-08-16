@@ -99,6 +99,31 @@ export const AutoTones: Story = {
 	),
 };
 
+/** The seven explicit tones (auto derives one of these from the name). */
+export const Tones: Story = {
+	render: (args) => (
+		<div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+			{(
+				["primary", "secondary", "neutral", "success", "warning", "danger", "info"] as const
+			).map((tone) => (
+				<Avatar {...args} key={tone} tone={tone} name={tone} />
+			))}
+		</div>
+	),
+};
+
+/** Every corner the radius axis can take. */
+export const Radii: Story = {
+	args: { size: "xl" },
+	render: (args) => (
+		<div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+			{(["none", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "full", "pill"] as const).map((radius) => (
+				<Avatar {...args} key={radius} radius={radius} />
+			))}
+		</div>
+	),
+};
+
 export const Group: Story = {
 	render: (args) => (
 		<div style={{ display: "flex" }}>

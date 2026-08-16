@@ -1,0 +1,59 @@
+import type { AnchorHTMLAttributes, ReactNode } from "react";
+import { cn } from "@/lib/utils/cn";
+
+export interface ExternalLinkProps
+	extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> {
+	href: string;
+	children: ReactNode;
+	/** Trailing ↗ arrow marking the link as external. */
+	showIcon?: boolean;
+	/** Set false only for trusted destinations that need the opener (rare). */
+	announceNewTab?: boolean;
+}
+
+/**
+ * Anchor for offsite destinations: new tab, `rel` hardened against tab-napping,
+ * and a screen-reader note that it opens in a new tab — sighted users get that
+ * hint from the cursor change; screen-reader users need it said.
+ */
+export function ExternalLink({
+	href,
+	children,
+	showIcon = false,
+	announceNewTab = true,
+	className,
+	...props
+}: ExternalLinkProps) {
+	return (
+		<a
+			href={href}
+			target="_blank"
+			rel="noopener noreferrer"
+			/* Underlined at rest — links inside prose must not rely on color alone
+			   (WCAG G183); the underline softens to 40% so it reads refined. */
+			className={cn(
+				"text-link underline decoration-link/40 underline-offset-4 hover:decoration-link",
+				className,
+			)}
+			{...props}
+		>
+			{children}
+			{announceNewTab && <span className="sr-only"> (opens in new tab)</span>}
+			{showIcon && (
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					strokeWidth="2"
+					strokeLinecap="round"
+					strokeLinejoin="round"
+					aria-hidden="true"
+					/* Logical margin + RTL flip: the arrow trails and points outward in both directions. */
+					className="ms-1 inline size-[0.85em] align-baseline rtl:-scale-x-100"
+				>
+					<path d="M7 17 17 7M7 7h10v10" />
+				</svg>
+			)}
+		</a>
+	);
+}

@@ -231,6 +231,22 @@
       ]
     },
     {
+      "name": "external-link",
+      "type": "registry:ui",
+      "title": "External link",
+      "description": "Offsite anchor: new tab, rel hardened against tab-napping, screen-reader new-tab note, optional RTL-flipping arrow.",
+      "registryDependencies": [
+        "@timonwa/cn"
+      ],
+      "files": [
+        {
+          "path": "registry/base/external-link.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/base/external-link.tsx"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
@@ -339,6 +355,22 @@
           "path": "registry/base/chip.stories.tsx",
           "type": "registry:file",
           "target": "components/ui/base/chip.stories.tsx"
+        }
+      ]
+    },
+    {
+      "name": "external-link-story",
+      "type": "registry:item",
+      "title": "External link \u2014 Storybook story",
+      "description": "Optional: the ExternalLink story with interaction tests, for projects that run Storybook.",
+      "registryDependencies": [
+        "@timonwa/external-link"
+      ],
+      "files": [
+        {
+          "path": "registry/base/external-link.stories.tsx",
+          "type": "registry:file",
+          "target": "components/ui/base/external-link.stories.tsx"
         }
       ]
     }

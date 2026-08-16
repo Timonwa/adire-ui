@@ -135,7 +135,7 @@
 	--disabled: var(--color-foundation-400);
 	--on-accent: #ffffff;
 	--on-danger: #ffffff;
-	--link: var(--color-primary-600);
+	--link: var(--color-secondary-600);
 
 	/* Borders. */
 	--border: var(--color-foundation-200);
@@ -251,7 +251,7 @@
 	--disabled: var(--color-foundation-700);
 	--on-accent: #101418;
 	--on-danger: #2b0908;
-	--link: var(--color-primary-400);
+	--link: var(--color-secondary-400);
 
 	--border: var(--color-foundation-800);
 	--border-strong: var(--color-foundation-700);

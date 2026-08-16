@@ -110,6 +110,19 @@ export const Sizes: Story = {
 	),
 };
 
+/** Every corner the radius axis can take. */
+export const Radii: Story = {
+	render: (args) => (
+		<div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+			{(["none", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "full", "pill"] as const).map((radius) => (
+				<Badge {...args} key={radius} radius={radius}>
+					{radius}
+				</Badge>
+			))}
+		</div>
+	),
+};
+
 /** Counts — the notification-number use. */
 export const Count: Story = {
 	args: { children: "3", tone: "danger", variant: "solid", size: "sm" },

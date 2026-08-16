@@ -95,6 +95,19 @@ export const Sizes: Story = {
 	),
 };
 
+/** Every corner the radius axis can take. */
+export const Radii: Story = {
+	render: (args) => (
+		<div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+			{(["none", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "full", "pill"] as const).map((radius) => (
+				<Button {...args} key={radius} radius={radius}>
+					{radius}
+				</Button>
+			))}
+		</div>
+	),
+};
+
 export const Loading: Story = {
 	args: { loading: true },
 	play: async ({ canvasElement }) => {
