@@ -344,6 +344,20 @@
 			]
 		},
 		{
+			"name": "radio",
+			"type": "registry:ui",
+			"title": "Radio",
+			"description": "Native radio + RadioGroup with fieldset/legend semantics, group-level value control, tones, and sizes.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/radio.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/radio.tsx"
+				}
+			]
+		},
+		{
 			"name": "button",
 			"type": "registry:ui",
 			"title": "Button",
@@ -564,6 +578,20 @@
 					"path": "registry/base/progress-bar.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/base/progress-bar.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "radio-story",
+			"type": "registry:item",
+			"title": "Radio \u2014 Storybook story",
+			"description": "Optional: the Radio story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/radio"],
+			"files": [
+				{
+					"path": "registry/base/radio.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/radio.stories.tsx"
 				}
 			]
 		}
