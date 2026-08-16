@@ -1,0 +1,53 @@
+@layer base {
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	/* Anything targeted by a fragment link clears a fixed header when scrolled to. */
+	[id] {
+		scroll-margin-top: 5rem;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		html {
+			scroll-behavior: smooth;
+		}
+	}
+
+	html,
+	body {
+		font-family: var(--font-sans);
+		background: var(--color-bg);
+		color: var(--color-text);
+		/* `clip`, not `hidden`: `hidden` on one axis forces the other to `auto` (a
+		   scroll container), which breaks `position: sticky` anywhere inside. */
+		overflow-x: clip;
+		min-height: 100vh;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		transition:
+			background-color 250ms ease-in-out,
+			color 250ms ease-in-out;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+
+	button {
+		font-family: inherit;
+		background: none;
+		border: none;
+		color: inherit;
+		cursor: pointer;
+	}
+}

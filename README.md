@@ -19,19 +19,21 @@ Point your app's `components.json` at the registry:
 Then install:
 
 ```bash
-npx shadcn@latest add @timonwa/theme   # once per app — the token contract, override the values
+npx shadcn@latest add @timonwa/styles  # once per new app — the stylesheet structure + token contract
 npx shadcn@latest add @timonwa/button  # pulls cn automatically
 ```
 
-Files land in your source tree (`components/ui/base/button.tsx`, `lib/utils/cn.ts`) and are yours from that moment — edit them to fit the project.
+Files land in your source tree (`src/styles/*.css`, `components/ui/base/button.tsx`, `lib/utils/cn.ts`) and are yours from that moment — edit them to fit the project.
 
 ## What's inside
 
 | Item | What it is |
 | --- | --- |
-| `theme` | The semantic CSS token contract (light + dark) every component styles against |
+| `styles` | The stylesheet structure — `globals.css` importing `themes.css` (semantic token contract, light + dark), `base.css`, `typography.css`, `utilities.css` |
 | `cn` | Class-name merge with Tailwind conflict resolution (clsx + tailwind-merge) |
 | `button` | Polymorphic button — renders an anchor when `href` is set; variants, sizes, radius, loading, and a `buttonClasses()` escape hatch |
+
+Components style against the semantic token names (`--color-accent`, `--color-bg`, …), never raw values — swap the values in `themes.css` per app and every component follows. Dark mode is token overrides under `[data-theme="dark"]`; components never branch on the theme.
 
 Components are organized in tiers — `base` (primitives) → `blocks` (composed) → `patterns` (full sections) → `layouts` (page shells) — and install into matching folders. More components are added tier by tier.
 

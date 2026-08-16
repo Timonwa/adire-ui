@@ -1,0 +1,80 @@
+/* --- Motion tokens ---
+   Use these everywhere so cadence stays consistent across hover, enter, and
+   exit animations. `out-expo` is the default hover ease — quick start, gentle
+   settle. */
+@theme {
+	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Focus ring for keyboard nav. */
+@utility focus-ring {
+	&:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 3px;
+		border-radius: 0.75rem;
+	}
+}
+
+/* Card surface — translucent panel used by cards and link rows. */
+@utility card-surface {
+	background: var(--color-card-bg);
+	/* Split from the `border` shorthand so a Tailwind hover:border-* utility in
+	   the same layer can override just the color. */
+	border-width: 1px;
+	border-style: solid;
+	border-color: var(--color-card-border);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	box-shadow: var(--shadow-glass);
+}
+
+/* Glass surface — translucent + blur + soft border/shadow. Use for stationary
+   panels (dropdowns, overlays) where blur is part of the look. Avoid combining
+   with transform-on-hover — animating a backdrop-filtered element forces the
+   browser to re-sample + re-blur the backdrop every frame (visible jank). */
+@utility glass-surface {
+	background: var(--color-glass-bg);
+	border: 1px solid var(--color-glass-border);
+	backdrop-filter: blur(14px) saturate(180%);
+	-webkit-backdrop-filter: blur(14px) saturate(180%);
+	box-shadow: var(--shadow-glass);
+}
+
+/* Glass pill — visual cousin of glass-surface WITHOUT backdrop-filter, so
+   rotate/scale hovers stay on the GPU fast path. Use for small animating
+   buttons (theme toggle, menu button). */
+@utility glass-pill {
+	background: var(--color-card-bg);
+	border: 1px solid var(--color-glass-border);
+	box-shadow: var(--shadow-glass);
+}
+
+/* Promote an element to its own compositor layer so transform hovers render
+   smoothly and don't repaint nearby content. */
+@utility gpu-layer {
+	transform: translateZ(0);
+	backface-visibility: hidden;
+	will-change: transform;
+}
+
+/* Hover lift for interactive cards. */
+@utility hover-lift {
+	transition:
+		transform 350ms var(--ease-out-expo),
+		box-shadow 350ms var(--ease-out-expo),
+		border-color 350ms ease-out,
+		background 350ms ease-out;
+	will-change: transform;
+
+	&:hover {
+		transform: translateY(-2px);
+		box-shadow: var(--shadow-hover);
+		border-color: var(--color-accent);
+	}
+
+	&:active {
+		transform: translateY(0);
+		transition-duration: 120ms;
+	}
+}
