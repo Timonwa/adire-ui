@@ -316,6 +316,20 @@
 			]
 		},
 		{
+			"name": "overlay",
+			"type": "registry:ui",
+			"title": "Overlay",
+			"description": "Fixed viewport scrim behind modals and drawers \u2014 theme-tinted via --overlay, on the z-overlay rung, presentation only.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/overlay.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/overlay.tsx"
+				}
+			]
+		},
+		{
 			"name": "button",
 			"type": "registry:ui",
 			"title": "Button",
@@ -508,6 +522,20 @@
 					"path": "registry/base/label.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/base/label.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "overlay-story",
+			"type": "registry:item",
+			"title": "Overlay \u2014 Storybook story",
+			"description": "Optional: the Overlay story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/overlay"],
+			"files": [
+				{
+					"path": "registry/base/overlay.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/overlay.stories.tsx"
 				}
 			]
 		}
