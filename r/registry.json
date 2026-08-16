@@ -167,6 +167,22 @@
       ]
     },
     {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "Passive status/count label \u2014 variant (solid/soft/outline) \u00d7 tone, optional status dot. For a clickable pill, use chip.",
+      "registryDependencies": [
+        "@timonwa/cn"
+      ],
+      "files": [
+        {
+          "path": "registry/base/badge.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/base/badge.tsx"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
@@ -211,6 +227,22 @@
           "path": "registry/base/avatar.stories.tsx",
           "type": "registry:file",
           "target": "components/ui/base/avatar.stories.tsx"
+        }
+      ]
+    },
+    {
+      "name": "badge-story",
+      "type": "registry:item",
+      "title": "Badge \u2014 Storybook story",
+      "description": "Optional: the Badge story with interaction tests, for projects that run Storybook.",
+      "registryDependencies": [
+        "@timonwa/badge"
+      ],
+      "files": [
+        {
+          "path": "registry/base/badge.stories.tsx",
+          "type": "registry:file",
+          "target": "components/ui/base/badge.stories.tsx"
         }
       ]
     }
