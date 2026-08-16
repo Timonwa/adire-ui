@@ -1,0 +1,33 @@
+{
+	"compilerOptions": {
+		"target": "ES2022",
+		"lib": [
+			"ES2022",
+			"DOM",
+			"DOM.Iterable"
+		],
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"jsx": "react-jsx",
+		"strict": true,
+		"skipLibCheck": true,
+		"noEmit": true,
+		"esModuleInterop": true,
+		"resolveJsonModule": true,
+		"paths": {
+			"@/lib/utils/cn": [
+				"./registry/lib/cn.ts"
+			],
+			"@/components/ui/*": [
+				"./registry/*"
+			]
+		}
+	},
+	"include": [
+		"registry/**/*.ts",
+		"registry/**/*.tsx",
+		".storybook/**/*.ts",
+		".storybook/**/*.tsx",
+		"vitest.config.ts"
+	]
+}

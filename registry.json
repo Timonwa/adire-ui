@@ -160,9 +160,25 @@
       ],
       "files": [
         {
-          "path": "registry/base/button/button.tsx",
+          "path": "registry/base/button.tsx",
           "type": "registry:ui",
           "target": "components/ui/base/button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "button-story",
+      "type": "registry:item",
+      "title": "Button \u2014 Storybook story",
+      "description": "Optional: the Button story with interaction tests, for projects that run Storybook.",
+      "registryDependencies": [
+        "@timonwa/button"
+      ],
+      "files": [
+        {
+          "path": "registry/base/button.stories.tsx",
+          "type": "registry:file",
+          "target": "components/ui/base/button.stories.tsx"
         }
       ]
     }

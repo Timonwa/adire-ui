@@ -148,6 +148,38 @@
 	--accent-soft: rgba(164, 74, 37, 0.14);
 	--danger: var(--color-danger-600);
 
+	/* Tone semantics — one slot set per tone so components (Button, Badge, Chip)
+	   speak variant × tone without touching primitives. Soft tints via
+	   color-mix so themes need no extra literals. */
+	--secondary: var(--color-secondary-600);
+	--secondary-strong: var(--color-secondary-700);
+	--secondary-soft: color-mix(in srgb, var(--color-secondary-600) 14%, transparent);
+	--on-secondary: #ffffff;
+
+	--neutral: var(--color-foundation-700);
+	--neutral-strong: var(--color-foundation-800);
+	--neutral-soft: color-mix(in srgb, var(--color-foundation-600) 14%, transparent);
+	--on-neutral: #ffffff;
+
+	--success: var(--color-success-600);
+	--success-strong: var(--color-success-700);
+	--success-soft: color-mix(in srgb, var(--color-success-600) 14%, transparent);
+	--on-success: #ffffff;
+
+	/* Warning solids take dark text — amber never carries white readably. */
+	--warning: var(--color-warning-400);
+	--warning-strong: var(--color-warning-500);
+	--warning-soft: color-mix(in srgb, var(--color-warning-500) 20%, transparent);
+	--on-warning: var(--color-warning-950);
+
+	--danger-strong: var(--color-danger-700);
+	--danger-soft: color-mix(in srgb, var(--color-danger-600) 14%, transparent);
+
+	--info: var(--color-info-600);
+	--info-strong: var(--color-info-700);
+	--info-soft: color-mix(in srgb, var(--color-info-600) 14%, transparent);
+	--on-info: #ffffff;
+
 	/* Status triads — what Alert, Badge, Toast, and form states share. */
 	--success-bg: var(--color-success-50);
 	--success-border: var(--color-success-300);
@@ -161,6 +193,16 @@
 	--info-bg: var(--color-info-50);
 	--info-border: var(--color-info-300);
 	--info-text: var(--color-info-700);
+
+	/* Soft-variant hover tints — mixed from the live tone vars, so they adapt
+	   to dark automatically and need no per-mode overrides. */
+	--accent-soft-hover: color-mix(in srgb, var(--accent) 22%, transparent);
+	--secondary-soft-hover: color-mix(in srgb, var(--secondary) 22%, transparent);
+	--neutral-soft-hover: color-mix(in srgb, var(--neutral) 22%, transparent);
+	--success-soft-hover: color-mix(in srgb, var(--success) 22%, transparent);
+	--warning-soft-hover: color-mix(in srgb, var(--warning) 30%, transparent);
+	--danger-soft-hover: color-mix(in srgb, var(--danger) 22%, transparent);
+	--info-soft-hover: color-mix(in srgb, var(--info) 22%, transparent);
 
 	/* Shadows — elevation ramp + purpose shadows, tinted to the primary hue. Raw
 	   names differ from the utility names (--elevation-*, --*-shadow) so the
@@ -220,6 +262,34 @@
 	--accent-soft: rgba(217, 139, 99, 0.16);
 	--danger: var(--color-danger-400);
 
+	--secondary: var(--color-secondary-400);
+	--secondary-strong: var(--color-secondary-300);
+	--secondary-soft: color-mix(in srgb, var(--color-secondary-400) 16%, transparent);
+	--on-secondary: var(--color-secondary-950);
+
+	--neutral: var(--color-foundation-300);
+	--neutral-strong: var(--color-foundation-200);
+	--neutral-soft: color-mix(in srgb, var(--color-foundation-400) 16%, transparent);
+	--on-neutral: var(--color-foundation-950);
+
+	--success: var(--color-success-400);
+	--success-strong: var(--color-success-300);
+	--success-soft: color-mix(in srgb, var(--color-success-400) 16%, transparent);
+	--on-success: var(--color-success-950);
+
+	--warning: var(--color-warning-300);
+	--warning-strong: var(--color-warning-200);
+	--warning-soft: color-mix(in srgb, var(--color-warning-400) 16%, transparent);
+	--on-warning: var(--color-warning-950);
+
+	--danger-strong: var(--color-danger-300);
+	--danger-soft: color-mix(in srgb, var(--color-danger-400) 16%, transparent);
+
+	--info: var(--color-info-400);
+	--info-strong: var(--color-info-300);
+	--info-soft: color-mix(in srgb, var(--color-info-400) 16%, transparent);
+	--on-info: var(--color-info-950);
+
 	--success-bg: rgba(39, 121, 70, 0.15);
 	--success-border: var(--color-success-800);
 	--success-text: var(--color-success-300);
@@ -269,6 +339,35 @@
 	--color-border-focus: var(--border-focus);
 
 	--color-accent: var(--accent);
+	--color-secondary: var(--secondary);
+	--color-secondary-strong: var(--secondary-strong);
+	--color-secondary-soft: var(--secondary-soft);
+	--color-on-secondary: var(--on-secondary);
+	--color-neutral-tone: var(--neutral);
+	--color-neutral-strong: var(--neutral-strong);
+	--color-neutral-soft: var(--neutral-soft);
+	--color-on-neutral: var(--on-neutral);
+	--color-success: var(--success);
+	--color-success-strong: var(--success-strong);
+	--color-success-soft: var(--success-soft);
+	--color-on-success: var(--on-success);
+	--color-warning: var(--warning);
+	--color-warning-strong: var(--warning-strong);
+	--color-warning-soft: var(--warning-soft);
+	--color-on-warning: var(--on-warning);
+	--color-danger-strong: var(--danger-strong);
+	--color-danger-soft: var(--danger-soft);
+	--color-info: var(--info);
+	--color-info-strong: var(--info-strong);
+	--color-info-soft: var(--info-soft);
+	--color-on-info: var(--on-info);
+	--color-accent-soft-hover: var(--accent-soft-hover);
+	--color-secondary-soft-hover: var(--secondary-soft-hover);
+	--color-neutral-soft-hover: var(--neutral-soft-hover);
+	--color-success-soft-hover: var(--success-soft-hover);
+	--color-warning-soft-hover: var(--warning-soft-hover);
+	--color-danger-soft-hover: var(--danger-soft-hover);
+	--color-info-soft-hover: var(--info-soft-hover);
 	--color-accent-strong: var(--accent-strong);
 	--color-accent-soft: var(--accent-soft);
 	--color-danger: var(--danger);
