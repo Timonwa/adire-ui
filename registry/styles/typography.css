@@ -1,7 +1,9 @@
 /* --- Typography ---
-   The type system: headings on the display face with a responsive scale,
-   readable body defaults, and correct inline semantics (code, kbd, quotes).
-   Sizes use clamp() so pages type-set themselves; utilities still override. */
+   The type system on top of preflight — which strips ALL type styling, so an
+   unstyled h1 renders like a paragraph and these defaults ARE the design.
+   They live in @layer base, so any utility (text-4xl, font-sans) still wins;
+   long-form content (markdown, CMS) gets its own prose treatment when that
+   ships. */
 
 @layer base {
 	h1,
@@ -18,6 +20,8 @@
 		text-wrap: balance;
 	}
 
+	/* Responsive by construction — clamp() scales phone → desktop with no
+	   breakpoints. Utilities override per instance; these carry the unstyled case. */
 	h1 {
 		font-size: clamp(2rem, 1.5rem + 2.5vw, 3rem);
 		letter-spacing: -0.02em;
@@ -58,7 +62,7 @@
 		font-weight: 600;
 	}
 
-	/* Inline code reads as a chip; block code is the component's concern. */
+	/* Inline code reads as a chip; block code is a component's concern. */
 	code,
 	kbd,
 	samp {
@@ -81,16 +85,34 @@
 		padding: 0.125em 0.375em;
 	}
 
-	blockquote {
-		border-left: 3px solid var(--color-accent);
-		padding-left: 1rem;
-		color: var(--color-muted);
-		font-style: italic;
+	/* Highlighted text in the brand tint, not the browser's yellow. */
+	mark {
+		background: var(--color-accent-soft);
+		color: var(--color-text);
+		border-radius: var(--radius-xs);
+		padding: 0.05em 0.2em;
+	}
+
+	abbr[title] {
+		text-decoration: underline dotted;
+		text-underline-offset: 2px;
+		cursor: help;
 	}
 
 	hr {
 		border: none;
 		border-top: 1px solid var(--color-border);
+	}
+
+	/* Browsers center-bold table headers; left-align and tone them instead. */
+	th {
+		text-align: left;
+		font-weight: 600;
+	}
+
+	caption {
+		color: var(--color-muted);
+		text-align: left;
 	}
 
 	/* Tabular numbers wherever digits align in columns. */
