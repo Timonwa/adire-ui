@@ -1,0 +1,188 @@
+import { useId } from "react";
+import type { ReactNode, SelectHTMLAttributes } from "react";
+import { cn } from "@/lib/utils/cn";
+
+export type SelectSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+
+/* Same height ladder as Input and Button — form rows sit flush. */
+const SIZES: Record<
+	SelectSize,
+	{ field: string; label: string; helper: string }
+> = {
+	xs: {
+		field: "h-7 py-0 ps-2.5 text-xs",
+		label: "text-xs",
+		helper: "text-[0.625rem]",
+	},
+	sm: { field: "h-8 py-0 ps-3 text-sm", label: "text-xs", helper: "text-xs" },
+	md: {
+		field: "h-10 py-0 ps-3.5 text-sm",
+		label: "text-sm",
+		helper: "text-xs",
+	},
+	lg: {
+		field: "h-11 py-0 ps-4 text-base",
+		label: "text-sm",
+		helper: "text-sm",
+	},
+	xl: {
+		field: "h-12 py-0 ps-4 text-base",
+		label: "text-base",
+		helper: "text-sm",
+	},
+	"2xl": {
+		field: "h-14 py-0 ps-5 text-lg",
+		label: "text-lg",
+		helper: "text-base",
+	},
+	"3xl": {
+		field: "h-16 py-0 ps-6 text-xl",
+		label: "text-xl",
+		helper: "text-lg",
+	},
+};
+
+export interface SelectProps extends Omit<
+	SelectHTMLAttributes<HTMLSelectElement>,
+	"size"
+> {
+	/** Visible label; when omitted, pass aria-label so the field still has a name. */
+	label?: ReactNode;
+	/** Muted helper line, wired via aria-describedby. */
+	description?: ReactNode;
+	/** Error message — sets aria-invalid, danger styling, and replaces the description. */
+	error?: ReactNode;
+	/** Renders a disabled empty first option ("Choose a country…"). */
+	placeholder?: string;
+	/** Options still arriving — disables the field and swaps the chevron for a spinner. */
+	loading?: boolean;
+	size?: SelectSize;
+}
+
+/**
+ * Native select with Input's anatomy — label, helper/error wiring, the height
+ * ladder — plus its own chevron (the native arrow can't be styled). Options
+ * are native children; searchable/custom pickers are the blocks-tier Dropdown.
+ */
+export function Select({
+	label,
+	description,
+	error,
+	placeholder,
+	loading = false,
+	size = "md",
+	className,
+	id,
+	disabled,
+	required,
+	defaultValue,
+	children,
+	...props
+}: SelectProps) {
+	const autoId = useId();
+	const selectId = id ?? autoId;
+	const helperId = `${selectId}-helper`;
+	const sizes = SIZES[size];
+	const hasHelper = Boolean(error ?? description);
+
+	const field = (
+		<span className="relative block">
+			<select
+				id={selectId}
+				disabled={disabled || loading}
+				aria-busy={loading || undefined}
+				required={required}
+				aria-invalid={error ? true : undefined}
+				aria-describedby={hasHelper ? helperId : undefined}
+				defaultValue={
+					defaultValue ??
+					(placeholder && props.value === undefined ? "" : undefined)
+				}
+				className={cn(
+					"w-full appearance-none pe-9",
+					sizes.field,
+					"aria-invalid:border-danger aria-invalid:focus:border-danger",
+					className,
+				)}
+				{...props}
+			>
+				{placeholder && (
+					<option value="" disabled>
+						{placeholder}
+					</option>
+				)}
+				{children}
+			</select>
+			{/* Own chevron (spinner while loading) — logical end position, so it mirrors in RTL. */}
+			{loading ? (
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					aria-hidden="true"
+					className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 animate-spin text-subtle"
+				>
+					<circle
+						className="opacity-25"
+						cx="12"
+						cy="12"
+						r="10"
+						stroke="currentColor"
+						strokeWidth="4"
+					/>
+					<path
+						className="opacity-75"
+						fill="currentColor"
+						d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"
+					/>
+				</svg>
+			) : (
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					strokeWidth="2"
+					strokeLinecap="round"
+					strokeLinejoin="round"
+					aria-hidden="true"
+					className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle"
+				>
+					<path d="m6 9 6 6 6-6" />
+				</svg>
+			)}
+		</span>
+	);
+
+	if (!label && !hasHelper) return field;
+
+	return (
+		<span className={cn("block", (disabled || loading) && "opacity-70")}>
+			{label && (
+				<label
+					htmlFor={selectId}
+					className={cn("mb-1.5 block font-medium text-text", sizes.label)}
+				>
+					{label}
+					{required && (
+						<span aria-hidden="true" className="text-danger">
+							{" "}
+							*
+						</span>
+					)}
+				</label>
+			)}
+			{field}
+			{hasHelper && (
+				<span
+					id={helperId}
+					className={cn(
+						"mt-1.5 block",
+						sizes.helper,
+						error ? "text-danger-text" : "text-muted",
+					)}
+				>
+					{error ?? description}
+				</span>
+			)}
+		</span>
+	);
+}

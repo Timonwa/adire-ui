@@ -358,6 +358,20 @@
 			]
 		},
 		{
+			"name": "select",
+			"type": "registry:ui",
+			"title": "Select",
+			"description": "Native select with Input's anatomy \u2014 label, helper/error wiring, the height ladder, own RTL-mirroring chevron. Custom pickers are the blocks-tier Dropdown.",
+			"registryDependencies": ["@timonwa/cn"],
+			"files": [
+				{
+					"path": "registry/base/select.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/select.tsx"
+				}
+			]
+		},
+		{
 			"name": "button",
 			"type": "registry:ui",
 			"title": "Button",
@@ -592,6 +606,20 @@
 					"path": "registry/base/radio.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/base/radio.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "select-story",
+			"type": "registry:item",
+			"title": "Select \u2014 Storybook story",
+			"description": "Optional: the Select story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/select"],
+			"files": [
+				{
+					"path": "registry/base/select.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/select.stories.tsx"
 				}
 			]
 		}

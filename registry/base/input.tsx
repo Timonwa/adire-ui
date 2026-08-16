@@ -10,16 +10,36 @@ const SIZES: Record<
 	{ field: string; label: string; helper: string }
 > = {
 	xs: {
-		field: "h-7 px-2.5 text-xs",
+		field: "h-7 py-0 px-2.5 text-xs",
 		label: "text-xs",
 		helper: "text-[0.625rem]",
 	},
-	sm: { field: "h-8 px-3 text-sm", label: "text-xs", helper: "text-xs" },
-	md: { field: "h-10 px-3.5 text-sm", label: "text-sm", helper: "text-xs" },
-	lg: { field: "h-11 px-4 text-base", label: "text-sm", helper: "text-sm" },
-	xl: { field: "h-12 px-4 text-base", label: "text-base", helper: "text-sm" },
-	"2xl": { field: "h-14 px-5 text-lg", label: "text-lg", helper: "text-base" },
-	"3xl": { field: "h-16 px-6 text-xl", label: "text-xl", helper: "text-lg" },
+	sm: { field: "h-8 py-0 px-3 text-sm", label: "text-xs", helper: "text-xs" },
+	md: {
+		field: "h-10 py-0 px-3.5 text-sm",
+		label: "text-sm",
+		helper: "text-xs",
+	},
+	lg: {
+		field: "h-11 py-0 px-4 text-base",
+		label: "text-sm",
+		helper: "text-sm",
+	},
+	xl: {
+		field: "h-12 py-0 px-4 text-base",
+		label: "text-base",
+		helper: "text-sm",
+	},
+	"2xl": {
+		field: "h-14 py-0 px-5 text-lg",
+		label: "text-lg",
+		helper: "text-base",
+	},
+	"3xl": {
+		field: "h-16 py-0 px-6 text-xl",
+		label: "text-xl",
+		helper: "text-lg",
+	},
 };
 
 export interface InputProps extends Omit<
