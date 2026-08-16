@@ -260,6 +260,20 @@
 			]
 		},
 		{
+			"name": "icon-button",
+			"type": "registry:ui",
+			"title": "Icon button",
+			"description": "Square button for a single icon \u2014 composes buttonClasses so it always matches Button; the required label is the screen reader's text.",
+			"registryDependencies": ["@timonwa/button"],
+			"files": [
+				{
+					"path": "registry/base/icon-button.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/icon-button.tsx"
+				}
+			]
+		},
+		{
 			"name": "button",
 			"type": "registry:ui",
 			"title": "Button",
@@ -396,6 +410,20 @@
 					"path": "registry/base/icon-badge.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/base/icon-badge.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "icon-button-story",
+			"type": "registry:item",
+			"title": "Icon button \u2014 Storybook story",
+			"description": "Optional: the IconButton story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@timonwa/icon-button"],
+			"files": [
+				{
+					"path": "registry/base/icon-button.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/icon-button.stories.tsx"
 				}
 			]
 		}
