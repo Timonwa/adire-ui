@@ -151,6 +151,22 @@
       ]
     },
     {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "Identity fallback ladder: image \u2192 initials \u2192 silhouette. Auto tone derives a stable color per name; a failed image falls back to initials automatically.",
+      "registryDependencies": [
+        "@timonwa/cn"
+      ],
+      "files": [
+        {
+          "path": "registry/base/avatar.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/base/avatar.tsx"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
@@ -179,6 +195,22 @@
           "path": "registry/base/button.stories.tsx",
           "type": "registry:file",
           "target": "components/ui/base/button.stories.tsx"
+        }
+      ]
+    },
+    {
+      "name": "avatar-story",
+      "type": "registry:item",
+      "title": "Avatar \u2014 Storybook story",
+      "description": "Optional: the Avatar story with interaction tests, for projects that run Storybook.",
+      "registryDependencies": [
+        "@timonwa/avatar"
+      ],
+      "files": [
+        {
+          "path": "registry/base/avatar.stories.tsx",
+          "type": "registry:file",
+          "target": "components/ui/base/avatar.stories.tsx"
         }
       ]
     }
