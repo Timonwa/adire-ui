@@ -1,12 +1,102 @@
+/* --- Typography ---
+   The type system: headings on the display face with a responsive scale,
+   readable body defaults, and correct inline semantics (code, kbd, quotes).
+   Sizes use clamp() so pages type-set themselves; utilities still override. */
+
 @layer base {
 	h1,
 	h2,
-	h3 {
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-family: var(--font-display);
+		font-weight: 700;
 		color: var(--color-text);
 		line-height: 1.2;
+		/* Headings never orphan a single word onto the last line. */
+		text-wrap: balance;
+	}
+
+	h1 {
+		font-size: clamp(2rem, 1.5rem + 2.5vw, 3rem);
+		letter-spacing: -0.02em;
+	}
+
+	h2 {
+		font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
+		letter-spacing: -0.015em;
+	}
+
+	h3 {
+		font-size: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
+		letter-spacing: -0.01em;
+	}
+
+	h4 {
+		font-size: 1.125rem;
+	}
+
+	h5,
+	h6 {
+		font-size: 1rem;
 	}
 
 	p {
-		line-height: 1.5;
+		line-height: 1.6;
+		/* Avoid awkward last lines where the browser supports it. */
+		text-wrap: pretty;
+	}
+
+	small {
+		font-size: 0.875rem;
+		color: var(--color-muted);
+	}
+
+	strong,
+	b {
+		font-weight: 600;
+	}
+
+	/* Inline code reads as a chip; block code is the component's concern. */
+	code,
+	kbd,
+	samp {
+		font-family: var(--font-mono);
+		font-size: 0.875em;
+	}
+
+	:not(pre) > code {
+		background: var(--color-bg-subtle);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		padding: 0.125em 0.375em;
+	}
+
+	kbd {
+		background: var(--color-bg-subtle);
+		border: 1px solid var(--color-border-strong);
+		border-bottom-width: 2px;
+		border-radius: var(--radius-sm);
+		padding: 0.125em 0.375em;
+	}
+
+	blockquote {
+		border-left: 3px solid var(--color-accent);
+		padding-left: 1rem;
+		color: var(--color-muted);
+		font-style: italic;
+	}
+
+	hr {
+		border: none;
+		border-top: 1px solid var(--color-border);
+	}
+
+	/* Tabular numbers wherever digits align in columns. */
+	table,
+	time,
+	[data-numeric] {
+		font-variant-numeric: tabular-nums;
 	}
 }

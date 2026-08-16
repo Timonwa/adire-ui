@@ -7,17 +7,13 @@
       "name": "styles",
       "type": "registry:item",
       "title": "Styles",
-      "description": "The house stylesheet structure — globals.css importing themes (semantic token contract, light + dark), base (element defaults), typography, and utilities. Install once per app, then swap the token values for the app's palette.",
+      "description": "The house stylesheet structure — globals.css importing themes.css (the token contract), base, typography, animations, utilities, and components. Defaults to the lilac theme; install a different theme in the same command to pick another: `add @timonwa/styles @timonwa/theme-ocean`.",
+      "registryDependencies": ["@timonwa/theme-lilac"],
       "files": [
         {
           "path": "registry/styles/globals.css",
           "type": "registry:file",
           "target": "~/src/styles/globals.css"
-        },
-        {
-          "path": "registry/styles/themes.css",
-          "type": "registry:file",
-          "target": "~/src/styles/themes.css"
         },
         {
           "path": "registry/styles/base.css",
@@ -53,7 +49,7 @@
       "description": "Muted purple on lilac neutrals — the default theme. Installs over themes.css.",
       "files": [
         {
-          "path": "registry/styles/themes.css",
+          "path": "registry/styles/themes/lilac.css",
           "type": "registry:file",
           "target": "~/src/styles/themes.css"
         }

@@ -1,19 +1,38 @@
-@layer base {
-	*,
-	*::before,
-	*::after {
-		box-sizing: border-box;
-	}
+/* --- Base ---
+   Element defaults layered on top of Tailwind's preflight. Preflight already
+   handles box-sizing, margin/list/button resets, and media defaults — this file
+   only adds what preflight doesn't. */
 
-	/* Anything targeted by a fragment link clears a fixed header when scrolled to. */
-	[id] {
-		scroll-margin-top: 5rem;
+@layer base {
+	html {
+		/* Stop iOS Safari inflating text in landscape. */
+		-webkit-text-size-adjust: 100%;
+		/* Kill the gray tap flash on mobile — components show their own states. */
+		-webkit-tap-highlight-color: transparent;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
 		html {
 			scroll-behavior: smooth;
 		}
+	}
+
+	/* Respect reduced motion globally — every animation and transition collapses
+	   to near-instant instead of being individually opted out. */
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
+	}
+
+	/* Anything targeted by a fragment link clears a fixed header when scrolled to. */
+	[id] {
+		scroll-margin-top: 5rem;
 	}
 
 	html,
@@ -28,8 +47,20 @@
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
 		transition:
-			background-color 250ms ease-in-out,
-			color 250ms ease-in-out;
+			background-color var(--duration-base) ease-in-out,
+			color var(--duration-base) ease-in-out;
+	}
+
+	/* Selection in the brand tint. */
+	::selection {
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+	}
+
+	/* One focus language everywhere; components refine with focus-ring. */
+	:focus-visible {
+		outline: 2px solid var(--color-border-focus);
+		outline-offset: 2px;
 	}
 
 	a {
@@ -37,17 +68,33 @@
 		text-decoration: none;
 	}
 
-	ul {
-		list-style: none;
-		padding: 0;
-		margin: 0;
+	/* Disabled anything reads as disabled. */
+	:disabled,
+	[aria-disabled="true"] {
+		cursor: not-allowed;
+	}
+
+	/* Form controls inherit the app's font and never fall back to UA styling. */
+	input,
+	textarea,
+	select {
+		font: inherit;
+		color: inherit;
+	}
+
+	::placeholder {
+		color: var(--color-subtle);
+		opacity: 1;
 	}
 
 	button {
-		font-family: inherit;
-		background: none;
-		border: none;
-		color: inherit;
 		cursor: pointer;
+	}
+
+	/* Media never overflows its container. */
+	img,
+	video {
+		height: auto;
+		max-width: 100%;
 	}
 }

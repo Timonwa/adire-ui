@@ -2,6 +2,38 @@
    Single-purpose classes components and apps compose with Tailwind utilities.
    Motion tokens and keyframes live in animations.css; tokens in themes.css. */
 
+/* Hide scrollbars while keeping the element scrollable (carousels, chip rows). */
+@utility scrollbar-none {
+	-ms-overflow-style: none;
+	scrollbar-width: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+}
+
+/* Press feedback for tactile controls — pair with a hover state. */
+@utility press-scale {
+	transition: transform var(--duration-fast) var(--ease-out-expo);
+
+	&:active {
+		transform: scale(0.97);
+	}
+}
+
+/* Skeleton loading surface — shimmer over the subtle background. */
+@utility skeleton {
+	background: linear-gradient(
+		90deg,
+		var(--color-bg-subtle) 25%,
+		var(--color-accent-soft) 50%,
+		var(--color-bg-subtle) 75%
+	);
+	background-size: 200% 100%;
+	animation: var(--animate-shimmer);
+	border-radius: var(--radius-md);
+}
+
 /* Focus ring for keyboard nav. */
 @utility focus-ring {
 	&:focus-visible {

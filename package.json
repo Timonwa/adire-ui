@@ -5,7 +5,7 @@
   "description": "Timonwa's shadcn-style component registry \u2014 components install into your app as source you own.",
   "scripts": {
     "build": "shadcn build --output r",
-    "check:css": "for f in registry/styles/globals.css registry/styles/themes/*.css; do tailwindcss -i $f -o /dev/null || exit 1; done",
+    "check:css": "bash scripts/check-css.sh",
     "verify": "pnpm check:css && pnpm build"
   },
   "devDependencies": {
