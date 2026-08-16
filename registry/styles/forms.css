@@ -14,6 +14,47 @@
 		opacity: 0.5;
 	}
 
+	/* Text fields — a bare input looks designed: token border, comfortable
+	   padding, hover feedback, and a soft focus ring replacing the generic
+	   outline. :where() keeps specificity at zero so the Input component and
+	   utilities override cleanly. */
+	input:where(
+			:not(
+					[type="checkbox"],
+					[type="radio"],
+					[type="range"],
+					[type="file"],
+					[type="button"],
+					[type="submit"],
+					[type="reset"],
+					[type="color"]
+				)
+		),
+	select,
+	textarea {
+		padding: 0.5rem 0.75rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-md);
+		background: var(--color-surface-raised);
+		transition:
+			border-color var(--duration-fast) ease,
+			box-shadow var(--duration-fast) ease;
+	}
+
+	input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])):hover:not(:disabled, :focus),
+	select:hover:not(:disabled, :focus),
+	textarea:hover:not(:disabled, :focus) {
+		border-color: var(--color-accent);
+	}
+
+	input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])):focus,
+	select:focus,
+	textarea:focus {
+		outline: none;
+		border-color: var(--color-border-focus);
+		box-shadow: 0 0 0 3px var(--color-accent-soft);
+	}
+
 	/* Checkboxes and radios — sized and aligned; color comes from accent-color.
 	   Hover gets a soft halo (box-shadow paints outside the native drawing, so
 	   it works without redrawing the control). */

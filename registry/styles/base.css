@@ -9,6 +9,12 @@
 		-webkit-text-size-adjust: 100%;
 		/* Kill the gray tap flash on mobile — components show their own states. */
 		-webkit-tap-highlight-color: transparent;
+		/* Native scrollbars, pickers, and popups follow the theme. */
+		color-scheme: light;
+	}
+
+	[data-theme="dark"] {
+		color-scheme: dark;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
