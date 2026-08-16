@@ -1,47 +1,63 @@
-/* Theme: ember — warm terracotta on sandstone neutrals.
-   Architecture: Layer 1 primitives (full 50–950 scales) → Layer 2 semantics
-   (purpose-named, light + dark). Components style against SEMANTIC tokens only;
-   a theme swaps the primitives and remaps a handful of semantics. */
+/* Theme: ember — warm terracotta with golden olive, on sand-tinted foundations.
+   Each theme is a worked example of a project's design system built ON TOP of
+   Tailwind: the brand registers role-named ramps (primary, secondary,
+   foundation) as real Tailwind tokens next to Tailwind's untouched defaults,
+   and a semantic layer (light + dark) maps roles onto them. Components style
+   against SEMANTIC tokens only. */
 
 /* ============================================================
-   Layer 1 — Primitives. Components never use these directly.
+   Layer 1 — The brand, registered on top of Tailwind. Everything here is
+   additive except the font wiring (an override by design): Tailwind's own
+   palettes, radius, and scales all stay available. Utilities work for every
+   ramp: bg-primary-500, text-secondary-700, border-foundation-200, …
    ============================================================ */
 @theme {
 	/* Fonts — expose the custom properties from your font loader (e.g. next/font).
 	   --font-display exists so headings can take a display face; it falls back to
 	   the sans stack until an app sets one. */
-	--font-sans:
-		var(--font-family, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
-	--font-display: var(--font-family-display, var(--font-family, ui-sans-serif)),
-		ui-sans-serif, system-ui, sans-serif;
-	--font-mono:
-		var(--font-family-mono, ui-monospace), ui-monospace, "SF Mono", monospace;
+	--font-sans: var(--font-family, ui-sans-serif), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	--font-display: var(--font-family-display, var(--font-family, ui-sans-serif)), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	--font-mono: var(--font-family-mono, ui-monospace), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
-	/* Accent — the brand hue. */
-	--color-accent-50: #faf3ee;
-	--color-accent-100: #f4e8e0;
-	--color-accent-200: #ecd4c4;
-	--color-accent-300: #dfb598;
-	--color-accent-400: #d98b63;
-	--color-accent-500: #c2683f;
-	--color-accent-600: #a44a25;
-	--color-accent-700: #8a3c1e;
-	--color-accent-800: #70311c;
-	--color-accent-900: #5c2a1b;
-	--color-accent-950: #33140b;
+	/* Primary — the brand's leading hue. */
+	--color-primary-50: #faf3ee;
+	--color-primary-100: #f4e8e0;
+	--color-primary-200: #ecd4c4;
+	--color-primary-300: #dfb598;
+	--color-primary-400: #d98b63;
+	--color-primary-500: #c2683f;
+	--color-primary-600: #a44a25;
+	--color-primary-700: #8a3c1e;
+	--color-primary-800: #70311c;
+	--color-primary-900: #5c2a1b;
+	--color-primary-950: #33140b;
 
-	/* Neutral — grays tinted toward the brand hue. */
-	--color-neutral-50: #faf8f7;
-	--color-neutral-100: #f2eeec;
-	--color-neutral-200: #e5dedb;
-	--color-neutral-300: #d1c7c2;
-	--color-neutral-400: #a99d97;
-	--color-neutral-500: #837770;
-	--color-neutral-600: #6b6058;
-	--color-neutral-700: #554b45;
-	--color-neutral-800: #403833;
-	--color-neutral-900: #2c2521;
-	--color-neutral-950: #1a1512;
+	/* Secondary — the supporting hue. */
+	--color-secondary-50: #faf7ee;
+	--color-secondary-100: #f4ecd7;
+	--color-secondary-200: #e7d7a9;
+	--color-secondary-300: #d7bd77;
+	--color-secondary-400: #c5a04e;
+	--color-secondary-500: #ac8534;
+	--color-secondary-600: #8f6a28;
+	--color-secondary-700: #715222;
+	--color-secondary-800: #5b4220;
+	--color-secondary-900: #4b371f;
+	--color-secondary-950: #2a1d0e;
+
+	/* Foundation — the brand's grays, visibly tinted toward the primary hue
+	   (Tailwind's own neutral/gray/slate/stone/zinc remain untouched). */
+	--color-foundation-50: #faf7f5;
+	--color-foundation-100: #f3ece8;
+	--color-foundation-200: #e6dad3;
+	--color-foundation-300: #d2bfb4;
+	--color-foundation-400: #ab9285;
+	--color-foundation-500: #857065;
+	--color-foundation-600: #6c5a51;
+	--color-foundation-700: #55463f;
+	--color-foundation-800: #3e332e;
+	--color-foundation-900: #2a221e;
+	--color-foundation-950: #191411;
 
 	/* Status hues — consistent across all themes. */
 	--color-success-50: #f2f9f4;
@@ -92,13 +108,7 @@
 	--color-info-900: #1e3e57;
 	--color-info-950: #132837;
 
-	/* Radius scale — one token edit moves an app between sharp and pill. */
-	--radius-xs: 0.125rem;
-	--radius-sm: 0.25rem;
-	--radius-md: 0.5rem;
-	--radius-lg: 0.75rem;
-	--radius-xl: 1rem;
-	--radius-2xl: 1.5rem;
+	/* Radius — Tailwind's default rounded-* scale stays intact; pill is additive. */
 	--radius-pill: 3.125rem;
 }
 
@@ -108,10 +118,10 @@
    ============================================================ */
 :root {
 	/* Surfaces. */
-	--bg: var(--color-accent-100);
-	--bg-subtle: var(--color-accent-50);
+	--bg: var(--color-primary-100);
+	--bg-subtle: var(--color-primary-50);
 	--surface: rgba(252, 248, 244, 0.18);
-	--surface-raised: #faf8f7;
+	--surface-raised: var(--color-foundation-50);
 	--overlay: rgba(26, 21, 18, 0.5);
 	--glass-bg: rgba(252, 248, 244, 0.14);
 	--glass-border: rgba(252, 248, 244, 0.45);
@@ -120,21 +130,21 @@
 
 	/* Text. */
 	--text: #3b3330;
-	--muted: var(--color-neutral-600);
-	--subtle: var(--color-neutral-500);
-	--disabled: var(--color-neutral-400);
+	--muted: var(--color-foundation-600);
+	--subtle: var(--color-foundation-500);
+	--disabled: var(--color-foundation-400);
 	--on-accent: #ffffff;
 	--on-danger: #ffffff;
-	--link: var(--color-accent-600);
+	--link: var(--color-primary-600);
 
 	/* Borders. */
-	--border: var(--color-neutral-200);
-	--border-strong: var(--color-neutral-300);
-	--border-focus: var(--color-accent-600);
+	--border: var(--color-foundation-200);
+	--border-strong: var(--color-foundation-300);
+	--border-focus: var(--color-primary-600);
 
 	/* Interactive. */
-	--accent: var(--color-accent-600);
-	--accent-strong: var(--color-accent-700);
+	--accent: var(--color-primary-600);
+	--accent-strong: var(--color-primary-700);
 	--accent-soft: rgba(164, 74, 37, 0.14);
 	--danger: var(--color-danger-600);
 
@@ -152,9 +162,9 @@
 	--info-border: var(--color-info-300);
 	--info-text: var(--color-info-700);
 
-	/* Shadows — elevation ramp + purpose shadows, tinted to the accent. Raw names
-	   differ from the utility names (--elevation-*, --*-shadow) so the @theme
-	   inline mapping below can't be circular. */
+	/* Shadows — elevation ramp + purpose shadows, tinted to the primary hue. Raw
+	   names differ from the utility names (--elevation-*, --*-shadow) so the
+	   @theme inline mapping below can't be circular. */
 	--elevation-1: 0 1px 3px rgba(164, 74, 37, 0.08);
 	--elevation-2: 0 4px 12px rgba(164, 74, 37, 0.1);
 	--elevation-3: 0 10px 32px rgba(164, 74, 37, 0.12);
@@ -181,7 +191,7 @@
 /* Dark mode — semantic remapping only; primitives and components never change. */
 [data-theme="dark"] {
 	--bg: #191010;
-	--bg-subtle: var(--color-neutral-950);
+	--bg-subtle: var(--color-foundation-950);
 	--surface: rgba(46, 30, 24, 0.35);
 	--surface-raised: #2b1e17;
 	--overlay: rgba(0, 0, 0, 0.6);
@@ -192,18 +202,18 @@
 
 	--text: #eee0d8;
 	--muted: #a4928a;
-	--subtle: var(--color-neutral-500);
-	--disabled: var(--color-neutral-700);
+	--subtle: var(--color-foundation-500);
+	--disabled: var(--color-foundation-700);
 	--on-accent: #191010;
 	--on-danger: #2b0908;
-	--link: var(--color-accent-400);
+	--link: var(--color-primary-400);
 
-	--border: var(--color-neutral-800);
-	--border-strong: var(--color-neutral-700);
-	--border-focus: var(--color-accent-400);
+	--border: var(--color-foundation-800);
+	--border-strong: var(--color-foundation-700);
+	--border-focus: var(--color-primary-400);
 
-	--accent: var(--color-accent-400);
-	--accent-strong: var(--color-accent-300);
+	--accent: var(--color-primary-400);
+	--accent-strong: var(--color-primary-300);
 	--accent-soft: rgba(217, 139, 99, 0.16);
 	--danger: var(--color-danger-400);
 
