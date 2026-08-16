@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "theme-script",
+  "title": "Theme script",
+  "description": "Sets [data-theme] before first paint so dark-mode visitors never see a white flash; ships applyThemeMode for the runtime toggle.",
+  "files": [
+    {
+      "path": "registry/base/theme-script.tsx",
+      "content": "export type ThemeMode = \"light\" | \"dark\" | \"system\";\n\nexport interface ThemeScriptProps {\n\t/** Used when nothing is stored yet — \"system\" follows the OS setting. */\n\tdefaultMode?: ThemeMode;\n\t/** localStorage key holding the user's choice. */\n\tstorageKey?: string;\n}\n\n/**\n * Sets [data-theme] on <html> BEFORE first paint, so a dark-mode visitor never\n * sees a white flash. Render it in <head> (Next.js: in the root layout) —\n * anything that runs after hydration is already too late.\n *\n * The theme toggle itself is app state; this only resolves the initial value.\n */\nexport function ThemeScript({\n\tdefaultMode = \"system\",\n\tstorageKey = \"theme\",\n}: ThemeScriptProps) {\n\t/* Inlined and self-invoking: it must run synchronously during parse. */\n\tconst script = `(function(){try{var s=localStorage.getItem(${JSON.stringify(storageKey)});var d=${JSON.stringify(defaultMode)};var m=s||d;if(m===\"system\"){m=matchMedia(\"(prefers-color-scheme: dark)\").matches?\"dark\":\"light\"}document.documentElement.setAttribute(\"data-theme\",m)}catch(e){document.documentElement.setAttribute(\"data-theme\",\"light\")}})()`;\n\n\t// biome-ignore lint/security/noDangerouslySetInnerHtml: inline script by design\n\treturn <script dangerouslySetInnerHTML={{ __html: script }} />;\n}\n\n/**\n * Applies and persists a mode at runtime — pair it with your toggle UI.\n * Returns the resolved mode (\"system\" becomes light or dark).\n */\nexport function applyThemeMode(\n\tmode: ThemeMode,\n\tstorageKey = \"theme\",\n): \"light\" | \"dark\" {\n\tconst resolved =\n\t\tmode === \"system\"\n\t\t\t? window.matchMedia(\"(prefers-color-scheme: dark)\").matches\n\t\t\t\t? \"dark\"\n\t\t\t\t: \"light\"\n\t\t\t: mode;\n\tdocument.documentElement.setAttribute(\"data-theme\", resolved);\n\ttry {\n\t\tlocalStorage.setItem(storageKey, mode);\n\t} catch {\n\t\t/* Private browsing or blocked storage — the attribute still applied. */\n\t}\n\treturn resolved;\n}\n",
+      "type": "registry:ui",
+      "target": "components/ui/base/theme-script.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

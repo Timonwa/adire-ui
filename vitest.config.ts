@@ -16,6 +16,7 @@ export default defineConfig({
 				],
 				test: {
 					name: "storybook",
+					include: ["registry/**/*.stories.tsx"],
 					browser: {
 						enabled: true,
 						provider: playwright(),
@@ -23,6 +24,29 @@ export default defineConfig({
 						instances: [{ browser: "chromium" }],
 					},
 					setupFiles: [".storybook/vitest.setup.ts"],
+				},
+			},
+			{
+				/* Unit tests for non-visual logic — stories cover everything visual. */
+				resolve: {
+					alias: {
+						"@/lib/utils/cn": fileURLToPath(
+							new URL("./registry/lib/cn.ts", import.meta.url),
+						),
+						"@/components/ui": fileURLToPath(
+							new URL("./registry", import.meta.url),
+						),
+					},
+				},
+				test: {
+					name: "unit",
+					include: ["registry/**/*.test.ts"],
+					browser: {
+						enabled: true,
+						provider: playwright(),
+						headless: true,
+						instances: [{ browser: "chromium" }],
+					},
 				},
 			},
 		],

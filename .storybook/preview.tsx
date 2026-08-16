@@ -34,7 +34,7 @@ const preview: Preview = {
 			toolbar: {
 				title: "Brand",
 				icon: "paintbrush",
-				items: ["lilac", "ocean", "ember", "slate"],
+				items: ["ember", "lilac", "ocean", "slate"],
 				dynamicTitle: true,
 			},
 		},

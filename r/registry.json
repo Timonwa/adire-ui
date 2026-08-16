@@ -484,6 +484,19 @@
 			]
 		},
 		{
+			"name": "theme-script",
+			"type": "registry:ui",
+			"title": "Theme script",
+			"description": "Sets [data-theme] before first paint so dark-mode visitors never see a white flash; ships applyThemeMode for the runtime toggle.",
+			"files": [
+				{
+					"path": "registry/base/theme-script.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/theme-script.tsx"
+				}
+			]
+		},
+		{
 			"name": "button",
 			"type": "registry:ui",
 			"title": "Button",
