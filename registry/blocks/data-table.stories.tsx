@@ -497,7 +497,10 @@ export const RowsPerPageIsReset: Story = {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Go to page 4" }));
 		await expect(canvas.getByText("4\u20134 of 4")).toBeVisible();
-		await userEvent.selectOptions(canvas.getByLabelText("Rows per page"), "2");
+		await userEvent.click(
+			canvas.getByRole("combobox", { name: "Rows per page" }),
+		);
+		await userEvent.click(canvas.getByRole("option", { name: "2" }));
 		await expect(canvas.getByText("1\u20132 of 4")).toBeVisible();
 	},
 };

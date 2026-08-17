@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { ElementType, ReactNode } from "react";
-import { Select } from "@/components/ui/base/select";
+import { Dropdown } from "@/components/ui/blocks/dropdown";
 import { cn } from "@/lib/utils/cn";
 import {
 	Pagination,
@@ -175,24 +175,23 @@ export function PageBar<Item>({
 		>
 			<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
 				{rowsPerPageOptions.length > 0 && (
-					<label className="flex items-center gap-1.5">
+					<span className="flex items-center gap-1.5">
 						{rowsPerPageLabel}
-						<Select
+						{/* The blocks-tier Dropdown, not a native select: this sits in a bar
+						    rather than a form, and the panel needs the top layer to escape
+						    the table's own scroll box. */}
+						<Dropdown
 							aria-label={rowsPerPageLabel}
 							size="xs"
-							value={paging.perPage}
-							onChange={(event) =>
-								paging.setPerPage(Number(event.target.value))
-							}
-							className="w-auto"
-						>
-							{options.map((option) => (
-								<option key={option} value={option}>
-									{option}
-								</option>
-							))}
-						</Select>
-					</label>
+							align="start"
+							value={String(paging.perPage)}
+							onChange={(next) => paging.setPerPage(Number(next))}
+							items={options.map((option) => ({
+								value: String(option),
+								label: String(option),
+							}))}
+						/>
+					</span>
 				)}
 				{rowCount === false ? null : (
 					<p>

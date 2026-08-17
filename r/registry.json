@@ -741,8 +741,8 @@
 			"description": "The paging DataTable and DataGrid both run on: the usePaging hook (uncontrolled by default, controlled when the server pages, with the page clamped so a shrinking list never leaves you past the end) and the PageBar it renders — the item count, the rows-per-page control, and the Pagination block. Installed with either; not meant to be used directly.",
 			"registryDependencies": [
 				"@adire/cn",
-				"@adire/pagination",
-				"@adire/select"
+				"@adire/dropdown",
+				"@adire/pagination"
 			],
 			"files": [
 				{
@@ -777,6 +777,21 @@
 					"path": "registry/blocks/state-shared.tsx",
 					"type": "registry:ui",
 					"target": "components/ui/blocks/state-shared.tsx"
+				}
+			]
+		},
+		{
+			"name": "dropdown",
+			"type": "registry:ui",
+			"title": "Dropdown",
+			"description": "Choose one value from a list, in a panel the library draws rather than the browser — for outside forms, where a native select cannot be styled to match: a table's rows-per-page, a sort order, a view switch. Implements the ARIA select-only combobox pattern, so focus never leaves the trigger and nothing has to put it back: arrows move, Home and End jump, Enter and Space choose, Escape closes, typing jumps to a label, Tab closes and moves on, and disabled options are stepped over. The panel lives in the top layer, so a scroll box cannot clip it, and Floating UI flips it when there is no room below. Its field anatomy is Select's, to the pixel.",
+			"dependencies": ["@floating-ui/dom"],
+			"registryDependencies": ["@adire/cn"],
+			"files": [
+				{
+					"path": "registry/blocks/dropdown.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/dropdown.tsx"
 				}
 			]
 		},
@@ -1480,6 +1495,20 @@
 					"path": "registry/blocks/stepper.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/blocks/stepper.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "dropdown-story",
+			"type": "registry:item",
+			"title": "Dropdown — Storybook story",
+			"description": "Optional: the Dropdown story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/dropdown", "@adire/select"],
+			"files": [
+				{
+					"path": "registry/blocks/dropdown.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/dropdown.stories.tsx"
 				}
 			]
 		}
