@@ -2,6 +2,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { Avatar } from "@/components/ui/base/avatar";
 
+/* Generated, not fetched: a remote portrait would make these stories depend on
+   somebody else's uptime, and the tests run in CI. */
+const PORTRAIT =
+	"data:image/svg+xml;utf8," +
+	encodeURIComponent(
+		`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9b3d1"/><stop offset="1" stop-color="#7c5b83"/></linearGradient></defs><rect width="128" height="128" fill="url(#b)"/><circle cx="64" cy="48" r="22" fill="#f7f3f8"/><path d="M22 128c0-25 19-42 42-42s42 17 42 42z" fill="#f7f3f8"/></svg>`,
+	);
+
 const meta = {
 	title: "Base/Avatar",
 	component: Avatar,
@@ -71,7 +79,7 @@ export const Initials: Story = {
 
 export const WithImage: Story = {
 	args: {
-		src: "https://api.dicebear.com/9.x/avataaars/svg?seed=Ada",
+		src: PORTRAIT,
 		name: "Ada Lovelace",
 	},
 	play: async ({ canvasElement }) => {
