@@ -2,7 +2,7 @@
 	"name": "adire-ui",
 	"version": "0.0.0",
 	"private": true,
-	"description": "Adire UI \u2014 a themeable component registry for React and Tailwind CSS; components install into your app as source you own.",
+	"description": "Adire UI — a themeable component registry for React and Tailwind CSS; components install into your app as source you own.",
 	"scripts": {
 		"build": "node scripts/clean-registry-output.mjs && shadcn build --output r",
 		"check:css": "bash scripts/check-css.sh",
@@ -12,6 +12,7 @@
 		"build-storybook": "node scripts/build-storybook-themes.mjs && storybook build",
 		"typecheck": "tsc --noEmit",
 		"test": "node scripts/build-storybook-themes.mjs && vitest run",
+		"test:coverage": "node scripts/build-storybook-themes.mjs && vitest run --coverage",
 		"format": "prettier --write .",
 		"check:format": "prettier --check ."
 	},
@@ -26,6 +27,7 @@
 		"@types/react-dom": "^19.2.4",
 		"@vitest/browser": "^4.1.10",
 		"@vitest/browser-playwright": "^4.1.10",
+		"@vitest/coverage-v8": "^4.1.10",
 		"clsx": "^2.1.1",
 		"playwright": "^1.62.1",
 		"prettier": "^3.9.6",

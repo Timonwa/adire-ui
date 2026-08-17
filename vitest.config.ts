@@ -7,6 +7,18 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
    in a real browser and runs its play function; a11y violations fail the run. */
 export default defineConfig({
 	test: {
+		/* Coverage measures the components, not the stories that exercise them: a
+		   story file is the test, so counting it would report its own execution. */
+		coverage: {
+			provider: "v8",
+			include: ["registry/**/*.{ts,tsx}"],
+			exclude: [
+				"registry/**/*.stories.tsx",
+				"registry/**/*.test.ts",
+				"registry/styles/**",
+			],
+			reporter: ["text", "html"],
+		},
 		projects: [
 			{
 				plugins: [
