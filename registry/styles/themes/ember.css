@@ -159,10 +159,11 @@
 	--on-accent: #ffffff;
 	--on-danger: #ffffff;
 	--link: var(--color-primary-600);
+	--link-hover: var(--color-primary-700);
 
 	/* Borders. */
 	--border: var(--color-foundation-300);
-	--border-strong: var(--color-foundation-400);
+	--border-strong: var(--color-foundation-500);
 	--border-focus: var(--color-primary-600);
 
 	/* Interactive. */
@@ -217,7 +218,7 @@
 	--success-text: var(--color-success-700);
 	--warning-bg: var(--color-warning-50);
 	--warning-border: var(--color-warning-300);
-	--warning-text: var(--color-warning-700);
+	--warning-text: var(--color-warning-800);
 	--danger-bg: var(--color-danger-50);
 	--danger-border: var(--color-danger-300);
 	--danger-text: var(--color-danger-700);
@@ -289,9 +290,10 @@
 	--on-accent: #191010;
 	--on-danger: #2b0908;
 	--link: var(--color-primary-400);
+	--link-hover: var(--color-primary-300);
 
 	--border: var(--color-foundation-800);
-	--border-strong: var(--color-foundation-700);
+	--border-strong: var(--color-foundation-500);
 	--border-focus: var(--color-primary-400);
 
 	--accent: var(--color-primary-400);
@@ -379,6 +381,7 @@
 	--color-on-accent: var(--on-accent);
 	--color-on-danger: var(--on-danger);
 	--color-link: var(--link);
+	--color-link-hover: var(--link-hover);
 
 	--color-border: var(--border);
 	--color-border-strong: var(--border-strong);
