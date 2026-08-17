@@ -116,7 +116,16 @@ export function Image({
 			)}
 		>
 			{showFallback ? (
-				(fallback ?? <FallbackFrame />)
+				/* Keep the alt when the image fails — otherwise a meaningful image
+				   degrades to silence for assistive tech. */
+				<span
+					className="block size-full"
+					{...(alt
+						? { role: "img", "aria-label": alt }
+						: { "aria-hidden": true })}
+				>
+					{fallback ?? <FallbackFrame />}
+				</span>
 			) : (
 				<img
 					src={src}

@@ -6,9 +6,8 @@ export type SeparatorOrientation = "horizontal" | "vertical";
 export interface SeparatorProps extends HTMLAttributes<HTMLDivElement> {
 	orientation?: SeparatorOrientation;
 	/**
-	 * Purely visual (default) — hidden from screen readers. Set false when the
-	 * divide is meaningful structure (e.g. between toolbar groups), which
-	 * renders a real separator role.
+	 * Purely visual — hidden from screen readers (the default). Ignored when
+	 * `label` is set, since hiding a labeled divider would hide visible text.
 	 */
 	decorative?: boolean;
 	/** Centered text with a line each side — the "OR" divider. */
@@ -18,14 +17,23 @@ export interface SeparatorProps extends HTMLAttributes<HTMLDivElement> {
 /** Token-colored dividing line — horizontal, vertical, or labeled. */
 export function Separator({
 	orientation = "horizontal",
-	decorative = true,
+	decorative,
 	label,
 	className,
 	...props
 }: SeparatorProps) {
-	const a11y = decorative
+	/* A labeled divider is never hidden: its label is visible content, so
+	   aria-hidden would hide real text from assistive tech. */
+	const isDecorative = label ? false : (decorative ?? true);
+	const a11y = isDecorative
 		? { "aria-hidden": true as const }
-		: { role: "separator", "aria-orientation": orientation };
+		: {
+				role: "separator",
+				"aria-orientation": orientation,
+				/* role="separator" takes no name from content, so the label is
+				   announced only if it is also the element's aria-label. */
+				...(label && typeof label === "string" ? { "aria-label": label } : {}),
+			};
 
 	if (label && orientation === "horizontal") {
 		return (

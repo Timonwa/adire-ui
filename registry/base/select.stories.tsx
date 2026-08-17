@@ -117,7 +117,9 @@ export const Loading: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const field = canvas.getByRole("combobox", { name: "Country" });
-		await expect(field).toBeDisabled();
+		/* Keyboard users must still reach the field while its options load. */
+		await expect(field).not.toBeDisabled();
+		await expect(field).toHaveAttribute("aria-disabled", "true");
 		await expect(field).toHaveAttribute("aria-busy", "true");
 	},
 };

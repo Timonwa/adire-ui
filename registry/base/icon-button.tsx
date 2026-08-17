@@ -97,9 +97,21 @@ export function IconButton(props: IconButtonProps) {
 			type={type}
 			aria-label={label}
 			className={classes}
-			disabled={disabled || loading}
+			/* Stays focusable while loading: disabling drops focus to <body> and
+			   silences aria-busy. Activation is swallowed instead. */
+			disabled={disabled}
+			aria-disabled={loading || undefined}
 			aria-busy={loading || undefined}
 			{...buttonProps}
+			/* After the spread, so the guard cannot be overwritten. preventDefault
+			   also stops a submit button from submitting mid-request. */
+			onClick={(event) => {
+				if (loading) {
+					event.preventDefault();
+					return;
+				}
+				buttonProps.onClick?.(event);
+			}}
 		>
 			{content}
 		</button>

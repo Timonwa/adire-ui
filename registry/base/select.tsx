@@ -43,12 +43,10 @@ const SIZES: Record<
 	},
 };
 
-export interface SelectProps extends Omit<
+interface SelectBaseProps extends Omit<
 	SelectHTMLAttributes<HTMLSelectElement>,
-	"size"
+	"size" | "aria-label"
 > {
-	/** Visible label; when omitted, pass aria-label so the field still has a name. */
-	label?: ReactNode;
 	/** Muted helper line, wired via aria-describedby. */
 	description?: ReactNode;
 	/** Error message — sets aria-invalid, danger styling, and replaces the description. */
@@ -59,6 +57,17 @@ export interface SelectProps extends Omit<
 	loading?: boolean;
 	size?: SelectSize;
 }
+
+/**
+ * A field carries either a visible `label` or an explicit `aria-label` — the
+ * type refuses a nameless control, which is the most common a11y defect in
+ * hand-rolled forms.
+ */
+export type SelectProps = SelectBaseProps &
+	(
+		| { label: ReactNode; "aria-label"?: string }
+		| { label?: ReactNode; "aria-label": string }
+	);
 
 /**
  * Native select with Input's anatomy — label, helper/error wiring, the height
@@ -78,6 +87,7 @@ export function Select({
 	required,
 	defaultValue,
 	children,
+	"aria-describedby": consumerDescribedBy,
 	...props
 }: SelectProps) {
 	const autoId = useId();
@@ -86,15 +96,24 @@ export function Select({
 	const sizes = SIZES[size];
 	const hasHelper = Boolean(error ?? description);
 
+	/* Merge, never replace: a form library may pass its own describedby. */
+	const describedBy =
+		[consumerDescribedBy, hasHelper ? helperId : undefined]
+			.filter(Boolean)
+			.join(" ") || undefined;
+
 	const field = (
 		<span className="relative block">
 			<select
 				id={selectId}
-				disabled={disabled || loading}
+				/* Stays focusable while loading: a disabled field vanishes from the
+				   tab order and aria-busy on it is never announced. */
+				disabled={disabled}
+				aria-disabled={loading || undefined}
 				aria-busy={loading || undefined}
 				required={required}
 				aria-invalid={error ? true : undefined}
-				aria-describedby={hasHelper ? helperId : undefined}
+				aria-describedby={describedBy}
 				defaultValue={
 					defaultValue ??
 					(placeholder && props.value === undefined ? "" : undefined)
@@ -156,6 +175,8 @@ export function Select({
 			{hasHelper && (
 				<span
 					id={helperId}
+					/* An error that appears after submit must announce itself. */
+					role={error ? "alert" : undefined}
 					className={cn(
 						"mt-1.5 block",
 						sizes.helper,

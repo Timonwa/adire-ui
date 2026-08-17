@@ -23,10 +23,12 @@ export const SWATCHES = [
 
 export type SwatchToken = (typeof SWATCHES)[number]["token"];
 
+/* Dot size plus padding, so every size clears the 24px target minimum
+   (WCAG 2.5.8) even when the visible dot is smaller. */
 const SIZES: Record<SwatchSize, string> = {
-	xs: "size-4",
-	sm: "size-5",
-	md: "size-6",
+	xs: "size-4 p-1",
+	sm: "size-5 p-0.5",
+	md: "size-6 p-0.5",
 	lg: "size-7",
 	xl: "size-8",
 	"2xl": "size-10",
@@ -80,7 +82,9 @@ export function SwatchPicker({
 						onClick={() => onChange(selected ? "" : swatch.token)}
 						style={{ backgroundColor: swatch.token }}
 						className={cn(
-							"rounded-full transition-[box-shadow,transform] duration-fast",
+							/* ring-inset gives light swatches a detectable boundary —
+							   the lightest tint alone is ~2.4:1 on a light background. */
+							"box-content rounded-full ring-1 ring-border-strong ring-inset transition-[box-shadow,transform] duration-fast",
 							SIZES[size],
 							"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus",
 							selected

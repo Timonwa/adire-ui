@@ -154,13 +154,16 @@ export const Radii: Story = {
 
 export const Loading: Story = {
 	args: { loading: true },
-	play: async ({ canvasElement }) => {
+	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		const button = canvas.getByRole("button");
-		/* disabled + pointer-events-none make it unclickable — userEvent refuses
-		   to click such an element, so asserting the states IS the click test. */
-		await expect(button).toBeDisabled();
+		/* Stays focusable and announced while loading — a disabled button would
+		   drop focus to <body> and silence aria-busy — but activation is inert. */
+		await expect(button).not.toBeDisabled();
+		await expect(button).toHaveAttribute("aria-disabled", "true");
 		await expect(button).toHaveAttribute("aria-busy", "true");
+		await userEvent.click(button);
+		await expect(args.onClick).not.toHaveBeenCalled();
 	},
 };
 

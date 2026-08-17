@@ -4,7 +4,7 @@
 	"private": true,
 	"description": "Timonwa's shadcn-style component registry \u2014 components install into your app as source you own.",
 	"scripts": {
-		"build": "shadcn build --output r",
+		"build": "node scripts/clean-registry-output.mjs && shadcn build --output r",
 		"check:css": "bash scripts/check-css.sh",
 		"verify": "pnpm typecheck && pnpm check:format && pnpm check:css && pnpm check:contrast && pnpm test && pnpm build",
 		"check:contrast": "python3 scripts/check-contrast.py",
@@ -35,7 +35,7 @@
 		"storybook": "^10.5.8",
 		"tailwind-merge": "^3.6.0",
 		"tailwindcss": "^4.3.3",
-		"typescript": "^7.0.2",
+		"typescript": "^5.9.3",
 		"vite": "^8.2.1",
 		"vitest": "^4.1.10"
 	}

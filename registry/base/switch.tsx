@@ -86,12 +86,10 @@ const SIZES: Record<
 	},
 };
 
-export interface SwitchProps extends Omit<
+interface SwitchBaseProps extends Omit<
 	InputHTMLAttributes<HTMLInputElement>,
-	"size" | "type" | "role"
+	"size" | "type" | "role" | "aria-label"
 > {
-	/** Visible label; when omitted, pass aria-label so the switch still has a name. */
-	label?: ReactNode;
 	/** Muted helper line under the label, wired via aria-describedby. */
 	description?: ReactNode;
 	tone?: SwitchTone;
@@ -99,6 +97,16 @@ export interface SwitchProps extends Omit<
 	/** Which side of the control the label sits — "start" for settings rows. */
 	labelPlacement?: "start" | "end";
 }
+
+/**
+ * Carries either a visible `label` or an explicit `aria-label` — the type
+ * refuses a nameless control.
+ */
+export type SwitchProps = SwitchBaseProps &
+	(
+		| { label: ReactNode; "aria-label"?: string }
+		| { label?: ReactNode; "aria-label": string }
+	);
 
 /**
  * Toggle switch over a real checkbox — role="switch" semantics, keyboard and
@@ -113,12 +121,19 @@ export function Switch({
 	className,
 	id,
 	disabled,
+	"aria-describedby": consumerDescribedBy,
 	...props
 }: SwitchProps) {
 	const autoId = useId();
 	const inputId = id ?? autoId;
 	const descriptionId = `${inputId}-description`;
 	const sizes = SIZES[size];
+
+	/* Merge, never replace: a form library may pass its own describedby. */
+	const describedBy =
+		[consumerDescribedBy, label && description ? descriptionId : undefined]
+			.filter(Boolean)
+			.join(" ") || undefined;
 
 	const control = (
 		<span className={cn("relative inline-flex shrink-0", sizes.track)}>
@@ -127,7 +142,8 @@ export function Switch({
 				role="switch"
 				id={inputId}
 				disabled={disabled}
-				aria-describedby={description ? descriptionId : undefined}
+				/* Only when the description actually renders — it lives in the label branch. */
+				aria-describedby={describedBy}
 				className="peer absolute inset-0 size-full cursor-pointer appearance-none rounded-pill disabled:cursor-not-allowed"
 				{...props}
 			/>
@@ -136,6 +152,9 @@ export function Switch({
 				aria-hidden="true"
 				className={cn(
 					"pointer-events-none absolute inset-0 rounded-pill bg-border-strong transition-colors duration-base",
+					/* forced-colors strips background colors, so the drawn track needs
+					   a border to stay visible in High Contrast Mode. */
+					"forced-colors:border forced-colors:border-[ButtonBorder]",
 					TONES[tone],
 					"peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-border-focus",
 					"peer-disabled:opacity-50",
@@ -146,6 +165,7 @@ export function Switch({
 				aria-hidden="true"
 				className={cn(
 					"pointer-events-none absolute start-0.5 top-0.5 rounded-full bg-surface-raised shadow-1 transition-transform duration-base ease-out-expo",
+					"forced-colors:border forced-colors:border-[ButtonBorder] forced-colors:bg-[ButtonFace]",
 					sizes.thumb,
 					sizes.travel,
 					"peer-disabled:opacity-70",

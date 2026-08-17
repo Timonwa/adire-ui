@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
 export type ChipTone =
@@ -34,6 +34,8 @@ const SIZES: Record<ChipSize, string> = {
 };
 
 export interface ChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+	/** Required: a chip with no content has no accessible name. */
+	children: ReactNode;
 	/** Pressed/selected state — rendered and announced via aria-pressed. */
 	selected?: boolean;
 	tone?: ChipTone;

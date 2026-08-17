@@ -46,9 +46,11 @@ export const Labeled: Story = {
 	args: { label: "Loading results" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(
-			canvas.getByRole("status", { name: "Loading results" }),
-		).toBeVisible();
+		/* A live region announces its CONTENT, not a name — the sr-only text is
+		   what assistive tech reads when the spinner appears. */
+		await expect(canvas.getByRole("status")).toHaveTextContent(
+			"Loading results",
+		);
 	},
 };
 

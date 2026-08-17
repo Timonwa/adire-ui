@@ -113,10 +113,11 @@ export function Avatar({
 				TONES[resolvedTone],
 				className,
 			)}
-			{...(!showImage && {
-				role: "img",
-				"aria-label": alt ?? name ?? "avatar",
-			})}
+			{...(!showImage &&
+				/* alt="" means decorative — hide it rather than expose an unnamed image. */
+				(alt === ""
+					? { "aria-hidden": true as const }
+					: { role: "img", "aria-label": alt ?? name ?? "Avatar" }))}
 			{...props}
 		>
 			{showImage ? (

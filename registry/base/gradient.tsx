@@ -125,7 +125,13 @@ export function Gradient({
 
 	return (
 		<Tag
-			className={cn(clipText && "inline-block", className)}
+			className={cn(
+				/* forced-colors drops background images, so transparent text would
+				   vanish — fall back to the system text color there. */
+				clipText &&
+					"inline-block forced-colors:bg-none forced-colors:text-[CanvasText]",
+				className,
+			)}
 			style={{ ...gradientStyle, ...style }}
 			{...props}
 		>

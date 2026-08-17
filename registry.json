@@ -278,7 +278,11 @@
 			"type": "registry:ui",
 			"title": "Icon button",
 			"description": "Square button for a single icon \u2014 composes buttonClasses so it always matches Button; the required label is the screen reader's text.",
-			"registryDependencies": ["@timonwa/button", "@timonwa/spinner"],
+			"registryDependencies": [
+				"@timonwa/button",
+				"@timonwa/cn",
+				"@timonwa/spinner"
+			],
 			"files": [
 				{
 					"path": "registry/base/icon-button.tsx",
@@ -375,7 +379,7 @@
 			"name": "select",
 			"type": "registry:ui",
 			"title": "Select",
-			"description": "Native select with Input's anatomy \u2014 label, helper/error wiring, the height ladder, own RTL-mirroring chevron. Custom pickers are the blocks-tier Dropdown.",
+			"description": "Native select with Input's anatomy \u2014 label, helper/error wiring, the height ladder, own chevron that sits at the reading end. Custom pickers are the blocks-tier Dropdown.",
 			"registryDependencies": ["@timonwa/cn", "@timonwa/spinner"],
 			"files": [
 				{
@@ -494,7 +498,8 @@
 					"type": "registry:ui",
 					"target": "components/ui/base/theme-script.tsx"
 				}
-			]
+			],
+			"registryDependencies": []
 		},
 		{
 			"name": "button",

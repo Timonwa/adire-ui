@@ -73,6 +73,8 @@ export function BulletList({
 	return (
 		<BulletListContext.Provider value={{ tone, size }}>
 			<ul
+				/* Safari/VoiceOver drop list semantics when list-style is none. */
+				role="list"
 				className={cn("flex list-none flex-col", SIZES[size].list, className)}
 				{...props}
 			>

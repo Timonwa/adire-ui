@@ -39,12 +39,10 @@ const SIZES: Record<
 	"3xl": { box: "size-8", label: "text-2xl", description: "text-xl" },
 };
 
-export interface CheckboxProps extends Omit<
+interface CheckboxBaseProps extends Omit<
 	InputHTMLAttributes<HTMLInputElement>,
-	"size" | "type"
+	"size" | "type" | "aria-label"
 > {
-	/** Visible label; when omitted, pass aria-label so the box still has a name. */
-	label?: ReactNode;
 	/** Muted helper line under the label, wired via aria-describedby. */
 	description?: ReactNode;
 	tone?: CheckboxTone;
@@ -52,6 +50,16 @@ export interface CheckboxProps extends Omit<
 	/** Mixed state for "select all" parents — visual and announced, not submitted. */
 	indeterminate?: boolean;
 }
+
+/**
+ * Carries either a visible `label` or an explicit `aria-label` — the type
+ * refuses a nameless control.
+ */
+export type CheckboxProps = CheckboxBaseProps &
+	(
+		| { label: ReactNode; "aria-label"?: string }
+		| { label?: ReactNode; "aria-label": string }
+	);
 
 /** Native checkbox with label pairing — the engine stays the browser's. */
 export function Checkbox({
@@ -63,6 +71,7 @@ export function Checkbox({
 	className,
 	id,
 	disabled,
+	"aria-describedby": consumerDescribedBy,
 	...props
 }: CheckboxProps) {
 	const autoId = useId();
@@ -75,13 +84,20 @@ export function Checkbox({
 		if (inputRef.current) inputRef.current.indeterminate = indeterminate;
 	}, [indeterminate]);
 
+	/* Merge, never replace: a form library may pass its own describedby. */
+	const describedBy =
+		[consumerDescribedBy, label && description ? descriptionId : undefined]
+			.filter(Boolean)
+			.join(" ") || undefined;
+
 	const input = (
 		<input
 			ref={inputRef}
 			type="checkbox"
 			id={inputId}
 			disabled={disabled}
-			aria-describedby={description ? descriptionId : undefined}
+			/* Only when the description actually renders — it lives in the label branch. */
+			aria-describedby={describedBy}
 			className={cn(
 				"mt-0.5",
 				SIZES[size].box,

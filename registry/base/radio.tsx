@@ -61,7 +61,11 @@ export interface RadioGroupProps extends Omit<
 	FieldsetHTMLAttributes<HTMLFieldSetElement>,
 	"onChange"
 > {
-	/** Group caption — rendered as the fieldset's legend. */
+	/**
+	 * Group caption — rendered as the fieldset's legend. Omit it only when the
+	 * group is named another way (aria-label / aria-labelledby); an unnamed
+	 * radio group is announced as just "group".
+	 */
 	label?: ReactNode;
 	/** Shared input name; auto-generated when omitted. */
 	name?: string;
@@ -88,6 +92,7 @@ export function RadioGroup({
 	...props
 }: RadioGroupProps) {
 	const autoName = useId();
+
 	return (
 		<fieldset
 			disabled={disabled}
@@ -124,17 +129,25 @@ export function RadioGroup({
 	);
 }
 
-export interface RadioProps extends Omit<
+interface RadioBaseProps extends Omit<
 	InputHTMLAttributes<HTMLInputElement>,
-	"size" | "type"
+	"size" | "type" | "aria-label"
 > {
-	/** Visible label; when omitted, pass aria-label so the dot still has a name. */
-	label?: ReactNode;
 	/** Muted helper line under the label, wired via aria-describedby. */
 	description?: ReactNode;
 	tone?: RadioTone;
 	size?: RadioSize;
 }
+
+/**
+ * Carries either a visible `label` or an explicit `aria-label` — the type
+ * refuses a nameless control.
+ */
+export type RadioProps = RadioBaseProps &
+	(
+		| { label: ReactNode; "aria-label"?: string }
+		| { label?: ReactNode; "aria-label": string }
+	);
 
 /** One option — inherits name/tone/size/selection from its RadioGroup. */
 export function Radio({
@@ -149,12 +162,18 @@ export function Radio({
 	checked,
 	onChange,
 	disabled,
+	"aria-describedby": consumerDescribedBy,
 	...props
 }: RadioProps) {
 	const group = useContext(RadioGroupContext);
 	const autoId = useId();
 	const inputId = id ?? autoId;
 	const descriptionId = `${inputId}-description`;
+	/* Merge, never replace: a form library may pass its own describedby. */
+	const describedBy =
+		[consumerDescribedBy, label && description ? descriptionId : undefined]
+			.filter(Boolean)
+			.join(" ") || undefined;
 	const sizes = SIZES[size ?? group.size];
 	const isControlled = group.value !== undefined && value !== undefined;
 
@@ -172,7 +191,8 @@ export function Radio({
 				}
 			}}
 			disabled={disabled}
-			aria-describedby={description ? descriptionId : undefined}
+			/* Only when the description actually renders — it lives in the label branch. */
+			aria-describedby={describedBy}
 			className={cn(
 				"mt-0.5",
 				sizes.control,

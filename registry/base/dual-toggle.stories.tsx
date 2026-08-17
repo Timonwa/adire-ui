@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { DualToggle } from "@/components/ui/base/dual-toggle";
 
 const BILLING: [
@@ -19,6 +19,7 @@ const meta = {
 		options: BILLING,
 		tone: "primary",
 		size: "md",
+		onChange: fn(),
 	},
 	argTypes: {
 		label: { control: "text", description: "Group name for assistive tech" },
@@ -89,6 +90,8 @@ export const Semantics: Story = {
 		).not.toBeChecked();
 		/* No switch role anywhere — that ambiguity is the whole reason this exists. */
 		await expect(canvas.queryByRole("switch")).not.toBeInTheDocument();
+		/* The track is decoration: exactly two focusable controls (the radios). */
+		await expect(canvasElement.querySelectorAll("button").length).toBe(0);
 	},
 };
 

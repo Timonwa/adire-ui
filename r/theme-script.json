@@ -3,6 +3,7 @@
   "name": "theme-script",
   "title": "Theme script",
   "description": "Sets [data-theme] before first paint so dark-mode visitors never see a white flash; ships applyThemeMode for the runtime toggle.",
+  "registryDependencies": [],
   "files": [
     {
       "path": "registry/base/theme-script.tsx",

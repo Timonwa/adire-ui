@@ -28,9 +28,10 @@ const SIZES: Record<
 	"3xl": { field: "px-6 py-4 text-xl", label: "text-xl", helper: "text-lg" },
 };
 
-export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
-	/** Visible label; when omitted, pass aria-label so the field still has a name. */
-	label?: ReactNode;
+interface TextareaBaseProps extends Omit<
+	TextareaHTMLAttributes<HTMLTextAreaElement>,
+	"aria-label"
+> {
 	/** Muted helper line, wired via aria-describedby. */
 	description?: ReactNode;
 	/** Error message — sets aria-invalid, danger styling, and replaces the description. */
@@ -43,6 +44,17 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 	/** Shows "n/maxLength" at the reading end of the helper row. */
 	showCount?: boolean;
 }
+
+/**
+ * A field carries either a visible `label` or an explicit `aria-label` — the
+ * type refuses a nameless control, which is the most common a11y defect in
+ * hand-rolled forms.
+ */
+export type TextareaProps = TextareaBaseProps &
+	(
+		| { label: ReactNode; "aria-label"?: string }
+		| { label?: ReactNode; "aria-label": string }
+	);
 
 /**
  * Multi-line field with Input's anatomy — label, helper/error wiring — plus
@@ -65,6 +77,7 @@ export function Textarea({
 	value,
 	defaultValue,
 	onChange,
+	"aria-describedby": consumerDescribedBy,
 	...props
 }: TextareaProps) {
 	const autoId = useId();
@@ -93,6 +106,12 @@ export function Textarea({
 	/* Resize on mount and whenever a controlled value changes from outside. */
 	useEffect(resize, [resize, value]);
 
+	/* Merge, never replace: a form library may pass its own describedby. */
+	const describedBy =
+		[consumerDescribedBy, hasHelper || showCount ? helperId : undefined]
+			.filter(Boolean)
+			.join(" ") || undefined;
+
 	return (
 		<span className={cn("block", disabled && "opacity-70")}>
 			{label && (
@@ -119,7 +138,7 @@ export function Textarea({
 				value={value}
 				defaultValue={defaultValue}
 				aria-invalid={error ? true : undefined}
-				aria-describedby={hasHelper || showCount ? helperId : undefined}
+				aria-describedby={describedBy}
 				onChange={(event) => {
 					setLength(event.target.value.length);
 					resize();
@@ -137,6 +156,8 @@ export function Textarea({
 			{(hasHelper || showCount) && (
 				<span
 					id={helperId}
+					/* An error that appears after submit must announce itself. */
+					role={error ? "alert" : undefined}
 					className={cn(
 						"mt-1.5 flex items-baseline justify-between gap-3",
 						sizes.helper,

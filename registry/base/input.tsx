@@ -42,12 +42,10 @@ const SIZES: Record<
 	},
 };
 
-export interface InputProps extends Omit<
+interface InputBaseProps extends Omit<
 	InputHTMLAttributes<HTMLInputElement>,
-	"size"
+	"size" | "aria-label"
 > {
-	/** Visible label; when omitted, pass aria-label so the field still has a name. */
-	label?: ReactNode;
 	/** Muted helper line, wired via aria-describedby. */
 	description?: ReactNode;
 	/** Error message — sets aria-invalid, danger styling, and replaces the description. */
@@ -58,6 +56,17 @@ export interface InputProps extends Omit<
 	end?: ReactNode;
 	size?: InputSize;
 }
+
+/**
+ * A field carries either a visible `label` or an explicit `aria-label` — the
+ * type refuses a nameless control, which is the most common a11y defect in
+ * hand-rolled forms.
+ */
+export type InputProps = InputBaseProps &
+	(
+		| { label: ReactNode; "aria-label"?: string }
+		| { label?: ReactNode; "aria-label": string }
+	);
 
 /**
  * Text field with label, helper/error wiring, and start/end adornments. The
@@ -75,6 +84,7 @@ export function Input({
 	id,
 	disabled,
 	required,
+	"aria-describedby": consumerDescribedBy,
 	...props
 }: InputProps) {
 	const autoId = useId();
@@ -82,6 +92,12 @@ export function Input({
 	const helperId = `${inputId}-helper`;
 	const sizes = SIZES[size];
 	const hasHelper = Boolean(error ?? description);
+
+	/* Merge, never replace: a form library may pass its own describedby. */
+	const describedBy =
+		[consumerDescribedBy, hasHelper ? helperId : undefined]
+			.filter(Boolean)
+			.join(" ") || undefined;
 
 	const field = (
 		<span className="relative block">
@@ -98,7 +114,7 @@ export function Input({
 				disabled={disabled}
 				required={required}
 				aria-invalid={error ? true : undefined}
-				aria-describedby={hasHelper ? helperId : undefined}
+				aria-describedby={describedBy}
 				className={cn(
 					"w-full",
 					sizes.field,
@@ -144,6 +160,8 @@ export function Input({
 			{hasHelper && (
 				<span
 					id={helperId}
+					/* An error that appears after submit must announce itself. */
+					role={error ? "alert" : undefined}
 					className={cn(
 						"mt-1.5 block",
 						sizes.helper,

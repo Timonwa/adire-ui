@@ -87,6 +87,9 @@ export function ProgressBar({
 				aria-valuenow={indeterminate ? undefined : clamped}
 				className={cn(
 					"relative w-full overflow-hidden",
+					/* forced-colors strips background colors; the border keeps the
+					   track visible in High Contrast Mode. */
+					"forced-colors:border forced-colors:border-[ButtonBorder]",
 					tones.track,
 					SIZES[size],
 					RADII[radius],
@@ -95,7 +98,9 @@ export function ProgressBar({
 				{indeterminate ? (
 					<span
 						className={cn(
-							"absolute inset-y-0 w-2/5 motion-safe:animate-progress-sweep",
+							"absolute inset-y-0 w-2/5",
+							/* Sweeps with the reading direction in both writing modes. */
+							"motion-safe:ltr:animate-progress-sweep motion-safe:rtl:animate-progress-sweep-rtl",
 							tones.fill,
 							RADII[radius],
 						)}

@@ -47,10 +47,19 @@ export const Required: Story = {
 };
 
 export const WithHint: Story = {
-	args: { hint: "Optional" },
+	args: { hint: "Optional", hintId: "demo-hint" },
+	render: (args) => (
+		<div style={{ display: "grid", gap: "0.375rem", maxWidth: "20rem" }}>
+			<Label {...args} />
+			<input id="demo-field" aria-describedby="demo-hint" />
+		</div>
+	),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByText("Optional")).toBeVisible();
+		const field = canvas.getByRole("textbox");
+		/* The hint must NOT join the name — it is a description. */
+		await expect(field).toHaveAccessibleName("Display name");
+		await expect(field).toHaveAccessibleDescription("Optional");
 	},
 };
 

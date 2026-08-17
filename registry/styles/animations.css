@@ -33,6 +33,8 @@
 	--animate-shimmer: shimmer 2s linear infinite;
 	/* Indeterminate progress — a 40%-wide bar sweeping the track. */
 	--animate-progress-sweep: progress-sweep 1.4s var(--ease-in-out-soft) infinite;
+	--animate-progress-sweep-rtl: progress-sweep-rtl 1.4s var(--ease-in-out-soft)
+		infinite;
 
 	/* Ambient pulse for the ambient-gradient utility. */
 	--animate-pulse-gradient: pulse-gradient 6s ease-in-out infinite;
@@ -132,7 +134,6 @@
 		}
 	}
 
-	/* Skeleton / loading shimmer — pairs with a gradient background. */
 	@keyframes progress-sweep {
 		from {
 			transform: translateX(-100%);
@@ -142,6 +143,16 @@
 		}
 	}
 
+	@keyframes progress-sweep-rtl {
+		from {
+			transform: translateX(100%);
+		}
+		to {
+			transform: translateX(-350%);
+		}
+	}
+
+	/* Skeleton / loading shimmer — pairs with a gradient background. */
 	@keyframes shimmer {
 		from {
 			background-position: 200% 0;

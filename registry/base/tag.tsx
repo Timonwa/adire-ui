@@ -69,6 +69,8 @@ const RADII: Record<TagRadius, string> = {
 };
 
 export interface TagProps extends HTMLAttributes<HTMLSpanElement> {
+	/** Required: a tag with no content has no accessible name. */
+	children: ReactNode;
 	variant?: TagVariant;
 	tone?: TagTone;
 	size?: TagSize;
@@ -79,6 +81,11 @@ export interface TagProps extends HTMLAttributes<HTMLSpanElement> {
 	onRemove?: () => void;
 	/** Accessible name for the remove button; the tag text is appended. */
 	removeLabel?: string;
+	/**
+	 * The tag's text for the remove button's name. Required when children are
+	 * not a plain string, or a row of removes all announce as just "Remove".
+	 */
+	name?: string;
 }
 
 /**
@@ -94,6 +101,7 @@ export function Tag({
 	start,
 	onRemove,
 	removeLabel = "Remove",
+	name,
 	className,
 	children,
 	...props
@@ -125,9 +133,11 @@ export function Tag({
 					type="button"
 					onClick={onRemove}
 					/* The tag text joins the name, so a row of removes stays distinguishable. */
-					aria-label={`${removeLabel} ${typeof children === "string" ? children : ""}`.trim()}
+					aria-label={`${removeLabel} ${name ?? (typeof children === "string" ? children : "")}`.trim()}
 					className={cn(
-						"-me-0.5 flex shrink-0 items-center justify-center rounded-full opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current",
+						/* box-content + padding pushes the hit area to 24px without
+						   growing the glyph (WCAG 2.5.8 target size). */
+						"-me-1.5 box-content flex shrink-0 items-center justify-center rounded-full p-1.5 opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current",
 						sizes.close,
 					)}
 				>

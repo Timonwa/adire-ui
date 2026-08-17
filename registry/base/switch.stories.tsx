@@ -165,3 +165,17 @@ export const Unlabeled: Story = {
 		).toBeVisible();
 	},
 };
+
+/** description without label: the id must not dangle (nothing renders it). */
+export const DescriptionWithoutLabel: Story = {
+	args: {
+		label: undefined,
+		description: "Ignored without a visible label.",
+		"aria-label": "Standalone",
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const toggle = canvas.getByRole("switch", { name: "Standalone" });
+		await expect(toggle).not.toHaveAttribute("aria-describedby");
+	},
+};

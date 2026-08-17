@@ -184,11 +184,14 @@ export const Loading: Story = {
 		loading: true,
 		variant: "soft",
 	},
-	play: async ({ canvasElement }) => {
+	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		const button = canvas.getByRole("button", { name: "Close" });
-		await expect(button).toBeDisabled();
+		await expect(button).not.toBeDisabled();
+		await expect(button).toHaveAttribute("aria-disabled", "true");
 		await expect(button).toHaveAttribute("aria-busy", "true");
+		await userEvent.click(button);
+		await expect(args.onClick).not.toHaveBeenCalled();
 	},
 };
 

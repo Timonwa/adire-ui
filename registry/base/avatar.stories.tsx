@@ -97,7 +97,16 @@ export const NoNameSilhouette: Story = {
 	args: { name: undefined },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("img", { name: "avatar" })).toBeVisible();
+		await expect(canvas.getByRole("img", { name: "Avatar" })).toBeVisible();
+	},
+};
+
+/** alt="" marks it decorative — hidden from assistive tech, not unnamed. */
+export const Decorative: Story = {
+	args: { alt: "", name: undefined },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("img")).not.toBeInTheDocument();
 	},
 };
 

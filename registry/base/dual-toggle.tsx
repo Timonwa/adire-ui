@@ -88,7 +88,8 @@ export interface DualToggleProps extends Omit<
 	options: [DualToggleOption, DualToggleOption];
 	/** Selected value; defaults to the first option. */
 	value?: string;
-	onChange?: (value: string) => void;
+	/** Required — the control is always controlled, so without it nothing moves. */
+	onChange: (value: string) => void;
 	/** Shared radio name; auto-generated when omitted. */
 	name?: string;
 	tone?: DualToggleTone;
@@ -138,7 +139,7 @@ export function DualToggle({
 					value={item.value}
 					checked={isSelected}
 					disabled={disabled}
-					onChange={() => onChange?.(item.value)}
+					onChange={() => onChange(item.value)}
 					className="peer sr-only"
 				/>
 				<label
@@ -169,13 +170,14 @@ export function DualToggle({
 			{...props}
 		>
 			{option(start)}
-			{/* Decoration — the radios own behavior; clicking flips to the other value. */}
-			<button
-				type="button"
-				tabIndex={-1}
+			{/* Decoration — the radios own behavior; clicking flips to the other value.
+			    A <span>, not a <button>: tabIndex={-1} still allows CLICK focus, which
+			    would put focus inside an aria-hidden subtree. */}
+			<span
 				aria-hidden="true"
-				disabled={disabled}
-				onClick={() => onChange?.(isEnd ? start.value : end.value)}
+				onClick={
+					disabled ? undefined : () => onChange(isEnd ? start.value : end.value)
+				}
 				className={cn(
 					"relative shrink-0 rounded-pill transition-colors duration-base",
 					sizes.track,
@@ -190,7 +192,7 @@ export function DualToggle({
 						isEnd && sizes.travel,
 					)}
 				/>
-			</button>
+			</span>
 			{option(end)}
 		</div>
 	);

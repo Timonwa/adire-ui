@@ -19,6 +19,8 @@ export interface LabelProps extends LabelHTMLAttributes<HTMLLabelElement> {
 	required?: boolean;
 	/** Muted note at the reading end — "Optional", character counts, hints. */
 	hint?: ReactNode;
+	/** id for the hint, so the control can reference it with aria-describedby. */
+	hintId?: string;
 }
 
 /**
@@ -30,20 +32,24 @@ export function Label({
 	size = "md",
 	required = false,
 	hint,
+	hintId,
 	className,
 	children,
 	...props
 }: LabelProps) {
+	/* The hint sits OUTSIDE the <label>: anything inside it joins the control's
+	   accessible name, which would read "Display name Optional" — or change on
+	   every keystroke for a character count. Reference hintId with
+	   aria-describedby on the control instead. */
 	return (
-		<label
+		<span
 			className={cn(
-				"flex items-baseline justify-between gap-2 font-medium text-text",
+				"flex items-baseline justify-between gap-2",
 				SIZES[size],
 				className,
 			)}
-			{...props}
 		>
-			<span>
+			<label className="font-medium text-text" {...props}>
 				{children}
 				{required && (
 					<span aria-hidden="true" className="text-danger">
@@ -51,8 +57,12 @@ export function Label({
 						*
 					</span>
 				)}
-			</span>
-			{hint && <span className="font-normal text-subtle">{hint}</span>}
-		</label>
+			</label>
+			{hint && (
+				<span id={hintId} className="font-normal text-subtle">
+					{hint}
+				</span>
+			)}
+		</span>
 	);
 }

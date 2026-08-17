@@ -7,7 +7,6 @@ const meta = {
 	component: Separator,
 	args: {
 		orientation: "horizontal",
-		decorative: true,
 	},
 	argTypes: {
 		orientation: {
@@ -16,7 +15,8 @@ const meta = {
 		},
 		decorative: {
 			control: "boolean",
-			description: "Visual only (hidden from AT) vs a real separator role",
+			description:
+				"Visual only (hidden from AT) vs a real separator role; ignored when label is set",
 		},
 		label: { control: "text", description: 'Centered text — the "OR" divider' },
 	},
@@ -38,7 +38,9 @@ export const Labeled: Story = {
 	args: { label: "OR" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByText("OR")).toBeVisible();
+		/* getByText ignores aria-hidden, so assert the ROLE: a labeled divider
+		   carries visible text and must not be hidden from assistive tech. */
+		await expect(canvas.getByRole("separator", { name: "OR" })).toBeVisible();
 	},
 };
 

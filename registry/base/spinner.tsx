@@ -53,14 +53,12 @@ export function Spinner({
 	className,
 	...props
 }: SpinnerProps) {
-	return (
+	const circle = (
 		<svg
 			viewBox="0 0 24 24"
 			fill="none"
+			aria-hidden="true"
 			className={cn("animate-spin", TONES[tone], SIZES[size], className)}
-			{...(label
-				? { role: "status", "aria-label": label }
-				: { "aria-hidden": true })}
 			{...props}
 		>
 			<circle
@@ -77,5 +75,16 @@ export function Spinner({
 				d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"
 			/>
 		</svg>
+	);
+
+	if (!label) return circle;
+
+	/* A live region needs a real text node — an aria-label-only SVG region is
+	   announced inconsistently (NVDA often skips it). */
+	return (
+		<span role="status" className="inline-flex">
+			<span className="sr-only">{label}</span>
+			{circle}
+		</span>
 	);
 }
