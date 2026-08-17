@@ -73,19 +73,6 @@ export const Default: Story = {
 	},
 };
 
-/** Only the open route is marked; every other tab is an ordinary link. */
-export const CurrentIsMarkedOnce: Story = {
-	args: { current: "settings" },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const marked = canvas
-			.getAllByRole("link")
-			.filter((link) => link.getAttribute("aria-current") === "page");
-		await expect(marked).toHaveLength(1);
-		await expect(marked[0]).toHaveAccessibleName("Settings");
-	},
-};
-
 /** A disabled entry is not a link at all — nothing to focus or activate. */
 export const WithDisabledItem: Story = {
 	args: {
@@ -139,6 +126,26 @@ export const Sizes: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
+   can be observed. Anything that sets a prop to show it is a variation and belongs
+   above, whatever it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** Only the open route is marked; every other tab is an ordinary link. */
+export const CurrentIsMarkedOnce: Story = {
+	args: { current: "settings" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const marked = canvas
+			.getAllByRole("link")
+			.filter((link) => link.getAttribute("aria-current") === "page");
+		await expect(marked).toHaveLength(1);
+		await expect(marked[0]).toHaveAccessibleName("Settings");
+	},
 };
 
 /**

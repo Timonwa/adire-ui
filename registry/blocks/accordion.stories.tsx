@@ -163,23 +163,6 @@ export const Exclusive: Story = {
 	},
 };
 
-/**
- * Reachable by keyboard with no tabindex of our own — `<summary>` is already in
- * the tab order, and Enter/Space activation is the element's native behaviour.
- * That last part can't be asserted here: synthetic key events are untrusted, and
- * browsers only run native activation for trusted ones. Default covers the
- * equivalent toggle via click.
- */
-export const KeyboardFocus: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const summary = summaryOf(canvas, "How long does delivery take?");
-		summary.focus();
-		await expect(summary).toHaveFocus();
-		await expect(summary).not.toHaveAttribute("tabindex");
-	},
-};
-
 export const DefaultOpen: Story = {
 	args: {
 		items: ITEMS.map((item, index) => ({ ...item, defaultOpen: index === 0 })),
@@ -284,4 +267,28 @@ export const ManualComposition: Story = {
 			</AccordionItem>
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
+   can be observed. Anything that sets a prop to show it is a variation and belongs
+   above, whatever it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Reachable by keyboard with no tabindex of our own — `<summary>` is already in
+ * the tab order, and Enter/Space activation is the element's native behaviour.
+ * That last part can't be asserted here: synthetic key events are untrusted, and
+ * browsers only run native activation for trusted ones. Default covers the
+ * equivalent toggle via click.
+ */
+export const KeyboardFocus: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const summary = summaryOf(canvas, "How long does delivery take?");
+		summary.focus();
+		await expect(summary).toHaveFocus();
+		await expect(summary).not.toHaveAttribute("tabindex");
+	},
 };

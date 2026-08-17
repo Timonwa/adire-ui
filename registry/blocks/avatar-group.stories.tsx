@@ -96,27 +96,6 @@ export const Default: Story = {
 	},
 };
 
-/** Every visible name is announced — the overlap is decoration, not a cost. */
-export const NamesAreAnnounced: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByAltText("Ada Lovelace")).toBeVisible();
-		/* Katherine has no image, so her initials carry the name instead. */
-		await expect(canvas.getByLabelText("Katherine Johnson")).toBeVisible();
-	},
-};
-
-/**
- * The circle showing "+2" is announced as "2 more": a plus sign read aloud is
- * punctuation, and the number of people left out is information.
- */
-export const RemainingCountIsLabelled: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByLabelText("2 more")).toBeVisible();
-	},
-};
-
 /** Translate or reword the count without replacing the component. */
 export const CustomRemainingLabel: Story = {
 	args: { maxVisible: 3, remainingLabel: (count) => `and ${count} others` },
@@ -221,4 +200,32 @@ export const Tones: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
+   can be observed. Anything that sets a prop to show it is a variation and belongs
+   above, whatever it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** Every visible name is announced — the overlap is decoration, not a cost. */
+export const NamesAreAnnounced: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByAltText("Ada Lovelace")).toBeVisible();
+		/* Katherine has no image, so her initials carry the name instead. */
+		await expect(canvas.getByLabelText("Katherine Johnson")).toBeVisible();
+	},
+};
+
+/**
+ * The circle showing "+2" is announced as "2 more": a plus sign read aloud is
+ * punctuation, and the number of people left out is information.
+ */
+export const RemainingCountIsLabelled: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByLabelText("2 more")).toBeVisible();
+	},
 };

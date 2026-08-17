@@ -140,17 +140,6 @@ export const Default: Story = {
 	},
 };
 
-/** Arrow keys move the selection, because a radio group already does that. */
-export const KeyboardSelection: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const first = canvas.getByRole("radio", { name: "Newest" });
-		first.focus();
-		await userEvent.keyboard("{ArrowRight}");
-		await expect(canvas.getByRole("radio", { name: "Popular" })).toBeChecked();
-	},
-};
-
 export const Controlled: Story = {
 	args: { onChange: fn() },
 	render: function Render(args) {
@@ -304,4 +293,22 @@ export const Radii: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
+   can be observed. Anything that sets a prop to show it is a variation and belongs
+   above, whatever it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** Arrow keys move the selection, because a radio group already does that. */
+export const KeyboardSelection: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const first = canvas.getByRole("radio", { name: "Newest" });
+		first.focus();
+		await userEvent.keyboard("{ArrowRight}");
+		await expect(canvas.getByRole("radio", { name: "Popular" })).toBeChecked();
+	},
 };

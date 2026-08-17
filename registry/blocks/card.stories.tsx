@@ -335,6 +335,13 @@ export const ComposedSizes: Story = {
 	),
 };
 
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
+   can be observed. Anything that sets a prop to show it is a variation and belongs
+   above, whatever it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /** A linked card is one link, not a clickable box: one tab stop, followed by Enter. */
 export const KeyboardFollowsALinkedCard: Story = {
 	args: { href: "/posts/typography" },

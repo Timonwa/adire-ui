@@ -64,20 +64,6 @@ export const Default: Story = {
 	},
 };
 
-/**
- * No state rides on colour alone: a finished step says "completed" in words, since
- * no ARIA state means done, and the current step carries `aria-current="step"`,
- * which a screen reader announces in its own language.
- */
-export const StatesAreAnnounced: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByText(/, completed/)).toBeInTheDocument();
-		const current = canvas.getByRole("listitem", { current: "step" });
-		await expect(current).toHaveTextContent("Address");
-	},
-};
-
 export const FirstStep: Story = {
 	args: { current: 0 },
 };
@@ -209,4 +195,25 @@ export const Sizes: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
+   can be observed. Anything that sets a prop to show it is a variation and belongs
+   above, whatever it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * No state rides on colour alone: a finished step says "completed" in words, since
+ * no ARIA state means done, and the current step carries `aria-current="step"`,
+ * which a screen reader announces in its own language.
+ */
+export const StatesAreAnnounced: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText(/, completed/)).toBeInTheDocument();
+		const current = canvas.getByRole("listitem", { current: "step" });
+		await expect(current).toHaveTextContent("Address");
+	},
 };

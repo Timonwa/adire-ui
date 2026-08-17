@@ -103,15 +103,6 @@ export const TitleAsHeading: Story = {
 	},
 };
 
-/** "off" renders no live region, which is right for an alert already on the page. */
-export const NotAnnouncedByDefault: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.queryByRole("status")).toBeNull();
-		await expect(canvas.queryByRole("alert")).toBeNull();
-	},
-};
-
 /** Confirmations and results — announced without interrupting. */
 export const AnnouncedPolitely: Story = {
 	args: { live: "polite", tone: "success", children: "Profile updated." },
@@ -243,6 +234,22 @@ export const Radii: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
+   can be observed. Anything that sets a prop to show it is a variation and belongs
+   above, whatever it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** "off" renders no live region, which is right for an alert already on the page. */
+export const NotAnnouncedByDefault: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("status")).toBeNull();
+		await expect(canvas.queryByRole("alert")).toBeNull();
+	},
 };
 
 /** The dismiss control is reachable and fires from the keyboard, not just a click. */

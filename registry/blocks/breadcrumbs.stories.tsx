@@ -101,30 +101,6 @@ export const Default: Story = {
 	},
 };
 
-/** The page you are on is marked, and is not a link. */
-export const CurrentPageIsNotALink: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const links = canvas.getAllByRole("link");
-		await expect(links).toHaveLength(2);
-		await expect(canvas.queryByRole("link", { name: "Typography" })).toBeNull();
-		await expect(canvas.getByText("Typography")).toHaveAttribute(
-			"aria-current",
-			"page",
-		);
-	},
-};
-
-/** Separators are decoration — they must never reach the accessible name. */
-export const SeparatorsAreNotAnnounced: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const items = canvas.getAllByRole("listitem");
-		await expect(items[1]).toHaveAccessibleName("");
-		await expect(items[1]).toHaveTextContent("Library");
-	},
-};
-
 export const WithIcon: Story = {
 	args: {
 		items: [
@@ -235,6 +211,37 @@ export const Sizes: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
+   can be observed. Anything that sets a prop to show it is a variation and belongs
+   above, whatever it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** The page you are on is marked, and is not a link. */
+export const CurrentPageIsNotALink: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const links = canvas.getAllByRole("link");
+		await expect(links).toHaveLength(2);
+		await expect(canvas.queryByRole("link", { name: "Typography" })).toBeNull();
+		await expect(canvas.getByText("Typography")).toHaveAttribute(
+			"aria-current",
+			"page",
+		);
+	},
+};
+
+/** Separators are decoration — they must never reach the accessible name. */
+export const SeparatorsAreNotAnnounced: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const items = canvas.getAllByRole("listitem");
+		await expect(items[1]).toHaveAccessibleName("");
+		await expect(items[1]).toHaveTextContent("Library");
+	},
 };
 
 /** Each ancestor is a real link, so the trail is walkable by Tab; the current page

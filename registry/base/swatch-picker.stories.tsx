@@ -78,6 +78,28 @@ export const Default: Story = {
 	},
 };
 
+export const Sizes: Story = {
+	render: (args) => (
+		<div style={{ display: "grid", gap: "1rem" }}>
+			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+				<SwatchPicker
+					{...args}
+					key={size}
+					size={size}
+					label={`Swatches ${size}`}
+				/>
+			))}
+		</div>
+	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
+   can be observed. Anything that sets a prop to show it is a variation and belongs
+   above, whatever it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /** The group is named; every swatch has a hue name. */
 export const EverySwatchIsNamed: Story = {
 	render: () => <PickerDemo />,
@@ -102,21 +124,6 @@ export const EverySwatchIsNamed: Story = {
 			await expect(canvas.getByRole("button", { name })).toBeVisible();
 		}
 	},
-};
-
-export const Sizes: Story = {
-	render: (args) => (
-		<div style={{ display: "grid", gap: "1rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
-				<SwatchPicker
-					{...args}
-					key={size}
-					size={size}
-					label={`Swatches ${size}`}
-				/>
-			))}
-		</div>
-	),
 };
 
 /** Every swatch is a button, so the palette is walkable by Tab and pressed by Enter. */

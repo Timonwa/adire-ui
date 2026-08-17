@@ -249,6 +249,13 @@ export const NumbersMoreSiblings: Story = {
 	args: { variant: "numbers", page: 50, pageCount: 100, siblingCount: 3 },
 };
 
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
+   can be observed. Anything that sets a prop to show it is a variation and belongs
+   above, whatever it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /**
  * Every page control is reachable by Tab in reading order, and fires on Enter. The
  * dead edge is skipped, because a disabled end is not a control at all.

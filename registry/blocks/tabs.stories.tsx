@@ -114,26 +114,6 @@ export const PanelsStayMounted: Story = {
 	},
 };
 
-/** One tab stop for the list; arrows move within it and wrap at the ends. */
-export const KeyboardNavigation: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const [first, second, third] = canvas.getAllByRole("tab");
-		await expect(first).toHaveAttribute("tabindex", "0");
-		await expect(second).toHaveAttribute("tabindex", "-1");
-
-		first.focus();
-		await userEvent.keyboard("{ArrowRight}");
-		await expect(second).toHaveFocus();
-		await expect(second).toHaveAttribute("aria-selected", "true");
-
-		await userEvent.keyboard("{End}");
-		await expect(third).toHaveFocus();
-		await userEvent.keyboard("{ArrowRight}");
-		await expect(first).toHaveFocus();
-	},
-};
-
 /** "manual" moves focus without selecting — for panels too costly to render on a keystroke. */
 export const ManualActivation: Story = {
 	args: { activation: "manual" },
@@ -254,4 +234,31 @@ export const Sizes: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
+   can be observed. Anything that sets a prop to show it is a variation and belongs
+   above, whatever it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** One tab stop for the list; arrows move within it and wrap at the ends. */
+export const KeyboardNavigation: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const [first, second, third] = canvas.getAllByRole("tab");
+		await expect(first).toHaveAttribute("tabindex", "0");
+		await expect(second).toHaveAttribute("tabindex", "-1");
+
+		first.focus();
+		await userEvent.keyboard("{ArrowRight}");
+		await expect(second).toHaveFocus();
+		await expect(second).toHaveAttribute("aria-selected", "true");
+
+		await userEvent.keyboard("{End}");
+		await expect(third).toHaveFocus();
+		await userEvent.keyboard("{ArrowRight}");
+		await expect(first).toHaveFocus();
+	},
 };

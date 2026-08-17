@@ -281,6 +281,13 @@ export const WithBackgroundImage: Story = {
 	},
 };
 
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
+   can be observed. Anything that sets a prop to show it is a variation and belongs
+   above, whatever it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /** The dismiss control is a real button, so the banner can be cleared by keyboard. */
 export const KeyboardDismisses: Story = {
 	args: { onDismiss: fn() },

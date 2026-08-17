@@ -55,6 +55,13 @@ export const Inline: Story = {
 	),
 };
 
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
+   can be observed. Anything that sets a prop to show it is a variation and belongs
+   above, whatever it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /** A real anchor, so Tab reaches it and Enter follows it. */
 export const KeyboardReaches: Story = {
 	play: async ({ canvasElement }) => {
