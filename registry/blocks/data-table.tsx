@@ -1,6 +1,7 @@
-import type { ReactNode, TableHTMLAttributes } from "react";
+import type { ElementType, ReactNode, TableHTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
 import { Checkbox } from "@/components/ui/base/checkbox";
+import { Link } from "@/components/ui/base/link";
 import { Spinner } from "@/components/ui/base/spinner";
 
 /** Cell padding and text size — this is the table's density. */
@@ -92,6 +93,10 @@ interface DataTableBaseProps<Row> {
 	stickyHeader?: boolean;
 	/** Caps the table's height and scrolls the body inside it. */
 	maxHeight?: string;
+	/** Tints the header row. */
+	headerFilled?: boolean;
+	/** Tints the footer row. */
+	footerFilled?: boolean;
 	/**
 	 * Controls for one row, at the reading end. The table owns the column, its
 	 * header and its alignment; what goes in the cell is yours. Name each control
@@ -101,6 +106,16 @@ interface DataTableBaseProps<Row> {
 	rowActions?: (row: Row) => ReactNode;
 	/** Names the actions column, which has no visible header. */
 	rowActionsLabel?: string;
+	/**
+	 * Makes each row open a page. The row's header cell holds a real link whose
+	 * ::after stretches across the row, so the whole row is clickable while
+	 * middle-click, ⌘-click and "copy link" all still work — none of which a
+	 * clickable <tr> can offer. Controls in the row sit above that overlay, so a
+	 * click on one never reaches the link.
+	 */
+	rowHref?: (row: Row) => string;
+	/** Router link for the row links; the default lives in link.tsx. */
+	linkAs?: ElementType;
 }
 
 type DataTableSelection<Row> =
@@ -152,8 +167,12 @@ export function DataTable<Row>({
 	emptyLabel = "Nothing to show yet.",
 	stickyHeader = false,
 	maxHeight,
+	headerFilled = false,
+	footerFilled = false,
 	rowActions,
 	rowActionsLabel = "Actions",
+	rowHref,
+	linkAs,
 	selectedIds,
 	onSelectionChange,
 	rowLabel,
@@ -221,6 +240,9 @@ export function DataTable<Row>({
 					/* The outer ring, so "all" means all: without it the header has no top
 					   rule and the table has no edges. */
 					borders === "all" && "border border-border-strong",
+					/* A cell's border beats the table's when they collapse, so the last
+					   row's light rule would override the strong outer edge. */
+					borders !== "none" && "[&_tbody_tr:last-child]:border-b-0",
 					/* base.css gives a bare table its own th/td borders. This component
 					   draws its own, so it clears those first — otherwise every row
 					   header shows a second rule and borders="none" still shows lines. */
@@ -291,6 +313,7 @@ export function DataTable<Row>({
 										sizes.cell,
 										column.align === "end" ? "text-end" : "text-start",
 										stickyHeader && "sticky top-0 bg-bg",
+										headerFilled && "bg-bg-subtle",
 									)}
 								>
 									{column.sortable && onSortChange ? (
@@ -342,6 +365,7 @@ export function DataTable<Row>({
 									"w-0",
 									sizes.cell,
 									stickyHeader && "sticky top-0 bg-bg",
+									headerFilled && "bg-bg-subtle",
 								)}
 							>
 								{/* The column has no visible header, but it still needs a name. */}
@@ -360,6 +384,8 @@ export function DataTable<Row>({
 							<tr
 								key={id}
 								className={cn(
+									rowHref &&
+										"relative has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-accent",
 									borders !== "none" && "border-b border-border",
 									borders === "all" &&
 										"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
@@ -372,7 +398,7 @@ export function DataTable<Row>({
 								)}
 							>
 								{selectable && (
-									<td className={cn(sizes.cell, "w-0")}>
+									<td className={cn(sizes.cell, "relative z-10 w-0")}>
 										<Checkbox
 											aria-label={rowLabel(row)}
 											checked={isSelected}
@@ -393,7 +419,17 @@ export function DataTable<Row>({
 												column.align === "end" ? "text-end" : "text-start",
 											)}
 										>
-											{column.cell(row)}
+											{rowHref ? (
+												<Link
+													as={linkAs}
+													href={rowHref(row)}
+													className="rounded-xs after:absolute after:inset-0 focus-visible:outline-none"
+												>
+													{column.cell(row)}
+												</Link>
+											) : (
+												column.cell(row)
+											)}
 										</th>
 									) : (
 										<td
@@ -410,7 +446,7 @@ export function DataTable<Row>({
 								)}
 
 								{rowActions && (
-									<td className={cn("w-0 text-end", sizes.cell)}>
+									<td className={cn("relative z-10 w-0 text-end", sizes.cell)}>
 										<div className="flex items-center justify-end gap-1">
 											{rowActions(row)}
 										</div>
@@ -428,6 +464,7 @@ export function DataTable<Row>({
 						<tr
 							className={cn(
 								"border-t border-border-strong",
+								footerFilled && "bg-bg-subtle",
 								borders === "all" &&
 									"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
 							)}
