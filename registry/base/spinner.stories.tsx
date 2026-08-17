@@ -13,7 +13,7 @@ const meta = {
 		tone: {
 			control: "select",
 			options: [
-				"current",
+				"auto",
 				"primary",
 				"secondary",
 				"neutral",
@@ -80,7 +80,7 @@ export const Tones: Story = {
 				<Spinner {...args} key={tone} tone={tone} />
 			))}
 			<span style={{ color: "var(--color-accent-strong)" }}>
-				<Spinner {...args} tone="current" />
+				<Spinner {...args} tone="auto" />
 			</span>
 		</div>
 	),

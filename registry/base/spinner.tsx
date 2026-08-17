@@ -2,7 +2,7 @@ import type { SVGAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
 
 export type SpinnerTone =
-	| "current"
+	| "auto"
 	| "primary"
 	| "secondary"
 	| "neutral"
@@ -12,10 +12,10 @@ export type SpinnerTone =
 	| "info";
 export type SpinnerSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
 
-/* "current" inherits the surrounding text color — the right default when
+/* "auto" inherits the surrounding text color — the right default when
    embedded in buttons and fields, where the parent already knows its color. */
 const TONES: Record<SpinnerTone, string> = {
-	current: "text-current",
+	auto: "text-current",
 	primary: "text-accent",
 	secondary: "text-secondary",
 	neutral: "text-muted",
@@ -47,7 +47,7 @@ export interface SpinnerProps extends SVGAttributes<SVGSVGElement> {
 
 /** The one loading spinner — Button, IconButton, and Select all render this. */
 export function Spinner({
-	tone = "current",
+	tone = "auto",
 	size = "md",
 	label,
 	className,
