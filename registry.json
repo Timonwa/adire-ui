@@ -568,6 +568,48 @@
 			]
 		},
 		{
+			"name": "tabs",
+			"type": "registry:ui",
+			"title": "Tabs",
+			"description": "Tabbed panels following the ARIA tabs pattern — roving tabindex, arrow keys with wrap, Home/End, and automatic or manual activation. Panels stay in the DOM so aria-controls resolves and form state survives a switch. Horizontal or vertical, with the indicator on a logical edge so RTL needs no special case. For choosing a value rather than revealing a panel, use segmented-control.",
+			"registryDependencies": ["@adire/cn", "@adire/tabs-shared"],
+			"files": [
+				{
+					"path": "registry/blocks/tabs.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/tabs.tsx"
+				}
+			]
+		},
+		{
+			"name": "tabs-shared",
+			"type": "registry:ui",
+			"title": "Tabs — shared strip",
+			"description": "The tone/size/orientation vocabulary and class builders shared by tabs and tabs-nav, plus TabLabel, which reserves the selected weight's width so bolding the active tab shifts nothing. Installed automatically by either one.",
+			"registryDependencies": ["@adire/cn"],
+			"files": [
+				{
+					"path": "registry/blocks/tabs-shared.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/tabs-shared.tsx"
+				}
+			]
+		},
+		{
+			"name": "tabs-nav",
+			"type": "registry:ui",
+			"title": "Tabs — navigation",
+			"description": "Tabs that navigate: the same strip as tabs, but a nav landmark of links with aria-current=\"page\" rather than the ARIA tabs pattern — a link that changes the route is navigation, and role=\"tab\" would promise a panel that never appears. Needs no client boundary, so it can sit in a server layout. Pass linkAs to use a router link.",
+			"registryDependencies": ["@adire/cn", "@adire/tabs-shared"],
+			"files": [
+				{
+					"path": "registry/blocks/tabs-nav.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/tabs-nav.tsx"
+				}
+			]
+		},
+		{
 			"name": "button-story",
 			"type": "registry:item",
 			"title": "Button — Storybook story",
@@ -970,6 +1012,34 @@
 					"path": "registry/blocks/segmented-control.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/blocks/segmented-control.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "tabs-story",
+			"type": "registry:item",
+			"title": "Tabs — Storybook story",
+			"description": "Optional: the Tabs story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/tabs"],
+			"files": [
+				{
+					"path": "registry/blocks/tabs.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/tabs.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "tabs-nav-story",
+			"type": "registry:item",
+			"title": "Tabs navigation — Storybook story",
+			"description": "Optional: the TabsNav story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/tabs-nav"],
+			"files": [
+				{
+					"path": "registry/blocks/tabs-nav.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/tabs-nav.stories.tsx"
 				}
 			]
 		}
