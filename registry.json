@@ -707,6 +707,24 @@
 			]
 		},
 		{
+			"name": "data-table",
+			"type": "registry:ui",
+			"title": "Data table",
+			"description": "Tabular data in a real table: a caption that names it, headers scoped to their column, aria-sort on the sorted one, and an optional row-header column so a screen reader can say which row it is in. It never sorts and never selects — onSortChange and onSelectionChange report intent, so a server-paginated table sorts on the server instead of silently reordering one page. Selection brings select-all with an indeterminate state and an announced count, and the type requires a per-row label for it. Cells hold one line by default and the table scrolls; a column opts into wrapping. size is the density, striped and borders are separate axes, and rowActions gives you the column while the controls stay yours.",
+			"registryDependencies": [
+				"@adire/checkbox",
+				"@adire/cn",
+				"@adire/spinner"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/data-table.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/data-table.tsx"
+				}
+			]
+		},
+		{
 			"name": "button-story",
 			"type": "registry:item",
 			"title": "Button — Storybook story",
@@ -1235,6 +1253,24 @@
 					"path": "registry/blocks/avatar-group.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/blocks/avatar-group.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "data-table-story",
+			"type": "registry:item",
+			"title": "Data table — Storybook story",
+			"description": "Optional: the DataTable story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": [
+				"@adire/badge",
+				"@adire/button",
+				"@adire/data-table"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/data-table.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/data-table.stories.tsx"
 				}
 			]
 		}
