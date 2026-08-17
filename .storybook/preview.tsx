@@ -43,8 +43,10 @@ const preview: Preview = {
 	decorators: [withTheme],
 	parameters: {
 		options: {
+			/* Tiers in a fixed order, stories in the order their file declares them —
+			   no `method: "alphabetical"`, which would scramble every file's reading
+			   order (a story called "All pages fit" landing above "Default"). */
 			storySort: {
-				method: "alphabetical",
 				order: ["Base", "Blocks", "Patterns", "Layouts", "Icons", "Assets"],
 			},
 		},
