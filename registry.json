@@ -554,6 +554,20 @@
 			]
 		},
 		{
+			"name": "segmented-control",
+			"type": "registry:ui",
+			"title": "Segmented control",
+			"description": "A row of mutually exclusive options — sort orders, filters, view modes. Real radios in a fieldset, so arrow keys work, the group is announced with its legend, and it submits inside a plain form. Selected styling is peer-checked:, so the uncontrolled version needs no JavaScript. For two options with a track use dual-toggle; for switching content panels use tabs.",
+			"registryDependencies": ["@adire/cn"],
+			"files": [
+				{
+					"path": "registry/blocks/segmented-control.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/segmented-control.tsx"
+				}
+			]
+		},
+		{
 			"name": "button-story",
 			"type": "registry:item",
 			"title": "Button — Storybook story",
@@ -942,6 +956,20 @@
 					"path": "registry/blocks/breadcrumbs.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/blocks/breadcrumbs.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "segmented-control-story",
+			"type": "registry:item",
+			"title": "Segmented control — Storybook story",
+			"description": "Optional: the SegmentedControl story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/segmented-control"],
+			"files": [
+				{
+					"path": "registry/blocks/segmented-control.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/segmented-control.stories.tsx"
 				}
 			]
 		}

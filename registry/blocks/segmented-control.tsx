@@ -1,0 +1,252 @@
+import type { FieldsetHTMLAttributes, ReactNode } from "react";
+import { cn } from "@/lib/utils/cn";
+
+export type SegmentedControlTone =
+	| "primary"
+	| "secondary"
+	| "neutral"
+	| "success"
+	| "warning"
+	| "danger"
+	| "info";
+export type SegmentedControlSize =
+	"xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type SegmentedControlRadius =
+	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
+
+/* Tone paints the selected segment; the rest stay quiet. */
+const TONES: Record<SegmentedControlTone, string> = {
+	primary: "peer-checked:bg-accent peer-checked:text-on-accent",
+	secondary: "peer-checked:bg-secondary peer-checked:text-on-secondary",
+	neutral: "peer-checked:bg-neutral-tone peer-checked:text-on-neutral",
+	success: "peer-checked:bg-success peer-checked:text-on-success",
+	warning: "peer-checked:bg-warning peer-checked:text-on-warning",
+	danger: "peer-checked:bg-danger peer-checked:text-on-danger",
+	info: "peer-checked:bg-info peer-checked:text-on-info",
+};
+
+const SIZES: Record<
+	SegmentedControlSize,
+	{ segment: string; icon: string; legend: string; pad: string }
+> = {
+	xs: {
+		segment: "h-6 px-2 text-xs",
+		icon: "[&_svg]:size-3",
+		legend: "text-xs",
+		pad: "p-0.5",
+	},
+	sm: {
+		segment: "h-7 px-2.5 text-xs",
+		icon: "[&_svg]:size-3.5",
+		legend: "text-xs",
+		pad: "p-0.5",
+	},
+	md: {
+		segment: "h-9 px-3 text-sm",
+		icon: "[&_svg]:size-4",
+		legend: "text-sm",
+		pad: "p-1",
+	},
+	lg: {
+		segment: "h-10 px-3.5 text-sm",
+		icon: "[&_svg]:size-4",
+		legend: "text-sm",
+		pad: "p-1",
+	},
+	xl: {
+		segment: "h-11 px-4 text-base",
+		icon: "[&_svg]:size-5",
+		legend: "text-base",
+		pad: "p-1",
+	},
+	"2xl": {
+		segment: "h-13 px-5 text-lg",
+		icon: "[&_svg]:size-6",
+		legend: "text-lg",
+		pad: "p-1.5",
+	},
+	"3xl": {
+		segment: "h-15 px-6 text-xl",
+		icon: "[&_svg]:size-7",
+		legend: "text-xl",
+		pad: "p-1.5",
+	},
+};
+
+/* Segment sits one step tighter so its corners follow the track's. */
+const RADII: Record<
+	SegmentedControlRadius,
+	{ track: string; segment: string }
+> = {
+	none: { track: "rounded-none", segment: "rounded-none" },
+	xs: { track: "rounded-xs", segment: "rounded-xs" },
+	sm: { track: "rounded-sm", segment: "rounded-xs" },
+	md: { track: "rounded-md", segment: "rounded-sm" },
+	lg: { track: "rounded-lg", segment: "rounded-md" },
+	xl: { track: "rounded-xl", segment: "rounded-lg" },
+	"2xl": { track: "rounded-2xl", segment: "rounded-xl" },
+	"3xl": { track: "rounded-3xl", segment: "rounded-2xl" },
+	full: { track: "rounded-full", segment: "rounded-full" },
+	pill: { track: "rounded-pill", segment: "rounded-pill" },
+};
+
+export interface SegmentedControlOption {
+	value: string;
+	label: ReactNode;
+	icon?: ReactNode;
+	disabled?: boolean;
+}
+
+export interface SegmentedControlProps extends Omit<
+	FieldsetHTMLAttributes<HTMLFieldSetElement>,
+	"onChange" | "defaultValue"
+> {
+	/** Group name for the legend — say what is being chosen ("Sort by"). */
+	label: string;
+	/** Hides the legend visually while keeping it for assistive tech. */
+	hideLabel?: boolean;
+	options: SegmentedControlOption[];
+	/**
+	 * Radio group name. Required: it groups the inputs for arrow-key navigation
+	 * and is the key the value arrives under on form submit.
+	 */
+	name: string;
+	/** Uncontrolled starting value — works with no JavaScript at all. */
+	defaultValue?: string;
+	/** Controlled value. Pair with onChange. */
+	value?: string;
+	onChange?: (value: string) => void;
+	tone?: SegmentedControlTone;
+	size?: SegmentedControlSize;
+	radius?: SegmentedControlRadius;
+	/** Stretch to fill the container, splitting the width evenly. */
+	fullWidth?: boolean;
+	disabled?: boolean;
+}
+
+/**
+ * A row of mutually exclusive options — sort orders, filters, view modes.
+ * Built from real radios in a fieldset, so arrow keys move between options, the
+ * group is announced with its legend, and it submits inside a plain form. The
+ * selected styling is `peer-checked:`, which means the uncontrolled version
+ * needs no JavaScript and no client boundary.
+ *
+ * For exactly two options with a switch-style track, use dual-toggle. For
+ * switching between panels of content, use tabs.
+ */
+export function SegmentedControl({
+	label,
+	hideLabel = false,
+	options,
+	name,
+	defaultValue,
+	value,
+	onChange,
+	tone = "primary",
+	size = "md",
+	radius = "pill",
+	fullWidth = false,
+	disabled = false,
+	className,
+	...props
+}: SegmentedControlProps) {
+	const sizes = SIZES[size];
+	const radii = RADII[radius];
+	const controlled = value !== undefined;
+
+	return (
+		<fieldset
+			disabled={disabled}
+			/* min-w-0 defeats the UA's fieldset { min-inline-size: min-content },
+			   which would otherwise stop the track ever overflowing. */
+			className={cn(
+				"block min-w-0",
+				fullWidth ? "w-full" : "max-w-full",
+				className,
+			)}
+			{...props}
+		>
+			<legend
+				className={cn(
+					hideLabel
+						? "sr-only"
+						: cn("mb-1.5 font-medium text-text", sizes.legend),
+				)}
+			>
+				{label}
+			</legend>
+
+			<div
+				className={cn(
+					"inline-flex gap-0.5 bg-neutral-soft",
+					/* Scrolls rather than wraps — a track split over two lines reads as
+					   a layout bug. */
+					fullWidth
+						? "flex w-full"
+						: "max-w-full overflow-x-auto scrollbar-none",
+					radii.track,
+					sizes.pad,
+					disabled && "cursor-not-allowed opacity-70",
+				)}
+			>
+				{options.map((option) => {
+					const id = `${name}-${option.value}`;
+					const checked = controlled ? value === option.value : undefined;
+
+					return (
+						/* Wrapped per option: peer-* is a sibling selector, so a flat row
+						   would style every label at once. */
+						<span
+							key={option.value}
+							className={cn("inline-flex", fullWidth ? "flex-1" : "shrink-0")}
+						>
+							<input
+								type="radio"
+								id={id}
+								name={name}
+								value={option.value}
+								disabled={option.disabled}
+								className="peer sr-only"
+								{...(controlled
+									? { checked, onChange: () => onChange?.(option.value) }
+									: {
+											defaultChecked: defaultValue === option.value,
+											onChange: onChange
+												? () => onChange(option.value)
+												: undefined,
+										})}
+							/>
+							<label
+								htmlFor={id}
+								className={cn(
+									/* muted, not subtle — subtle is 3.87:1 on this track in slate. */
+									"flex w-full items-center justify-center gap-1.5 whitespace-nowrap font-medium text-muted",
+									"transition-colors duration-fast",
+									/* Scoped to the UNSELECTED segments: a hover that repaints the
+							   selected one implies it can be activated again. */
+									/* Unselected only: hovering the selected segment would imply it
+							   can be activated again. */
+									"peer-not-checked:hover:bg-neutral-soft-hover peer-not-checked:hover:text-text",
+									"peer-checked:shadow-1",
+									/* Ring on the label — the radio itself is sr-only. */
+									"peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-border-focus",
+									/* forced-colors drops the tone; borrow the system selection. */
+									"peer-checked:forced-colors:bg-[Highlight] peer-checked:forced-colors:text-[HighlightText]",
+									"peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+									!disabled && !option.disabled && "cursor-pointer",
+									TONES[tone],
+									radii.segment,
+									sizes.segment,
+									sizes.icon,
+								)}
+							>
+								{option.icon}
+								{option.label}
+							</label>
+						</span>
+					);
+				})}
+			</div>
+		</fieldset>
+	);
+}
