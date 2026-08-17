@@ -25,7 +25,7 @@ const meta = {
 	title: "Blocks/Display/Card",
 	component: Card,
 	args: {
-		variant: "solid",
+		variant: "soft",
 		tone: "neutral",
 		size: "md",
 		radius: "lg",
@@ -96,7 +96,7 @@ const axes = ({ variant, tone, size, radius, elevation }: CardAxes) => ({
 	elevation,
 });
 
-/** solid + neutral is the house panel — the default a bare `<Card>` gives you. */
+/** soft + neutral is the house panel — the default a bare `<Card>` gives you. */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -170,7 +170,7 @@ const ALL_TONES = [
 	"info",
 ] as const;
 
-/** The full variant × tone matrix. solid + neutral is the house panel. */
+/** The full variant × tone matrix. soft + neutral is the house panel. */
 export const Matrix: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>

@@ -22,13 +22,14 @@ export type CardRadius =
 /** Matches the elevation token ramp; "none" is a flat card. */
 export type CardElevation = "none" | "1" | "2" | "3" | "4";
 
-/* A card is a surface, so each variant is read as one: solid neutral is the
-   house panel (card-surface), and the colored tones fill or tint it. */
+/* A card is a surface, so each variant is read as one: soft neutral is the house
+   panel (card-surface) — translucent and tinted is what "soft" means — while the
+   colored tones fill or tint as they do everywhere else. */
 const VARIANTS: Record<CardVariant, Record<CardTone, string>> = {
 	solid: {
 		primary: "bg-accent text-on-accent",
 		secondary: "bg-secondary text-on-secondary",
-		neutral: "card-surface text-text",
+		neutral: "bg-neutral-tone text-on-neutral",
 		success: "bg-success text-on-success",
 		warning: "bg-warning text-on-warning",
 		danger: "bg-danger text-on-danger",
@@ -37,7 +38,7 @@ const VARIANTS: Record<CardVariant, Record<CardTone, string>> = {
 	soft: {
 		primary: "bg-accent-soft text-text",
 		secondary: "bg-secondary-soft text-text",
-		neutral: "bg-neutral-soft text-text",
+		neutral: "card-surface text-text",
 		success: "bg-success-soft text-success-text",
 		warning: "bg-warning-soft text-warning-text",
 		danger: "bg-danger-soft text-danger-text",
@@ -125,7 +126,7 @@ export type CardProps = CardOwnProps &
  * of its own, since a clickable div is invisible to a keyboard.
  */
 export function Card({
-	variant = "solid",
+	variant = "soft",
 	tone = "neutral",
 	size = "md",
 	radius = "lg",
