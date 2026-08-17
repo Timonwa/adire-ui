@@ -4,7 +4,7 @@
   "title": "Bullet list — Storybook story",
   "description": "Optional: the BulletList story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@timonwa/bullet-list"
+    "@adire/bullet-list"
   ],
   "files": [
     {

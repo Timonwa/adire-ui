@@ -4,7 +4,7 @@
   "title": "Swatch picker — Storybook story",
   "description": "Optional: the SwatchPicker story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@timonwa/swatch-picker"
+    "@adire/swatch-picker"
   ],
   "files": [
     {

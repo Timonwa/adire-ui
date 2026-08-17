@@ -4,7 +4,7 @@
   "title": "Textarea",
   "description": "Multi-line field with Input's anatomy plus optional auto-grow (bounded by maxRows) and a character counter.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

@@ -12,7 +12,7 @@
     },
     {
       "path": "registry/styles/themes.css",
-      "content": "/* Theme selection — managed by theme installs: `npx shadcn add\n   @timonwa/theme-ocean` rewrites this file to point at ocean. Do not add\n   project tweaks here; they belong in overrides.css, which survives switches. */\n@import \"./themes/lilac.css\";\n",
+      "content": "/* Theme selection — managed by theme installs: `npx shadcn add\n   @adire/theme-ocean` rewrites this file to point at ocean. Do not add\n   project tweaks here; they belong in overrides.css, which survives switches. */\n@import \"./themes/lilac.css\";\n",
       "type": "registry:file",
       "target": "~/src/styles/themes.css"
     }

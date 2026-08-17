@@ -4,7 +4,7 @@
   "title": "Bullet list",
   "description": "Themed bulleted list with tone-colored dots and per-item tone overrides — feature lists, benefit rows. Real ul/li semantics.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

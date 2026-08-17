@@ -4,7 +4,7 @@
   "title": "Label",
   "description": "Field caption for hand-composed layouts — required marker, end hint, the size ladder. Input/Checkbox embed their own.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

@@ -4,7 +4,7 @@
   "title": "Skeleton",
   "description": "Loading bones over the shimmer utility — text/circle/rect shapes, multi-line text stacks, hidden from assistive tech.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

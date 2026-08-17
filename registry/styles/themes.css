@@ -1,4 +1,4 @@
 /* Theme selection — managed by theme installs: `npx shadcn add
-   @timonwa/theme-ocean` rewrites this file to point at ocean. Do not add
+   @adire/theme-ocean` rewrites this file to point at ocean. Do not add
    project tweaks here; they belong in overrides.css, which survives switches. */
 @import "./themes/lilac.css";

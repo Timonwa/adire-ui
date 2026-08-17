@@ -4,7 +4,7 @@
   "title": "Separator",
   "description": "Token-colored dividing line — horizontal, vertical, or labeled (the OR divider). Decorative by default; opt into the separator role for real structure.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

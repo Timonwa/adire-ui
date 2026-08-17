@@ -1,4 +1,4 @@
 /* Theme selection — managed by theme installs: `npx shadcn add
-   @timonwa/theme-<name>` rewrites this file to point at that theme. Do not add
+   @adire/theme-<name>` rewrites this file to point at that theme. Do not add
    project tweaks here; they belong in overrides.css, which survives switches. */
 @import "./themes/slate.css";

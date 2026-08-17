@@ -4,7 +4,7 @@
   "title": "Input",
   "description": "Text field with label, helper/error wiring (aria-invalid + aria-describedby), start/end adornments, and the Button height ladder.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

@@ -4,8 +4,8 @@
   "title": "Button",
   "description": "Polymorphic button — renders an anchor when href is set. Variants, sizes, radius, loading, and a buttonClasses() escape hatch for styling non-buttons.",
   "registryDependencies": [
-    "@timonwa/cn",
-    "@timonwa/spinner"
+    "@adire/cn",
+    "@adire/spinner"
   ],
   "files": [
     {

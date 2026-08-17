@@ -4,7 +4,7 @@
   "title": "Label — Storybook story",
   "description": "Optional: the Label story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@timonwa/label"
+    "@adire/label"
   ],
   "files": [
     {

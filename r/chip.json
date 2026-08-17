@@ -4,7 +4,7 @@
   "title": "Chip",
   "description": "Togglable pill button with aria-pressed — filter rows, preset pickers. Quiet until selected; tone shows on selection.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

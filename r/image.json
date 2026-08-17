@@ -4,7 +4,7 @@
   "title": "Image",
   "description": "Framework-agnostic image with aspect presets, loading shimmer, and a failure fallback — never a broken-image glyph.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

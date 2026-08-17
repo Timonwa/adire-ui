@@ -4,7 +4,7 @@
   "title": "Checkbox",
   "description": "Native checkbox with label pairing, helper description, indeterminate, tones, and sizes — the engine stays the browser's for free a11y.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

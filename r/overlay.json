@@ -4,7 +4,7 @@
   "title": "Overlay",
   "description": "Fixed viewport scrim behind modals and drawers — theme-tinted via --overlay, on the z-overlay rung, presentation only.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

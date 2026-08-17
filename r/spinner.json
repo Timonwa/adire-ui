@@ -4,7 +4,7 @@
   "title": "Spinner",
   "description": "The one loading spinner — current-color by default for embedding; label it (role=status) when standalone.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

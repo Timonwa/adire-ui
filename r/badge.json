@@ -4,7 +4,7 @@
   "title": "Badge",
   "description": "Passive status/count label — variant (solid/soft/outline) × tone, optional status dot. For a clickable pill, use chip.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

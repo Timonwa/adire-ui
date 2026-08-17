@@ -1,8 +1,8 @@
 {
-	"name": "ui-library",
+	"name": "adire-ui",
 	"version": "0.0.0",
 	"private": true,
-	"description": "Timonwa's shadcn-style component registry \u2014 components install into your app as source you own.",
+	"description": "Adire UI \u2014 a themeable component registry for React and Tailwind CSS; components install into your app as source you own.",
 	"scripts": {
 		"build": "node scripts/clean-registry-output.mjs && shadcn build --output r",
 		"check:css": "bash scripts/check-css.sh",

@@ -4,7 +4,7 @@
   "title": "Tag",
   "description": "Categorical label — keywords, applied filters, assignees. Optional leading icon and remove button whose name includes the tag text.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

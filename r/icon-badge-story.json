@@ -4,7 +4,7 @@
   "title": "Icon badge — Storybook story",
   "description": "Optional: the IconBadge story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@timonwa/icon-badge"
+    "@adire/icon-badge"
   ],
   "files": [
     {

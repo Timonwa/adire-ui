@@ -1,13 +1,13 @@
 {
 	"$schema": "https://ui.shadcn.com/schema/registry.json",
-	"name": "timonwa",
-	"homepage": "https://github.com/Timonwa/ui-library",
+	"name": "adire",
+	"homepage": "https://github.com/Timonwa/adire-ui",
 	"items": [
 		{
 			"name": "styles",
 			"type": "registry:item",
 			"title": "Styles",
-			"description": "The house stylesheet structure \u2014 globals.css importing themes.css (the active theme selector), overrides.css (project tweaks that survive theme switches), base, typography, forms (native controls on brand), animations, utilities, and components. Defaults to the lilac theme; name another in the same command to start with it instead: `add @timonwa/styles @timonwa/theme-ocean`.",
+			"description": "The house stylesheet structure \u2014 globals.css importing themes.css (the active theme selector), overrides.css (project tweaks that survive theme switches), base, typography, forms (native controls on brand), animations, utilities, and components. Defaults to the lilac theme; name another in the same command to start with it instead: `add @adire/styles @adire/theme-ocean`.",
 			"files": [
 				{
 					"path": "registry/styles/globals.css",
@@ -152,7 +152,7 @@
 			"type": "registry:ui",
 			"title": "Avatar",
 			"description": "Identity fallback ladder: image \u2192 initials \u2192 silhouette. Auto tone derives a stable color per name; a failed image falls back to initials automatically.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/avatar.tsx",
@@ -166,7 +166,7 @@
 			"type": "registry:ui",
 			"title": "Badge",
 			"description": "Passive status/count label \u2014 variant (solid/soft/outline) \u00d7 tone, optional status dot. For a clickable pill, use chip.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/badge.tsx",
@@ -180,7 +180,7 @@
 			"type": "registry:ui",
 			"title": "Bullet list",
 			"description": "Themed bulleted list with tone-colored dots and per-item tone overrides \u2014 feature lists, benefit rows. Real ul/li semantics.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/bullet-list.tsx",
@@ -194,7 +194,7 @@
 			"type": "registry:ui",
 			"title": "Checkbox",
 			"description": "Native checkbox with label pairing, helper description, indeterminate, tones, and sizes \u2014 the engine stays the browser's for free a11y.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/checkbox.tsx",
@@ -208,7 +208,7 @@
 			"type": "registry:ui",
 			"title": "Chip",
 			"description": "Togglable pill button with aria-pressed \u2014 filter rows, preset pickers. Quiet until selected; tone shows on selection.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/chip.tsx",
@@ -222,7 +222,7 @@
 			"type": "registry:ui",
 			"title": "Dual toggle",
 			"description": "Two labeled values with a switch-style track between them (Monthly/Yearly) \u2014 radio semantics under a switch look, so it announces as a choice.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/dual-toggle.tsx",
@@ -236,7 +236,7 @@
 			"type": "registry:ui",
 			"title": "External link",
 			"description": "Offsite anchor: new tab, rel hardened against tab-napping, screen-reader new-tab note, optional RTL-flipping arrow.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/external-link.tsx",
@@ -250,7 +250,7 @@
 			"type": "registry:ui",
 			"title": "Gradient",
 			"description": "Token-driven decorative gradient \u2014 linear/radial/conic, role-named presets, custom stops, and clipText for gradient headings.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/gradient.tsx",
@@ -264,7 +264,7 @@
 			"type": "registry:ui",
 			"title": "Icon badge",
 			"description": "Tinted tile wrapping an icon \u2014 feature lists, stat cards, empty states. Decorative by default; label it when it carries meaning.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/icon-badge.tsx",
@@ -278,11 +278,7 @@
 			"type": "registry:ui",
 			"title": "Icon button",
 			"description": "Square button for a single icon \u2014 composes buttonClasses so it always matches Button; the required label is the screen reader's text.",
-			"registryDependencies": [
-				"@timonwa/button",
-				"@timonwa/cn",
-				"@timonwa/spinner"
-			],
+			"registryDependencies": ["@adire/button", "@adire/cn", "@adire/spinner"],
 			"files": [
 				{
 					"path": "registry/base/icon-button.tsx",
@@ -296,7 +292,7 @@
 			"type": "registry:ui",
 			"title": "Image",
 			"description": "Framework-agnostic image with aspect presets, loading shimmer, and a failure fallback \u2014 never a broken-image glyph.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/image.tsx",
@@ -310,7 +306,7 @@
 			"type": "registry:ui",
 			"title": "Input",
 			"description": "Text field with label, helper/error wiring (aria-invalid + aria-describedby), start/end adornments, and the Button height ladder.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/input.tsx",
@@ -324,7 +320,7 @@
 			"type": "registry:ui",
 			"title": "Label",
 			"description": "Field caption for hand-composed layouts \u2014 required marker, end hint, the size ladder. Input/Checkbox embed their own.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/label.tsx",
@@ -338,7 +334,7 @@
 			"type": "registry:ui",
 			"title": "Overlay",
 			"description": "Fixed viewport scrim behind modals and drawers \u2014 theme-tinted via --overlay, on the z-overlay rung, presentation only.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/overlay.tsx",
@@ -352,7 +348,7 @@
 			"type": "registry:ui",
 			"title": "Progress bar",
 			"description": "Determinate or indeterminate progress with real progressbar semantics \u2014 tone-matched track and fill, value clamping, optional percentage.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/progress-bar.tsx",
@@ -366,7 +362,7 @@
 			"type": "registry:ui",
 			"title": "Radio",
 			"description": "Native radio + RadioGroup with fieldset/legend semantics, group-level value control, tones, and sizes.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/radio.tsx",
@@ -380,7 +376,7 @@
 			"type": "registry:ui",
 			"title": "Select",
 			"description": "Native select with Input's anatomy \u2014 label, helper/error wiring, the height ladder, own chevron that sits at the reading end. Custom pickers are the blocks-tier Dropdown.",
-			"registryDependencies": ["@timonwa/cn", "@timonwa/spinner"],
+			"registryDependencies": ["@adire/cn", "@adire/spinner"],
 			"files": [
 				{
 					"path": "registry/base/select.tsx",
@@ -394,7 +390,7 @@
 			"type": "registry:ui",
 			"title": "Separator",
 			"description": "Token-colored dividing line \u2014 horizontal, vertical, or labeled (the OR divider). Decorative by default; opt into the separator role for real structure.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/separator.tsx",
@@ -408,7 +404,7 @@
 			"type": "registry:ui",
 			"title": "Skeleton",
 			"description": "Loading bones over the shimmer utility \u2014 text/circle/rect shapes, multi-line text stacks, hidden from assistive tech.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/skeleton.tsx",
@@ -422,7 +418,7 @@
 			"type": "registry:ui",
 			"title": "Spinner",
 			"description": "The one loading spinner \u2014 current-color by default for embedding; label it (role=status) when standalone.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/spinner.tsx",
@@ -436,7 +432,7 @@
 			"type": "registry:ui",
 			"title": "Swatch picker",
 			"description": "Color-coding picker over the decorative tint tokens \u2014 picks survive theme swaps; click the selected swatch to clear.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/swatch-picker.tsx",
@@ -450,7 +446,7 @@
 			"type": "registry:ui",
 			"title": "Switch",
 			"description": "Toggle switch over a real checkbox \u2014 role=switch semantics, tones, sizes, RTL-mirroring thumb travel.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/switch.tsx",
@@ -464,7 +460,7 @@
 			"type": "registry:ui",
 			"title": "Tag",
 			"description": "Categorical label \u2014 keywords, applied filters, assignees. Optional leading icon and remove button whose name includes the tag text.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/tag.tsx",
@@ -478,7 +474,7 @@
 			"type": "registry:ui",
 			"title": "Textarea",
 			"description": "Multi-line field with Input's anatomy plus optional auto-grow (bounded by maxRows) and a character counter.",
-			"registryDependencies": ["@timonwa/cn"],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/textarea.tsx",
@@ -506,7 +502,7 @@
 			"type": "registry:ui",
 			"title": "Button",
 			"description": "Polymorphic button \u2014 renders an anchor when href is set. Variants, sizes, radius, loading, and a buttonClasses() escape hatch for styling non-buttons.",
-			"registryDependencies": ["@timonwa/cn", "@timonwa/spinner"],
+			"registryDependencies": ["@adire/cn", "@adire/spinner"],
 			"files": [
 				{
 					"path": "registry/base/button.tsx",
@@ -520,7 +516,7 @@
 			"type": "registry:item",
 			"title": "Button \u2014 Storybook story",
 			"description": "Optional: the Button story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/button"],
+			"registryDependencies": ["@adire/button"],
 			"files": [
 				{
 					"path": "registry/base/button.stories.tsx",
@@ -534,7 +530,7 @@
 			"type": "registry:item",
 			"title": "Avatar \u2014 Storybook story",
 			"description": "Optional: the Avatar story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/avatar"],
+			"registryDependencies": ["@adire/avatar"],
 			"files": [
 				{
 					"path": "registry/base/avatar.stories.tsx",
@@ -548,7 +544,7 @@
 			"type": "registry:item",
 			"title": "Badge \u2014 Storybook story",
 			"description": "Optional: the Badge story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/badge"],
+			"registryDependencies": ["@adire/badge"],
 			"files": [
 				{
 					"path": "registry/base/badge.stories.tsx",
@@ -562,7 +558,7 @@
 			"type": "registry:item",
 			"title": "Bullet list \u2014 Storybook story",
 			"description": "Optional: the BulletList story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/bullet-list"],
+			"registryDependencies": ["@adire/bullet-list"],
 			"files": [
 				{
 					"path": "registry/base/bullet-list.stories.tsx",
@@ -576,7 +572,7 @@
 			"type": "registry:item",
 			"title": "Checkbox \u2014 Storybook story",
 			"description": "Optional: the Checkbox story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/checkbox"],
+			"registryDependencies": ["@adire/checkbox"],
 			"files": [
 				{
 					"path": "registry/base/checkbox.stories.tsx",
@@ -590,7 +586,7 @@
 			"type": "registry:item",
 			"title": "Chip \u2014 Storybook story",
 			"description": "Optional: the Chip story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/chip"],
+			"registryDependencies": ["@adire/chip"],
 			"files": [
 				{
 					"path": "registry/base/chip.stories.tsx",
@@ -604,7 +600,7 @@
 			"type": "registry:item",
 			"title": "External link \u2014 Storybook story",
 			"description": "Optional: the ExternalLink story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/external-link"],
+			"registryDependencies": ["@adire/external-link"],
 			"files": [
 				{
 					"path": "registry/base/external-link.stories.tsx",
@@ -618,7 +614,7 @@
 			"type": "registry:item",
 			"title": "Gradient \u2014 Storybook story",
 			"description": "Optional: the Gradient story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/gradient"],
+			"registryDependencies": ["@adire/gradient"],
 			"files": [
 				{
 					"path": "registry/base/gradient.stories.tsx",
@@ -632,7 +628,7 @@
 			"type": "registry:item",
 			"title": "Icon badge \u2014 Storybook story",
 			"description": "Optional: the IconBadge story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/icon-badge"],
+			"registryDependencies": ["@adire/icon-badge"],
 			"files": [
 				{
 					"path": "registry/base/icon-badge.stories.tsx",
@@ -646,7 +642,7 @@
 			"type": "registry:item",
 			"title": "Icon button \u2014 Storybook story",
 			"description": "Optional: the IconButton story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/icon-button"],
+			"registryDependencies": ["@adire/icon-button"],
 			"files": [
 				{
 					"path": "registry/base/icon-button.stories.tsx",
@@ -660,7 +656,7 @@
 			"type": "registry:item",
 			"title": "Image \u2014 Storybook story",
 			"description": "Optional: the Image story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/image"],
+			"registryDependencies": ["@adire/image"],
 			"files": [
 				{
 					"path": "registry/base/image.stories.tsx",
@@ -674,7 +670,7 @@
 			"type": "registry:item",
 			"title": "Input \u2014 Storybook story",
 			"description": "Optional: the Input story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/input"],
+			"registryDependencies": ["@adire/input"],
 			"files": [
 				{
 					"path": "registry/base/input.stories.tsx",
@@ -688,7 +684,7 @@
 			"type": "registry:item",
 			"title": "Label \u2014 Storybook story",
 			"description": "Optional: the Label story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/label"],
+			"registryDependencies": ["@adire/label"],
 			"files": [
 				{
 					"path": "registry/base/label.stories.tsx",
@@ -702,7 +698,7 @@
 			"type": "registry:item",
 			"title": "Overlay \u2014 Storybook story",
 			"description": "Optional: the Overlay story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/overlay"],
+			"registryDependencies": ["@adire/overlay"],
 			"files": [
 				{
 					"path": "registry/base/overlay.stories.tsx",
@@ -716,7 +712,7 @@
 			"type": "registry:item",
 			"title": "Progress bar \u2014 Storybook story",
 			"description": "Optional: the ProgressBar story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/progress-bar"],
+			"registryDependencies": ["@adire/progress-bar"],
 			"files": [
 				{
 					"path": "registry/base/progress-bar.stories.tsx",
@@ -730,7 +726,7 @@
 			"type": "registry:item",
 			"title": "Radio \u2014 Storybook story",
 			"description": "Optional: the Radio story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/radio"],
+			"registryDependencies": ["@adire/radio"],
 			"files": [
 				{
 					"path": "registry/base/radio.stories.tsx",
@@ -744,7 +740,7 @@
 			"type": "registry:item",
 			"title": "Select \u2014 Storybook story",
 			"description": "Optional: the Select story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/select"],
+			"registryDependencies": ["@adire/select"],
 			"files": [
 				{
 					"path": "registry/base/select.stories.tsx",
@@ -758,7 +754,7 @@
 			"type": "registry:item",
 			"title": "Separator \u2014 Storybook story",
 			"description": "Optional: the Separator story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/separator"],
+			"registryDependencies": ["@adire/separator"],
 			"files": [
 				{
 					"path": "registry/base/separator.stories.tsx",
@@ -772,7 +768,7 @@
 			"type": "registry:item",
 			"title": "Skeleton \u2014 Storybook story",
 			"description": "Optional: the Skeleton story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/skeleton"],
+			"registryDependencies": ["@adire/skeleton"],
 			"files": [
 				{
 					"path": "registry/base/skeleton.stories.tsx",
@@ -786,7 +782,7 @@
 			"type": "registry:item",
 			"title": "Spinner \u2014 Storybook story",
 			"description": "Optional: the Spinner story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/spinner"],
+			"registryDependencies": ["@adire/spinner"],
 			"files": [
 				{
 					"path": "registry/base/spinner.stories.tsx",
@@ -800,7 +796,7 @@
 			"type": "registry:item",
 			"title": "Swatch picker \u2014 Storybook story",
 			"description": "Optional: the SwatchPicker story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/swatch-picker"],
+			"registryDependencies": ["@adire/swatch-picker"],
 			"files": [
 				{
 					"path": "registry/base/swatch-picker.stories.tsx",
@@ -814,7 +810,7 @@
 			"type": "registry:item",
 			"title": "Switch \u2014 Storybook story",
 			"description": "Optional: the Switch story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/switch"],
+			"registryDependencies": ["@adire/switch"],
 			"files": [
 				{
 					"path": "registry/base/switch.stories.tsx",
@@ -828,7 +824,7 @@
 			"type": "registry:item",
 			"title": "Dual toggle \u2014 Storybook story",
 			"description": "Optional: the DualToggle story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/dual-toggle"],
+			"registryDependencies": ["@adire/dual-toggle"],
 			"files": [
 				{
 					"path": "registry/base/dual-toggle.stories.tsx",
@@ -842,7 +838,7 @@
 			"type": "registry:item",
 			"title": "Tag \u2014 Storybook story",
 			"description": "Optional: the Tag story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/tag"],
+			"registryDependencies": ["@adire/tag"],
 			"files": [
 				{
 					"path": "registry/base/tag.stories.tsx",
@@ -856,7 +852,7 @@
 			"type": "registry:item",
 			"title": "Textarea \u2014 Storybook story",
 			"description": "Optional: the Textarea story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@timonwa/textarea"],
+			"registryDependencies": ["@adire/textarea"],
 			"files": [
 				{
 					"path": "registry/base/textarea.stories.tsx",

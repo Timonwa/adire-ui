@@ -4,7 +4,7 @@
   "title": "Progress bar",
   "description": "Determinate or indeterminate progress with real progressbar semantics — tone-matched track and fill, value clamping, optional percentage.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

@@ -4,7 +4,7 @@
   "title": "Gradient",
   "description": "Token-driven decorative gradient — linear/radial/conic, role-named presets, custom stops, and clipText for gradient headings.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

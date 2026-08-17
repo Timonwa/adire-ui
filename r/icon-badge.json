@@ -4,7 +4,7 @@
   "title": "Icon badge",
   "description": "Tinted tile wrapping an icon — feature lists, stat cards, empty states. Decorative by default; label it when it carries meaning.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

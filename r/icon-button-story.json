@@ -4,7 +4,7 @@
   "title": "Icon button — Storybook story",
   "description": "Optional: the IconButton story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@timonwa/icon-button"
+    "@adire/icon-button"
   ],
   "files": [
     {

@@ -4,7 +4,7 @@
   "title": "Image — Storybook story",
   "description": "Optional: the Image story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@timonwa/image"
+    "@adire/image"
   ],
   "files": [
     {

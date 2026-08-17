@@ -4,7 +4,7 @@
   "title": "Separator — Storybook story",
   "description": "Optional: the Separator story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@timonwa/separator"
+    "@adire/separator"
   ],
   "files": [
     {

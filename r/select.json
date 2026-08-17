@@ -4,8 +4,8 @@
   "title": "Select",
   "description": "Native select with Input's anatomy — label, helper/error wiring, the height ladder, own chevron that sits at the reading end. Custom pickers are the blocks-tier Dropdown.",
   "registryDependencies": [
-    "@timonwa/cn",
-    "@timonwa/spinner"
+    "@adire/cn",
+    "@adire/spinner"
   ],
   "files": [
     {

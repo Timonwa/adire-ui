@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "styles",
   "title": "Styles",
-  "description": "The house stylesheet structure — globals.css importing themes.css (the active theme selector), overrides.css (project tweaks that survive theme switches), base, typography, forms (native controls on brand), animations, utilities, and components. Defaults to the lilac theme; name another in the same command to start with it instead: `add @timonwa/styles @timonwa/theme-ocean`.",
+  "description": "The house stylesheet structure — globals.css importing themes.css (the active theme selector), overrides.css (project tweaks that survive theme switches), base, typography, forms (native controls on brand), animations, utilities, and components. Defaults to the lilac theme; name another in the same command to start with it instead: `add @adire/styles @adire/theme-ocean`.",
   "files": [
     {
       "path": "registry/styles/globals.css",
@@ -18,7 +18,7 @@
     },
     {
       "path": "registry/styles/themes.css",
-      "content": "/* Theme selection — managed by theme installs: `npx shadcn add\n   @timonwa/theme-ocean` rewrites this file to point at ocean. Do not add\n   project tweaks here; they belong in overrides.css, which survives switches. */\n@import \"./themes/lilac.css\";\n",
+      "content": "/* Theme selection — managed by theme installs: `npx shadcn add\n   @adire/theme-ocean` rewrites this file to point at ocean. Do not add\n   project tweaks here; they belong in overrides.css, which survives switches. */\n@import \"./themes/lilac.css\";\n",
       "type": "registry:file",
       "target": "~/src/styles/themes.css"
     },

@@ -4,7 +4,7 @@
   "title": "Radio",
   "description": "Native radio + RadioGroup with fieldset/legend semantics, group-level value control, tones, and sizes.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

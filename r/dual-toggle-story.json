@@ -4,7 +4,7 @@
   "title": "Dual toggle — Storybook story",
   "description": "Optional: the DualToggle story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@timonwa/dual-toggle"
+    "@adire/dual-toggle"
   ],
   "files": [
     {

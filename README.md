@@ -1,8 +1,10 @@
-# ui-library
+# Adire UI
 
-A shadcn-style component registry — components install into your app as source files you own and edit, not as a package you depend on.
+A component registry for React and Tailwind CSS v4 — components install into your app as source files you own and edit, not as a package you depend on.
 
 Every component styles against a semantic token contract (`accent`, `bg`, `text`, `muted`, …), so each app keeps its own palette and the components just work.
+
+Adire (_ah-DEE-ray_) is the Yoruba craft of resist-dyed cloth: one pattern, a different indigo every time. Same idea here — one set of components, a different palette in every project.
 
 ## Quickstart
 
@@ -11,7 +13,7 @@ Point your app's `components.json` at the registry:
 ```jsonc
 {
 	"registries": {
-		"@timonwa": "https://raw.githubusercontent.com/Timonwa/ui-library/main/r/{name}.json",
+		"@adire": "https://raw.githubusercontent.com/Timonwa/adire-ui/main/r/{name}.json",
 	},
 }
 ```
@@ -19,20 +21,22 @@ Point your app's `components.json` at the registry:
 Then install:
 
 ```bash
-npx shadcn@latest add @timonwa/styles  # once per new app — the stylesheet structure + token contract
-npx shadcn@latest add @timonwa/button  # pulls cn automatically
+npx shadcn@latest add @adire/styles  # once per new app — the stylesheet structure + token contract
+npx shadcn@latest add @adire/button  # pulls cn automatically
 ```
 
 Files land in your source tree (`src/styles/*.css`, `components/ui/base/button.tsx`, `lib/utils/cn.ts`) and are yours from that moment — edit them to fit the project.
 
 ## What's inside
 
-| Item                                                          | What it is                                                                                                                                                                            |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `styles`                                                      | The stylesheet structure — `globals.css` importing `themes.css` (the token contract, light + dark), `base.css`, `typography.css`, `animations.css`, `utilities.css`, `components.css` |
-| `theme-lilac` / `theme-ocean` / `theme-ember` / `theme-slate` | Complete palettes (light + dark, matched shadows and glass) that install over `themes.css` — pick one, or use it as the starting point for a custom palette                           |
-| `cn`                                                          | Class-name merge with Tailwind conflict resolution (clsx + tailwind-merge)                                                                                                            |
-| `button`                                                      | Polymorphic button — renders an anchor when `href` is set; variants, sizes, radius, loading, and a `buttonClasses()` escape hatch                                                     |
+| Item                                                          | What it is                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `styles`                                                      | The stylesheet structure — `globals.css` importing the active theme, `overrides.css` (project tweaks that survive theme switches), and the base, typography, forms, animations, utilities and components layers                                                                                                    |
+| `theme-lilac` / `theme-ocean` / `theme-ember` / `theme-slate` | Complete palettes (light + dark, matched shadows and glass) — pick one, or use it as the starting point for a custom palette                                                                                                                                                                                       |
+| 26 base components                                            | `avatar`, `badge`, `bullet-list`, `button`, `checkbox`, `chip`, `dual-toggle`, `external-link`, `gradient`, `icon-badge`, `icon-button`, `image`, `input`, `label`, `overlay`, `progress-bar`, `radio`, `select`, `separator`, `skeleton`, `spinner`, `swatch-picker`, `switch`, `tag`, `textarea`, `theme-script` |
+| `cn`                                                          | Class-name merge with Tailwind conflict resolution (clsx + tailwind-merge)                                                                                                                                                                                                                                         |
+
+Each component installs only its own file plus the code it genuinely imports — `add @adire/button` brings the button and `cn`, nothing else. Every axis is a fixed vocabulary (7 sizes, 10 radii, 7 tones, 5 interactive variants) rather than per-component invention, so components compose without surprises.
 
 Components style against the semantic token names (`--color-accent`, `--color-bg`, …), never raw values — swap the values in `themes.css` per app and every component follows. Dark mode is token overrides under `[data-theme="dark"]`; components never branch on the theme.
 

@@ -4,7 +4,7 @@
   "title": "Checkbox — Storybook story",
   "description": "Optional: the Checkbox story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@timonwa/checkbox"
+    "@adire/checkbox"
   ],
   "files": [
     {

@@ -4,7 +4,7 @@
   "title": "Tag — Storybook story",
   "description": "Optional: the Tag story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@timonwa/tag"
+    "@adire/tag"
   ],
   "files": [
     {

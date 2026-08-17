@@ -4,7 +4,7 @@
   "title": "Swatch picker",
   "description": "Color-coding picker over the decorative tint tokens — picks survive theme swaps; click the selected swatch to clear.",
   "registryDependencies": [
-    "@timonwa/cn"
+    "@adire/cn"
   ],
   "files": [
     {

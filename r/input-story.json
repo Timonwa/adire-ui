@@ -4,7 +4,7 @@
   "title": "Input — Storybook story",
   "description": "Optional: the Input story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@timonwa/input"
+    "@adire/input"
   ],
   "files": [
     {

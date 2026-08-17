@@ -4,7 +4,7 @@
   "title": "Spinner — Storybook story",
   "description": "Optional: the Spinner story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@timonwa/spinner"
+    "@adire/spinner"
   ],
   "files": [
     {

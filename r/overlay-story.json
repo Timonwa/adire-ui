@@ -4,7 +4,7 @@
   "title": "Overlay — Storybook story",
   "description": "Optional: the Overlay story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@timonwa/overlay"
+    "@adire/overlay"
   ],
   "files": [
     {
