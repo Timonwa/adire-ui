@@ -1,0 +1,267 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import { expect, fn, userEvent, within } from "storybook/test";
+import { DataTable, type DataColumn } from "@/components/ui/blocks/data-table";
+import {
+	Pagination,
+	type PaginationProps,
+} from "@/components/ui/blocks/pagination";
+
+/* The props type forbids href and onPageChange together, but Storybook's args
+   carry both halves of that union, so a story that spreads them narrows first. */
+type ButtonMode = Extract<
+	PaginationProps,
+	{ onPageChange: (page: number) => void }
+>;
+
+const meta = {
+	title: "Blocks/Navigation/Pagination",
+	component: Pagination,
+	args: {
+		page: 4,
+		pageCount: 20,
+		siblingCount: 1,
+		boundaryCount: 1,
+		size: "md",
+		radius: "md",
+		variant: "worded",
+		onPageChange: fn(),
+	},
+	argTypes: {
+		page: { control: "number", description: "Current page, counting from one" },
+		pageCount: { control: "number" },
+		siblingCount: {
+			control: "number",
+			description: "Pages either side of the current one",
+		},
+		boundaryCount: {
+			control: "number",
+			description: "Pages pinned at each end",
+		},
+		size: {
+			control: "select",
+			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+		},
+		radius: {
+			control: "select",
+			options: [
+				"none",
+				"xs",
+				"sm",
+				"md",
+				"lg",
+				"xl",
+				"2xl",
+				"3xl",
+				"full",
+				"pill",
+			],
+		},
+		variant: {
+			control: "inline-radio",
+			options: ["worded", "summary", "numbers"],
+			description: "Which shape the control takes",
+		},
+		previousWord: {
+			control: "text",
+			description: "Wording in the worded shape",
+		},
+		nextWord: { control: "text" },
+		label: { control: "text", description: "Names the nav landmark" },
+		previousLabel: { control: "text" },
+		nextLabel: { control: "text" },
+		summary: { control: false, description: "Wording for the compact summary" },
+		pageLabel: { control: false, description: "Names one page's control" },
+		onPageChange: { control: false },
+		href: {
+			control: false,
+			description: "Renders real links instead of buttons",
+		},
+		linkAs: { control: false },
+	},
+	parameters: { layout: "padded" },
+} satisfies Meta<typeof Pagination>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The default: worded edges around the summary, in a nav landmark. */
+export const Default: Story = {
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		const nav = canvas.getByRole("navigation", { name: "Pagination" });
+		await expect(within(nav).getByText("Page 4 of 20")).toBeVisible();
+
+		/* The word is what a reader sees; the accessible name says which page. */
+		await userEvent.click(
+			within(nav).getByRole("button", { name: "Next page" }),
+		);
+		await expect(args.onPageChange).toHaveBeenCalledWith(5);
+	},
+};
+
+/** The edges are dead ends, so previous and next stop being controls there. */
+export const FirstPage: Story = {
+	args: { page: 1 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const previous = canvas.getByLabelText("Previous page");
+		await expect(previous).toHaveAttribute("aria-disabled", "true");
+		await expect(
+			canvas.getByRole("button", { name: "Next page" }),
+		).toBeEnabled();
+	},
+};
+
+export const LastPage: Story = {
+	args: { page: 20 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByLabelText("Next page")).toHaveAttribute(
+			"aria-disabled",
+			"true",
+		);
+	},
+};
+
+/**
+ * With `href`, pages become real links: bookmarkable, crawlable, and openable in a
+ * new tab. Point `linkAs` at your router's link to keep navigation client-side.
+ */
+export const RealLinks: Story = {
+	args: { href: (page: number) => `?page=${page}`, onPageChange: undefined },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const next = canvas.getByRole("link", { name: "Next page" });
+		await expect(next).toHaveAttribute("href", "?page=5");
+	},
+};
+
+/** The component paginates nothing — it reports the page asked for. */
+export const DrivenByState: Story = {
+	render: function Render(args) {
+		const [page, setPage] = useState(1);
+		const rows = Array.from(
+			{ length: 3 },
+			(_, index) => (page - 1) * 3 + index + 1,
+		);
+		return (
+			<div style={{ display: "grid", gap: "0.75rem" }}>
+				<p className="text-muted text-sm">Items {rows.join(", ")}</p>
+				<Pagination
+					{...(args as ButtonMode)}
+					variant="numbers"
+					page={page}
+					pageCount={8}
+					onPageChange={setPage}
+				/>
+			</div>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const next = canvas.getByRole("button", { name: "Next page" });
+		await userEvent.click(next);
+		await userEvent.click(next);
+		await expect(canvas.getByText("Items 7, 8, 9")).toBeVisible();
+	},
+};
+
+export const Sizes: Story = {
+	render: (args) => (
+		<div style={{ display: "grid", gap: "1rem" }}>
+			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+				<div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+					<p className="font-semibold text-muted">size={size}</p>
+					<Pagination {...(args as ButtonMode)} size={size} />
+				</div>
+			))}
+		</div>
+	),
+};
+
+export const Radii: Story = {
+	render: (args) => (
+		<div style={{ display: "grid", gap: "1rem" }}>
+			{(["none", "sm", "md", "lg", "full", "pill"] as const).map((radius) => (
+				<div key={radius} style={{ display: "grid", gap: "0.375rem" }}>
+					<p className="font-semibold text-muted">radius={radius}</p>
+					<Pagination {...(args as ButtonMode)} radius={radius} />
+				</div>
+			))}
+		</div>
+	),
+};
+
+/* ── Shapes ───────────────────────────────────────────────────────────────────
+   Everything above is the default worded shape. The stories below are the other
+   two, kept together: reading the file should not change shape every few stories.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/** The three shapes together, at one width, so the choice is a comparison. */
+export const Shapes: Story = {
+	render: (args) => (
+		<div style={{ display: "grid", gap: "1.25rem", maxWidth: "34rem" }}>
+			{(["worded", "summary", "numbers"] as const).map((variant) => (
+				<div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+					<p className="font-semibold text-muted">variant={variant}</p>
+					<Pagination {...(args as ButtonMode)} variant={variant} />
+				</div>
+			))}
+		</div>
+	),
+};
+
+/** Chevrons around a summary — the same idea as worded, in less room. */
+export const SummaryShape: Story = {
+	args: { variant: "summary" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Page 4 of 20")).toBeVisible();
+		await expect(
+			canvas.queryByRole("button", { name: "Go to page 5" }),
+		).toBeNull();
+	},
+};
+
+/** Every page is shown while they fit — no ellipsis appears until one is needed. */
+export const NumbersEveryPageFits: Story = {
+	args: { variant: "numbers", page: 2, pageCount: 5 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const nav = canvas.getByRole("navigation");
+		await expect(within(nav).getAllByRole("listitem")).toHaveLength(7);
+	},
+};
+
+/**
+ * Numbered pages: every page in one click, at the cost of the room they take and
+ * the page count the server has to produce. A long run keeps the first and last
+ * pages reachable and elides the rest, so the
+ * control never grows past its container.
+ */
+export const NumbersLongRunIsElided: Story = {
+	args: { variant: "numbers", page: 50, pageCount: 100 },
+};
+
+/** More neighbours around the current page, for a wide container. */
+export const NumbersMoreSiblings: Story = {
+	args: { variant: "numbers", page: 50, pageCount: 100, siblingCount: 3 },
+};
+
+/**
+ * Every page control is reachable by Tab in reading order, and fires on Enter. The
+ * dead edge is skipped, because a disabled end is not a control at all.
+ */
+export const KeyboardNavigates: Story = {
+	args: { page: 1, onPageChange: fn() },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		/* Page one, so Previous is a dead end and takes no tab stop. */
+		await userEvent.tab();
+		const next = canvas.getByRole("button", { name: "Next page" });
+		await expect(next).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onPageChange).toHaveBeenCalledWith(2);
+	},
+};
