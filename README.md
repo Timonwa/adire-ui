@@ -56,6 +56,16 @@ Components style against the semantic token names (`--color-accent`, `--color-bg
 
 Components are organized in tiers — `base` (primitives) → `blocks` (composed) → `patterns` (full sections) → `layouts` (page shells) — and install into matching folders. More components are added tier by tier.
 
+## Accessibility
+
+Accessibility is part of "done" here, not a later pass, and it is enforced rather than intended:
+
+- **Anything interactive is a native control.** Clicks live on `button`, `a` and `input` — never on a `div` with a handler — so focus order, Enter and Space, and disabled states come from the platform instead of from someone remembering them. `tabIndex` appears only where an ARIA pattern requires it, such as the roving tabindex in `tabs`.
+- **Every interactive component has a story that operates it by keyboard alone**, asserting focus and activation by key. Those stories run as tests, so a component that stops being keyboard-operable fails the build.
+- **Axe runs on every story at error level** (`a11y: { test: "error" }`), so a violation fails the test run.
+- **No state rides on colour alone.** Sorting says `aria-sort`, the current page says `aria-current`, a finished step says "completed" in words — and the contrast of every token pair is checked by `pnpm check:contrast` in all four themes.
+- **RTL is a first-class direction**: logical properties throughout, and only direction-neutral icons go unmirrored.
+
 ## Requirements
 
 Tailwind CSS v4 and React. The registry ships no runtime package; per-component npm dependencies (like `clsx`) are installed by the CLI as needed.
