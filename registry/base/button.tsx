@@ -1,9 +1,11 @@
 import type {
 	AnchorHTMLAttributes,
+	ElementType,
 	ButtonHTMLAttributes,
 	ReactNode,
 } from "react";
 import { cn } from "@/lib/utils/cn";
+import { Link } from "@/components/ui/base/link";
 import { Spinner } from "@/components/ui/base/spinner";
 
 export type ButtonVariant = "solid" | "soft" | "outline" | "ghost" | "link";
@@ -137,7 +139,11 @@ export type ButtonProps =
 	| (ButtonCommonProps &
 			ButtonHTMLAttributes<HTMLButtonElement> & { href?: undefined })
 	| (ButtonCommonProps &
-			AnchorHTMLAttributes<HTMLAnchorElement> & { href: string });
+			AnchorHTMLAttributes<HTMLAnchorElement> & {
+				href: string;
+				/** Router link for this instance; the default lives in link.tsx. */
+				linkAs?: ElementType;
+			});
 
 export function Button(props: ButtonProps) {
 	const {
@@ -168,19 +174,21 @@ export function Button(props: ButtonProps) {
 	);
 
 	if (rest.href !== undefined) {
-		const { href, ...anchorProps } =
+		const { href, linkAs, ...anchorProps } =
 			rest as AnchorHTMLAttributes<HTMLAnchorElement> & {
 				href: string;
+				linkAs?: ElementType;
 			};
 		return (
-			<a
+			<Link
+				as={linkAs}
 				href={href}
 				className={classes}
 				aria-busy={loading || undefined}
 				{...anchorProps}
 			>
 				{content}
-			</a>
+			</Link>
 		);
 	}
 

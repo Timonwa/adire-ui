@@ -1,4 +1,5 @@
 import type { ElementType, HTMLAttributes, ReactNode } from "react";
+import { Link } from "@/components/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import {
 	TabLabel,
@@ -43,7 +44,7 @@ export function TabsNav({
 	items,
 	label,
 	current,
-	linkAs: Link = "a",
+	linkAs,
 	tone = "primary",
 	size = "md",
 	orientation = "horizontal",
@@ -76,6 +77,7 @@ export function TabsNav({
 								</span>
 							) : (
 								<Link
+									as={linkAs}
 									href={item.href}
 									aria-current={isCurrent ? "page" : undefined}
 									className={cn(styles, "w-full")}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ElementType, HTMLAttributes, ReactNode } from "react";
+import { Link } from "@/components/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 
 export type BreadcrumbsTone =
@@ -133,7 +134,7 @@ export function Breadcrumbs({
 	size = "md",
 	separator,
 	label = "Breadcrumb",
-	linkAs: Link = "a",
+	linkAs,
 	overflow = "wrap",
 	maxItems,
 	keepStart = 1,
@@ -245,6 +246,7 @@ export function Breadcrumbs({
 								</span>
 							) : (
 								<Link
+									as={linkAs}
 									href={item.href}
 									className={cn(
 										"flex items-center gap-1.5 whitespace-nowrap rounded-xs text-nav-item underline-offset-2",

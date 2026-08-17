@@ -1,5 +1,10 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
+import type {
+	AnchorHTMLAttributes,
+	ButtonHTMLAttributes,
+	ElementType,
+} from "react";
 import { cn } from "@/lib/utils/cn";
+import { Link } from "@/components/ui/base/link";
 import { Spinner } from "@/components/ui/base/spinner";
 import {
 	buttonClasses,
@@ -46,6 +51,8 @@ export type IconButtonProps =
 			})
 	| (IconButtonCommonProps &
 			Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "aria-label"> & {
+				/** Router link for this instance; the default lives in link.tsx. */
+				linkAs?: ElementType;
 				href: string;
 			});
 
@@ -72,10 +79,14 @@ export function IconButton(props: IconButtonProps) {
 	const content = loading ? <Spinner /> : children;
 
 	if (rest.href !== undefined) {
-		const { href, ...anchorProps } =
-			rest as AnchorHTMLAttributes<HTMLAnchorElement> & { href: string };
+		const { href, linkAs, ...anchorProps } =
+			rest as AnchorHTMLAttributes<HTMLAnchorElement> & {
+				href: string;
+				linkAs?: ElementType;
+			};
 		return (
-			<a
+			<Link
+				as={linkAs}
 				href={href}
 				aria-label={label}
 				className={classes}
@@ -83,7 +94,7 @@ export function IconButton(props: IconButtonProps) {
 				{...anchorProps}
 			>
 				{content}
-			</a>
+			</Link>
 		);
 	}
 
