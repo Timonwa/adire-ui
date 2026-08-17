@@ -135,6 +135,11 @@ export const Disabled: Story = {
 	},
 };
 
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /** Reachable by Tab, and typing lands in it — no focus trap, no lost keystrokes. */
 export const KeyboardReaches: Story = {
 	play: async ({ canvasElement }) => {

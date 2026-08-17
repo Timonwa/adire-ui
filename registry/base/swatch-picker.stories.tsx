@@ -78,6 +78,26 @@ export const Default: Story = {
 	},
 };
 
+export const Sizes: Story = {
+	render: (args) => (
+		<div style={{ display: "grid", gap: "1rem" }}>
+			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+				<SwatchPicker
+					{...args}
+					key={size}
+					size={size}
+					label={`Swatches ${size}`}
+				/>
+			))}
+		</div>
+	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /** The group is named; every swatch has a hue name. */
 export const EverySwatchIsNamed: Story = {
 	render: () => <PickerDemo />,
@@ -102,21 +122,6 @@ export const EverySwatchIsNamed: Story = {
 			await expect(canvas.getByRole("button", { name })).toBeVisible();
 		}
 	},
-};
-
-export const Sizes: Story = {
-	render: (args) => (
-		<div style={{ display: "grid", gap: "1rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
-				<SwatchPicker
-					{...args}
-					key={size}
-					size={size}
-					label={`Swatches ${size}`}
-				/>
-			))}
-		</div>
-	),
 };
 
 /** Every swatch is a button, so the palette is walkable by Tab and pressed by Enter. */

@@ -134,6 +134,11 @@ export const Disabled: Story = {
 	},
 };
 
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /** Bare field — no visible label, named via aria-label. */
 export const NamedByAriaLabel: Story = {
 	args: { label: undefined, "aria-label": "Search" },

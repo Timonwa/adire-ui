@@ -189,6 +189,11 @@ export const FullWidth: Story = {
 	parameters: { layout: "padded" },
 };
 
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /**
  * Operable from the keyboard alone, by the platform's own rules: a button takes
  * focus in document order and fires on both Enter and Space.

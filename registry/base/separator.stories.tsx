@@ -64,6 +64,11 @@ export const Vertical: Story = {
 	),
 };
 
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /** Meaningful structure — decorative=false exposes the separator role. */
 export const AnnouncedAsSeparator: Story = {
 	args: { decorative: false },

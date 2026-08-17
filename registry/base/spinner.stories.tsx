@@ -41,27 +41,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** Standalone with a label — announced as a status region. */
-export const Labeled: Story = {
-	args: { label: "Loading results" },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		/* A live region announces its CONTENT, not a name — the sr-only text is
-		   what assistive tech reads when the spinner appears. */
-		await expect(canvas.getByRole("status")).toHaveTextContent(
-			"Loading results",
-		);
-	},
-};
-
-/** Unlabeled — decorative, invisible to assistive tech (the embedded case). */
-export const Decorative: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.queryByRole("status")).not.toBeInTheDocument();
-	},
-};
-
 /** Every tone, plus current inheriting from a colored parent. */
 export const Tones: Story = {
 	render: (args) => (
@@ -94,4 +73,30 @@ export const Sizes: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** Standalone with a label — announced as a status region. */
+export const Labeled: Story = {
+	args: { label: "Loading results" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		/* A live region announces its CONTENT, not a name — the sr-only text is
+		   what assistive tech reads when the spinner appears. */
+		await expect(canvas.getByRole("status")).toHaveTextContent(
+			"Loading results",
+		);
+	},
+};
+
+/** Unlabeled — decorative, invisible to assistive tech (the embedded case). */
+export const Decorative: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("status")).not.toBeInTheDocument();
+	},
 };

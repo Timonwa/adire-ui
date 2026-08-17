@@ -109,15 +109,6 @@ export const NoNameSilhouette: Story = {
 	},
 };
 
-/** alt="" marks it decorative — hidden from assistive tech, not unnamed. */
-export const Decorative: Story = {
-	args: { alt: "", name: undefined },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.queryByRole("img")).not.toBeInTheDocument();
-	},
-};
-
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
@@ -189,4 +180,18 @@ export const Radii: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** alt="" marks it decorative — hidden from assistive tech, not unnamed. */
+export const Decorative: Story = {
+	args: { alt: "", name: undefined },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("img")).not.toBeInTheDocument();
+	},
 };

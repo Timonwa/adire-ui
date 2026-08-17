@@ -140,6 +140,11 @@ export const Radii: Story = {
 	),
 };
 
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /** Decorative by default — invisible to screen readers unless labeled. */
 export const OnlyLabelledIsAnnounced: Story = {
 	render: (args) => (

@@ -150,6 +150,11 @@ export const DisabledGroup: Story = {
 	},
 };
 
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /**
  * One tab stop for the whole group, then arrows move and select within it — the
  * platform's radio behaviour, which a group of styled divs would have to reinvent.

@@ -140,17 +140,6 @@ export const Default: Story = {
 	},
 };
 
-/** Arrow keys move the selection, because a radio group already does that. */
-export const KeyboardSelection: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const first = canvas.getByRole("radio", { name: "Newest" });
-		first.focus();
-		await userEvent.keyboard("{ArrowRight}");
-		await expect(canvas.getByRole("radio", { name: "Popular" })).toBeChecked();
-	},
-};
-
 export const Controlled: Story = {
 	args: { onChange: fn() },
 	render: function Render(args) {
@@ -171,15 +160,6 @@ export const Controlled: Story = {
 		await userEvent.click(canvas.getByText("Price"));
 		await expect(args.onChange).toHaveBeenCalledWith("price");
 		await expect(canvas.getByRole("radio", { name: "Price" })).toBeChecked();
-	},
-};
-
-/** The legend can be hidden visually — never removed. */
-export const HiddenLabel: Story = {
-	args: { hideLabel: true },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("group", { name: "Sort by" })).toBeVisible();
 	},
 };
 
@@ -304,4 +284,29 @@ export const Radii: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** The legend can be hidden visually — never removed. */
+export const HiddenLabel: Story = {
+	args: { hideLabel: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("group", { name: "Sort by" })).toBeVisible();
+	},
+};
+
+/** Arrow keys move the selection, because a radio group already does that. */
+export const KeyboardSelection: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const first = canvas.getByRole("radio", { name: "Newest" });
+		first.focus();
+		await userEvent.keyboard("{ArrowRight}");
+		await expect(canvas.getByRole("radio", { name: "Popular" })).toBeChecked();
+	},
 };

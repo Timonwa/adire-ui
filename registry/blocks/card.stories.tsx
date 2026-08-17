@@ -104,15 +104,6 @@ export const Default: Story = {
 	},
 };
 
-/** `as` picks the element: `article` for standalone content, `li` inside a list. */
-export const SemanticElement: Story = {
-	args: { as: "article" },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("article")).toBeVisible();
-	},
-};
-
 /** One link for the whole card, so a title, image and metadata share one tab stop. */
 export const AsLink: Story = {
 	args: {
@@ -333,6 +324,20 @@ export const ComposedSizes: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** `as` picks the element: `article` for standalone content, `li` inside a list. */
+export const SemanticElement: Story = {
+	args: { as: "article" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("article")).toBeVisible();
+	},
 };
 
 /** A linked card is one link, not a clickable box: one tab stop, followed by Enter. */

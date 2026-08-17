@@ -151,6 +151,11 @@ export const Disabled: Story = {
 	},
 };
 
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /** A pressable pill is a button: Space and Enter both toggle it. */
 export const KeyboardToggles: Story = {
 	play: async ({ canvasElement }) => {

@@ -134,20 +134,6 @@ export const Default: Story = {
 	},
 };
 
-/** Each summary carries a real heading, so the panels appear in a screen reader's heading list. */
-export const HeadingSemantics: Story = {
-	args: { headingLevel: 4 },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(
-			canvas.getByRole("heading", {
-				level: 4,
-				name: "How do I reach support?",
-			}),
-		).toBeVisible();
-	},
-};
-
 /** One panel at a time — the browser closes the previous one, with no JavaScript. */
 export const Exclusive: Story = {
 	args: { exclusive: "faq" },
@@ -160,23 +146,6 @@ export const Exclusive: Story = {
 		await userEvent.click(summaryOf(canvas, "Can I return an order?"));
 		await expect(second).toHaveAttribute("open");
 		await expect(first).not.toHaveAttribute("open");
-	},
-};
-
-/**
- * Reachable by keyboard with no tabindex of our own — `<summary>` is already in
- * the tab order, and Enter/Space activation is the element's native behaviour.
- * That last part can't be asserted here: synthetic key events are untrusted, and
- * browsers only run native activation for trusted ones. Default covers the
- * equivalent toggle via click.
- */
-export const KeyboardFocus: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const summary = summaryOf(canvas, "How long does delivery take?");
-		summary.focus();
-		await expect(summary).toHaveFocus();
-		await expect(summary).not.toHaveAttribute("tabindex");
 	},
 };
 
@@ -284,4 +253,40 @@ export const ManualComposition: Story = {
 			</AccordionItem>
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** Each summary carries a real heading, so the panels appear in a screen reader's heading list. */
+export const HeadingSemantics: Story = {
+	args: { headingLevel: 4 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("heading", {
+				level: 4,
+				name: "How do I reach support?",
+			}),
+		).toBeVisible();
+	},
+};
+
+/**
+ * Reachable by keyboard with no tabindex of our own — `<summary>` is already in
+ * the tab order, and Enter/Space activation is the element's native behaviour.
+ * That last part can't be asserted here: synthetic key events are untrusted, and
+ * browsers only run native activation for trusted ones. Default covers the
+ * equivalent toggle via click.
+ */
+export const KeyboardFocus: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const summary = summaryOf(canvas, "How long does delivery take?");
+		summary.focus();
+		await expect(summary).toHaveFocus();
+		await expect(summary).not.toHaveAttribute("tabindex");
+	},
 };

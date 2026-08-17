@@ -114,41 +114,6 @@ export const PanelsStayMounted: Story = {
 	},
 };
 
-/** One tab stop for the list; arrows move within it and wrap at the ends. */
-export const KeyboardNavigation: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const [first, second, third] = canvas.getAllByRole("tab");
-		await expect(first).toHaveAttribute("tabindex", "0");
-		await expect(second).toHaveAttribute("tabindex", "-1");
-
-		first.focus();
-		await userEvent.keyboard("{ArrowRight}");
-		await expect(second).toHaveFocus();
-		await expect(second).toHaveAttribute("aria-selected", "true");
-
-		await userEvent.keyboard("{End}");
-		await expect(third).toHaveFocus();
-		await userEvent.keyboard("{ArrowRight}");
-		await expect(first).toHaveFocus();
-	},
-};
-
-/** "manual" moves focus without selecting — for panels too costly to render on a keystroke. */
-export const ManualActivation: Story = {
-	args: { activation: "manual" },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const [first, second] = canvas.getAllByRole("tab");
-		first.focus();
-		await userEvent.keyboard("{ArrowRight}");
-		await expect(second).toHaveFocus();
-		await expect(second).toHaveAttribute("aria-selected", "false");
-		await userEvent.keyboard("{Enter}");
-		await expect(second).toHaveAttribute("aria-selected", "true");
-	},
-};
-
 export const Controlled: Story = {
 	args: { onChange: fn() },
 	render: function Render(args) {
@@ -254,4 +219,44 @@ export const Sizes: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** One tab stop for the list; arrows move within it and wrap at the ends. */
+export const KeyboardNavigation: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const [first, second, third] = canvas.getAllByRole("tab");
+		await expect(first).toHaveAttribute("tabindex", "0");
+		await expect(second).toHaveAttribute("tabindex", "-1");
+
+		first.focus();
+		await userEvent.keyboard("{ArrowRight}");
+		await expect(second).toHaveFocus();
+		await expect(second).toHaveAttribute("aria-selected", "true");
+
+		await userEvent.keyboard("{End}");
+		await expect(third).toHaveFocus();
+		await userEvent.keyboard("{ArrowRight}");
+		await expect(first).toHaveFocus();
+	},
+};
+
+/** "manual" moves focus without selecting — for panels too costly to render on a keystroke. */
+export const ManualActivation: Story = {
+	args: { activation: "manual" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const [first, second] = canvas.getAllByRole("tab");
+		first.focus();
+		await userEvent.keyboard("{ArrowRight}");
+		await expect(second).toHaveFocus();
+		await expect(second).toHaveAttribute("aria-selected", "false");
+		await userEvent.keyboard("{Enter}");
+		await expect(second).toHaveAttribute("aria-selected", "true");
+	},
 };

@@ -194,16 +194,6 @@ export const Default: Story = {
 	},
 };
 
-/** The first cell names its row, so a screen reader can say which row it is in. */
-export const RowsAreNamed: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(
-			canvas.getByRole("rowheader", { name: "#1042" }),
-		).toBeVisible();
-	},
-};
-
 /** Sorting is reported, never performed — the caller decides what that means. */
 export const Sorting: Story = {
 	args: { onSortChange: fn() },
@@ -252,15 +242,6 @@ export const Sorting: Story = {
 			direction: "asc",
 		});
 		await expect(total).toHaveAttribute("aria-sort", "ascending");
-	},
-};
-
-/** Status is never on the sortable columns' colour alone — aria-sort carries it. */
-export const UnsortableColumnsSaySoNothing: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const status = canvas.getByRole("columnheader", { name: "Status" });
-		await expect(status).not.toHaveAttribute("aria-sort");
 	},
 };
 
@@ -315,21 +296,6 @@ export const Selection: Story = {
 	},
 };
 
-/** The count is announced, so selecting with a screen reader is not silent. */
-export const SelectionCountIsAnnounced: Story = {
-	args: {
-		selectedIds: ["1", "3"],
-		rowLabel: (order: Order) => `Select order ${order.ref}`,
-		onSelectionChange: fn(),
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("status")).toHaveTextContent(
-			"2 of 4 selected",
-		);
-	},
-};
-
 /**
  * The table owns the actions column, its hidden header and its alignment; the
  * controls are yours. Each is named per row, so a screen reader does not hear
@@ -375,35 +341,6 @@ export const Empty: Story = {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText("No rows to show")).toBeVisible();
 		await expect(canvas.queryByRole("table")).toBeNull();
-	},
-};
-
-/** Wide tables scroll, and the region is focusable so a keyboard can reach them. */
-export const ScrollableRegionIsReachable: Story = {
-	render: (args) => (
-		<div style={{ maxWidth: "20rem" }}>
-			<OrderTable {...args} rows={ORDERS} />
-		</div>
-	),
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const region = canvas.getByRole("region", { name: "Recent orders" });
-		await expect(region).toHaveAttribute("tabindex", "0");
-	},
-};
-
-/**
- * The caption names the table for a screen reader whether or not it is visible —
- * which is why it is required, and why it is hidden by default.
- */
-export const CaptionNamesTheTable: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(
-			canvas.getByRole("table", { name: "Recent orders" }),
-		).toBeVisible();
-		/* Hidden by default: most tables already sit under a heading. */
-		await expect(canvas.getByText("Recent orders")).toHaveClass("sr-only");
 	},
 };
 
@@ -640,6 +577,74 @@ export const FixedColumnWidths: Story = {
 		await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
 		/* Page two holds names of a different length; the column does not care. */
 		await expect(widthOf("Customer")).toBeCloseTo(before, 0);
+	},
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** The first cell names its row, so a screen reader can say which row it is in. */
+export const RowsAreNamed: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("rowheader", { name: "#1042" }),
+		).toBeVisible();
+	},
+};
+
+/** Status is never on the sortable columns' colour alone — aria-sort carries it. */
+export const UnsortableColumnsSaySoNothing: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const status = canvas.getByRole("columnheader", { name: "Status" });
+		await expect(status).not.toHaveAttribute("aria-sort");
+	},
+};
+
+/** The count is announced, so selecting with a screen reader is not silent. */
+export const SelectionCountIsAnnounced: Story = {
+	args: {
+		selectedIds: ["1", "3"],
+		rowLabel: (order: Order) => `Select order ${order.ref}`,
+		onSelectionChange: fn(),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("status")).toHaveTextContent(
+			"2 of 4 selected",
+		);
+	},
+};
+
+/** Wide tables scroll, and the region is focusable so a keyboard can reach them. */
+export const ScrollableRegionIsReachable: Story = {
+	render: (args) => (
+		<div style={{ maxWidth: "20rem" }}>
+			<OrderTable {...args} rows={ORDERS} />
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const region = canvas.getByRole("region", { name: "Recent orders" });
+		await expect(region).toHaveAttribute("tabindex", "0");
+	},
+};
+
+/**
+ * The caption names the table for a screen reader whether or not it is visible —
+ * which is why it is required, and why it is hidden by default.
+ */
+export const CaptionNamesTheTable: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("table", { name: "Recent orders" }),
+		).toBeVisible();
+		/* Hidden by default: most tables already sit under a heading. */
+		await expect(canvas.getByText("Recent orders")).toHaveClass("sr-only");
 	},
 };
 

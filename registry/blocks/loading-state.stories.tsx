@@ -53,17 +53,6 @@ export const CustomMessage: Story = {
 	args: { label: "Loading orders…" },
 };
 
-/** The label is still announced when it isn't shown. */
-export const LabelHidden: Story = {
-	args: { labelHidden: true },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("status")).toHaveTextContent("Loading…");
-		/* sr-only, so it reaches a screen reader without taking space on screen. */
-		await expect(canvas.getByText("Loading…")).toHaveClass("sr-only");
-	},
-};
-
 /**
  * With a delay, nothing renders until it elapses — a fetch that resolves in 80ms
  * never flashes a spinner at the reader.
@@ -94,4 +83,20 @@ export const Sizes: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** The label is still announced when it isn't shown. */
+export const LabelHidden: Story = {
+	args: { labelHidden: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("status")).toHaveTextContent("Loading…");
+		/* sr-only, so it reaches a screen reader without taking space on screen. */
+		await expect(canvas.getByText("Loading…")).toHaveClass("sr-only");
+	},
 };

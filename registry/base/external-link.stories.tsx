@@ -55,6 +55,11 @@ export const Inline: Story = {
 	),
 };
 
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /** A real anchor, so Tab reaches it and Enter follows it. */
 export const KeyboardReaches: Story = {
 	play: async ({ canvasElement }) => {

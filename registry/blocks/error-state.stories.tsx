@@ -122,17 +122,6 @@ export const WithDetails: Story = {
 	},
 };
 
-/** Assertive interrupts — reserve it for a failure that stops the task at hand. */
-export const AnnouncedAssertively: Story = {
-	args: { live: "assertive" },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("alert")).toHaveTextContent(
-			"Something went wrong",
-		);
-	},
-};
-
 export const Outlined: Story = {
 	args: { variant: "outline", onRetry: fn() },
 };
@@ -148,6 +137,22 @@ export const Sizes: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** Assertive interrupts — reserve it for a failure that stops the task at hand. */
+export const AnnouncedAssertively: Story = {
+	args: { live: "assertive" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("alert")).toHaveTextContent(
+			"Something went wrong",
+		);
+	},
 };
 
 /** Retry is reachable by Tab and fires on Enter — a failed page is recoverable

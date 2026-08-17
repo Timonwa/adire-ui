@@ -89,53 +89,6 @@ export const WithTitle: Story = {
 	},
 };
 
-/**
- * The title becomes a real heading only when asked — an ordinary banner leaves
- * the page's heading outline alone.
- */
-export const TitleAsHeading: Story = {
-	args: { title: "Scheduled maintenance", headingLevel: 3, tone: "warning" },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(
-			canvas.getByRole("heading", { level: 3, name: "Scheduled maintenance" }),
-		).toBeVisible();
-	},
-};
-
-/** "off" renders no live region, which is right for an alert already on the page. */
-export const NotAnnouncedByDefault: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.queryByRole("status")).toBeNull();
-		await expect(canvas.queryByRole("alert")).toBeNull();
-	},
-};
-
-/** Confirmations and results — announced without interrupting. */
-export const AnnouncedPolitely: Story = {
-	args: { live: "polite", tone: "success", children: "Profile updated." },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("status")).toHaveTextContent(
-			"Profile updated.",
-		);
-	},
-};
-
-/** Errors that must interrupt — use sparingly. */
-export const AnnouncedAssertively: Story = {
-	args: {
-		live: "assertive",
-		tone: "danger",
-		children: "Session expired. Sign in again to continue.",
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("alert")).toBeVisible();
-	},
-};
-
 export const Dismissible: Story = {
 	args: { onDismiss: fn(), title: "Heads up", tone: "warning" },
 	play: async ({ args, canvasElement }) => {
@@ -243,6 +196,58 @@ export const Radii: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * The title becomes a real heading only when asked — an ordinary banner leaves
+ * the page's heading outline alone.
+ */
+export const TitleAsHeading: Story = {
+	args: { title: "Scheduled maintenance", headingLevel: 3, tone: "warning" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("heading", { level: 3, name: "Scheduled maintenance" }),
+		).toBeVisible();
+	},
+};
+
+/** "off" renders no live region, which is right for an alert already on the page. */
+export const NotAnnouncedByDefault: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("status")).toBeNull();
+		await expect(canvas.queryByRole("alert")).toBeNull();
+	},
+};
+
+/** Confirmations and results — announced without interrupting. */
+export const AnnouncedPolitely: Story = {
+	args: { live: "polite", tone: "success", children: "Profile updated." },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("status")).toHaveTextContent(
+			"Profile updated.",
+		);
+	},
+};
+
+/** Errors that must interrupt — use sparingly. */
+export const AnnouncedAssertively: Story = {
+	args: {
+		live: "assertive",
+		tone: "danger",
+		children: "Session expired. Sign in again to continue.",
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("alert")).toBeVisible();
+	},
 };
 
 /** The dismiss control is reachable and fires from the keyboard, not just a click. */

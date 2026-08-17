@@ -112,6 +112,37 @@ export const WithAction: Story = {
 	},
 };
 
+export const WithoutBadge: Story = {
+	args: { icon: false },
+};
+
+export const Outlined: Story = {
+	args: { variant: "outline" },
+};
+
+/** A dashed box reads as a placeholder waiting to be filled. */
+export const DashedBox: Story = {
+	args: { variant: "dashed" },
+};
+
+export const Sizes: Story = {
+	render: (args) => (
+		<div style={{ display: "grid", gap: "1.5rem" }}>
+			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+				<div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+					<p className="font-semibold text-muted">size={size}</p>
+					<EmptyState {...args} size={size} variant="outline" />
+				</div>
+			))}
+		</div>
+	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /**
  * `headingLevel` puts the title in the page outline — the list of headings a
  * screen-reader user jumps between. Set it when the panel *is* the page or the
@@ -129,19 +160,6 @@ export const TitleInThePageOutline: Story = {
 	},
 };
 
-export const WithoutBadge: Story = {
-	args: { icon: false },
-};
-
-export const Outlined: Story = {
-	args: { variant: "outline" },
-};
-
-/** A dashed box reads as a placeholder waiting to be filled. */
-export const DashedBox: Story = {
-	args: { variant: "dashed" },
-};
-
 /**
  * Set `live` when the panel replaces content after a fetch — the reader needs to
  * hear that the search returned nothing, not sit in silence.
@@ -154,17 +172,4 @@ export const AnnouncedWhenItReplacesContent: Story = {
 			"Nothing to show yet",
 		);
 	},
-};
-
-export const Sizes: Story = {
-	render: (args) => (
-		<div style={{ display: "grid", gap: "1.5rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
-				<div key={size} style={{ display: "grid", gap: "0.375rem" }}>
-					<p className="font-semibold text-muted">size={size}</p>
-					<EmptyState {...args} size={size} variant="outline" />
-				</div>
-			))}
-		</div>
-	),
 };

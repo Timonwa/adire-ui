@@ -249,6 +249,11 @@ export const NumbersMoreSiblings: Story = {
 	args: { variant: "numbers", page: 50, pageCount: 100, siblingCount: 3 },
 };
 
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /**
  * Every page control is reachable by Tab in reading order, and fires on Enter. The
  * dead edge is skipped, because a disabled end is not a control at all.

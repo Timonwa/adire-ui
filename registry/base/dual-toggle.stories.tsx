@@ -76,37 +76,6 @@ export const Default: Story = {
 	},
 };
 
-/** It is a choice, not a switch: a named radiogroup with two radios. */
-export const AnnouncedAsARadioGroup: Story = {
-	render: () => <BillingDemo />,
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(
-			canvas.getByRole("radiogroup", { name: "Billing period" }),
-		).toBeVisible();
-		await expect(canvas.getByRole("radio", { name: "Monthly" })).toBeChecked();
-		await expect(
-			canvas.getByRole("radio", { name: "Yearly" }),
-		).not.toBeChecked();
-		/* No switch role anywhere — that ambiguity is the whole reason this exists. */
-		await expect(canvas.queryByRole("switch")).not.toBeInTheDocument();
-		/* The track is decoration: exactly two focusable controls (the radios). */
-		await expect(canvasElement.querySelectorAll("button").length).toBe(0);
-	},
-};
-
-/** Arrow keys move between options, like any radio group. */
-export const KeyboardMovesSelection: Story = {
-	render: () => <BillingDemo />,
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.tab();
-		await expect(canvas.getByRole("radio", { name: "Monthly" })).toHaveFocus();
-		await userEvent.keyboard("{ArrowRight}");
-		await expect(canvas.getByText("Selected: yearly")).toBeVisible();
-	},
-};
-
 export const Tones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
@@ -156,5 +125,41 @@ export const Disabled: Story = {
 		for (const radio of canvas.getAllByRole("radio")) {
 			await expect(radio).toBeDisabled();
 		}
+	},
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** It is a choice, not a switch: a named radiogroup with two radios. */
+export const AnnouncedAsARadioGroup: Story = {
+	render: () => <BillingDemo />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("radiogroup", { name: "Billing period" }),
+		).toBeVisible();
+		await expect(canvas.getByRole("radio", { name: "Monthly" })).toBeChecked();
+		await expect(
+			canvas.getByRole("radio", { name: "Yearly" }),
+		).not.toBeChecked();
+		/* No switch role anywhere — that ambiguity is the whole reason this exists. */
+		await expect(canvas.queryByRole("switch")).not.toBeInTheDocument();
+		/* The track is decoration: exactly two focusable controls (the radios). */
+		await expect(canvasElement.querySelectorAll("button").length).toBe(0);
+	},
+};
+
+/** Arrow keys move between options, like any radio group. */
+export const KeyboardMovesSelection: Story = {
+	render: () => <BillingDemo />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.tab();
+		await expect(canvas.getByRole("radio", { name: "Monthly" })).toHaveFocus();
+		await userEvent.keyboard("{ArrowRight}");
+		await expect(canvas.getByText("Selected: yearly")).toBeVisible();
 	},
 };

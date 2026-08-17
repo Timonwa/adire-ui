@@ -103,15 +103,6 @@ export const Default: Story = {
 	},
 };
 
-/** The heading level follows the page, not the component. */
-export const HeadingLevel: Story = {
-	args: { headingLevel: 3 },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("heading", { level: 3 })).toBeVisible();
-	},
-};
-
 export const Centered: Story = {
 	args: { align: "center" },
 };
@@ -229,4 +220,18 @@ export const Radii: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** The heading level follows the page, not the component. */
+export const HeadingLevel: Story = {
+	args: { headingLevel: 3 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("heading", { level: 3 })).toBeVisible();
+	},
 };

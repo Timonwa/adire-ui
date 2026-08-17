@@ -209,6 +209,11 @@ export const RemovingOneFromASet: Story = {
 	},
 };
 
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /** The remove control is its own button, so a tag is dismissible without a mouse. */
 export const KeyboardRemoves: Story = {
 	args: { onRemove: fn(), children: "Design" },

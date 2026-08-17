@@ -101,30 +101,6 @@ export const Default: Story = {
 	},
 };
 
-/** The page you are on is marked, and is not a link. */
-export const CurrentPageIsNotALink: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const links = canvas.getAllByRole("link");
-		await expect(links).toHaveLength(2);
-		await expect(canvas.queryByRole("link", { name: "Typography" })).toBeNull();
-		await expect(canvas.getByText("Typography")).toHaveAttribute(
-			"aria-current",
-			"page",
-		);
-	},
-};
-
-/** Separators are decoration — they must never reach the accessible name. */
-export const SeparatorsAreNotAnnounced: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const items = canvas.getAllByRole("listitem");
-		await expect(items[1]).toHaveAccessibleName("");
-		await expect(items[1]).toHaveTextContent("Library");
-	},
-};
-
 export const WithIcon: Story = {
 	args: {
 		items: [
@@ -235,6 +211,35 @@ export const Sizes: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** The page you are on is marked, and is not a link. */
+export const CurrentPageIsNotALink: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const links = canvas.getAllByRole("link");
+		await expect(links).toHaveLength(2);
+		await expect(canvas.queryByRole("link", { name: "Typography" })).toBeNull();
+		await expect(canvas.getByText("Typography")).toHaveAttribute(
+			"aria-current",
+			"page",
+		);
+	},
+};
+
+/** Separators are decoration — they must never reach the accessible name. */
+export const SeparatorsAreNotAnnounced: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const items = canvas.getAllByRole("listitem");
+		await expect(items[1]).toHaveAccessibleName("");
+		await expect(items[1]).toHaveTextContent("Library");
+	},
 };
 
 /** Each ancestor is a real link, so the trail is walkable by Tab; the current page

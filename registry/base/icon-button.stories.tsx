@@ -205,6 +205,11 @@ export const AsLink: Story = {
 	},
 };
 
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /** An icon-only control is still a button: focusable, and fired by Enter and Space. */
 export const KeyboardActivates: Story = {
 	args: { onClick: fn() },

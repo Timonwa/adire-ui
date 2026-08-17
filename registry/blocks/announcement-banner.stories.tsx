@@ -281,6 +281,11 @@ export const WithBackgroundImage: Story = {
 	},
 };
 
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories that prove the assistive-technology and keyboard behaviour rather than
+   show a variation of the component. They run as tests like any other story.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /** The dismiss control is a real button, so the banner can be cleared by keyboard. */
 export const KeyboardDismisses: Story = {
 	args: { onDismiss: fn() },
