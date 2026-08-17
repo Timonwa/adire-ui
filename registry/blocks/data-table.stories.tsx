@@ -468,6 +468,7 @@ export const FilledHeaderAndFooter: Story = {
 	args: {
 		headerFilled: true,
 		footerFilled: true,
+		striped: true,
 		borders: "all",
 		columns: COLUMNS.map((column) =>
 			column.id === "ref"

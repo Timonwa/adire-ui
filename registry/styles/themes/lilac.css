@@ -142,6 +142,9 @@
 	/* Surfaces. */
 	--bg: var(--color-primary-100);
 	--bg-subtle: var(--color-primary-50);
+	/* One step further from the page than --bg-subtle, so a filled table
+	   header still reads apart from a striped row. Lighter in dark mode. */
+	--bg-inset: var(--color-primary-200);
 	--surface: rgba(250, 250, 247, 0.18);
 	--surface-raised: var(--color-foundation-50);
 	--overlay: rgba(26, 21, 31, 0.5);
@@ -283,6 +286,7 @@
 [data-theme="dark"] {
 	--bg: #15101a;
 	--bg-subtle: var(--color-foundation-950);
+	--bg-inset: var(--color-foundation-900);
 	--surface: rgba(40, 28, 46, 0.35);
 	--surface-raised: #221a29;
 	--overlay: rgba(0, 0, 0, 0.6);
@@ -383,6 +387,7 @@
 @theme inline {
 	--color-bg: var(--bg);
 	--color-bg-subtle: var(--bg-subtle);
+	--color-bg-inset: var(--bg-inset);
 	--color-surface: var(--surface);
 	--color-surface-raised: var(--surface-raised);
 	--color-overlay: var(--overlay);

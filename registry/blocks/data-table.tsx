@@ -93,7 +93,7 @@ interface DataTableBaseProps<Row> {
 	stickyHeader?: boolean;
 	/** Caps the table's height and scrolls the body inside it. */
 	maxHeight?: string;
-	/** Tints the header row, quieter than a stripe. */
+	/** Tints the header row, a shade deeper than a stripe. */
 	headerFilled?: boolean;
 	/** Tints the footer row, matching the header. */
 	footerFilled?: boolean;
@@ -273,7 +273,7 @@ export function DataTable<Row>({
 									sizes.cell,
 									"w-0",
 									stickyHeader && "sticky top-0 bg-bg",
-									headerFilled && "bg-bg-subtle",
+									headerFilled && "bg-bg-inset",
 								)}
 							>
 								<Checkbox
@@ -314,7 +314,7 @@ export function DataTable<Row>({
 										sizes.cell,
 										column.align === "end" ? "text-end" : "text-start",
 										stickyHeader && "sticky top-0 bg-bg",
-										headerFilled && "bg-bg-subtle",
+										headerFilled && "bg-bg-inset",
 									)}
 								>
 									{column.sortable && onSortChange ? (
@@ -366,7 +366,7 @@ export function DataTable<Row>({
 									"w-0",
 									sizes.cell,
 									stickyHeader && "sticky top-0 bg-bg",
-									headerFilled && "bg-bg-subtle",
+									headerFilled && "bg-bg-inset",
 								)}
 							>
 								{/* The column has no visible header, but it still needs a name. */}
@@ -391,7 +391,7 @@ export function DataTable<Row>({
 									borders === "all" &&
 										"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
 									/* Odd rows, counting from one. */
-									striped && index % 2 === 0 && "bg-neutral-soft",
+									striped && index % 2 === 0 && "bg-bg-subtle",
 									"transition-colors duration-fast hover:bg-neutral-soft",
 									/* Selection wins over the stripe, so the selected row still
 									   reads as selected on an even row. */
@@ -465,7 +465,7 @@ export function DataTable<Row>({
 						<tr
 							className={cn(
 								"border-t border-border-strong",
-								footerFilled && "bg-bg-subtle",
+								footerFilled && "bg-bg-inset",
 								borders === "all" &&
 									"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
 							)}

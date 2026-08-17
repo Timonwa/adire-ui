@@ -112,6 +112,9 @@ PAIRS = [
     # Text on the other surfaces components paint on
     ('--text', '--bg-subtle', 4.5, 'text on bg-subtle'),
     ('--muted', '--bg-subtle', 4.5, 'muted on bg-subtle'),
+    ('--text', '--bg-inset', 4.5, 'text on bg-inset'),
+    ('--muted', '--bg-inset', 4.5, 'muted on bg-inset'),
+    ('--heading', '--bg-inset', 4.5, 'heading on bg-inset'),
     ('--text', '--surface-raised', 4.5, 'text on surface-raised'),
     ('--muted', '--surface-raised', 4.5, 'muted on surface-raised'),
     ('--text', '--card-bg', 4.5, 'text on card-bg'),
