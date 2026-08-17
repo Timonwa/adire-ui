@@ -133,7 +133,7 @@ export const Loading: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const status = canvas.getByRole("status");
-		await expect(status).toHaveTextContent("Loading…");
+		await expect(status).toHaveTextContent("Loading items…");
 		/* No list yet, so nothing pretends to be an item. */
 		await expect(canvas.queryByRole("list")).toBeNull();
 	},
@@ -165,7 +165,7 @@ export const Empty: Story = {
 	args: { items: [] },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByText("Nothing to show yet.")).toBeVisible();
+		await expect(canvas.getByText("No items to show")).toBeVisible();
 		await expect(canvas.queryByRole("list")).toBeNull();
 	},
 };

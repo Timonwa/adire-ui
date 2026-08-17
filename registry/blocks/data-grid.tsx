@@ -1,6 +1,25 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { Spinner } from "@/components/ui/base/spinner";
+import { EmptyState } from "@/components/ui/blocks/empty-state";
+import { LoadingState } from "@/components/ui/blocks/loading-state";
+
+/* Lucide `layout-grid` — the empty state says which shape the missing data would take. */
+const EMPTY_ICON = (
+	<svg
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth="2"
+		strokeLinecap="round"
+		strokeLinejoin="round"
+		aria-hidden="true"
+	>
+		<rect width="7" height="7" x="3" y="3" rx="1" />
+		<rect width="7" height="7" x="14" y="3" rx="1" />
+		<rect width="7" height="7" x="14" y="14" rx="1" />
+		<rect width="7" height="7" x="3" y="14" rx="1" />
+	</svg>
+);
 
 export type DataGridGap = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
 
@@ -40,7 +59,7 @@ export interface DataGridProps<Row> extends Omit<
 	loadingLabel?: string;
 	/** Replaces the default empty message entirely. */
 	empty?: ReactNode;
-	/** Wording for the default empty state. */
+	/** Replaces the empty state's title. Pass `empty` to replace the panel. */
 	emptyLabel?: string;
 }
 
@@ -61,9 +80,9 @@ export function DataGrid<Row>({
 	loading = false,
 	loadingCount = 6,
 	renderSkeleton,
-	loadingLabel = "Loading…",
+	loadingLabel = "Loading items…",
 	empty,
-	emptyLabel = "Nothing to show yet.",
+	emptyLabel = "No items to show",
 	className,
 	...props
 }: DataGridProps<Row>) {
@@ -76,24 +95,25 @@ export function DataGrid<Row>({
 	if (!loading && items.length === 0) {
 		return (
 			<div className={className} {...props}>
-				{empty ?? <p className="py-8 text-center text-muted">{emptyLabel}</p>}
+				{empty ?? (
+					<EmptyState
+						icon={EMPTY_ICON}
+						title={emptyLabel}
+						description="Items appear here once there is data."
+						live="polite"
+					/>
+				)}
 			</div>
 		);
 	}
 
-	/* The default loading state is a spinner and a line of text: generic on
-	   purpose, since anything card-shaped would be a guess about your item.
-	   Pass renderSkeleton when you want placeholders that match it. */
+	/* The shared LoadingState by default: generic on purpose, since anything
+	   card-shaped would be a guess about your item. Pass renderSkeleton when you
+	   want placeholders that match it. */
 	if (loading && !renderSkeleton) {
 		return (
 			<div className={className} {...props}>
-				<p
-					role="status"
-					className="flex items-center justify-center gap-2 py-8 text-muted"
-				>
-					<Spinner />
-					{loadingLabel}
-				</p>
+				<LoadingState label={loadingLabel} />
 			</div>
 		);
 	}

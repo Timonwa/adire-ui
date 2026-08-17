@@ -2,7 +2,26 @@ import type { ElementType, ReactNode, TableHTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
 import { Checkbox } from "@/components/ui/base/checkbox";
 import { Link } from "@/components/ui/base/link";
-import { Spinner } from "@/components/ui/base/spinner";
+import { EmptyState } from "@/components/ui/blocks/empty-state";
+import { LoadingState } from "@/components/ui/blocks/loading-state";
+
+/* Lucide `table` — the empty state says which shape the missing data would take. */
+const EMPTY_ICON = (
+	<svg
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth="2"
+		strokeLinecap="round"
+		strokeLinejoin="round"
+		aria-hidden="true"
+	>
+		<path d="M12 3v18" />
+		<rect width="18" height="18" x="3" y="3" rx="2" />
+		<path d="M3 9h18" />
+		<path d="M3 15h18" />
+	</svg>
+);
 
 /** Cell padding and text size — this is the table's density. */
 export type DataTableSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
@@ -162,9 +181,9 @@ export function DataTable<Row>({
 	sort,
 	onSortChange,
 	loading = false,
-	loadingLabel = "Loading…",
+	loadingLabel = "Loading rows…",
 	empty,
-	emptyLabel = "Nothing to show yet.",
+	emptyLabel = "No rows to show",
 	stickyHeader = false,
 	maxHeight,
 	headerFilled = false,
@@ -188,21 +207,20 @@ export function DataTable<Row>({
 	const someSelected = allIds.some((id) => selected.has(id));
 
 	if (loading) {
-		return (
-			<p
-				role="status"
-				className="flex items-center justify-center gap-2 py-8 text-muted"
-			>
-				<Spinner />
-				{loadingLabel}
-			</p>
-		);
+		return <LoadingState label={loadingLabel} />;
 	}
 
 	if (rows.length === 0) {
 		return (
 			<>
-				{empty ?? <p className="py-8 text-center text-muted">{emptyLabel}</p>}
+				{empty ?? (
+					<EmptyState
+						icon={EMPTY_ICON}
+						title={emptyLabel}
+						description="Rows appear here once there is data."
+						live="polite"
+					/>
+				)}
 			</>
 		);
 	}

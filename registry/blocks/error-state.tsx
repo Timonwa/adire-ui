@@ -1,0 +1,125 @@
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils/cn";
+import { Button } from "@/components/ui/base/button";
+import { IconBadge } from "@/components/ui/base/icon-badge";
+import {
+	StatePanel,
+	type StatePanelProps,
+} from "@/components/ui/blocks/state-shared";
+
+/* Lucide `triangle-alert`. */
+const DEFAULT_ICON = (
+	<svg
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth="2"
+		strokeLinecap="round"
+		strokeLinejoin="round"
+		aria-hidden="true"
+	>
+		<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+		<path d="M12 9v4" />
+		<path d="M12 17h.01" />
+	</svg>
+);
+
+export interface ErrorStateProps extends StatePanelProps {
+	/** Icon inside the badge, or false for no badge at all. */
+	icon?: ReactNode | false;
+	/** Shows a retry button before any other actions. */
+	onRetry?: () => void;
+	retryLabel?: string;
+	/** Technical detail, hidden behind a native disclosure — never shown by default. */
+	details?: ReactNode;
+	detailsLabel?: string;
+}
+
+/**
+ * Stands in for content that failed to load. It is the fallback you render from
+ * an error boundary, not the boundary itself: Next.js already generates one per
+ * route segment in `error.tsx` (pass its `reset` as `onRetry`), and elsewhere
+ * `react-error-boundary` is the ecosystem default. Catching belongs to the app;
+ * how the failure looks and reads belongs here.
+ *
+ * Ships generic wording, so <ErrorState /> alone is already usable; say what failed
+ * and what to do next when you know. `details` is for the stack or request id —
+ * kept behind a disclosure so it helps a bug report without shouting at everyone.
+ */
+export function ErrorState({
+	icon,
+	size = "md",
+	media,
+	onRetry,
+	retryLabel = "Try again",
+	details,
+	detailsLabel = "Error details",
+	title = "Something went wrong",
+	description = "We couldn't load this. Try again in a moment.",
+	/* An error replacing content mid-task is worth announcing, unlike an empty
+	   list that was simply never filled. */
+	live = "polite",
+	actions,
+	...props
+}: ErrorStateProps) {
+	return (
+		<StatePanel
+			size={size}
+			title={title}
+			description={description}
+			live={live}
+			media={
+				media ??
+				(icon === false ? undefined : (
+					<IconBadge variant="soft" tone="danger" size={size}>
+						{icon ?? DEFAULT_ICON}
+					</IconBadge>
+				))
+			}
+			actions={
+				onRetry || actions ? (
+					<>
+						{onRetry && (
+							<Button variant="outline" tone="neutral" onClick={onRetry}>
+								{retryLabel}
+							</Button>
+						)}
+						{actions}
+					</>
+				) : undefined
+			}
+			{...props}
+		>
+			{details && (
+				<details className="group w-full max-w-[46ch] text-start">
+					<summary
+						className={cn(
+							"flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-xs text-muted text-sm",
+							"hover:underline focus-visible:outline-2 focus-visible:outline-border-focus focus-visible:outline-offset-2",
+							/* Safari draws its own triangle without this. */
+							"[&::-webkit-details-marker]:hidden",
+							"mx-auto",
+						)}
+					>
+						{detailsLabel}
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							strokeWidth="2"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							aria-hidden="true"
+							className="size-[1.15em] shrink-0 transition-transform duration-(--duration-base,200ms) group-open:rotate-180"
+						>
+							<path d="m6 9 6 6 6-6" />
+						</svg>
+					</summary>
+					<pre className="mt-2 max-h-40 overflow-auto rounded-md bg-bg-inset p-3 text-start font-mono text-muted text-xs whitespace-pre-wrap">
+						{details}
+					</pre>
+				</details>
+			)}
+		</StatePanel>
+	);
+}

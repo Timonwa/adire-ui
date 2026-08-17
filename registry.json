@@ -683,7 +683,11 @@
 			"type": "registry:ui",
 			"title": "Data grid",
 			"description": "Responsive grid of cards — the same rows a data-table shows, presented as cards instead. Owns the auto-fill layout, real list semantics (a named list with each item in a list item), the gap vocabulary, and sensible defaults for fetching: a spinner with a line of text while loading, and a muted line when empty. Both are overridable — renderSkeleton for placeholders shaped like your card, `empty` for your own empty state — and the card itself always comes from renderItem, so no item shape is ever invented for you.",
-			"registryDependencies": ["@adire/cn", "@adire/spinner"],
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/empty-state",
+				"@adire/loading-state"
+			],
 			"files": [
 				{
 					"path": "registry/blocks/data-grid.tsx",
@@ -714,14 +718,84 @@
 			"registryDependencies": [
 				"@adire/checkbox",
 				"@adire/cn",
+				"@adire/empty-state",
 				"@adire/link",
-				"@adire/spinner"
+				"@adire/loading-state"
 			],
 			"files": [
 				{
 					"path": "registry/blocks/data-table.tsx",
 					"type": "registry:ui",
 					"target": "components/ui/blocks/data-table.tsx"
+				}
+			]
+		},
+		{
+			"name": "state-shared",
+			"type": "registry:ui",
+			"title": "State panel (shared)",
+			"description": "The shape EmptyState, LoadingState and ErrorState share: media, title, description and actions in one stack, with the size, alignment, variant and radius vocabularies, and the live-region decision. Installed with any of the three; not meant to be used directly.",
+			"registryDependencies": ["@adire/cn"],
+			"files": [
+				{
+					"path": "registry/blocks/state-shared.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/state-shared.tsx"
+				}
+			]
+		},
+		{
+			"name": "empty-state",
+			"type": "registry:ui",
+			"title": "Empty state",
+			"description": "Stands in for content that isn't there — an unfiled list, a search with no matches, a feature not started yet. Owns a soft neutral icon badge (a Lucide inbox by default, replaceable, or droppable), an optional heading promotion, plain/outline/dashed boxes, and the live-region decision for when it replaces content after a fetch.",
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/icon-badge",
+				"@adire/state-shared"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/empty-state.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/empty-state.tsx"
+				}
+			]
+		},
+		{
+			"name": "loading-state",
+			"type": "registry:ui",
+			"title": "Loading state",
+			"description": "Stands in for content still being fetched: a spinner in a polite live region with a label you can announce without showing. Owns the delay — nothing renders until it elapses, so a fetch that resolves quickly never flashes a spinner. For placeholders shaped like the content, use Skeleton instead.",
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/spinner",
+				"@adire/state-shared"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/loading-state.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/loading-state.tsx"
+				}
+			]
+		},
+		{
+			"name": "error-state",
+			"type": "registry:ui",
+			"title": "Error state",
+			"description": "Stands in for content that failed to load — the fallback you render from an error boundary, not the boundary itself (Next.js generates one per route segment in error.tsx; pass its reset as onRetry). Owns a danger icon badge, the retry button, a native disclosure for the stack or request id, and a polite live region by default.",
+			"registryDependencies": [
+				"@adire/button",
+				"@adire/cn",
+				"@adire/icon-badge",
+				"@adire/state-shared"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/error-state.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/error-state.tsx"
 				}
 			]
 		},
@@ -1272,6 +1346,48 @@
 					"path": "registry/blocks/data-table.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/blocks/data-table.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "empty-state-story",
+			"type": "registry:item",
+			"title": "Empty state — Storybook story",
+			"description": "Optional: the EmptyState story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/button", "@adire/empty-state"],
+			"files": [
+				{
+					"path": "registry/blocks/empty-state.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/empty-state.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "loading-state-story",
+			"type": "registry:item",
+			"title": "Loading state — Storybook story",
+			"description": "Optional: the LoadingState story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/loading-state"],
+			"files": [
+				{
+					"path": "registry/blocks/loading-state.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/loading-state.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "error-state-story",
+			"type": "registry:item",
+			"title": "Error state — Storybook story",
+			"description": "Optional: the ErrorState story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/button", "@adire/error-state"],
+			"files": [
+				{
+					"path": "registry/blocks/error-state.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/error-state.stories.tsx"
 				}
 			]
 		}

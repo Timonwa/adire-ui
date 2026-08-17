@@ -1,0 +1,151 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, fn, userEvent, within } from "storybook/test";
+import { Button } from "@/components/ui/base/button";
+import { ErrorState } from "@/components/ui/blocks/error-state";
+
+const meta = {
+	title: "Blocks/Feedback/ErrorState",
+	component: ErrorState,
+	args: {
+		/* The component's own defaults, spelled out so the controls show them. */
+		title: "Something went wrong",
+		description: "We couldn't load this. Try again in a moment.",
+		size: "md",
+		variant: "plain",
+		live: "polite",
+	},
+	argTypes: {
+		title: { control: "text" },
+		description: { control: "text" },
+		retryLabel: { control: "text" },
+		detailsLabel: { control: "text" },
+		details: {
+			control: "text",
+			description: "Stack or request id, behind a disclosure",
+		},
+		onRetry: { control: false, description: "Shows the retry button" },
+		size: {
+			control: "select",
+			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+		},
+		variant: {
+			control: "inline-radio",
+			options: ["plain", "outline", "dashed"],
+		},
+		live: { control: "inline-radio", options: ["off", "polite", "assertive"] },
+		headingLevel: { control: "select", options: [undefined, 2, 3, 4, 5, 6] },
+		icon: { control: false },
+		media: { control: false },
+		actions: { control: false },
+	},
+	parameters: { layout: "padded" },
+} satisfies Meta<typeof ErrorState>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** What the component ships: an icon and wording, with nothing of your own. */
+export const Default: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		/* Polite by default: a failure that replaces content is worth announcing. */
+		await expect(canvas.getByRole("status")).toHaveTextContent(
+			"Something went wrong",
+		);
+	},
+};
+
+/**
+ * Say what failed and match the icon to it when you know — the shipped wording
+ * and warning triangle can't. Any Lucide path works.
+ */
+export const CustomMessageAndIcon: Story = {
+	args: {
+		title: "You're offline",
+		description: "We couldn't reach the server. Check your connection.",
+		icon: (
+			<svg
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth="2"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				aria-hidden="true"
+			>
+				<path d="M12 20h.01" />
+				<path d="M8.5 16.429a5 5 0 0 1 7 0" />
+				<path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
+				<path d="M19 12.859a10 10 0 0 0-2.007-1.523" />
+				<path d="M2 8.82a15 15 0 0 1 4.177-2.643" />
+				<path d="M22 8.82a15 15 0 0 0-11.288-3.764" />
+				<path d="m2 2 20 20" />
+			</svg>
+		),
+	},
+};
+
+/** In Next.js, pass `error.tsx`'s own `reset` as `onRetry`. */
+export const WithRetry: Story = {
+	args: { onRetry: fn() },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
+		await expect(args.onRetry).toHaveBeenCalledOnce();
+	},
+};
+
+/** Retry sits first; anything else you pass follows it. */
+export const WithRetryAndOtherActions: Story = {
+	args: {
+		onRetry: fn(),
+		actions: (
+			<Button variant="ghost" tone="neutral" href="/support">
+				Contact support
+			</Button>
+		),
+	},
+};
+
+/** The stack stays closed, so it helps a bug report without shouting at everyone. */
+export const WithDetails: Story = {
+	args: {
+		details:
+			"TypeError: Cannot read properties of undefined (reading 'total')\n  at ItemList (items.tsx:42:19)",
+		onRetry: fn(),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText(/TypeError/)).not.toBeVisible();
+		await userEvent.click(canvas.getByText("Error details"));
+		await expect(canvas.getByText(/TypeError/)).toBeVisible();
+	},
+};
+
+/** Assertive interrupts — reserve it for a failure that stops the task at hand. */
+export const AnnouncedAssertively: Story = {
+	args: { live: "assertive" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("alert")).toHaveTextContent(
+			"Something went wrong",
+		);
+	},
+};
+
+export const Outlined: Story = {
+	args: { variant: "outline", onRetry: fn() },
+};
+
+export const Sizes: Story = {
+	render: (args) => (
+		<div style={{ display: "grid", gap: "1.5rem" }}>
+			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+				<div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+					<p className="font-semibold text-muted">size={size}</p>
+					<ErrorState {...args} size={size} variant="outline" live="off" />
+				</div>
+			))}
+		</div>
+	),
+};
