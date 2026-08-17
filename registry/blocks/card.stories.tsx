@@ -1,8 +1,25 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { Card } from "@/components/ui/blocks/card";
+import {
+	Card,
+	CardBody,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardImage,
+	CardTitle,
+	type CardAxes,
+} from "@/components/ui/blocks/card";
 import { Badge } from "@/components/ui/base/badge";
 import { Button } from "@/components/ui/base/button";
+import { Image } from "@/components/ui/base/image";
+
+/* A generated swatch, so the story needs no network and no binary in the repo. */
+const PHOTO =
+	"data:image/svg+xml;utf8," +
+	encodeURIComponent(
+		`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f3f6b"/><stop offset="1" stop-color="#7c5b83"/></linearGradient></defs><rect width="480" height="270" fill="url(#g)"/><circle cx="150" cy="120" r="60" fill="#e8dfec" opacity="0.35"/><circle cx="330" cy="170" r="90" fill="#e8dfec" opacity="0.2"/></svg>`,
+	);
 
 const meta = {
 	title: "Blocks/Display/Card",
@@ -68,6 +85,16 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+/* The composed stories build the card by hand, so they take only the axes — the
+   polymorphic href/as union cannot be spread blindly. */
+const axes = ({ variant, tone, size, radius, elevation }: CardAxes) => ({
+	variant,
+	tone,
+	size,
+	radius,
+	elevation,
+});
 
 /** solid + neutral is the house panel — the default a bare `<Card>` gives you. */
 export const Default: Story = {
@@ -224,6 +251,108 @@ export const Elevations: Story = {
 			{(["none", "1", "2", "3", "4"] as const).map((elevation) => (
 				<Card {...args} key={elevation} elevation={elevation}>
 					{elevation}
+				</Card>
+			))}
+		</div>
+	),
+};
+
+/**
+ * The composable shape: media that reaches the card's edge, a header with an
+ * action slot, a body, and a footer with a full-width rule.
+ */
+export const Composed: Story = {
+	args: { size: "md", children: undefined },
+	render: (args) => (
+		<div style={{ maxWidth: "22rem" }}>
+			<Card {...axes(args)} as="article">
+				<CardImage>
+					<Image
+						src={PHOTO}
+						alt="Indigo-dyed cloth drying on a line"
+						aspect="video"
+						radius="none"
+					/>
+				</CardImage>
+				<CardHeader action={<Badge tone="success">New</Badge>}>
+					<CardTitle>Adire workshop</CardTitle>
+					<CardDescription>Lagos · Saturday, 10am</CardDescription>
+				</CardHeader>
+				<CardBody>
+					Learn resist-dyeing from scratch: folding, tying, and two indigo dips.
+					Materials included.
+				</CardBody>
+				<CardFooter divided>
+					<Button size="sm">Reserve a place</Button>
+					<Button size="sm" variant="ghost" tone="neutral">
+						Details
+					</Button>
+				</CardFooter>
+			</Card>
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		/* A real article with a real heading, not a div of styled text. */
+		await expect(canvas.getByRole("article")).toBeVisible();
+		await expect(
+			canvas.getByRole("heading", { level: 3, name: "Adire workshop" }),
+		).toBeVisible();
+		await expect(canvas.getByRole("img")).toHaveAccessibleName(
+			"Indigo-dyed cloth drying on a line",
+		);
+	},
+};
+
+/** The whole composed card as one link — still a single tab stop. */
+export const ComposedAsLink: Story = {
+	args: { href: "/workshops/adire", children: undefined },
+	render: (args) => (
+		<div style={{ maxWidth: "22rem" }}>
+			<Card {...axes(args)} href="/workshops/adire">
+				<CardImage>
+					<Image src={PHOTO} alt="" aspect="video" radius="none" />
+				</CardImage>
+				<CardHeader>
+					<CardTitle>Adire workshop</CardTitle>
+					<CardDescription>Lagos · Saturday, 10am</CardDescription>
+				</CardHeader>
+			</Card>
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const card = canvas.getAllByRole("link")[0];
+		await expect(canvas.getAllByRole("link")).toHaveLength(1);
+		/* A display class in the link branch would win the class merge against the
+		   flex layout and silently collapse every section gap. */
+		await expect(getComputedStyle(card).display).toBe("flex");
+		await expect(getComputedStyle(card).rowGap).not.toBe("normal");
+	},
+};
+
+/** Sections keep their spacing at every size, because they bleed against a token. */
+export const ComposedSizes: Story = {
+	args: { children: undefined },
+	render: (args) => (
+		<div
+			style={{
+				display: "grid",
+				gap: "1rem",
+				gridTemplateColumns: "repeat(auto-fit, minmax(13rem, 1fr))",
+			}}
+		>
+			{(["xs", "md", "xl", "3xl"] as const).map((size) => (
+				<Card {...axes(args)} key={size} size={size}>
+					<CardImage>
+						<Image src={PHOTO} alt="" aspect="video" radius="none" />
+					</CardImage>
+					<CardHeader>
+						<CardTitle>Size {size}</CardTitle>
+					</CardHeader>
+					<CardFooter divided>
+						<Button size="xs">Action</Button>
+					</CardFooter>
 				</Card>
 			))}
 		</div>

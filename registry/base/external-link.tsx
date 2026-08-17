@@ -17,6 +17,9 @@ export interface ExternalLinkProps extends Omit<
  * Anchor for offsite destinations: new tab, `rel` hardened against tab-napping,
  * and a screen-reader note that it opens in a new tab — sighted users get that
  * hint from the cursor change; screen-reader users need it said.
+ *
+ * Internal routes use Link instead, which is the seam a router plugs into. A
+ * router has nothing to offer a destination on another origin.
  */
 export function ExternalLink({
 	href,
