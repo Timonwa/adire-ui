@@ -526,6 +526,20 @@
 			]
 		},
 		{
+			"name": "alert",
+			"type": "registry:ui",
+			"title": "Alert",
+			"description": "Inline message banner — variant × tone, a tone-appropriate icon, optional actions and dismissal. `live` chooses how a screen reader announces it: off for banners already on the page, polite for confirmations, assertive for interrupting errors. Tone is never the only carrier of meaning.",
+			"registryDependencies": ["@adire/cn", "@adire/icon-button"],
+			"files": [
+				{
+					"path": "registry/blocks/alert.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/alert.tsx"
+				}
+			]
+		},
+		{
 			"name": "button-story",
 			"type": "registry:item",
 			"title": "Button — Storybook story",
@@ -886,6 +900,20 @@
 					"path": "registry/blocks/accordion.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/blocks/accordion.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "alert-story",
+			"type": "registry:item",
+			"title": "Alert — Storybook story",
+			"description": "Optional: the Alert story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/alert", "@adire/button"],
+			"files": [
+				{
+					"path": "registry/blocks/alert.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/alert.stories.tsx"
 				}
 			]
 		}
