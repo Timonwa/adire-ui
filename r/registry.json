@@ -684,9 +684,11 @@
 			"title": "Data grid",
 			"description": "Responsive grid of cards — the same rows a data-table shows, presented as cards instead. Owns the auto-fill layout, real list semantics (a named list with each item in a list item), the gap vocabulary, and sensible defaults for fetching: a spinner with a line of text while loading, and a muted line when empty. Both are overridable — renderSkeleton for placeholders shaped like your card, `empty` for your own empty state — and the card itself always comes from renderItem, so no item shape is ever invented for you.",
 			"registryDependencies": [
+				"@adire/busy-shared",
 				"@adire/cn",
 				"@adire/empty-state",
-				"@adire/loading-state"
+				"@adire/loading-state",
+				"@adire/paged-shared"
 			],
 			"files": [
 				{
@@ -716,17 +718,51 @@
 			"title": "Data table",
 			"description": "Tabular data in a real table: a caption that names it (hidden by default — a caption is the table's accessible name, not a title), headers scoped to their column, aria-sort on the sorted one, an opt-in row-header column, and a real tfoot for totals. It never sorts and never selects: onSortChange cycles unsorted → ascending → descending → unsorted and onSelectionChange reports intent, so a server-paginated table sorts on the server rather than reordering one page. Selection carries select-all with an indeterminate state, an announced count, and a type that requires a per-row label. rowHref makes each row open a page through a real link stretched across it, so ⌘-click and copy-link work and a control in the row never follows it. Cells hold one line and the table scrolls; size is the density; striped, borders, header and footer fills, sticky header with maxHeight, and rowActions where the table owns the column and you own the controls.",
 			"registryDependencies": [
+				"@adire/busy-shared",
 				"@adire/checkbox",
 				"@adire/cn",
 				"@adire/empty-state",
 				"@adire/link",
-				"@adire/loading-state"
+				"@adire/loading-state",
+				"@adire/paged-shared"
 			],
 			"files": [
 				{
 					"path": "registry/blocks/data-table.tsx",
 					"type": "registry:ui",
 					"target": "components/ui/blocks/data-table.tsx"
+				}
+			]
+		},
+		{
+			"name": "paged-shared",
+			"type": "registry:ui",
+			"title": "Paging (shared)",
+			"description": "The paging DataTable and DataGrid both run on: the usePaging hook (uncontrolled by default, controlled when the server pages, with the page clamped so a shrinking list never leaves you past the end) and the PageBar it renders — the item count, the rows-per-page control, and the Pagination block. Installed with either; not meant to be used directly.",
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/pagination",
+				"@adire/select"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/paged-shared.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/paged-shared.tsx"
+				}
+			]
+		},
+		{
+			"name": "busy-shared",
+			"type": "registry:ui",
+			"title": "Busy overlay (shared)",
+			"description": "The fetching state DataTable and DataGrid share, which is not loading: what is on screen stays, dimmed and inert, so a refetch or page change never empties the view or lets a reader act on data halfway replaced. Owns the inert subtree, the not-allowed cursor on the layer above it, and a live region that announces the wait from outside the inert content.",
+			"registryDependencies": ["@adire/cn", "@adire/spinner"],
+			"files": [
+				{
+					"path": "registry/blocks/busy-shared.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/busy-shared.tsx"
 				}
 			]
 		},
@@ -796,6 +832,34 @@
 					"path": "registry/blocks/error-state.tsx",
 					"type": "registry:ui",
 					"target": "components/ui/blocks/error-state.tsx"
+				}
+			]
+		},
+		{
+			"name": "pagination",
+			"type": "registry:ui",
+			"title": "Pagination",
+			"description": "Page navigation: a nav landmark around a list of pages, the current one marked aria-current=\"page\". Owns the page window (boundaries, siblings and an ellipsis for each elided stretch), dead-end edges that stop being controls, three UI shapes — numbered pages, chevrons around a summary for narrow screens, and worded Previous/Next for prose, and RTL-aware chevrons. Real links via href — pages are addresses — or buttons via onPageChange, never both: the type forbids it. It paginates nothing itself.",
+			"registryDependencies": ["@adire/cn", "@adire/link"],
+			"files": [
+				{
+					"path": "registry/blocks/pagination.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/pagination.tsx"
+				}
+			]
+		},
+		{
+			"name": "stepper",
+			"type": "registry:ui",
+			"title": "Stepper",
+			"description": "Progress through a flow: an ordered list of finished, current and upcoming steps, the current one marked aria-current=\"step\", every state announced in words so the tick and the ring are never the only cue. Horizontal or vertical, read-only by default; pass onStepChange or href and finished steps become controls and the list becomes a nav landmark.",
+			"registryDependencies": ["@adire/cn", "@adire/link"],
+			"files": [
+				{
+					"path": "registry/blocks/stepper.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/stepper.tsx"
 				}
 			]
 		},
@@ -1388,6 +1452,34 @@
 					"path": "registry/blocks/error-state.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/blocks/error-state.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "pagination-story",
+			"type": "registry:item",
+			"title": "Pagination — Storybook story",
+			"description": "Optional: the Pagination story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/data-table", "@adire/pagination"],
+			"files": [
+				{
+					"path": "registry/blocks/pagination.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/pagination.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "stepper-story",
+			"type": "registry:item",
+			"title": "Stepper — Storybook story",
+			"description": "Optional: the Stepper story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/button", "@adire/stepper"],
+			"files": [
+				{
+					"path": "registry/blocks/stepper.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/stepper.stories.tsx"
 				}
 			]
 		}
