@@ -16,9 +16,7 @@ export type BreadcrumbsSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
 /** How the trail behaves when it outgrows its container. */
 export type BreadcrumbsOverflow = "wrap" | "scroll";
 
-/* Tone marks WHERE YOU ARE: the current page carries it, ancestors stay quiet.
-   The current crumb is the one item that is not a link, so it gets no hover or
-   pointer — nothing invites a click on it. */
+/* Tone marks where you are; ancestors stay quiet. */
 const CURRENT_TONES: Record<BreadcrumbsTone, string> = {
 	primary: "text-accent-strong",
 	secondary: "text-secondary-strong",
@@ -152,9 +150,8 @@ export function Breadcrumbs({
 		maxItems !== undefined &&
 		items.length > Math.max(maxItems, keepStart + keepEnd + 1);
 
-	/* The hidden entries are dropped from the list rather than hidden with CSS:
-	   a screen reader should hear the trail it can actually act on, and the …
-	   button announces how many are behind it. */
+	/* Dropped, not CSS-hidden, so the list a screen reader hears is the one it
+	   can act on. */
 	const shown = collapsed
 		? [
 				...items.slice(0, keepStart),

@@ -58,8 +58,7 @@ const SIZES: Record<
 		box: string;
 		gap: string;
 		icon: string;
-		/* Forces the dismiss glyph to the same size as the leading icon — the
-		   button's own box ladder would otherwise drift apart from it. */
+		/* Matches the leading icon; the button's own ladder drifts from it. */
 		dismissIcon: string;
 		text: string;
 		dismiss: IconButtonSize;
@@ -282,8 +281,7 @@ export function Alert({
 					variant="ghost"
 					tone="neutral"
 					size={sizes.dismiss}
-					/* currentColor tracks whichever variant is painted — a fixed tone
-					   would disappear on a solid surface. */
+					/* currentColor — a fixed tone disappears on a solid surface. */
 					className={cn(
 						"shrink-0 text-current hover:bg-current/10 focus-visible:outline-current",
 						sizes.dismissIcon,

@@ -198,24 +198,19 @@ export function AccordionItem({
 			open={defaultOpen}
 			className={cn(
 				"group details-reveal overflow-hidden",
-				/* The ring goes on the panel, not the summary: overflow-hidden (which
-				   makes the rounded corners clip the summary's background) would crop a
-				   ring drawn on the summary down to a sliver. An element's own outline
-				   escapes its overflow, and this one follows the panel's radius. */
+				/* Ring on the panel, not the summary: overflow-hidden would crop a
+				   ring drawn inside it to a sliver. */
 				"has-[>summary:focus-visible]:outline-2 has-[>summary:focus-visible]:outline-offset-2 has-[>summary:focus-visible]:outline-accent",
 				styles.panel,
 				RADII[radius],
-				/* forced-colors strips backgrounds, so the panel needs a real edge
-				   to stay distinguishable from the page. */
+				/* forced-colors strips backgrounds; the edge keeps the panel legible. */
 				"forced-colors:border forced-colors:border-[ButtonBorder]",
 				className,
 			)}
 			{...props}
 		>
-			{/* summary MUST be the first child — nest it any deeper and the browser
-			    invents its own "Details" toggle and hides this as content. The
-			    heading goes inside it (which the spec allows), so the panel is
-			    reachable from a screen reader's heading list. */}
+			{/* summary must be the FIRST child or the browser invents its own
+			    "Details" toggle; the heading goes inside it, for the heading list. */}
 			<summary
 				className={cn(
 					"flex cursor-pointer list-none items-center justify-between",
@@ -227,9 +222,7 @@ export function AccordionItem({
 					SIZES[size].gap,
 				)}
 			>
-				{/* Inherits size and color: the size axis owns the text size, and the
-				    variant owns the color — an h3's own scale and --color-heading
-				    would both fight them, badly on a solid tone. */}
+				{/* Inherits both — an h3's scale and --color-heading fight the axes. */}
 				<Heading className="[font-size:inherit] font-medium text-inherit">
 					{title}
 				</Heading>
