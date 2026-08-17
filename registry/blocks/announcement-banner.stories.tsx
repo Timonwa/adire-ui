@@ -1,0 +1,282 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import { expect, fn, userEvent, within } from "storybook/test";
+import { AnnouncementBanner } from "@/components/ui/blocks/announcement-banner";
+import { ExternalLink } from "@/components/ui/base/external-link";
+import { Link } from "@/components/ui/base/link";
+
+/* Generated, so the story needs no network. */
+const PHOTO =
+	"data:image/svg+xml;utf8," +
+	encodeURIComponent(
+		`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f2a44"/><stop offset="0.5" stop-color="#7c5b83"/><stop offset="1" stop-color="#93556a"/></linearGradient></defs><rect width="960" height="120" fill="url(#g)"/><circle cx="180" cy="40" r="70" fill="#ffffff" opacity="0.12"/><circle cx="760" cy="90" r="90" fill="#ffffff" opacity="0.1"/></svg>`,
+	);
+
+const SparkIcon = () => (
+	<svg
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth="2"
+		strokeLinecap="round"
+		strokeLinejoin="round"
+		aria-hidden="true"
+	>
+		<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" />
+	</svg>
+);
+
+const meta = {
+	title: "Blocks/Display/AnnouncementBanner",
+	component: AnnouncementBanner,
+	args: {
+		children: "Workshops are now running in Abuja, every other Saturday.",
+		open: true,
+		label: "Announcement",
+		variant: "soft",
+		tone: "primary",
+		size: "md",
+		radius: "none",
+		elevation: "none",
+	},
+	argTypes: {
+		children: { control: "text" },
+		open: { control: "boolean", description: "Render nothing when false" },
+		href: { control: "text", description: "Makes the whole bar one link" },
+		backgroundImage: { control: false },
+		label: {
+			control: "text",
+			description: "Accessible name for the region",
+		},
+		icon: { control: false },
+		action: { control: false },
+		dismissLabel: { control: "text" },
+		variant: { control: "select", options: ["solid", "soft", "outline"] },
+		tone: {
+			control: "select",
+			options: [
+				"primary",
+				"secondary",
+				"neutral",
+				"success",
+				"warning",
+				"danger",
+				"info",
+			],
+		},
+		size: {
+			control: "select",
+			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+		},
+		radius: {
+			control: "select",
+			options: [
+				"none",
+				"xs",
+				"sm",
+				"md",
+				"lg",
+				"xl",
+				"2xl",
+				"3xl",
+				"full",
+				"pill",
+			],
+		},
+		elevation: { control: "select", options: ["none", "1", "2", "3", "4"] },
+	},
+	parameters: { layout: "fullscreen" },
+} satisfies Meta<typeof AnnouncementBanner>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Square and full-bleed, so it sits flush above a header. */
+export const Default: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		/* Complementary to the page, and named, so it can be skipped or found. */
+		const region = canvas.getByRole("complementary", { name: "Announcement" });
+		await expect(region).toHaveTextContent("Workshops are now running");
+	},
+};
+
+export const WithIconAndAction: Story = {
+	args: {
+		icon: <SparkIcon />,
+		action: (
+			<Link href="/workshops" className="font-semibold underline">
+				See dates
+			</Link>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("link", { name: "See dates" })).toBeVisible();
+	},
+};
+
+/** An offsite announcement uses ExternalLink, which warns about the new tab. */
+export const WithExternalAction: Story = {
+	args: {
+		tone: "info",
+		children: "Read how the indigo is made.",
+		action: <ExternalLink href="https://example.com">Full story</ExternalLink>,
+	},
+};
+
+export const Dismissible: Story = {
+	args: { onDismiss: fn(), icon: <SparkIcon /> },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Dismiss announcement" }),
+		);
+		await expect(args.onDismiss).toHaveBeenCalledOnce();
+	},
+};
+
+/** `open` is the whole state: false renders nothing at all, not a hidden node. */
+export const Closed: Story = {
+	args: { open: false },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("complementary")).toBeNull();
+	},
+};
+
+/** What the app owns: whether it comes back. Here it does not, for this session. */
+export const DismissingHidesIt: Story = {
+	args: { icon: <SparkIcon /> },
+	render: function Render(args) {
+		const [open, setOpen] = useState(true);
+		return (
+			<AnnouncementBanner
+				{...args}
+				open={open}
+				onDismiss={() => setOpen(false)}
+			/>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Dismiss announcement" }),
+		);
+		await expect(canvas.queryByRole("complementary")).toBeNull();
+	},
+};
+
+const ALL_TONES = [
+	"primary",
+	"secondary",
+	"neutral",
+	"success",
+	"warning",
+	"danger",
+	"info",
+] as const;
+
+export const Tones: Story = {
+	render: (args) => (
+		<div style={{ display: "grid" }}>
+			{ALL_TONES.map((tone) => (
+				<AnnouncementBanner
+					{...args}
+					key={tone}
+					tone={tone}
+					label={`${tone} announcement`}
+				>
+					{`${tone} announcement`}
+				</AnnouncementBanner>
+			))}
+		</div>
+	),
+};
+
+export const Variants: Story = {
+	render: (args) => (
+		<div style={{ display: "grid" }}>
+			{(["solid", "soft", "outline"] as const).map((variant) => (
+				<AnnouncementBanner
+					{...args}
+					key={variant}
+					variant={variant}
+					label={`${variant} announcement`}
+				>
+					{`${variant} announcement`}
+				</AnnouncementBanner>
+			))}
+		</div>
+	),
+};
+
+export const Sizes: Story = {
+	render: (args) => (
+		<div style={{ display: "grid" }}>
+			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+				<AnnouncementBanner
+					{...args}
+					key={size}
+					size={size}
+					label={`${size} announcement`}
+				>
+					{`Size ${size}`}
+				</AnnouncementBanner>
+			))}
+		</div>
+	),
+};
+
+/** Where it belongs: first in the flow, above the hero, pushing content down. */
+export const AbovePageContent: Story = {
+	args: { icon: <SparkIcon /> },
+	render: (args) => (
+		<div>
+			<AnnouncementBanner {...args} />
+			<header
+				style={{
+					padding: "1rem",
+					display: "flex",
+					justifyContent: "space-between",
+				}}
+			>
+				<strong>Adire</strong>
+				<nav>Workshops · Shop · About</nav>
+			</header>
+			<section style={{ padding: "2rem 1rem" }}>
+				<h1 style={{ margin: 0 }}>Cloth, dyed by hand</h1>
+				<p>The hero sits below the notice, never under it.</p>
+			</section>
+		</div>
+	),
+};
+
+/**
+ * The whole bar as one link. `action` is a compile error here: a button inside an
+ * anchor is invalid HTML and unreachable by keyboard in a predictable way.
+ */
+export const ClickableBar: Story = {
+	args: {
+		href: "/launch",
+		icon: <SparkIcon />,
+		children: "Adire UI 1.0 is out — read the notes",
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const link = canvas.getByRole("link");
+		await expect(link).toHaveAttribute("href", "/launch");
+		/* One stop for the strip, and no control nested inside it. */
+		await expect(canvas.queryAllByRole("button")).toHaveLength(0);
+	},
+};
+
+/** A photo behind the bar gets a scrim and light text, since the image is unknown. */
+export const WithBackgroundImage: Story = {
+	args: {
+		href: "/workshops",
+		backgroundImage: PHOTO,
+		size: "lg",
+		children: "Two dates left for the December workshop",
+	},
+};

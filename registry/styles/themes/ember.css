@@ -166,6 +166,9 @@
 	--nav-item: var(--muted);
 	--nav-item-hover: var(--text);
 	--nav-item-current: var(--accent-strong);
+	/* Text over a photo: the scrim is what makes an unknown image safe. */
+	--media-scrim: rgba(0, 0, 0, 0.5);
+	--on-media: #ffffff;
 
 	/* Borders. */
 	--border: var(--color-foundation-300);
@@ -303,6 +306,9 @@
 	--nav-item: var(--muted);
 	--nav-item-hover: var(--text);
 	--nav-item-current: var(--accent-strong);
+	/* Text over a photo: the scrim is what makes an unknown image safe. */
+	--media-scrim: rgba(0, 0, 0, 0.5);
+	--on-media: #ffffff;
 
 	--border: var(--color-foundation-800);
 	--border-strong: var(--color-foundation-500);
@@ -397,6 +403,8 @@
 	--color-nav-item: var(--nav-item);
 	--color-nav-item-hover: var(--nav-item-hover);
 	--color-nav-item-current: var(--nav-item-current);
+	--color-media-scrim: var(--media-scrim);
+	--color-on-media: var(--on-media);
 
 	--color-border: var(--border);
 	--color-border-strong: var(--border-strong);
