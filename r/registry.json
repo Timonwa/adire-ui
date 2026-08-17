@@ -693,6 +693,20 @@
 			]
 		},
 		{
+			"name": "avatar-group",
+			"type": "registry:ui",
+			"title": "Avatar group",
+			"description": "Overlapping row of faces with a count for the rest — maxVisible decides how many show, and anyone past it becomes that count. A real list, so a screen reader announces every name shown and how many were not: the circle reading \"+3\" is announced as \"3 more\", worded through remainingLabel so it can be translated. The ring that cuts each face out of the one behind it belongs to the group, and ringClassName matches it to the surface the group sits on.",
+			"registryDependencies": ["@adire/avatar", "@adire/cn"],
+			"files": [
+				{
+					"path": "registry/blocks/avatar-group.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/avatar-group.tsx"
+				}
+			]
+		},
+		{
 			"name": "button-story",
 			"type": "registry:item",
 			"title": "Button — Storybook story",
@@ -1207,6 +1221,20 @@
 					"path": "registry/blocks/data-grid.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/blocks/data-grid.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "avatar-group-story",
+			"type": "registry:item",
+			"title": "Avatar group — Storybook story",
+			"description": "Optional: the AvatarGroup story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/avatar-group", "@adire/card"],
+			"files": [
+				{
+					"path": "registry/blocks/avatar-group.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/avatar-group.stories.tsx"
 				}
 			]
 		}
