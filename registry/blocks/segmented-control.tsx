@@ -179,11 +179,10 @@ export function SegmentedControl({
 			<div
 				className={cn(
 					"inline-flex gap-0.5 bg-neutral-soft",
-					/* Scrolls rather than wraps — a track split over two lines reads as
-					   a layout bug. */
-					fullWidth
-						? "flex w-full"
-						: "max-w-full overflow-x-auto scrollbar-none",
+					/* Scrolls rather than wraps — a track split over two lines reads as a
+					   layout bug. */
+					"max-w-full overflow-x-auto scrollbar-none",
+					fullWidth && "flex w-full",
 					radii.track,
 					sizes.pad,
 					disabled && "cursor-not-allowed opacity-70",
@@ -198,7 +197,12 @@ export function SegmentedControl({
 						   would style every label at once. */
 						<span
 							key={option.value}
-							className={cn("inline-flex", fullWidth ? "flex-1" : "shrink-0")}
+							/* min-w-fit, so fullWidth shares out spare space but never squeezes
+							   a label into an ellipsis — the track scrolls instead. */
+							className={cn(
+								"inline-flex",
+								fullWidth ? "min-w-fit flex-1" : "shrink-0",
+							)}
 						>
 							<input
 								type="radio"
@@ -222,10 +226,8 @@ export function SegmentedControl({
 									/* muted, not subtle — subtle is 3.87:1 on this track in slate. */
 									"flex w-full items-center justify-center gap-1.5 whitespace-nowrap font-medium text-muted",
 									"transition-colors duration-fast",
-									/* Scoped to the UNSELECTED segments: a hover that repaints the
-							   selected one implies it can be activated again. */
 									/* Unselected only: hovering the selected segment would imply it
-							   can be activated again. */
+									   can be activated again. */
 									"peer-not-checked:hover:bg-neutral-soft-hover peer-not-checked:hover:text-text",
 									"peer-checked:shadow-1",
 									/* Ring on the label — the radio itself is sr-only. */
