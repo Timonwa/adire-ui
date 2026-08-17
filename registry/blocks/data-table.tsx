@@ -31,6 +31,8 @@ export interface DataColumn<Row> {
 	width?: string;
 	/** Marks this cell as the row's header, which names the row to a screen reader. */
 	rowHeader?: boolean;
+	/** Footer cell for this column — a total, a count, a range. */
+	footer?: (rows: Row[]) => ReactNode;
 	/**
 	 * Lets this column's text wrap. Off everywhere by default: a table scrolls
 	 * sideways rather than squashing a value onto four lines.
@@ -61,21 +63,35 @@ interface DataTableBaseProps<Row> {
 	rowKey: (row: Row) => string;
 	/** Names the table. Required: a table with no name is a maze. */
 	caption: string;
-	/** Keeps the caption for assistive tech while hiding it visually. */
-	hideCaption?: boolean;
+	/**
+	 * Shows the caption. Off by default: a caption is the table's accessible name,
+	 * not a title, and most tables already sit under a visible heading.
+	 */
+	showCaption?: boolean;
 	size?: DataTableSize;
 	/** Tints alternate rows. Decoration only — never the sole carrier of meaning. */
 	striped?: boolean;
 	borders?: DataTableBorders;
 	/** Current sort, if any. This component never sorts — it reports intent. */
 	sort?: DataTableSort;
-	onSortChange?: (sort: DataTableSort) => void;
+	/**
+	 * Called with the next state in the cycle: unsorted → ascending → descending →
+	 * unsorted. The third click reports `undefined`, so a reader can get back to
+	 * the order the data arrived in.
+	 */
+	onSortChange?: (sort: DataTableSort | undefined) => void;
 	loading?: boolean;
 	loadingLabel?: string;
 	empty?: ReactNode;
 	emptyLabel?: string;
-	/** Pins the header row while the body scrolls. */
+	/**
+	 * Pins the header row. Needs maxHeight: sticky positions against the nearest
+	 * scrolling ancestor, so without the table owning that scroll the header just
+	 * scrolls away with the page.
+	 */
 	stickyHeader?: boolean;
+	/** Caps the table's height and scrolls the body inside it. */
+	maxHeight?: string;
 	/**
 	 * Controls for one row, at the reading end. The table owns the column, its
 	 * header and its alignment; what goes in the cell is yours. Name each control
@@ -124,7 +140,7 @@ export function DataTable<Row>({
 	rows,
 	rowKey,
 	caption,
-	hideCaption = false,
+	showCaption = false,
 	size = "md",
 	striped = false,
 	borders = "rows",
@@ -135,6 +151,7 @@ export function DataTable<Row>({
 	empty,
 	emptyLabel = "Nothing to show yet.",
 	stickyHeader = false,
+	maxHeight,
 	rowActions,
 	rowActionsLabel = "Actions",
 	selectedIds,
@@ -185,7 +202,12 @@ export function DataTable<Row>({
 			role="region"
 			aria-label={caption}
 			tabIndex={0}
-			className="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+			style={maxHeight ? { maxHeight } : undefined}
+			className={cn(
+				"max-w-full overflow-x-auto",
+				maxHeight && "overflow-y-auto",
+				"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+			)}
 		>
 			{selectable && (
 				<p role="status" className="sr-only">
@@ -196,6 +218,9 @@ export function DataTable<Row>({
 			<table
 				className={cn(
 					"w-full border-collapse",
+					/* The outer ring, so "all" means all: without it the header has no top
+					   rule and the table has no edges. */
+					borders === "all" && "border border-border-strong",
 					/* base.css gives a bare table its own th/td borders. This component
 					   draws its own, so it clears those first — otherwise every row
 					   header shows a second rule and borders="none" still shows lines. */
@@ -206,9 +231,7 @@ export function DataTable<Row>({
 				{...props}
 			>
 				<caption
-					className={cn(
-						hideCaption ? "sr-only" : cn("pb-2 text-start text-muted"),
-					)}
+					className={cn(showCaption ? "pb-2 text-start text-muted" : "sr-only")}
 				>
 					{caption}
 				</caption>
@@ -243,8 +266,12 @@ export function DataTable<Row>({
 
 						{columns.map((column) => {
 							const isSorted = sort?.columnId === column.id;
-							const next: SortDirection =
-								isSorted && sort?.direction === "asc" ? "desc" : "asc";
+							/* Third click clears the sort rather than flipping back to asc. */
+							const next: DataTableSort | undefined = !isSorted
+								? { columnId: column.id, direction: "asc" }
+								: sort?.direction === "asc"
+									? { columnId: column.id, direction: "desc" }
+									: undefined;
 
 							return (
 								<th
@@ -269,12 +296,7 @@ export function DataTable<Row>({
 									{column.sortable && onSortChange ? (
 										<button
 											type="button"
-											onClick={() =>
-												onSortChange({
-													columnId: column.id,
-													direction: next,
-												})
-											}
+											onClick={() => onSortChange(next)}
 											className={cn(
 												"inline-flex items-center gap-1 rounded-xs font-semibold",
 												"hover:text-nav-item-hover",
@@ -341,7 +363,8 @@ export function DataTable<Row>({
 									borders !== "none" && "border-b border-border",
 									borders === "all" &&
 										"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
-									striped && index % 2 === 1 && "bg-bg-subtle",
+									/* Odd rows, counting from one. */
+									striped && index % 2 === 0 && "bg-bg-subtle",
 									"transition-colors duration-fast hover:bg-neutral-soft",
 									/* Selection wins over the stripe, so the selected row still
 									   reads as selected on an even row. */
@@ -397,6 +420,35 @@ export function DataTable<Row>({
 						);
 					})}
 				</tbody>
+
+				{/* tfoot, not a last row: a total belongs to the table's structure, and
+				    a screen reader announces it as a footer rather than another record. */}
+				{columns.some((column) => column.footer) && (
+					<tfoot>
+						<tr
+							className={cn(
+								"border-t border-border-strong",
+								borders === "all" &&
+									"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
+							)}
+						>
+							{selectable && <td className={cn(sizes.cell, "w-0")} />}
+							{columns.map((column) => (
+								<td
+									key={column.id}
+									className={cn(
+										"font-semibold whitespace-nowrap",
+										sizes.cell,
+										column.align === "end" ? "text-end" : "text-start",
+									)}
+								>
+									{column.footer?.(rows)}
+								</td>
+							))}
+							{rowActions && <td className={cn(sizes.cell, "w-0")} />}
+						</tr>
+					</tfoot>
+				)}
 			</table>
 		</div>
 	);

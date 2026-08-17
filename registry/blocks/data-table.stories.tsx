@@ -98,7 +98,7 @@ const meta = {
 		rows: ORDERS,
 		rowKey: (order: Order) => order.id,
 		caption: "Recent orders",
-		hideCaption: false,
+		showCaption: false,
 		size: "md",
 		striped: false,
 		borders: "rows",
@@ -110,9 +110,13 @@ const meta = {
 		rows: { control: false },
 		rowKey: { control: false, description: "Stable identity per row" },
 		caption: { control: "text", description: "Names the table — required" },
-		hideCaption: {
+		showCaption: {
 			control: "boolean",
-			description: "Keeps the caption for assistive tech only",
+			description: "Shows the caption; it is the table's name, not a title",
+		},
+		maxHeight: {
+			control: "text",
+			description: "Caps the height and scrolls the body — sticky needs it",
 		},
 		size: {
 			control: "select",
@@ -202,6 +206,12 @@ export const Sorting: Story = {
 		await expect(
 			canvas.getByRole("columnheader", { name: /Customer/ }),
 		).toHaveAttribute("aria-sort", "none");
+
+		/* desc → unsorted → asc: the third state is the way back to the original
+		   order, which a two-way toggle never offers. */
+		await userEvent.click(canvas.getByRole("button", { name: /Total/ }));
+		await expect(args.onSortChange).toHaveBeenCalledWith(undefined);
+		await expect(total).toHaveAttribute("aria-sort", "none");
 
 		await userEvent.click(canvas.getByRole("button", { name: /Total/ }));
 		await expect(args.onSortChange).toHaveBeenCalledWith({
@@ -349,30 +359,57 @@ export const ScrollableRegionIsReachable: Story = {
 	},
 };
 
-export const HiddenCaption: Story = {
-	args: { hideCaption: true },
+/**
+ * The caption names the table for a screen reader whether or not it is visible —
+ * which is why it is required, and why it is hidden by default.
+ */
+export const CaptionNamesTheTable: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		/* Hidden visually, still the table's name. */
 		await expect(
 			canvas.getByRole("table", { name: "Recent orders" }),
 		).toBeVisible();
+		/* Hidden by default: most tables already sit under a heading. */
+		await expect(canvas.getByText("Recent orders")).toHaveClass("sr-only");
 	},
 };
 
+export const VisibleCaption: Story = {
+	args: { showCaption: true },
+};
+
+/** The table owns the scroll, which is the only way sticky has anything to stick to. */
 export const StickyHeader: Story = {
 	args: {
 		stickyHeader: true,
+		maxHeight: "12rem",
 		rows: [...ORDERS, ...ORDERS, ...ORDERS].map((order, index) => ({
 			...order,
 			id: `${order.id}-${index}`,
 		})),
 	},
-	render: (args) => (
-		<div style={{ maxHeight: "12rem", overflowY: "auto" }}>
-			<OrderTable {...args} />
-		</div>
-	),
+};
+
+/** Totals belong in a tfoot, not a last row that pretends to be a record. */
+export const WithFooter: Story = {
+	args: {
+		columns: COLUMNS.map((column) =>
+			column.id === "ref"
+				? { ...column, footer: (rows: Order[]) => `${rows.length} orders` }
+				: column.id === "total"
+					? {
+							...column,
+							footer: (rows: Order[]) =>
+								money(rows.reduce((sum, row) => sum + row.total, 0)),
+						}
+					: column,
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("₦50,700")).toBeVisible();
+		await expect(canvas.getByText("4 orders")).toBeVisible();
+	},
 };
 
 /** Alternate rows tinted. Decoration only — nothing means anything by stripe. */
