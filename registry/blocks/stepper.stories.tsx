@@ -1,0 +1,212 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import { expect, fn, userEvent, within } from "storybook/test";
+import { Button } from "@/components/ui/base/button";
+import { Stepper, type StepperStep } from "@/components/ui/blocks/stepper";
+
+const STEPS: StepperStep[] = [
+	{ id: "cart", label: "Cart", description: "Review what you are buying" },
+	{ id: "address", label: "Address", description: "Where it is going" },
+	{ id: "payment", label: "Payment", description: "How you are paying" },
+	{ id: "done", label: "Confirmation" },
+];
+
+const meta = {
+	title: "Blocks/Navigation/Stepper",
+	component: Stepper,
+	args: {
+		steps: STEPS,
+		current: 1,
+		orientation: "horizontal",
+		size: "md",
+		allowAhead: false,
+	},
+	argTypes: {
+		steps: { control: false },
+		current: {
+			control: "number",
+			description: "The step in progress, counting from zero",
+		},
+		orientation: {
+			control: "inline-radio",
+			options: ["horizontal", "vertical"],
+		},
+		size: {
+			control: "select",
+			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+		},
+		allowAhead: {
+			control: "boolean",
+			description: "Lets a reader jump to steps not yet reached",
+		},
+		label: { control: "text", description: "Names the list or the landmark" },
+		completeLabel: { control: "text" },
+		onStepChange: {
+			control: false,
+			description: "Makes finished steps navigable",
+		},
+		href: { control: false, description: "Renders links instead of buttons" },
+		linkAs: { control: false },
+	},
+	parameters: { layout: "padded" },
+} satisfies Meta<typeof Stepper>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Read-only by default: a list, not a landmark, because nothing here navigates. */
+export const Default: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const list = canvas.getByRole("list", { name: "Progress" });
+		await expect(within(list).getAllByRole("listitem")).toHaveLength(4);
+		await expect(canvas.queryByRole("navigation")).toBeNull();
+	},
+};
+
+/**
+ * No state rides on colour alone: a finished step says "completed" in words, since
+ * no ARIA state means done, and the current step carries `aria-current="step"`,
+ * which a screen reader announces in its own language.
+ */
+export const StatesAreAnnounced: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText(/, completed/)).toBeInTheDocument();
+		const current = canvas.getByRole("listitem", { current: "step" });
+		await expect(current).toHaveTextContent("Address");
+	},
+};
+
+export const FirstStep: Story = {
+	args: { current: 0 },
+};
+
+/** Pass `steps.length` when the flow is finished — every step ticks, none is current. */
+export const AllComplete: Story = {
+	args: { current: STEPS.length },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getAllByText(/, completed/)).toHaveLength(STEPS.length);
+		await expect(
+			canvas.queryByRole("listitem", { current: "step" }),
+		).toBeNull();
+	},
+};
+
+/** The shape for a sidebar, or for steps whose descriptions run long. */
+export const Vertical: Story = {
+	args: { orientation: "vertical", current: 2 },
+};
+
+/**
+ * With a callback, finished steps become buttons — a way back, not a way forward.
+ * Each is a real button: tabbable, Enter and Space work, and the focus ring is the
+ * library's. The current step carries `aria-current` on the control itself, which is
+ * what a keyboard user actually lands on.
+ */
+export const FinishedStepsAreNavigable: Story = {
+	args: { current: 2, onStepChange: fn() },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		/* A finished step is a real button: focusable, and reachable by keyboard alone. */
+		const cart = canvas.getByRole("button", { name: /Cart/ });
+		cart.focus();
+		await expect(cart).toHaveFocus();
+		/* The step you are on is not a control — there is nowhere to go — so its
+		   aria-current stays on the list item. */
+		await expect(
+			canvas.getByRole("listitem", { current: "step" }),
+		).toHaveTextContent("Payment");
+		/* Navigable, so it is a landmark now. */
+		await expect(
+			canvas.getByRole("navigation", { name: "Progress" }),
+		).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: /Cart/ }));
+		await expect(args.onStepChange).toHaveBeenCalledWith(0);
+
+		/* The step ahead is not a control: the flow has not validated it yet. */
+		await expect(
+			canvas.queryByRole("button", { name: /Confirmation/ }),
+		).toBeNull();
+	},
+};
+
+/** `allowAhead` opens the steps not yet reached, for a flow that validates nothing. */
+export const StepsAheadReachable: Story = {
+	args: { current: 1, onStepChange: fn(), allowAhead: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("button", { name: /Confirmation/ }),
+		).toBeVisible();
+	},
+};
+
+/** With `href`, steps become real links — point `linkAs` at your router's link. */
+export const RealLinks: Story = {
+	args: {
+		current: 2,
+		href: (step: StepperStep) => `#/checkout/${step.id}`,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("link", { name: /Address/ })).toHaveAttribute(
+			"href",
+			"#/checkout/address",
+		);
+	},
+};
+
+/** The component tracks nothing — it draws the step it is given. */
+export const DrivenByState: Story = {
+	render: function Render(args) {
+		const [current, setCurrent] = useState(0);
+		return (
+			<div style={{ display: "grid", gap: "1rem" }}>
+				<Stepper {...args} current={current} />
+				<div style={{ display: "flex", gap: "0.5rem" }}>
+					<Button
+						variant="outline"
+						tone="neutral"
+						disabled={current === 0}
+						onClick={() => setCurrent(current - 1)}
+					>
+						Back
+					</Button>
+					<Button
+						disabled={current === STEPS.length}
+						onClick={() => setCurrent(current + 1)}
+					>
+						Continue
+					</Button>
+				</div>
+			</div>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
+		await expect(canvas.getByText(/, completed/)).toBeInTheDocument();
+	},
+};
+
+/** Labels alone, for a flow whose steps need no explaining. */
+export const WithoutDescriptions: Story = {
+	args: {
+		steps: STEPS.map(({ id, label }) => ({ id, label })),
+	},
+};
+
+export const Sizes: Story = {
+	render: (args) => (
+		<div style={{ display: "grid", gap: "1.5rem" }}>
+			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+				<div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+					<p className="font-semibold text-muted">size={size}</p>
+					<Stepper {...args} size={size} label={`Progress at ${size}`} />
+				</div>
+			))}
+		</div>
+	),
+};
