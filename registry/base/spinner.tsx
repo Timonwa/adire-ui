@@ -61,6 +61,15 @@ export function Spinner({
 			className={cn("animate-spin", TONES[tone], SIZES[size], className)}
 			{...props}
 		>
+			{/* r=9 matches the arc, so track and arc sit on one circle. */}
+			<circle
+				className="opacity-25"
+				cx="12"
+				cy="12"
+				r="9"
+				stroke="currentColor"
+				strokeWidth="2"
+			/>
 			<path
 				d="M21 12a9 9 0 1 1-6.219-8.56"
 				stroke="currentColor"
