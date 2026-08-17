@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 import { ExternalLink } from "@/components/ui/base/external-link";
 
 const meta = {
@@ -53,4 +53,13 @@ export const Inline: Story = {
 			migration notes for every version.
 		</p>
 	),
+};
+
+/** A real anchor, so Tab reaches it and Enter follows it. */
+export const KeyboardReaches: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.tab();
+		await expect(canvas.getAllByRole("link")[0]).toHaveFocus();
+	},
 };

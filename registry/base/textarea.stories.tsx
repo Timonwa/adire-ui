@@ -134,3 +134,15 @@ export const Disabled: Story = {
 		).toBeDisabled();
 	},
 };
+
+/** Reachable by Tab, and typing lands in it — no focus trap, no lost keystrokes. */
+export const KeyboardReaches: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.tab();
+		const field = canvas.getByRole("textbox");
+		await expect(field).toHaveFocus();
+		await userEvent.keyboard("typed");
+		await expect(field).toHaveValue("typed");
+	},
+};

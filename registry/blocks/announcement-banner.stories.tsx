@@ -280,3 +280,15 @@ export const WithBackgroundImage: Story = {
 		children: "Two dates left for the December workshop",
 	},
 };
+
+/** The dismiss control is a real button, so the banner can be cleared by keyboard. */
+export const KeyboardDismisses: Story = {
+	args: { onDismiss: fn() },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		const dismiss = canvas.getByRole("button", { name: /Dismiss/ });
+		dismiss.focus();
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onDismiss).toHaveBeenCalled();
+	},
+};

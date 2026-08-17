@@ -158,3 +158,15 @@ export const DescriptionWithAriaLabel: Story = {
 		await expect(toggle).not.toHaveAttribute("aria-describedby");
 	},
 };
+
+/** Space toggles: the switch is a checkbox underneath, so the platform handles it. */
+export const KeyboardToggles: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const control = canvas.getByRole("switch");
+		await userEvent.tab();
+		await expect(control).toHaveFocus();
+		await userEvent.keyboard(" ");
+		await expect(control).toBeChecked();
+	},
+};

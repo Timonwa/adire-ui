@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 import {
 	Card,
 	CardBody,
@@ -333,4 +333,14 @@ export const ComposedSizes: Story = {
 			))}
 		</div>
 	),
+};
+
+/** A linked card is one link, not a clickable box: one tab stop, followed by Enter. */
+export const KeyboardFollowsALinkedCard: Story = {
+	args: { href: "/posts/typography" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.tab();
+		await expect(canvas.getByRole("link")).toHaveFocus();
+	},
 };

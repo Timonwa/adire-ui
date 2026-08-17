@@ -142,3 +142,15 @@ export const NamedByAriaLabel: Story = {
 		await expect(canvas.getByRole("textbox", { name: "Search" })).toBeVisible();
 	},
 };
+
+/** Reachable by Tab, and typing lands in it. */
+export const KeyboardReaches: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.tab();
+		const field = canvas.getByRole("textbox");
+		await expect(field).toHaveFocus();
+		await userEvent.keyboard("typed");
+		await expect(field).toHaveValue("typed");
+	},
+};

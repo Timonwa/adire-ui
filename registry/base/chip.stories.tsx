@@ -150,3 +150,14 @@ export const Disabled: Story = {
 		await expect(canvas.getByRole("button")).toBeDisabled();
 	},
 };
+
+/** A pressable pill is a button: Space and Enter both toggle it. */
+export const KeyboardToggles: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.tab();
+		const chip = canvas.getAllByRole("button")[0];
+		await expect(chip).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+	},
+};

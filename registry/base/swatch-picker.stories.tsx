@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { SwatchPicker } from "@/components/ui/base/swatch-picker";
 
 const meta = {
@@ -117,4 +117,17 @@ export const Sizes: Story = {
 			))}
 		</div>
 	),
+};
+
+/** Every swatch is a button, so the palette is walkable by Tab and pressed by Enter. */
+export const KeyboardPicks: Story = {
+	args: { onChange: fn() },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.tab();
+		const first = canvas.getAllByRole("button")[0];
+		await expect(first).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onChange).toHaveBeenCalled();
+	},
 };

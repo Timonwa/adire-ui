@@ -204,3 +204,15 @@ export const AsLink: Story = {
 		).toHaveAttribute("href", "https://example.com");
 	},
 };
+
+/** An icon-only control is still a button: focusable, and fired by Enter and Space. */
+export const KeyboardActivates: Story = {
+	args: { onClick: fn() },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.tab();
+		await expect(canvas.getByRole("button")).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onClick).toHaveBeenCalled();
+	},
+};

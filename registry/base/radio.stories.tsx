@@ -149,3 +149,25 @@ export const DisabledGroup: Story = {
 		}
 	},
 };
+
+/**
+ * One tab stop for the whole group, then arrows move and select within it — the
+ * platform's radio behaviour, which a group of styled divs would have to reinvent.
+ */
+export const KeyboardMovesWithinTheGroup: Story = {
+	render: (args) => (
+		<RadioGroup {...args}>
+			<Radio value="monthly" label="Monthly" defaultChecked />
+			<Radio value="yearly" label="Yearly" />
+		</RadioGroup>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.tab();
+		await expect(canvas.getByRole("radio", { name: "Monthly" })).toHaveFocus();
+		await userEvent.keyboard("{ArrowDown}");
+		const yearly = canvas.getByRole("radio", { name: "Yearly" });
+		await expect(yearly).toHaveFocus();
+		await expect(yearly).toBeChecked();
+	},
+};

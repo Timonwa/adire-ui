@@ -188,3 +188,20 @@ export const FullWidth: Story = {
 	args: { fullWidth: true },
 	parameters: { layout: "padded" },
 };
+
+/**
+ * Operable from the keyboard alone, by the platform's own rules: a button takes
+ * focus in document order and fires on both Enter and Space.
+ */
+export const KeyboardActivates: Story = {
+	args: { onClick: fn() },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.tab();
+		const button = canvas.getByRole("button");
+		await expect(button).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await userEvent.keyboard(" ");
+		await expect(args.onClick).toHaveBeenCalledTimes(2);
+	},
+};

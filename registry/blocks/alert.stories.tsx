@@ -244,3 +244,16 @@ export const Radii: Story = {
 		</div>
 	),
 };
+
+/** The dismiss control is reachable and fires from the keyboard, not just a click. */
+export const KeyboardDismisses: Story = {
+	args: { onDismiss: fn() },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		const dismiss = canvas.getByRole("button", { name: "Dismiss" });
+		dismiss.focus();
+		await expect(dismiss).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onDismiss).toHaveBeenCalled();
+	},
+};

@@ -208,3 +208,16 @@ export const RemovingOneFromASet: Story = {
 		await expect(canvas.getByText("design")).toBeVisible();
 	},
 };
+
+/** The remove control is its own button, so a tag is dismissible without a mouse. */
+export const KeyboardRemoves: Story = {
+	args: { onRemove: fn(), children: "Design" },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.tab();
+		const remove = canvas.getByRole("button");
+		await expect(remove).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onRemove).toHaveBeenCalled();
+	},
+};

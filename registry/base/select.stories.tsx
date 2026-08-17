@@ -133,3 +133,12 @@ export const Disabled: Story = {
 		).toBeDisabled();
 	},
 };
+
+/** A native select, so Tab reaches it and the platform's own list keys apply. */
+export const KeyboardReaches: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.tab();
+		await expect(canvas.getByRole("combobox")).toHaveFocus();
+	},
+};

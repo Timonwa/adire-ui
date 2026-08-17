@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 import { TabsNav, type TabsNavItem } from "@/components/ui/blocks/tabs-nav";
 
 const ITEMS: TabsNavItem[] = [
@@ -139,4 +139,20 @@ export const Sizes: Story = {
 			))}
 		</div>
 	),
+};
+
+/**
+ * Links, not tabs: each takes its own tab stop and Enter follows it. No arrow keys —
+ * arrows belong to a tablist, and treating routes as tabs is the mistake this
+ * component exists to avoid.
+ */
+export const KeyboardWalksTheLinks: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const links = canvas.getAllByRole("link");
+		await userEvent.tab();
+		await expect(links[0]).toHaveFocus();
+		await userEvent.tab();
+		await expect(links[1]).toHaveFocus();
+	},
 };

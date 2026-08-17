@@ -149,3 +149,17 @@ export const Sizes: Story = {
 		</div>
 	),
 };
+
+/** Retry is reachable by Tab and fires on Enter — a failed page is recoverable
+ * without a mouse. */
+export const KeyboardRetries: Story = {
+	args: { onRetry: fn() },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.tab();
+		const retry = canvas.getByRole("button", { name: "Try again" });
+		await expect(retry).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onRetry).toHaveBeenCalled();
+	},
+};

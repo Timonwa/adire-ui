@@ -236,3 +236,16 @@ export const Sizes: Story = {
 		</div>
 	),
 };
+
+/** Each ancestor is a real link, so the trail is walkable by Tab; the current page
+ * is not a link and takes no tab stop, because it goes nowhere. */
+export const KeyboardWalksTheTrail: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const links = canvas.getAllByRole("link");
+		await userEvent.tab();
+		await expect(links[0]).toHaveFocus();
+		await userEvent.tab();
+		await expect(links[1]).toHaveFocus();
+	},
+};

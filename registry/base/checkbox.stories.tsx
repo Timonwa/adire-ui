@@ -162,3 +162,15 @@ export const DescriptionWithAriaLabel: Story = {
 		await expect(box).not.toHaveAttribute("aria-describedby");
 	},
 };
+
+/** Space toggles, because it is a real checkbox and not a styled div. */
+export const KeyboardToggles: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const box = canvas.getByRole("checkbox");
+		await userEvent.tab();
+		await expect(box).toHaveFocus();
+		await userEvent.keyboard(" ");
+		await expect(box).toBeChecked();
+	},
+};
