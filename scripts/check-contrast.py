@@ -104,6 +104,11 @@ PAIRS = [
     ('--subtle', '--bg', 4.5, 'subtle/placeholder'),
     ('--link', '--bg', 4.5, 'link'),
     ('--link-hover', '--bg', 4.5, 'link hover'),
+    ('--nav-item', '--bg', 4.5, 'set item at rest'),
+    ('--nav-item-hover', '--bg', 4.5, 'set item hovered'),
+    ('--nav-item-current', '--bg', 4.5, 'set item current'),
+    ('--nav-item', '--neutral-soft', 4.5, 'set item on a track'),
+    ('--nav-item-hover', '--neutral-soft-hover', 4.5, 'set item hovered on a track'),
     # Text on the other surfaces components paint on
     ('--text', '--bg-subtle', 4.5, 'text on bg-subtle'),
     ('--muted', '--bg-subtle', 4.5, 'muted on bg-subtle'),
@@ -145,8 +150,6 @@ PAIRS = [
     ('--info-text', '--info-soft-hover', 4.5, 'info soft text hovered'),
     ('--accent-strong', '--accent-soft', 4.5, 'soft primary label'),
     ('--secondary-strong', '--secondary-soft', 4.5, 'soft secondary label'),
-    ('--muted', '--neutral-soft', 4.5, 'segmented-control unselected'),
-    ('--text', '--neutral-soft-hover', 4.5, 'segmented-control hovered'),
     # Alert surfaces
     ('--success-text', '--success-bg', 4.5, 'success alert'),
     ('--warning-text', '--warning-bg', 4.5, 'warning alert'),

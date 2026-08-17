@@ -149,7 +149,7 @@ export function DualToggle({
 						"peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-border-focus",
 						!disabled && "cursor-pointer",
 						sizes.label,
-						isSelected ? "text-text" : "text-subtle",
+						isSelected ? "text-nav-item-hover" : "text-nav-item",
 					)}
 				>
 					{item.label}

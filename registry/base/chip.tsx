@@ -61,7 +61,7 @@ export function Chip({
 				SIZES[size],
 				selected
 					? SELECTED_TONES[tone]
-					: "border-border text-muted hover:border-border-strong hover:text-text",
+					: "border-border text-nav-item hover:border-border-strong hover:text-nav-item-hover",
 				className,
 			)}
 			{...props}

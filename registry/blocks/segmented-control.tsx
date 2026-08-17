@@ -223,12 +223,11 @@ export function SegmentedControl({
 							<label
 								htmlFor={id}
 								className={cn(
-									/* muted, not subtle — subtle is 3.87:1 on this track in slate. */
-									"flex w-full items-center justify-center gap-1.5 whitespace-nowrap font-medium text-muted",
+									"flex w-full items-center justify-center gap-1.5 whitespace-nowrap font-medium text-nav-item",
 									"transition-colors duration-fast",
 									/* Unselected only: hovering the selected segment would imply it
 									   can be activated again. */
-									"peer-not-checked:hover:bg-neutral-soft-hover peer-not-checked:hover:text-text",
+									"peer-not-checked:hover:bg-neutral-soft-hover peer-not-checked:hover:text-nav-item-hover",
 									"peer-checked:shadow-1",
 									/* Ring on the label — the radio itself is sr-only. */
 									"peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-border-focus",

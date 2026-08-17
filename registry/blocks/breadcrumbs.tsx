@@ -212,8 +212,8 @@ export function Breadcrumbs({
 										expandLabel ?? `Show ${hiddenCount} hidden levels`
 									}
 									className={cn(
-										"flex shrink-0 items-center justify-center rounded-xs leading-none text-subtle",
-										"hover:bg-neutral-soft hover:text-text",
+										"flex shrink-0 items-center justify-center rounded-xs leading-none text-nav-item",
+										"hover:bg-neutral-soft hover:text-nav-item-hover",
 										"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
 										sizes.ellipsis,
 									)}
@@ -236,7 +236,7 @@ export function Breadcrumbs({
 									aria-current={isLast ? "page" : undefined}
 									className={cn(
 										"flex items-center gap-1.5 whitespace-nowrap font-medium",
-										isLast ? CURRENT_TONES[tone] : "text-subtle",
+										isLast ? CURRENT_TONES[tone] : "text-nav-item",
 										sizes.icon,
 									)}
 								>
@@ -247,8 +247,8 @@ export function Breadcrumbs({
 								<Link
 									href={item.href}
 									className={cn(
-										"flex items-center gap-1.5 whitespace-nowrap rounded-xs text-subtle underline-offset-2",
-										"hover:text-text hover:underline",
+										"flex items-center gap-1.5 whitespace-nowrap rounded-xs text-nav-item underline-offset-2",
+										"hover:text-nav-item-hover hover:underline",
 										"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
 										sizes.icon,
 									)}
