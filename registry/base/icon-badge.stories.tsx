@@ -155,39 +155,3 @@ export const Accessibility: Story = {
 		await expect(canvas.getByRole("img", { name: "Fast setup" })).toBeVisible();
 	},
 };
-
-/** The home use: a feature list where the tile leads each row. */
-export const FeatureRow: Story = {
-	render: (args) => (
-		<div style={{ display: "grid", gap: "1rem", maxWidth: "24rem" }}>
-			{[
-				{
-					tone: "primary" as const,
-					title: "Themeable",
-					body: "Four brands, one command.",
-				},
-				{
-					tone: "success" as const,
-					title: "Accessible",
-					body: "A11y failures break the build.",
-				},
-				{
-					tone: "info" as const,
-					title: "Tested",
-					body: "Every story runs in a real browser.",
-				},
-			].map(({ tone, title, body }) => (
-				<div
-					key={title}
-					style={{ display: "flex", gap: "0.75rem", alignItems: "flex-start" }}
-				>
-					<IconBadge {...args} tone={tone} />
-					<div>
-						<strong>{title}</strong>
-						<p style={{ margin: 0, color: "var(--color-muted)" }}>{body}</p>
-					</div>
-				</div>
-			))}
-		</div>
-	),
-};

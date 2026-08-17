@@ -190,20 +190,3 @@ export const Radii: Story = {
 		</div>
 	),
 };
-
-export const Group: Story = {
-	render: (args) => (
-		<div style={{ display: "flex" }}>
-			{["Ada Lovelace", "Grace Hopper", "Alan Turing", "Katherine Johnson"].map(
-				(name, index) => (
-					<Avatar
-						{...args}
-						key={name}
-						name={name}
-						className={index > 0 ? "-ms-2 ring-2 ring-bg" : "ring-2 ring-bg"}
-					/>
-				),
-			)}
-		</div>
-	),
-};

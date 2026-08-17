@@ -119,10 +119,10 @@ export const AsLink: Story = {
 		href: "/posts/typography",
 		children: (
 			<>
-				<h3 className="font-semibold">Type at small sizes</h3>
-				<p className="mt-1 text-sm text-muted">
+				<CardTitle>Type at small sizes</CardTitle>
+				<CardDescription>
 					What changes below 14px, and which of the usual rules stop applying.
-				</p>
+				</CardDescription>
 			</>
 		),
 	},
@@ -132,30 +132,6 @@ export const AsLink: Story = {
 		await expect(link).toHaveAttribute("href", "/posts/typography");
 		/* Everything inside is one stop, not three. */
 		await expect(canvas.getAllByRole("link")).toHaveLength(1);
-	},
-};
-
-export const WithContent: Story = {
-	args: {
-		size: "lg",
-		children: (
-			<div className="flex flex-col gap-3">
-				<div className="flex items-center justify-between gap-2">
-					<h3 className="font-semibold">Weekly digest</h3>
-					<Badge tone="success">Active</Badge>
-				</div>
-				<p className="text-sm text-muted">
-					Sent every Friday to 1,204 subscribers. Next issue goes out in two
-					days.
-				</p>
-				<div className="flex gap-2">
-					<Button size="sm">Edit</Button>
-					<Button size="sm" variant="ghost" tone="neutral">
-						Preview
-					</Button>
-				</div>
-			</div>
-		),
 	},
 };
 

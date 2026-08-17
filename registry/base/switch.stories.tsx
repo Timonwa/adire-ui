@@ -89,9 +89,8 @@ export const LabelStart: Story = {
 	},
 };
 
-/** The settings row: add w-full and the control right-aligns across the row —
-    the gap is the container, not the component. */
-export const SettingsRow: Story = {
+/** labelPlacement="start" puts the control at the reading end of the label. */
+export const LabelAtStart: Story = {
 	args: {
 		labelPlacement: "start",
 		label: "Two-factor authentication",
@@ -99,10 +98,9 @@ export const SettingsRow: Story = {
 	},
 	render: (args) => (
 		<div style={{ width: "max-content", display: "grid", gap: "1rem" }}>
-			<Switch {...args} className="w-full" />
+			<Switch {...args} />
 			<Switch
 				{...args}
-				// className="w-full"
 				label="Email notifications"
 				description="Product news and release notes."
 			/>

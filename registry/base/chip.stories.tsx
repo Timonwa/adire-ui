@@ -101,7 +101,7 @@ export const Sizes: Story = {
 	),
 };
 
-function FilterRowDemo() {
+function TogglingDemo() {
 	const [active, setActive] = useState<string[]>(["Design"]);
 	const toggle = (name: string) =>
 		setActive((current) =>
@@ -124,9 +124,9 @@ function FilterRowDemo() {
 	);
 }
 
-/** The real use: independently togglable filters. */
-export const FilterRow: Story = {
-	render: () => <FilterRowDemo />,
+/** Each chip owns its own pressed state, so a set toggles independently. */
+export const Toggling: Story = {
+	render: () => <TogglingDemo />,
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
