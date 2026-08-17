@@ -148,6 +148,35 @@ const meta = {
 		rowHref: { control: false, description: "Makes each row open a page" },
 		linkAs: { control: false },
 		rowActionsLabel: { control: "text" },
+		layout: {
+			control: "inline-radio",
+			options: ["auto", "fixed"],
+			description: "Fixed holds the column widths still between pages",
+		},
+		rowsPerPage: { control: "number", description: "Rows on one page" },
+		rowsPerPageOptions: { control: false },
+		rowsPerPageLabel: { control: "text" },
+		page: {
+			control: false,
+			description: "Set it and the caller owns the page",
+		},
+		totalRows: { control: false, description: "Needed when the server pages" },
+		onPageChange: { control: false },
+		onRowsPerPageChange: { control: false },
+		paginationVariant: {
+			control: "inline-radio",
+			options: ["numbers", "summary", "worded"],
+		},
+		pageHref: { control: false },
+		rowCount: {
+			control: false,
+			description: "Replaces the count line, or false",
+		},
+		fetching: {
+			control: "boolean",
+			description: "New data on its way — rows stay, dimmed and inert",
+		},
+		fetchingLabel: { control: "text" },
 	},
 	parameters: { layout: "padded" },
 } satisfies Meta<typeof OrderTable>;
@@ -500,4 +529,141 @@ export const Sizes: Story = {
 			))}
 		</div>
 	),
+};
+
+/**
+ * Paging is not something a table opts into: it holds the page itself and slices
+ * the rows it was given, so two rows a page needs one prop.
+ */
+export const Paginated: Story = {
+	args: { rowsPerPage: 2, borders: "all", headerFilled: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("1\u20132 of 4")).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+		await expect(canvas.getByText("3\u20134 of 4")).toBeVisible();
+		await expect(
+			canvas.getByRole("rowheader", { name: "#1044" }),
+		).toBeVisible();
+	},
+};
+
+/** The rows-per-page control resets to page one — page four of ten is off the end
+ * at fifty a page. */
+export const RowsPerPageIsReset: Story = {
+	args: {
+		rowsPerPage: 1,
+		rowsPerPageOptions: [1, 2, 4],
+		paginationVariant: "numbers",
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Go to page 4" }));
+		await expect(canvas.getByText("4\u20134 of 4")).toBeVisible();
+		await userEvent.selectOptions(canvas.getByLabelText("Rows per page"), "2");
+		await expect(canvas.getByText("1\u20132 of 4")).toBeVisible();
+	},
+};
+
+/**
+ * When the server pages, pass the page and only its rows: the table stops slicing
+ * and reports the page asked for instead. `totalRows` gives it the count it cannot
+ * see from one page.
+ */
+export const ServerPaged: Story = {
+	render: function Render(args) {
+		const perPage = 2;
+		const [page, setPage] = useState(2);
+		return (
+			<OrderTable
+				{...args}
+				rows={ORDERS.slice((page - 1) * perPage, page * perPage)}
+				page={page}
+				rowsPerPage={perPage}
+				totalRows={ORDERS.length}
+				onPageChange={setPage}
+				rowsPerPageOptions={[]}
+			/>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("3\u20134 of 4")).toBeVisible();
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Previous page" }),
+		);
+		await expect(canvas.getByText("1\u20132 of 4")).toBeVisible();
+	},
+};
+
+/**
+ * Fetching is not loading: the rows a reader was looking at stay on screen, dimmed
+ * and inert, so the table neither flickers nor lets them sort data that is halfway
+ * replaced. Loading is for the first fetch, when there is nothing to keep.
+ */
+export const Fetching: Story = {
+	args: { fetching: true, rowsPerPage: 2, borders: "all" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		/* The rows are still there — that is the whole point. */
+		await expect(
+			canvas.getByRole("rowheader", { name: "#1042" }),
+		).toBeVisible();
+		await expect(canvas.getByText("Updating…")).toBeInTheDocument();
+		/* Inert, so the sort buttons cannot be reached while it is in flight. */
+		await expect(canvas.getByRole("table").closest("[inert]")).not.toBeNull();
+	},
+};
+
+/**
+ * With the automatic layout a browser measures each page's contents, so the columns
+ * jump as a reader pages through. A width on any column — or `layout="fixed"` —
+ * pins them: the widths are declared once in a colgroup, ahead of the rows.
+ */
+export const FixedColumnWidths: Story = {
+	args: {
+		rowsPerPage: 2,
+		borders: "all",
+		columns: COLUMNS.map((column) =>
+			column.id === "customer"
+				? { ...column, width: "18rem" }
+				: column.id === "ref"
+					? { ...column, width: "8rem" }
+					: column,
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const widthOf = (name: string) =>
+			canvas.getByRole("columnheader", { name }).getBoundingClientRect().width;
+		const before = widthOf("Customer");
+		await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+		/* Page two holds names of a different length; the column does not care. */
+		await expect(widthOf("Customer")).toBeCloseTo(before, 0);
+	},
+};
+
+/**
+ * Sorting, selection and paging are all reachable without a mouse: the header is a
+ * button, the checkbox is a checkbox, and the page controls are buttons.
+ */
+export const KeyboardOperatesTheTable: Story = {
+	args: {
+		onSortChange: fn(),
+		selectedIds: [],
+		rowLabel: (order: Order) => `Select order ${order.ref}`,
+		onSelectionChange: fn(),
+	},
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		const sort = canvas.getByRole("button", { name: /Order/ });
+		sort.focus();
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onSortChange).toHaveBeenCalled();
+
+		const box = canvas.getByRole("checkbox", { name: "Select order #1042" });
+		box.focus();
+		await userEvent.keyboard(" ");
+		await expect(args.onSelectionChange).toHaveBeenCalledWith(["1"]);
+	},
 };

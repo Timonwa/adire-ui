@@ -1,7 +1,15 @@
+"use client";
+
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { EmptyState } from "@/components/ui/blocks/empty-state";
 import { LoadingState } from "@/components/ui/blocks/loading-state";
+import { BusyWrap, type BusyProps } from "@/components/ui/blocks/busy-shared";
+import {
+	PageBar,
+	usePaging,
+	type PagingProps,
+} from "@/components/ui/blocks/paged-shared";
 
 /* Lucide `layout-grid` — the empty state says which shape the missing data would take. */
 const EMPTY_ICON = (
@@ -33,10 +41,15 @@ const GAPS: Record<DataGridGap, string> = {
 	"3xl": "gap-10",
 };
 
-export interface DataGridProps<Row> extends Omit<
-	HTMLAttributes<HTMLDivElement>,
-	"children"
-> {
+/**
+ * Paging is part of a grid, not an addition to it: the props come from the same
+ * shared seam DataTable runs on, so a page is found the same way in both.
+ */
+export interface DataGridProps<Row>
+	extends
+		PagingProps,
+		BusyProps,
+		Omit<HTMLAttributes<HTMLDivElement>, "children"> {
 	items: Row[];
 	/** Stable identity per row — used as the React key. */
 	itemKey: (item: Row) => string;
@@ -83,9 +96,29 @@ export function DataGrid<Row>({
 	loadingLabel = "Loading items…",
 	empty,
 	emptyLabel = "No items to show",
+	rowsPerPage = 12,
+	rowsPerPageOptions,
+	rowsPerPageLabel = "Items per page",
+	page,
+	totalRows,
+	onPageChange,
+	onRowsPerPageChange,
+	paginationVariant,
+	pageHref,
+	linkAs,
+	rowCount,
+	fetching = false,
+	fetchingLabel,
 	className,
 	...props
 }: DataGridProps<Row>) {
+	const paging = usePaging(items, {
+		page,
+		totalRows,
+		rowsPerPage,
+		onPageChange,
+		onRowsPerPageChange,
+	});
 	/* min() caps the track: without it a 16rem minimum overflows a 12rem
 	   container instead of collapsing to one column. */
 	const columns = {
@@ -119,7 +152,12 @@ export function DataGrid<Row>({
 	}
 
 	return (
-		<div className={className} {...props}>
+		<BusyWrap
+			fetching={fetching}
+			fetchingLabel={fetchingLabel}
+			className={className}
+			{...props}
+		>
 			{/* role="list" survives list-none — Safari drops list semantics without it. */}
 			<ul
 				role="list"
@@ -136,12 +174,24 @@ export function DataGrid<Row>({
 								<li key={`skeleton-${index}`}>{renderSkeleton()}</li>
 							))
 						: null
-					: items.map((item) => (
+					: paging.visible.map((item) => (
 							<li key={itemKey(item)} className="min-w-0">
 								{renderItem(item)}
 							</li>
 						))}
 			</ul>
-		</div>
+
+			<PageBar
+				paging={paging}
+				label={`${label} pages`}
+				rowsPerPageOptions={rowsPerPageOptions}
+				rowsPerPageLabel={rowsPerPageLabel}
+				rowCount={rowCount}
+				paginationVariant={paginationVariant}
+				pageHref={pageHref}
+				linkAs={linkAs}
+				className={cn("mt-4 border-t border-border pt-3 text-sm", GAPS[gap])}
+			/>
+		</BusyWrap>
 	);
 }

@@ -1,8 +1,21 @@
+"use client";
+
 import type { ElementType, ReactNode, TableHTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
 import { Checkbox } from "@/components/ui/base/checkbox";
+import { Select } from "@/components/ui/base/select";
 import { Link } from "@/components/ui/base/link";
+import { BusyWrap, type BusyProps } from "@/components/ui/blocks/busy-shared";
 import { EmptyState } from "@/components/ui/blocks/empty-state";
+import type {
+	PaginationSize,
+	PaginationVariant,
+} from "@/components/ui/blocks/pagination";
+import {
+	PageBar,
+	usePaging,
+	type PagingProps,
+} from "@/components/ui/blocks/paged-shared";
 import { LoadingState } from "@/components/ui/blocks/loading-state";
 
 /* Lucide `table` — the empty state says which shape the missing data would take. */
@@ -24,6 +37,7 @@ const EMPTY_ICON = (
 );
 
 /** Cell padding and text size — this is the table's density. */
+export type DataTableLayout = "auto" | "fixed";
 export type DataTableSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
 /**
  * Which rules the body draws. The header keeps its rule at every setting — it is
@@ -47,7 +61,12 @@ export interface DataColumn<Row> {
 	/** Numbers read better at the reading end. */
 	align?: "start" | "end";
 	sortable?: boolean;
-	/** CSS width for the column, e.g. "12rem" or "20%". */
+	/**
+	 * CSS width for the column, e.g. "12rem" or "20%". Any width switches the table
+	 * to a fixed layout, so the columns hold still — with the automatic layout a
+	 * browser re-measures every page from its contents, and the columns jump as the
+	 * reader pages through.
+	 */
 	width?: string;
 	/** Marks this cell as the row's header, which names the row to a screen reader. */
 	rowHeader?: boolean;
@@ -70,13 +89,29 @@ const SIZES: Record<DataTableSize, { cell: string; text: string }> = {
 	"3xl": { cell: "px-6 py-4", text: "text-xl" },
 };
 
+/* One step down the ladder: in a footer bar the pages sit beside the row count,
+   not above it, so they read quieter than the table's own text. */
+const PAGINATION_SIZES: Record<DataTableSize, PaginationSize> = {
+	xs: "xs",
+	sm: "xs",
+	md: "sm",
+	lg: "sm",
+	xl: "md",
+	"2xl": "lg",
+	"3xl": "xl",
+};
+
 /* aria-sort belongs on the header cell and takes these exact values. */
 const ARIA_SORT: Record<SortDirection, "ascending" | "descending"> = {
 	asc: "ascending",
 	desc: "descending",
 };
 
-interface DataTableBaseProps<Row> {
+/**
+ * Paging is part of a table, not an addition to it: the props come from the shared
+ * seam DataGrid runs on too, so a page is found the same way in both.
+ */
+interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
 	columns: DataColumn<Row>[];
 	rows: Row[];
 	/** Stable identity per row — the React key, and the selection id. */
@@ -112,10 +147,17 @@ interface DataTableBaseProps<Row> {
 	stickyHeader?: boolean;
 	/** Caps the table's height and scrolls the body inside it. */
 	maxHeight?: string;
+	/**
+	 * How the browser sizes the columns. "auto" measures the contents of the page on
+	 * screen, so widths shift from page to page; "fixed" honours the column widths
+	 * and splits what is left evenly, and holds still. Implied by any column width.
+	 */
+	layout?: DataTableLayout;
 	/** Tints the header row, a shade deeper than a stripe. */
 	headerFilled?: boolean;
 	/** Tints the footer row, matching the header. */
 	footerFilled?: boolean;
+
 	/**
 	 * Controls for one row, at the reading end. The table owns the column, its
 	 * header and its alignment; what goes in the cell is yours. Name each control
@@ -186,8 +228,21 @@ export function DataTable<Row>({
 	emptyLabel = "No rows to show",
 	stickyHeader = false,
 	maxHeight,
+	layout = "auto",
 	headerFilled = false,
 	footerFilled = false,
+	rowsPerPage = 10,
+	rowsPerPageOptions,
+	rowsPerPageLabel,
+	page,
+	totalRows,
+	onPageChange,
+	onRowsPerPageChange,
+	paginationVariant,
+	pageHref,
+	rowCount,
+	fetching = false,
+	fetchingLabel,
 	rowActions,
 	rowActionsLabel = "Actions",
 	rowHref,
@@ -200,10 +255,22 @@ export function DataTable<Row>({
 	...props
 }: DataTableProps<Row>) {
 	const sizes = SIZES[size];
+	const widths = columns.some((column) => column.width);
+	const fixed = layout === "fixed" || widths;
+	const paging = usePaging(rows, {
+		page,
+		totalRows,
+		rowsPerPage,
+		onPageChange,
+		onRowsPerPageChange,
+	});
+	const pageRows = paging.visible;
 	const selectable = selectedIds !== undefined;
 	const selected = new Set(selectedIds ?? []);
-	const allIds = rows.map(rowKey);
-	const allSelected = rows.length > 0 && allIds.every((id) => selected.has(id));
+	/* Select-all covers the page on screen, not rows the reader cannot see. */
+	const allIds = pageRows.map(rowKey);
+	const allSelected =
+		pageRows.length > 0 && allIds.every((id) => selected.has(id));
 	const someSelected = allIds.some((id) => selected.has(id));
 
 	if (loading) {
@@ -232,280 +299,330 @@ export function DataTable<Row>({
 		onSelectionChange?.([...next]);
 	};
 
-	return (
-		<div
-			/* A scrollable region needs a name and a tab stop, or a keyboard user
-			   cannot reach the columns that overflow. */
-			role="region"
-			aria-label={caption}
-			tabIndex={0}
-			style={maxHeight ? { maxHeight } : undefined}
+	const pageBar = (
+		<PageBar
+			paging={paging}
+			label={`${caption} pages`}
+			size={PAGINATION_SIZES[size]}
+			rowsPerPageOptions={rowsPerPageOptions}
+			rowsPerPageLabel={rowsPerPageLabel}
+			rowCount={rowCount}
+			paginationVariant={paginationVariant}
+			pageHref={pageHref}
+			linkAs={linkAs}
 			className={cn(
-				"max-w-full overflow-x-auto",
-				maxHeight && "overflow-y-auto",
-				"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+				sizes.cell,
+				sizes.text,
+				/* The bar is the table's last row, so it takes the same rules. Its top
+				   border sits on the table's bottom one, hence the negative margin —
+				   two abutting borders would otherwise read as one thick rule. */
+				borders !== "none" && "-mt-px border-t border-border-strong",
+				borders === "all" && "border-x border-b border-border-strong",
+				footerFilled && "bg-bg-inset",
 			)}
-		>
-			{selectable && (
-				<p role="status" className="sr-only">
-					{`${selected.size} of ${rows.length} selected`}
-				</p>
-			)}
+		/>
+	);
 
-			<table
+	return (
+		<BusyWrap
+			fetching={fetching}
+			fetchingLabel={fetchingLabel}
+			className="max-w-full"
+		>
+			<div
+				/* A scrollable region needs a name and a tab stop, or a keyboard user
+			   cannot reach the columns that overflow. */
+				role="region"
+				aria-label={caption}
+				tabIndex={0}
+				style={maxHeight ? { maxHeight } : undefined}
 				className={cn(
-					"w-full border-collapse",
-					/* The outer ring, so "all" means all: without it the header has no top
+					"max-w-full overflow-x-auto",
+					maxHeight && "overflow-y-auto",
+					"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+				)}
+			>
+				{selectable && (
+					<p role="status" className="sr-only">
+						{`${selected.size} of ${rows.length} selected`}
+					</p>
+				)}
+
+				<table
+					className={cn(
+						"w-full border-collapse",
+						fixed && "table-fixed",
+						/* The outer ring, so "all" means all: without it the header has no top
 					   rule and the table has no edges. */
-					borders === "all" && "border border-border-strong",
-					/* A cell's border beats the table's when they collapse, so the last
+						borders === "all" && "border border-border-strong",
+						/* A cell's border beats the table's when they collapse, so the last
 					   row's light rule would override the strong outer edge. */
-					borders !== "none" && "[&_tbody_tr:last-child]:border-b-0",
-					/* base.css gives a bare table its own th/td borders. This component
+						borders !== "none" && "[&_tbody_tr:last-child]:border-b-0",
+						/* base.css gives a bare table its own th/td borders. This component
 					   draws its own, so it clears those first — otherwise every row
 					   header shows a second rule and borders="none" still shows lines. */
-					"[&_td]:border-0 [&_th]:border-0",
-					sizes.text,
-					className,
-				)}
-				{...props}
-			>
-				<caption
-					className={cn(showCaption ? "pb-2 text-start text-muted" : "sr-only")}
+						"[&_td]:border-0 [&_th]:border-0",
+						sizes.text,
+						className,
+					)}
+					{...props}
 				>
-					{caption}
-				</caption>
+					{fixed && (
+						/* One declaration per column, ahead of the rows. A width on the header
+					   cell alone is advice the browser can overrule; a col is not. */
+						<colgroup>
+							{selectable && <col className="w-0" />}
+							{columns.map((column) => (
+								<col
+									key={column.id}
+									style={column.width ? { width: column.width } : undefined}
+								/>
+							))}
+							{rowActions && <col className="w-0" />}
+						</colgroup>
+					)}
 
-				<thead>
-					<tr
+					<caption
 						className={cn(
-							"border-b border-border-strong",
-							borders === "all" &&
-								"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
+							showCaption ? "pb-2 text-start text-muted" : "sr-only",
 						)}
 					>
-						{selectable && (
-							<th
-								scope="col"
-								className={cn(
-									sizes.cell,
-									"w-0",
-									stickyHeader && "sticky top-0 bg-bg",
-									headerFilled && "bg-bg-inset",
-								)}
-							>
-								<Checkbox
-									aria-label={selectAllLabel}
-									checked={allSelected}
-									indeterminate={!allSelected && someSelected}
-									onChange={() =>
-										onSelectionChange?.(allSelected ? [] : allIds)
-									}
-								/>
-							</th>
-						)}
+						{caption}
+					</caption>
 
-						{columns.map((column) => {
-							const isSorted = sort?.columnId === column.id;
-							/* Third click clears the sort rather than flipping back to asc. */
-							const next: DataTableSort | undefined = !isSorted
-								? { columnId: column.id, direction: "asc" }
-								: sort?.direction === "asc"
-									? { columnId: column.id, direction: "desc" }
-									: undefined;
-
-							return (
-								<th
-									key={column.id}
-									scope="col"
-									/* Only the sorted column claims a direction; the rest say none. */
-									aria-sort={
-										column.sortable
-											? isSorted
-												? ARIA_SORT[sort.direction]
-												: "none"
-											: undefined
-									}
-									style={column.width ? { width: column.width } : undefined}
-									className={cn(
-										"font-semibold whitespace-nowrap text-text",
-										sizes.cell,
-										column.align === "end" ? "text-end" : "text-start",
-										stickyHeader && "sticky top-0 bg-bg",
-										headerFilled && "bg-bg-inset",
-									)}
-								>
-									{column.sortable && onSortChange ? (
-										<button
-											type="button"
-											onClick={() => onSortChange(next)}
-											className={cn(
-												"inline-flex items-center gap-1 rounded-xs font-semibold",
-												"hover:text-nav-item-hover",
-												"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-											)}
-										>
-											{column.header}
-											<svg
-												viewBox="0 0 24 24"
-												fill="none"
-												stroke="currentColor"
-												strokeWidth="2"
-												strokeLinecap="round"
-												strokeLinejoin="round"
-												aria-hidden="true"
-												className="size-[1.1em] shrink-0 text-subtle"
-											>
-												{isSorted ? (
-													sort.direction === "asc" ? (
-														<path d="m18 15-6-6-6 6" />
-													) : (
-														<path d="m6 9 6 6 6-6" />
-													)
-												) : (
-													<>
-														<path d="m7 15 5 5 5-5" />
-														<path d="m7 9 5-5 5 5" />
-													</>
-												)}
-											</svg>
-										</button>
-									) : (
-										column.header
-									)}
-								</th>
-							);
-						})}
-
-						{rowActions && (
-							<th
-								scope="col"
-								className={cn(
-									"w-0",
-									sizes.cell,
-									stickyHeader && "sticky top-0 bg-bg",
-									headerFilled && "bg-bg-inset",
-								)}
-							>
-								{/* The column has no visible header, but it still needs a name. */}
-								<span className="sr-only">{rowActionsLabel}</span>
-							</th>
-						)}
-					</tr>
-				</thead>
-
-				<tbody>
-					{rows.map((row, index) => {
-						const id = rowKey(row);
-						const isSelected = selected.has(id);
-
-						return (
-							<tr
-								key={id}
-								className={cn(
-									rowHref &&
-										"relative has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-accent",
-									borders !== "none" && "border-b border-border",
-									borders === "all" &&
-										"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
-									/* Odd rows, counting from one. */
-									striped && index % 2 === 0 && "bg-bg-subtle",
-									"transition-colors duration-fast hover:bg-neutral-soft",
-									/* Selection wins over the stripe, so the selected row still
-									   reads as selected on an even row. */
-									isSelected && "bg-accent-soft",
-								)}
-							>
-								{selectable && (
-									<td className={cn(sizes.cell, "relative z-10 w-0")}>
-										<Checkbox
-											aria-label={rowLabel(row)}
-											checked={isSelected}
-											onChange={() => toggleRow(id)}
-										/>
-									</td>
-								)}
-
-								{columns.map((column) =>
-									column.rowHeader ? (
-										<th
-											key={column.id}
-											scope="row"
-											className={cn(
-												"font-medium text-text",
-												sizes.cell,
-												column.wrap ? "text-pretty" : "whitespace-nowrap",
-												column.align === "end" ? "text-end" : "text-start",
-											)}
-										>
-											{rowHref ? (
-												<Link
-													as={linkAs}
-													href={rowHref(row)}
-													className="rounded-xs after:absolute after:inset-0 focus-visible:outline-none"
-												>
-													{column.cell(row)}
-												</Link>
-											) : (
-												column.cell(row)
-											)}
-										</th>
-									) : (
-										<td
-											key={column.id}
-											className={cn(
-												sizes.cell,
-												column.wrap ? "text-pretty" : "whitespace-nowrap",
-												column.align === "end" ? "text-end" : "text-start",
-											)}
-										>
-											{column.cell(row)}
-										</td>
-									),
-								)}
-
-								{rowActions && (
-									<td className={cn("relative z-10 w-0 text-end", sizes.cell)}>
-										<div className="flex items-center justify-end gap-1">
-											{rowActions(row)}
-										</div>
-									</td>
-								)}
-							</tr>
-						);
-					})}
-				</tbody>
-
-				{/* tfoot, not a last row: a total belongs to the table's structure, and
-				    a screen reader announces it as a footer rather than another record. */}
-				{columns.some((column) => column.footer) && (
-					<tfoot>
+					<thead>
 						<tr
 							className={cn(
-								"border-t border-border-strong",
-								footerFilled && "bg-bg-inset",
+								"border-b border-border-strong",
 								borders === "all" &&
 									"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
 							)}
 						>
-							{selectable && <td className={cn(sizes.cell, "w-0")} />}
-							{columns.map((column) => (
-								<td
-									key={column.id}
+							{selectable && (
+								<th
+									scope="col"
 									className={cn(
-										"font-semibold whitespace-nowrap",
 										sizes.cell,
-										column.align === "end" ? "text-end" : "text-start",
+										"w-0",
+										stickyHeader && "sticky top-0 bg-bg",
+										headerFilled && "bg-bg-inset",
 									)}
 								>
-									{column.footer?.(rows)}
-								</td>
-							))}
-							{rowActions && <td className={cn(sizes.cell, "w-0")} />}
+									<Checkbox
+										aria-label={selectAllLabel}
+										checked={allSelected}
+										indeterminate={!allSelected && someSelected}
+										onChange={() =>
+											onSelectionChange?.(allSelected ? [] : allIds)
+										}
+									/>
+								</th>
+							)}
+
+							{columns.map((column) => {
+								const isSorted = sort?.columnId === column.id;
+								/* Third click clears the sort rather than flipping back to asc. */
+								const next: DataTableSort | undefined = !isSorted
+									? { columnId: column.id, direction: "asc" }
+									: sort?.direction === "asc"
+										? { columnId: column.id, direction: "desc" }
+										: undefined;
+
+								return (
+									<th
+										key={column.id}
+										scope="col"
+										/* Only the sorted column claims a direction; the rest say none. */
+										aria-sort={
+											column.sortable
+												? isSorted
+													? ARIA_SORT[sort.direction]
+													: "none"
+												: undefined
+										}
+										className={cn(
+											"font-semibold whitespace-nowrap text-text",
+											sizes.cell,
+											column.align === "end" ? "text-end" : "text-start",
+											stickyHeader && "sticky top-0 bg-bg",
+											headerFilled && "bg-bg-inset",
+										)}
+									>
+										{column.sortable && onSortChange ? (
+											<button
+												type="button"
+												onClick={() => onSortChange(next)}
+												className={cn(
+													"inline-flex items-center gap-1 rounded-xs font-semibold",
+													"hover:text-nav-item-hover",
+													"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+												)}
+											>
+												{column.header}
+												<svg
+													viewBox="0 0 24 24"
+													fill="none"
+													stroke="currentColor"
+													strokeWidth="2"
+													strokeLinecap="round"
+													strokeLinejoin="round"
+													aria-hidden="true"
+													className="size-[1.1em] shrink-0 text-subtle"
+												>
+													{isSorted ? (
+														sort.direction === "asc" ? (
+															<path d="m18 15-6-6-6 6" />
+														) : (
+															<path d="m6 9 6 6 6-6" />
+														)
+													) : (
+														<>
+															<path d="m7 15 5 5 5-5" />
+															<path d="m7 9 5-5 5 5" />
+														</>
+													)}
+												</svg>
+											</button>
+										) : (
+											column.header
+										)}
+									</th>
+								);
+							})}
+
+							{rowActions && (
+								<th
+									scope="col"
+									className={cn(
+										"w-0",
+										sizes.cell,
+										stickyHeader && "sticky top-0 bg-bg",
+										headerFilled && "bg-bg-inset",
+									)}
+								>
+									{/* The column has no visible header, but it still needs a name. */}
+									<span className="sr-only">{rowActionsLabel}</span>
+								</th>
+							)}
 						</tr>
-					</tfoot>
-				)}
-			</table>
-		</div>
+					</thead>
+
+					<tbody>
+						{pageRows.map((row, index) => {
+							const id = rowKey(row);
+							const isSelected = selected.has(id);
+
+							return (
+								<tr
+									key={id}
+									className={cn(
+										rowHref &&
+											"relative has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-accent",
+										borders !== "none" && "border-b border-border",
+										borders === "all" &&
+											"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
+										/* Odd rows, counting from one. */
+										striped && index % 2 === 0 && "bg-bg-subtle",
+										"transition-colors duration-fast hover:bg-neutral-soft",
+										/* Selection wins over the stripe, so the selected row still
+									   reads as selected on an even row. */
+										isSelected && "bg-accent-soft",
+									)}
+								>
+									{selectable && (
+										<td className={cn(sizes.cell, "relative z-10 w-0")}>
+											<Checkbox
+												aria-label={rowLabel(row)}
+												checked={isSelected}
+												onChange={() => toggleRow(id)}
+											/>
+										</td>
+									)}
+
+									{columns.map((column) =>
+										column.rowHeader ? (
+											<th
+												key={column.id}
+												scope="row"
+												className={cn(
+													"font-medium text-text",
+													sizes.cell,
+													column.wrap ? "text-pretty" : "whitespace-nowrap",
+													column.align === "end" ? "text-end" : "text-start",
+												)}
+											>
+												{rowHref ? (
+													<Link
+														as={linkAs}
+														href={rowHref(row)}
+														className="rounded-xs after:absolute after:inset-0 focus-visible:outline-none"
+													>
+														{column.cell(row)}
+													</Link>
+												) : (
+													column.cell(row)
+												)}
+											</th>
+										) : (
+											<td
+												key={column.id}
+												className={cn(
+													sizes.cell,
+													column.wrap ? "text-pretty" : "whitespace-nowrap",
+													column.align === "end" ? "text-end" : "text-start",
+												)}
+											>
+												{column.cell(row)}
+											</td>
+										),
+									)}
+
+									{rowActions && (
+										<td
+											className={cn("relative z-10 w-0 text-end", sizes.cell)}
+										>
+											<div className="flex items-center justify-end gap-1">
+												{rowActions(row)}
+											</div>
+										</td>
+									)}
+								</tr>
+							);
+						})}
+					</tbody>
+
+					{/* tfoot, not a last row: a total belongs to the table's structure, and
+				    a screen reader announces it as a footer rather than another record. */}
+					{columns.some((column) => column.footer) && (
+						<tfoot>
+							<tr
+								className={cn(
+									"border-t border-border-strong",
+									footerFilled && "bg-bg-inset",
+									borders === "all" &&
+										"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
+								)}
+							>
+								{selectable && <td className={cn(sizes.cell, "w-0")} />}
+								{columns.map((column) => (
+									<td
+										key={column.id}
+										className={cn(
+											"font-semibold whitespace-nowrap",
+											sizes.cell,
+											column.align === "end" ? "text-end" : "text-start",
+										)}
+									>
+										{column.footer?.(rows)}
+									</td>
+								))}
+								{rowActions && <td className={cn(sizes.cell, "w-0")} />}
+							</tr>
+						</tfoot>
+					)}
+				</table>
+			</div>
+			{pageBar}
+		</BusyWrap>
 	);
 }

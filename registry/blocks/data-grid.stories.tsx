@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 import { DataGrid } from "@/components/ui/blocks/data-grid";
 import {
 	Card,
@@ -108,6 +108,31 @@ const meta = {
 		renderSkeleton: { control: false, description: "Replaces the spinner" },
 		emptyLabel: { control: "text", description: "Default empty wording" },
 		empty: { control: false, description: "Replaces the empty message" },
+		rowsPerPage: { control: "number", description: "Items on one page" },
+		rowsPerPageOptions: { control: false },
+		rowsPerPageLabel: { control: "text" },
+		page: {
+			control: false,
+			description: "Set it and the caller owns the page",
+		},
+		totalRows: { control: false, description: "Needed when the server pages" },
+		onPageChange: { control: false },
+		onRowsPerPageChange: { control: false },
+		paginationVariant: {
+			control: "inline-radio",
+			options: ["numbers", "summary", "worded"],
+		},
+		pageHref: { control: false },
+		linkAs: { control: false },
+		rowCount: {
+			control: false,
+			description: "Replaces the count line, or false",
+		},
+		fetching: {
+			control: "boolean",
+			description: "New data on its way — cards stay, dimmed and inert",
+		},
+		fetchingLabel: { control: "text" },
 	},
 	parameters: { layout: "padded" },
 } satisfies Meta<typeof DataGrid<Order>>;
@@ -206,4 +231,37 @@ export const Gaps: Story = {
 			))}
 		</div>
 	),
+};
+
+/**
+ * Paging is part of a grid too, and it is the same paging the table runs on: the
+ * grid slices the items it was given and holds the page itself.
+ */
+export const Paginated: Story = {
+	args: { rowsPerPage: 2 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("1\u20132 of 5")).toBeVisible();
+		const next = canvas.getByRole("button", { name: "Next page" });
+		await userEvent.click(next);
+		await userEvent.click(next);
+		await expect(canvas.getByText("5\u20135 of 5")).toBeVisible();
+	},
+};
+
+/**
+ * Fetching is not loading: the cards a reader was looking at stay on screen, dimmed
+ * and inert, so a page change neither empties the grid nor lets them click a card
+ * that is about to be replaced.
+ */
+export const Fetching: Story = {
+	args: { fetching: true, rowsPerPage: 3 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("heading", { name: "#1042" })).toBeVisible();
+		await expect(canvas.getByText("Updating…")).toBeInTheDocument();
+		await expect(
+			canvas.getByRole("list", { name: "Orders" }).closest("[inert]"),
+		).not.toBeNull();
+	},
 };
