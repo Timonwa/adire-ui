@@ -150,7 +150,8 @@ export function Tag({
 						aria-hidden="true"
 						className="size-full"
 					>
-						<path d="M6 6l12 12M18 6L6 18" />
+						<path d="M18 6 6 18" />
+						<path d="m6 6 12 12" />
 					</svg>
 				</button>
 			)}

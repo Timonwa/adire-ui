@@ -132,11 +132,16 @@ export function Avatar({
 			) : (
 				<svg
 					viewBox="0 0 24 24"
-					fill="currentColor"
+					fill="none"
+					stroke="currentColor"
+					strokeWidth="2"
+					strokeLinecap="round"
+					strokeLinejoin="round"
 					aria-hidden="true"
-					className="size-[60%] opacity-80"
+					className="size-[55%] opacity-80"
 				>
-					<path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2.25c-4.14 0-7.5 2.52-7.5 5.625 0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125 0-3.105-3.36-5.625-7.5-5.625Z" />
+					<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+					<circle cx="12" cy="7" r="4" />
 				</svg>
 			)}
 		</span>
