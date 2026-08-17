@@ -77,7 +77,7 @@ export const Default: Story = {
 };
 
 /** It is a choice, not a switch: a named radiogroup with two radios. */
-export const Semantics: Story = {
+export const AnnouncedAsARadioGroup: Story = {
 	render: () => <BillingDemo />,
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -96,7 +96,7 @@ export const Semantics: Story = {
 };
 
 /** Arrow keys move between options, like any radio group. */
-export const KeyboardChoice: Story = {
+export const KeyboardMovesSelection: Story = {
 	render: () => <BillingDemo />,
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

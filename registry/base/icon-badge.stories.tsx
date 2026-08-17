@@ -92,7 +92,7 @@ const ALL_TONES = [
 ] as const;
 
 /** The full variant × tone matrix. */
-export const Matrix: Story = {
+export const VariantsAndTones: Story = {
 	parameters: { layout: "padded" },
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
@@ -141,7 +141,7 @@ export const Radii: Story = {
 };
 
 /** Decorative by default — invisible to screen readers unless labeled. */
-export const Accessibility: Story = {
+export const OnlyLabelledIsAnnounced: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.75rem" }}>
 			<IconBadge {...args} />

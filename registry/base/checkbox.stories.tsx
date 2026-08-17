@@ -139,7 +139,7 @@ export const Sizes: Story = {
 };
 
 /** Box only — no visible label, named via aria-label instead. */
-export const Unlabeled: Story = {
+export const NamedByAriaLabel: Story = {
 	args: { label: undefined, "aria-label": "Select row" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -150,7 +150,7 @@ export const Unlabeled: Story = {
 };
 
 /** description without label: the id must not dangle (nothing renders it). */
-export const DescriptionWithoutLabel: Story = {
+export const DescriptionWithAriaLabel: Story = {
 	args: {
 		label: undefined,
 		description: "Ignored without a visible label.",

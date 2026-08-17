@@ -198,7 +198,7 @@ const ALL_TONES = [
 ] as const;
 
 /** The full variant × tone matrix, every panel open so the surfaces are comparable. */
-export const Matrix: Story = {
+export const VariantsAndTones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>
 			{ALL_VARIANTS.map((variant) => (

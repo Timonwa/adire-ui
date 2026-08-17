@@ -192,7 +192,7 @@ const ALL_TONES = [
  * The full variant × tone matrix. Only the four semantic tones carry a default
  * icon — primary, secondary and neutral have no inherent meaning to signal.
  */
-export const Matrix: Story = {
+export const VariantsAndTones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>
 			{ALL_VARIANTS.map((variant) => (

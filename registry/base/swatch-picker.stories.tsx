@@ -79,7 +79,7 @@ export const Default: Story = {
 };
 
 /** The group is named; every swatch has a hue name. */
-export const Accessibility: Story = {
+export const EverySwatchIsNamed: Story = {
 	render: () => <PickerDemo />,
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

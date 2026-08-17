@@ -89,25 +89,6 @@ export const LabelStart: Story = {
 	},
 };
 
-/** labelPlacement="start" puts the control at the reading end of the label. */
-export const LabelAtStart: Story = {
-	args: {
-		labelPlacement: "start",
-		label: "Two-factor authentication",
-		description: "Ask for a code on every sign-in.",
-	},
-	render: (args) => (
-		<div style={{ width: "max-content", display: "grid", gap: "1rem" }}>
-			<Switch {...args} />
-			<Switch
-				{...args}
-				label="Email notifications"
-				description="Product news and release notes."
-			/>
-		</div>
-	),
-};
-
 /** Every tone (pre-checked to show the track color). */
 export const Tones: Story = {
 	render: (args) => (
@@ -154,7 +135,7 @@ export const Disabled: Story = {
 };
 
 /** Bare switch — named via aria-label. */
-export const Unlabeled: Story = {
+export const NamedByAriaLabel: Story = {
 	args: { label: undefined, "aria-label": "Dark mode" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -165,7 +146,7 @@ export const Unlabeled: Story = {
 };
 
 /** description without label: the id must not dangle (nothing renders it). */
-export const DescriptionWithoutLabel: Story = {
+export const DescriptionWithAriaLabel: Story = {
 	args: {
 		label: undefined,
 		description: "Ignored without a visible label.",

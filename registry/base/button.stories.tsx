@@ -74,7 +74,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {
+export const Default: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Button" }));
@@ -94,7 +94,7 @@ const ALL_TONES = [
 ] as const;
 
 /** The full variant × tone matrix — every combination the API can express. */
-export const Matrix: Story = {
+export const VariantsAndTones: Story = {
 	parameters: { layout: "padded" },
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>

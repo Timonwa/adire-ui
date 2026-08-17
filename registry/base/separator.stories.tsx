@@ -65,7 +65,7 @@ export const Vertical: Story = {
 };
 
 /** Meaningful structure — decorative=false exposes the separator role. */
-export const Semantic: Story = {
+export const AnnouncedAsSeparator: Story = {
 	args: { decorative: false },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

@@ -95,7 +95,7 @@ export const Required: Story = {
 };
 
 /** Start/end adornments — logical positions, so they mirror in RTL. */
-export const Adornments: Story = {
+export const WithStartAndEndContent: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1rem", maxWidth: "20rem" }}>
 			<Input {...args} label="Email" start={<MailIcon />} />
@@ -135,7 +135,7 @@ export const Disabled: Story = {
 };
 
 /** Bare field — no visible label, named via aria-label. */
-export const Unlabeled: Story = {
+export const NamedByAriaLabel: Story = {
 	args: { label: undefined, "aria-label": "Search" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

@@ -76,7 +76,7 @@ const ALL_TONES = [
 ] as const;
 
 /** The full variant × tone matrix. */
-export const Matrix: Story = {
+export const VariantsAndTones: Story = {
 	parameters: { layout: "padded" },
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
@@ -153,7 +153,7 @@ export const Removable: Story = {
 };
 
 /** Leading icon or avatar. */
-export const WithStart: Story = {
+export const WithStartContent: Story = {
 	args: {
 		children: "Ada Lovelace",
 		tone: "neutral",
@@ -197,7 +197,7 @@ function FilterListDemo() {
 }
 
 /** The real use: applied filters, each removable. */
-export const AppliedFilters: Story = {
+export const RemovingOneFromASet: Story = {
 	render: () => <FilterListDemo />,
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

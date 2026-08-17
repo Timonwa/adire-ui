@@ -166,7 +166,7 @@ export const Radii: Story = {
 };
 
 /** A dead URL shows the token-toned frame — never the browser's broken glyph. */
-export const BrokenFallsBack: Story = {
+export const BrokenImageFallsBack: Story = {
 	args: { src: "https://example.invalid/missing.jpg" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

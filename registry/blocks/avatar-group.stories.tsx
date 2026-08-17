@@ -126,8 +126,8 @@ export const CustomRemainingLabel: Story = {
 	},
 };
 
-/** Everyone fits, so there is no count at all. */
-export const NoOverflow: Story = {
+/** Fewer people than maxVisible, so there is no count to show. */
+export const FewerThanMaxVisible: Story = {
 	args: { people: PEOPLE.slice(0, 3) },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

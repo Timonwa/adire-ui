@@ -107,7 +107,7 @@ const ALL_TONES = [
 ] as const;
 
 /** The full variant × tone matrix. */
-export const Matrix: Story = {
+export const VariantsAndTones: Story = {
 	parameters: { layout: "padded" },
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
@@ -157,7 +157,7 @@ export const Radii: Story = {
 };
 
 /** Flush beside Button at every size — the ladders match step for step. */
-export const WithButton: Story = {
+export const MatchesButtonHeights: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
 			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (

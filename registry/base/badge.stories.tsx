@@ -83,7 +83,7 @@ const ALL_TONES = [
 ] as const;
 
 /** The full variant × tone matrix. */
-export const Matrix: Story = {
+export const VariantsAndTones: Story = {
 	parameters: { layout: "padded" },
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>

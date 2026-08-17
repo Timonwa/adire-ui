@@ -147,7 +147,7 @@ const ALL_TONES = [
 ] as const;
 
 /** The full variant × tone matrix. soft + neutral is the house panel. */
-export const Matrix: Story = {
+export const VariantsAndTones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>
 			{ALL_VARIANTS.map((variant) => (
