@@ -43,11 +43,28 @@ const preview: Preview = {
 	decorators: [withTheme],
 	parameters: {
 		options: {
-			/* Tiers in a fixed order, stories in the order their file declares them —
-			   no `method: "alphabetical"`, which would scramble every file's reading
-			   order (a story called "All pages fit" landing above "Default"). */
+			/* Tiers in a fixed order, the groups under them alphabetical, and stories
+			   in the order their file declares them. Storybook's own `order` array does
+			   all three: a nested array orders the level below its parent, and anything
+			   unlisted follows. `method: "alphabetical"` is not used, since it sorts the
+			   stories too and throws out each file's reading order. */
 			storySort: {
-				order: ["Base", "Blocks", "Patterns", "Layouts", "Icons", "Assets"],
+				order: [
+					"Base",
+					"Blocks",
+					[
+						"Disclosure",
+						"Display",
+						"Feedback",
+						"Forms",
+						"Navigation",
+						"Overlay",
+					],
+					"Patterns",
+					"Layouts",
+					"Icons",
+					"Assets",
+				],
 			},
 		},
 		backgrounds: { disable: true },
