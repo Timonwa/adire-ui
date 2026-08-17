@@ -93,9 +93,9 @@ interface DataTableBaseProps<Row> {
 	stickyHeader?: boolean;
 	/** Caps the table's height and scrolls the body inside it. */
 	maxHeight?: string;
-	/** Tints the header row. */
+	/** Tints the header row, quieter than a stripe. */
 	headerFilled?: boolean;
-	/** Tints the footer row. */
+	/** Tints the footer row, matching the header. */
 	footerFilled?: boolean;
 	/**
 	 * Controls for one row, at the reading end. The table owns the column, its
@@ -273,6 +273,7 @@ export function DataTable<Row>({
 									sizes.cell,
 									"w-0",
 									stickyHeader && "sticky top-0 bg-bg",
+									headerFilled && "bg-bg-subtle",
 								)}
 							>
 								<Checkbox
@@ -390,7 +391,7 @@ export function DataTable<Row>({
 									borders === "all" &&
 										"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
 									/* Odd rows, counting from one. */
-									striped && index % 2 === 0 && "bg-bg-subtle",
+									striped && index % 2 === 0 && "bg-neutral-soft",
 									"transition-colors duration-fast hover:bg-neutral-soft",
 									/* Selection wins over the stripe, so the selected row still
 									   reads as selected on an even row. */

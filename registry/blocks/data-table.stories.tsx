@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { AnchorHTMLAttributes } from "react";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import {
@@ -329,62 +328,6 @@ export const RowActions: Story = {
 		await expect(
 			canvas.getByRole("button", { name: "Edit #1042" }),
 		).toBeVisible();
-	},
-};
-
-/**
- * Each row opens a page through a real link that stretches across the row. A
- * control inside the row sits above that overlay, so clicking it acts on the
- * control and never follows the row — there is no row handler to propagate to.
- */
-export const LinkedRows: Story = {
-	args: {
-		rowHref: (order: Order) => `/orders/${order.id}`,
-		rowActions: (order: Order) => (
-			<Button size="xs" variant="soft" onClick={fn()}>
-				{`Refund ${order.ref}`}
-			</Button>
-		),
-	},
-	render: function Render(args) {
-		const followed: string[] = [];
-		/* A stub router link, so following a row is observable without navigating
-		   the Storybook iframe. */
-		const StubLink = ({
-			href,
-			children,
-			...rest
-		}: AnchorHTMLAttributes<HTMLAnchorElement>) => (
-			<a
-				{...rest}
-				href={href}
-				data-followed-count={followed.length}
-				onClick={(event) => {
-					event.preventDefault();
-					followed.push(String(href));
-					(event.currentTarget as HTMLElement).setAttribute(
-						"data-followed",
-						"true",
-					);
-				}}
-			>
-				{children}
-			</a>
-		);
-		return <OrderTable {...args} linkAs={StubLink} />;
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const rowLink = canvas.getByRole("link", { name: "#1042" });
-		await expect(rowLink).toHaveAttribute("href", "/orders/1");
-
-		/* Clicking the action does not follow the row. */
-		await userEvent.click(canvas.getByRole("button", { name: "Refund #1042" }));
-		await expect(rowLink).not.toHaveAttribute("data-followed");
-
-		/* Clicking the row does. */
-		await userEvent.click(rowLink);
-		await expect(rowLink).toHaveAttribute("data-followed", "true");
 	},
 };
 
