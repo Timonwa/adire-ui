@@ -4,6 +4,7 @@ import type {
 	HTMLAttributes,
 	ReactNode,
 } from "react";
+import { Link } from "@/components/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 
 export type CardVariant = "solid" | "soft" | "outline";
@@ -140,9 +141,10 @@ export function Card({
 	);
 
 	if (rest.href !== undefined) {
-		const { href, linkAs: Link = "a", ...anchorProps } = rest;
+		const { href, linkAs, ...anchorProps } = rest;
 		return (
 			<Link
+				as={linkAs}
 				href={href}
 				className={cn(
 					surface,

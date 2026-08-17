@@ -278,7 +278,12 @@
 			"type": "registry:ui",
 			"title": "Icon button",
 			"description": "Square button for a single icon — composes buttonClasses so it always matches Button; the required label is the screen reader's text.",
-			"registryDependencies": ["@adire/button", "@adire/cn", "@adire/spinner"],
+			"registryDependencies": [
+				"@adire/button",
+				"@adire/cn",
+				"@adire/link",
+				"@adire/spinner"
+			],
 			"files": [
 				{
 					"path": "registry/base/icon-button.tsx",
@@ -502,7 +507,7 @@
 			"type": "registry:ui",
 			"title": "Button",
 			"description": "Polymorphic button — renders an anchor when href is set. Variants, sizes, radius, loading, and a buttonClasses() escape hatch for styling non-buttons.",
-			"registryDependencies": ["@adire/cn", "@adire/spinner"],
+			"registryDependencies": ["@adire/cn", "@adire/link", "@adire/spinner"],
 			"files": [
 				{
 					"path": "registry/base/button.tsx",
@@ -544,7 +549,7 @@
 			"type": "registry:ui",
 			"title": "Breadcrumbs",
 			"description": "Navigation trail — a nav landmark around an ordered list, last entry marked aria-current=\"page\" and not a link. The chevron mirrors in RTL, separators are hidden from assistive tech, and a long trail scrolls rather than truncating. Pass linkAs to use a router link.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/link"],
 			"files": [
 				{
 					"path": "registry/blocks/breadcrumbs.tsx",
@@ -600,7 +605,11 @@
 			"type": "registry:ui",
 			"title": "Tabs — navigation",
 			"description": "Tabs that navigate: the same strip as tabs, but a nav landmark of links with aria-current=\"page\" rather than the ARIA tabs pattern — a link that changes the route is navigation, and role=\"tab\" would promise a panel that never appears. Needs no client boundary, so it can sit in a server layout. Pass linkAs to use a router link.",
-			"registryDependencies": ["@adire/cn", "@adire/tabs-shared"],
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/link",
+				"@adire/tabs-shared"
+			],
 			"files": [
 				{
 					"path": "registry/blocks/tabs-nav.tsx",
@@ -614,12 +623,26 @@
 			"type": "registry:ui",
 			"title": "Card",
 			"description": "Surface panel every content card is built from — variant × tone read as surfaces, so solid + neutral is the house translucent panel and the colored tones fill or tint it. `as` picks the semantic element, `href` makes the whole card a single link so a title, image and metadata share one tab stop. Not clickable without href: a clickable div is invisible to a keyboard.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/link"],
 			"files": [
 				{
 					"path": "registry/blocks/card.tsx",
 					"type": "registry:ui",
 					"target": "components/ui/blocks/card.tsx"
+				}
+			]
+		},
+		{
+			"name": "link",
+			"type": "registry:ui",
+			"title": "Link",
+			"description": "The one seam every internal link in the library routes through — Button, IconButton, Card, Breadcrumbs and TabsNav all render it. Point its default at next/link once and the whole set follows, instead of passing a router link at every call site. A plain <a> to an internal route costs a full page reload; offsite destinations use external-link, where a router adds nothing.",
+			"registryDependencies": [],
+			"files": [
+				{
+					"path": "registry/base/link.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/base/link.tsx"
 				}
 			]
 		},
@@ -1068,6 +1091,20 @@
 					"path": "registry/blocks/card.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/blocks/card.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "link-story",
+			"type": "registry:item",
+			"title": "Link — Storybook story",
+			"description": "Optional: the Link story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/link"],
+			"files": [
+				{
+					"path": "registry/base/link.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/base/link.stories.tsx"
 				}
 			]
 		}
