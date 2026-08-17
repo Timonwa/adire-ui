@@ -34,7 +34,8 @@ export function ExternalLink({
 			/* Underlined at rest — links inside prose must not rely on color alone
 			   (WCAG G183); the underline softens to 40% so it reads refined. */
 			className={cn(
-				"text-link underline decoration-link/40 underline-offset-4 hover:decoration-link",
+				"text-link underline decoration-link/40 underline-offset-4",
+				"hover:text-link-hover hover:decoration-2 hover:decoration-link-hover",
 				className,
 			)}
 			{...props}
