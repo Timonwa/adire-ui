@@ -98,6 +98,25 @@
 	box-shadow: var(--shadow-glass);
 }
 
+/* Animate a <details> panel open and closed. `interpolate-size` is what makes
+   the `auto` height animatable; without ::details-content support the panel
+   simply snaps open, which is a working accordion either way. */
+@utility details-reveal {
+	interpolate-size: allow-keywords;
+
+	&::details-content {
+		block-size: 0;
+		overflow: hidden;
+		transition:
+			block-size var(--duration-base, 200ms) var(--ease-out-expo),
+			content-visibility var(--duration-base, 200ms) allow-discrete;
+	}
+
+	&[open]::details-content {
+		block-size: auto;
+	}
+}
+
 /* Promote an element to its own compositor layer so transform hovers render
    smoothly and don't repaint nearby content. */
 @utility gpu-layer {
