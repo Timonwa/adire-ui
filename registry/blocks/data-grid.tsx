@@ -1,0 +1,127 @@
+import type { HTMLAttributes, ReactNode } from "react";
+import { cn } from "@/lib/utils/cn";
+import { Spinner } from "@/components/ui/base/spinner";
+
+export type DataGridGap = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+
+const GAPS: Record<DataGridGap, string> = {
+	xs: "gap-1.5",
+	sm: "gap-2",
+	md: "gap-4",
+	lg: "gap-5",
+	xl: "gap-6",
+	"2xl": "gap-8",
+	"3xl": "gap-10",
+};
+
+export interface DataGridProps<Row> extends Omit<
+	HTMLAttributes<HTMLDivElement>,
+	"children"
+> {
+	items: Row[];
+	/** Stable identity per row — used as the React key. */
+	itemKey: (item: Row) => string;
+	/** Your card. This block decides nothing about what an item looks like. */
+	renderItem: (item: Row) => ReactNode;
+	/** Accessible name for the list — say what is in it. */
+	label: string;
+	/**
+	 * Narrowest an item may get before the grid drops a column. Capped at 100%
+	 * internally, so a single item can never be wider than its container.
+	 */
+	minItemWidth?: string;
+	/** Space between items — the component's own scale is set by your card. */
+	gap?: DataGridGap;
+	loading?: boolean;
+	loadingCount?: number;
+	/** Replaces the default spinner with placeholders shaped like your card. */
+	renderSkeleton?: () => ReactNode;
+	/** Wording for the default loading state. */
+	loadingLabel?: string;
+	/** Replaces the default empty message entirely. */
+	empty?: ReactNode;
+	/** Wording for the default empty state. */
+	emptyLabel?: string;
+}
+
+/**
+ * Responsive grid of cards — the same rows a data-table shows, presented as
+ * cards instead. It owns the layout, the list semantics and the empty and
+ * loading states; the card itself is yours, passed through `renderItem`.
+ *
+ * Pair it with view-toggle to let a reader switch between the two.
+ */
+export function DataGrid<Row>({
+	items,
+	itemKey,
+	renderItem,
+	label,
+	minItemWidth = "16rem",
+	gap = "md",
+	loading = false,
+	loadingCount = 6,
+	renderSkeleton,
+	loadingLabel = "Loading…",
+	empty,
+	emptyLabel = "Nothing to show yet.",
+	className,
+	...props
+}: DataGridProps<Row>) {
+	/* min() caps the track: without it a 16rem minimum overflows a 12rem
+	   container instead of collapsing to one column. */
+	const columns = {
+		gridTemplateColumns: `repeat(auto-fill, minmax(min(${minItemWidth}, 100%), 1fr))`,
+	};
+
+	if (!loading && items.length === 0) {
+		return (
+			<div className={className} {...props}>
+				{empty ?? <p className="py-8 text-center text-muted">{emptyLabel}</p>}
+			</div>
+		);
+	}
+
+	/* The default loading state is a spinner and a line of text: generic on
+	   purpose, since anything card-shaped would be a guess about your item.
+	   Pass renderSkeleton when you want placeholders that match it. */
+	if (loading && !renderSkeleton) {
+		return (
+			<div className={className} {...props}>
+				<p
+					role="status"
+					className="flex items-center justify-center gap-2 py-8 text-muted"
+				>
+					<Spinner />
+					{loadingLabel}
+				</p>
+			</div>
+		);
+	}
+
+	return (
+		<div className={className} {...props}>
+			{/* role="list" survives list-none — Safari drops list semantics without it. */}
+			<ul
+				role="list"
+				aria-label={label}
+				aria-busy={loading || undefined}
+				className={cn("grid list-none", GAPS[gap])}
+				style={columns}
+			>
+				{loading
+					? /* No renderSkeleton means no placeholders — aria-busy still says
+					     the list is loading, but nothing pretends to be your card. */
+						renderSkeleton
+						? Array.from({ length: loadingCount }, (_, index) => (
+								<li key={`skeleton-${index}`}>{renderSkeleton()}</li>
+							))
+						: null
+					: items.map((item) => (
+							<li key={itemKey(item)} className="min-w-0">
+								{renderItem(item)}
+							</li>
+						))}
+			</ul>
+		</div>
+	);
+}

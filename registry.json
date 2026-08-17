@@ -679,6 +679,20 @@
 			]
 		},
 		{
+			"name": "data-grid",
+			"type": "registry:ui",
+			"title": "Data grid",
+			"description": "Responsive grid of cards — the same rows a data-table shows, presented as cards instead. Owns the auto-fill layout, real list semantics (a named list with each item in a list item), the gap vocabulary, and sensible defaults for fetching: a spinner with a line of text while loading, and a muted line when empty. Both are overridable — renderSkeleton for placeholders shaped like your card, `empty` for your own empty state — and the card itself always comes from renderItem, so no item shape is ever invented for you.",
+			"registryDependencies": ["@adire/cn", "@adire/spinner"],
+			"files": [
+				{
+					"path": "registry/blocks/data-grid.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/data-grid.tsx"
+				}
+			]
+		},
+		{
 			"name": "button-story",
 			"type": "registry:item",
 			"title": "Button — Storybook story",
@@ -1174,6 +1188,25 @@
 					"path": "registry/blocks/announcement-banner.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/blocks/announcement-banner.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "data-grid-story",
+			"type": "registry:item",
+			"title": "Data grid — Storybook story",
+			"description": "Optional: the DataGrid story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": [
+				"@adire/badge",
+				"@adire/card",
+				"@adire/data-grid",
+				"@adire/skeleton"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/data-grid.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/data-grid.stories.tsx"
 				}
 			]
 		}
