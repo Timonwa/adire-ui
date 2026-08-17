@@ -540,6 +540,20 @@
 			]
 		},
 		{
+			"name": "breadcrumbs",
+			"type": "registry:ui",
+			"title": "Breadcrumbs",
+			"description": "Navigation trail — a nav landmark around an ordered list, last entry marked aria-current=\"page\" and not a link. The chevron mirrors in RTL, separators are hidden from assistive tech, and a long trail scrolls rather than truncating. Pass linkAs to use a router link.",
+			"registryDependencies": ["@adire/cn"],
+			"files": [
+				{
+					"path": "registry/blocks/breadcrumbs.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/breadcrumbs.tsx"
+				}
+			]
+		},
+		{
 			"name": "button-story",
 			"type": "registry:item",
 			"title": "Button — Storybook story",
@@ -914,6 +928,20 @@
 					"path": "registry/blocks/alert.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/blocks/alert.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "breadcrumbs-story",
+			"type": "registry:item",
+			"title": "Breadcrumbs — Storybook story",
+			"description": "Optional: the Breadcrumbs story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/breadcrumbs"],
+			"files": [
+				{
+					"path": "registry/blocks/breadcrumbs.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/breadcrumbs.stories.tsx"
 				}
 			]
 		}
