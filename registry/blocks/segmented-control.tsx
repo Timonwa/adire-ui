@@ -6,7 +6,8 @@ export type SegmentedControlTone = Tone;
 export type SegmentedControlSize = Size;
 export type SegmentedControlRadius = Radius;
 
-/* Tone paints the selected segment; the rest stay quiet. */
+/* Local: peer-checked: variants again, painting the selected segment from the state
+   of the radio behind it. */
 const TONES: Record<SegmentedControlTone, string> = {
 	primary: "peer-checked:bg-accent peer-checked:text-on-accent",
 	secondary: "peer-checked:bg-secondary peer-checked:text-on-secondary",

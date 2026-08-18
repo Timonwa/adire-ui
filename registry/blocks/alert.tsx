@@ -2,6 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
 	LIVE_ROLES,
+	MESSAGE_TONES,
 	RADII,
 	TEXT,
 	type Live,
@@ -21,37 +22,6 @@ export type AlertRadius = Radius;
 /** How assertively a screen reader interrupts when the alert appears. */
 export type AlertLive = Live;
 export type AlertHeadingLevel = 2 | 3 | 4 | 5 | 6;
-
-/* Same three passive variants as Badge and Accordion — an alert is read. */
-const VARIANTS: Record<AlertVariant, Record<AlertTone, string>> = {
-	solid: {
-		primary: "bg-accent text-on-accent",
-		secondary: "bg-secondary text-on-secondary",
-		neutral: "bg-neutral-tone text-on-neutral",
-		success: "bg-success text-on-success",
-		warning: "bg-warning text-on-warning",
-		danger: "bg-danger text-on-danger",
-		info: "bg-info text-on-info",
-	},
-	soft: {
-		primary: "bg-accent-soft text-text",
-		secondary: "bg-secondary-soft text-text",
-		neutral: "bg-neutral-soft text-text",
-		success: "bg-success-soft text-success-text",
-		warning: "bg-warning-soft text-warning-text",
-		danger: "bg-danger-soft text-danger-text",
-		info: "bg-info-soft text-info-text",
-	},
-	outline: {
-		primary: "border border-accent text-text",
-		secondary: "border border-secondary text-text",
-		neutral: "border border-border-strong text-text",
-		success: "border border-success text-success-text",
-		warning: "border border-warning-border text-warning-text",
-		danger: "border border-danger text-danger-text",
-		info: "border border-info text-info-text",
-	},
-};
 
 const SIZES: Record<
 	AlertSize,
@@ -206,7 +176,7 @@ export function Alert({
 				sizes.box,
 				sizes.gap,
 				TEXT[size],
-				VARIANTS[variant][tone],
+				MESSAGE_TONES[variant][tone],
 				RADII[radius],
 				/* forced-colors drops the background, so the tone would vanish; the
 				   border keeps the banner readable as a distinct block. */

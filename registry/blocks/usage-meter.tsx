@@ -1,6 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { type Size, type Tone } from "@/lib/utils/scales";
+import { FILL_TONES, type Size, type Tone } from "@/lib/utils/scales";
 
 export type UsageMeterSize = Size;
 export type UsageMeterTone = Extract<
@@ -19,14 +19,6 @@ const SIZES: Record<
 	xl: { track: "h-3", label: "text-base", value: "text-base", gap: "gap-2" },
 	"2xl": { track: "h-4", label: "text-lg", value: "text-base", gap: "gap-2.5" },
 	"3xl": { track: "h-5", label: "text-xl", value: "text-lg", gap: "gap-3" },
-};
-
-/* The bar's own tone while there is room to spare. */
-const TONES: Record<UsageMeterTone, string> = {
-	primary: "bg-accent",
-	secondary: "bg-secondary",
-	neutral: "bg-neutral-tone",
-	info: "bg-info",
 };
 
 export interface UsageMeterProps extends Omit<
@@ -101,7 +93,7 @@ export function UsageMeter({
 			? "bg-danger"
 			: level === "warning"
 				? "bg-warning"
-				: TONES[tone];
+				: FILL_TONES[tone];
 
 	return (
 		<div className={cn("flex flex-col", sizes.gap, className)} {...props}>

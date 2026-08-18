@@ -7,22 +7,10 @@ import type {
 	ReactNode,
 } from "react";
 import { cn } from "@/lib/utils/cn";
-import { type Size, type Tone } from "@/lib/utils/scales";
+import { ACCENT_TONES, type Size, type Tone } from "@/lib/utils/scales";
 
 export type RadioTone = Tone;
 export type RadioSize = Size;
-
-/* Native engine — accent-color recolors the dot; the browser keeps
-   auto-contrast, keyboard arrow behavior, and forced-colors. */
-const TONES: Record<RadioTone, string> = {
-	primary: "accent-accent",
-	secondary: "accent-secondary",
-	neutral: "accent-neutral-tone",
-	success: "accent-success",
-	warning: "accent-warning",
-	danger: "accent-danger",
-	info: "accent-info",
-};
 
 const SIZES: Record<
 	RadioSize,
@@ -190,7 +178,7 @@ export function Radio({
 			className={cn(
 				"mt-0.5",
 				sizes.control,
-				TONES[tone ?? group.tone],
+				ACCENT_TONES[tone ?? group.tone],
 				!label && className,
 			)}
 			{...props}

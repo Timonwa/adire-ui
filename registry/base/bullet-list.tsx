@@ -1,20 +1,10 @@
 import type { HTMLAttributes, LiHTMLAttributes } from "react";
 import { createContext, useContext } from "react";
 import { cn } from "@/lib/utils/cn";
-import { type Size, type Tone } from "@/lib/utils/scales";
+import { FILL_TONES, type Size, type Tone } from "@/lib/utils/scales";
 
 export type BulletListTone = Tone;
 export type BulletListSize = Size;
-
-const DOT_TONES: Record<BulletListTone, string> = {
-	primary: "bg-accent",
-	secondary: "bg-secondary",
-	neutral: "bg-neutral-tone",
-	success: "bg-success",
-	warning: "bg-warning",
-	danger: "bg-danger",
-	info: "bg-info",
-};
 
 /* Dot top-margins are (line-height − dot)/2, pinning the dot to the first line. */
 const SIZES: Record<
@@ -99,7 +89,7 @@ export function BulletListItem({
 				className={cn(
 					"shrink-0 rounded-full",
 					sizes.dot,
-					DOT_TONES[tone ?? list.tone],
+					FILL_TONES[tone ?? list.tone],
 				)}
 			/>
 			<span className="min-w-0">{children}</span>

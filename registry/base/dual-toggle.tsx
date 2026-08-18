@@ -3,20 +3,10 @@
 import { useId } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { type Size, type Tone } from "@/lib/utils/scales";
+import { FILL_TONES, type Size, type Tone } from "@/lib/utils/scales";
 
 export type DualToggleTone = Tone;
 export type DualToggleSize = Size;
-
-const TONES: Record<DualToggleTone, string> = {
-	primary: "bg-accent",
-	secondary: "bg-secondary",
-	neutral: "bg-neutral-tone",
-	success: "bg-success",
-	warning: "bg-warning",
-	danger: "bg-danger",
-	info: "bg-info",
-};
 
 /* Same geometry as Switch: thumb = track height − 4px, travel = width − height. */
 const SIZES: Record<
@@ -175,7 +165,7 @@ export function DualToggle({
 				className={cn(
 					"relative shrink-0 rounded-pill transition-colors duration-base",
 					sizes.track,
-					isEnd ? TONES[tone] : "bg-border-strong",
+					isEnd ? FILL_TONES[tone] : "bg-border-strong",
 					!disabled && "cursor-pointer",
 				)}
 			>

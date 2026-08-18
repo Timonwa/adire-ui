@@ -21,8 +21,8 @@ export type ButtonTone = Tone;
 export type ButtonSize = Size;
 export type ButtonRadius = Radius;
 
-/* variant = how it's painted; tone = which color family. Every entry resolves
-   from semantic tokens only, so all 35 combinations are dark-aware for free. */
+/* Local, and interactive: five variants each carrying hover and active states,
+   which the passive matrices in scales have no business describing. */
 const VARIANTS: Record<ButtonVariant, Record<ButtonTone, string>> = {
 	solid: {
 		primary: "bg-accent text-on-accent shadow-cta hover:bg-accent-strong",

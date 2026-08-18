@@ -5,8 +5,8 @@ import { DISABLED, FOCUS_RING, type Size, type Tone } from "@/lib/utils/scales";
 export type ChipTone = Tone;
 export type ChipSize = Size;
 
-/* Unselected chips are quiet and identical across tones; the tone shows up
-   when selected — a filter row shouldn't be a rainbow until chosen. */
+/* Local: a chip's tone paints a pressed state — border, fill and text at once —
+   which is not any of the three passive patterns. */
 const SELECTED_TONES: Record<ChipTone, string> = {
 	primary: "border-accent bg-accent-soft text-accent-strong",
 	secondary: "border-secondary bg-secondary-soft text-secondary-strong",

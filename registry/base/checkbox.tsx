@@ -3,22 +3,10 @@
 import { useEffect, useId, useRef } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { type Size, type Tone } from "@/lib/utils/scales";
+import { ACCENT_TONES, type Size, type Tone } from "@/lib/utils/scales";
 
 export type CheckboxTone = Tone;
 export type CheckboxSize = Size;
-
-/* accent-color drives the native check — recoloring is one property per tone,
-   and the browser keeps auto-contrast, indeterminate, and forced-colors. */
-const TONES: Record<CheckboxTone, string> = {
-	primary: "accent-accent",
-	secondary: "accent-secondary",
-	neutral: "accent-neutral-tone",
-	success: "accent-success",
-	warning: "accent-warning",
-	danger: "accent-danger",
-	info: "accent-info",
-};
 
 const SIZES: Record<
 	CheckboxSize,
@@ -95,7 +83,7 @@ export function Checkbox({
 			className={cn(
 				"mt-0.5",
 				SIZES[size].box,
-				TONES[tone],
+				ACCENT_TONES[tone],
 				!label && className,
 			)}
 			{...props}

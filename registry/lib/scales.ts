@@ -166,3 +166,130 @@ export const PANEL = "border border-border bg-surface-raised shadow-lg";
 
 /** The scrim behind a modal. `::backdrop` is the platform's own element. */
 export const SCRIM = "backdrop:bg-overlay";
+
+/** How a passive surface is painted — the three ways, in the docs' order. */
+export const PASSIVE_VARIANTS = ["solid", "soft", "outline"] as const;
+export type PassiveVariant = (typeof PASSIVE_VARIANTS)[number];
+
+/**
+ * A filled tone: the tone's own colour, with the text colour that is legible on it.
+ * Identical in every component that offers it, so it is declared once here.
+ */
+export const SOLID_TONES: Record<Tone, string> = {
+	primary: "bg-accent text-on-accent",
+	secondary: "bg-secondary text-on-secondary",
+	neutral: "bg-neutral-tone text-on-neutral",
+	success: "bg-success text-on-success",
+	warning: "bg-warning text-on-warning",
+	danger: "bg-danger text-on-danger",
+	info: "bg-info text-on-info",
+};
+
+/**
+ * Three tone matrices, not one, because a tone means three different things.
+ *
+ * A LABEL is the tone — a badge, a tag, an icon badge. Its text belongs to the tone,
+ * so a brand tone tints the words too.
+ *
+ * A MESSAGE carries the tone — an alert. A semantic tone tints its words, because
+ * green words in a success message mean something; a brand tone does not, so those
+ * words stay body-coloured and readable.
+ *
+ * A SURFACE only sits in the tone — a card. Its text never tints, because what goes
+ * inside it is not ours, and neutral defers to the card tokens rather than the
+ * neutral ones.
+ *
+ * Reach for the one that matches what the component is, and if none of the three fits,
+ * that is the signal to keep a local map and say why in a comment.
+ */
+
+export const LABEL_TONES: Record<PassiveVariant, Record<Tone, string>> = {
+	solid: SOLID_TONES,
+	soft: {
+		primary: "bg-accent-soft text-accent-strong",
+		secondary: "bg-secondary-soft text-secondary-strong",
+		neutral: "bg-neutral-soft text-text",
+		success: "bg-success-soft text-success-text",
+		warning: "bg-warning-soft text-warning-text",
+		danger: "bg-danger-soft text-danger-text",
+		info: "bg-info-soft text-info-text",
+	},
+	outline: {
+		primary: "border border-accent text-accent-strong",
+		secondary: "border border-secondary text-secondary-strong",
+		neutral: "border border-border-strong text-text",
+		success: "border border-success text-success-text",
+		warning: "border border-warning-border text-warning-text",
+		danger: "border border-danger text-danger-text",
+		info: "border border-info text-info-text",
+	},
+};
+
+export const MESSAGE_TONES: Record<PassiveVariant, Record<Tone, string>> = {
+	solid: SOLID_TONES,
+	soft: {
+		primary: "bg-accent-soft text-text",
+		secondary: "bg-secondary-soft text-text",
+		neutral: "bg-neutral-soft text-text",
+		success: "bg-success-soft text-success-text",
+		warning: "bg-warning-soft text-warning-text",
+		danger: "bg-danger-soft text-danger-text",
+		info: "bg-info-soft text-info-text",
+	},
+	outline: {
+		primary: "border border-accent text-text",
+		secondary: "border border-secondary text-text",
+		neutral: "border border-border-strong text-text",
+		success: "border border-success text-success-text",
+		warning: "border border-warning-border text-warning-text",
+		danger: "border border-danger text-danger-text",
+		info: "border border-info text-info-text",
+	},
+};
+
+export const SURFACE_TONES: Record<PassiveVariant, Record<Tone, string>> = {
+	solid: SOLID_TONES,
+	soft: {
+		primary: "bg-accent-soft text-text",
+		secondary: "bg-secondary-soft text-text",
+		neutral: "card-surface text-text",
+		success: "bg-success-soft text-success-text",
+		warning: "bg-warning-soft text-warning-text",
+		danger: "bg-danger-soft text-danger-text",
+		info: "bg-info-soft text-info-text",
+	},
+	outline: {
+		primary: "border border-accent text-text",
+		secondary: "border border-secondary text-text",
+		neutral: "border border-card-border text-text",
+		success: "border border-success text-text",
+		warning: "border border-warning-border text-text",
+		danger: "border border-danger text-text",
+		info: "border border-info text-text",
+	},
+};
+
+/** The tone as a plain fill, for a dot or a track with no text of its own. */
+export const FILL_TONES: Record<Tone, string> = {
+	primary: "bg-accent",
+	secondary: "bg-secondary",
+	neutral: "bg-neutral-tone",
+	success: "bg-success",
+	warning: "bg-warning",
+	danger: "bg-danger",
+	info: "bg-info",
+};
+
+/**
+ * The tone handed to a native control through `accent-color`, which is how a real
+ * checkbox or radio is coloured without redrawing it.
+ */
+export const ACCENT_TONES: Record<Tone, string> = {
+	primary: "accent-accent",
+	secondary: "accent-secondary",
+	neutral: "accent-neutral-tone",
+	success: "accent-success",
+	warning: "accent-warning",
+	danger: "accent-danger",
+	info: "accent-info",
+};

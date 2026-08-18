@@ -8,6 +8,8 @@ import { type Size, type Tone } from "@/lib/utils/scales";
 export type SwitchTone = Tone;
 export type SwitchSize = Size;
 
+/* Local: these are peer-checked: variants, painting the track only when the input
+   behind them is on. A plain fill cannot express that. */
 const TONES: Record<SwitchTone, string> = {
 	primary: "peer-checked:bg-accent",
 	secondary: "peer-checked:bg-secondary",

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils/cn";
 import {
 	FOCUS_RING,
 	RADII,
+	SURFACE_TONES,
 	type Radius,
 	type Size,
 	type Tone,
@@ -20,39 +21,6 @@ export type CardSize = Size;
 export type CardRadius = Radius;
 /** Matches the elevation token ramp; "none" is a flat card. */
 export type CardElevation = "none" | "1" | "2" | "3" | "4";
-
-/* A card is a surface, so each variant is read as one: soft neutral is the house
-   panel (card-surface) — translucent and tinted is what "soft" means — while the
-   colored tones fill or tint as they do everywhere else. */
-const VARIANTS: Record<CardVariant, Record<CardTone, string>> = {
-	solid: {
-		primary: "bg-accent text-on-accent",
-		secondary: "bg-secondary text-on-secondary",
-		neutral: "bg-neutral-tone text-on-neutral",
-		success: "bg-success text-on-success",
-		warning: "bg-warning text-on-warning",
-		danger: "bg-danger text-on-danger",
-		info: "bg-info text-on-info",
-	},
-	soft: {
-		primary: "bg-accent-soft text-text",
-		secondary: "bg-secondary-soft text-text",
-		neutral: "card-surface text-text",
-		success: "bg-success-soft text-success-text",
-		warning: "bg-warning-soft text-warning-text",
-		danger: "bg-danger-soft text-danger-text",
-		info: "bg-info-soft text-info-text",
-	},
-	outline: {
-		primary: "border border-accent text-text",
-		secondary: "border border-secondary text-text",
-		neutral: "border border-card-border text-text",
-		success: "border border-success text-text",
-		warning: "border border-warning-border text-text",
-		danger: "border border-danger text-text",
-		info: "border border-info text-text",
-	},
-};
 
 /* --card-pad is what the sections bleed against, so an image can reach the card's
    edge without knowing which size it is in. */
@@ -126,7 +94,7 @@ export function Card({
 		   matches the padding, so the space under a bled image equals the space at
 		   its sides. */
 		"flex flex-col gap-(--card-pad) overflow-hidden",
-		VARIANTS[variant][tone],
+		SURFACE_TONES[variant][tone],
 		SIZES[size],
 		RADII[radius],
 		/* The house panel already carries a shadow, so only add one when asked. */

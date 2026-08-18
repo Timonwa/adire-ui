@@ -1,43 +1,17 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
-import { RADII, type Radius, type Size, type Tone } from "@/lib/utils/scales";
+import {
+	LABEL_TONES,
+	RADII,
+	type Radius,
+	type Size,
+	type Tone,
+} from "@/lib/utils/scales";
 
 export type BadgeVariant = "solid" | "soft" | "outline";
 export type BadgeTone = Tone;
 export type BadgeSize = Size;
 export type BadgeRadius = Radius;
-
-/* Same variant × tone language as Button, minus the interactive variants —
-   a badge is read, never pressed. */
-const VARIANTS: Record<BadgeVariant, Record<BadgeTone, string>> = {
-	solid: {
-		primary: "bg-accent text-on-accent",
-		secondary: "bg-secondary text-on-secondary",
-		neutral: "bg-neutral-tone text-on-neutral",
-		success: "bg-success text-on-success",
-		warning: "bg-warning text-on-warning",
-		danger: "bg-danger text-on-danger",
-		info: "bg-info text-on-info",
-	},
-	soft: {
-		primary: "bg-accent-soft text-accent-strong",
-		secondary: "bg-secondary-soft text-secondary-strong",
-		neutral: "bg-neutral-soft text-text",
-		success: "bg-success-soft text-success-text",
-		warning: "bg-warning-soft text-warning-text",
-		danger: "bg-danger-soft text-danger-text",
-		info: "bg-info-soft text-info-text",
-	},
-	outline: {
-		primary: "border border-accent text-accent-strong",
-		secondary: "border border-secondary text-secondary-strong",
-		neutral: "border border-border-strong text-text",
-		success: "border border-success text-success-text",
-		warning: "border border-warning-border text-warning-text",
-		danger: "border border-danger text-danger-text",
-		info: "border border-info text-info-text",
-	},
-};
 
 const SIZES: Record<BadgeSize, string> = {
 	xs: "px-1.5 py-px text-[0.625rem]",
@@ -73,7 +47,7 @@ export function Badge({
 		<span
 			className={cn(
 				"inline-flex items-center gap-1 whitespace-nowrap font-medium",
-				VARIANTS[variant][tone],
+				LABEL_TONES[variant][tone],
 				SIZES[size],
 				RADII[radius],
 				className,
