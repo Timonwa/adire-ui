@@ -82,7 +82,7 @@ type Story = StoryObj<typeof meta>;
  * of five axes here, and the other four — roundness, density, type and depth — are
  * what make two apps read as different products.
  */
-export const AllFour: Story = {
+export const AllFourLight: Story = {
 	render: () => (
 		<div
 			style={{
