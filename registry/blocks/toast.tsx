@@ -168,8 +168,8 @@ export interface ToasterProps {
  * interrupts whatever a screen reader is saying. Anything that must interrupt is an
  * error belonging in the page, next to the thing that failed, not in a corner that
  * disappears. Timers pause while the pointer is over the stack or focus is inside
- * it, so a toast cannot vanish mid-read or mid-tab, and a toast carrying an action
- * defaults to no timer at all: a deadline on an undo is a trap.
+ * it, so a toast cannot vanish mid-read or mid-tab, A toast with an `action` defaults to no
+ * timer, so an undo stays available until dismissed; set its `duration` to override.
  */
 export function Toaster({
 	position = "bottom-end",
@@ -192,8 +192,8 @@ export function Toaster({
 	);
 
 	if (shown.length === 0) {
-		/* The region stays mounted: a live region has to exist before its content
-		   changes, or the first toast is announced by nobody. */
+		/* The region stays mounted while empty: a live region announces changes to its
+		   contents, so it has to exist before the first toast arrives. */
 		return (
 			<div
 				role="region"
@@ -248,8 +248,8 @@ function ToastItem({
 	onDismiss: (id: string) => void;
 }) {
 	const tone = item.tone ?? "neutral";
-	/* A toast with something to do in it waits: an undo you can miss is worse than
-	   no undo. Give it a duration explicitly to override that. */
+	/* No timer when the toast carries an action, so the action stays reachable. An
+	   explicit `duration` on the toast overrides this. */
 	const life = item.duration ?? (item.action ? 0 : duration);
 	const left = useRef(life);
 	const since = useRef(0);

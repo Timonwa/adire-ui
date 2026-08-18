@@ -92,8 +92,8 @@ export function Modal({
 					tone="neutral"
 					size="sm"
 					onClick={onClose}
-					/* Sticky rather than absolute: in a modal that scrolls, a close button
-					   that scrolls away with the content is a trap for a pointer user. */
+					/* Sticky, so the close button stays in view while the modal's content
+					   scrolls under it. */
 					className="sticky top-0 float-end z-10 bg-surface-raised"
 				>
 					<svg

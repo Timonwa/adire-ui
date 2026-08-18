@@ -71,11 +71,11 @@ export interface MenuProps {
 }
 
 /**
- * A list of things to do, anchored to what opened it. This is the ARIA menu pattern,
- * which is not the dropdown pattern: a menu holds actions and moves focus onto each
- * item as you arrow through it, while a dropdown chooses a value and keeps focus on
- * the trigger. Using one for the other is the most common mistake in this corner of
- * a library, which is why they are two components here.
+ * A list of actions, anchored to what opened it. Implements the ARIA menu pattern:
+ * focus moves onto each item as you arrow through it.
+ *
+ * Use `dropdown` instead to choose a value — that pattern keeps focus on the trigger
+ * and reports a selection, where this one runs an action and closes.
  *
  * Arrow keys move, Home and End jump, typing jumps to a label, Enter and Space run
  * the item, Escape closes and hands focus back, and Tab closes rather than walking

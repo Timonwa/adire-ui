@@ -39,10 +39,9 @@ export interface FieldProps extends Omit<
 
 /**
  * Wires a label, a description and an error to a control that does not carry them
- * itself — our Dropdown, a third-party editor, anything custom. It generates the
- * ids, points `aria-describedby` at whichever of the two lines is showing, and sets
- * `aria-invalid` when there is an error, which is the wiring hand-rolled forms get
- * wrong most often.
+ * itself — our Dropdown, a third-party editor, anything custom. It generates the ids, points
+ * `aria-describedby` at whichever lines are showing, and sets `aria-invalid` when
+ * there is an error.
  *
  * Input, Select and Textarea already own all of this, so they do not need it — pass
  * their own `label`, `description` and `error` props instead. Use this for the

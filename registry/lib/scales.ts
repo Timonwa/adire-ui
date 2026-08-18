@@ -1,18 +1,27 @@
 /**
- * The library's shared vocabularies, declared once.
+ * Every vocabulary the components share: what each prop word means in classes.
  *
- * Every component used to carry its own copy of these maps, which is how `md` came
- * to mean a 16px gap in one component and 8px in another, and how five components
- * ended up offering a shortened list of radii. A vocabulary that is copied is a
- * vocabulary that drifts.
+ * This is the file to edit to restyle the library as a whole. Change `RADII.md` here
+ * and every component's `radius="md"` follows; change `GAP.lg` and every collection
+ * that spaces its items by `lg` follows. Nothing needs touching component by
+ * component.
  *
- * They live in TypeScript rather than CSS because the *values* are already tokens
- * (`--radius-md`, Tailwind's spacing scale) — what is shared here is the mapping from
- * a prop's word to a class name, and Tailwind's compiler finds classes by reading
- * source, so those class names have to be literal strings in a file it scans.
+ * Three layers, and this is the middle one:
  *
- * Narrow, do not fork: a component that should not offer `pill` types its prop as
- * `Exclude<Radius, "pill" | "full">` and still reads from the one map below.
+ *   1. `styles/themes/*.css`  — the values: colours, radii, durations, as CSS tokens
+ *   2. this file              — which token each prop word maps to, as classes
+ *   3. the components         — which of those words they accept
+ *
+ * So a new brand colour is layer 1, a squarer look across the library is layer 2, and
+ * a component that should refuse `pill` is layer 3.
+ *
+ * The maps are TypeScript rather than CSS because Tailwind compiles the classes it
+ * finds in source: a class name has to appear here as a literal string to exist at
+ * all. Build one with a template string and it silently produces no CSS.
+ *
+ * To let a component take fewer values, narrow its prop rather than writing a second
+ * map — `Exclude<Radius, "pill" | "full">` keeps one vocabulary and makes the
+ * unwanted value a type error.
  */
 
 /** The size ladder every sized component answers to, smallest first. */
@@ -52,10 +61,10 @@ export const RADII: Record<Radius, string> = {
 };
 
 /**
- * The gap ladder, in pixels — the single source for spacing between items in a
- * collection. Kept as numbers because the class list below is derived from them, so a
- * component that needs a number for a layout library (react-photo-album measures rows
- * in pixels) cannot disagree with a component that needs a class.
+ * Space between items in a collection, as numbers. Some layouts are measured in
+ * JavaScript rather than laid out by CSS — a justified photo grid computes its rows
+ * in pixels — and those read this ladder, while CSS layouts read `GAP` below. Edit
+ * both together, or the two kinds of layout stop matching.
  */
 export type Gap = "none" | Size;
 
@@ -70,7 +79,7 @@ export const GAP_PX: Record<Gap, number> = {
 	"3xl": 40,
 };
 
-/** The same ladder as Tailwind classes. Literal strings, so the compiler sees them. */
+/** The same ladder as classes, for layouts CSS handles. Keep it in step with `GAP_PX`. */
 export const GAP: Record<Gap, string> = {
 	none: "gap-0",
 	xs: "gap-1",
@@ -83,33 +92,34 @@ export const GAP: Record<Gap, string> = {
 };
 
 /**
- * The focus ring, in one place. Thirteen components drew it against
- * `--border-focus` and three against `--accent` before this existed — nobody chose
- * that, it drifted, and a keyboard user is exactly who notices.
+ * The ring drawn around whatever has keyboard focus. Every focusable component uses
+ * it, so editing it changes the focus style across the library at once.
  */
 export const FOCUS_RING =
 	"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus";
 
-/** The same ring drawn inside the element, for anything flush with its container. */
+/**
+ * The same ring drawn inside the element's edge. For controls that sit flush against
+ * their container, where an outset ring would be clipped.
+ */
 export const FOCUS_RING_INSET =
 	"focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-border-focus";
 
 /**
- * How a disabled control reads: dimmed and no longer a pointer target, but still in
- * the accessibility tree, so a screen reader can say the thing exists and is off.
+ * How a disabled control looks and behaves: dimmed, and ignoring the pointer. It stays
+ * in the accessibility tree, so a screen reader still finds it and reports it as
+ * unavailable.
  */
 export const DISABLED = "disabled:pointer-events-none disabled:opacity-50";
 
 /**
- * Two text ladders, because there are two honest answers rather than one.
+ * Text size per size step, in two ladders — pick by what a size step should buy.
  *
- * `TEXT` is the default: a size step buys room, so text grows with it. Fields,
- * menus and messages use it, which is why a Select and a Dropdown at `md` read the
- * same.
+ * `TEXT` grows the text with the step, for components read one at a time: fields,
+ * menus, messages. A Select and a Dropdown at `md` read the same because both use it.
  *
- * `TEXT_DENSE` is for anything that shows a lot at once — a table, a trail of
- * breadcrumbs, a row of pages. There a size step buys *density*, and the text holds
- * back so more of it fits.
+ * `TEXT_DENSE` holds the text back, for components that show a lot at once: tables,
+ * breadcrumbs, rows of pages. A step there buys density instead of room.
  */
 export const TEXT: Record<Size, string> = {
 	xs: "text-xs",
@@ -132,11 +142,10 @@ export const TEXT_DENSE: Record<Size, string> = {
 };
 
 /**
- * Field heights, and the reason they are shared: this ladder is the promise that an
- * Input, a Select and a Dropdown at the same size sit flush in one form row. Kept by
- * hand in three files before this, which is a promise waiting to be broken. Padding
- * stays with each component, since a select needs room for its chevron and an input
- * does not.
+ * The height of a form control at each size step. Input, Select and Dropdown all read
+ * it, which is what makes them line up in one row — so change a height here and the
+ * whole row keeps matching. Horizontal padding is each component's own, since a
+ * select needs room for its chevron and an input does not.
  */
 export const FIELD_HEIGHT: Record<Size, string> = {
 	xs: "h-7 py-0",
@@ -152,8 +161,10 @@ export const FIELD_HEIGHT: Record<Size, string> = {
 export type Live = "off" | "polite" | "assertive";
 
 /**
- * `off` really is nothing: an element that is already on the page at load announces
- * nothing useful as a live region, and marking it one is worse than leaving it plain.
+ * The ARIA role that makes a message announce itself. `polite` waits for a pause,
+ * `assertive` interrupts, and `off` adds no role at all — the right choice for
+ * anything already on the page when it loads, since a live region only announces
+ * changes made after it exists.
  */
 export const LIVE_ROLES: Record<Live, "alert" | "status" | undefined> = {
 	off: undefined,
@@ -172,8 +183,8 @@ export const PASSIVE_VARIANTS = ["solid", "soft", "outline"] as const;
 export type PassiveVariant = (typeof PASSIVE_VARIANTS)[number];
 
 /**
- * A filled tone: the tone's own colour, with the text colour that is legible on it.
- * Identical in every component that offers it, so it is declared once here.
+ * A tone painted as a solid fill: its own colour, with the text colour that stays
+ * legible on top. Shared by every component with a `solid` variant.
  */
 export const SOLID_TONES: Record<Tone, string> = {
 	primary: "bg-accent text-on-accent",
@@ -186,18 +197,17 @@ export const SOLID_TONES: Record<Tone, string> = {
 };
 
 /**
- * Three tone matrices, not one, because a tone means three different things.
+ * Three tone matrices — `variant` × `tone` → classes. Pick by what the component is,
+ * since a tone paints each one differently:
  *
- * A LABEL is the tone — a badge, a tag, an icon badge. Its text belongs to the tone,
- * so a brand tone tints the words too.
+ * `LABEL_TONES` for something that *is* the tone — a badge, a tag, an icon badge. A
+ * brand tone tints the words as well as the fill.
  *
- * A MESSAGE carries the tone — an alert. A semantic tone tints its words, because
- * green words in a success message mean something; a brand tone does not, so those
- * words stay body-coloured and readable.
+ * `MESSAGE_TONES` for something that *carries* a tone — an alert. Semantic tones tint
+ * the words; brand tones leave them body-coloured, so a long message stays readable.
  *
- * A SURFACE only sits in the tone — a card. Its text never tints, because what goes
- * inside it is not ours, and neutral defers to the card tokens rather than the
- * neutral ones.
+ * `SURFACE_TONES` for something the tone merely sits behind — a card. Words never
+ * tint, because the content is the consumer's, and `neutral` uses the card tokens.
  *
  * Reach for the one that matches what the component is, and if none of the three fits,
  * that is the signal to keep a local map and say why in a comment.

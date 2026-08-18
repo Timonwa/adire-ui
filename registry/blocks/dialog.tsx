@@ -64,9 +64,8 @@ export interface DialogProps {
  * which is the same top layer with nothing in it.
  *
  * A real `<dialog>` opened with `showModal()`, so the platform gives the focus trap,
- * the backdrop, the inert page behind and Escape. Focus starts on cancel, never on
- * confirm: a dialog that answers itself the moment you press Enter is a trap, and the
- * safe answer should be the easy one.
+ * the backdrop, the inert page behind and Escape. Focus starts on cancel, so Enter dismisses
+ * rather than confirms. Mark another control `data-initial-focus` to move it.
  *
  * Write the confirm button as the verb — "Delete order", not "OK" — so it can be
  * read on its own by someone who tabs to it without hearing the question.

@@ -121,7 +121,7 @@ export const WithBody: Story = {
 	},
 };
 
-/** Waiting on the action, so nobody presses it twice. */
+/** The confirm button waits while the action runs, and cannot be pressed again. */
 export const Confirming: Story = {
 	args: { confirming: true },
 };
@@ -160,8 +160,8 @@ export const Sizes: Story = {
    ────────────────────────────────────────────────────────────────────────── */
 
 /**
- * Focus starts on cancel, never on confirm: a dialog that answers itself the moment
- * you press Enter is a trap, and the safe answer should be the easy one.
+ * Focus starts on cancel, so pressing Enter on open dismisses rather than confirms.
+ * Mark another control `data-initial-focus` to start somewhere else.
  */
 export const FocusStartsOnTheSafeAnswer: Story = {
 	play: async ({ canvasElement }) => {

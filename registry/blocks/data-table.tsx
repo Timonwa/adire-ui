@@ -41,9 +41,8 @@ const EMPTY_ICON = (
 export type DataTableLayout = "auto" | "fixed";
 export type DataTableSize = Size;
 /**
- * Which rules the body draws. The header keeps its rule at every setting — it is
- * structure, not decoration, and a header that blends into the first row is a
- * table nobody can read.
+ * Which rules the body draws. The header keeps its rule at every setting, so it
+ * stays separated from the first row.
  */
 export type DataTableBorders = "none" | "rows" | "all";
 export type SortDirection = "asc" | "desc";

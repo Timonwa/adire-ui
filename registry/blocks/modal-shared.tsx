@@ -4,11 +4,11 @@ import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 
 /**
- * Opens and closes a native `<dialog>` as a modal, which is worth doing rather than
- * building: `showModal()` gives the top layer, a focus trap, the `::backdrop`, inert
- * content behind, and Escape — five things hand-rolled modals get wrong. This only
- * keeps React's `open` prop and the element's real state in step, and puts focus back
- * where it came from on close.
+ * Drives a native `<dialog>` as a modal from a React `open` prop.
+ *
+ * `showModal()` supplies the top layer, the focus trap, the `::backdrop` element,
+ * inert content behind and Escape-to-close. This hook keeps `open` and the element's
+ * real state in step in both directions, and returns focus to whatever opened it.
  *
  * The one behaviour the platform does not give reliably: `showModal()` focuses the
  * first `autofocus` element, but React sets that attribute at mount, so an element

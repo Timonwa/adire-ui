@@ -50,8 +50,8 @@ export interface TooltipProps {
  * Content with something to do in it is a `popover`.
  *
  * Wired with `aria-describedby`, so a screen reader reads the control's own name and
- * then the tip. Hover waits out a delay, focus does not, and Escape dismisses it
- * while the pointer is still there — which WCAG asks for and most tooltips forget.
+ * then the tip. Hover waits out `delay`, focus shows it at once, and Escape dismisses it without
+ * moving the pointer, which WCAG 1.4.13 requires of any hover-triggered content.
  */
 export function Tooltip({
 	children,

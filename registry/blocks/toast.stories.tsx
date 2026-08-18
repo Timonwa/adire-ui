@@ -81,7 +81,7 @@ export const Tones: Story = {
 	},
 };
 
-/** A toast carrying an action waits: an undo with a deadline is a trap. */
+/** A toast with an action has no timer by default, so the action stays reachable. */
 export const WithAnAction: Story = {
 	args: {
 		toasts: [

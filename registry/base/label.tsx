@@ -27,7 +27,7 @@ export interface LabelProps extends LabelHTMLAttributes<HTMLLabelElement> {
 /**
  * Field caption for custom layouts — Input/Checkbox embed their own; use this
  * when composing fields by hand so captions stay identical. Always pair with
- * htmlFor: an unassociated label helps nobody.
+ * htmlFor, which ties it to that control.
  */
 export function Label({
 	size = "md",

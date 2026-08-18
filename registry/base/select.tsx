@@ -64,9 +64,8 @@ interface SelectBaseProps extends Omit<
 }
 
 /**
- * A field carries either a visible `label` or an explicit `aria-label` — the
- * type refuses a nameless control, which is the most common a11y defect in
- * hand-rolled forms.
+ * Requires either a visible `label` or an explicit `aria-label`: the type refuses a
+ * field with no accessible name.
  */
 export type SelectProps = SelectBaseProps &
 	(

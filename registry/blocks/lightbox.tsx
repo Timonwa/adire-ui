@@ -37,10 +37,8 @@ export interface LightboxProps {
 }
 
 /**
- * One photo at a time, full screen, with the set to arrow through. Built on
- * `yet-another-react-lightbox` rather than hand-rolled: zoom, pinch, swipe, preloading
- * and the focus trap are a long tail of behaviour that a gallery viewer lives or dies
- * by, and none of it is design.
+ * One photo at a time, full screen, with the set to arrow through. Wraps `yet-another-react-lightbox`, which supplies zoom, pinch, swipe, preloading
+ * and the focus trap.
  *
  * What this adds is the part a library cannot know: our tokens, so the chrome matches
  * the rest of the app rather than arriving as a black box, and an index-driven API that

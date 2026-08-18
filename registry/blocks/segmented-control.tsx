@@ -67,8 +67,9 @@ const SIZES: Record<
 };
 
 /* Segment sits one step tighter so its corners follow the track's. */
-/* Not a copy of the shared radii but a pair derived from them: the segment sits
-   inside the track, so its corners are one step tighter or they read as wrong. */
+/* Radius pairs: the outer track, and the segment inside it one step tighter so the
+   two curves nest. Edit here rather than in scales — the shared radii set the track's
+   value, this sets the relationship. */
 const TRACK_RADII: Record<
 	SegmentedControlRadius,
 	{ track: string; segment: string }
