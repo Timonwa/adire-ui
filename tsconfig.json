@@ -21,6 +21,7 @@
 		"registry/**/*.tsx",
 		".storybook/**/*.ts",
 		".storybook/**/*.tsx",
+		"tests/**/*.ts",
 		"vitest.config.ts"
 	]
 }

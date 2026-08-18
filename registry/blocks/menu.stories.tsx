@@ -80,26 +80,27 @@ export const Default: Story = {
 	},
 };
 
-/** Running an item reports it and closes the menu. */
-export const RunningAnAction: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const chosen = fn();
-		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-		await userEvent.click(
-			await canvas.findByRole("menuitem", { name: /Duplicate/ }),
-		);
-		await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
-		void chosen;
-	},
-};
-
-/** A destructive item reads as destructive, and a rule sets it apart. */
+/** A destructive item takes danger text, and a rule above it sets it apart. */
 export const WithADangerousAction: Story = {
+	args: {
+		actions: [
+			{ id: "edit", label: "Edit order", onSelect: fn() },
+			{
+				id: "delete",
+				label: "Delete order",
+				danger: true,
+				separatorBefore: true,
+				onSelect: fn(),
+			},
+		],
+	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
 		const menu = await canvas.findByRole("menu");
+		await expect(
+			within(menu).getByRole("menuitem", { name: "Delete order" }),
+		).toHaveClass("text-danger-text");
 		await expect(within(menu).getByRole("separator")).toBeInTheDocument();
 	},
 };
@@ -186,6 +187,25 @@ export const Sizes: Story = {
    — a spy, or the data it operates on. A story that sets a prop in order to show
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
+
+/** A click runs the item's action and closes the menu. */
+export const RunningAnAction: Story = {
+	args: {
+		actions: [
+			{ id: "edit", label: "Edit order", onSelect: fn() },
+			{ id: "duplicate", label: "Duplicate", onSelect: fn() },
+		],
+	},
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+		await userEvent.click(
+			await canvas.findByRole("menuitem", { name: "Duplicate" }),
+		);
+		await expect(args.actions[1].onSelect).toHaveBeenCalledOnce();
+		await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
+	},
+};
 
 /**
  * The menu pattern moves focus onto the item, which is what separates it from a

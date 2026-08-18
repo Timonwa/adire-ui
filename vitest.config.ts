@@ -18,6 +18,14 @@ export default defineConfig({
 				"registry/styles/**",
 			],
 			reporter: ["text", "html"],
+			/* A ratchet at where the suite stands, so coverage cannot quietly slide.
+			   Raise these when they are comfortably beaten; never lower them to pass. */
+			thresholds: {
+				statements: 93,
+				branches: 91,
+				functions: 90,
+				lines: 94,
+			},
 		},
 		projects: [
 			{
@@ -62,6 +70,22 @@ export default defineConfig({
 						headless: true,
 						instances: [{ browser: "chromium" }],
 					},
+				},
+			},
+			{
+				/* Checks over the repo itself — theme files, the registry manifest, story
+				   conventions. They read files, so they run in node rather than a browser. */
+				resolve: {
+					alias: {
+						"@/lib/utils/scales": fileURLToPath(
+							new URL("./registry/lib/scales.ts", import.meta.url),
+						),
+					},
+				},
+				test: {
+					name: "integrity",
+					include: ["tests/**/*.test.ts"],
+					environment: "node",
 				},
 			},
 		],

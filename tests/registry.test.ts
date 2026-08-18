@@ -1,0 +1,151 @@
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+/* What breaks a consumer's `shadcn add` is invisible locally: a file the manifest names
+   but nobody wrote, a dependency that resolves to nothing, an import the manifest never
+   declares. These read the manifest against the tree. */
+
+interface Item {
+	name: string;
+	type: string;
+	title?: string;
+	description?: string;
+	registryDependencies?: string[];
+	dependencies?: string[];
+	files?: { path: string; type: string; target?: string }[];
+}
+
+const registry = JSON.parse(readFileSync("registry.json", "utf8")) as {
+	items: Item[];
+};
+const items = registry.items;
+const names = new Set(items.map((item) => item.name));
+
+/** Every file the registry ships, by path. */
+const shipped = new Map<string, Item>();
+for (const item of items) {
+	for (const file of item.files ?? []) shipped.set(file.path, item);
+}
+
+/** Everything on disk that a consumer could plausibly install. */
+function onDisk(dir: string): string[] {
+	return readdirSync(dir).flatMap((entry) => {
+		const path = join(dir, entry);
+		return statSync(path).isDirectory() ? onDisk(path) : [path];
+	});
+}
+/* Ours, not a consumer's: tests, and the ambient declaration that lets the repo
+   typecheck a CSS import. */
+const OURS = [".test.ts", "env.d.ts"];
+const sources = onDisk("registry").filter(
+	(path) => !OURS.some((ending) => path.endsWith(ending)),
+);
+
+/** Every item the CLI would fetch for `name`, dependencies of dependencies included. */
+function closure(name: string, seen = new Set<string>()): Set<string> {
+	const item = items.find((candidate) => candidate.name === name);
+	for (const dependency of item?.registryDependencies ?? []) {
+		if (!dependency.startsWith("@adire/")) continue;
+		const target = dependency.replace("@adire/", "");
+		if (seen.has(target)) continue;
+		seen.add(target);
+		closure(target, seen);
+	}
+	return seen;
+}
+
+describe("the manifest and the tree agree", () => {
+	it("names no file that does not exist", () => {
+		const ghosts = [...shipped.keys()].filter((path) => !existsSync(path));
+		expect(ghosts).toEqual([]);
+	});
+
+	it("ships every file in the tree", () => {
+		const unshipped = sources.filter((path) => !shipped.has(path));
+		expect(unshipped).toEqual([]);
+	});
+
+	it("gives every item a title and a description", () => {
+		const bare = items
+			.filter((item) => !item.title || !item.description)
+			.map((item) => item.name);
+		expect(bare).toEqual([]);
+	});
+
+	it("names each item once", () => {
+		const seen = new Set<string>();
+		const duplicates = items
+			.map((item) => item.name)
+			.filter((name) => (seen.has(name) ? true : (seen.add(name), false)));
+		expect(duplicates).toEqual([]);
+	});
+});
+
+describe("dependencies resolve", () => {
+	it("points every @adire dependency at an item that exists", () => {
+		const dangling: string[] = [];
+		for (const item of items) {
+			for (const dependency of item.registryDependencies ?? []) {
+				if (!dependency.startsWith("@adire/")) continue;
+				const target = dependency.replace("@adire/", "");
+				if (!names.has(target)) dangling.push(`${item.name} -> ${dependency}`);
+			}
+		}
+		expect(dangling).toEqual([]);
+	});
+
+	it("installs every registry file a component imports", () => {
+		/* An import that nothing in the closure fetches installs a broken file: the
+		   component arrives and the thing it reads does not. Transitively is enough —
+		   that is how the CLI resolves — so a dependency of a dependency counts. */
+		const missing: string[] = [];
+		for (const [path, item] of shipped) {
+			if (!path.endsWith(".tsx") && !path.endsWith(".ts")) continue;
+			if (path.endsWith(".stories.tsx")) continue;
+			const source = readFileSync(path, "utf8");
+			const installed = closure(item.name);
+			for (const [, imported] of source.matchAll(
+				/from "@\/(?:components\/ui\/(?:base|blocks|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g,
+			)) {
+				if (installed.has(imported)) continue;
+				/* A file may import a sibling shipped by the same item. */
+				if ((item.files ?? []).some((f) => f.path.endsWith(`/${imported}.tsx`)))
+					continue;
+				missing.push(
+					`${item.name} imports ${imported}, which nothing installs`,
+				);
+			}
+		}
+		expect([...new Set(missing)]).toEqual([]);
+	});
+});
+
+describe("the built output is current", () => {
+	const built = existsSync("r") ? readdirSync("r") : [];
+
+	it("has a built file for every item", () => {
+		const absent = items
+			.map((item) => `${item.name}.json`)
+			.filter((file) => !built.includes(file));
+		expect(absent).toEqual([]);
+	});
+
+	it("carries the source as it stands now", () => {
+		/* A stale r/ ships yesterday's component to whoever installs today. */
+		const stale: string[] = [];
+		for (const item of items) {
+			const path = join("r", `${item.name}.json`);
+			if (!existsSync(path)) continue;
+			const output = JSON.parse(readFileSync(path, "utf8")) as {
+				files?: { path: string; content?: string }[];
+			};
+			for (const file of output.files ?? []) {
+				if (file.content === undefined) continue;
+				const source = readFileSync(file.path, "utf8");
+				if (file.content !== source) stale.push(`${item.name}: ${file.path}`);
+			}
+		}
+		expect(stale).toEqual([]);
+	});
+});

@@ -6,7 +6,7 @@
 	"scripts": {
 		"build": "node scripts/clean-registry-output.mjs && shadcn build --output r",
 		"check:css": "bash scripts/check-css.sh",
-		"verify": "pnpm typecheck && pnpm check:format && pnpm check:css && pnpm check:contrast && pnpm test && pnpm build",
+		"verify": "pnpm typecheck && pnpm check:format && pnpm check:css && pnpm check:contrast && pnpm build && pnpm test",
 		"check:contrast": "python3 scripts/check-contrast.py",
 		"storybook": "node scripts/build-storybook-themes.mjs && storybook dev -p 6006",
 		"build-storybook": "node scripts/build-storybook-themes.mjs && storybook build",
@@ -24,6 +24,7 @@
 		"@storybook/react-vite": "^10.5.8",
 		"@tailwindcss/cli": "^4.3.3",
 		"@tailwindcss/vite": "^4.3.3",
+		"@types/node": "^26.2.0",
 		"@types/react": "^19.2.18",
 		"@types/react-dom": "^19.2.4",
 		"@vitest/browser": "^4.1.10",

@@ -14,6 +14,9 @@ def norm(v):
 
 def parse(path):
     s = open(path).read()
+    # Comments first: prose that happens to mention a selector or a token must not
+    # be mistaken for the real thing.
+    s = re.sub(r'/\*.*?\*/', '', s, flags=re.S)
     dark_i = s.index('[data-theme="dark"]')
     inline_i = s.rindex('@theme inline')
     light, dark = {}, {}
