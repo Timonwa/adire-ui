@@ -55,7 +55,7 @@ export const WithoutIcon: Story = {
 /** Inside a sentence — inherits surrounding text size, underlines on hover. */
 export const Inline: Story = {
 	render: (args) => (
-		<p style={{ maxWidth: "40ch" }}>
+		<p>
 			The full changelog lives on{" "}
 			<ExternalLink {...args}>the releases page</ExternalLink> alongside
 			migration notes for every version.
