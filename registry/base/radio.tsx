@@ -32,6 +32,7 @@ interface RadioGroupContextValue {
 	value?: string;
 	onValueChange?: (value: string) => void;
 	disabled?: boolean;
+	required?: boolean;
 }
 
 const RadioGroupContext = createContext<RadioGroupContextValue>({
@@ -57,6 +58,11 @@ export interface RadioGroupProps extends Omit<
 	tone?: RadioTone;
 	size?: RadioSize;
 	orientation?: "vertical" | "horizontal";
+	/**
+	 * Marks the group and every radio in it. HTML has no required fieldset, so this
+	 * reaches the inputs — where one required radio makes the whole group required.
+	 */
+	required?: boolean;
 }
 
 /** Fieldset-semantic radio set — the legend names the group for everyone. */
@@ -69,6 +75,7 @@ export function RadioGroup({
 	size = "md",
 	orientation = "vertical",
 	disabled,
+	required,
 	className,
 	children,
 	...props
@@ -84,6 +91,13 @@ export function RadioGroup({
 			{label && (
 				<legend className={cn("mb-2 font-medium text-text", SIZES[size].label)}>
 					{label}
+					{/* Visual echo only; `required` on the inputs is what gets announced. */}
+					{required && (
+						<span aria-hidden="true" className="text-danger">
+							{" "}
+							*
+						</span>
+					)}
 				</legend>
 			)}
 			<RadioGroupContext.Provider
@@ -94,6 +108,7 @@ export function RadioGroup({
 					value,
 					onValueChange,
 					disabled,
+					required,
 				}}
 			>
 				<div
@@ -173,6 +188,8 @@ export function Radio({
 				}
 			}}
 			disabled={disabled}
+			/* The group marks every radio: one required radio requires the group. */
+			required={props.required ?? group.required}
 			/* Only when the description actually renders — it lives in the label branch. */
 			aria-describedby={describedBy}
 			className={cn(

@@ -117,6 +117,7 @@ export function Switch({
 	className,
 	id,
 	disabled,
+	required,
 	"aria-describedby": consumerDescribedBy,
 	...props
 }: SwitchProps) {
@@ -138,6 +139,7 @@ export function Switch({
 				role="switch"
 				id={inputId}
 				disabled={disabled}
+				required={required}
 				/* Only when the description actually renders — it lives in the label branch. */
 				aria-describedby={describedBy}
 				className="peer absolute inset-0 size-full cursor-pointer appearance-none rounded-pill disabled:cursor-not-allowed"
@@ -199,6 +201,13 @@ export function Switch({
 					)}
 				>
 					{label}
+					{/* Visual echo only; `required` on the input is what gets announced. */}
+					{required && (
+						<span aria-hidden="true" className="text-danger">
+							{" "}
+							*
+						</span>
+					)}
 				</label>
 				{description && (
 					<span

@@ -53,6 +53,7 @@ export function Checkbox({
 	className,
 	id,
 	disabled,
+	required,
 	"aria-describedby": consumerDescribedBy,
 	...props
 }: CheckboxProps) {
@@ -78,6 +79,7 @@ export function Checkbox({
 			type="checkbox"
 			id={inputId}
 			disabled={disabled}
+			required={required}
 			/* Only when the description actually renders — it lives in the label branch. */
 			aria-describedby={describedBy}
 			className={cn(
@@ -113,6 +115,13 @@ export function Checkbox({
 					)}
 				>
 					{label}
+					{/* Visual echo only; `required` on the input is what gets announced. */}
+					{required && (
+						<span aria-hidden="true" className="text-danger">
+							{" "}
+							*
+						</span>
+					)}
 				</label>
 				{description && (
 					<span
