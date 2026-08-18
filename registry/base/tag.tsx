@@ -50,7 +50,7 @@ export interface TagProps extends HTMLAttributes<HTMLSpanElement> {
  */
 export function Tag({
 	variant = "soft",
-	tone = "primary",
+	tone = "neutral",
 	size = "md",
 	radius = "lg",
 	start,

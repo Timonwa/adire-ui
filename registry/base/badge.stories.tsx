@@ -14,7 +14,7 @@ const meta = {
 	args: {
 		children: "Badge",
 		variant: "soft",
-		tone: "primary",
+		tone: "neutral",
 		size: "md",
 		radius: "lg",
 		dot: false,
@@ -51,7 +51,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The resting badge: a soft primary label, sized to sit inline with body text. */
+/** The resting badge: a soft neutral label, sized to sit inline with body text. */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

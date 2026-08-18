@@ -35,7 +35,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 /** Passive status/count label — reads, never presses. For a clickable one, use Chip. */
 export function Badge({
 	variant = "soft",
-	tone = "primary",
+	tone = "neutral",
 	size = "md",
 	radius = "lg",
 	dot = false,

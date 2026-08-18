@@ -15,7 +15,7 @@ const meta = {
 	args: {
 		children: "design",
 		variant: "soft",
-		tone: "primary",
+		tone: "neutral",
 		size: "md",
 		radius: "lg",
 	},
