@@ -99,10 +99,9 @@ const POSITIONS: Record<ToastPosition, string> = {
 /* ── The store ──────────────────────────────────────────────────────────────────
    A module-level store rather than a context, so `toast()` can be called from an
    event handler, a server-action result, or a file that is not a component — which
-   is the whole reason this exists. It is the shape Chakra's toaster and Sonner both
-   landed on. `<Toaster />` also accepts `toasts` and `onDismiss`, so an app that
-   already keeps this state (in a reducer, a URL, a store of its own) can drive it
-   the way every other block in this library is driven.
+   is the whole reason this exists. `<Toaster />` also accepts `toasts` and
+   `onDismiss`, so an app that already keeps this state (in a reducer, a URL, a store
+   of its own) can drive it the way every other block in this library is driven.
    ─────────────────────────────────────────────────────────────────────────── */
 
 let queue: Toast[] = [];

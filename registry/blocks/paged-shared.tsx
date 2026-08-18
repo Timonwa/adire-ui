@@ -17,10 +17,9 @@ export interface PagingProps {
 	 */
 	rowsPerPage?: number;
 	/**
-	 * Turns on the rows-per-page control, with these choices. Off by default: it is
-	 * an admin affordance, and every change re-runs the query at a size the reader
-	 * picked. Primer, Polaris and Atlassian ship no such control either; the data
-	 * grids that do (MUI, AG Grid, Carbon) are enterprise tools.
+	 * Turns on the rows-per-page control, with these choices. Off by default: it is an
+	 * admin affordance, and every change re-runs the query at a size the reader picked —
+	 * worth it for a dense back-office table, noise on a public list.
 	 */
 	rowsPerPageOptions?: number[];
 	/**

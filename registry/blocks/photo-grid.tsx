@@ -58,8 +58,8 @@ export interface PhotoGridProps extends Omit<
 }
 
 /**
- * A gallery in justified rows, the shape Google Photos uses: photos keep their own
- * proportions, and each row's height is computed so the row fills the width exactly.
+ * A gallery in justified rows: photos keep their own proportions, and each row's
+ * height is computed so the row fills the width exactly.
  * Nothing is cropped — the height gives, not the picture.
  *
  * The partition comes from `react-photo-album`, which solves it properly. Doing it
