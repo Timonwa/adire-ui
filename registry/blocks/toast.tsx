@@ -83,12 +83,16 @@ const ICONS: Record<ToastTone, ReactNode> = {
 	),
 };
 
+/* The centred pair pin both inline edges and then let `mx-auto` take the slack: the
+   stack has a max-width, so pinning both edges alone over-constrains the box and CSS
+   drops one, parking it against the start edge. Auto margins split the remainder
+   evenly instead, and stay correct in RTL without a translate. */
 const POSITIONS: Record<ToastPosition, string> = {
 	"top-start": "top-0 start-0 items-start",
-	"top-center": "top-0 inset-x-0 items-center",
+	"top-center": "top-0 inset-x-0 mx-auto items-center",
 	"top-end": "top-0 end-0 items-end",
 	"bottom-start": "bottom-0 start-0 items-start",
-	"bottom-center": "bottom-0 inset-x-0 items-center",
+	"bottom-center": "bottom-0 inset-x-0 mx-auto items-center",
 	"bottom-end": "bottom-0 end-0 items-end",
 };
 

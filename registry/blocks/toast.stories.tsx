@@ -141,6 +141,51 @@ export const CappedStack: Story = {
 /** Top centre, for an app whose important controls sit at the bottom of the screen. */
 export const TopCenter: Story = {
 	args: { duration: 0, position: "top-center" },
+	play: async ({ canvasElement }) => {
+		/* Measured, not eyeballed: the stack has a max-width, so pinning both inline
+		   edges without auto margins over-constrains the box and CSS parks it against
+		   the start edge — which renders as top-start and looks like nothing is wrong. */
+		const doc = canvasElement.ownerDocument;
+		const region = within(doc.body).getByRole("region", {
+			name: "Notifications",
+		});
+		const box = region.getBoundingClientRect();
+		const viewport = doc.documentElement.clientWidth;
+		await expect(Math.abs(box.left - (viewport - box.right))).toBeLessThan(2);
+		/* And genuinely narrower than the viewport, or "centred" means nothing. */
+		await expect(box.width).toBeLessThan(viewport);
+	},
+};
+
+/**
+ * Four arriving a second and a half apart, each keeping the default five seconds on
+ * screen — so the stack builds, shifts as one leaves, and closes up behind it. The
+ * other multi-toast stories mount their set at once, which shows a full stack but
+ * never the movement.
+ */
+export const StacksOverTime: Story = {
+	args: { toasts: undefined, onDismiss: undefined },
+	render: function Render(args) {
+		useEffect(() => {
+			const arrivals: [string, string, Toast["tone"]][] = [
+				["Order placed", "#1042 is on its way.", "success"],
+				["Address saved", "Deliveries go to the new one.", "neutral"],
+				["Card expiring", "Update it before the next charge.", "warning"],
+				["Payment failed", "The bank declined it.", "danger"],
+			];
+			const timers = arrivals.map(([title, description, tone], index) =>
+				setTimeout(
+					() => toast({ id: title, title, description, tone }),
+					index * 1500,
+				),
+			);
+			return () => {
+				for (const timer of timers) clearTimeout(timer);
+				toast.dismiss();
+			};
+		}, []);
+		return <Toaster {...args} />;
+	},
 };
 
 /**
