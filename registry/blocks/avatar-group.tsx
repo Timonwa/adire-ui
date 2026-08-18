@@ -21,7 +21,7 @@ const OVERLAPS: Record<AvatarSize, string> = {
 };
 
 const COUNT_TEXT: Record<AvatarSize, string> = {
-	xs: "text-[0.625rem]",
+	xs: "text-2xs",
 	sm: "text-xs",
 	md: "text-sm",
 	lg: "text-base",

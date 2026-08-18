@@ -13,8 +13,8 @@ import { SCRIM, type Size, type Tone } from "@/lib/utils/scales";
 
 export type DialogSize = Size;
 
-/* The tones a confirmation can speak in: proceed, take care, or destroy. The other
-   families say nothing about an answer. `satisfies` keeps each one a real tone. */
+/* The tones a confirmation takes: proceed, take care, destroy. `satisfies` checks each
+   one is a real tone. */
 export const DIALOG_TONES = [
 	"primary",
 	"warning",
@@ -109,7 +109,7 @@ export function Dialog({
 			aria-describedby={description ? descriptionId : undefined}
 			onClick={(event) => backdropClose(event, onClose)}
 			className={cn(
-				"m-auto w-[calc(100%-2rem)] rounded-lg border border-border bg-surface-raised text-text shadow-xl",
+				"m-auto w-[calc(100%-2rem)] rounded-lg border border-border bg-surface-raised text-text shadow-4",
 				SCRIM,
 				sizes.panel,
 				className,

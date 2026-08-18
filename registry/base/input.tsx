@@ -13,7 +13,7 @@ const SIZES: Record<
 	xs: {
 		field: `${FIELD_HEIGHT["xs"]} px-2.5 text-xs`,
 		label: "text-xs",
-		helper: "text-[0.625rem]",
+		helper: "text-2xs",
 	},
 	sm: {
 		field: `${FIELD_HEIGHT["sm"]} px-3 text-sm`,

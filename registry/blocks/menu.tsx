@@ -21,8 +21,8 @@ import {
 
 export type MenuSize = Size;
 
-/* The rounding a menu panel can wear, as a list rather than an Exclude so a story can
-   show every step it accepts. `satisfies` keeps each one a real radius. */
+/* The rounding steps a menu panel accepts. `satisfies` checks each one is a real
+   radius. */
 export const MENU_RADII = [
 	"none",
 	"sm",

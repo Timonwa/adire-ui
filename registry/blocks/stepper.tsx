@@ -29,7 +29,7 @@ const SIZES: Record<
 > = {
 	xs: {
 		marker: "size-5",
-		markerText: "text-[0.625rem]",
+		markerText: "text-2xs",
 		label: "text-xs",
 		description: "text-xs",
 		gap: "gap-1.5",
@@ -76,11 +76,11 @@ const SIZES: Record<
 		description: "text-sm",
 		gap: "gap-3",
 		gapWide: "@md:gap-3.5",
-		railTopWide: "@md:top-[1.125rem]",
-		railInsetStartWide: "@md:me-[1.125rem]",
-		railInsetEndWide: "@md:ms-[1.125rem]",
+		railTopWide: "@md:top-4.5",
+		railInsetStartWide: "@md:me-4.5",
+		railInsetEndWide: "@md:ms-4.5",
 		vRuleTop: "top-9",
-		vRuleStart: "start-[1.125rem]",
+		vRuleStart: "start-4.5",
 		stack: "pb-6",
 	},
 	xl: {

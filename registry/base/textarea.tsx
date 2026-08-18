@@ -15,7 +15,7 @@ const SIZES: Record<
 	xs: {
 		field: "px-2.5 py-1.5 text-xs",
 		label: "text-xs",
-		helper: "text-[0.625rem]",
+		helper: "text-2xs",
 	},
 	sm: { field: "px-3 py-1.5 text-sm", label: "text-xs", helper: "text-xs" },
 	md: { field: "px-3.5 py-2 text-sm", label: "text-sm", helper: "text-xs" },

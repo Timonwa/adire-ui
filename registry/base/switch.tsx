@@ -36,7 +36,7 @@ const SIZES: Record<
 		thumb: "size-3",
 		travel: "peer-checked:ltr:translate-x-3 peer-checked:rtl:-translate-x-3",
 		label: "text-xs",
-		description: "text-[0.625rem]",
+		description: "text-2xs",
 	},
 	sm: {
 		track: "h-5 w-9",

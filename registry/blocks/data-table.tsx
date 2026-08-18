@@ -4,7 +4,6 @@ import type { ElementType, ReactNode, TableHTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
 import { FOCUS_RING, TEXT_DENSE, type Size } from "@/lib/utils/scales";
 import { Checkbox } from "@/components/ui/base/checkbox";
-import { Select } from "@/components/ui/base/select";
 import { Link } from "@/components/ui/base/link";
 import { BusyWrap, type BusyProps } from "@/components/ui/blocks/busy-shared";
 import { EmptyState } from "@/components/ui/blocks/empty-state";

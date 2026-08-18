@@ -22,8 +22,8 @@ export const MODAL_SIZES = [
 ] as const;
 export type ModalSize = (typeof MODAL_SIZES)[number];
 
-/* The rounding a panel this size can wear, as a list rather than an Exclude, so a
-   story can show every step it accepts. `satisfies` keeps each one a real radius. */
+/* The rounding steps a panel this size accepts. `satisfies` checks each one is a real
+   radius. */
 export const MODAL_RADII = [
 	"none",
 	"sm",
@@ -98,7 +98,7 @@ export function Modal({
 			onClick={(event) => closeOnBackdrop && backdropClose(event, onClose)}
 			className={cn(
 				"relative m-auto max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] overflow-auto",
-				"border border-border bg-surface-raised text-text shadow-xl",
+				"border border-border bg-surface-raised text-text shadow-4",
 				SCRIM,
 				SIZES[size],
 				RADII[radius],

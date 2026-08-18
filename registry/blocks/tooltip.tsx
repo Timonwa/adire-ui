@@ -13,7 +13,7 @@ import { type Size } from "@/lib/utils/scales";
 export type TooltipSize = Size;
 
 const SIZES: Record<TooltipSize, string> = {
-	xs: "px-1.5 py-0.5 text-[0.625rem]",
+	xs: "px-1.5 py-0.5 text-2xs",
 	sm: "px-2 py-1 text-xs",
 	md: "px-2.5 py-1.5 text-sm",
 	lg: "px-3 py-1.5 text-sm",
@@ -118,7 +118,7 @@ export function Tooltip({
 				id={tipId}
 				role="tooltip"
 				className={cn(
-					"absolute m-0 max-w-64 rounded-md bg-neutral-strong text-on-neutral shadow-md",
+					"absolute m-0 max-w-64 rounded-md bg-neutral-strong text-on-neutral shadow-2",
 					/* Never a hover target: moving the pointer onto a tooltip is not a
 					   gesture it should react to, and it must not block what is under it. */
 					"pointer-events-none",

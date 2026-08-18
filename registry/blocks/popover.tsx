@@ -19,8 +19,8 @@ import {
 	type Size,
 } from "@/lib/utils/scales";
 
-/* The rounding a floating panel can wear, as a list rather than an Exclude so a story
-   can show every step it accepts. `satisfies` keeps each one a real radius. */
+/* The rounding steps a floating panel accepts. `satisfies` checks each one is a real
+   radius. */
 export const POPOVER_RADII = [
 	"none",
 	"sm",
@@ -38,8 +38,8 @@ const SIZES: Record<PopoverSize, { panel: string }> = {
 	md: { panel: "w-72 p-4" },
 	lg: { panel: "w-80 p-4" },
 	xl: { panel: "w-96 p-5" },
-	"2xl": { panel: "w-[28rem] p-6" },
-	"3xl": { panel: "w-[32rem] p-7" },
+	"2xl": { panel: "w-112 p-6" },
+	"3xl": { panel: "w-128 p-7" },
 };
 
 export interface PopoverProps {

@@ -15,13 +15,13 @@ export type SidePanelSize = Size;
 
 /* Along the panel's own axis: a width for the side edges, a height for the others. */
 const SIZES: Record<SidePanelSize, { side: string; block: string }> = {
-	xs: { side: "max-w-xs", block: "max-h-[14rem]" },
-	sm: { side: "max-w-sm", block: "max-h-[18rem]" },
-	md: { side: "max-w-md", block: "max-h-[24rem]" },
-	lg: { side: "max-w-lg", block: "max-h-[32rem]" },
-	xl: { side: "max-w-2xl", block: "max-h-[40rem]" },
-	"2xl": { side: "max-w-4xl", block: "max-h-[48rem]" },
-	"3xl": { side: "max-w-6xl", block: "max-h-[56rem]" },
+	xs: { side: "max-w-xs", block: "max-h-56" },
+	sm: { side: "max-w-sm", block: "max-h-72" },
+	md: { side: "max-w-md", block: "max-h-96" },
+	lg: { side: "max-w-lg", block: "max-h-128" },
+	xl: { side: "max-w-2xl", block: "max-h-160" },
+	"2xl": { side: "max-w-4xl", block: "max-h-192" },
+	"3xl": { side: "max-w-6xl", block: "max-h-224" },
 };
 
 /* Logical properties, so start and end follow the writing direction rather than
@@ -97,7 +97,7 @@ export function SidePanel({
 				   browser's own `display: none` for a closed dialog, and the panel would
 				   never go away. */
 				"fixed m-0 hidden max-w-none flex-col open:flex",
-				"border border-border bg-surface-raised text-text shadow-xl",
+				"border border-border bg-surface-raised text-text shadow-4",
 				SCRIM,
 				EDGES[edge],
 				alongInline ? sizes.side : sizes.block,

@@ -12,8 +12,8 @@ import { IconButton } from "@/components/ui/base/icon-button";
 import { cn } from "@/lib/utils/cn";
 import { type Tone } from "@/lib/utils/scales";
 
-/* The tones a toast can speak in — the brand families are left out because a toast
-   reports an outcome, and "primary" is not one. `satisfies` keeps each a real tone. */
+/* The tones a toast takes: one per kind of outcome. `satisfies` checks each one is a
+   real tone. */
 export const TOAST_TONES = [
 	"neutral",
 	"success",
@@ -145,6 +145,9 @@ export const toast = Object.assign(push, {
 	dismiss,
 });
 
+/** The queue as it stands, for code outside React — a test, or a plain listener. */
+export const getToasts = (): readonly Toast[] => queue;
+
 /** The queue, for an app that would rather render toasts itself. */
 export function useToasts() {
 	const toasts = useSyncExternalStore(subscribe, snapshot, snapshot);
@@ -274,7 +277,7 @@ function ToastItem({
 		<div
 			role="status"
 			className={cn(
-				"pointer-events-auto flex w-full items-start gap-3 rounded-lg border bg-surface-raised p-3 shadow-lg",
+				"pointer-events-auto flex w-full items-start gap-3 rounded-lg border bg-surface-raised p-3 shadow-3",
 				"motion-safe:animate-in",
 				TONES[tone].panel,
 			)}

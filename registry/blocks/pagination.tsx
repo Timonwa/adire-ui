@@ -78,13 +78,13 @@ const CHEVRON_LEFT = <path d="m15 18-6-6 6-6" />;
 const CHEVRON_RIGHT = <path d="m9 18 6-6-6-6" />;
 
 /** A gap in the run of pages, rendered as an ellipsis. */
-type PageItem = number | "gap-start" | "gap-end";
+export type PageItem = number | "gap-start" | "gap-end";
 
 /**
  * The pages to show: every page while they fit, otherwise the boundaries, the
  * current page's neighbours, and an ellipsis for each stretch left out.
  */
-function pageItems(
+export function pageItems(
 	page: number,
 	pageCount: number,
 	siblingCount: number,

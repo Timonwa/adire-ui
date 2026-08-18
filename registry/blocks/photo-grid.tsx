@@ -14,8 +14,7 @@ import {
 
 export type PhotoGridGap = Gap;
 
-/* The rounding a tile can wear, as a list rather than an Exclude so a story can show
-   every step it accepts. `satisfies` keeps each one a real radius. */
+/* The rounding steps a tile accepts. `satisfies` checks each one is a real radius. */
 export const PHOTO_GRID_RADII = [
 	"none",
 	"xs",

@@ -16,9 +16,9 @@ const SIZES: Record<
 	RadioSize,
 	{ control: string; label: string; description: string }
 > = {
-	xs: { control: "size-3.5", label: "text-xs", description: "text-[0.625rem]" },
+	xs: { control: "size-3.5", label: "text-xs", description: "text-2xs" },
 	sm: { control: "size-4", label: "text-sm", description: "text-xs" },
-	md: { control: "size-[1.125rem]", label: "text-sm", description: "text-xs" },
+	md: { control: "size-4.5", label: "text-sm", description: "text-xs" },
 	lg: { control: "size-5", label: "text-base", description: "text-sm" },
 	xl: { control: "size-6", label: "text-lg", description: "text-base" },
 	"2xl": { control: "size-7", label: "text-xl", description: "text-lg" },

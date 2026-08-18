@@ -14,7 +14,7 @@ export type TagSize = Size;
 export type TagRadius = Radius;
 
 const SIZES: Record<TagSize, { tag: string; close: string }> = {
-	xs: { tag: "h-5 gap-1 px-1.5 text-[0.625rem]", close: "size-3" },
+	xs: { tag: "h-5 gap-1 px-1.5 text-2xs", close: "size-3" },
 	sm: { tag: "h-6 gap-1 px-2 text-xs", close: "size-3" },
 	md: { tag: "h-7 gap-1.5 px-2.5 text-xs", close: "size-3.5" },
 	lg: { tag: "h-8 gap-1.5 px-3 text-sm", close: "size-4" },

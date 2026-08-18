@@ -11,24 +11,24 @@ const SIZES: Record<
 	BulletListSize,
 	{ list: string; item: string; dot: string }
 > = {
-	xs: { list: "gap-1", item: "gap-2 text-xs", dot: "size-1.5 mt-[0.3125rem]" },
+	xs: { list: "gap-1", item: "gap-2 text-xs", dot: "size-1.5 mt-[0.42em]" },
 	sm: {
 		list: "gap-1.5",
 		item: "gap-2 text-sm",
-		dot: "size-1.5 mt-[0.4375rem]",
+		dot: "size-1.5 mt-[0.45em]",
 	},
 	md: { list: "gap-2", item: "gap-2.5 text-base", dot: "size-2 mt-2" },
 	lg: {
 		list: "gap-2.5",
 		item: "gap-3 text-lg",
-		dot: "size-2.5 mt-[0.5625rem]",
+		dot: "size-2.5 mt-[0.5em]",
 	},
-	xl: { list: "gap-3", item: "gap-3 text-xl", dot: "size-2.5 mt-[0.5625rem]" },
+	xl: { list: "gap-3", item: "gap-3 text-xl", dot: "size-2.5 mt-[0.5em]" },
 	"2xl": { list: "gap-3.5", item: "gap-3.5 text-2xl", dot: "size-3 mt-2.5" },
 	"3xl": {
 		list: "gap-4",
 		item: "gap-4 text-3xl",
-		dot: "size-3.5 mt-[0.6875rem]",
+		dot: "size-3.5 mt-[0.52em]",
 	},
 };
 

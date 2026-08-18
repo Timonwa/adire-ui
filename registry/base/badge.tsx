@@ -14,7 +14,7 @@ export type BadgeSize = Size;
 export type BadgeRadius = Radius;
 
 const SIZES: Record<BadgeSize, string> = {
-	xs: "px-1.5 py-px text-[0.625rem]",
+	xs: "px-1.5 py-px text-2xs",
 	sm: "px-2 py-0.5 text-xs",
 	md: "px-2.5 py-0.5 text-xs",
 	lg: "px-3 py-1 text-sm",

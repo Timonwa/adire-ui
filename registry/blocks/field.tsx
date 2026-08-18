@@ -8,7 +8,7 @@ export type FieldSize = Size;
 /* Label and helper sizes come from Select's ladder, so a wired field lines up with
    a native one in the same form. */
 const SIZES: Record<FieldSize, { label: string; helper: string }> = {
-	xs: { label: "text-xs", helper: "text-[0.625rem]" },
+	xs: { label: "text-xs", helper: "text-2xs" },
 	sm: { label: "text-xs", helper: "text-xs" },
 	md: { label: "text-sm", helper: "text-xs" },
 	lg: { label: "text-sm", helper: "text-sm" },

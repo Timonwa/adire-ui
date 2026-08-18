@@ -10,7 +10,7 @@ const SIZES: Record<
 	FieldGroupSize,
 	{ legend: string; helper: string; gap: string }
 > = {
-	xs: { legend: "text-xs", helper: "text-[0.625rem]", gap: "gap-2" },
+	xs: { legend: "text-xs", helper: "text-2xs", gap: "gap-2" },
 	sm: { legend: "text-sm", helper: "text-xs", gap: "gap-2.5" },
 	md: { legend: "text-sm", helper: "text-xs", gap: "gap-3" },
 	lg: { legend: "text-base", helper: "text-sm", gap: "gap-3.5" },

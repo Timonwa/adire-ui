@@ -18,7 +18,7 @@ export type AvatarTone =
 	| "info";
 
 const SIZES: Record<AvatarSize, string> = {
-	xs: "size-6 text-[0.625rem]",
+	xs: "size-6 text-2xs",
 	sm: "size-8 text-xs",
 	md: "size-10 text-sm",
 	lg: "size-12 text-base",
@@ -41,7 +41,7 @@ const TONES: Record<Exclude<AvatarTone, "auto">, string> = {
 const TONE_ORDER = Object.keys(TONES) as Array<Exclude<AvatarTone, "auto">>;
 
 /** First letter of the first and last words — "Ada Byron Lovelace" → "AL". */
-function initialsFromName(name: string): string {
+export function initialsFromName(name: string): string {
 	const words = name.trim().split(/\s+/).filter(Boolean);
 	if (words.length === 0) return "";
 	const first = words[0][0] ?? "";
@@ -50,7 +50,7 @@ function initialsFromName(name: string): string {
 }
 
 /** Deterministic tone from the name, so the same person is always the same color. */
-function toneFromName(name: string): Exclude<AvatarTone, "auto"> {
+export function toneFromName(name: string): Exclude<AvatarTone, "auto"> {
 	let hash = 0;
 	for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) % 997;
 	return TONE_ORDER[hash % TONE_ORDER.length];
