@@ -110,7 +110,6 @@ html[data-brand="slate"] {
 	--depth-alpha: 0.06;
 	--duration-base: 120ms;
 	--blur-sm: 4px;
-	--radius-pill: 0.375rem;
 	--type-floor: 0.6875rem;
 	--radius-xs: calc(var(--radius) * 0.33);
 	--radius-sm: calc(var(--radius) * 0.5);

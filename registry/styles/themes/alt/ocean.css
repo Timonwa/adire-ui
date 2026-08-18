@@ -110,7 +110,6 @@ html[data-brand="ocean"] {
 	--depth-alpha: 0.08;
 	--duration-base: 150ms;
 	--blur-sm: 6px;
-	--radius-pill: 0.5rem;
 	--type-floor: 0.6875rem;
 	--radius-xs: calc(var(--radius) * 0.33);
 	--radius-sm: calc(var(--radius) * 0.5);

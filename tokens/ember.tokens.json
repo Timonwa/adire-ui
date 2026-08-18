@@ -408,10 +408,6 @@
 				"$type": "dimension",
 				"$value": "0.125rem"
 			},
-			"pill": {
-				"$type": "dimension",
-				"$value": "0.25rem"
-			},
 			"xs": {
 				"$type": "dimension",
 				"$value": "0.041rem"
@@ -1418,10 +1414,6 @@
 			"base": {
 				"$type": "dimension",
 				"$value": "0.125rem"
-			},
-			"pill": {
-				"$type": "dimension",
-				"$value": "0.25rem"
 			},
 			"xs": {
 				"$type": "dimension",

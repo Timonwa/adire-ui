@@ -110,7 +110,6 @@ html[data-brand="lilac"] {
 	--depth-alpha: 0.1;
 	--duration-base: 200ms;
 	--blur-sm: 8px;
-	--radius-pill: 3.125rem;
 	--type-floor: 0.6875rem;
 	--radius-xs: calc(var(--radius) * 0.33);
 	--radius-sm: calc(var(--radius) * 0.5);

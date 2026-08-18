@@ -336,7 +336,6 @@ export type ThemeToken =
 	| "--radius-3xl"
 	| "--radius-lg"
 	| "--radius-md"
-	| "--radius-pill"
 	| "--radius-sm"
 	| "--radius-xl"
 	| "--radius-xs"
@@ -730,7 +729,6 @@ export const THEME_TOKENS: readonly ThemeToken[] = [
 	"--radius-3xl",
 	"--radius-lg",
 	"--radius-md",
-	"--radius-pill",
 	"--radius-sm",
 	"--radius-xl",
 	"--radius-xs",

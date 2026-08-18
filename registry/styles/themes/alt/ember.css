@@ -110,7 +110,6 @@ html[data-brand="ember"] {
 	--depth-alpha: 0.16;
 	--duration-base: 250ms;
 	--blur-sm: 12px;
-	--radius-pill: 0.25rem;
 	--type-floor: 0.75rem;
 	--radius-xs: calc(var(--radius) * 0.33);
 	--radius-sm: calc(var(--radius) * 0.5);
