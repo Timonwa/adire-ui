@@ -19,8 +19,9 @@ export type CardVariant = "solid" | "soft" | "outline";
 export type CardTone = Tone;
 export type CardSize = Size;
 export type CardRadius = Radius;
-/** Matches the elevation token ramp; "none" is a flat card. */
-export type CardElevation = "none" | "1" | "2" | "3" | "4";
+/** Matches the elevation token ramp, flattest first; "none" is a flat card. */
+export const ELEVATION_STEPS = ["none", "1", "2", "3", "4"] as const;
+export type CardElevation = (typeof ELEVATION_STEPS)[number];
 
 /* --card-pad is what the sections bleed against, so an image can reach the card's
    edge without knowing which size it is in. */

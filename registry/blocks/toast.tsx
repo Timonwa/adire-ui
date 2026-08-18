@@ -12,10 +12,16 @@ import { IconButton } from "@/components/ui/base/icon-button";
 import { cn } from "@/lib/utils/cn";
 import { type Tone } from "@/lib/utils/scales";
 
-export type ToastTone = Extract<
-	Tone,
-	"neutral" | "success" | "warning" | "danger" | "info"
->;
+/* The tones a toast can speak in — the brand families are left out because a toast
+   reports an outcome, and "primary" is not one. `satisfies` keeps each a real tone. */
+export const TOAST_TONES = [
+	"neutral",
+	"success",
+	"warning",
+	"danger",
+	"info",
+] as const satisfies readonly Tone[];
+export type ToastTone = (typeof TOAST_TONES)[number];
 export type ToastPosition =
 	| "top-start"
 	| "top-center"

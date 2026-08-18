@@ -4,11 +4,28 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { RowsPhotoAlbum } from "react-photo-album";
 import "react-photo-album/rows.css";
 import { cn } from "@/lib/utils/cn";
-import { FOCUS_RING, GAP_PX, type Gap } from "@/lib/utils/scales";
-import { RADII, type Radius } from "@/lib/utils/scales";
+import {
+	FOCUS_RING,
+	GAP_PX,
+	RADII,
+	type Gap,
+	type Radius,
+} from "@/lib/utils/scales";
 
 export type PhotoGridGap = Gap;
-export type PhotoGridRadius = Exclude<Radius, "3xl" | "full" | "pill">;
+
+/* The rounding a tile can wear, as a list rather than an Exclude so a story can show
+   every step it accepts. `satisfies` keeps each one a real radius. */
+export const PHOTO_GRID_RADII = [
+	"none",
+	"xs",
+	"sm",
+	"md",
+	"lg",
+	"xl",
+	"2xl",
+] as const satisfies readonly Radius[];
+export type PhotoGridRadius = (typeof PHOTO_GRID_RADII)[number];
 
 export interface Photo {
 	src: string;

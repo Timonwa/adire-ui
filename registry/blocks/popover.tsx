@@ -19,7 +19,17 @@ import {
 	type Size,
 } from "@/lib/utils/scales";
 
-export type PopoverRadius = Exclude<Radius, "xs" | "3xl" | "full" | "pill">;
+/* The rounding a floating panel can wear, as a list rather than an Exclude so a story
+   can show every step it accepts. `satisfies` keeps each one a real radius. */
+export const POPOVER_RADII = [
+	"none",
+	"sm",
+	"md",
+	"lg",
+	"xl",
+	"2xl",
+] as const satisfies readonly Radius[];
+export type PopoverRadius = (typeof POPOVER_RADII)[number];
 export type PopoverSize = Size;
 
 const SIZES: Record<PopoverSize, { panel: string }> = {

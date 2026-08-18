@@ -10,9 +10,29 @@ import {
 import { cn } from "@/lib/utils/cn";
 import { RADII, SCRIM, type Radius } from "@/lib/utils/scales";
 
-export type ModalSize =
-	"xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full";
-export type ModalRadius = Exclude<Radius, "xs" | "3xl" | "full" | "pill">;
+export const MODAL_SIZES = [
+	"xs",
+	"sm",
+	"md",
+	"lg",
+	"xl",
+	"2xl",
+	"3xl",
+	"full",
+] as const;
+export type ModalSize = (typeof MODAL_SIZES)[number];
+
+/* The rounding a panel this size can wear, as a list rather than an Exclude, so a
+   story can show every step it accepts. `satisfies` keeps each one a real radius. */
+export const MODAL_RADII = [
+	"none",
+	"sm",
+	"md",
+	"lg",
+	"xl",
+	"2xl",
+] as const satisfies readonly Radius[];
+export type ModalRadius = (typeof MODAL_RADII)[number];
 
 const SIZES: Record<ModalSize, string> = {
 	xs: "max-w-xs",

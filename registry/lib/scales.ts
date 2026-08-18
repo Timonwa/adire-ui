@@ -40,8 +40,24 @@ export const TONES = [
 ] as const;
 export type Tone = (typeof TONES)[number];
 
-export type Radius =
-	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
+/**
+ * The rounding ladder, squarest first. The array is the ladder's order and the record
+ * below is what each step means in classes — a story or a doc that has to show every
+ * step reads this rather than writing the list out again.
+ */
+export const RADIUS_STEPS = [
+	"none",
+	"xs",
+	"sm",
+	"md",
+	"lg",
+	"xl",
+	"2xl",
+	"3xl",
+	"full",
+	"pill",
+] as const;
+export type Radius = (typeof RADIUS_STEPS)[number];
 
 /**
  * `full` is a circle, `pill` is a stadium — the difference matters on anything wider
@@ -66,7 +82,8 @@ export const RADII: Record<Radius, string> = {
  * in pixels — and those read this ladder, while CSS layouts read `GAP` below. Edit
  * both together, or the two kinds of layout stop matching.
  */
-export type Gap = "none" | Size;
+export const GAPS = ["none", ...SIZES] as const;
+export type Gap = (typeof GAPS)[number];
 
 export const GAP_PX: Record<Gap, number> = {
 	none: 0,
@@ -163,8 +180,9 @@ export const FIELD_HEIGHT: Record<Size, string> = {
 	"3xl": "h-16 py-0",
 };
 
-/** How assertively a screen reader interrupts when something appears. */
-export type Live = "off" | "polite" | "assertive";
+/** How assertively a screen reader interrupts when something appears, quietest first. */
+export const LIVE_LEVELS = ["off", "polite", "assertive"] as const;
+export type Live = (typeof LIVE_LEVELS)[number];
 
 /**
  * The ARIA role that makes a message announce itself. `polite` waits for a pause,

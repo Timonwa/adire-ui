@@ -9,9 +9,16 @@ import {
 } from "@/lib/utils/scales";
 
 export type StateSize = Size;
-export type StateVariant = "plain" | "outline" | "dashed";
+
+/** How the panel is drawn: nothing, a box, or a box waiting to be filled. */
+export const STATE_VARIANTS = ["plain", "outline", "dashed"] as const;
+export type StateVariant = (typeof STATE_VARIANTS)[number];
+
 export type StateRadius = Radius;
-export type StateHeadingLevel = 2 | 3 | 4 | 5 | 6;
+
+/** The heading levels a panel title may take; h1 belongs to the page. */
+export const STATE_HEADING_LEVELS = [2, 3, 4, 5, 6] as const;
+export type StateHeadingLevel = (typeof STATE_HEADING_LEVELS)[number];
 /** How assertively a screen reader interrupts when the panel appears. */
 export type StateLive = Live;
 

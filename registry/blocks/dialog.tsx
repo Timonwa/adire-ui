@@ -12,7 +12,15 @@ import { cn } from "@/lib/utils/cn";
 import { SCRIM, type Size, type Tone } from "@/lib/utils/scales";
 
 export type DialogSize = Size;
-export type DialogTone = Extract<Tone, "primary" | "danger" | "warning">;
+
+/* The tones a confirmation can speak in: proceed, take care, or destroy. The other
+   families say nothing about an answer. `satisfies` keeps each one a real tone. */
+export const DIALOG_TONES = [
+	"primary",
+	"warning",
+	"danger",
+] as const satisfies readonly Tone[];
+export type DialogTone = (typeof DIALOG_TONES)[number];
 
 const SIZES: Record<
 	DialogSize,

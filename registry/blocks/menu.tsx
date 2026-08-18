@@ -20,10 +20,17 @@ import {
 } from "@/lib/utils/scales";
 
 export type MenuSize = Size;
-export type MenuRadius = Exclude<
-	Radius,
-	"xs" | "2xl" | "3xl" | "full" | "pill"
->;
+
+/* The rounding a menu panel can wear, as a list rather than an Exclude so a story can
+   show every step it accepts. `satisfies` keeps each one a real radius. */
+export const MENU_RADII = [
+	"none",
+	"sm",
+	"md",
+	"lg",
+	"xl",
+] as const satisfies readonly Radius[];
+export type MenuRadius = (typeof MENU_RADII)[number];
 
 const SIZES: Record<MenuSize, { item: string; panel: string }> = {
 	xs: { item: "px-2 py-1 gap-1.5", panel: "min-w-40 p-1" },

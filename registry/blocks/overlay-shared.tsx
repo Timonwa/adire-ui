@@ -11,8 +11,13 @@ import {
 import { useCallback, useEffect, useRef } from "react";
 import type { RefObject } from "react";
 
-export type AnchorSide = "top" | "bottom" | "start" | "end";
-export type AnchorAlign = "start" | "center" | "end";
+/** Which edge of the anchor a panel prefers, before flipping to fit the viewport. */
+export const ANCHOR_SIDES = ["top", "bottom", "start", "end"] as const;
+export type AnchorSide = (typeof ANCHOR_SIDES)[number];
+
+/** Where it sits along that edge. */
+export const ANCHOR_ALIGNS = ["start", "center", "end"] as const;
+export type AnchorAlign = (typeof ANCHOR_ALIGNS)[number];
 
 /* Floating UI speaks left/right; the library speaks start/end, so RTL keeps working
    without every component thinking about it. */

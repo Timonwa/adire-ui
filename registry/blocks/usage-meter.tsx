@@ -3,10 +3,18 @@ import { cn } from "@/lib/utils/cn";
 import { FILL_TONES, type Size, type Tone } from "@/lib/utils/scales";
 
 export type UsageMeterSize = Size;
-export type UsageMeterTone = Extract<
-	Tone,
-	"primary" | "secondary" | "neutral" | "info"
->;
+
+/* The tones a resting meter can take. Success, warning and danger are left out
+   because the meter reaches for them itself as usage crosses a threshold — a bar
+   that is green at 10% and green at 99% has stopped saying anything. `satisfies`
+   keeps each one a real tone. */
+export const USAGE_METER_TONES = [
+	"primary",
+	"secondary",
+	"neutral",
+	"info",
+] as const satisfies readonly Tone[];
+export type UsageMeterTone = (typeof USAGE_METER_TONES)[number];
 
 const SIZES: Record<
 	UsageMeterSize,

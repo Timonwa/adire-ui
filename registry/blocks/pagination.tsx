@@ -21,7 +21,8 @@ export type PaginationSize = Size;
  * - `numbers` — every page reachable in one click. Needs the most room, and needs
  *   a page count, which costs the server a COUNT over the whole filtered set.
  */
-export type PaginationVariant = "worded" | "summary" | "numbers";
+export const PAGINATION_VARIANTS = ["worded", "summary", "numbers"] as const;
+export type PaginationVariant = (typeof PAGINATION_VARIANTS)[number];
 export type PaginationRadius = Radius;
 
 const SIZES: Record<

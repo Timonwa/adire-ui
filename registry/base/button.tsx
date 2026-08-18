@@ -16,7 +16,15 @@ import {
 import { Link } from "@/components/ui/base/link";
 import { Spinner } from "@/components/ui/base/spinner";
 
-export type ButtonVariant = "solid" | "soft" | "outline" | "ghost" | "link";
+/** How an interactive control is painted, loudest first. */
+export const INTERACTIVE_VARIANTS = [
+	"solid",
+	"soft",
+	"outline",
+	"ghost",
+	"link",
+] as const;
+export type ButtonVariant = (typeof INTERACTIVE_VARIANTS)[number];
 export type ButtonTone = Tone;
 export type ButtonSize = Size;
 export type ButtonRadius = Radius;
