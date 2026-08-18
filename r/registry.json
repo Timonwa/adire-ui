@@ -760,7 +760,7 @@
 			"name": "data-grid",
 			"type": "registry:ui",
 			"title": "Data grid",
-			"description": "Responsive grid of cards — the same rows a data-table shows, presented as cards instead. Owns the auto-fill layout, real list semantics (a named list with each item in a list item), the gap vocabulary, and sensible defaults for fetching: a spinner with a line of text while loading, and a muted line when empty. Both are overridable — renderSkeleton for placeholders shaped like your card, `empty` for your own empty state — and the card itself always comes from renderItem, so no item shape is ever invented for you.",
+			"description": "Responsive grid of cards — the same rows a data-table shows, presented as cards instead. Owns the auto-fill layout, real list semantics (a named list with each item in a list item), the gap vocabulary, and sensible defaults while loading: a spinner with a line of text while loading, and a muted line when empty. Both are overridable — renderSkeleton for placeholders shaped like your card, `empty` for your own empty state — and the card itself always comes from renderItem, so no item shape is ever invented for you.",
 			"registryDependencies": [
 				"@adire/busy-shared",
 				"@adire/cn",
@@ -836,7 +836,7 @@
 			"name": "busy-shared",
 			"type": "registry:ui",
 			"title": "Busy overlay (shared)",
-			"description": "The fetching state DataTable and DataGrid share, which is not loading: what is on screen stays, dimmed and inert, so a refetch or page change never empties the view or lets a reader act on data halfway replaced. Owns the inert subtree, the not-allowed cursor on the layer above it, and a live region that announces the wait from outside the inert content.",
+			"description": "The busy state DataTable and DataGrid share, which is not loading: what is on screen stays, dimmed and inert, so a refetch or page change never empties the view or lets a reader act on data halfway replaced. Owns the inert subtree, the not-allowed cursor on the layer above it, and a live region that announces the wait from outside the inert content.",
 			"registryDependencies": ["@adire/cn", "@adire/spinner"],
 			"files": [
 				{
