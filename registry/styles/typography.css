@@ -6,6 +6,9 @@
    ships. */
 
 @layer base {
+	/* Reads the active theme: sizes, tracking, weight and leading all come from
+	   --heading-* and --prose-leading. The value inside each var() applies when a
+	   theme sets nothing. */
 	h1,
 	h2,
 	h3,
@@ -13,56 +16,56 @@
 	h5,
 	h6 {
 		font-family: var(--font-display);
-		font-weight: 700;
+		font-weight: var(--heading-weight, 700);
 		/* Headings use the --heading token (defined in every theme, = text color
 		   by default; retune it for distinct headings). Colored surfaces (heroes,
 		   gradient sections) override explicitly with color: inherit. */
 		color: var(--color-heading);
-		line-height: 1.2;
+		line-height: var(--heading-leading, 1.2);
 		/* Headings never orphan a single word onto the last line. */
 		text-wrap: balance;
 	}
 
-	/* Responsive by construction — clamp() scales phone → desktop with no
-	   breakpoints. Utilities override per instance; these carry the unstyled case. */
+	/* Each theme's clamp() scales phone → desktop with no breakpoints. Utilities
+	   override per instance; these carry the unstyled case. */
 	h1 {
-		font-size: clamp(2rem, 1.5rem + 2.5vw, 3rem);
-		letter-spacing: -0.02em;
+		font-size: var(--heading-1, clamp(2rem, 1.5rem + 2.5vw, 3rem));
+		letter-spacing: var(--heading-1-tracking, -0.02em);
 	}
 
 	h2 {
-		font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
-		letter-spacing: -0.015em;
+		font-size: var(--heading-2, clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem));
+		letter-spacing: var(--heading-2-tracking, -0.015em);
 	}
 
 	h3 {
-		font-size: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
-		letter-spacing: -0.01em;
+		font-size: var(--heading-3, clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem));
+		letter-spacing: var(--heading-3-tracking, -0.01em);
 	}
 
 	h4 {
-		font-size: 1.125rem;
+		font-size: var(--heading-4, 1.125rem);
 	}
 
 	h5,
 	h6 {
-		font-size: 1rem;
+		font-size: var(--heading-5, 1rem);
 	}
 
 	p {
-		line-height: 1.6;
+		line-height: var(--prose-leading, 1.6);
 		/* Avoid awkward last lines where the browser supports it. */
 		text-wrap: pretty;
 	}
 
 	small {
-		font-size: 0.875rem;
+		font-size: var(--text-sm);
 		color: var(--color-muted);
 	}
 
 	strong,
 	b {
-		font-weight: 600;
+		font-weight: var(--font-weight-semibold, 600);
 	}
 
 	/* Inline code reads as a chip; block code is a component's concern. */

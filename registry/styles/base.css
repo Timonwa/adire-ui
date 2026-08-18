@@ -122,7 +122,7 @@
 
 	th {
 		text-align: start;
-		font-weight: 600;
+		font-weight: var(--font-weight-semibold, 600);
 		color: var(--color-muted);
 	}
 

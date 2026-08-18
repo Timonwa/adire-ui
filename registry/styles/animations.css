@@ -1,40 +1,48 @@
 /* --- Motion ---
-   Every shared easing token and keyframe lives here, so animation cadence is
-   one decision made once. Components ship their keyframes into this file in
-   the same change that adds the component. Durations live in themes.css so a
-   theme can slow or quicken the whole system. */
+   Every shared keyframe lives here, so animation cadence is one decision made
+   once. Components ship their keyframes into this file in the same change that
+   adds the component. Durations and easing curves come from the theme; the value
+   inside each var() applies when a theme sets nothing. */
+
+/* Transition durations from the theme. Tailwind generates duration-<number> from a
+   bare value rather than from a token, so these three are declared as utilities. */
+@utility duration-fast {
+	transition-duration: var(--duration-fast);
+}
+@utility duration-base {
+	transition-duration: var(--duration-base);
+}
+@utility duration-slow {
+	transition-duration: var(--duration-slow);
+}
 
 @theme {
-	/* Default hover ease — quick start, gentle settle. */
-	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-	--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-	/* For enter/exit pairs that should feel symmetric. */
-	--ease-in-out-soft: cubic-bezier(0.4, 0, 0.2, 1);
-	/* Overshoot for playful entrances (menus, toasts). */
-	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-
 	/* Entrances / exits — mapped to animate-* utilities. */
-	--animate-fade-in: fade-in var(--duration-base, 200ms) var(--ease-out-expo);
+	--animate-fade-in: fade-in var(--duration-base, 200ms)
+		var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
 	--animate-fade-out: fade-out var(--duration-fast, 120ms)
-		var(--ease-in-out-soft);
+		var(--ease-in-out-soft, cubic-bezier(0.4, 0, 0.2, 1));
 	/* Slides are named by direction of TRAVEL: slide-left moves leftward
 	   (enters from the right), slide-up moves upward (enters from below). */
-	--animate-slide-up: slide-up var(--duration-slow, 350ms) var(--ease-out-expo);
+	--animate-slide-up: slide-up var(--duration-slow, 350ms)
+		var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
 	--animate-slide-down: slide-down var(--duration-slow, 350ms)
-		var(--ease-out-expo);
+		var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
 	--animate-slide-left: slide-left var(--duration-slow, 350ms)
-		var(--ease-out-expo);
+		var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
 	--animate-slide-right: slide-right var(--duration-slow, 350ms)
-		var(--ease-out-expo);
-	--animate-scale-in: scale-in var(--duration-base, 200ms) var(--ease-out-expo);
+		var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+	--animate-scale-in: scale-in var(--duration-base, 200ms)
+		var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
 	--animate-scale-out: scale-out var(--duration-fast, 120ms)
-		var(--ease-in-out-soft);
+		var(--ease-in-out-soft, cubic-bezier(0.4, 0, 0.2, 1));
 	/* Loading states. */
 	--animate-shimmer: shimmer 2s linear infinite;
 	/* Indeterminate progress — a 40%-wide bar sweeping the track. */
-	--animate-progress-sweep: progress-sweep 1.4s var(--ease-in-out-soft) infinite;
-	--animate-progress-sweep-rtl: progress-sweep-rtl 1.4s var(--ease-in-out-soft)
-		infinite;
+	--animate-progress-sweep: progress-sweep 1.4s
+		var(--ease-in-out-soft, cubic-bezier(0.4, 0, 0.2, 1)) infinite;
+	--animate-progress-sweep-rtl: progress-sweep-rtl 1.4s
+		var(--ease-in-out-soft, cubic-bezier(0.4, 0, 0.2, 1)) infinite;
 
 	/* Ambient pulse for the ambient-gradient utility. */
 	--animate-pulse-gradient: pulse-gradient 6s ease-in-out infinite;

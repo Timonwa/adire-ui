@@ -1,19 +1,21 @@
 /**
  * Every vocabulary the components share: what each prop word means in classes.
  *
- * This is the file to edit to restyle the library as a whole. Change `RADII.md` here
- * and every component's `radius="md"` follows; change `GAP.lg` and every collection
- * that spaces its items by `lg` follows. Nothing needs touching component by
- * component.
+ * Edit here to change which token a word points at: send `RADII.md` to a larger step
+ * and every component's `radius="md"` follows; send `GAP.lg` somewhere else and every
+ * collection spaced by `lg` follows. To change what the steps are *worth* — rounder,
+ * denser, larger type — edit the theme instead; that is a look, not a vocabulary.
  *
  * Three layers, and this is the middle one:
  *
- *   1. `styles/themes/*.css`  — the values: colours, radii, durations, as CSS tokens
+ *   1. `styles/themes/*.css`  — what the look is worth: the palette, the radius scale,
+ *                               the density multiplier, the type scale, fonts, depth
  *   2. this file              — which token each prop word maps to, as classes
  *   3. the components         — which of those words they accept
  *
- * So a new brand colour is layer 1, a squarer look across the library is layer 2, and
- * a component that should refuse `pill` is layer 3.
+ * A new brand colour is layer 1, and so is a squarer or denser look. Layer 2 names the
+ * step `md`; layer 1 sets what `md` is worth. A component that should refuse `pill` is
+ * layer 3.
  *
  * The maps are TypeScript rather than CSS because Tailwind compiles the classes it
  * finds in source: a class name has to appear here as a literal string to exist at
@@ -41,9 +43,8 @@ export const TONES = [
 export type Tone = (typeof TONES)[number];
 
 /**
- * The rounding ladder, squarest first. The array is the ladder's order and the record
- * below is what each step means in classes — a story or a doc that has to show every
- * step reads this rather than writing the list out again.
+ * The rounding ladder, squarest first: this array is its order, and the record below
+ * maps each step to its class.
  */
 export const RADIUS_STEPS = [
 	"none",
@@ -60,8 +61,9 @@ export const RADIUS_STEPS = [
 export type Radius = (typeof RADIUS_STEPS)[number];
 
 /**
- * `full` is a circle, `pill` is a stadium — the difference matters on anything wider
- * than it is tall, which is why both exist.
+ * `full` is always a circle. `pill` is the roundest step the active theme allows — a
+ * stadium in a round theme, a modest corner in a square one. The two differ on anything
+ * wider than it is tall.
  */
 export const RADII: Record<Radius, string> = {
 	none: "rounded-none",
@@ -127,10 +129,9 @@ export const FOCUS_RING_INSET =
  * stays in the accessibility tree, so a screen reader still finds it and reports it as
  * unavailable.
  *
- * Both spellings dim, because both mean unavailable to the reader. Only the real
- * attribute drops the pointer: a control marked `aria-disabled` — a button mid-request
- * — has to stay focusable and hoverable, and swallows the activation in JavaScript
- * instead.
+ * Both spellings dim. Only the real attribute drops the pointer: a control marked
+ * `aria-disabled` stays focusable and hoverable, and swallows the activation in
+ * JavaScript instead.
  */
 export const DISABLED =
 	"disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50";
@@ -197,7 +198,7 @@ export const LIVE_ROLES: Record<Live, "alert" | "status" | undefined> = {
 };
 
 /** The surface every overlay panel is drawn on. */
-export const PANEL = "border border-border bg-surface-raised shadow-lg";
+export const PANEL = "border border-border bg-surface-raised shadow-3";
 
 /** The scrim behind a modal. `::backdrop` is the platform's own element. */
 export const SCRIM = "backdrop:bg-overlay";

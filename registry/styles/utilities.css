@@ -60,7 +60,7 @@
 	&:focus-visible {
 		outline: 2px solid var(--color-accent);
 		outline-offset: 3px;
-		border-radius: 0.75rem;
+		border-radius: var(--radius-xl);
 	}
 }
 
@@ -128,10 +128,10 @@
 /* Hover lift for interactive cards. */
 @utility hover-lift {
 	transition:
-		transform 350ms var(--ease-out-expo),
-		box-shadow 350ms var(--ease-out-expo),
-		border-color 350ms ease-out,
-		background 350ms ease-out;
+		transform var(--duration-slow) var(--ease-out-expo),
+		box-shadow var(--duration-slow) var(--ease-out-expo),
+		border-color var(--duration-slow) var(--ease-out-expo),
+		background var(--duration-slow) var(--ease-out-expo);
 	will-change: transform;
 
 	&:hover {
@@ -142,6 +142,6 @@
 
 	&:active {
 		transform: translateY(0);
-		transition-duration: 120ms;
+		transition-duration: var(--duration-fast);
 	}
 }

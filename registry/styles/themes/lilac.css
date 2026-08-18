@@ -1,9 +1,29 @@
-/* Theme: lilac — muted purple with dusty rose, on lilac-tinted foundations.
-   Each theme is a worked example of a project's design system built ON TOP of
-   Tailwind: the brand registers role-named ramps (primary, secondary,
-   foundation) as real Tailwind tokens next to Tailwind's untouched defaults,
-   and a semantic layer (light + dark) maps roles onto them. Components style
-   against SEMANTIC tokens only. */
+/* Theme: lilac — muted purple with dusty rose, round corners, roomy spacing, a serif
+   display face.
+
+   Holds every value the look is made of:
+
+     Colour      the brand ramps (primary, secondary, foundation), the status hues,
+                 the decorative tints, and the semantic layer over them, in a light
+                 block and a dark one
+     Roundness   --radius and the steps derived from it, plus --radius-pill
+     Density     --spacing, the multiplier behind every padding, gap and control
+                 height: h-10 is calc(var(--spacing) * 10)
+     Type        --type-root and --type-ratio and the steps derived from them, the
+                 three font stacks, the weights, and the h1–h6 scale (--heading-*)
+     Depth       --depth-y / --depth-blur / --depth-alpha and the elevation ramp
+     Motion      --duration-base and its multiples, --ease-* curves
+     Layering    --z-* for the overlay ramp
+
+   Border widths and breakpoints are not here: Tailwind fixes `border` at 1px, and
+   breakpoints are shared by every theme.
+
+   Copy this file and point themes.css at it to add a theme. Single-value changes go
+   in overrides.css, which survives a theme switch.
+
+   Structure: layer 1 registers the brand on top of Tailwind (additive, except the
+   font wiring), layer 2 maps it onto semantic roles, and @theme inline at the end
+   exposes those roles as utilities. Components style against SEMANTIC tokens only. */
 
 /* ============================================================
    Layer 1 — The brand, registered on top of Tailwind. Everything here is
@@ -19,9 +39,9 @@
 		var(--font-family, ui-sans-serif), ui-sans-serif, system-ui, sans-serif,
 		"Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	--font-display:
-		var(--font-family-display, var(--font-family, ui-sans-serif)),
-		ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
-		"Segoe UI Symbol", "Noto Color Emoji";
+		var(--font-family-display, var(--font-family, "Iowan Old Style")),
+		"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif,
+		"Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	--font-mono:
 		var(--font-family-mono, ui-monospace), ui-monospace, SFMono-Regular, Menlo,
 		Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -130,8 +150,125 @@
 	--color-tint-10: #c05f8f;
 	--color-tint-11: #d05348;
 
-	/* Radius — Tailwind's default rounded-* scale stays intact; pill is additive. */
+	/* ---- The look, one seed per group -------------------------------------------
+	   Each step below is calculated from a seed. Changing a seed moves its whole group;
+	   pinning a step to a literal takes that step out of the arithmetic.
+	   ---------------------------------------------------------------------------- */
+
+	/* ---- SEEDS ---- */
+
+	/* Multiplied by every radius step. */
+	--radius: 0.75rem;
+	/* Multiplied by every padding, gap and control height: h-10 is
+	   calc(var(--spacing) * 10). */
+	--spacing: 0.25rem;
+	/* Body size, and the ratio between neighbouring type steps. */
+	--type-root: 1rem;
+	--type-ratio: 1.15;
+	/* Body line height, and the amount subtracted from it per step up. */
+	--prose-leading: 1.65;
+	--type-tighten: 0.11;
+	/* Offset, blur and opacity of a raised surface's shadow. */
+	--depth-y: 4px;
+	--depth-blur: 12px;
+	--depth-alpha: 0.1;
+	/* The base clock; fast and slow are multiples of it. */
+	--duration-base: 200ms;
+
+	/* Multiplied by every panel width: a dialog's max-w-md, a popover's width. */
+	--panel-scale: 1;
+	/* The overlay's backdrop blur. */
+	--blur-sm: 8px;
+
+	/* Set directly rather than derived: the roundest shape this theme uses, and the
+	   smallest text size it allows. */
 	--radius-pill: 3.125rem;
+	--type-floor: 0.6875rem;
+
+	/* ---- DERIVED ---- */
+
+	/* Radius steps, as multiples of --radius. */
+	--radius-xs: calc(var(--radius) * 0.33);
+	--radius-sm: calc(var(--radius) * 0.5);
+	--radius-md: var(--radius);
+	--radius-lg: calc(var(--radius) * 1.33);
+	--radius-xl: calc(var(--radius) * 1.67);
+	--radius-2xl: calc(var(--radius) * 2);
+	--radius-3xl: calc(var(--radius) * 2.67);
+
+	/* Type steps, as powers of --type-ratio; line height tightens one notch per step
+	   above the body size, floored at 1. */
+	--text-2xs: var(--type-floor);
+	--text-2xs--line-height: var(--prose-leading);
+	--text-xs: calc(var(--type-root) / (var(--type-ratio) * var(--type-ratio)));
+	--text-xs--line-height: var(--prose-leading);
+	--text-sm: calc(var(--type-root) / (var(--type-ratio)));
+	--text-sm--line-height: var(--prose-leading);
+	--text-base: var(--type-root);
+	--text-base--line-height: var(--prose-leading);
+	--text-lg: calc(var(--type-root) * var(--type-ratio));
+	--text-lg--line-height: max(
+		1,
+		calc(var(--prose-leading) - 1 * var(--type-tighten))
+	);
+	--text-xl: calc(var(--type-root) * var(--type-ratio) * var(--type-ratio));
+	--text-xl--line-height: max(
+		1,
+		calc(var(--prose-leading) - 2 * var(--type-tighten))
+	);
+	--text-2xl: calc(
+		var(--type-root) * var(--type-ratio) * var(--type-ratio) * var(--type-ratio)
+	);
+	--text-2xl--line-height: max(
+		1,
+		calc(var(--prose-leading) - 3 * var(--type-tighten))
+	);
+	--text-3xl: calc(
+		var(--type-root) * var(--type-ratio) * var(--type-ratio) *
+			var(--type-ratio) * var(--type-ratio)
+	);
+	--text-3xl--line-height: max(
+		1,
+		calc(var(--prose-leading) - 4 * var(--type-tighten))
+	);
+	--text-4xl: calc(
+		var(--type-root) * var(--type-ratio) * var(--type-ratio) *
+			var(--type-ratio) * var(--type-ratio) * var(--type-ratio)
+	);
+	--text-4xl--line-height: max(
+		1,
+		calc(var(--prose-leading) - 5 * var(--type-tighten))
+	);
+
+	/* Panel widths, as multiples of --panel-scale. */
+	--container-xs: calc(20rem * var(--panel-scale));
+	--container-sm: calc(24rem * var(--panel-scale));
+	--container-md: calc(28rem * var(--panel-scale));
+	--container-lg: calc(32rem * var(--panel-scale));
+	--container-xl: calc(36rem * var(--panel-scale));
+	--container-2xl: calc(42rem * var(--panel-scale));
+	--container-3xl: calc(48rem * var(--panel-scale));
+	--container-4xl: calc(56rem * var(--panel-scale));
+	--container-5xl: calc(64rem * var(--panel-scale));
+	--container-6xl: calc(72rem * var(--panel-scale));
+
+	/* Fast and slow, as multiples of --duration-base. */
+	--duration-fast: calc(var(--duration-base) * 0.6);
+	--duration-slow: calc(var(--duration-base) * 1.75);
+
+	/* The weights the library styles against. Tailwind's other five — thin,
+	   extralight, light, extrabold, black — keep their own values. */
+	--font-weight-normal: 400;
+	--font-weight-medium: 500;
+	--font-weight-semibold: 600;
+	--font-weight-bold: 700;
+
+	/* Easing. Read by every animate-* utility and transition in the library, so the
+	   theme decides how movement feels, not only how long it takes. */
+	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-in-out-soft: cubic-bezier(0.4, 0, 0.2, 1);
+	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* ============================================================
@@ -159,8 +296,6 @@
 	--muted: var(--color-foundation-700);
 	--subtle: var(--color-foundation-600);
 	--disabled: var(--color-foundation-400);
-	--on-accent: #ffffff;
-	--on-danger: #ffffff;
 	--link: var(--accent);
 	--link-hover: var(--accent-strong);
 
@@ -178,15 +313,14 @@
 	--border-strong: var(--color-foundation-500);
 	--border-focus: var(--color-primary-600);
 
-	/* Interactive. */
-	--accent: var(--color-primary-600);
-	--accent-strong: var(--color-primary-700);
-	--accent-soft: rgba(124, 91, 131, 0.14);
-	--danger: var(--color-danger-600);
-
 	/* Tone semantics — one slot set per tone so components (Button, Badge, Chip)
 	   speak variant × tone without touching primitives. Soft tints via
 	   color-mix so themes need no extra literals. */
+	--accent: var(--color-primary-600);
+	--accent-strong: var(--color-primary-700);
+	--accent-soft: rgba(124, 91, 131, 0.14);
+	--on-accent: #ffffff;
+
 	--secondary: var(--color-secondary-600);
 	--secondary-strong: var(--color-secondary-700);
 	--secondary-soft: color-mix(
@@ -216,8 +350,10 @@
 	--warning-soft: color-mix(in srgb, var(--color-warning-500) 20%, transparent);
 	--on-warning: var(--color-warning-950);
 
+	--danger: var(--color-danger-600);
 	--danger-strong: var(--color-danger-700);
 	--danger-soft: color-mix(in srgb, var(--color-danger-600) 14%, transparent);
+	--on-danger: #ffffff;
 
 	--info: var(--color-info-600);
 	--info-strong: var(--color-info-700);
@@ -251,14 +387,23 @@
 	/* Shadows — elevation ramp + purpose shadows, tinted to the primary hue. Raw
 	   names differ from the utility names (--elevation-*, --*-shadow) so the
 	   @theme inline mapping below can't be circular. */
-	--elevation-1: 0 1px 3px rgba(124, 91, 131, 0.08);
-	--elevation-2: 0 4px 12px rgba(124, 91, 131, 0.1);
-	--elevation-3: 0 10px 32px rgba(124, 91, 131, 0.12);
-	--elevation-4: 0 18px 46px rgba(124, 91, 131, 0.18);
+	/* The hue every shadow in this scope is drawn in. */
+	--shadow-hue: 124, 91, 131;
+	--elevation-1: 0 calc(var(--depth-y) * 0.25) calc(var(--depth-blur) * 0.25)
+		rgba(var(--shadow-hue), calc(var(--depth-alpha) * 0.8));
+	--elevation-2: 0 calc(var(--depth-y) * 1) calc(var(--depth-blur) * 1)
+		rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1));
+	--elevation-3: 0 calc(var(--depth-y) * 2.5) calc(var(--depth-blur) * 2.67)
+		rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.2));
+	--elevation-4: 0 calc(var(--depth-y) * 4.5) calc(var(--depth-blur) * 3.83)
+		rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.8));
 	--glass-shadow: var(--elevation-3);
-	--hover-shadow: 0 14px 32px rgba(124, 91, 131, 0.22);
-	--cta-shadow: 0 6px 18px rgba(124, 91, 131, 0.3);
-	--cta-hover-shadow: 0 12px 26px rgba(124, 91, 131, 0.4);
+	--hover-shadow: 0 calc(var(--depth-y) * 3.5) calc(var(--depth-blur) * 2.7)
+		rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.6));
+	--cta-shadow: 0 calc(var(--depth-y) * 1.5) calc(var(--depth-blur) * 1.5)
+		rgba(var(--shadow-hue), calc(var(--depth-alpha) * 2.4));
+	--cta-hover-shadow: 0 calc(var(--depth-y) * 3) calc(var(--depth-blur) * 2.2)
+		rgba(var(--shadow-hue), calc(var(--depth-alpha) * 3.2));
 
 	/* Ambient gradient — a slow-drifting tinted glow behind an element	   (consumed by the ambient-gradient utility); shared by light and dark. */
 	--gradient-ambient: linear-gradient(
@@ -268,10 +413,20 @@
 		rgba(124, 91, 131, 0.3) 100%
 	);
 
-	/* Motion durations — one clock for every component. */
-	--duration-fast: 120ms;
-	--duration-base: 200ms;
-	--duration-slow: 350ms;
+	/* Headings. typography.css reads these, so the unstyled h1–h6 — what markdown and
+	   any CMS content renders as — is this theme's decision too. */
+	--heading-weight: 700;
+	--heading-leading: 1.2;
+	--heading-1: clamp(2rem, 1.5rem + 2.5vw, 3rem);
+	--heading-1-tracking: -0.02em;
+	--heading-2: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
+	--heading-2-tracking: -0.015em;
+	--heading-3: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
+	--heading-3-tracking: -0.01em;
+	--heading-4: 1.125rem;
+	--heading-5: 1rem;
+	/* Body copy's line height — the single biggest lever on how dense prose reads. */
+	--prose-leading: 1.65;
 
 	/* Z-index ramp — overlays never fight. */
 	--z-sticky: 100;
@@ -300,8 +455,6 @@
 	--muted: #9b8fa2;
 	--subtle: var(--color-foundation-400);
 	--disabled: var(--color-foundation-700);
-	--on-accent: #15101a;
-	--on-danger: #2b0908;
 	--link: var(--accent);
 	--link-hover: var(--accent-strong);
 
@@ -321,7 +474,7 @@
 	--accent: var(--color-primary-400);
 	--accent-strong: var(--color-primary-300);
 	--accent-soft: rgba(176, 146, 184, 0.16);
-	--danger: var(--color-danger-400);
+	--on-accent: #15101a;
 
 	--secondary: var(--color-secondary-400);
 	--secondary-strong: var(--color-secondary-300);
@@ -351,8 +504,10 @@
 	--warning-soft: color-mix(in srgb, var(--color-warning-400) 16%, transparent);
 	--on-warning: var(--color-warning-950);
 
+	--danger: var(--color-danger-400);
 	--danger-strong: var(--color-danger-300);
 	--danger-soft: color-mix(in srgb, var(--color-danger-400) 16%, transparent);
+	--on-danger: #2b0908;
 
 	--info: var(--color-info-400);
 	--info-strong: var(--color-info-300);
@@ -372,13 +527,21 @@
 	--info-border: var(--color-info-800);
 	--info-text: var(--color-info-300);
 
-	--elevation-1: 0 1px 3px rgba(0, 0, 0, 0.35);
-	--elevation-2: 0 4px 12px rgba(0, 0, 0, 0.4);
-	--elevation-3: 0 10px 32px rgba(0, 0, 0, 0.45);
-	--elevation-4: 0 18px 46px rgba(0, 0, 0, 0.55);
-	--hover-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
-	--cta-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
-	--cta-hover-shadow: 0 12px 26px rgba(0, 0, 0, 0.5);
+	--shadow-hue: 0, 0, 0;
+	--elevation-1: 0 calc(var(--depth-y) * 0.25) calc(var(--depth-blur) * 0.25)
+		rgba(var(--shadow-hue), calc(var(--depth-alpha) * 0.8));
+	--elevation-2: 0 calc(var(--depth-y) * 1) calc(var(--depth-blur) * 1)
+		rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1));
+	--elevation-3: 0 calc(var(--depth-y) * 2.5) calc(var(--depth-blur) * 2.67)
+		rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.2));
+	--elevation-4: 0 calc(var(--depth-y) * 4.5) calc(var(--depth-blur) * 3.83)
+		rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.8));
+	--hover-shadow: 0 calc(var(--depth-y) * 3.5) calc(var(--depth-blur) * 2.7)
+		rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.6));
+	--cta-shadow: 0 calc(var(--depth-y) * 1.5) calc(var(--depth-blur) * 1.5)
+		rgba(var(--shadow-hue), calc(var(--depth-alpha) * 2.4));
+	--cta-hover-shadow: 0 calc(var(--depth-y) * 3) calc(var(--depth-blur) * 2.2)
+		rgba(var(--shadow-hue), calc(var(--depth-alpha) * 3.2));
 }
 
 /* Expose semantics as Tailwind utilities (bg-accent, text-muted, border-border,
