@@ -34,6 +34,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** A scrim over the page: dims, blurs, and carries no semantics of its own. */
 export const Default: Story = {};
 
 /** All three scrim strengths. */
@@ -55,6 +56,38 @@ export const Opacities: Story = {
 			))}
 		</div>
 	),
+};
+
+/** visible=false renders nothing at all. */
+export const Hidden: Story = {
+	args: { visible: false },
+	play: async ({ canvasElement }) => {
+		await expect(
+			canvasElement.querySelector('[role="presentation"]'),
+		).toBeNull();
+	},
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * The scrim is presentational: it dims the page without becoming a thing a screen
+ * reader has to walk past. Whatever it covers is made unreachable by the dialog or
+ * drawer above it, not by the overlay.
+ */
+export const NotAnnounced: Story = {
+	play: async ({ canvasElement }) => {
+		const scrim = canvasElement.querySelector('[role="presentation"]');
+		await expect(scrim).not.toBeNull();
+		/* Nothing nameable and no focus stop — presentation carries no semantics. */
+		await expect(scrim).not.toHaveAttribute("aria-label");
+		await expect(scrim).not.toHaveAttribute("tabindex");
+	},
 };
 
 function DismissDemo() {
@@ -84,15 +117,5 @@ export const ClickToDismiss: Story = {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByTestId("scrim"));
 		await expect(canvas.queryByTestId("scrim")).not.toBeInTheDocument();
-	},
-};
-
-/** visible=false renders nothing at all. */
-export const Hidden: Story = {
-	args: { visible: false },
-	play: async ({ canvasElement }) => {
-		await expect(
-			canvasElement.querySelector('[role="presentation"]'),
-		).toBeNull();
 	},
 };

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { DataGrid } from "@/components/ui/blocks/data-grid";
@@ -9,6 +10,8 @@ import {
 } from "@/components/ui/blocks/card";
 import { Badge } from "@/components/ui/base/badge";
 import { Skeleton } from "@/components/ui/base/skeleton";
+import { GAPS } from "@/lib/utils/scales";
+import { PAGINATION_VARIANTS } from "@/components/ui/blocks/pagination";
 
 interface Order {
 	id: string;
@@ -99,7 +102,7 @@ const meta = {
 		},
 		gap: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...GAPS],
 			description: "Space between items",
 		},
 		loading: { control: "boolean" },
@@ -116,11 +119,15 @@ const meta = {
 			description: "Set it and the caller owns the page",
 		},
 		totalRows: { control: false, description: "Needed when the server pages" },
+		hasNextPage: {
+			control: false,
+			description: "Stands in for totalRows when the API reports no count",
+		},
 		onPageChange: { control: false },
 		onRowsPerPageChange: { control: false },
 		paginationVariant: {
 			control: "inline-radio",
-			options: ["numbers", "summary", "worded"],
+			options: [...PAGINATION_VARIANTS],
 		},
 		pageHref: { control: false },
 		linkAs: { control: false },
@@ -140,6 +147,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * The same data a table would show, drawn as your own cards — a real list, so the
+ * count is announced.
+ */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -195,6 +206,7 @@ export const Empty: Story = {
 	},
 };
 
+/** Replace the empty line with a card of your own, and no empty list is left behind. */
 export const EmptyOverridden: Story = {
 	args: {
 		items: [],
@@ -215,10 +227,14 @@ export const EmptyOverridden: Story = {
 	},
 };
 
+/**
+ * Space between cards. The grid reflows to fit, so the gap changes how many fit per
+ * row.
+ */
 export const Gaps: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "2rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((gap) => (
+			{GAPS.map((gap) => (
 				<div key={gap} style={{ display: "grid", gap: "0.5rem" }}>
 					<p className="font-semibold text-muted">gap={gap}</p>
 					<DataGrid
@@ -254,6 +270,69 @@ export const Paginated: Story = {
  * and inert, so a page change neither empties the grid nor lets them click a card
  * that is about to be replaced.
  */
+/**
+ * A server that pages: pass the current page, that page's items, and `totalRows`.
+ * The grid stops slicing and the count line comes from the total the server gave.
+ */
+export const ServerPaged: Story = {
+	render: function Render(args) {
+		const perPage = 2;
+		const [page, setPage] = useState(2);
+		return (
+			<DataGrid
+				{...args}
+				items={ORDERS.slice((page - 1) * perPage, page * perPage)}
+				page={page}
+				rowsPerPage={perPage}
+				totalRows={ORDERS.length}
+				onPageChange={setPage}
+			/>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("3\u20134 of 5")).toBeVisible();
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Previous page" }),
+		);
+		await expect(canvas.getByText("1\u20132 of 5")).toBeVisible();
+	},
+};
+
+/**
+ * An API that returns a `has_next` flag and no count, as GitHub and Stripe do.
+ * Pass `hasNextPage` instead of `totalRows`: the count line drops the total it
+ * cannot know, and the control keeps to Previous/Next since page numbers would
+ * have to be invented.
+ */
+export const ServerPagedWithoutATotal: Story = {
+	render: function Render(args) {
+		const perPage = 2;
+		const [page, setPage] = useState(1);
+		return (
+			<DataGrid
+				{...args}
+				items={ORDERS.slice((page - 1) * perPage, page * perPage)}
+				page={page}
+				rowsPerPage={perPage}
+				hasNextPage={page * perPage < ORDERS.length}
+				onPageChange={setPage}
+			/>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		/* A range, with no "of 5" — the server never said how many there are. */
+		await expect(canvas.getByText("1\u20132")).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+		await expect(canvas.getByText("3\u20134")).toBeVisible();
+	},
+};
+
+/**
+ * The cards a reader was looking at stay put, dimmed and inert, while the next page
+ * arrives.
+ */
 export const Fetching: Story = {
 	args: { fetching: true, rowsPerPage: 3 },
 	play: async ({ canvasElement }) => {
@@ -263,5 +342,40 @@ export const Fetching: Story = {
 		await expect(
 			canvas.getByRole("list", { name: "Orders" }).closest("[inert]"),
 		).not.toBeNull();
+	},
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * A real list with a name, so a screen reader says "list, 5 items" and can jump
+ * between them — the cards inside are the consumer's, but the collection around
+ * them is a list either way.
+ */
+export const NamedListOfItems: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const list = canvas.getByRole("list", { name: "Orders" });
+		await expect(within(list).getAllByRole("listitem")).toHaveLength(5);
+		/* Not aria-busy when settled, so nothing is announced as loading. */
+		await expect(list).not.toHaveAttribute("aria-busy", "true");
+	},
+};
+
+/** The page bar is reachable and operable by keyboard, like the table's own. */
+export const KeyboardOperatesThePageBar: Story = {
+	args: { rowsPerPage: 2 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const next = canvas.getByRole("button", { name: "Next page" });
+		next.focus();
+		await expect(next).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect(canvas.getByText("3\u20134 of 5")).toBeVisible();
 	},
 };

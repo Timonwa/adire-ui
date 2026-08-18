@@ -4,6 +4,7 @@ import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/components/ui/base/button";
 import { Input } from "@/components/ui/base/input";
 import { SidePanel } from "@/components/ui/blocks/side-panel";
+import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
 	title: "Blocks/Overlay/SidePanel",
@@ -34,7 +35,7 @@ const meta = {
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 		},
 		showClose: { control: "boolean" },
 		closeOnBackdrop: { control: "boolean" },
@@ -78,6 +79,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A sheet from the edge, on the platform's top layer, so the page behind it goes inert
+ * without any effort.
+ */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -93,14 +98,17 @@ export const FromTheStart: Story = {
 	args: { edge: "start" },
 };
 
+/** Down from the top edge — a command palette, a notification tray. */
 export const FromTheTop: Story = {
 	args: { edge: "top", size: "sm" },
 };
 
+/** Up from the bottom, which is the sheet a phone expects. */
 export const FromTheBottom: Story = {
 	args: { edge: "bottom", size: "sm" },
 };
 
+/** A wide sheet, for a form or a detail view that needs real room. */
 export const Wide: Story = {
 	args: { size: "xl" },
 };
@@ -112,9 +120,9 @@ export const HiddenTitle: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** Named by its own heading, so the name and the visible title cannot drift apart. */

@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { DualToggle } from "@/components/ui/base/dual-toggle";
+import { SIZES, TONES } from "@/lib/utils/scales";
 
 const BILLING: [
 	{ value: string; label: string },
@@ -25,20 +26,12 @@ const meta = {
 		label: { control: "text", description: "Group name for assistive tech" },
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 			description: "Track color when the end option is selected",
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Track, thumb, and label size",
 		},
 		disabled: { control: "boolean" },
@@ -76,20 +69,14 @@ export const Default: Story = {
 	},
 };
 
+/**
+ * The tone paints the selected half only; the unselected half stays neutral so the
+ * choice reads at a glance.
+ */
 export const Tones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
-			{(
-				[
-					"primary",
-					"secondary",
-					"neutral",
-					"success",
-					"warning",
-					"danger",
-					"info",
-				] as const
-			).map((tone) => (
+			{TONES.map((tone) => (
 				<DualToggle
 					{...args}
 					key={tone}
@@ -102,10 +89,14 @@ export const Tones: Story = {
 	),
 };
 
+/**
+ * Both halves scale as one control, which keeps the switch from splitting into two
+ * buttons.
+ */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<DualToggle
 					{...args}
 					key={size}
@@ -118,6 +109,10 @@ export const Sizes: Story = {
 	),
 };
 
+/**
+ * Neither half can be chosen, and both stay announced so the current one is still
+ * readable.
+ */
 export const Disabled: Story = {
 	args: { disabled: true, value: "yearly" },
 	play: async ({ canvasElement }) => {
@@ -130,9 +125,9 @@ export const Disabled: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** It is a choice, not a switch: a named radiogroup with two radios. */

@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Radio, RadioGroup } from "@/components/ui/base/radio";
+import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
 	title: "Base/Radio",
@@ -19,20 +20,12 @@ const meta = {
 		},
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 			description: "Dot color via accent-color, inherited by every option",
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Control and text size, inherited by every option",
 		},
 		orientation: {
@@ -52,6 +45,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** A named group, so a screen reader announces the question before the options. */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -92,6 +86,7 @@ export const Controlled: Story = {
 	},
 };
 
+/** For two or three short options that read as one line — sizes, a billing cycle. */
 export const Horizontal: Story = {
 	args: { orientation: "horizontal", label: "Size" },
 	render: (args) => (
@@ -103,21 +98,25 @@ export const Horizontal: Story = {
 	),
 };
 
+/**
+ * HTML has no required fieldset, so the group marks every radio in it — one required
+ * radio is what makes the whole group required. The asterisk sits on the legend.
+ */
+export const Required: Story = {
+	args: { required: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		for (const radio of canvas.getAllByRole("radio")) {
+			await expect(radio).toBeRequired();
+		}
+	},
+};
+
 /** Every tone (each group pre-selected to show the dot color). */
 export const Tones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1rem" }}>
-			{(
-				[
-					"primary",
-					"secondary",
-					"neutral",
-					"success",
-					"warning",
-					"danger",
-					"info",
-				] as const
-			).map((tone) => (
+			{TONES.map((tone) => (
 				<RadioGroup {...args} key={tone} tone={tone} label={tone}>
 					<Radio value="a" label="Selected" defaultChecked />
 					<Radio value="b" label="Unselected" />
@@ -127,10 +126,11 @@ export const Tones: Story = {
 	),
 };
 
+/** Control and label together, matched to the other form controls at the same step. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<RadioGroup {...args} key={size} size={size} label={`Size ${size}`}>
 					<Radio value="a" label="Option" defaultChecked />
 				</RadioGroup>
@@ -152,9 +152,9 @@ export const DisabledGroup: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /**

@@ -2,6 +2,13 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { CtaBanner } from "@/components/ui/blocks/cta-banner";
 import { Button } from "@/components/ui/base/button";
+import { ELEVATION_STEPS } from "@/components/ui/blocks/card";
+import {
+	PASSIVE_VARIANTS,
+	RADIUS_STEPS,
+	SIZES,
+	TONES,
+} from "@/lib/utils/scales";
 
 const ACTIONS = (
 	<>
@@ -48,40 +55,21 @@ const meta = {
 			control: "boolean",
 			description: "Slow ambient glow behind it",
 		},
-		variant: { control: "select", options: ["solid", "soft", "outline"] },
+		variant: { control: "select", options: [...PASSIVE_VARIANTS] },
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Padding and text scale",
 		},
 		radius: {
 			control: "select",
-			options: [
-				"none",
-				"xs",
-				"sm",
-				"md",
-				"lg",
-				"xl",
-				"2xl",
-				"3xl",
-				"full",
-				"pill",
-			],
+			options: [...RADIUS_STEPS],
 		},
-		elevation: { control: "select", options: ["none", "1", "2", "3", "4"] },
+		elevation: { control: "select", options: [...ELEVATION_STEPS] },
 	},
 	parameters: { layout: "padded" },
 } satisfies Meta<typeof CtaBanner>;
@@ -89,6 +77,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A section that asks for one thing, with a real heading so it appears in the page
+ * outline.
+ */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -112,6 +104,10 @@ export const HeadingLevel: Story = {
 	},
 };
 
+/**
+ * Stacked and centred, for a banner that stands alone between sections rather than
+ * inside a column.
+ */
 export const Centered: Story = {
 	args: { align: "center" },
 };
@@ -121,6 +117,10 @@ export const WithGradient: Story = {
 	args: { gradient: true, tone: "primary", variant: "soft", size: "xl" },
 };
 
+/**
+ * A solid fill takes over the section, so the actions inside it switch to neutral to
+ * stay legible.
+ */
 export const Solid: Story = {
 	args: {
 		variant: "solid",
@@ -133,10 +133,15 @@ export const Solid: Story = {
 	},
 };
 
+/** Heading and action alone, when the ask needs no explaining. */
 export const WithoutDescription: Story = {
 	args: { description: undefined },
 };
 
+/**
+ * An illustration beside the words. It is decoration, so it is hidden from assistive
+ * tech.
+ */
 export const WithMedia: Story = {
 	args: {
 		size: "lg",
@@ -157,30 +162,22 @@ export const WithMedia: Story = {
 	},
 };
 
-const ALL_TONES = [
-	"primary",
-	"secondary",
-	"neutral",
-	"success",
-	"warning",
-	"danger",
-	"info",
-] as const;
-
+/** Which colour family the section speaks in. */
 export const Tones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{ALL_TONES.map((tone) => (
+			{TONES.map((tone) => (
 				<CtaBanner {...args} key={tone} tone={tone} title={`${tone} banner`} />
 			))}
 		</div>
 	),
 };
 
+/** How the section is painted behind the words. */
 export const Variants: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(["solid", "soft", "outline"] as const).map((variant) => (
+			{PASSIVE_VARIANTS.map((variant) => (
 				<CtaBanner
 					{...args}
 					key={variant}
@@ -192,38 +189,48 @@ export const Variants: Story = {
 	),
 };
 
+/**
+ * Padding and type scale together — this is the knob for how much of the page the
+ * banner claims.
+ */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<CtaBanner {...args} key={size} size={size} title={`Size ${size}`} />
 			))}
 		</div>
 	),
 };
 
+/** Rounding; none makes it full-bleed against the sections above and below. */
 export const Radii: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(
-				[
-					"none",
-					"xs",
-					"sm",
-					"md",
-					"lg",
-					"xl",
-					"2xl",
-					"3xl",
-					"full",
-					"pill",
-				] as const
-			).map((radius) => (
+			{RADIUS_STEPS.map((radius) => (
 				<CtaBanner
 					{...args}
 					key={radius}
 					radius={radius}
 					title={`Radius ${radius}`}
+					description={undefined}
+				/>
+			))}
+		</div>
+	),
+};
+
+/** Lifts the banner off the page, for one sitting in content rather than full-bleed. */
+export const Elevations: Story = {
+	args: { variant: "outline" },
+	render: (args) => (
+		<div style={{ display: "grid", gap: "1.5rem" }}>
+			{ELEVATION_STEPS.map((elevation) => (
+				<CtaBanner
+					{...args}
+					key={elevation}
+					elevation={elevation}
+					title={`Elevation ${elevation}`}
 					description={undefined}
 				/>
 			))}

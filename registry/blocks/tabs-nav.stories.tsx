@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { TabsNav, type TabsNavItem } from "@/components/ui/blocks/tabs-nav";
+import { SIZES, TONES } from "@/lib/utils/scales";
 
 const ITEMS: TabsNavItem[] = [
 	{ value: "overview", label: "Overview", href: "/projects/1" },
@@ -28,20 +29,12 @@ const meta = {
 		linkAs: { control: false, description: "Router link component" },
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 			description: "Color of the current tab and its indicator",
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 		},
 		orientation: {
 			control: "inline-radio",
@@ -90,38 +83,32 @@ export const WithDisabledItem: Story = {
 	},
 };
 
+/** A column of links, for a settings sidebar. */
 export const Vertical: Story = {
 	args: { orientation: "vertical" },
 };
 
+/** The links share the container's width evenly. */
 export const FullWidth: Story = {
 	args: { fullWidth: true },
 };
 
+/** The colour family of the current link and its indicator. */
 export const Tones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1rem" }}>
-			{(
-				[
-					"primary",
-					"secondary",
-					"neutral",
-					"success",
-					"warning",
-					"danger",
-					"info",
-				] as const
-			).map((tone) => (
+			{TONES.map((tone) => (
 				<TabsNav {...args} key={tone} tone={tone} label={`${tone} nav`} />
 			))}
 		</div>
 	),
 };
 
+/** Link padding and text together. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<TabsNav {...args} key={size} size={size} label={`${size} nav`} />
 			))}
 		</div>
@@ -130,9 +117,9 @@ export const Sizes: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** Only the open route is marked; every other tab is an ordinary link. */

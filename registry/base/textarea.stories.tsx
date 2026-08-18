@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Textarea } from "@/components/ui/base/textarea";
+import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
 	title: "Base/Textarea",
@@ -24,7 +25,7 @@ const meta = {
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Padding and text size",
 		},
 		rows: { control: "number", description: "Initial visible rows" },
@@ -50,6 +51,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Label, control and message in one field, wired together. */
 export const Default: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -60,6 +62,7 @@ export const Default: Story = {
 	},
 };
 
+/** Guidance that is not an error, wired as a description. */
 export const WithDescription: Story = {
 	args: { description: "Markdown is supported." },
 	play: async ({ canvasElement }) => {
@@ -70,6 +73,7 @@ export const WithDescription: Story = {
 	},
 };
 
+/** The message is announced and the control is marked invalid. */
 export const WithError: Story = {
 	args: { error: "Release notes cannot be empty." },
 	play: async ({ canvasElement }) => {
@@ -109,10 +113,37 @@ export const AutoGrow: Story = {
 	},
 };
 
+/** Required on the control, with the asterisk on the label as the visual echo. */
+export const Required: Story = {
+	args: { required: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("textbox", { name: /Release notes/ }),
+		).toBeRequired();
+	},
+};
+
+/**
+ * Read-only, not disabled: the text still submits and stays selectable for copying —
+ * the shape a generated changelog or a licence block takes.
+ */
+export const ReadOnly: Story = {
+	args: { readOnly: true, defaultValue: "Generated from the commit log." },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const field = canvas.getByRole("textbox", { name: /Release notes/ });
+		await expect(field).toHaveAttribute("readonly");
+		field.focus();
+		await expect(field).toHaveFocus();
+	},
+};
+
+/** Text size and padding; the number of rows is yours to set. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1rem", width: "24rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<Textarea
 					{...args}
 					key={size}
@@ -125,6 +156,7 @@ export const Sizes: Story = {
 	),
 };
 
+/** Not editable and skipped by Tab, with the content still readable. */
 export const Disabled: Story = {
 	args: { disabled: true, defaultValue: "Locked content" },
 	play: async ({ canvasElement }) => {
@@ -137,9 +169,9 @@ export const Disabled: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** Reachable by Tab, and typing lands in it — no focus trap, no lost keystrokes. */

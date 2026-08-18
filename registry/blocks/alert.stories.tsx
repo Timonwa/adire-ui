@@ -2,6 +2,13 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Alert } from "@/components/ui/blocks/alert";
 import { Button } from "@/components/ui/base/button";
+import {
+	LIVE_LEVELS,
+	PASSIVE_VARIANTS,
+	RADIUS_STEPS,
+	SIZES,
+	TONES,
+} from "@/lib/utils/scales";
 
 const meta = {
 	title: "Blocks/Feedback/Alert",
@@ -23,46 +30,27 @@ const meta = {
 		},
 		variant: {
 			control: "select",
-			options: ["solid", "soft", "outline"],
+			options: [...PASSIVE_VARIANTS],
 			description: "How the banner is painted",
 		},
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 			description: "Which color family it speaks",
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Padding, text and icon size",
 		},
 		radius: {
 			control: "select",
-			options: [
-				"none",
-				"xs",
-				"sm",
-				"md",
-				"lg",
-				"xl",
-				"2xl",
-				"3xl",
-				"full",
-				"pill",
-			],
+			options: [...RADIUS_STEPS],
 			description: "Corner rounding",
 		},
 		live: {
 			control: "select",
-			options: ["off", "polite", "assertive"],
+			options: [...LIVE_LEVELS],
 			description: "How assertively a screen reader announces it on appearing",
 		},
 		dismissLabel: { control: "text" },
@@ -74,6 +62,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A message about the thing beside it, not about the page — that is what separates an
+ * alert from a banner.
+ */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -81,6 +73,7 @@ export const Default: Story = {
 	},
 };
 
+/** A title carries the outcome and the body carries what to do about it. */
 export const WithTitle: Story = {
 	args: {
 		title: "Payment failed",
@@ -127,6 +120,10 @@ export const AnnouncedAssertively: Story = {
 	},
 };
 
+/**
+ * Dismissible only when the message is not load-bearing: nothing the reader must act
+ * on should be closable.
+ */
 export const Dismissible: Story = {
 	args: { onDismiss: fn(), title: "Heads up", tone: "warning" },
 	play: async ({ args, canvasElement }) => {
@@ -137,6 +134,10 @@ export const Dismissible: Story = {
 	},
 };
 
+/**
+ * The way out, next to the problem. Two actions at most, or the message stops being
+ * scannable.
+ */
 export const WithActions: Story = {
 	args: {
 		tone: "warning",
@@ -164,20 +165,13 @@ export const CustomIcon: Story = {
 	},
 };
 
+/**
+ * Without the icon, for a short confirmation that does not need a glyph to be
+ * understood.
+ */
 export const WithoutIcon: Story = {
 	args: { icon: false, tone: "success", children: "Saved." },
 };
-
-const ALL_VARIANTS = ["solid", "soft", "outline"] as const;
-const ALL_TONES = [
-	"primary",
-	"secondary",
-	"neutral",
-	"success",
-	"warning",
-	"danger",
-	"info",
-] as const;
 
 /**
  * The full variant × tone matrix. Only the four semantic tones carry a default
@@ -186,9 +180,9 @@ const ALL_TONES = [
 export const VariantsAndTones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>
-			{ALL_VARIANTS.map((variant) => (
+			{PASSIVE_VARIANTS.map((variant) => (
 				<div key={variant} style={{ display: "grid", gap: "0.5rem" }}>
-					{ALL_TONES.map((tone) => (
+					{TONES.map((tone) => (
 						<Alert {...args} key={tone} variant={variant} tone={tone}>
 							{`${variant} · ${tone}`}
 						</Alert>
@@ -199,10 +193,11 @@ export const VariantsAndTones: Story = {
 	),
 };
 
+/** Padding, icon and text together. Match the density of what the alert sits inside. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<Alert {...args} key={size} size={size} onDismiss={fn()}>
 					{`Size ${size}`}
 				</Alert>
@@ -211,23 +206,11 @@ export const Sizes: Story = {
 	),
 };
 
+/** Rounding; none makes it sit flush inside a card or a table. */
 export const Radii: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(
-				[
-					"none",
-					"xs",
-					"sm",
-					"md",
-					"lg",
-					"xl",
-					"2xl",
-					"3xl",
-					"full",
-					"pill",
-				] as const
-			).map((radius) => (
+			{RADIUS_STEPS.map((radius) => (
 				<Alert {...args} key={radius} radius={radius}>
 					{`Radius ${radius}`}
 				</Alert>
@@ -238,9 +221,9 @@ export const Radii: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** "off" renders no live region, which is right for an alert already on the page. */

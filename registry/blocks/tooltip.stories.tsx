@@ -3,6 +3,11 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { IconButton } from "@/components/ui/base/icon-button";
 import { Button } from "@/components/ui/base/button";
 import { Tooltip } from "@/components/ui/blocks/tooltip";
+import { SIZES } from "@/lib/utils/scales";
+import {
+	ANCHOR_ALIGNS,
+	ANCHOR_SIDES,
+} from "@/components/ui/blocks/overlay-shared";
 
 const meta = {
 	title: "Blocks/Overlay/Tooltip",
@@ -24,12 +29,12 @@ const meta = {
 		children: { control: false, description: "The element it describes" },
 		side: {
 			control: "inline-radio",
-			options: ["top", "bottom", "start", "end"],
+			options: [...ANCHOR_SIDES],
 		},
-		align: { control: "inline-radio", options: ["start", "center", "end"] },
+		align: { control: "inline-radio", options: [...ANCHOR_ALIGNS] },
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 		},
 		delay: {
 			control: "number",
@@ -46,12 +51,17 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** A short description of the control it is attached to, on hover and on focus. */
 export const Default: Story = {};
 
+/**
+ * Which edge it prefers. It still flips to the opposite side when there is no room, so
+ * a tip near the viewport edge stays on screen.
+ */
 export const Sides: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "2rem" }}>
-			{(["top", "bottom", "start", "end"] as const).map((side) => (
+			{ANCHOR_SIDES.map((side) => (
 				<Tooltip {...args} key={side} side={side} content={`Shown at ${side}`}>
 					<Button variant="outline" tone="neutral">
 						{side}
@@ -62,10 +72,11 @@ export const Sides: Story = {
 	),
 };
 
+/** The tip's text and padding. Match the control it describes rather than the page. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<Tooltip {...args} key={size} size={size} content={`Size ${size}`}>
 					<Button variant="outline" tone="neutral" size={size}>
 						{size}
@@ -79,49 +90,6 @@ export const Sizes: Story = {
 /** No delay, for a control whose meaning is not obvious at a glance. */
 export const NoDelay: Story = {
 	args: { delay: 0 },
-};
-
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
-/** Focus shows it at once — a reader who tabbed here has already asked for it. */
-export const FocusShowsItImmediately: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		canvas.getByRole("button", { name: "Pending" }).focus();
-		/* findBy, not getBy: showing it is a state change, so the query has to wait. */
-		await expect(await canvas.findByRole("tooltip")).toBeVisible();
-	},
-};
-
-/** It describes the control, so a screen reader reads the name and then the tip. */
-export const DescribesTheControl: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole("button", { name: "Pending" });
-		trigger.focus();
-		const tip = await canvas.findByRole("tooltip");
-		await expect(trigger).toHaveAttribute("aria-describedby", tip.id);
-	},
-};
-
-/**
- * Escape dismisses it without moving the pointer, so a tip covering the text under it
- * can be cleared. WCAG 1.4.13 requires this of any hover-triggered content.
- */
-export const KeyboardEscapeDismisses: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole("button", { name: "Pending" });
-		trigger.focus();
-		await expect(await canvas.findByRole("tooltip")).toBeVisible();
-		await userEvent.keyboard("{Escape}");
-		await waitFor(() => expect(canvas.queryByRole("tooltip")).toBeNull());
-	},
 };
 
 /**
@@ -161,5 +129,48 @@ export const AsTheControlsName: Story = {
 			trigger.getAttribute("aria-labelledby") as string,
 		);
 		await expect(tip).toHaveTextContent("Archive order");
+	},
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** Focus shows it at once — a reader who tabbed here has already asked for it. */
+export const FocusShowsItImmediately: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		canvas.getByRole("button", { name: "Pending" }).focus();
+		/* findBy, not getBy: showing it is a state change, so the query has to wait. */
+		await expect(await canvas.findByRole("tooltip")).toBeVisible();
+	},
+};
+
+/** It describes the control, so a screen reader reads the name and then the tip. */
+export const DescribesTheControl: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const trigger = canvas.getByRole("button", { name: "Pending" });
+		trigger.focus();
+		const tip = await canvas.findByRole("tooltip");
+		await expect(trigger).toHaveAttribute("aria-describedby", tip.id);
+	},
+};
+
+/**
+ * Escape dismisses it without moving the pointer, so a tip covering the text under it
+ * can be cleared. WCAG 1.4.13 requires this of any hover-triggered content.
+ */
+export const KeyboardEscapeDismisses: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const trigger = canvas.getByRole("button", { name: "Pending" });
+		trigger.focus();
+		await expect(await canvas.findByRole("tooltip")).toBeVisible();
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(canvas.queryByRole("tooltip")).toBeNull());
 	},
 };

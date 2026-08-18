@@ -32,8 +32,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** A plain rule between two blocks of content. */
 export const Default: Story = {};
 
+/**
+ * A rule with words in it — the "OR" between two ways of signing in. The text is real
+ * content, so it stays readable to assistive tech.
+ */
 export const Labeled: Story = {
 	args: { label: "OR" },
 	play: async ({ canvasElement }) => {
@@ -75,9 +80,9 @@ export const AnnouncedAsSeparator: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** Decorative (default) — invisible to assistive tech. */

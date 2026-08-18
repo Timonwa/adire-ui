@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/components/ui/base/button";
 import { ErrorState } from "@/components/ui/blocks/error-state";
+import { LIVE_LEVELS, RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
+import { STATE_VARIANTS } from "@/components/ui/blocks/state-shared";
 
 const meta = {
 	title: "Blocks/Feedback/ErrorState",
@@ -26,13 +28,18 @@ const meta = {
 		onRetry: { control: false, description: "Shows the retry button" },
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 		},
 		variant: {
 			control: "inline-radio",
-			options: ["plain", "outline", "dashed"],
+			options: [...STATE_VARIANTS],
 		},
-		live: { control: "inline-radio", options: ["off", "polite", "assertive"] },
+		radius: {
+			control: "select",
+			options: [...RADIUS_STEPS],
+			description: "Applies to the outline and dashed variants",
+		},
+		live: { control: "inline-radio", options: [...LIVE_LEVELS] },
 		headingLevel: { control: "select", options: [undefined, 2, 3, 4, 5, 6] },
 		icon: { control: false },
 		media: { control: false },
@@ -133,14 +140,16 @@ export const AnnouncedAssertively: Story = {
 	},
 };
 
+/** A bordered box, for a failure inside a region that keeps its shape. */
 export const Outlined: Story = {
 	args: { variant: "outline", onRetry: fn() },
 };
 
+/** Icon, text and padding together. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<div key={size} style={{ display: "grid", gap: "0.375rem" }}>
 					<p className="font-semibold text-muted">size={size}</p>
 					<ErrorState {...args} size={size} variant="outline" live="off" />
@@ -150,11 +159,36 @@ export const Sizes: Story = {
 	),
 };
 
+/** Rounding of the box, so a panel matches the card or table it stands in for. */
+export const Radii: Story = {
+	render: (args) => (
+		<div
+			style={{
+				display: "grid",
+				gap: "1rem",
+				gridTemplateColumns: "repeat(auto-fit, minmax(14rem, 1fr))",
+			}}
+		>
+			{RADIUS_STEPS.map((radius) => (
+				<ErrorState
+					{...args}
+					key={radius}
+					radius={radius}
+					variant="outline"
+					live="off"
+					title={`radius=${radius}`}
+					description={undefined}
+				/>
+			))}
+		</div>
+	),
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** Retry is reachable by Tab and fires on Enter — a failed page is recoverable

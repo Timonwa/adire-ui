@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { ProgressBar } from "@/components/ui/base/progress-bar";
+import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
 	title: "Base/ProgressBar",
@@ -29,36 +30,17 @@ const meta = {
 		},
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 			description: "Track and fill color family",
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Bar thickness",
 		},
 		radius: {
 			control: "select",
-			options: [
-				"none",
-				"xs",
-				"sm",
-				"md",
-				"lg",
-				"xl",
-				"2xl",
-				"3xl",
-				"full",
-				"pill",
-			],
+			options: [...RADIUS_STEPS],
 			description: "Corner rounding",
 		},
 	},
@@ -72,6 +54,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Determinate progress, reported as numbers a screen reader can read out. */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -82,6 +65,10 @@ export const Default: Story = {
 	},
 };
 
+/**
+ * Shows the percentage on screen as well, for a wait long enough that the reader wants
+ * a figure.
+ */
 export const WithValue: Story = {
 	args: { showValue: true },
 	play: async ({ canvasElement }) => {
@@ -104,17 +91,7 @@ export const Indeterminate: Story = {
 export const Tones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem", width: "20rem" }}>
-			{(
-				[
-					"primary",
-					"secondary",
-					"neutral",
-					"success",
-					"warning",
-					"danger",
-					"info",
-				] as const
-			).map((tone) => (
+			{TONES.map((tone) => (
 				<ProgressBar
 					{...args}
 					key={tone}
@@ -126,10 +103,11 @@ export const Tones: Story = {
 	),
 };
 
+/** The bar's thickness. Thicker reads as more important, not as further along. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem", width: "20rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<ProgressBar
 					{...args}
 					key={size}
@@ -141,24 +119,15 @@ export const Sizes: Story = {
 	),
 };
 
+/**
+ * Rounding of both track and fill; visible only once the bar is thick enough to have
+ * corners.
+ */
 export const Radii: Story = {
 	args: { size: "2xl" },
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem", width: "20rem" }}>
-			{(
-				[
-					"none",
-					"xs",
-					"sm",
-					"md",
-					"lg",
-					"xl",
-					"2xl",
-					"3xl",
-					"full",
-					"pill",
-				] as const
-			).map((radius) => (
+			{RADIUS_STEPS.map((radius) => (
 				<ProgressBar
 					{...args}
 					key={radius}
@@ -169,6 +138,13 @@ export const Radii: Story = {
 		</div>
 	),
 };
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
 
 /** Values clamp — never overflows the track or reports beyond max. */
 export const Clamped: Story = {

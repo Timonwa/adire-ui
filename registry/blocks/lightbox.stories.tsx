@@ -98,6 +98,7 @@ export const WithoutZoom: Story = {
 	args: { zoom: false },
 };
 
+/** Without the counter, for a set small enough that position is obvious. */
 export const WithoutCounter: Story = {
 	args: { counter: false },
 };
@@ -114,9 +115,9 @@ export const WithCaptions: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** Opening reports the index it opened on, so the caller stays the source of truth. */

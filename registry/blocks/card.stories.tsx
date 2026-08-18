@@ -2,17 +2,24 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
 	Card,
+	type CardAxes,
 	CardBody,
 	CardDescription,
 	CardFooter,
 	CardHeader,
 	CardImage,
 	CardTitle,
-	type CardAxes,
+	ELEVATION_STEPS,
 } from "@/components/ui/blocks/card";
 import { Badge } from "@/components/ui/base/badge";
 import { Button } from "@/components/ui/base/button";
 import { Image } from "@/components/ui/base/image";
+import {
+	PASSIVE_VARIANTS,
+	RADIUS_STEPS,
+	SIZES,
+	TONES,
+} from "@/lib/utils/scales";
 
 /* A generated swatch, so the story needs no network and no binary in the repo. */
 const PHOTO =
@@ -35,49 +42,35 @@ const meta = {
 	argTypes: {
 		variant: {
 			control: "select",
-			options: ["solid", "soft", "outline"],
+			options: [...PASSIVE_VARIANTS],
 			description: "How the surface is painted",
 		},
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 			description: "Which color family it speaks",
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Padding",
 		},
 		radius: {
 			control: "select",
-			options: [
-				"none",
-				"xs",
-				"sm",
-				"md",
-				"lg",
-				"xl",
-				"2xl",
-				"3xl",
-				"full",
-				"pill",
-			],
+			options: [...RADIUS_STEPS],
 			description: "Corner rounding",
 		},
 		elevation: {
 			control: "select",
-			options: ["none", "1", "2", "3", "4"],
+			options: [...ELEVATION_STEPS],
 			description: "Drop shadow from the elevation ramp",
 		},
 		href: { control: "text", description: "Makes the whole card one link" },
+		linkAs: {
+			control: false,
+			description:
+				"Overrides the router component for this one link — see Base/Link",
+		},
 		children: { control: false },
 	},
 	parameters: { layout: "padded" },
@@ -135,22 +128,11 @@ export const AsLink: Story = {
 	},
 };
 
-const ALL_VARIANTS = ["solid", "soft", "outline"] as const;
-const ALL_TONES = [
-	"primary",
-	"secondary",
-	"neutral",
-	"success",
-	"warning",
-	"danger",
-	"info",
-] as const;
-
 /** The full variant × tone matrix. soft + neutral is the house panel. */
 export const VariantsAndTones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>
-			{ALL_VARIANTS.map((variant) => (
+			{PASSIVE_VARIANTS.map((variant) => (
 				<div
 					key={variant}
 					style={{
@@ -159,7 +141,7 @@ export const VariantsAndTones: Story = {
 						gridTemplateColumns: "repeat(auto-fit, minmax(9rem, 1fr))",
 					}}
 				>
-					{ALL_TONES.map((tone) => (
+					{TONES.map((tone) => (
 						<Card {...args} key={tone} variant={variant} tone={tone}>
 							{`${variant} · ${tone}`}
 						</Card>
@@ -170,10 +152,14 @@ export const VariantsAndTones: Story = {
 	),
 };
 
+/**
+ * Padding, and the inset every section bleeds against, so an image can still reach the
+ * card's edge.
+ */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<Card {...args} key={size} size={size}>
 					{`Size ${size}`}
 				</Card>
@@ -182,6 +168,7 @@ export const Sizes: Story = {
 	),
 };
 
+/** Rounding of the card and of anything clipped to its edge. */
 export const Radii: Story = {
 	render: (args) => (
 		<div
@@ -191,20 +178,7 @@ export const Radii: Story = {
 				gridTemplateColumns: "repeat(auto-fit, minmax(9rem, 1fr))",
 			}}
 		>
-			{(
-				[
-					"none",
-					"xs",
-					"sm",
-					"md",
-					"lg",
-					"xl",
-					"2xl",
-					"3xl",
-					"full",
-					"pill",
-				] as const
-			).map((radius) => (
+			{RADIUS_STEPS.map((radius) => (
 				<Card {...args} key={radius} radius={radius}>
 					{radius}
 				</Card>
@@ -224,7 +198,7 @@ export const Elevations: Story = {
 				gridTemplateColumns: "repeat(auto-fit, minmax(8rem, 1fr))",
 			}}
 		>
-			{(["none", "1", "2", "3", "4"] as const).map((elevation) => (
+			{ELEVATION_STEPS.map((elevation) => (
 				<Card {...args} key={elevation} elevation={elevation}>
 					{elevation}
 				</Card>
@@ -318,7 +292,7 @@ export const ComposedSizes: Story = {
 				gridTemplateColumns: "repeat(auto-fit, minmax(13rem, 1fr))",
 			}}
 		>
-			{(["xs", "md", "xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<Card {...axes(args)} key={size} size={size}>
 					<CardImage>
 						<Image src={PHOTO} alt="" aspect="video" radius="none" />
@@ -337,9 +311,9 @@ export const ComposedSizes: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** A linked card is one link, not a clickable box: one tab stop, followed by Enter. */

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Checkbox } from "@/components/ui/base/checkbox";
+import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
 	title: "Base/Checkbox",
@@ -23,20 +24,12 @@ const meta = {
 		},
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 			description: "Check color via accent-color",
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Box and text size",
 		},
 		indeterminate: {
@@ -50,6 +43,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** The label is tied to the box, so the words are part of the target. */
 export const Default: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -63,6 +57,10 @@ export const Default: Story = {
 	},
 };
 
+/**
+ * A description explains the consequence of ticking it. It joins the accessible
+ * description, never the name.
+ */
 export const WithDescription: Story = {
 	args: {
 		label: "Enable notifications",
@@ -78,6 +76,10 @@ export const WithDescription: Story = {
 	},
 };
 
+/**
+ * The parent of a partly-selected set: neither on nor off, and it reports that rather
+ * than guessing.
+ */
 export const Indeterminate: Story = {
 	args: { label: "Select all", indeterminate: true },
 	play: async ({ canvasElement }) => {
@@ -87,6 +89,7 @@ export const Indeterminate: Story = {
 	},
 };
 
+/** Locked by something outside this form, with its current value still readable. */
 export const Disabled: Story = {
 	args: { label: "Locked by your plan", disabled: true, defaultChecked: true },
 	play: async ({ canvasElement }) => {
@@ -95,21 +98,25 @@ export const Disabled: Story = {
 	},
 };
 
+/**
+ * Required on the control, which is what assistive tech reports; the asterisk on the
+ * label is only the visual echo. A single checkbox is the terms-and-conditions case.
+ */
+export const Required: Story = {
+	args: { label: "I accept the terms", required: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("checkbox", { name: /I accept the terms/ }),
+		).toBeRequired();
+	},
+};
+
 /** Every tone the check can take (pre-checked to show the color). */
 export const Tones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(
-				[
-					"primary",
-					"secondary",
-					"neutral",
-					"success",
-					"warning",
-					"danger",
-					"info",
-				] as const
-			).map((tone) => (
+			{TONES.map((tone) => (
 				<Checkbox
 					{...args}
 					key={tone}
@@ -122,10 +129,11 @@ export const Tones: Story = {
 	),
 };
 
+/** Box and label scale together, so a column of options stays aligned. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<Checkbox
 					{...args}
 					key={size}
@@ -165,9 +173,9 @@ export const DescriptionWithAriaLabel: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** Space toggles, because it is a real checkbox and not a styled div. */

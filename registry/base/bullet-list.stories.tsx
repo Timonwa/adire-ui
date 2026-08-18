@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { BulletList, BulletListItem } from "@/components/ui/base/bullet-list";
+import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
 	title: "Base/BulletList",
@@ -12,20 +13,12 @@ const meta = {
 	argTypes: {
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 			description: "Dot color for the whole list; items can override per line",
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Text size, dot size, and rhythm",
 		},
 	},
@@ -41,6 +34,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** A real list, so a screen reader counts the items for the reader. */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -61,17 +55,7 @@ export const Tones: Story = {
 				gridTemplateColumns: "repeat(auto-fit, minmax(14rem, 1fr))",
 			}}
 		>
-			{(
-				[
-					"primary",
-					"secondary",
-					"neutral",
-					"success",
-					"warning",
-					"danger",
-					"info",
-				] as const
-			).map((tone) => (
+			{TONES.map((tone) => (
 				<BulletList {...args} key={tone} tone={tone}>
 					<BulletListItem>First {tone} point</BulletListItem>
 					<BulletListItem>Second {tone} point</BulletListItem>
@@ -97,10 +81,14 @@ export const MixedTones: Story = {
 	),
 };
 
+/**
+ * Text, dot and rhythm scale together, and the dot stays pinned to the first line when
+ * a point wraps.
+ */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<BulletList {...args} key={size} size={size}>
 					<BulletListItem>Size {size} — first line</BulletListItem>
 					<BulletListItem>
@@ -112,4 +100,26 @@ export const Sizes: Story = {
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * The markers are drawn, not written: the list's own semantics already tell a
+ * screen reader there are items and how many, so a read-aloud bullet before every
+ * line would be noise.
+ */
+export const MarkersAreNotAnnounced: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const [first] = canvas.getAllByRole("listitem");
+		await expect(first.querySelector('[aria-hidden="true"]')).not.toBeNull();
+		/* The item reads as its text, with nothing standing in for the marker. */
+		await expect(first).toHaveAccessibleName("");
+	},
 };

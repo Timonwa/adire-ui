@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Switch } from "@/components/ui/base/switch";
+import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
 	title: "Base/Switch",
@@ -19,20 +20,12 @@ const meta = {
 		description: { control: "text", description: "Muted helper line" },
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 			description: "Checked track color",
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Track, thumb, and text size",
 		},
 		labelPlacement: {
@@ -47,6 +40,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A setting that takes effect immediately, which is what makes it a switch rather than
+ * a checkbox.
+ */
 export const Default: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -59,6 +56,10 @@ export const Default: Story = {
 	},
 };
 
+/**
+ * A description says what turning it on will do, wired as a description rather than a
+ * name.
+ */
 export const WithDescription: Story = {
 	args: {
 		label: "Weekly digest",
@@ -89,31 +90,40 @@ export const LabelStart: Story = {
 	},
 };
 
+/**
+ * Rare on a switch, since a switch takes effect immediately rather than being
+ * submitted — but a consent toggle inside a form is the case that needs it.
+ */
+export const Required: Story = {
+	args: {
+		label: "Accept the data policy",
+		required: true,
+		defaultChecked: false,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("switch", { name: /Accept the data policy/ }),
+		).toBeRequired();
+	},
+};
+
 /** Every tone (pre-checked to show the track color). */
 export const Tones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(
-				[
-					"primary",
-					"secondary",
-					"neutral",
-					"success",
-					"warning",
-					"danger",
-					"info",
-				] as const
-			).map((tone) => (
+			{TONES.map((tone) => (
 				<Switch {...args} key={tone} tone={tone} label={tone} defaultChecked />
 			))}
 		</div>
 	),
 };
 
+/** Track, thumb and label scale together. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<Switch
 					{...args}
 					key={size}
@@ -126,6 +136,7 @@ export const Sizes: Story = {
 	),
 };
 
+/** Cannot be flipped, with the current setting still readable. */
 export const Disabled: Story = {
 	args: { disabled: true, defaultChecked: true, label: "Locked by your plan" },
 	play: async ({ canvasElement }) => {
@@ -161,9 +172,9 @@ export const DescriptionWithAriaLabel: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** Space toggles: the switch is a checkbox underneath, so the platform handles it. */

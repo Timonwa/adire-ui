@@ -3,6 +3,7 @@ import { expect, within } from "storybook/test";
 import { Input } from "@/components/ui/base/input";
 import { Radio, RadioGroup } from "@/components/ui/base/radio";
 import { FieldGroup } from "@/components/ui/blocks/field-group";
+import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
 	title: "Blocks/Forms/FieldGroup",
@@ -26,7 +27,7 @@ const meta = {
 		minColumnWidth: { control: "text" },
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 		},
 		children: { control: false },
 	},
@@ -36,8 +37,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A fieldset and legend, which is how a screen reader learns that several controls are
+ * one question.
+ */
 export const Default: Story = {};
 
+/** Guidance for the whole group, above the controls. */
 export const WithDescription: Story = {
 	args: { description: "Where the order should be delivered." },
 };
@@ -93,10 +99,25 @@ export const AroundRadios: Story = {
 	},
 };
 
+/**
+ * A disabled fieldset disables every control inside it, which is one attribute instead
+ * of one per field — the platform doing the work.
+ */
+export const Disabled: Story = {
+	args: { disabled: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		for (const field of canvas.getAllByRole("textbox")) {
+			await expect(field).toBeDisabled();
+		}
+	},
+};
+
+/** The legend and helper text; each control keeps its own size. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem", maxWidth: "26rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<FieldGroup {...args} key={size} size={size} legend={`Size ${size}`}>
 					<Input label="Street" placeholder="12 Marina Road" />
 				</FieldGroup>
@@ -107,9 +128,9 @@ export const Sizes: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /**

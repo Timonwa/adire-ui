@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { Image } from "@/components/ui/base/image";
+import { RADIUS_STEPS } from "@/lib/utils/scales";
 
 /* Deterministic local artwork — stories never depend on the network. */
 const DEMO_SRC = `data:image/svg+xml,${encodeURIComponent(
@@ -37,18 +38,7 @@ const meta = {
 		},
 		radius: {
 			control: "select",
-			options: [
-				"none",
-				"xs",
-				"sm",
-				"md",
-				"lg",
-				"xl",
-				"2xl",
-				"3xl",
-				"full",
-				"pill",
-			],
+			options: [...RADIUS_STEPS],
 			description: "Corner rounding",
 		},
 		shimmer: {
@@ -65,11 +55,30 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * Lazy by default, in a frame that holds its aspect so the page does not jump when the
+ * file arrives.
+ */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const img = canvas.getByAltText("Abstract landscape");
 		await expect(img).toHaveAttribute("loading", "lazy");
+	},
+};
+
+/**
+ * Eager, for the one image above the fold. Lazy is right for everything else, but
+ * lazy-loading the hero delays the largest paint the page is measured on.
+ */
+export const Eager: Story = {
+	args: { loading: "eager" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByAltText("Abstract landscape")).toHaveAttribute(
+			"loading",
+			"eager",
+		);
 	},
 };
 
@@ -136,23 +145,14 @@ export const Fits: Story = {
 	),
 };
 
+/**
+ * Rounding is clipped on the frame, not the file, so the image can be swapped without
+ * re-cutting it.
+ */
 export const Radii: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
-			{(
-				[
-					"none",
-					"xs",
-					"sm",
-					"md",
-					"lg",
-					"xl",
-					"2xl",
-					"3xl",
-					"full",
-					"pill",
-				] as const
-			).map((radius) => (
+			{RADIUS_STEPS.map((radius) => (
 				<Image
 					{...args}
 					key={radius}
@@ -163,17 +163,6 @@ export const Radii: Story = {
 			))}
 		</div>
 	),
-};
-
-/** A dead URL shows the token-toned frame — never the browser's broken glyph. */
-export const BrokenImageFallsBack: Story = {
-	args: { src: "https://example.invalid/missing.jpg" },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(
-			await canvas.findByRole("img", { hidden: true }),
-		).toBeVisible();
-	},
 };
 
 /** Custom fallback content. */
@@ -196,5 +185,23 @@ export const CustomFallback: Story = {
 				No cover yet
 			</span>
 		),
+	},
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** A dead URL shows the token-toned frame — never the browser's broken glyph. */
+export const BrokenImageFallsBack: Story = {
+	args: { src: "https://example.invalid/missing.jpg" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByRole("img", { hidden: true }),
+		).toBeVisible();
 	},
 };

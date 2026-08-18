@@ -6,6 +6,12 @@ import {
 	type AccordionEntry,
 	type AccordionProps,
 } from "@/components/ui/blocks/accordion";
+import {
+	PASSIVE_VARIANTS,
+	RADIUS_STEPS,
+	SIZES,
+	TONES,
+} from "@/lib/utils/scales";
 
 const ITEMS: AccordionEntry[] = [
 	{
@@ -42,41 +48,22 @@ const meta = {
 		items: { control: "object", description: "Panels, in display order" },
 		variant: {
 			control: "select",
-			options: ["solid", "soft", "outline"],
+			options: [...PASSIVE_VARIANTS],
 			description: "How each panel is painted",
 		},
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 			description: "Which color family it speaks",
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Padding and text size",
 		},
 		radius: {
 			control: "select",
-			options: [
-				"none",
-				"xs",
-				"sm",
-				"md",
-				"lg",
-				"xl",
-				"2xl",
-				"3xl",
-				"full",
-				"pill",
-			],
+			options: [...RADIUS_STEPS],
 			description: "Corner rounding",
 		},
 		headingLevel: {
@@ -122,6 +109,10 @@ const summaryOf = (canvas: ReturnType<typeof within>, title: string) => {
 const panelOf = (canvas: ReturnType<typeof within>, title: string) =>
 	summaryOf(canvas, title).closest("details");
 
+/**
+ * Every panel closed, so the page opens at its shortest and the reader chooses what to
+ * expand.
+ */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -163,30 +154,20 @@ export const Exclusive: Story = {
 	},
 };
 
+/** One panel open on arrival — for the answer most readers came for. */
 export const DefaultOpen: Story = {
 	args: {
 		items: ITEMS.map((item, index) => ({ ...item, defaultOpen: index === 0 })),
 	},
 };
 
-const ALL_VARIANTS = ["solid", "soft", "outline"] as const;
-const ALL_TONES = [
-	"primary",
-	"secondary",
-	"neutral",
-	"success",
-	"warning",
-	"danger",
-	"info",
-] as const;
-
 /** The full variant × tone matrix, every panel open so the surfaces are comparable. */
 export const VariantsAndTones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>
-			{ALL_VARIANTS.map((variant) => (
+			{PASSIVE_VARIANTS.map((variant) => (
 				<div key={variant} style={{ display: "grid", gap: "0.5rem" }}>
-					{ALL_TONES.map((tone) => (
+					{TONES.map((tone) => (
 						<AccordionItem
 							{...axes(args)}
 							key={tone}
@@ -204,10 +185,11 @@ export const VariantsAndTones: Story = {
 	),
 };
 
+/** Trigger padding and text together; the panel follows the trigger. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<AccordionItem
 					{...axes(args)}
 					key={size}
@@ -221,23 +203,11 @@ export const Sizes: Story = {
 	),
 };
 
+/** Rounding of the whole item, trigger and panel as one box. */
 export const Radii: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(
-				[
-					"none",
-					"xs",
-					"sm",
-					"md",
-					"lg",
-					"xl",
-					"2xl",
-					"3xl",
-					"full",
-					"pill",
-				] as const
-			).map((radius) => (
+			{RADIUS_STEPS.map((radius) => (
 				<AccordionItem
 					{...axes(args)}
 					key={radius}
@@ -271,9 +241,9 @@ export const ManualComposition: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /**

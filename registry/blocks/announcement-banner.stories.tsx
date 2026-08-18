@@ -4,6 +4,13 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import { AnnouncementBanner } from "@/components/ui/blocks/announcement-banner";
 import { ExternalLink } from "@/components/ui/base/external-link";
 import { Link } from "@/components/ui/base/link";
+import { ELEVATION_STEPS } from "@/components/ui/blocks/card";
+import {
+	PASSIVE_VARIANTS,
+	RADIUS_STEPS,
+	SIZES,
+	TONES,
+} from "@/lib/utils/scales";
 
 /* Generated, so the story needs no network. */
 const PHOTO =
@@ -43,6 +50,11 @@ const meta = {
 		children: { control: "text" },
 		open: { control: "boolean", description: "Render nothing when false" },
 		href: { control: "text", description: "Makes the whole bar one link" },
+		linkAs: {
+			control: false,
+			description:
+				"Overrides the router component for this one link — see Base/Link",
+		},
 		backgroundImage: { control: false },
 		label: {
 			control: "text",
@@ -51,39 +63,20 @@ const meta = {
 		icon: { control: false },
 		action: { control: false },
 		dismissLabel: { control: "text" },
-		variant: { control: "select", options: ["solid", "soft", "outline"] },
+		variant: { control: "select", options: [...PASSIVE_VARIANTS] },
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 		},
 		radius: {
 			control: "select",
-			options: [
-				"none",
-				"xs",
-				"sm",
-				"md",
-				"lg",
-				"xl",
-				"2xl",
-				"3xl",
-				"full",
-				"pill",
-			],
+			options: [...RADIUS_STEPS],
 		},
-		elevation: { control: "select", options: ["none", "1", "2", "3", "4"] },
+		elevation: { control: "select", options: [...ELEVATION_STEPS] },
 	},
 	parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof AnnouncementBanner>;
@@ -101,6 +94,10 @@ export const Default: Story = {
 	},
 };
 
+/**
+ * An icon to catch the eye and one link out — the shape most product announcements
+ * take.
+ */
 export const WithIconAndAction: Story = {
 	args: {
 		icon: <SparkIcon />,
@@ -125,6 +122,7 @@ export const WithExternalAction: Story = {
 	},
 };
 
+/** A close button, for an announcement the reader should be able to be rid of. */
 export const Dismissible: Story = {
 	args: { onDismiss: fn(), icon: <SparkIcon /> },
 	play: async ({ args, canvasElement }) => {
@@ -167,20 +165,14 @@ export const DismissingHidesIt: Story = {
 	},
 };
 
-const ALL_TONES = [
-	"primary",
-	"secondary",
-	"neutral",
-	"success",
-	"warning",
-	"danger",
-	"info",
-] as const;
-
+/**
+ * The tone says what kind of news it is. Keep brand tones for announcements and
+ * semantic ones for incidents.
+ */
 export const Tones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid" }}>
-			{ALL_TONES.map((tone) => (
+			{TONES.map((tone) => (
 				<AnnouncementBanner
 					{...args}
 					key={tone}
@@ -194,10 +186,11 @@ export const Tones: Story = {
 	),
 };
 
+/** Solid shouts, soft sits in the page, outline barely interrupts. */
 export const Variants: Story = {
 	render: (args) => (
 		<div style={{ display: "grid" }}>
-			{(["solid", "soft", "outline"] as const).map((variant) => (
+			{PASSIVE_VARIANTS.map((variant) => (
 				<AnnouncementBanner
 					{...args}
 					key={variant}
@@ -211,10 +204,11 @@ export const Variants: Story = {
 	),
 };
 
+/** The bar's height and text. Bigger steps take real space from the page below. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<AnnouncementBanner
 					{...args}
 					key={size}
@@ -222,6 +216,43 @@ export const Sizes: Story = {
 					label={`${size} announcement`}
 				>
 					{`Size ${size}`}
+				</AnnouncementBanner>
+			))}
+		</div>
+	),
+};
+
+/** Rounding, for a bar inset in a page rather than run full-bleed across the top. */
+export const Radii: Story = {
+	render: (args) => (
+		<div style={{ display: "grid", gap: "0.75rem", padding: "1rem" }}>
+			{RADIUS_STEPS.map((radius) => (
+				<AnnouncementBanner
+					{...args}
+					key={radius}
+					radius={radius}
+					label={`${radius} announcement`}
+				>
+					{`Radius ${radius}`}
+				</AnnouncementBanner>
+			))}
+		</div>
+	),
+};
+
+/** Lifts the bar off the page — for one inset in content, not flush at the top. */
+export const Elevations: Story = {
+	render: (args) => (
+		<div style={{ display: "grid", gap: "1.25rem", padding: "1rem" }}>
+			{ELEVATION_STEPS.map((elevation) => (
+				<AnnouncementBanner
+					{...args}
+					key={elevation}
+					elevation={elevation}
+					radius="lg"
+					label={`elevation ${elevation}`}
+				>
+					{`Elevation ${elevation}`}
 				</AnnouncementBanner>
 			))}
 		</div>
@@ -283,9 +314,9 @@ export const WithBackgroundImage: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** The dismiss control is a real button, so the banner can be cleared by keyboard. */

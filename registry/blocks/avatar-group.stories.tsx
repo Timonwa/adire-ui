@@ -5,6 +5,7 @@ import {
 	type AvatarGroupPerson,
 } from "@/components/ui/blocks/avatar-group";
 import { Card, CardDescription, CardTitle } from "@/components/ui/blocks/card";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
 /* Generated, so the story needs no network. */
 const portrait = (from: string, to: string) =>
@@ -42,23 +43,12 @@ const meta = {
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Face diameter; the overlap follows it",
 		},
 		radius: {
 			control: "select",
-			options: [
-				"none",
-				"xs",
-				"sm",
-				"md",
-				"lg",
-				"xl",
-				"2xl",
-				"3xl",
-				"full",
-				"pill",
-			],
+			options: [...RADIUS_STEPS],
 		},
 		tone: {
 			control: "select",
@@ -115,6 +105,7 @@ export const FewerThanMaxVisible: Story = {
 	},
 };
 
+/** One person still renders as a group, so a list that grows does not change component. */
 export const SinglePerson: Story = {
 	args: { people: PEOPLE.slice(0, 1) },
 };
@@ -134,10 +125,11 @@ export const OnACard: Story = {
 	),
 };
 
+/** Every avatar and the overflow chip scale as one, and the overlap scales with them. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<div key={size} style={{ display: "grid", gap: "0.375rem" }}>
 					<p className="font-semibold text-muted">size={size}</p>
 					<AvatarGroup {...args} size={size} label={`Attendees at ${size}`} />
@@ -147,23 +139,11 @@ export const Sizes: Story = {
 	),
 };
 
+/** Rounding of every avatar in the stack; full is the shape a stack usually takes. */
 export const Radii: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1rem" }}>
-			{(
-				[
-					"none",
-					"xs",
-					"sm",
-					"md",
-					"lg",
-					"xl",
-					"2xl",
-					"3xl",
-					"full",
-					"pill",
-				] as const
-			).map((radius) => (
+			{RADIUS_STEPS.map((radius) => (
 				<div key={radius} style={{ display: "grid", gap: "0.375rem" }}>
 					<p className="font-semibold text-muted">radius={radius}</p>
 					<AvatarGroup
@@ -177,6 +157,7 @@ export const Radii: Story = {
 	),
 };
 
+/** Initials-only members take a tone. With auto, each name keeps its own colour. */
 export const Tones: Story = {
 	args: { people: PEOPLE.filter((person) => !person.src) },
 	render: (args) => (
@@ -204,9 +185,9 @@ export const Tones: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** Every visible name is announced — the overlap is decoration, not a cost. */

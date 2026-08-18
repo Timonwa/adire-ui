@@ -65,6 +65,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * The default preset as a block backdrop, drawn from theme tokens rather than fixed
+ * colours.
+ */
 export const Default: Story = {};
 
 /** Every token preset. */

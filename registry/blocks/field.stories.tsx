@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, within } from "storybook/test";
 import { Dropdown, type DropdownSize } from "@/components/ui/blocks/dropdown";
 import { Field } from "@/components/ui/blocks/field";
+import { SIZES } from "@/lib/utils/scales";
 
 const ROWS = [
 	{ value: "10", label: "10" },
@@ -40,7 +41,7 @@ const meta = {
 		required: { control: "boolean" },
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 		},
 		children: { control: false, description: "Exactly one control" },
 	},
@@ -50,16 +51,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Wraps a control that has no label of its own and wires the two together. */
 export const Default: Story = {};
 
+/** Guidance under the control, wired as a description so it never joins the name. */
 export const WithDescription: Story = {
 	args: { description: "Applies to every table in the workspace." },
 };
 
+/** The message is announced, and both description and error reach the control together. */
 export const WithError: Story = {
 	args: { error: "Choose a page size." },
 };
 
+/** Marks the label; set required on the control too, so assistive tech reports it. */
 export const Required: Story = {
 	args: { required: true, description: "We need this to size your pages." },
 };
@@ -107,10 +112,14 @@ export const WithDescriptionAndError: Story = {
 	},
 };
 
+/**
+ * The field's own label and helper text. Pass size to the control as well — Field does
+ * not size what it wraps.
+ */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.25rem", maxWidth: "22rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<Field {...args} key={size} size={size} label={`Size ${size}`}>
 					<RowsDropdown size={size} />
 				</Field>
@@ -121,9 +130,9 @@ export const Sizes: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /**

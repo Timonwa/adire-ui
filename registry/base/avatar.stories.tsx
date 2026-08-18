@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { Avatar } from "@/components/ui/base/avatar";
+import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 /* Generated, not fetched: a remote portrait would make these stories depend on
    somebody else's uptime, and the tests run in CI. */
@@ -28,23 +29,12 @@ const meta = {
 		alt: { control: "text", description: "Image alt; defaults to the name" },
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Diameter and initials text size",
 		},
 		radius: {
 			control: "select",
-			options: [
-				"none",
-				"xs",
-				"sm",
-				"md",
-				"lg",
-				"xl",
-				"2xl",
-				"3xl",
-				"full",
-				"pill",
-			],
+			options: [...RADIUS_STEPS],
 			description: "Corner rounding",
 		},
 		tone: {
@@ -68,7 +58,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Initials: Story = {
+/** With no image, the name becomes an initials chip in a tone derived from it. */
+export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const avatar = canvas.getByRole("img", { name: "Ada Lovelace" });
@@ -77,6 +68,7 @@ export const Initials: Story = {
 	},
 };
 
+/** A real portrait wins over the initials. */
 export const WithImage: Story = {
 	args: {
 		src: PORTRAIT,
@@ -88,19 +80,7 @@ export const WithImage: Story = {
 	},
 };
 
-export const BrokenImageFallsBack: Story = {
-	args: {
-		src: "https://example.invalid/nope.png",
-		name: "Grace Hopper",
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		/* onError flips to the initials chip instead of a broken-image glyph —
-		   findByText waits out the image's failure. */
-		await expect(await canvas.findByText("GH")).toBeVisible();
-	},
-};
-
+/** Without a name there is nothing to abbreviate, so a silhouette stands in. */
 export const NoNameSilhouette: Story = {
 	args: { name: undefined },
 	play: async ({ canvasElement }) => {
@@ -109,25 +89,21 @@ export const NoNameSilhouette: Story = {
 	},
 };
 
-/** alt="" marks it decorative — hidden from assistive tech, not unnamed. */
-export const Decorative: Story = {
-	args: { alt: "", name: undefined },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.queryByRole("img")).not.toBeInTheDocument();
-	},
-};
-
+/** Every size on the ladder, which is also every avatar diameter. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<Avatar {...args} key={size} size={size} />
 			))}
 		</div>
 	),
 };
 
+/**
+ * With tone="auto" the chip colour is derived from the name, so the same person keeps
+ * the same colour everywhere without anyone storing one.
+ */
 export const AutoTones: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
@@ -149,17 +125,7 @@ export const AutoTones: Story = {
 export const Tones: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-			{(
-				[
-					"primary",
-					"secondary",
-					"neutral",
-					"success",
-					"warning",
-					"danger",
-					"info",
-				] as const
-			).map((tone) => (
+			{TONES.map((tone) => (
 				<Avatar {...args} key={tone} tone={tone} name={tone} />
 			))}
 		</div>
@@ -171,22 +137,39 @@ export const Radii: Story = {
 	args: { size: "xl" },
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-			{(
-				[
-					"none",
-					"xs",
-					"sm",
-					"md",
-					"lg",
-					"xl",
-					"2xl",
-					"3xl",
-					"full",
-					"pill",
-				] as const
-			).map((radius) => (
+			{RADIUS_STEPS.map((radius) => (
 				<Avatar {...args} key={radius} radius={radius} />
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** A portrait that fails to load falls back to the initials, never a broken glyph. */
+export const BrokenImageFallsBack: Story = {
+	args: {
+		src: "https://example.invalid/nope.png",
+		name: "Grace Hopper",
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		/* onError flips to the initials chip instead of a broken-image glyph —
+		   findByText waits out the image's failure. */
+		await expect(await canvas.findByText("GH")).toBeVisible();
+	},
+};
+
+/** alt="" marks it decorative — hidden from assistive tech, not unnamed. */
+export const Decorative: Story = {
+	args: { alt: "", name: undefined },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("img")).not.toBeInTheDocument();
+	},
 };

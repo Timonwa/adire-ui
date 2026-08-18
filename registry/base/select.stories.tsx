@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Select } from "@/components/ui/base/select";
+import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
 	title: "Base/Select",
@@ -34,7 +35,7 @@ const meta = {
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Field height (matches the Input/Button ladder)",
 		},
 		required: { control: "boolean" },
@@ -49,6 +50,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * The native select: the platform's own menu, which on a phone means the system
+ * picker.
+ */
 export const Default: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -59,6 +64,7 @@ export const Default: Story = {
 	},
 };
 
+/** Guidance that is not an error, wired as a description so the name stays the label. */
 export const WithDescription: Story = {
 	args: { description: "Where you currently live." },
 	play: async ({ canvasElement }) => {
@@ -69,6 +75,7 @@ export const WithDescription: Story = {
 	},
 };
 
+/** The message is announced and the control is marked invalid. */
 export const WithError: Story = {
 	args: { error: "Pick a country to continue." },
 	play: async ({ canvasElement }) => {
@@ -101,10 +108,28 @@ export const Grouped: Story = {
 	},
 };
 
+/**
+ * Required on the control, with the asterisk as the visual echo. Pair it with a
+ * placeholder option that has an empty value, or the first real option counts as chosen.
+ */
+export const Required: Story = {
+	args: { required: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("combobox", { name: /Country/ }),
+		).toBeRequired();
+	},
+};
+
+/**
+ * Heights from the shared field ladder, so a select and an input at the same step
+ * match.
+ */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1rem", maxWidth: "20rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<Select {...args} key={size} size={size} label={`Size ${size}`} />
 			))}
 		</div>
@@ -124,6 +149,7 @@ export const Loading: Story = {
 	},
 };
 
+/** Not changeable and skipped by Tab, with the current choice still readable. */
 export const Disabled: Story = {
 	args: { disabled: true },
 	play: async ({ canvasElement }) => {
@@ -136,9 +162,9 @@ export const Disabled: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** A native select, so Tab reaches it and the platform's own list keys apply. */

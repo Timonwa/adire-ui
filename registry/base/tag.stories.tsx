@@ -2,6 +2,12 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Tag } from "@/components/ui/base/tag";
+import {
+	PASSIVE_VARIANTS,
+	RADIUS_STEPS,
+	SIZES,
+	TONES,
+} from "@/lib/utils/scales";
 
 const meta = {
 	title: "Base/Tag",
@@ -16,41 +22,22 @@ const meta = {
 	argTypes: {
 		variant: {
 			control: "select",
-			options: ["solid", "soft", "outline"],
+			options: [...PASSIVE_VARIANTS],
 			description: "How the tag is painted",
 		},
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 			description: "Which color family it speaks",
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Height and text size",
 		},
 		radius: {
 			control: "select",
-			options: [
-				"none",
-				"xs",
-				"sm",
-				"md",
-				"lg",
-				"xl",
-				"2xl",
-				"3xl",
-				"full",
-				"pill",
-			],
+			options: [...RADIUS_STEPS],
 			description: "Corner rounding",
 		},
 		onRemove: { description: "Passing it renders the remove button" },
@@ -62,30 +49,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** A label for a thing the reader chose — a topic, a person, a saved filter. */
 export const Default: Story = {};
-
-const ALL_VARIANTS = ["solid", "soft", "outline"] as const;
-const ALL_TONES = [
-	"primary",
-	"secondary",
-	"neutral",
-	"success",
-	"warning",
-	"danger",
-	"info",
-] as const;
 
 /** The full variant × tone matrix. */
 export const VariantsAndTones: Story = {
 	parameters: { layout: "padded" },
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{ALL_VARIANTS.map((variant) => (
+			{PASSIVE_VARIANTS.map((variant) => (
 				<div
 					key={variant}
 					style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}
 				>
-					{ALL_TONES.map((tone) => (
+					{TONES.map((tone) => (
 						<Tag {...args} key={tone} variant={variant} tone={tone}>
 							{tone}
 						</Tag>
@@ -96,6 +73,10 @@ export const VariantsAndTones: Story = {
 	),
 };
 
+/**
+ * Height and text together. Tags usually sit in a row, so match the row rather than
+ * the page.
+ */
 export const Sizes: Story = {
 	render: (args) => (
 		<div
@@ -106,7 +87,7 @@ export const Sizes: Story = {
 				flexWrap: "wrap",
 			}}
 		>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<Tag {...args} key={size} size={size}>
 					{size}
 				</Tag>
@@ -115,23 +96,11 @@ export const Sizes: Story = {
 	),
 };
 
+/** Rounding; pill is the shape most tag rows use. */
 export const Radii: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-			{(
-				[
-					"none",
-					"xs",
-					"sm",
-					"md",
-					"lg",
-					"xl",
-					"2xl",
-					"3xl",
-					"full",
-					"pill",
-				] as const
-			).map((radius) => (
+			{RADIUS_STEPS.map((radius) => (
 				<Tag {...args} key={radius} radius={radius}>
 					{radius}
 				</Tag>
@@ -211,9 +180,9 @@ export const RemovingOneFromASet: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** The remove control is its own button, so a tag is dismissible without a mouse. */

@@ -25,6 +25,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** A single placeholder bone. Compose several to trace the shape of what is coming. */
 export const Default: Story = {};
 
 /** All three bone shapes. */

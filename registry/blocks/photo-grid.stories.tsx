@@ -1,7 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { PhotoGrid, type Photo } from "@/components/ui/blocks/photo-grid";
+import {
+	type Photo,
+	PHOTO_GRID_RADII,
+	PhotoGrid,
+} from "@/components/ui/blocks/photo-grid";
+import { GAPS } from "@/lib/utils/scales";
 
 /* Inline SVG data URLs: a story should not depend on a network, and these carry
    real proportions so the justified rows do what they do in production. */
@@ -69,11 +74,11 @@ const meta = {
 		},
 		gap: {
 			control: "inline-radio",
-			options: ["none", "xs", "sm", "md", "lg", "xl"],
+			options: [...GAPS],
 		},
 		radius: {
 			control: "select",
-			options: ["none", "xs", "sm", "md", "lg", "xl", "2xl"],
+			options: [...PHOTO_GRID_RADII],
 		},
 		onOpen: { control: false, description: "Makes each tile a button" },
 	},
@@ -91,6 +96,7 @@ export const TallerRows: Story = {
 	args: { rowHeight: 260 },
 };
 
+/** No gap and no rounding, for a mosaic that reads as one surface. */
 export const TightGap: Story = {
 	args: { gap: "none", radius: "none" },
 };
@@ -142,15 +148,16 @@ export const OpeningReportsTheIndex: Story = {
 	},
 };
 
+/** One photo still lays out as a row rather than stretching to fill the width. */
 export const SinglePhoto: Story = {
 	args: { photos: PHOTOS.slice(0, 1) },
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /**

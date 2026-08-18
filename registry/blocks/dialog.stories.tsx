@@ -9,7 +9,12 @@ import {
 	within,
 } from "storybook/test";
 import { Button } from "@/components/ui/base/button";
-import { Dialog } from "@/components/ui/blocks/dialog";
+import {
+	DIALOG_TONES,
+	Dialog,
+	type DialogSize,
+} from "@/components/ui/blocks/dialog";
+import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
 	title: "Blocks/Overlay/Dialog",
@@ -41,11 +46,11 @@ const meta = {
 		confirming: { control: "boolean" },
 		tone: {
 			control: "inline-radio",
-			options: ["primary", "danger", "warning"],
+			options: [...DIALOG_TONES],
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 		},
 		footerStart: { control: false },
 		showClose: { control: "boolean" },
@@ -78,6 +83,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A question with two answers. Focus starts on the safe one, so Enter never confirms a
+ * destruction by accident.
+ */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -99,6 +108,7 @@ export const NeutralTone: Story = {
 	},
 };
 
+/** For a loss that is not destruction — unsaved work, a cancelled draft. */
 export const WarningTone: Story = {
 	args: {
 		title: "Leave without saving?",
@@ -148,15 +158,47 @@ export const WithoutConfirm: Story = {
 	},
 };
 
+/** Panel width and the type inside it. Wider suits a question that needs explaining. */
+/**
+ * Panel width and the type inside it, at every step. One at a time, since a dialog owns
+ * the top layer. Wider suits a question that needs explaining; a plain yes/no rarely
+ * needs more than md.
+ */
 export const Sizes: Story = {
-	args: { size: "lg" },
+	render: function Render(args) {
+		const [openSize, setOpenSize] = useState<DialogSize | null>(null);
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+				{SIZES.map((size) => (
+					<Button
+						key={size}
+						variant="outline"
+						tone="neutral"
+						onClick={() => setOpenSize(size)}
+					>
+						{size}
+					</Button>
+				))}
+				{openSize && (
+					<Dialog
+						{...args}
+						open
+						size={openSize}
+						title={`Delete order #1042? (${openSize})`}
+						onClose={() => setOpenSize(null)}
+						onConfirm={() => setOpenSize(null)}
+					/>
+				)}
+			</div>
+		);
+	},
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /**

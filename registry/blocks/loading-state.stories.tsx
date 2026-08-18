@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor, within } from "storybook/test";
 import { LoadingState } from "@/components/ui/blocks/loading-state";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
+import { STATE_VARIANTS } from "@/components/ui/blocks/state-shared";
 
 const meta = {
 	title: "Blocks/Feedback/LoadingState",
@@ -22,11 +24,16 @@ const meta = {
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 		},
 		variant: {
 			control: "inline-radio",
-			options: ["plain", "outline", "dashed"],
+			options: [...STATE_VARIANTS],
+		},
+		radius: {
+			control: "select",
+			options: [...RADIUS_STEPS],
+			description: "Applies to the outline and dashed variants",
 		},
 		actions: {
 			control: false,
@@ -79,18 +86,46 @@ export const AppearsOnlyAfterTheDelay: Story = {
 	},
 };
 
+/** A bordered box, so the waiting region holds the shape of what is coming. */
 export const Outlined: Story = {
 	args: { variant: "outline" },
 };
 
+/**
+ * Spinner and text together; the spinner sits two steps up its own ladder so it
+ * carries the same weight as the other states' badges.
+ */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<div key={size} style={{ display: "grid", gap: "0.375rem" }}>
 					<p className="font-semibold text-muted">size={size}</p>
 					<LoadingState {...args} size={size} variant="outline" />
 				</div>
+			))}
+		</div>
+	),
+};
+
+/** Rounding of the box, so a panel matches the card or table it stands in for. */
+export const Radii: Story = {
+	render: (args) => (
+		<div
+			style={{
+				display: "grid",
+				gap: "1rem",
+				gridTemplateColumns: "repeat(auto-fit, minmax(12rem, 1fr))",
+			}}
+		>
+			{RADIUS_STEPS.map((radius) => (
+				<LoadingState
+					{...args}
+					key={radius}
+					radius={radius}
+					variant="outline"
+					label={`radius=${radius}`}
+				/>
 			))}
 		</div>
 	),

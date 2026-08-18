@@ -4,8 +4,10 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import { DataTable, type DataColumn } from "@/components/ui/blocks/data-table";
 import {
 	Pagination,
+	PAGINATION_VARIANTS,
 	type PaginationProps,
 } from "@/components/ui/blocks/pagination";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
 /* The props type forbids href and onPageChange together, but Storybook's args
    carry both halves of that union, so a story that spreads them narrows first. */
@@ -40,26 +42,15 @@ const meta = {
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 		},
 		radius: {
 			control: "select",
-			options: [
-				"none",
-				"xs",
-				"sm",
-				"md",
-				"lg",
-				"xl",
-				"2xl",
-				"3xl",
-				"full",
-				"pill",
-			],
+			options: [...RADIUS_STEPS],
 		},
 		variant: {
 			control: "inline-radio",
-			options: ["worded", "summary", "numbers"],
+			options: [...PAGINATION_VARIANTS],
 			description: "Which shape the control takes",
 		},
 		previousWord: {
@@ -71,6 +62,11 @@ const meta = {
 		previousLabel: { control: "text" },
 		nextLabel: { control: "text" },
 		summary: { control: false, description: "Wording for the compact summary" },
+		showSummary: {
+			control: "boolean",
+			description:
+				"Drop it when something beside the control already says the page",
+		},
 		pageLabel: { control: false, description: "Names one page's control" },
 		onPageChange: { control: false },
 		href: {
@@ -113,6 +109,7 @@ export const FirstPage: Story = {
 	},
 };
 
+/** At the end, next stops being a control — a dead end that still reports itself. */
 export const LastPage: Story = {
 	args: { page: 20 },
 	play: async ({ canvasElement }) => {
@@ -167,10 +164,14 @@ export const DrivenByState: Story = {
 	},
 };
 
+/**
+ * Control height and text together, on the dense ladder so the bar stays subordinate
+ * to the data.
+ */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<div key={size} style={{ display: "grid", gap: "0.375rem" }}>
 					<p className="font-semibold text-muted">size={size}</p>
 					<Pagination {...(args as ButtonMode)} size={size} />
@@ -180,10 +181,11 @@ export const Sizes: Story = {
 	),
 };
 
+/** Rounding of each control; pill suits a bar, none suits a control flush in a table. */
 export const Radii: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1rem" }}>
-			{(["none", "sm", "md", "lg", "full", "pill"] as const).map((radius) => (
+			{RADIUS_STEPS.map((radius) => (
 				<div key={radius} style={{ display: "grid", gap: "0.375rem" }}>
 					<p className="font-semibold text-muted">radius={radius}</p>
 					<Pagination {...(args as ButtonMode)} radius={radius} />
@@ -191,6 +193,22 @@ export const Radii: Story = {
 			))}
 		</div>
 	),
+};
+
+/**
+ * Without the summary, the worded shape is two buttons and nothing between them —
+ * for a bar that already says which page you are on, which is how the table and
+ * grid use it.
+ */
+export const WithoutSummary: Story = {
+	args: { showSummary: false },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByText("Page 4 of 20")).toBeNull();
+		await expect(
+			canvas.getByRole("button", { name: "Next page" }),
+		).toBeVisible();
+	},
 };
 
 /* ── Shapes ───────────────────────────────────────────────────────────────────
@@ -202,7 +220,7 @@ export const Radii: Story = {
 export const Shapes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.25rem", maxWidth: "34rem" }}>
-			{(["worded", "summary", "numbers"] as const).map((variant) => (
+			{PAGINATION_VARIANTS.map((variant) => (
 				<div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
 					<p className="font-semibold text-muted">variant={variant}</p>
 					<Pagination {...(args as ButtonMode)} variant={variant} />
@@ -251,9 +269,9 @@ export const NumbersMoreSiblings: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /**

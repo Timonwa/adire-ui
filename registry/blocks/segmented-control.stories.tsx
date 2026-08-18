@@ -5,6 +5,7 @@ import {
 	SegmentedControl,
 	type SegmentedControlOption,
 } from "@/components/ui/blocks/segmented-control";
+import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 const SORTS: SegmentedControlOption[] = [
 	{ value: "newest", label: "Newest" },
@@ -81,36 +82,17 @@ const meta = {
 		},
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 			description: "Color of the selected segment",
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Segment height, padding and text size",
 		},
 		radius: {
 			control: "select",
-			options: [
-				"none",
-				"xs",
-				"sm",
-				"md",
-				"lg",
-				"xl",
-				"2xl",
-				"3xl",
-				"full",
-				"pill",
-			],
+			options: [...RADIUS_STEPS],
 			description: "Corner rounding of the track",
 		},
 		fullWidth: { control: "boolean" },
@@ -140,6 +122,10 @@ export const Default: Story = {
 	},
 };
 
+/**
+ * The caller owns the value, for a choice that has to survive a route change or drive
+ * a fetch.
+ */
 export const Controlled: Story = {
 	args: { onChange: fn() },
 	render: function Render(args) {
@@ -172,6 +158,7 @@ export const HiddenLabel: Story = {
 	},
 };
 
+/** Icons beside the words. The words stay, because an icon alone rarely names a view. */
 export const WithIcons: Story = {
 	args: {
 		label: "View",
@@ -194,6 +181,7 @@ export const FullWidth: Story = {
 	),
 };
 
+/** One option unavailable while the rest stay pickable. */
 export const SingleOptionDisabled: Story = {
 	args: {
 		options: [
@@ -208,10 +196,12 @@ export const SingleOptionDisabled: Story = {
 	},
 };
 
+/** The whole control is locked, with the current choice still readable. */
 export const Disabled: Story = {
 	args: { disabled: true },
 };
 
+/** A longer set — the shape a date-range picker takes. */
 export const ManyOptions: Story = {
 	args: {
 		label: "Period",
@@ -224,20 +214,11 @@ export const ManyOptions: Story = {
 	},
 };
 
+/** The colour family of the selected segment. */
 export const Tones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(
-				[
-					"primary",
-					"secondary",
-					"neutral",
-					"success",
-					"warning",
-					"danger",
-					"info",
-				] as const
-			).map((tone) => (
+			{TONES.map((tone) => (
 				<SegmentedControl
 					{...args}
 					key={tone}
@@ -250,10 +231,11 @@ export const Tones: Story = {
 	),
 };
 
+/** Segment padding and text together. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<SegmentedControl
 					{...args}
 					key={size}
@@ -266,23 +248,11 @@ export const Sizes: Story = {
 	),
 };
 
+/** Rounding of the track and the selected segment inside it. */
 export const Radii: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(
-				[
-					"none",
-					"xs",
-					"sm",
-					"md",
-					"lg",
-					"xl",
-					"2xl",
-					"3xl",
-					"full",
-					"pill",
-				] as const
-			).map((radius) => (
+			{RADIUS_STEPS.map((radius) => (
 				<SegmentedControl
 					{...args}
 					key={radius}
@@ -297,9 +267,9 @@ export const Radii: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** Arrow keys move the selection, because a radio group already does that. */

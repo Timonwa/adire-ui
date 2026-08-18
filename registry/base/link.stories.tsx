@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { AnchorHTMLAttributes } from "react";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 import { Link } from "@/components/ui/base/link";
 
 const meta = {
@@ -49,5 +49,25 @@ export const WithRouterComponent: Story = {
 		const link = canvas.getByRole("link", { name: "Pricing" });
 		await expect(link).toHaveAttribute("data-router", "true");
 		await expect(link).toHaveAttribute("href", "/pricing");
+	},
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Tab reaches it and it announces as a link, because it is one — an anchor with an
+ * href, never a div with a click handler. That is also what gives it Enter, the
+ * context menu, and open-in-new-tab for free.
+ */
+export const KeyboardReaches: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.tab();
+		await expect(canvas.getByRole("link", { name: "Pricing" })).toHaveFocus();
 	},
 };

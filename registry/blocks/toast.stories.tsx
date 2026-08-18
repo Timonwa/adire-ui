@@ -68,6 +68,10 @@ export const Default: Story = {
 	args: { duration: 0 },
 };
 
+/**
+ * One of each kind of outcome. Brand tones are left out: a toast reports what
+ * happened, and "primary" is not an outcome.
+ */
 export const Tones: Story = {
 	args: {
 		duration: 0,
@@ -131,6 +135,7 @@ export const CappedStack: Story = {
 	},
 };
 
+/** Top centre, for an app whose important controls sit at the bottom of the screen. */
 export const TopCenter: Story = {
 	args: { duration: 0, position: "top-center" },
 };
@@ -187,9 +192,9 @@ export const LeavesOnItsOwn: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /**

@@ -28,6 +28,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * Offsite by default: a new tab, a hardened rel, and "opens in new tab" said out loud
+ * in the accessible name.
+ */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -40,6 +44,10 @@ export const Default: Story = {
 	},
 };
 
+/**
+ * The arrow marks the departure on screen; the name already carries it for anyone not
+ * looking.
+ */
 export const WithIcon: Story = {
 	args: { showIcon: true },
 };
@@ -57,9 +65,9 @@ export const Inline: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** A real anchor, so Tab reaches it and Enter follows it. */

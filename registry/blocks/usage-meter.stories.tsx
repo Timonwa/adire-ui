@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { UsageMeter } from "@/components/ui/blocks/usage-meter";
+import {
+	USAGE_METER_TONES,
+	UsageMeter,
+} from "@/components/ui/blocks/usage-meter";
+import { SIZES } from "@/lib/utils/scales";
 
 const gb = (amount: number) => `${amount} GB`;
 
@@ -26,11 +30,11 @@ const meta = {
 		},
 		tone: {
 			control: "inline-radio",
-			options: ["primary", "secondary", "neutral", "info"],
+			options: [...USAGE_METER_TONES],
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 		},
 		summary: { control: false, description: "Replaces the numbers line" },
 		description: { control: "text" },
@@ -41,6 +45,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * Usage against a limit, as a meter rather than a progress bar — nothing here is
+ * progressing.
+ */
 export const Default: Story = {};
 
 /** Past 80% it warms to amber — a quota filling up is news, unlike progress. */
@@ -62,6 +70,7 @@ export const OverTheLimit: Story = {
 	},
 };
 
+/** Nothing used yet, which still draws the track so the limit is visible. */
 export const Empty: Story = {
 	args: { value: 0 },
 };
@@ -92,20 +101,25 @@ export const CustomSummary: Story = {
 	},
 };
 
+/**
+ * The tones a resting meter takes. Success, warning and danger are left out because
+ * the meter reaches for those itself as usage crosses a threshold.
+ */
 export const Tones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1rem", maxWidth: "26rem" }}>
-			{(["primary", "secondary", "neutral", "info"] as const).map((tone) => (
+			{USAGE_METER_TONES.map((tone) => (
 				<UsageMeter {...args} key={tone} tone={tone} label={`Tone ${tone}`} />
 			))}
 		</div>
 	),
 };
 
+/** Bar thickness and the text around it. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.25rem", maxWidth: "26rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<UsageMeter {...args} key={size} size={size} label={`Size ${size}`} />
 			))}
 		</div>
@@ -114,9 +128,9 @@ export const Sizes: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /**

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/components/ui/base/button";
 import { Stepper, type StepperStep } from "@/components/ui/blocks/stepper";
+import { SIZES } from "@/lib/utils/scales";
 
 const STEPS: StepperStep[] = [
 	{ id: "cart", label: "Cart", description: "Review what you are buying" },
@@ -33,7 +34,7 @@ const meta = {
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 		},
 		allowAhead: {
 			control: "boolean",
@@ -64,6 +65,7 @@ export const Default: Story = {
 	},
 };
 
+/** At the start, with nothing behind to go back to. */
 export const FirstStep: Story = {
 	args: { current: 0 },
 };
@@ -184,10 +186,11 @@ export const WithoutDescriptions: Story = {
 	},
 };
 
+/** Marker, text and rail together. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<div key={size} style={{ display: "grid", gap: "0.375rem" }}>
 					<p className="font-semibold text-muted">size={size}</p>
 					<Stepper {...args} size={size} label={`Progress at ${size}`} />
@@ -199,9 +202,9 @@ export const Sizes: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /**

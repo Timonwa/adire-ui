@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Label } from "@/components/ui/base/label";
+import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
 	title: "Base/Label",
@@ -15,7 +16,7 @@ const meta = {
 		children: { control: "text" },
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Caption text size",
 		},
 		required: { control: "boolean", description: "Visual * marker" },
@@ -42,10 +43,18 @@ export const Default: Story = {
 	},
 };
 
+/**
+ * The asterisk marks it visually. Set required on the control too, or only sighted
+ * users learn it.
+ */
 export const Required: Story = {
 	args: { required: true },
 };
 
+/**
+ * A hint sits at the reading end and is wired as a description, so it never becomes
+ * part of the field's name.
+ */
 export const WithHint: Story = {
 	args: { hint: "Optional", hintId: "demo-hint" },
 	render: (args) => (
@@ -63,14 +72,43 @@ export const WithHint: Story = {
 	},
 };
 
+/** The caption's own text size. Pair it with a control at the same step. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<Label {...args} key={size} size={size} htmlFor={`f-${size}`}>
 					Size {size}
 				</Label>
 			))}
 		</div>
 	),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * The asterisk is a visual marker only: the field's name stays the label's words and
+ * never gains a stray "*". What makes a field required for assistive tech is
+ * `required` on the control itself, which is why the marker alone is not enough.
+ */
+export const RequiredMarkerIsNotAnnounced: Story = {
+	args: { required: true },
+	render: (args) => (
+		<div style={{ display: "grid", gap: "0.375rem", maxWidth: "20rem" }}>
+			<Label {...args} />
+			<input id="demo-field" required />
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const field = canvas.getByRole("textbox");
+		await expect(field).toHaveAccessibleName("Display name");
+		await expect(field).toBeRequired();
+	},
 };

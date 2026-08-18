@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Select } from "@/components/ui/base/select";
 import { Dropdown, type DropdownItem } from "@/components/ui/blocks/dropdown";
+import { SIZES } from "@/lib/utils/scales";
 
 const SORTS: DropdownItem[] = [
 	{ value: "newest", label: "Newest first" },
@@ -36,7 +37,7 @@ const meta = {
 		placeholder: { control: "text" },
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 		},
 		align: { control: "inline-radio", options: ["start", "end"] },
 		maxHeight: { control: "text" },
@@ -49,6 +50,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A select-only combobox for anything outside a form: focus stays on the trigger while
+ * the options move.
+ */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -155,19 +160,24 @@ export const MatchingTriggerWidth: Story = {
 	args: { matchTriggerWidth: true },
 };
 
+/**
+ * The panel's end edge meets the trigger's — for a control sitting at the right of a
+ * bar.
+ */
 export const AlignedToTheEnd: Story = {
 	args: { align: "end" },
 };
 
+/** Not openable, with the current choice still readable. */
 export const Disabled: Story = {
 	args: { disabled: true },
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /**

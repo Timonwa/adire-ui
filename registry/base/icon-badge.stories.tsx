@@ -1,6 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { IconBadge } from "@/components/ui/base/icon-badge";
+import {
+	PASSIVE_VARIANTS,
+	RADIUS_STEPS,
+	SIZES,
+	TONES,
+} from "@/lib/utils/scales";
 
 /* Story-local icon — the component is icon-library-agnostic. */
 function SparkIcon() {
@@ -31,41 +37,22 @@ const meta = {
 	argTypes: {
 		variant: {
 			control: "select",
-			options: ["solid", "soft", "outline"],
+			options: [...PASSIVE_VARIANTS],
 			description: "How the tile is painted",
 		},
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 			description: "Which color family it speaks",
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Tile and icon size together",
 		},
 		radius: {
 			control: "select",
-			options: [
-				"none",
-				"xs",
-				"sm",
-				"md",
-				"lg",
-				"xl",
-				"2xl",
-				"3xl",
-				"full",
-				"pill",
-			],
+			options: [...RADIUS_STEPS],
 			description: "Corner rounding",
 		},
 		label: {
@@ -78,27 +65,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * An icon in a tinted box — for a status or category marker that carries no text of
+ * its own.
+ */
 export const Default: Story = {};
-
-const ALL_VARIANTS = ["solid", "soft", "outline"] as const;
-const ALL_TONES = [
-	"primary",
-	"secondary",
-	"neutral",
-	"success",
-	"warning",
-	"danger",
-	"info",
-] as const;
 
 /** The full variant × tone matrix. */
 export const VariantsAndTones: Story = {
 	parameters: { layout: "padded" },
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{ALL_VARIANTS.map((variant) => (
+			{PASSIVE_VARIANTS.map((variant) => (
 				<div key={variant} style={{ display: "flex", gap: "0.75rem" }}>
-					{ALL_TONES.map((tone) => (
+					{TONES.map((tone) => (
 						<IconBadge {...args} key={tone} variant={variant} tone={tone} />
 					))}
 				</div>
@@ -107,33 +87,25 @@ export const VariantsAndTones: Story = {
 	),
 };
 
+/** The box and the icon inside it scale together. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<IconBadge {...args} key={size} size={size} />
 			))}
 		</div>
 	),
 };
 
+/**
+ * From a square tile to a circle. A circle reads as an avatar, so prefer it when the
+ * badge stands for a person.
+ */
 export const Radii: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-			{(
-				[
-					"none",
-					"xs",
-					"sm",
-					"md",
-					"lg",
-					"xl",
-					"2xl",
-					"3xl",
-					"full",
-					"pill",
-				] as const
-			).map((radius) => (
+			{RADIUS_STEPS.map((radius) => (
 				<IconBadge {...args} key={radius} radius={radius} />
 			))}
 		</div>
@@ -142,9 +114,9 @@ export const Radii: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** Decorative by default — invisible to screen readers unless labeled. */

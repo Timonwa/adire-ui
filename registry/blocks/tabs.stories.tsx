@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Tabs, type TabsItem } from "@/components/ui/blocks/tabs";
+import { SIZES, TONES } from "@/lib/utils/scales";
 
 const ITEMS: TabsItem[] = [
 	{
@@ -43,20 +44,12 @@ const meta = {
 		value: { control: false, description: "Controlled — pair with onChange" },
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 			description: "Color of the selected tab and its indicator",
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Tab padding and text size",
 		},
 		orientation: {
@@ -77,6 +70,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * Panels in one place, with a roving tabindex so the list is one tab stop and the
+ * arrows move within it.
+ */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -98,22 +95,6 @@ export const Default: Story = {
 	},
 };
 
-/** Every panel stays mounted, so `aria-controls` resolves and typing survives a switch. */
-export const PanelsStayMounted: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const tab = canvas.getByRole("tab", { name: "Overview" });
-		const panelId = tab.getAttribute("aria-controls");
-		await expect(panelId).toBeTruthy();
-		await expect(document.getElementById(panelId as string)).toBeTruthy();
-
-		await userEvent.click(canvas.getByRole("tab", { name: "Activity" }));
-		/* Only one panel is exposed at a time, but all three are in the DOM. */
-		await expect(canvas.getAllByRole("tabpanel")).toHaveLength(1);
-		await expect(document.getElementById(panelId as string)).toBeTruthy();
-	},
-};
-
 /** "manual" moves focus without selecting — for panels too costly to render on a keystroke. */
 export const ManualActivation: Story = {
 	args: { activation: "manual" },
@@ -129,6 +110,10 @@ export const ManualActivation: Story = {
 	},
 };
 
+/**
+ * The caller owns the selected tab, for a choice that has to live in the URL or in
+ * state above.
+ */
 export const Controlled: Story = {
 	args: { onChange: fn() },
 	render: function Render(args) {
@@ -151,6 +136,7 @@ export const Controlled: Story = {
 	},
 };
 
+/** A column of tabs, for a long list that would wrap horizontally. */
 export const Vertical: Story = {
 	args: { orientation: "vertical" },
 	play: async ({ canvasElement }) => {
@@ -164,6 +150,7 @@ export const Vertical: Story = {
 	},
 };
 
+/** A tab that cannot be opened stays visible and is skipped by the arrow keys. */
 export const WithDisabledTab: Story = {
 	args: {
 		items: [ITEMS[0], { ...ITEMS[1], disabled: true }, ITEMS[2]],
@@ -178,10 +165,12 @@ export const WithDisabledTab: Story = {
 	},
 };
 
+/** The tabs share the container's width evenly. */
 export const FullWidth: Story = {
 	args: { fullWidth: true },
 };
 
+/** A long list scrolls rather than wrapping, so the row stays one line. */
 export const ManyTabs: Story = {
 	args: {
 		label: "Report sections",
@@ -206,30 +195,22 @@ export const ManyTabs: Story = {
 	),
 };
 
+/** The colour family of the selected tab and its indicator. */
 export const Tones: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>
-			{(
-				[
-					"primary",
-					"secondary",
-					"neutral",
-					"success",
-					"warning",
-					"danger",
-					"info",
-				] as const
-			).map((tone) => (
+			{TONES.map((tone) => (
 				<Tabs {...args} key={tone} tone={tone} label={`${tone} tabs`} />
 			))}
 		</div>
 	),
 };
 
+/** Tab padding and text together. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<Tabs {...args} key={size} size={size} label={`${size} tabs`} />
 			))}
 		</div>
@@ -238,10 +219,26 @@ export const Sizes: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
+
+/** Every panel stays mounted, so `aria-controls` resolves and typing survives a switch. */
+export const PanelsStayMounted: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const tab = canvas.getByRole("tab", { name: "Overview" });
+		const panelId = tab.getAttribute("aria-controls");
+		await expect(panelId).toBeTruthy();
+		await expect(document.getElementById(panelId as string)).toBeTruthy();
+
+		await userEvent.click(canvas.getByRole("tab", { name: "Activity" }));
+		/* Only one panel is exposed at a time, but all three are in the DOM. */
+		await expect(canvas.getAllByRole("tabpanel")).toHaveLength(1);
+		await expect(document.getElementById(panelId as string)).toBeTruthy();
+	},
+};
 
 /** One tab stop for the list; arrows move within it and wrap at the ends. */
 export const KeyboardNavigation: Story = {

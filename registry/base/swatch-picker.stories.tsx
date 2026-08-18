@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { SwatchPicker } from "@/components/ui/base/swatch-picker";
+import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
 	title: "Base/SwatchPicker",
@@ -17,8 +18,12 @@ const meta = {
 		value: { control: "text", description: "Selected token; empty = none" },
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Swatch diameter",
+		},
+		getSwatchLabel: {
+			control: false,
+			description: "Rewords each swatch's accessible name",
 		},
 	},
 } satisfies Meta<typeof SwatchPicker>;
@@ -78,10 +83,11 @@ export const Default: Story = {
 	},
 };
 
+/** Swatch diameter. Larger steps are easier to hit on a touch screen. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<SwatchPicker
 					{...args}
 					key={size}
@@ -93,11 +99,26 @@ export const Sizes: Story = {
 	),
 };
 
+/**
+ * `getSwatchLabel` rewrites each swatch's accessible name — for a picker whose
+ * colours mean something in your app, or a UI that isn't in English. The hue name
+ * is passed in, so the wording stays tied to the colour.
+ */
+export const CustomSwatchLabels: Story = {
+	args: { getSwatchLabel: (label: string) => `${label} label` },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("button", { name: "Teal label" }),
+		).toBeVisible();
+	},
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** The group is named; every swatch has a hue name. */

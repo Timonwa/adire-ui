@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { Button } from "@/components/ui/base/button";
 import { EmptyState } from "@/components/ui/blocks/empty-state";
+import { LIVE_LEVELS, RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
+import { STATE_VARIANTS } from "@/components/ui/blocks/state-shared";
 
 const meta = {
 	title: "Blocks/Feedback/EmptyState",
@@ -19,31 +21,20 @@ const meta = {
 		description: { control: "text" },
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 		},
 		variant: {
 			control: "inline-radio",
-			options: ["plain", "outline", "dashed"],
+			options: [...STATE_VARIANTS],
 		},
 		radius: {
 			control: "select",
-			options: [
-				"none",
-				"xs",
-				"sm",
-				"md",
-				"lg",
-				"xl",
-				"2xl",
-				"3xl",
-				"full",
-				"pill",
-			],
+			options: [...RADIUS_STEPS],
 			description: "Applies to the outline and dashed variants",
 		},
 		live: {
 			control: "inline-radio",
-			options: ["off", "polite", "assertive"],
+			options: [...LIVE_LEVELS],
 			description: "Announcement behaviour when the panel appears",
 		},
 		headingLevel: { control: "select", options: [undefined, 2, 3, 4, 5, 6] },
@@ -129,10 +120,15 @@ export const TitleInThePageOutline: Story = {
 	},
 };
 
+/** Without the badge, for an empty region small enough that an icon would crowd it. */
 export const WithoutBadge: Story = {
 	args: { icon: false },
 };
 
+/**
+ * A bordered box, so the empty region still reads as the shape of the thing that will
+ * fill it.
+ */
 export const Outlined: Story = {
 	args: { variant: "outline" },
 };
@@ -156,14 +152,39 @@ export const AnnouncedWhenItReplacesContent: Story = {
 	},
 };
 
+/** Icon, text and padding together. Match the region the panel is standing in for. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<div key={size} style={{ display: "grid", gap: "0.375rem" }}>
 					<p className="font-semibold text-muted">size={size}</p>
 					<EmptyState {...args} size={size} variant="outline" />
 				</div>
+			))}
+		</div>
+	),
+};
+
+/** Rounding of the box, so a panel matches the card or table it stands in for. */
+export const Radii: Story = {
+	render: (args) => (
+		<div
+			style={{
+				display: "grid",
+				gap: "1rem",
+				gridTemplateColumns: "repeat(auto-fit, minmax(14rem, 1fr))",
+			}}
+		>
+			{RADIUS_STEPS.map((radius) => (
+				<EmptyState
+					{...args}
+					key={radius}
+					radius={radius}
+					variant="outline"
+					title={`radius=${radius}`}
+					description={undefined}
+				/>
 			))}
 		</div>
 	),

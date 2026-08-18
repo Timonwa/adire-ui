@@ -9,6 +9,8 @@ import {
 } from "@/components/ui/blocks/data-table";
 import { Badge } from "@/components/ui/base/badge";
 import { Button } from "@/components/ui/base/button";
+import { SIZES } from "@/lib/utils/scales";
+import { PAGINATION_VARIANTS } from "@/components/ui/blocks/pagination";
 
 interface Order {
 	id: string;
@@ -122,7 +124,7 @@ const meta = {
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Cell padding and text size — the table's density",
 		},
 		striped: { control: "boolean", description: "Tints alternate rows" },
@@ -144,6 +146,10 @@ const meta = {
 		selectedIds: { control: false },
 		onSelectionChange: { control: false },
 		rowLabel: { control: false, description: "Names one row's checkbox" },
+		selectAllLabel: {
+			control: "text",
+			description: "Names the header checkbox that selects every row",
+		},
 		rowActions: { control: false, description: "Controls for one row" },
 		rowHref: { control: false, description: "Makes each row open a page" },
 		linkAs: { control: false },
@@ -161,11 +167,15 @@ const meta = {
 			description: "Set it and the caller owns the page",
 		},
 		totalRows: { control: false, description: "Needed when the server pages" },
+		hasNextPage: {
+			control: false,
+			description: "Stands in for totalRows when the API reports no count",
+		},
 		onPageChange: { control: false },
 		onRowsPerPageChange: { control: false },
 		paginationVariant: {
 			control: "inline-radio",
-			options: ["numbers", "summary", "worded"],
+			options: [...PAGINATION_VARIANTS],
 		},
 		pageHref: { control: false },
 		rowCount: {
@@ -184,6 +194,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A real table with column headers, so a screen reader can read a cell and say which
+ * column it is in.
+ */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -245,6 +259,10 @@ export const Sorting: Story = {
 	},
 };
 
+/**
+ * Selection needs a per-row label — the type will not accept it without one, since
+ * "checkbox" alone names nothing.
+ */
 export const Selection: Story = {
 	/* All three together: the type union will not accept selection without a
 	   per-row label, which is the point of it. */
@@ -326,6 +344,10 @@ export const RowActions: Story = {
 	},
 };
 
+/**
+ * The first fetch, when there is nothing to keep on screen. Fetching is the one that
+ * keeps the rows.
+ */
 export const Loading: Story = {
 	args: { loading: true },
 	play: async ({ canvasElement }) => {
@@ -335,6 +357,7 @@ export const Loading: Story = {
 	},
 };
 
+/** No rows, and no table left behind for a screen reader to walk through. */
 export const Empty: Story = {
 	args: { rows: [] },
 	play: async ({ canvasElement }) => {
@@ -344,6 +367,10 @@ export const Empty: Story = {
 	},
 };
 
+/**
+ * The caption shown. It is the table's name, not a section title, so it says what the
+ * rows are.
+ */
 export const VisibleCaption: Story = {
 	args: { showCaption: true },
 };
@@ -387,6 +414,7 @@ export const Striped: Story = {
 	args: { striped: true },
 };
 
+/** How much rule the table draws: none, between rows, or a full grid. */
 export const Borders: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>
@@ -430,6 +458,10 @@ export const WrappingColumn: Story = {
 	),
 };
 
+/**
+ * Tinted header and footer, a shade darker than the stripe, so the frame reads apart
+ * from the data.
+ */
 export const FilledHeaderAndFooter: Story = {
 	args: {
 		headerFilled: true,
@@ -450,10 +482,14 @@ export const FilledHeaderAndFooter: Story = {
 	},
 };
 
+/**
+ * Cell padding and text together — the table's density. Text stays on the dense
+ * ladder, so a step buys rows, not room.
+ */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<div key={size} style={{ display: "grid", gap: "0.375rem" }}>
 					<p className="font-semibold text-muted">size={size}</p>
 					<DataTable
@@ -537,6 +573,37 @@ export const ServerPaged: Story = {
 };
 
 /**
+ * An API that returns a `has_next` flag and no count, as GitHub and Stripe do.
+ * Pass `hasNextPage` instead of `totalRows`: the count line drops the total it
+ * cannot know, and the control keeps to Previous/Next since page numbers would
+ * have to be invented. It spares the server a COUNT over the whole filtered set.
+ */
+export const ServerPagedWithoutATotal: Story = {
+	render: function Render(args) {
+		const perPage = 2;
+		const [page, setPage] = useState(1);
+		return (
+			<OrderTable
+				{...args}
+				rows={ORDERS.slice((page - 1) * perPage, page * perPage)}
+				page={page}
+				rowsPerPage={perPage}
+				hasNextPage={page * perPage < ORDERS.length}
+				onPageChange={setPage}
+				rowsPerPageOptions={[]}
+			/>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		/* A range, with no "of 4" — the server never said how many there are. */
+		await expect(canvas.getByText("1\u20132")).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+		await expect(canvas.getByText("3\u20134")).toBeVisible();
+	},
+};
+
+/**
  * Fetching is not loading: the rows a reader was looking at stay on screen, dimmed
  * and inert, so the table neither flickers nor lets them sort data that is halfway
  * replaced. Loading is for the first fetch, when there is nothing to keep.
@@ -585,9 +652,9 @@ export const FixedColumnWidths: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** The first cell names its row, so a screen reader can say which row it is in. */

@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Chip } from "@/components/ui/base/chip";
+import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
 	title: "Base/Chip",
@@ -20,20 +21,12 @@ const meta = {
 		},
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 			description: "Color family when selected — unselected chips stay quiet",
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Height preset",
 		},
 		children: { control: "text" },
@@ -43,6 +36,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** A filter that is not currently applied. */
 export const Default: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -52,6 +46,10 @@ export const Default: Story = {
 	},
 };
 
+/**
+ * An applied filter reports aria-pressed, so the state reaches a screen reader instead
+ * of living in colour.
+ */
 export const Selected: Story = {
 	args: { selected: true },
 	play: async ({ canvasElement }) => {
@@ -70,17 +68,7 @@ export const Tones: Story = {
 			<Chip {...args} selected={false}>
 				unselected
 			</Chip>
-			{(
-				[
-					"primary",
-					"secondary",
-					"neutral",
-					"success",
-					"warning",
-					"danger",
-					"info",
-				] as const
-			).map((tone) => (
+			{TONES.map((tone) => (
 				<Chip {...args} key={tone} tone={tone} selected>
 					{tone}
 				</Chip>
@@ -89,10 +77,14 @@ export const Tones: Story = {
 	),
 };
 
+/**
+ * Height and text together — chips usually sit in a row above a list, so pick the step
+ * that matches that row.
+ */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<Chip {...args} key={size} size={size} selected>
 					{size}
 				</Chip>
@@ -143,6 +135,10 @@ export const Toggling: Story = {
 	},
 };
 
+/**
+ * A filter that cannot be changed right now: a facet with no matches, or one your plan
+ * does not include.
+ */
 export const Disabled: Story = {
 	args: { disabled: true, selected: true },
 	play: async ({ canvasElement }) => {
@@ -153,9 +149,9 @@ export const Disabled: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** A pressable pill is a button: Space and Enter both toggle it. */

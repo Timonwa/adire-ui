@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { Spinner } from "@/components/ui/base/spinner";
+import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
 	title: "Base/Spinner",
@@ -27,7 +28,7 @@ const meta = {
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 		},
 		label: {
 			control: "text",
@@ -39,6 +40,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * The bare spinner. On its own it is decoration — pass a label, or put it in a region
+ * that announces the wait.
+ */
 export const Default: Story = {};
 
 /** Standalone with a label — announced as a status region. */
@@ -58,17 +63,7 @@ export const Labeled: Story = {
 export const Tones: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-			{(
-				[
-					"primary",
-					"secondary",
-					"neutral",
-					"success",
-					"warning",
-					"danger",
-					"info",
-				] as const
-			).map((tone) => (
+			{TONES.map((tone) => (
 				<Spinner {...args} key={tone} tone={tone} />
 			))}
 			<span style={{ color: "var(--color-accent-strong)" }}>
@@ -78,10 +73,11 @@ export const Tones: Story = {
 	),
 };
 
+/** Diameter and stroke together, so the circle stays even at every step. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<Spinner {...args} key={size} size={size} />
 			))}
 		</div>
@@ -90,9 +86,9 @@ export const Sizes: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** Unlabeled — decorative, invisible to assistive tech (the embedded case). */

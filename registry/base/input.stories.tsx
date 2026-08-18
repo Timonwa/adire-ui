@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Input } from "@/components/ui/base/input";
+import { SIZES } from "@/lib/utils/scales";
 
 function MailIcon() {
 	return (
@@ -35,7 +36,7 @@ const meta = {
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Field height (matches the Button ladder)",
 		},
 		required: {
@@ -50,6 +51,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * Label, control and message in one field, wired together — nothing to connect by
+ * hand.
+ */
 export const Default: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -60,6 +65,10 @@ export const Default: Story = {
 	},
 };
 
+/**
+ * Guidance that is not an error. It reaches the control as a description, so the name
+ * stays the label.
+ */
 export const WithDescription: Story = {
 	args: { description: "We never share your email." },
 	play: async ({ canvasElement }) => {
@@ -70,6 +79,10 @@ export const WithDescription: Story = {
 	},
 };
 
+/**
+ * The message is announced and the control is marked invalid, so the failure is not
+ * colour alone.
+ */
 export const WithError: Story = {
 	args: {
 		error: "That email address is already in use.",
@@ -108,11 +121,31 @@ export const WithDescriptionAndError: Story = {
 	},
 };
 
+/**
+ * Required on the control, which is what assistive tech reports; the asterisk is only
+ * the visual echo.
+ */
 export const Required: Story = {
 	args: { required: true },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByRole("textbox", { name: /Email/ })).toBeRequired();
+	},
+};
+
+/**
+ * Read-only, not disabled: the value still reaches the form and stays reachable by Tab
+ * and selectable for copying. Reach for it when a field is derived rather than locked.
+ */
+export const ReadOnly: Story = {
+	args: { readOnly: true, defaultValue: "ada@example.com" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const field = canvas.getByRole("textbox", { name: /Email/ });
+		await expect(field).toHaveAttribute("readonly");
+		/* Still focusable, which is what separates it from disabled. */
+		field.focus();
+		await expect(field).toHaveFocus();
 	},
 };
 
@@ -138,16 +171,21 @@ export const WithStartAndEndContent: Story = {
 	),
 };
 
+/**
+ * Field heights come from the shared ladder, so an input, a select and a button at the
+ * same step line up.
+ */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1rem", maxWidth: "20rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<Input {...args} key={size} size={size} label={`Size ${size}`} />
 			))}
 		</div>
 	),
 };
 
+/** Not editable and skipped by Tab, with the value still readable. */
 export const Disabled: Story = {
 	args: { disabled: true, defaultValue: "Locked value" },
 	play: async ({ canvasElement }) => {
@@ -167,9 +205,9 @@ export const NamedByAriaLabel: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** Reachable by Tab, and typing lands in it. */

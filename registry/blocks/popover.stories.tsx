@@ -3,7 +3,12 @@ import { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
 import { Button } from "@/components/ui/base/button";
 import { Input } from "@/components/ui/base/input";
-import { Popover } from "@/components/ui/blocks/popover";
+import { Popover, POPOVER_RADII } from "@/components/ui/blocks/popover";
+import { SIZES, type Size } from "@/lib/utils/scales";
+import {
+	ANCHOR_ALIGNS,
+	ANCHOR_SIDES,
+} from "@/components/ui/blocks/overlay-shared";
 
 const meta = {
 	title: "Blocks/Overlay/Popover",
@@ -34,16 +39,16 @@ const meta = {
 		showLabel: { control: "boolean" },
 		side: {
 			control: "inline-radio",
-			options: ["top", "bottom", "start", "end"],
+			options: [...ANCHOR_SIDES],
 		},
-		align: { control: "inline-radio", options: ["start", "center", "end"] },
+		align: { control: "inline-radio", options: [...ANCHOR_ALIGNS] },
 		size: {
 			control: "inline-radio",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 		},
 		radius: {
 			control: "select",
-			options: ["none", "sm", "md", "lg", "xl", "2xl"],
+			options: [...POPOVER_RADII],
 		},
 		closeLabel: { control: "text" },
 		children: { control: false },
@@ -67,6 +72,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A panel anchored to its trigger, holding content the reader interacts with — the
+ * page behind stays usable.
+ */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -82,16 +91,46 @@ export const WithoutVisibleLabel: Story = {
 	args: { showLabel: false },
 };
 
+/** Prefers the top edge, and still flips if there is no room there. */
 export const AboveTheTrigger: Story = {
 	args: { side: "top" },
 };
 
+/** The panel's end edge meets the trigger's, for a control at the end of a row. */
 export const AlignedToTheEnd: Story = {
 	args: { align: "end" },
 };
 
+/** Panel width and the text inside it. */
+/**
+ * Panel width and the text inside it. A popover is not modal, so one trigger per step
+ * can sit in a row — open any two to compare them.
+ */
 export const Sizes: Story = {
-	args: { size: "xl" },
+	render: function Render(args) {
+		const [openSize, setOpenSize] = useState<Size | null>(null);
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+				{SIZES.map((size) => (
+					<Popover
+						{...args}
+						key={size}
+						size={size}
+						label={`Filter at ${size}`}
+						open={openSize === size}
+						onOpenChange={(next) => setOpenSize(next ? size : null)}
+						trigger={
+							<Button variant="outline" tone="neutral" size={size}>
+								{size}
+							</Button>
+						}
+					>
+						<Input label="Customer" placeholder="Ada" size="sm" />
+					</Popover>
+				))}
+			</div>
+		);
+	},
 };
 
 /**
@@ -130,9 +169,9 @@ export const PageBehindStaysUsable: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** Focus moves into the panel, because the panel holds controls to reach. */

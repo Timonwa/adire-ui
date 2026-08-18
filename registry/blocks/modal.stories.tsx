@@ -3,7 +3,12 @@ import { useState } from "react";
 import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/components/ui/base/button";
 import { Input } from "@/components/ui/base/input";
-import { Modal } from "@/components/ui/blocks/modal";
+import {
+	MODAL_RADII,
+	MODAL_SIZES,
+	Modal,
+	type ModalSize,
+} from "@/components/ui/blocks/modal";
 
 const meta = {
 	title: "Blocks/Overlay/Modal",
@@ -26,11 +31,11 @@ const meta = {
 		label: { control: "text", description: "Names it for assistive tech" },
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "full"],
+			options: [...MODAL_SIZES],
 		},
 		radius: {
 			control: "select",
-			options: ["none", "sm", "md", "lg", "xl", "2xl"],
+			options: [...MODAL_RADII],
 		},
 		padded: { control: "boolean" },
 		showClose: { control: "boolean" },
@@ -79,6 +84,51 @@ export const Default: Story = {
 	},
 };
 
+/**
+ * Every width the panel takes, from a one-field task up to `full`, which is nearly the
+ * whole viewport. One at a time: a modal owns the top layer, so they cannot be lined
+ * up side by side the way a button ladder can.
+ */
+export const Sizes: Story = {
+	render: function Render(args) {
+		const [openSize, setOpenSize] = useState<ModalSize | null>(null);
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+				{MODAL_SIZES.map((size) => (
+					<Button
+						key={size}
+						variant="outline"
+						tone="neutral"
+						onClick={() => setOpenSize(size)}
+					>
+						{size}
+					</Button>
+				))}
+				{openSize && (
+					<Modal
+						{...args}
+						open
+						size={openSize}
+						label={`Modal at ${openSize}`}
+						onClose={() => setOpenSize(null)}
+					>
+						<div className="flex flex-col gap-3">
+							<h2 className="font-semibold text-heading text-lg">
+								size={openSize}
+							</h2>
+							<Input label="Customer" defaultValue="Ada Lovelace" />
+							<div className="flex justify-end">
+								<Button onClick={() => setOpenSize(null)}>Done</Button>
+							</div>
+						</div>
+					</Modal>
+				)}
+			</div>
+		);
+	},
+};
+
+/** A narrow panel, for a task with one or two fields. */
 export const Small: Story = {
 	args: { size: "sm" },
 };
@@ -100,9 +150,9 @@ export const BackdropDoesNotClose: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** Named, so it is not announced as an anonymous "dialog". */

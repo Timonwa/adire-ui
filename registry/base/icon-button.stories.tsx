@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Button } from "@/components/ui/base/button";
+import { Button, INTERACTIVE_VARIANTS } from "@/components/ui/base/button";
 import { IconButton } from "@/components/ui/base/icon-button";
+import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 /* Story-local icon — the component is icon-library-agnostic. */
 function CloseIcon() {
@@ -39,46 +40,36 @@ const meta = {
 		},
 		variant: {
 			control: "select",
-			options: ["solid", "soft", "outline", "ghost", "link"],
+			options: [...INTERACTIVE_VARIANTS],
 			description: "How it's painted (shared with Button)",
 		},
 		tone: {
 			control: "select",
-			options: [
-				"primary",
-				"secondary",
-				"neutral",
-				"success",
-				"warning",
-				"danger",
-				"info",
-			],
+			options: [...TONES],
 			description: "Which color family it speaks",
 		},
 		size: {
 			control: "select",
-			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+			options: [...SIZES],
 			description: "Square box and icon size together",
 		},
 		radius: {
 			control: "select",
-			options: [
-				"none",
-				"xs",
-				"sm",
-				"md",
-				"lg",
-				"xl",
-				"2xl",
-				"3xl",
-				"full",
-				"pill",
-			],
+			options: [...RADIUS_STEPS],
 			description: "Corner rounding",
 		},
 		loading: {
 			control: "boolean",
 			description: "Swaps the icon for a spinner",
+		},
+		href: {
+			control: "text",
+			description: "Renders an anchor instead of a button",
+		},
+		linkAs: {
+			control: false,
+			description:
+				"Overrides the router component for this one link — see Base/Link",
 		},
 	},
 } satisfies Meta<typeof IconButton>;
@@ -86,6 +77,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * An icon-only control. The label prop is the accessible name and is required, since
+ * there are no words to read.
+ */
 export const Default: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -95,25 +90,14 @@ export const Default: Story = {
 	},
 };
 
-const ALL_VARIANTS = ["solid", "soft", "outline", "ghost", "link"] as const;
-const ALL_TONES = [
-	"primary",
-	"secondary",
-	"neutral",
-	"success",
-	"warning",
-	"danger",
-	"info",
-] as const;
-
 /** The full variant × tone matrix. */
 export const VariantsAndTones: Story = {
 	parameters: { layout: "padded" },
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{ALL_VARIANTS.map((variant) => (
+			{INTERACTIVE_VARIANTS.map((variant) => (
 				<div key={variant} style={{ display: "flex", gap: "0.75rem" }}>
-					{ALL_TONES.map((tone) => (
+					{TONES.map((tone) => (
 						<IconButton {...args} key={tone} variant={variant} tone={tone} />
 					))}
 				</div>
@@ -122,34 +106,23 @@ export const VariantsAndTones: Story = {
 	),
 };
 
+/** Square at every step, and matched to Button's heights so the two sit in one row. */
 export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<IconButton {...args} key={size} size={size} />
 			))}
 		</div>
 	),
 };
 
+/** Corner rounding; full makes the round icon button that toolbars and dialogs use. */
 export const Radii: Story = {
 	args: { variant: "soft", tone: "primary" },
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-			{(
-				[
-					"none",
-					"xs",
-					"sm",
-					"md",
-					"lg",
-					"xl",
-					"2xl",
-					"3xl",
-					"full",
-					"pill",
-				] as const
-			).map((radius) => (
+			{RADIUS_STEPS.map((radius) => (
 				<IconButton {...args} key={radius} radius={radius} />
 			))}
 		</div>
@@ -160,7 +133,7 @@ export const Radii: Story = {
 export const MatchesButtonHeights: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+			{SIZES.map((size) => (
 				<div
 					key={size}
 					style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}
@@ -179,6 +152,10 @@ export const MatchesButtonHeights: Story = {
 	),
 };
 
+/**
+ * The icon gives way to a spinner while the action runs, and the button stops
+ * responding to clicks.
+ */
 export const Loading: Story = {
 	args: {
 		loading: true,
@@ -195,6 +172,22 @@ export const Loading: Story = {
 	},
 };
 
+/**
+ * Unavailable and skipped by Tab, while staying in the accessibility tree. Distinct
+ * from loading, which keeps focus so the busy state can be announced.
+ */
+export const Disabled: Story = {
+	args: { disabled: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("button", { name: "Close" })).toBeDisabled();
+	},
+};
+
+/**
+ * With href it renders an anchor, so an icon-only control can still be opened in a new
+ * tab.
+ */
 export const AsLink: Story = {
 	args: { href: "https://example.com", label: "Open settings" },
 	play: async ({ canvasElement }) => {
@@ -207,9 +200,9 @@ export const AsLink: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
-   can be observed. Anything that sets a prop to show it is a variation and belongs
-   above, whatever it demonstrates.
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /** An icon-only control is still a button: focusable, and fired by Enter and Space. */
