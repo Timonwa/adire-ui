@@ -9,26 +9,97 @@ import {
 	useModalDialog,
 } from "@/components/ui/blocks/modal-shared";
 import { cn } from "@/lib/utils/cn";
-import { SCRIM, TONES, type Size, type Tone } from "@/lib/utils/scales";
+import {
+	PANEL_WIDTH,
+	PANEL_WIDTHS,
+	SCRIM,
+	TONES,
+	type PanelWidth,
+	type Size,
+	type Tone,
+} from "@/lib/utils/scales";
 
 export type DialogSize = Size;
+/* The shared ladder under the component's own name. */
+export const DIALOG_WIDTHS = PANEL_WIDTHS;
+export type DialogWidth = PanelWidth;
 
 /* The whole ladder. A dialog asks about anything, so there is no tone it cannot be
    asking in — including success, for the one that only reports what already went right. */
 export const DIALOG_TONES = TONES;
 export type DialogTone = Tone;
 
+/* Padding and type only. Width is its own prop, so a wide dialog can hold ordinary
+   text — asking for room is not asking for bigger words. */
+/* Everything in the panel that has a size takes it from the same step — the answers, the
+   close button and the tone icon, not only the padding and the type. */
 const SIZES: Record<
 	DialogSize,
-	{ panel: string; title: string; body: string }
+	{
+		pad: string;
+		title: string;
+		body: string;
+		button: Size;
+		close: Size;
+		icon: string;
+	}
 > = {
-	xs: { panel: "max-w-xs p-4", title: "text-base", body: "text-xs" },
-	sm: { panel: "max-w-sm p-5", title: "text-lg", body: "text-sm" },
-	md: { panel: "max-w-md p-6", title: "text-lg", body: "text-sm" },
-	lg: { panel: "max-w-lg p-6", title: "text-xl", body: "text-base" },
-	xl: { panel: "max-w-xl p-7", title: "text-xl", body: "text-base" },
-	"2xl": { panel: "max-w-2xl p-8", title: "text-2xl", body: "text-lg" },
-	"3xl": { panel: "max-w-3xl p-10", title: "text-3xl", body: "text-lg" },
+	xs: {
+		pad: "p-4",
+		title: "text-base",
+		body: "text-xs",
+		button: "xs",
+		close: "xs",
+		icon: "size-4",
+	},
+	sm: {
+		pad: "p-5",
+		title: "text-lg",
+		body: "text-sm",
+		button: "sm",
+		close: "xs",
+		icon: "size-4",
+	},
+	md: {
+		pad: "p-6",
+		title: "text-lg",
+		body: "text-sm",
+		button: "md",
+		close: "sm",
+		icon: "size-5",
+	},
+	lg: {
+		pad: "p-6",
+		title: "text-xl",
+		body: "text-base",
+		button: "md",
+		close: "sm",
+		icon: "size-5",
+	},
+	xl: {
+		pad: "p-7",
+		title: "text-xl",
+		body: "text-base",
+		button: "lg",
+		close: "md",
+		icon: "size-6",
+	},
+	"2xl": {
+		pad: "p-8",
+		title: "text-2xl",
+		body: "text-lg",
+		button: "lg",
+		close: "md",
+		icon: "size-6",
+	},
+	"3xl": {
+		pad: "p-10",
+		title: "text-3xl",
+		body: "text-lg",
+		button: "xl",
+		close: "lg",
+		icon: "size-7",
+	},
 };
 
 /* Carried in the header as well as on the confirm button, so the kind of answer being
@@ -84,9 +155,14 @@ export interface DialogProps {
 	title: ReactNode;
 	/** What confirming will do — the consequence, not a restatement of the title. */
 	description?: ReactNode;
-	/** Anything more than the description: a list of what will be deleted, a warning. */
+	/**
+	 * Anything more than the description: a list of what the answer covers, a warning, a
+	 * "don't ask again" checkbox, a third choice that is neither answer. It renders above
+	 * the footer, which is where anything taller than a button belongs.
+	 */
 	children?: ReactNode;
 	confirmLabel?: string;
+	/** Text on the button that closes. Say "Got it" when it is the only button. */
 	cancelLabel?: string;
 	onConfirm?: () => void;
 	/**
@@ -96,9 +172,10 @@ export interface DialogProps {
 	 */
 	confirming?: boolean;
 	tone?: DialogTone;
+	/** Everything inside that has a size: padding, type, the buttons, the icons. */
 	size?: DialogSize;
-	/** Extra controls in the footer, before cancel and confirm. */
-	footerStart?: ReactNode;
+	/** How wide the panel may get, from the shared ladder. */
+	width?: DialogWidth;
 	/**
 	 * Set false when a decision is required: no close button, no backdrop click, and
 	 * Escape does nothing, so the only ways out are the answers in the footer. Keep
@@ -141,7 +218,7 @@ export function Dialog({
 	confirming = false,
 	tone = "primary",
 	size = "md",
-	footerStart,
+	width = "md",
 	dismissible = true,
 	showClose = dismissible,
 	closeLabel = "Close",
@@ -171,7 +248,8 @@ export function Dialog({
 			className={cn(
 				"m-auto w-[calc(100%-2rem)] rounded-lg border border-border bg-surface-raised text-text shadow-4",
 				SCRIM,
-				sizes.panel,
+				PANEL_WIDTH[width],
+				sizes.pad,
 				className,
 			)}
 		>
@@ -186,7 +264,7 @@ export function Dialog({
 							strokeLinecap="round"
 							strokeLinejoin="round"
 							aria-hidden="true"
-							className={cn("mt-0.5 size-5 shrink-0", TONE_TEXT[tone])}
+							className={cn("mt-0.5 shrink-0", sizes.icon, TONE_TEXT[tone])}
 						>
 							{ICONS[tone]}
 						</svg>
@@ -203,7 +281,7 @@ export function Dialog({
 						label={closeLabel}
 						variant="ghost"
 						tone="neutral"
-						size="sm"
+						size={sizes.close}
 						disabled={confirming}
 						onClick={onClose}
 						className="-me-1 -mt-1 shrink-0"
@@ -233,33 +311,32 @@ export function Dialog({
 			{children && <div className={cn("mt-4", sizes.body)}>{children}</div>}
 
 			<div className="mt-6 flex flex-wrap items-center justify-end gap-2">
-				{footerStart && (
-					<div
-						className={cn("me-auto", confirming && "opacity-60")}
-						/* inert rather than a guess at what is inside: footerStart can hold a
-						   link, which has no disabled state of its own. */
-						inert={confirming || undefined}
-					>
-						{footerStart}
-					</div>
-				)}
-				{/* The answers share a group so they wrap together: left loose beside a long
-				    footerStart, the confirm button drops to a line of its own and the pair
-				    stops reading as a pair. */}
+				{/* The answers share a group so they wrap together: loose in the row, the
+				    confirm button drops to a line of its own and the pair stops reading as
+				    a pair. */}
 				<div className="flex flex-wrap items-center justify-end gap-2">
 					<Button
 						/* Focus starts here, on the safe answer — see the note in modal-shared
 						   about why this is an attribute rather than React's autoFocus. */
 						data-initial-focus=""
-						variant="outline"
-						tone="neutral"
+						/* Quiet beside a confirm button, because the confirm is the action. With
+						   no confirm it IS the action, so it carries the tone instead of sitting
+						   there grey under a coloured icon. */
+						variant={onConfirm ? "outline" : "solid"}
+						tone={onConfirm ? "neutral" : tone}
+						size={sizes.button}
 						disabled={confirming}
 						onClick={onClose}
 					>
 						{cancelLabel}
 					</Button>
 					{onConfirm && (
-						<Button tone={tone} loading={confirming} onClick={onConfirm}>
+						<Button
+							tone={tone}
+							size={sizes.button}
+							loading={confirming}
+							onClick={onConfirm}
+						>
 							{confirmLabel}
 						</Button>
 					)}

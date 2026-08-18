@@ -11,7 +11,9 @@ import {
 import { Button } from "@/components/ui/base/button";
 import {
 	DIALOG_TONES,
+	DIALOG_WIDTHS,
 	type DialogTone,
+	type DialogWidth,
 	Dialog,
 	type DialogSize,
 } from "@/components/ui/blocks/dialog";
@@ -28,6 +30,7 @@ const meta = {
 		cancelLabel: "Cancel",
 		tone: "primary",
 		size: "md",
+		width: "md",
 		dismissible: true,
 		open: false,
 		onClose: fn(),
@@ -50,11 +53,15 @@ const meta = {
 			control: "inline-radio",
 			options: [...DIALOG_TONES],
 		},
+		width: {
+			control: "select",
+			options: [...DIALOG_WIDTHS],
+			description: "How wide the panel may get — independent of size",
+		},
 		size: {
 			control: "select",
 			options: [...SIZES],
 		},
-		footerStart: { control: false },
 		showClose: { control: "boolean" },
 		closeLabel: { control: "text" },
 	},
@@ -75,10 +82,16 @@ const meta = {
 						args.onClose?.();
 						setOpen(false);
 					}}
-					onConfirm={() => {
-						args.onConfirm?.();
-						setOpen(false);
-					}}
+					/* Only when the story asked for one: passing a function unconditionally
+					   would mean no story could ever show a dialog without a confirm. */
+					onConfirm={
+						args.onConfirm
+							? () => {
+									args.onConfirm?.();
+									setOpen(false);
+								}
+							: undefined
+					}
 				/>
 			</>
 		);
@@ -103,50 +116,14 @@ export const Default: Story = {
 	},
 };
 
-/** A neutral confirmation, for something that is not destructive. */
-export const PrimaryTone: Story = {
-	args: {
-		title: "Publish the “Indigo Wax” palette?",
-		description:
-			"Anyone installing from your registry gets it as the default theme.",
-		confirmLabel: "Publish palette",
-		tone: "primary",
-	},
-};
-
-/**
- * Info, for a consequence worth stating before it happens rather than a risk. Nothing
- * is lost either way, so the icon reports and the button stays the accent.
- */
-export const InfoTone: Story = {
-	args: {
-		title: "Rebuild the registry?",
-		description:
-			"Every installed component is regenerated. It takes about a minute, and nothing changes in your source.",
-		confirmLabel: "Rebuild",
-		tone: "info",
-	},
-};
-
-/** For a loss that is not destruction — unsaved work, a cancelled draft. */
-export const WarningTone: Story = {
-	args: {
-		title: "Leave without saving?",
-		description:
-			"Twelve swatches and the contrast pass are unsaved. Leaving keeps the palette as it was published.",
-		confirmLabel: "Leave without saving",
-		tone: "warning",
-	},
-};
-
-/** More than a sentence: what will actually be removed. */
+/** More than a sentence: what the answer actually covers. */
 export const WithBody: Story = {
 	args: {
 		children: (
 			<ul className="list-disc space-y-1 ps-5 text-muted">
-				<li>2 photos</li>
-				<li>1 receipt</li>
-				<li>The delivery record</li>
+				<li>12 swatches</li>
+				<li>The dark-mode overrides</li>
+				<li>A contrast report for every pairing</li>
 			</ul>
 		),
 	},
@@ -172,28 +149,6 @@ export const Confirming: Story = {
 		await userEvent.click(dialog);
 		await expect(dialog).toBeVisible();
 		await expect(args.onClose).not.toHaveBeenCalled();
-	},
-};
-
-/** A destructive dialog can carry a way out that is not the two answers. */
-export const WithFooterStart: Story = {
-	args: {
-		footerStart: (
-			<Button variant="link" tone="neutral" href="#/help/publishing">
-				What does publishing do?
-			</Button>
-		),
-	},
-};
-
-/** Red, for the one that cannot be taken back. Say the noun in the button. */
-export const DangerTone: Story = {
-	args: {
-		title: "Delete the “Indigo Wax” palette?",
-		description:
-			"This cannot be undone. Apps that already installed it keep their copy, but nobody can install it again.",
-		confirmLabel: "Delete palette",
-		tone: "danger",
 	},
 };
 
@@ -223,9 +178,18 @@ export const MustBeAnswered: Story = {
 };
 
 /**
- * Every tone, since the difference is the point: the brand tones carry no icon at all,
- * while success, info, warning and danger each say what kind of answer is being asked for
- * before a word of it is read. Opened one at a time — a dialog owns the top layer.
+ * Every tone, since the difference is the point. The brand tones carry no icon at all;
+ * success, info, warning and danger each say what kind of answer is being asked for
+ * before a word of it is read.
+ *
+ * Which to reach for: **primary** for an ordinary question, **secondary** for a lesser
+ * one beside it, **neutral** for a change that costs nothing, **success** for a dialog
+ * that reports rather than asks, **info** for a consequence worth stating that is not a
+ * risk, **warning** for a loss that is not destruction — unsaved work, a dropped draft —
+ * and **danger** for the one that cannot be taken back. Say the noun in the confirm
+ * button either way: "Delete palette", never "OK".
+ *
+ * Opened one at a time, since a dialog owns the top layer.
  */
 export const Tones: Story = {
 	render: function Render(args) {
@@ -304,22 +268,72 @@ export const Tones: Story = {
 	},
 };
 
-/** Nothing to confirm — a message that only needs acknowledging. */
-export const WithoutConfirm: Story = {
+/**
+ * A dialog that reports rather than asks. There is no such thing as a dialog with no
+ * button: with nothing to confirm, the one that closes is the answer, so it takes the
+ * tone and is worded as an acknowledgement rather than a cancellation.
+ */
+export const Acknowledgement: Story = {
 	args: {
 		title: "Palette published",
 		description: "Find it in the registry whenever you need it.",
 		onConfirm: undefined,
+		confirmLabel: undefined,
 		cancelLabel: "Got it",
-		tone: "primary",
+		tone: "success",
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+		const dialog = await canvas.findByRole("dialog");
+		/* One answer, and it is the acknowledgement. */
+		await expect(
+			within(dialog).getByRole("button", { name: "Got it" }),
+		).toBeVisible();
+		await expect(
+			within(dialog).queryByRole("button", { name: /Confirm|Publish/ }),
+		).toBeNull();
 	},
 };
 
-/** Panel width and the type inside it. Wider suits a question that needs explaining. */
 /**
- * Panel width and the type inside it, at every step. One at a time, since a dialog owns
- * the top layer. Wider suits a question that needs explaining; a plain yes/no rarely
- * needs more than md.
+ * How wide the panel may get, at every step, with the type held at md throughout: room to
+ * explain is not the same as bigger words. `full` is the viewport less a modal's margin.
+ */
+export const Widths: Story = {
+	render: function Render(args) {
+		const [openWidth, setOpenWidth] = useState<DialogWidth | null>(null);
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+				{DIALOG_WIDTHS.map((width) => (
+					<Button
+						key={width}
+						variant="outline"
+						tone="neutral"
+						onClick={() => setOpenWidth(width)}
+					>
+						{width}
+					</Button>
+				))}
+				{openWidth && (
+					<Dialog
+						{...args}
+						open
+						width={openWidth}
+						size="md"
+						title={`Publish the “Indigo Wax” palette? (${openWidth})`}
+						onClose={() => setOpenWidth(null)}
+						onConfirm={() => setOpenWidth(null)}
+					/>
+				)}
+			</div>
+		);
+	},
+};
+
+/**
+ * Type and padding, at every step — the panel's width is `width` and does not move with
+ * it. One at a time, since a dialog owns the top layer.
  */
 export const Sizes: Story = {
 	render: function Render(args) {

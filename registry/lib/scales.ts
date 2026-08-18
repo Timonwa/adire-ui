@@ -202,6 +202,29 @@ export const LIVE_ROLES: Record<Live, "alert" | "status" | undefined> = {
 /** The surface every overlay panel is drawn on. */
 export const PANEL = "border border-border bg-surface-raised shadow-3";
 
+/**
+ * How wide an overlay panel may get: the same ladder on dialog, modal and side panel, so
+ * the word means one thing. A panel that takes the whole viewport is not on this ladder —
+ * that is a takeover, and only the side panel offers one.
+ */
+export const PANEL_WIDTHS = SIZES;
+export type PanelWidth = Size;
+
+/**
+ * Widths, not a size: the type and padding inside a panel are its own `size`, so a wide
+ * panel can still hold ordinary text. Steps climb faster than the type ladder does,
+ * because a panel that is one step wider needs to be noticeably wider.
+ */
+export const PANEL_WIDTH: Record<PanelWidth, string> = {
+	xs: "max-w-xs",
+	sm: "max-w-sm",
+	md: "max-w-md",
+	lg: "max-w-lg",
+	xl: "max-w-2xl",
+	"2xl": "max-w-4xl",
+	"3xl": "max-w-6xl",
+};
+
 /** The scrim behind a modal. `::backdrop` is the platform's own element. */
 export const SCRIM = "backdrop:bg-overlay";
 
