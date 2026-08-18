@@ -5,7 +5,9 @@ import tailwindcss from "@tailwindcss/vite";
 const config: StorybookConfig = {
 	framework: "@storybook/react-vite",
 	// Stories are colocated beside each component; the sidebar comes from titles.
-	stories: ["../registry/**/*.stories.@(ts|tsx)"],
+	// The second entry documents the library rather than a component: it leans on
+	// Storybook-only scaffolding ([data-brand] scoping), so it never ships.
+	stories: ["../registry/**/*.stories.@(ts|tsx)", "./*.stories.@(ts|tsx)"],
 	addons: [
 		"@storybook/addon-a11y",
 		"@storybook/addon-vitest",
