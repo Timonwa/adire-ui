@@ -14,7 +14,7 @@ const meta = {
 	title: "Blocks/Overlay/Popover",
 	component: Popover,
 	args: {
-		label: "Filter orders",
+		label: "Filter palettes",
 		side: "bottom",
 		align: "start",
 		size: "md",
@@ -81,7 +81,7 @@ export const Default: Story = {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
 		await expect(
-			canvas.getByRole("group", { name: "Filter orders" }),
+			canvas.getByRole("group", { name: "Filter palettes" }),
 		).toBeVisible();
 	},
 };
@@ -193,7 +193,7 @@ export const KeyboardEscapeCloses: Story = {
 		await userEvent.click(trigger);
 		await userEvent.keyboard("{Escape}");
 		await expect(
-			canvas.queryByRole("group", { name: "Filter orders" }),
+			canvas.queryByRole("group", { name: "Filter palettes" }),
 		).toBeNull();
 	},
 };
@@ -205,7 +205,7 @@ export const ClickOutsideCloses: Story = {
 		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
 		await userEvent.click(document.body);
 		await expect(
-			canvas.queryByRole("group", { name: "Filter orders" }),
+			canvas.queryByRole("group", { name: "Filter palettes" }),
 		).toBeNull();
 	},
 };

@@ -10,7 +10,7 @@ const meta = {
 	title: "Blocks/Overlay/SidePanel",
 	component: SidePanel,
 	args: {
-		title: "Filter orders",
+		title: "Filter palettes",
 		description: "Narrow the list down to what you are looking for.",
 		edge: "end",
 		size: "md",
@@ -68,7 +68,7 @@ const meta = {
 				>
 					<div className="flex flex-col gap-3">
 						<Input label="Customer" placeholder="Ada" />
-						<Input label="Minimum total" placeholder="₦5,000" />
+						<Input label="Minimum installs" placeholder="1,000" />
 					</div>
 				</SidePanel>
 			</>
@@ -88,7 +88,7 @@ export const Default: Story = {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
 		await expect(
-			await canvas.findByRole("dialog", { name: /Filter orders/ }),
+			await canvas.findByRole("dialog", { name: /Filter palettes/ }),
 		).toBeVisible();
 	},
 };
@@ -131,7 +131,7 @@ export const NamedByItsHeading: Story = {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
 		const panel = await canvas.findByRole("dialog");
-		const heading = canvas.getByRole("heading", { name: "Filter orders" });
+		const heading = canvas.getByRole("heading", { name: "Filter palettes" });
 		await expect(panel).toHaveAttribute("aria-labelledby", heading.id);
 	},
 };

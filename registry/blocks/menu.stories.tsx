@@ -10,16 +10,10 @@ import {
 } from "@/components/ui/blocks/overlay-shared";
 
 const ACTIONS: MenuAction[] = [
-	{ id: "edit", label: "Edit order", shortcut: "E", onSelect: fn() },
-	{ id: "duplicate", label: "Duplicate", shortcut: "D", onSelect: fn() },
+	{ id: "edit", label: "Edit palette", onSelect: fn() },
+	{ id: "duplicate", label: "Duplicate", onSelect: fn() },
 	{ id: "archive", label: "Archive", onSelect: fn() },
-	{
-		id: "delete",
-		label: "Delete order",
-		danger: true,
-		separatorBefore: true,
-		onSelect: fn(),
-	},
+	{ id: "delete", label: "Delete palette", onSelect: fn() },
 ];
 
 const meta = {
@@ -27,7 +21,7 @@ const meta = {
 	component: Menu,
 	args: {
 		actions: ACTIONS,
-		label: "Order actions",
+		label: "Palette actions",
 		side: "bottom",
 		align: "start",
 		size: "md",
@@ -75,7 +69,7 @@ export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-		const menu = await canvas.findByRole("menu", { name: "Order actions" });
+		const menu = await canvas.findByRole("menu", { name: "Palette actions" });
 		await expect(within(menu).getAllByRole("menuitem")).toHaveLength(4);
 	},
 };
@@ -84,10 +78,10 @@ export const Default: Story = {
 export const WithADangerousAction: Story = {
 	args: {
 		actions: [
-			{ id: "edit", label: "Edit order", onSelect: fn() },
+			{ id: "edit", label: "Edit palette", onSelect: fn() },
 			{
 				id: "delete",
-				label: "Delete order",
+				label: "Delete palette",
 				danger: true,
 				separatorBefore: true,
 				onSelect: fn(),
@@ -99,7 +93,7 @@ export const WithADangerousAction: Story = {
 		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
 		const menu = await canvas.findByRole("menu");
 		await expect(
-			within(menu).getByRole("menuitem", { name: "Delete order" }),
+			within(menu).getByRole("menuitem", { name: "Delete palette" }),
 		).toHaveClass("text-danger-text");
 		await expect(within(menu).getByRole("separator")).toBeInTheDocument();
 	},
@@ -108,8 +102,9 @@ export const WithADangerousAction: Story = {
 /** Icons and shortcuts ride along; the shortcut is shown, never bound for you. */
 export const WithIconsAndShortcuts: Story = {
 	args: {
-		actions: ACTIONS.map((action) => ({
+		actions: ACTIONS.map((action, index) => ({
 			...action,
+			shortcut: ["E", "D", "A"][index],
 			icon: (
 				<svg
 					viewBox="0 0 24 24"
@@ -128,19 +123,43 @@ export const WithIconsAndShortcuts: Story = {
 	},
 };
 
-/** An action that is really a navigation is a link, so it can be opened in a tab. */
-export const WithALink: Story = {
+/** A rule groups related actions without needing a heading for each group. */
+export const WithASeparator: Story = {
 	args: {
 		actions: [
-			{ id: "view", label: "View order", href: "#/orders/1042" },
-			{ id: "edit", label: "Edit order", onSelect: fn() },
+			{ id: "edit", label: "Edit palette", onSelect: fn() },
+			{ id: "duplicate", label: "Duplicate", onSelect: fn() },
+			{
+				id: "archive",
+				label: "Archive",
+				separatorBefore: true,
+				onSelect: fn(),
+			},
 		],
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-		const item = await canvas.findByRole("menuitem", { name: "View order" });
-		await expect(item).toHaveAttribute("href", "#/orders/1042");
+		const menu = await canvas.findByRole("menu");
+		/* A separator, and it is not announced as one of the actions. */
+		await expect(within(menu).getByRole("separator")).toBeInTheDocument();
+		await expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
+	},
+};
+
+/** An action that is really a navigation is a link, so it can be opened in a tab. */
+export const WithALink: Story = {
+	args: {
+		actions: [
+			{ id: "view", label: "View palette", href: "#/palettes/indigo-wax" },
+			{ id: "edit", label: "Edit palette", onSelect: fn() },
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+		const item = await canvas.findByRole("menuitem", { name: "View palette" });
+		await expect(item).toHaveAttribute("href", "#/palettes/indigo-wax");
 	},
 };
 
@@ -148,8 +167,8 @@ export const WithALink: Story = {
 export const WithADisabledAction: Story = {
 	args: {
 		actions: [
-			{ id: "edit", label: "Edit order", onSelect: fn() },
-			{ id: "refund", label: "Refund", disabled: true },
+			{ id: "edit", label: "Edit palette", onSelect: fn() },
+			{ id: "unpublish", label: "Unpublish", disabled: true },
 			{ id: "archive", label: "Archive", onSelect: fn() },
 		],
 	},
@@ -192,7 +211,7 @@ export const Sizes: Story = {
 export const RunningAnAction: Story = {
 	args: {
 		actions: [
-			{ id: "edit", label: "Edit order", onSelect: fn() },
+			{ id: "edit", label: "Edit palette", onSelect: fn() },
 			{ id: "duplicate", label: "Duplicate", onSelect: fn() },
 		],
 	},
@@ -217,7 +236,7 @@ export const KeyboardMovesFocusOntoItems: Story = {
 		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
 		await waitFor(async () =>
 			expect(
-				await canvas.findByRole("menuitem", { name: /Edit order/ }),
+				await canvas.findByRole("menuitem", { name: /Edit palette/ }),
 			).toHaveFocus(),
 		);
 		await userEvent.keyboard("{ArrowDown}");
@@ -235,7 +254,7 @@ export const KeyboardWrapsAround: Story = {
 		await canvas.findByRole("menu");
 		await userEvent.keyboard("{ArrowUp}");
 		await expect(
-			canvas.getByRole("menuitem", { name: /Delete order/ }),
+			canvas.getByRole("menuitem", { name: /Delete palette/ }),
 		).toHaveFocus();
 	},
 };
@@ -248,11 +267,11 @@ export const KeyboardJumpsToEnds: Story = {
 		await canvas.findByRole("menu");
 		await userEvent.keyboard("{End}");
 		await expect(
-			canvas.getByRole("menuitem", { name: /Delete order/ }),
+			canvas.getByRole("menuitem", { name: /Delete palette/ }),
 		).toHaveFocus();
 		await userEvent.keyboard("{Home}");
 		await expect(
-			canvas.getByRole("menuitem", { name: /Edit order/ }),
+			canvas.getByRole("menuitem", { name: /Edit palette/ }),
 		).toHaveFocus();
 	},
 };
@@ -286,7 +305,7 @@ export const KeyboardEscapeCloses: Story = {
 /** Enter runs the focused item. */
 export const KeyboardRunsAnAction: Story = {
 	args: {
-		actions: [{ id: "edit", label: "Edit order", onSelect: fn() }],
+		actions: [{ id: "edit", label: "Edit palette", onSelect: fn() }],
 	},
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);

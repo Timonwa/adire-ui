@@ -6,10 +6,10 @@ import { Stepper, type StepperStep } from "@/components/ui/blocks/stepper";
 import { SIZES } from "@/lib/utils/scales";
 
 const STEPS: StepperStep[] = [
-	{ id: "cart", label: "Cart", description: "Review what you are buying" },
-	{ id: "address", label: "Address", description: "Where it is going" },
-	{ id: "payment", label: "Payment", description: "How you are paying" },
-	{ id: "done", label: "Confirmation" },
+	{ id: "swatches", label: "Swatches", description: "Pick the colours" },
+	{ id: "contrast", label: "Contrast", description: "Check every pairing" },
+	{ id: "name", label: "Name", description: "What it will install as" },
+	{ id: "done", label: "Published" },
 ];
 
 const meta = {
@@ -110,24 +110,24 @@ export const FinishedStepsAreNavigable: Story = {
 		await expect(new Set(markers).size).toBe(1);
 
 		/* A finished step is a real button: focusable, and reachable by keyboard alone. */
-		const cart = canvas.getByRole("button", { name: /Cart/ });
-		cart.focus();
-		await expect(cart).toHaveFocus();
+		const swatches = canvas.getByRole("button", { name: /Swatches/ });
+		swatches.focus();
+		await expect(swatches).toHaveFocus();
 		/* The step you are on is not a control — there is nowhere to go — so its
 		   aria-current stays on the list item. */
 		await expect(
 			canvas.getByRole("listitem", { current: "step" }),
-		).toHaveTextContent("Payment");
+		).toHaveTextContent("Name");
 		/* Navigable, so it is a landmark now. */
 		await expect(
 			canvas.getByRole("navigation", { name: "Progress" }),
 		).toBeVisible();
-		await userEvent.click(canvas.getByRole("button", { name: /Cart/ }));
+		await userEvent.click(canvas.getByRole("button", { name: /Swatches/ }));
 		await expect(args.onStepChange).toHaveBeenCalledWith(0);
 
 		/* The step ahead is not a control: the flow has not validated it yet. */
 		await expect(
-			canvas.queryByRole("button", { name: /Confirmation/ }),
+			canvas.queryByRole("button", { name: /Published/ }),
 		).toBeNull();
 	},
 };
@@ -138,7 +138,7 @@ export const StepsAheadReachable: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
-			canvas.getByRole("button", { name: /Confirmation/ }),
+			canvas.getByRole("button", { name: /Published/ }),
 		).toBeVisible();
 	},
 };
@@ -147,14 +147,13 @@ export const StepsAheadReachable: Story = {
 export const RealLinks: Story = {
 	args: {
 		current: 2,
-		href: (step: StepperStep) => `#/checkout/${step.id}`,
+		href: (step: StepperStep) => `#/publish/${step.id}`,
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("link", { name: /Address/ })).toHaveAttribute(
-			"href",
-			"#/checkout/address",
-		);
+		await expect(
+			canvas.getByRole("link", { name: /Contrast/ }),
+		).toHaveAttribute("href", "#/publish/contrast");
 	},
 };
 
@@ -229,6 +228,6 @@ export const StatesAreAnnounced: Story = {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText(/, completed/)).toBeInTheDocument();
 		const current = canvas.getByRole("listitem", { current: "step" });
-		await expect(current).toHaveTextContent("Address");
+		await expect(current).toHaveTextContent("Contrast");
 	},
 };

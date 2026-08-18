@@ -99,9 +99,9 @@ export const NoDelay: Story = {
 export const AsTheControlsName: Story = {
 	args: {
 		asLabel: true,
-		content: "Archive order",
+		content: "Archive palette",
 		children: (
-			<IconButton label="Archive order" variant="ghost" tone="neutral">
+			<IconButton label="Archive palette" variant="ghost" tone="neutral">
 				<svg
 					viewBox="0 0 24 24"
 					fill="none"
@@ -120,7 +120,7 @@ export const AsTheControlsName: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole("button", { name: "Archive order" });
+		const trigger = canvas.getByRole("button", { name: "Archive palette" });
 		trigger.focus();
 		/* Asserted through the wiring rather than by role: once the tip IS the
 		   control's name, it stops being exposed as a node of its own. */
@@ -128,7 +128,7 @@ export const AsTheControlsName: Story = {
 		const tip = document.getElementById(
 			trigger.getAttribute("aria-labelledby") as string,
 		);
-		await expect(tip).toHaveTextContent("Archive order");
+		await expect(tip).toHaveTextContent("Archive palette");
 	},
 };
 

@@ -8,8 +8,8 @@ const SAMPLE: Toast[] = [
 	{
 		id: "1",
 		tone: "success",
-		title: "Order placed",
-		description: "#1042 is on its way.",
+		title: "Palette published",
+		description: "Indigo Wax is live in the registry.",
 	},
 	{
 		id: "2",
@@ -77,10 +77,10 @@ export const Tones: Story = {
 		duration: 0,
 		toasts: [
 			{ id: "n", title: "Draft saved" },
-			{ id: "s", tone: "success", title: "Order placed" },
+			{ id: "s", tone: "success", title: "Palette published" },
 			{ id: "i", tone: "info", title: "New version available" },
 			{ id: "w", tone: "warning", title: "Storage almost full" },
-			{ id: "d", tone: "danger", title: "Payment failed" },
+			{ id: "d", tone: "danger", title: "Publish failed" },
 		],
 	},
 };
@@ -91,8 +91,8 @@ export const WithAnAction: Story = {
 		toasts: [
 			{
 				id: "undo",
-				title: "Order archived",
-				description: "#1042 moved out of the list.",
+				title: "Palette archived",
+				description: "Indigo Wax moved out of the registry.",
 				action: (
 					<Button size="xs" variant="outline" tone="neutral">
 						Undo
@@ -168,10 +168,10 @@ export const StacksOverTime: Story = {
 	render: function Render(args) {
 		useEffect(() => {
 			const arrivals: [string, string, Toast["tone"]][] = [
-				["Order placed", "#1042 is on its way.", "success"],
-				["Address saved", "Deliveries go to the new one.", "neutral"],
-				["Card expiring", "Update it before the next charge.", "warning"],
-				["Payment failed", "The bank declined it.", "danger"],
+				["Palette published", "Indigo Wax is live in the registry.", "success"],
+				["Swatches saved", "Twelve colours, ready to publish.", "neutral"],
+				["Contrast is close", "One pairing sits just under 4.5:1.", "warning"],
+				["Publish failed", "The registry rejected the manifest.", "danger"],
 			];
 			const timers = arrivals.map(([title, description, tone], index) =>
 				setTimeout(
@@ -197,25 +197,31 @@ export const CalledFromAnywhere: Story = {
 	args: { toasts: undefined, onDismiss: undefined },
 	render: (args) => (
 		<div style={{ padding: "1rem", display: "flex", gap: "0.5rem" }}>
-			<Button onClick={() => toast.success({ title: "Order placed" })}>
-				Place order
+			<Button onClick={() => toast.success({ title: "Palette published" })}>
+				Publish palette
 			</Button>
 			<Button
 				variant="outline"
 				tone="neutral"
-				onClick={() => toast.danger({ title: "Payment failed" })}
+				onClick={() => toast.danger({ title: "Publish failed" })}
 			>
-				Fail payment
+				Fail the publish
 			</Button>
 			<Toaster {...args} />
 		</div>
 	),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Place order" }));
-		await waitFor(() => expect(canvas.getByText("Order placed")).toBeVisible());
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Publish palette" }),
+		);
+		await waitFor(() =>
+			expect(canvas.getByText("Palette published")).toBeVisible(),
+		);
 		await userEvent.click(canvas.getByRole("button", { name: "Dismiss" }));
-		await waitFor(() => expect(canvas.queryByText("Order placed")).toBeNull());
+		await waitFor(() =>
+			expect(canvas.queryByText("Palette published")).toBeNull(),
+		);
 	},
 };
 

@@ -45,7 +45,7 @@ export const Default: Story = {};
 
 /** Guidance for the whole group, above the controls. */
 export const WithDescription: Story = {
-	args: { description: "Where the order should be delivered." },
+	args: { description: "Where the palette gets published." },
 };
 
 /** An error on the group, for a rule that spans its controls rather than one. */

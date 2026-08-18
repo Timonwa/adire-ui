@@ -9,7 +9,7 @@ const SORTS: DropdownItem[] = [
 	{ value: "newest", label: "Newest first" },
 	{ value: "oldest", label: "Oldest first" },
 	{ value: "total", label: "Highest total" },
-	{ value: "customer", label: "Customer A–Z" },
+	{ value: "author", label: "Author A–Z" },
 ];
 
 /* Lucide paths, inlined — the package is never a dependency. Sized in em so an icon
@@ -84,7 +84,7 @@ export const Default: Story = {
 
 /** Nothing selected yet: the placeholder stands in, and reads as muted. */
 export const Placeholder: Story = {
-	args: { value: undefined, placeholder: "Choose an order…" },
+	args: { value: undefined, placeholder: "Choose a sort…" },
 };
 
 /** Selecting reports the value and closes — the component stores nothing. */
@@ -363,7 +363,7 @@ export const KeyboardJumpsToEnds: Story = {
 		await userEvent.keyboard("{End}");
 		await expect(trigger).toHaveAttribute(
 			"aria-activedescendant",
-			canvas.getByRole("option", { name: "Customer A–Z" }).id,
+			canvas.getByRole("option", { name: "Author A–Z" }).id,
 		);
 	},
 };
@@ -402,10 +402,10 @@ export const KeyboardTypeaheadJumps: Story = {
 		const trigger = canvas.getByRole("combobox");
 		trigger.focus();
 		await userEvent.keyboard("{ArrowDown}");
-		await userEvent.keyboard("cu");
+		await userEvent.keyboard("au");
 		await expect(trigger).toHaveAttribute(
 			"aria-activedescendant",
-			canvas.getByRole("option", { name: "Customer A–Z" }).id,
+			canvas.getByRole("option", { name: "Author A–Z" }).id,
 		);
 	},
 };

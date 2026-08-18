@@ -43,24 +43,22 @@ const THEMES = [
 function Sample() {
 	return (
 		<Card elevation="2" size="lg" className="w-full">
-			<CardHeader action={<Badge tone="success">Paid</Badge>}>
+			<CardHeader action={<Badge tone="success">Published</Badge>}>
 				<CardTitle headingLevel={3} className="font-display">
-					Order #1042
+					Indigo Wax
 				</CardTitle>
-				<CardDescription>
-					Placed by Ada Lovelace, shipping to Lagos.
-				</CardDescription>
+				<CardDescription>Twelve swatches, by Ada Lovelace.</CardDescription>
 			</CardHeader>
 			<p className="text-muted text-sm">
 				A theme decides how round this card is, how much air sits inside it,
 				which face the heading takes, and how far it lifts off the page.
 			</p>
-			<Input label="Tracking number" placeholder="NG-000-000" />
-			<Switch label="Notify the customer" defaultChecked />
+			<Input label="Registry path" placeholder="@adire/indigo-wax" />
+			<Switch label="Ship it as the default" defaultChecked />
 			<div className="flex flex-wrap gap-2">
-				<Button>Mark shipped</Button>
+				<Button>Publish palette</Button>
 				<Button variant="outline" tone="neutral">
-					Refund
+					Discard
 				</Button>
 			</div>
 		</Card>
@@ -89,6 +87,8 @@ export const AllFourLight: Story = {
 				display: "grid",
 				gap: "2rem",
 				gridTemplateColumns: "repeat(auto-fit, minmax(20rem, 1fr))",
+				backgroundColor: "#fff",
+				padding: "2rem",
 			}}
 		>
 			{THEMES.map((theme) => (
@@ -120,6 +120,8 @@ export const AllFourDark: Story = {
 				display: "grid",
 				gap: "2rem",
 				gridTemplateColumns: "repeat(auto-fit, minmax(20rem, 1fr))",
+				backgroundColor: "#000",
+				padding: "2rem",
 			}}
 		>
 			{THEMES.map((theme) => (
@@ -129,7 +131,12 @@ export const AllFourDark: Story = {
 					data-theme="dark"
 					className="rounded-lg bg-bg p-4"
 				>
-					<p className="mb-3 font-semibold text-heading">{theme.name}</p>
+					<div className="mb-3">
+						<p className="font-semibold text-heading">
+							{theme.name} — {theme.character}
+						</p>
+						<p className="text-muted text-xs">{theme.notes}</p>
+					</div>
 					<Sample />
 				</div>
 			))}
@@ -190,8 +197,10 @@ export const TheAxes: Story = {
 		<div
 			style={{
 				display: "grid",
-				gap: "1.5rem",
-				gridTemplateColumns: "repeat(auto-fit, minmax(15rem, 1fr))",
+				gap: "2rem",
+				gridTemplateColumns: "repeat(auto-fit, minmax(20rem, 1fr))",
+				backgroundColor: "#fff",
+				padding: "2rem",
 			}}
 		>
 			{THEMES.map((theme) => (

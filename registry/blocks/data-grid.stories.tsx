@@ -13,68 +13,70 @@ import { Skeleton } from "@/components/ui/base/skeleton";
 import { GAPS } from "@/lib/utils/scales";
 import { PAGINATION_VARIANTS } from "@/components/ui/blocks/pagination";
 
-interface Order {
+interface Palette {
 	id: string;
-	ref: string;
-	customer: string;
-	total: string;
-	status: "paid" | "pending" | "refunded";
+	name: string;
+	author: string;
+	installs: string;
+	status: "published" | "draft" | "archived";
 }
 
-const ORDERS: Order[] = [
+const PALETTES: Palette[] = [
 	{
 		id: "1",
-		ref: "#1042",
-		customer: "Ada Lovelace",
-		total: "₦24,000",
-		status: "paid",
+		name: "Indigo Wax",
+		author: "Ada Lovelace",
+		installs: "24,000",
+		status: "published",
 	},
 	{
 		id: "2",
-		ref: "#1043",
-		customer: "Grace Hopper",
-		total: "₦8,500",
-		status: "pending",
+		name: "Resist",
+		author: "Grace Hopper",
+		installs: "8,500",
+		status: "draft",
 	},
 	{
 		id: "3",
-		ref: "#1044",
-		customer: "Katherine Johnson",
-		total: "₦15,200",
-		status: "paid",
+		name: "Kampala",
+		author: "Katherine Johnson",
+		installs: "15,200",
+		status: "published",
 	},
 	{
 		id: "4",
-		ref: "#1045",
-		customer: "Annie Easley",
-		total: "₦3,000",
-		status: "refunded",
+		name: "Starch",
+		author: "Annie Easley",
+		installs: "3,000",
+		status: "archived",
 	},
 	{
 		id: "5",
-		ref: "#1046",
-		customer: "Mary Jackson",
-		total: "₦41,750",
-		status: "paid",
+		name: "#1046",
+		author: "Mary Jackson",
+		installs: "41,750",
+		status: "published",
 	},
 ];
 
 const STATUS_TONE = {
-	paid: "success",
-	pending: "warning",
-	refunded: "neutral",
+	published: "success",
+	draft: "warning",
+	archived: "neutral",
 } as const;
 
 /* The consumer's card — the grid decides nothing about what is inside it. */
-const OrderCard = (order: Order) => (
+const PaletteCard = (palette: Palette) => (
 	<Card as="article" size="md">
 		<CardHeader
-			action={<Badge tone={STATUS_TONE[order.status]}>{order.status}</Badge>}
+			action={
+				<Badge tone={STATUS_TONE[palette.status]}>{palette.status}</Badge>
+			}
 		>
-			<CardTitle headingLevel={3}>{order.ref}</CardTitle>
-			<CardDescription>{order.customer}</CardDescription>
+			<CardTitle headingLevel={3}>{palette.name}</CardTitle>
+			<CardDescription>{palette.author}</CardDescription>
 		</CardHeader>
-		<p className="font-semibold">{order.total}</p>
+		<p className="font-semibold">{palette.installs}</p>
 	</Card>
 );
 
@@ -82,9 +84,9 @@ const meta = {
 	title: "Blocks/Display/DataGrid",
 	component: DataGrid,
 	args: {
-		items: ORDERS,
-		itemKey: (order: Order) => order.id,
-		renderItem: OrderCard,
+		items: PALETTES,
+		itemKey: (palette: Palette) => palette.id,
+		renderItem: PaletteCard,
 		label: "Orders",
 		minItemWidth: "16rem",
 		gap: "md",
@@ -142,7 +144,7 @@ const meta = {
 		fetchingLabel: { control: "text" },
 	},
 	parameters: { layout: "padded" },
-} satisfies Meta<typeof DataGrid<Order>>;
+} satisfies Meta<typeof DataGrid<Palette>>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -158,7 +160,7 @@ export const Default: Story = {
 		const list = canvas.getByRole("list", { name: "Orders" });
 		await expect(within(list).getAllByRole("listitem")).toHaveLength(5);
 		await expect(
-			canvas.getByRole("heading", { level: 3, name: "#1042" }),
+			canvas.getByRole("heading", { level: 3, name: "Indigo Wax" }),
 		).toBeVisible();
 	},
 };
@@ -212,7 +214,7 @@ export const EmptyOverridden: Story = {
 		items: [],
 		empty: (
 			<Card size="lg" variant="outline">
-				<CardTitle headingLevel={3}>No orders yet</CardTitle>
+				<CardTitle headingLevel={3}>No palettes yet</CardTitle>
 				<CardDescription>
 					Orders appear here as soon as the first one is placed.
 				</CardDescription>
@@ -223,7 +225,7 @@ export const EmptyOverridden: Story = {
 		const canvas = within(canvasElement);
 		/* No empty list left behind for a screen reader to announce. */
 		await expect(canvas.queryByRole("list")).toBeNull();
-		await expect(canvas.getByText("No orders yet")).toBeVisible();
+		await expect(canvas.getByText("No palettes yet")).toBeVisible();
 	},
 };
 
@@ -241,7 +243,7 @@ export const Gaps: Story = {
 						{...args}
 						gap={gap}
 						label={`Orders at ${gap}`}
-						items={ORDERS.slice(0, 2)}
+						items={PALETTES.slice(0, 2)}
 					/>
 				</div>
 			))}
@@ -281,10 +283,10 @@ export const ServerPaged: Story = {
 		return (
 			<DataGrid
 				{...args}
-				items={ORDERS.slice((page - 1) * perPage, page * perPage)}
+				items={PALETTES.slice((page - 1) * perPage, page * perPage)}
 				page={page}
 				rowsPerPage={perPage}
-				totalRows={ORDERS.length}
+				totalRows={PALETTES.length}
 				onPageChange={setPage}
 			/>
 		);
@@ -312,10 +314,10 @@ export const ServerPagedWithoutATotal: Story = {
 		return (
 			<DataGrid
 				{...args}
-				items={ORDERS.slice((page - 1) * perPage, page * perPage)}
+				items={PALETTES.slice((page - 1) * perPage, page * perPage)}
 				page={page}
 				rowsPerPage={perPage}
-				hasNextPage={page * perPage < ORDERS.length}
+				hasNextPage={page * perPage < PALETTES.length}
 				onPageChange={setPage}
 			/>
 		);
@@ -337,7 +339,9 @@ export const Fetching: Story = {
 	args: { fetching: true, rowsPerPage: 3 },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("heading", { name: "#1042" })).toBeVisible();
+		await expect(
+			canvas.getByRole("heading", { name: "Indigo Wax" }),
+		).toBeVisible();
 		await expect(canvas.getByText("Updating…")).toBeInTheDocument();
 		await expect(
 			canvas.getByRole("list", { name: "Orders" }).closest("[inert]"),

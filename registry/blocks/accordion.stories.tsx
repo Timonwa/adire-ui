@@ -15,21 +15,22 @@ import {
 
 const ITEMS: AccordionEntry[] = [
 	{
-		id: "shipping",
-		title: "How long does delivery take?",
+		id: "install",
+		title: "How does installing work?",
 		content:
-			"Orders leave the warehouse within one working day. Delivery is two to five days depending on the destination.",
+			"The CLI copies each component into your own source tree. Nothing is added to your dependencies, so there is no package to keep in step.",
 	},
 	{
-		id: "returns",
-		title: "Can I return an order?",
+		id: "editing",
+		title: "Can I edit the files?",
 		content:
-			"Anything unopened can go back within thirty days for a full refund. We pay the return postage.",
+			"They are yours from the moment they land. Rename props, delete variants, change the markup — nothing upstream will overwrite them.",
 	},
 	{
-		id: "support",
-		title: "How do I reach support?",
-		content: "Reply to your order email and a person will answer, not a bot.",
+		id: "themes",
+		title: "How do I change the look?",
+		content:
+			"One theme file owns the palette, roundness, density, type and depth. Edit its seeds and every component follows.",
 	},
 ];
 
@@ -116,11 +117,11 @@ const panelOf = (canvas: ReturnType<typeof within>, title: string) =>
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const panel = panelOf(canvas, "Can I return an order?");
+		const panel = panelOf(canvas, "Can I edit the files?");
 		await expect(panel).not.toHaveAttribute("open");
-		await userEvent.click(summaryOf(canvas, "Can I return an order?"));
+		await userEvent.click(summaryOf(canvas, "Can I edit the files?"));
 		await expect(panel).toHaveAttribute("open");
-		await userEvent.click(summaryOf(canvas, "Can I return an order?"));
+		await userEvent.click(summaryOf(canvas, "Can I edit the files?"));
 		await expect(panel).not.toHaveAttribute("open");
 	},
 };
@@ -133,7 +134,7 @@ export const HeadingSemantics: Story = {
 		await expect(
 			canvas.getByRole("heading", {
 				level: 4,
-				name: "How do I reach support?",
+				name: "How do I change the look?",
 			}),
 		).toBeVisible();
 	},
@@ -144,11 +145,11 @@ export const Exclusive: Story = {
 	args: { exclusive: "faq" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const first = panelOf(canvas, "How long does delivery take?");
-		const second = panelOf(canvas, "Can I return an order?");
-		await userEvent.click(summaryOf(canvas, "How long does delivery take?"));
+		const first = panelOf(canvas, "How does installing work?");
+		const second = panelOf(canvas, "Can I edit the files?");
+		await userEvent.click(summaryOf(canvas, "How does installing work?"));
 		await expect(first).toHaveAttribute("open");
-		await userEvent.click(summaryOf(canvas, "Can I return an order?"));
+		await userEvent.click(summaryOf(canvas, "Can I edit the files?"));
 		await expect(second).toHaveAttribute("open");
 		await expect(first).not.toHaveAttribute("open");
 	},
@@ -233,7 +234,7 @@ export const ManualComposition: Story = {
 				</ul>
 			</AccordionItem>
 			<AccordionItem {...axes(args)} title="Invoices" tone="neutral">
-				Download any invoice from the billing page.
+				Every component ships with its own story.
 			</AccordionItem>
 		</div>
 	),
@@ -256,7 +257,7 @@ export const ManualComposition: Story = {
 export const KeyboardFocus: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const summary = summaryOf(canvas, "How long does delivery take?");
+		const summary = summaryOf(canvas, "How does installing work?");
 		summary.focus();
 		await expect(summary).toHaveFocus();
 		await expect(summary).not.toHaveAttribute("tabindex");

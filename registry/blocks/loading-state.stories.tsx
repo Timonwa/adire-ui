@@ -60,7 +60,7 @@ export const Default: Story = {
 
 /** Say what is loading — "Loading" alone tells the reader nothing. */
 export const CustomMessage: Story = {
-	args: { label: "Loading orders…" },
+	args: { label: "Loading palettes…" },
 };
 
 /** The label is still announced when it isn't shown. */
