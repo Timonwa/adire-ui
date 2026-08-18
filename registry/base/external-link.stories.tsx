@@ -8,7 +8,7 @@ const meta = {
 	args: {
 		href: "https://example.com",
 		children: "Visit the docs",
-		showIcon: false,
+		showIcon: true,
 		announceNewTab: true,
 	},
 	argTypes: {
@@ -29,8 +29,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Offsite by default: a new tab, a hardened rel, and "opens in new tab" said out loud
- * in the accessible name.
+ * Offsite by default: a new tab, a hardened rel, a trailing arrow, and "opens in new tab"
+ * said out loud in the accessible name.
  */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
@@ -45,11 +45,11 @@ export const Default: Story = {
 };
 
 /**
- * The arrow marks the departure on screen; the name already carries it for anyone not
- * looking.
+ * Without the arrow, for a row where every link is external and repeating it turns the
+ * marker into noise. The accessible name still says where the link goes.
  */
-export const WithIcon: Story = {
-	args: { showIcon: true },
+export const WithoutIcon: Story = {
+	args: { showIcon: false },
 };
 
 /** Inside a sentence — inherits surrounding text size, underlines on hover. */

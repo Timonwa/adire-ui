@@ -7,16 +7,18 @@ export interface ExternalLinkProps extends Omit<
 > {
 	href: string;
 	children: ReactNode;
-	/** Trailing ↗ arrow marking the link as external. */
+	/** Trailing ↗ arrow marking the link as external. Set false where a row of links
+	 * is all external and the repeated arrow becomes noise. */
 	showIcon?: boolean;
 	/** Set false only for trusted destinations that need the opener (rare). */
 	announceNewTab?: boolean;
 }
 
 /**
- * Anchor for offsite destinations: new tab, `rel` hardened against tab-napping,
- * and a screen-reader note that it opens in a new tab — sighted users get that
- * hint from the cursor change; screen-reader users need it said.
+ * Anchor for offsite destinations: new tab, `rel` hardened against tab-napping, and
+ * warning that it leaves the page — the arrow says so on screen, the sr-only note says
+ * so aloud. Both are on by default: an external link is otherwise indistinguishable
+ * from an internal one, and its cursor is the same pointer.
  *
  * Internal routes use Link instead, which is the seam a router plugs into. A
  * router has nothing to offer a destination on another origin.
@@ -24,7 +26,7 @@ export interface ExternalLinkProps extends Omit<
 export function ExternalLink({
 	href,
 	children,
-	showIcon = false,
+	showIcon = true,
 	announceNewTab = true,
 	className,
 	...props
