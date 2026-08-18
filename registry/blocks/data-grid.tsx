@@ -139,7 +139,9 @@ export function DataGrid<Row>({
 	if (loading && !renderSkeleton) {
 		return (
 			<div className={className} {...props}>
-				<LoadingState label={loadingLabel} />
+				{/* delay={0}: the caller already decided items are on the way by setting
+					`loading`, so the wait is theirs to debounce. */}
+				<LoadingState delay={0} label={loadingLabel} />
 			</div>
 		);
 	}

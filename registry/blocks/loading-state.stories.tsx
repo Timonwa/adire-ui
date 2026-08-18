@@ -11,7 +11,7 @@ const meta = {
 		/* The component's own default, spelled out so the control shows it. */
 		label: "Loading…",
 		labelHidden: false,
-		delay: 0,
+		delay: 250,
 		size: "md",
 		variant: "plain",
 	},
@@ -50,8 +50,11 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		/* A live region, so the wait is announced and not just drawn. */
-		await expect(canvas.getByRole("status")).toHaveTextContent("Loading…");
+		/* A live region, so the wait is announced and not just drawn. It arrives after
+		   the default delay, so this waits rather than reading the first paint. */
+		await waitFor(() =>
+			expect(canvas.getByRole("status")).toHaveTextContent("Loading…"),
+		);
 	},
 };
 
@@ -65,24 +68,35 @@ export const LabelHidden: Story = {
 	args: { labelHidden: true },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("status")).toHaveTextContent("Loading…");
+		await waitFor(() =>
+			expect(canvas.getByRole("status")).toHaveTextContent("Loading…"),
+		);
 		/* sr-only, so it reaches a screen reader without taking space on screen. */
 		await expect(canvas.getByText("Loading…")).toHaveClass("sr-only");
 	},
 };
 
 /**
- * With a delay, nothing renders until it elapses — a fetch that resolves in 80ms
- * never flashes a spinner at the reader.
+ * A longer delay, for a fetch usually quicker than the default 250ms — nothing renders
+ * until it elapses, so a wait that resolves first never flashes a spinner.
  */
 export const AppearsOnlyAfterTheDelay: Story = {
-	args: { delay: 400 },
+	args: { delay: 600 },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.queryByRole("status")).toBeNull();
 		await waitFor(() => expect(canvas.getByRole("status")).toBeVisible(), {
 			timeout: 2000,
 		});
+	},
+};
+
+/** No delay, for a wait already known to be long — a report, an upload, a migration. */
+export const AppearsImmediately: Story = {
+	args: { delay: 0 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("status")).toBeVisible();
 	},
 };
 

@@ -32,7 +32,8 @@ export interface LoadingStateProps extends Omit<
 	labelHidden?: boolean;
 	/**
 	 * Milliseconds to wait before appearing. Nothing renders until then, so a fetch
-	 * that resolves quickly never flashes a spinner; 200–300ms is the usual choice.
+	 * that resolves quickly never flashes a spinner — a flash reads as slower than
+	 * showing nothing at all. `0` appears immediately, for a wait already known to be long.
 	 */
 	delay?: number;
 }
@@ -45,7 +46,7 @@ export interface LoadingStateProps extends Omit<
 export function LoadingState({
 	label = "Loading…",
 	labelHidden = false,
-	delay = 0,
+	delay = 250,
 	size = "md",
 	...props
 }: LoadingStateProps) {

@@ -275,7 +275,9 @@ export function DataTable<Row>({
 	const someSelected = allIds.some((id) => selected.has(id));
 
 	if (loading) {
-		return <LoadingState label={loadingLabel} />;
+		/* delay={0}: the caller already decided rows are on the way by setting
+		   `loading`, so the wait is theirs to debounce, not a second one hidden here. */
+		return <LoadingState delay={0} label={loadingLabel} />;
 	}
 
 	if (rows.length === 0) {
