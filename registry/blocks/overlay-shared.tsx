@@ -148,9 +148,9 @@ export function useDismiss(
 }
 
 /**
- * Puts focus back where it came from when an overlay closes. A modal moves focus
- * inside itself, so something has to remember the control that opened it — losing
- * focus to the top of the document is the most common overlay defect there is.
+ * Remembers what had focus when an overlay opened, and returns focus there on close.
+ * Returns a function to do it on demand, for a close path that needs to choose the
+ * moment. Focus is only restored if nothing else has claimed it meanwhile.
  */
 export function useReturnFocus(open: boolean) {
 	const opener = useRef<HTMLElement | null>(null);

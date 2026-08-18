@@ -149,9 +149,9 @@ export const CurrentIsMarkedOnce: Story = {
 };
 
 /**
- * Links, not tabs: each takes its own tab stop and Enter follows it. No arrow keys —
- * arrows belong to a tablist, and treating routes as tabs is the mistake this
- * component exists to avoid.
+ * Links, not tabs: each takes its own tab stop and Enter follows it. Arrow keys do
+ * nothing, since they belong to a tablist — use `tabs` for panels on one page, and
+ * this for navigation between routes.
  */
 export const KeyboardWalksTheLinks: Story = {
 	play: async ({ canvasElement }) => {

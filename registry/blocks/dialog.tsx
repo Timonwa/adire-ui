@@ -60,8 +60,7 @@ export interface DialogProps {
 /**
  * A question that has to be answered before anything else can happen: a header with
  * the question, a body with its consequence, and a footer with the two answers. Its
- * shape is fixed on purpose — that is what makes it a dialog rather than a `modal`,
- * which is the same top layer with nothing in it.
+ * shape is fixed: use `modal` instead for the same top layer with no shape at all.
  *
  * A real `<dialog>` opened with `showModal()`, so the platform gives the focus trap,
  * the backdrop, the inert page behind and Escape. Focus starts on cancel, so Enter dismisses

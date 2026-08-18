@@ -283,8 +283,7 @@ export const KeyboardSkipsDisabled: Story = {
 
 /**
  * Beside a native Select at the same size: same height, same border, same surface,
- * same label treatment, same chevron. A dropdown that does not line up with the
- * form controls next to it is worse than the native one it replaces.
+ * same label treatment, same chevron — so the two can sit in one form row.
  */
 export const MatchesTheNativeSelect: Story = {
 	render: (args) => (

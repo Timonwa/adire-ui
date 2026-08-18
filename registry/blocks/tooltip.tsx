@@ -44,10 +44,10 @@ export interface TooltipProps {
 }
 
 /**
- * A short phrase about the control under the pointer or focus. It holds no controls
- * and no links, on purpose: a tooltip cannot be reached by pointer without leaving
- * the thing it describes, so anything inside it is unreachable by half your readers.
- * Content with something to do in it is a `popover`.
+ * A short phrase about the control under the pointer or focus. Takes text only: a
+ * pointer cannot reach the tip without leaving the control that triggered it, so
+ * anything interactive inside would be unreachable. Use `popover` for content with
+ * controls in it.
  *
  * Wired with `aria-describedby`, so a screen reader reads the control's own name and
  * then the tip. Hover waits out `delay`, focus shows it at once, and Escape dismisses it without

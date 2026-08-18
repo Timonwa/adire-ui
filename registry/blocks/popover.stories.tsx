@@ -37,7 +37,10 @@ const meta = {
 			options: ["top", "bottom", "start", "end"],
 		},
 		align: { control: "inline-radio", options: ["start", "center", "end"] },
-		size: { control: "inline-radio", options: ["sm", "md", "lg"] },
+		size: {
+			control: "inline-radio",
+			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+		},
 		radius: {
 			control: "select",
 			options: ["none", "sm", "md", "lg", "xl", "2xl"],
@@ -88,12 +91,12 @@ export const AlignedToTheEnd: Story = {
 };
 
 export const Sizes: Story = {
-	args: { size: "lg" },
+	args: { size: "xl" },
 };
 
 /**
- * Non-modal, which is the point: the page behind stays live. Compare a dialog, where
- * everything else is unavailable until you answer it.
+ * Non-modal: the page behind stays scrollable and clickable while the panel is open.
+ * A dialog does the opposite — everything behind it is inert until it closes.
  */
 export const PageBehindStaysUsable: Story = {
 	render: function Render(args) {

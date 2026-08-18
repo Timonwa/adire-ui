@@ -27,7 +27,10 @@ const meta = {
 			options: ["top", "bottom", "start", "end"],
 		},
 		align: { control: "inline-radio", options: ["start", "center", "end"] },
-		size: { control: "inline-radio", options: ["sm", "md"] },
+		size: {
+			control: "select",
+			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+		},
 		delay: {
 			control: "number",
 			description: "Hover delay in ms; focus ignores it",
@@ -59,8 +62,18 @@ export const Sides: Story = {
 	),
 };
 
-export const Small: Story = {
-	args: { size: "sm" },
+export const Sizes: Story = {
+	render: (args) => (
+		<div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem" }}>
+			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+				<Tooltip {...args} key={size} size={size} content={`Size ${size}`}>
+					<Button variant="outline" tone="neutral" size={size}>
+						{size}
+					</Button>
+				</Tooltip>
+			))}
+		</div>
+	),
 };
 
 /** No delay, for a control whose meaning is not obvious at a glance. */
@@ -97,8 +110,8 @@ export const DescribesTheControl: Story = {
 };
 
 /**
- * Escape dismisses it while the pointer stays put, which WCAG 1.4.13 asks for and
- * most tooltips forget — a tip covering what you are reading has to be dismissible.
+ * Escape dismisses it without moving the pointer, so a tip covering the text under it
+ * can be cleared. WCAG 1.4.13 requires this of any hover-triggered content.
  */
 export const KeyboardEscapeDismisses: Story = {
 	play: async ({ canvasElement }) => {

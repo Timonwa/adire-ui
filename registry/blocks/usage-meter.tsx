@@ -52,13 +52,14 @@ export interface UsageMeterProps extends Omit<
 
 /**
  * How much of a quota is spent: a labelled bar with the numbers beside it, which
- * warms to amber and then red as it fills. It is a meter, not a progress bar — the
- * ARIA roles differ on purpose. Progress measures a task moving to completion, a
- * meter measures a level within a range, and a full meter is bad news rather than
- * done.
+ * warms to amber and then red as it fills.
  *
- * The tone is never the only warning: the numbers are always shown, and the state
- * is in the value a screen reader is given.
+ * Renders `role="meter"` rather than a progress bar: a meter reports a level within a
+ * range, where progress reports a task advancing to completion. Use `progress-bar` for
+ * the latter.
+ *
+ * The numbers are always shown and repeated in `aria-valuetext`, so the state does not
+ * depend on the colour.
  */
 export function UsageMeter({
 	value,

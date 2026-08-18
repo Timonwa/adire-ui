@@ -56,8 +56,8 @@ const meta = {
 		const [open, setOpen] = useState(false);
 		return (
 			<>
-				{/* Named differently from the confirm button on purpose: two controls with
-				    one name is ambiguous to a screen reader as much as to a test. */}
+				{/* A different label from the confirm button, so the two controls have
+				    distinct accessible names. */}
 				<Button tone="danger" onClick={() => setOpen(true)}>
 					Delete…
 				</Button>

@@ -40,10 +40,10 @@ export interface LightboxProps {
  * One photo at a time, full screen, with the set to arrow through. Wraps `yet-another-react-lightbox`, which supplies zoom, pinch, swipe, preloading
  * and the focus trap.
  *
- * What this adds is the part a library cannot know: our tokens, so the chrome matches
- * the rest of the app rather than arriving as a black box, and an index-driven API that
- * `photo-grid` can hand straight over. Arrow keys move, Escape closes, focus returns to
- * the tile that opened it — the library's doing, kept here on purpose.
+ * Adds the library's tokens, so the chrome matches the app, and an index-driven API:
+ * pass the index to open on and `undefined` to close, which is what `photo-grid`'s
+ * `onOpen` hands over. Arrow keys move, Escape closes, and focus returns to whatever
+ * opened it.
  */
 export function Lightbox({
 	photos,

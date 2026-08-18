@@ -131,9 +131,9 @@ export function DataGrid<Row>({
 		);
 	}
 
-	/* The shared LoadingState by default: generic on purpose, since anything
-	   card-shaped would be a guess about your item. Pass renderSkeleton when you
-	   want placeholders that match it. */
+	/* The shared LoadingState by default — a spinner and a line of text, since the
+	   shape of an item is not known here. Pass renderSkeleton for placeholders that
+	   match your card. */
 	if (loading && !renderSkeleton) {
 		return (
 			<div className={className} {...props}>

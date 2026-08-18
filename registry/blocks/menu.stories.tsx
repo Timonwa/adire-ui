@@ -46,7 +46,10 @@ const meta = {
 			options: ["top", "bottom", "start", "end"],
 		},
 		align: { control: "inline-radio", options: ["start", "center", "end"] },
-		size: { control: "select", options: ["xs", "sm", "md", "lg", "xl"] },
+		size: {
+			control: "select",
+			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+		},
 		radius: { control: "select", options: ["none", "sm", "md", "lg", "xl"] },
 	},
 	parameters: { layout: "centered" },
@@ -142,7 +145,28 @@ export const WithADisabledAction: Story = {
 };
 
 export const Sizes: Story = {
-	args: { size: "xs" },
+	render: function Render(args) {
+		const [open, setOpen] = useState<string>();
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem" }}>
+				{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
+					<Menu
+						{...args}
+						key={size}
+						size={size}
+						label={`Order actions at ${size}`}
+						open={open === size}
+						onOpenChange={(next) => setOpen(next ? size : undefined)}
+						trigger={
+							<Button variant="outline" tone="neutral" size={size}>
+								{size}
+							</Button>
+						}
+					/>
+				))}
+			</div>
+		);
+	},
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────

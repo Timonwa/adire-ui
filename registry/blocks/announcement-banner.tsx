@@ -59,13 +59,13 @@ export type AnnouncementBannerProps = AnnouncementBannerOwnProps &
 /**
  * Site-wide notice bar: the first thing on the page, above the header or hero
  * and in normal flow, never over the content. Full-bleed and square so it meets
- * the viewport edges. Text and one action — that is the whole shape. A named
- * `aside`, because it is complementary to the page rather than part of it.
+ * the viewport edges. Holds text and one action, and renders as a named `aside`,
+ * since it is complementary to the page rather than part of it.
  *
- * Dismissal is a callback and `open` is the whole state, deliberately: reading
- * localStorage after mount makes a dismissed banner flash on every load, and
- * hiding it afterwards shifts the page down. Decide server-side from a cookie
- * and pass `open`, and neither happens.
+ * `open` is the whole state and dismissal is a callback, so visibility is decided
+ * before render — read a cookie server-side and pass `open`. Deciding it from
+ * localStorage after mount flashes the banner on every load, then shifts the page
+ * down when it hides.
  *
  * For a message about the page's own content or a form, use alert. For a
  * promotional block inside the content, use cta-banner.
