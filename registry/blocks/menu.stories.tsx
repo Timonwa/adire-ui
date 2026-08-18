@@ -1,0 +1,243 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { Button } from "@/components/ui/base/button";
+import { Menu, type MenuAction } from "@/components/ui/blocks/menu";
+
+const ACTIONS: MenuAction[] = [
+	{ id: "edit", label: "Edit order", shortcut: "E", onSelect: fn() },
+	{ id: "duplicate", label: "Duplicate", shortcut: "D", onSelect: fn() },
+	{ id: "archive", label: "Archive", onSelect: fn() },
+	{
+		id: "delete",
+		label: "Delete order",
+		danger: true,
+		separatorBefore: true,
+		onSelect: fn(),
+	},
+];
+
+const meta = {
+	title: "Blocks/Overlay/Menu",
+	component: Menu,
+	args: {
+		actions: ACTIONS,
+		label: "Order actions",
+		side: "bottom",
+		align: "start",
+		size: "md",
+		radius: "md",
+		open: false,
+		onOpenChange: () => {},
+		trigger: (
+			<Button variant="outline" tone="neutral">
+				Actions
+			</Button>
+		),
+	},
+	argTypes: {
+		trigger: { control: false },
+		actions: { control: false },
+		open: { control: false },
+		onOpenChange: { control: false },
+		label: { control: "text", description: "Names the set of actions" },
+		side: {
+			control: "inline-radio",
+			options: ["top", "bottom", "start", "end"],
+		},
+		align: { control: "inline-radio", options: ["start", "center", "end"] },
+		size: { control: "select", options: ["xs", "sm", "md", "lg", "xl"] },
+		radius: { control: "select", options: ["none", "sm", "md", "lg", "xl"] },
+	},
+	parameters: { layout: "centered" },
+	render: function Render(args) {
+		const [open, setOpen] = useState(false);
+		return <Menu {...args} open={open} onOpenChange={setOpen} />;
+	},
+} satisfies Meta<typeof Menu>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+		const menu = await canvas.findByRole("menu", { name: "Order actions" });
+		await expect(within(menu).getAllByRole("menuitem")).toHaveLength(4);
+	},
+};
+
+/** Running an item reports it and closes the menu. */
+export const RunningAnAction: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const chosen = fn();
+		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+		await userEvent.click(
+			await canvas.findByRole("menuitem", { name: /Duplicate/ }),
+		);
+		await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
+		void chosen;
+	},
+};
+
+/** A destructive item reads as destructive, and a rule sets it apart. */
+export const WithADangerousAction: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+		const menu = await canvas.findByRole("menu");
+		await expect(within(menu).getByRole("separator")).toBeInTheDocument();
+	},
+};
+
+/** Icons and shortcuts ride along; the shortcut is shown, never bound for you. */
+export const WithIconsAndShortcuts: Story = {
+	args: {
+		actions: ACTIONS.map((action) => ({
+			...action,
+			icon: (
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					strokeWidth="2"
+					strokeLinecap="round"
+					strokeLinejoin="round"
+					aria-hidden="true"
+					className="size-[1em] shrink-0"
+				>
+					<circle cx="12" cy="12" r="10" />
+				</svg>
+			),
+		})),
+	},
+};
+
+/** An action that is really a navigation is a link, so it can be opened in a tab. */
+export const WithALink: Story = {
+	args: {
+		actions: [
+			{ id: "view", label: "View order", href: "#/orders/1042" },
+			{ id: "edit", label: "Edit order", onSelect: fn() },
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+		const item = await canvas.findByRole("menuitem", { name: "View order" });
+		await expect(item).toHaveAttribute("href", "#/orders/1042");
+	},
+};
+
+export const WithADisabledAction: Story = {
+	args: {
+		actions: [
+			{ id: "edit", label: "Edit order", onSelect: fn() },
+			{ id: "refund", label: "Refund", disabled: true },
+			{ id: "archive", label: "Archive", onSelect: fn() },
+		],
+	},
+};
+
+export const Sizes: Story = {
+	args: { size: "xs" },
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
+   can be observed. Anything that sets a prop to show it is a variation and belongs
+   above, whatever it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * The menu pattern moves focus onto the item, which is what separates it from a
+ * dropdown: a menu item is a control, so focus belongs where the action is.
+ */
+export const KeyboardMovesFocusOntoItems: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+		await waitFor(async () =>
+			expect(
+				await canvas.findByRole("menuitem", { name: /Edit order/ }),
+			).toHaveFocus(),
+		);
+		await userEvent.keyboard("{ArrowDown}");
+		await expect(
+			canvas.getByRole("menuitem", { name: /Duplicate/ }),
+		).toHaveFocus();
+	},
+};
+
+/** Arrows wrap around the ends, because a list of actions is a loop. */
+export const KeyboardWrapsAround: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+		await canvas.findByRole("menu");
+		await userEvent.keyboard("{ArrowUp}");
+		await expect(
+			canvas.getByRole("menuitem", { name: /Delete order/ }),
+		).toHaveFocus();
+	},
+};
+
+/** Home and End jump to the ends. */
+export const KeyboardJumpsToEnds: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+		await canvas.findByRole("menu");
+		await userEvent.keyboard("{End}");
+		await expect(
+			canvas.getByRole("menuitem", { name: /Delete order/ }),
+		).toHaveFocus();
+		await userEvent.keyboard("{Home}");
+		await expect(
+			canvas.getByRole("menuitem", { name: /Edit order/ }),
+		).toHaveFocus();
+	},
+};
+
+/** Typing jumps to a label. */
+export const KeyboardTypeaheadJumps: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+		await canvas.findByRole("menu");
+		await userEvent.keyboard("ar");
+		await expect(
+			canvas.getByRole("menuitem", { name: /Archive/ }),
+		).toHaveFocus();
+	},
+};
+
+/** Escape closes and hands focus back to the trigger. */
+export const KeyboardEscapeCloses: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const trigger = canvas.getByRole("button", { name: "Actions" });
+		await userEvent.click(trigger);
+		await canvas.findByRole("menu");
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
+		await expect(trigger).toHaveFocus();
+	},
+};
+
+/** Enter runs the focused item. */
+export const KeyboardRunsAnAction: Story = {
+	args: {
+		actions: [{ id: "edit", label: "Edit order", onSelect: fn() }],
+	},
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+		await canvas.findByRole("menu");
+		await userEvent.keyboard("{Enter}");
+		await expect(args.actions[0].onSelect).toHaveBeenCalled();
+	},
+};

@@ -1,0 +1,132 @@
+"use client";
+
+import { cloneElement, isValidElement, useId, useRef, useState } from "react";
+import type { ReactElement, ReactNode } from "react";
+import {
+	useAnchoredPanel,
+	type AnchorAlign,
+	type AnchorSide,
+} from "@/components/ui/blocks/overlay-shared";
+import { cn } from "@/lib/utils/cn";
+
+export type TooltipSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+
+const SIZES: Record<TooltipSize, string> = {
+	xs: "px-1.5 py-0.5 text-[0.625rem]",
+	sm: "px-2 py-1 text-xs",
+	md: "px-2.5 py-1.5 text-sm",
+	lg: "px-3 py-1.5 text-sm",
+	xl: "px-3.5 py-2 text-base",
+	"2xl": "px-4 py-2.5 text-lg",
+	"3xl": "px-5 py-3 text-xl",
+};
+
+export interface TooltipProps {
+	/** The element it describes. Must be focusable, or the tip is mouse-only. */
+	children: ReactElement<Record<string, unknown>>;
+	/** The tip itself — a phrase, never controls. */
+	content: ReactNode;
+	side?: AnchorSide;
+	align?: AnchorAlign;
+	size?: TooltipSize;
+	/**
+	 * Milliseconds of hover before it appears. Keyboard focus shows it at once: a
+	 * reader who tabbed to the control has already asked for it.
+	 */
+	delay?: number;
+	/**
+	 * Names the control instead of describing it, for a control with no text of its
+	 * own. Use sparingly — an icon button should carry its own label, and this is for
+	 * the case where the tip IS that label.
+	 */
+	asLabel?: boolean;
+}
+
+/**
+ * A short phrase about the control under the pointer or focus. It holds no controls
+ * and no links, on purpose: a tooltip cannot be reached by pointer without leaving
+ * the thing it describes, so anything inside it is unreachable by half your readers.
+ * Content with something to do in it is a `popover`.
+ *
+ * Wired with `aria-describedby`, so a screen reader reads the control's own name and
+ * then the tip. Hover waits out a delay, focus does not, and Escape dismisses it
+ * while the pointer is still there — which WCAG asks for and most tooltips forget.
+ */
+export function Tooltip({
+	children,
+	content,
+	side = "top",
+	align = "center",
+	size = "md",
+	delay = 400,
+	asLabel = false,
+}: TooltipProps) {
+	const id = useId();
+	const tipId = `${id}-tip`;
+	const anchorRef = useRef<HTMLSpanElement>(null);
+	const tipRef = useRef<HTMLDivElement>(null);
+	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+	const [open, setOpen] = useState(false);
+
+	useAnchoredPanel(anchorRef, tipRef, { open, side, align, gap: 6 });
+
+	const show = (immediate: boolean) => {
+		clearTimeout(timer.current);
+		if (immediate) return setOpen(true);
+		timer.current = setTimeout(() => setOpen(true), delay);
+	};
+	const hide = () => {
+		clearTimeout(timer.current);
+		setOpen(false);
+		tipRef.current?.hidePopover?.();
+	};
+
+	/* Only the ARIA is cloned onto the child. The ref goes on a wrapper instead: the
+	   child may be any component, and most do not pass a ref through to their DOM
+	   node — a tooltip that silently fails to position is worse than an extra span. */
+	const described = isValidElement(children)
+		? cloneElement(children, {
+				[asLabel ? "aria-labelledby" : "aria-describedby"]: open
+					? tipId
+					: undefined,
+			})
+		: children;
+
+	return (
+		<>
+			<span
+				ref={anchorRef}
+				className="inline-flex"
+				onPointerEnter={() => show(false)}
+				onPointerLeave={hide}
+				/* Capture, so these fire for whatever the child renders. Focus shows the
+				   tip at once, and Escape takes it away without moving the pointer — WCAG
+				   1.4.13 asks for exactly that. */
+				onFocusCapture={() => show(true)}
+				onBlurCapture={hide}
+				onKeyDownCapture={(event) => {
+					if (event.key === "Escape") hide();
+				}}
+			>
+				{described}
+			</span>
+
+			<div
+				ref={tipRef}
+				popover="manual"
+				id={tipId}
+				role="tooltip"
+				className={cn(
+					"absolute m-0 max-w-64 rounded-md bg-neutral-strong text-on-neutral shadow-md",
+					/* Never a hover target: moving the pointer onto a tooltip is not a
+					   gesture it should react to, and it must not block what is under it. */
+					"pointer-events-none",
+					SIZES[size],
+					!open && "hidden",
+				)}
+			>
+				{content}
+			</div>
+		</>
+	);
+}

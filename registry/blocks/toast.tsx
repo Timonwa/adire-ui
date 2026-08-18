@@ -1,0 +1,316 @@
+"use client";
+
+import {
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+	useSyncExternalStore,
+} from "react";
+import type { ReactNode } from "react";
+import { IconButton } from "@/components/ui/base/icon-button";
+import { cn } from "@/lib/utils/cn";
+
+export type ToastTone = "neutral" | "success" | "warning" | "danger" | "info";
+export type ToastPosition =
+	| "top-start"
+	| "top-center"
+	| "top-end"
+	| "bottom-start"
+	| "bottom-center"
+	| "bottom-end";
+
+export interface Toast {
+	id: string;
+	tone?: ToastTone;
+	title: ReactNode;
+	description?: ReactNode;
+	/** A single control — "Undo", "View order". Keep it to one. */
+	action?: ReactNode;
+	/** Milliseconds on screen. 0 keeps it until dismissed, for anything actionable. */
+	duration?: number;
+}
+
+/** What `toast()` takes: an id is generated if you do not give one. */
+export type ToastInput = Omit<Toast, "id"> & { id?: string };
+
+const TONES: Record<ToastTone, { panel: string; icon: string }> = {
+	neutral: { panel: "border-border-strong", icon: "text-muted" },
+	success: { panel: "border-success", icon: "text-success" },
+	warning: { panel: "border-warning-border", icon: "text-warning" },
+	danger: { panel: "border-danger", icon: "text-danger" },
+	info: { panel: "border-info", icon: "text-info" },
+};
+
+const ICONS: Record<ToastTone, ReactNode> = {
+	neutral: <circle cx="12" cy="12" r="10" />,
+	success: (
+		<>
+			<circle cx="12" cy="12" r="10" />
+			<path d="m9 12 2 2 4-4" />
+		</>
+	),
+	warning: (
+		<>
+			<path d="M12 9v4" />
+			<path d="M12 17h.01" />
+			<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+		</>
+	),
+	danger: (
+		<>
+			<circle cx="12" cy="12" r="10" />
+			<path d="m15 9-6 6" />
+			<path d="m9 9 6 6" />
+		</>
+	),
+	info: (
+		<>
+			<circle cx="12" cy="12" r="10" />
+			<path d="M12 16v-4" />
+			<path d="M12 8h.01" />
+		</>
+	),
+};
+
+const POSITIONS: Record<ToastPosition, string> = {
+	"top-start": "top-0 start-0 items-start",
+	"top-center": "top-0 inset-x-0 items-center",
+	"top-end": "top-0 end-0 items-end",
+	"bottom-start": "bottom-0 start-0 items-start",
+	"bottom-center": "bottom-0 inset-x-0 items-center",
+	"bottom-end": "bottom-0 end-0 items-end",
+};
+
+/* ── The store ──────────────────────────────────────────────────────────────────
+   A module-level store rather than a context, so `toast()` can be called from an
+   event handler, a server-action result, or a file that is not a component — which
+   is the whole reason this exists. It is the shape Chakra's toaster and Sonner both
+   landed on. `<Toaster />` also accepts `toasts` and `onDismiss`, so an app that
+   already keeps this state (in a reducer, a URL, a store of its own) can drive it
+   the way every other block in this library is driven.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+let queue: Toast[] = [];
+const listeners = new Set<() => void>();
+let counter = 0;
+
+const emit = () => {
+	for (const listener of listeners) listener();
+};
+
+const subscribe = (listener: () => void) => {
+	listeners.add(listener);
+	return () => listeners.delete(listener);
+};
+
+const snapshot = () => queue;
+
+function push(input: ToastInput) {
+	counter += 1;
+	const id = input.id ?? `toast-${counter}`;
+	/* Same id replaces rather than stacks, so a repeated save says one thing. */
+	queue = [...queue.filter((item) => item.id !== id), { ...input, id }];
+	emit();
+	return id;
+}
+
+function dismiss(id?: string) {
+	queue = id ? queue.filter((item) => item.id !== id) : [];
+	emit();
+}
+
+const withTone = (tone: ToastTone) => (input: Omit<ToastInput, "tone">) =>
+	push({ ...input, tone });
+
+/**
+ * Show a toast from anywhere — no provider, no hook, no context.
+ * `toast({ title })`, or `toast.success({ title, description })`.
+ */
+export const toast = Object.assign(push, {
+	success: withTone("success"),
+	warning: withTone("warning"),
+	danger: withTone("danger"),
+	info: withTone("info"),
+	dismiss,
+});
+
+/** The queue, for an app that would rather render toasts itself. */
+export function useToasts() {
+	const toasts = useSyncExternalStore(subscribe, snapshot, snapshot);
+	return { toasts, toast: push, dismiss };
+}
+
+export interface ToasterProps {
+	position?: ToastPosition;
+	/** Oldest are dropped past this many, so a burst cannot bury the page. */
+	max?: number;
+	/** Default milliseconds on screen; a toast's own `duration` wins. */
+	duration?: number;
+	/** Accessible name for the region holding them. */
+	label?: string;
+	/** Drives the list from outside, instead of the module store. */
+	toasts?: Toast[];
+	onDismiss?: (id: string) => void;
+	dismissLabel?: string;
+	className?: string;
+}
+
+/**
+ * The place toasts appear: one live region in the top layer, holding a stack of
+ * them. Mount it once, near the root.
+ *
+ * Each toast is a `role="status"` in a `polite` region — not `alert`, which
+ * interrupts whatever a screen reader is saying. Anything that must interrupt is an
+ * error belonging in the page, next to the thing that failed, not in a corner that
+ * disappears. Timers pause while the pointer is over the stack or focus is inside
+ * it, so a toast cannot vanish mid-read or mid-tab, and a toast carrying an action
+ * defaults to no timer at all: a deadline on an undo is a trap.
+ */
+export function Toaster({
+	position = "bottom-end",
+	max = 4,
+	duration = 5000,
+	label = "Notifications",
+	toasts: controlled,
+	onDismiss,
+	dismissLabel = "Dismiss",
+	className,
+}: ToasterProps) {
+	const fromStore = useSyncExternalStore(subscribe, snapshot, snapshot);
+	const items = controlled ?? fromStore;
+	const shown = items.slice(-max);
+
+	const [paused, setPaused] = useState(false);
+	const close = useCallback(
+		(id: string) => (onDismiss ? onDismiss(id) : dismiss(id)),
+		[onDismiss],
+	);
+
+	if (shown.length === 0) {
+		/* The region stays mounted: a live region has to exist before its content
+		   changes, or the first toast is announced by nobody. */
+		return (
+			<div
+				role="region"
+				aria-label={label}
+				aria-live="polite"
+				className="sr-only"
+			/>
+		);
+	}
+
+	return (
+		<div
+			role="region"
+			aria-label={label}
+			aria-live="polite"
+			onMouseEnter={() => setPaused(true)}
+			onMouseLeave={() => setPaused(false)}
+			onFocusCapture={() => setPaused(true)}
+			onBlurCapture={() => setPaused(false)}
+			className={cn(
+				"pointer-events-none fixed z-50 flex max-h-screen w-full max-w-sm flex-col gap-2 p-4",
+				position.startsWith("bottom") ? "flex-col-reverse" : "flex-col",
+				POSITIONS[position],
+				className,
+			)}
+		>
+			{shown.map((item) => (
+				<ToastItem
+					key={item.id}
+					toast={item}
+					duration={duration}
+					paused={paused}
+					dismissLabel={dismissLabel}
+					onDismiss={close}
+				/>
+			))}
+		</div>
+	);
+}
+
+function ToastItem({
+	toast: item,
+	duration,
+	paused,
+	dismissLabel,
+	onDismiss,
+}: {
+	toast: Toast;
+	duration: number;
+	paused: boolean;
+	dismissLabel: string;
+	onDismiss: (id: string) => void;
+}) {
+	const tone = item.tone ?? "neutral";
+	/* A toast with something to do in it waits: an undo you can miss is worse than
+	   no undo. Give it a duration explicitly to override that. */
+	const life = item.duration ?? (item.action ? 0 : duration);
+	const left = useRef(life);
+	const since = useRef(0);
+
+	useEffect(() => {
+		if (life === 0 || paused) return;
+		since.current = performance.now();
+		const timer = setTimeout(() => onDismiss(item.id), left.current);
+		return () => {
+			clearTimeout(timer);
+			left.current -= performance.now() - since.current;
+		};
+	}, [life, paused, item.id, onDismiss]);
+
+	return (
+		<div
+			role="status"
+			className={cn(
+				"pointer-events-auto flex w-full items-start gap-3 rounded-lg border bg-surface-raised p-3 shadow-lg",
+				"motion-safe:animate-in",
+				TONES[tone].panel,
+			)}
+		>
+			<svg
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth="2"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				aria-hidden="true"
+				className={cn("mt-0.5 size-5 shrink-0", TONES[tone].icon)}
+			>
+				{ICONS[tone]}
+			</svg>
+
+			<div className="flex min-w-0 flex-1 flex-col gap-1">
+				<p className="font-semibold text-sm text-text">{item.title}</p>
+				{item.description && (
+					<p className="text-muted text-sm">{item.description}</p>
+				)}
+				{item.action && <div className="mt-1 flex gap-2">{item.action}</div>}
+			</div>
+
+			<IconButton
+				label={dismissLabel}
+				variant="ghost"
+				tone="neutral"
+				size="xs"
+				onClick={() => onDismiss(item.id)}
+				className="shrink-0"
+			>
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					strokeWidth="2"
+					strokeLinecap="round"
+					strokeLinejoin="round"
+					aria-hidden="true"
+				>
+					<path d="M18 6 6 18" />
+					<path d="m6 6 12 12" />
+				</svg>
+			</IconButton>
+		</div>
+	);
+}

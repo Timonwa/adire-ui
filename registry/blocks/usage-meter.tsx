@@ -1,0 +1,157 @@
+import type { HTMLAttributes, ReactNode } from "react";
+import { cn } from "@/lib/utils/cn";
+
+export type UsageMeterSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type UsageMeterTone = "primary" | "secondary" | "neutral" | "info";
+
+const SIZES: Record<
+	UsageMeterSize,
+	{ track: string; label: string; value: string; gap: string }
+> = {
+	xs: { track: "h-1", label: "text-xs", value: "text-xs", gap: "gap-1" },
+	sm: { track: "h-1.5", label: "text-xs", value: "text-xs", gap: "gap-1" },
+	md: { track: "h-2", label: "text-sm", value: "text-sm", gap: "gap-1.5" },
+	lg: { track: "h-2.5", label: "text-sm", value: "text-sm", gap: "gap-2" },
+	xl: { track: "h-3", label: "text-base", value: "text-base", gap: "gap-2" },
+	"2xl": { track: "h-4", label: "text-lg", value: "text-base", gap: "gap-2.5" },
+	"3xl": { track: "h-5", label: "text-xl", value: "text-lg", gap: "gap-3" },
+};
+
+/* The bar's own tone while there is room to spare. */
+const TONES: Record<UsageMeterTone, string> = {
+	primary: "bg-accent",
+	secondary: "bg-secondary",
+	neutral: "bg-neutral-tone",
+	info: "bg-info",
+};
+
+export interface UsageMeterProps extends Omit<
+	HTMLAttributes<HTMLDivElement>,
+	"children"
+> {
+	/** How much is used, in the same unit as `limit`. */
+	value: number;
+	limit: number;
+	/** Names the quota — "Storage", "Seats", "API calls this month". */
+	label: ReactNode;
+	/**
+	 * Formats both numbers for the line beside the label, and for the value a screen
+	 * reader is told. Without it the raw numbers are shown, which reads poorly for
+	 * bytes and money.
+	 */
+	format?: (value: number) => string;
+	/**
+	 * Fraction used at which the bar turns amber, then red. A quota is not a progress
+	 * bar: filling up is bad news, and the colour is the first warning most people
+	 * get. Pass `false` to keep one tone throughout.
+	 */
+	thresholds?: { warning: number; danger: number } | false;
+	tone?: UsageMeterTone;
+	size?: UsageMeterSize;
+	/** Replaces the "8.2 GB of 10 GB" line entirely. */
+	summary?: ReactNode;
+	/** One line under the bar — what happens at the limit. */
+	description?: ReactNode;
+}
+
+/**
+ * How much of a quota is spent: a labelled bar with the numbers beside it, which
+ * warms to amber and then red as it fills. It is a meter, not a progress bar — the
+ * ARIA roles differ on purpose. Progress measures a task moving to completion, a
+ * meter measures a level within a range, and a full meter is bad news rather than
+ * done.
+ *
+ * The tone is never the only warning: the numbers are always shown, and the state
+ * is in the value a screen reader is given.
+ */
+export function UsageMeter({
+	value,
+	limit,
+	label,
+	format = (amount) => String(amount),
+	thresholds = { warning: 0.8, danger: 0.95 },
+	tone = "primary",
+	size = "md",
+	summary,
+	description,
+	className,
+	...props
+}: UsageMeterProps) {
+	const sizes = SIZES[size];
+	const safeLimit = limit > 0 ? limit : 0;
+	const fraction =
+		safeLimit === 0 ? 0 : Math.min(Math.max(value / safeLimit, 0), 1);
+	const over = safeLimit > 0 && value > safeLimit;
+
+	const level =
+		thresholds === false
+			? "normal"
+			: fraction >= thresholds.danger
+				? "danger"
+				: fraction >= thresholds.warning
+					? "warning"
+					: "normal";
+
+	const bar =
+		level === "danger"
+			? "bg-danger"
+			: level === "warning"
+				? "bg-warning"
+				: TONES[tone];
+
+	return (
+		<div className={cn("flex flex-col", sizes.gap, className)} {...props}>
+			<div className="flex flex-wrap items-baseline justify-between gap-x-3">
+				<span className={cn("font-medium text-text", sizes.label)}>
+					{label}
+				</span>
+				<span
+					className={cn(
+						"tabular-nums",
+						sizes.value,
+						level === "danger"
+							? "text-danger-text"
+							: level === "warning"
+								? "text-warning-text"
+								: "text-muted",
+					)}
+				>
+					{summary ?? `${format(value)} of ${format(safeLimit)}`}
+				</span>
+			</div>
+
+			<div
+				role="meter"
+				aria-valuenow={value}
+				aria-valuemin={0}
+				aria-valuemax={safeLimit}
+				/* The numbers, not the percentage: "8.2 GB of 10 GB" is what the label
+				   says on screen, so it is what the meter should say out loud. */
+				aria-valuetext={`${format(value)} of ${format(safeLimit)}`}
+				aria-label={typeof label === "string" ? label : undefined}
+				className={cn(
+					"w-full overflow-hidden rounded-full bg-neutral-soft",
+					sizes.track,
+				)}
+			>
+				<div
+					className={cn(
+						"h-full rounded-full transition-[width] duration-base",
+						bar,
+					)}
+					style={{ inlineSize: `${fraction * 100}%` }}
+				/>
+			</div>
+
+			{(description || over) && (
+				<p
+					className={cn(sizes.value, over ? "text-danger-text" : "text-muted")}
+				>
+					{/* Over the limit is a fact worth saying in words: the bar can only be
+					    full, so it cannot show by how much. */}
+					{over ? `Over by ${format(value - safeLimit)}` : description}
+				</p>
+			)}
+		</div>
+	);
+}

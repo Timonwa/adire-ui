@@ -86,6 +86,28 @@ export const WithError: Story = {
 	},
 };
 
+/**
+ * Both lines, when both are given: an error says what went wrong, the hint still says
+ * what the rule is. `aria-describedby` points at both.
+ */
+export const WithDescriptionAndError: Story = {
+	args: {
+		description: "We never share your email.",
+		error: "Enter a valid email address.",
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText(/never share/)).toBeVisible();
+		await expect(canvas.getByRole("alert")).toHaveTextContent(
+			"Enter a valid email address.",
+		);
+		const described = canvas
+			.getByRole("textbox")
+			.getAttribute("aria-describedby");
+		await expect(described?.split(" ")).toHaveLength(2);
+	},
+};
+
 export const Required: Story = {
 	args: { required: true },
 	play: async ({ canvasElement }) => {

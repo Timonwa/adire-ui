@@ -1,0 +1,241 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useEffect } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { Button } from "@/components/ui/base/button";
+import { Toaster, toast, type Toast } from "@/components/ui/blocks/toast";
+
+const SAMPLE: Toast[] = [
+	{
+		id: "1",
+		tone: "success",
+		title: "Order placed",
+		description: "#1042 is on its way.",
+	},
+	{
+		id: "2",
+		tone: "warning",
+		title: "Storage almost full",
+		description: "9.8 GB of 10 GB used.",
+	},
+];
+
+const meta = {
+	title: "Blocks/Feedback/Toast",
+	component: Toaster,
+	args: {
+		toasts: SAMPLE,
+		position: "bottom-end",
+		max: 4,
+		duration: 5000,
+		onDismiss: fn(),
+	},
+	argTypes: {
+		toasts: {
+			control: false,
+			description: "Drives the list from outside the store",
+		},
+		onDismiss: { control: false },
+		position: {
+			control: "select",
+			options: [
+				"top-start",
+				"top-center",
+				"top-end",
+				"bottom-start",
+				"bottom-center",
+				"bottom-end",
+			],
+		},
+		max: {
+			control: "number",
+			description: "Oldest are dropped past this many",
+		},
+		duration: {
+			control: "number",
+			description: "Default milliseconds on screen",
+		},
+		label: { control: "text" },
+		dismissLabel: { control: "text" },
+	},
+	parameters: { layout: "fullscreen" },
+} satisfies Meta<typeof Toaster>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The controlled shape: pass the list, handle dismissal. No timers run here. */
+export const Default: Story = {
+	args: { duration: 0 },
+};
+
+export const Tones: Story = {
+	args: {
+		duration: 0,
+		toasts: [
+			{ id: "n", title: "Draft saved" },
+			{ id: "s", tone: "success", title: "Order placed" },
+			{ id: "i", tone: "info", title: "New version available" },
+			{ id: "w", tone: "warning", title: "Storage almost full" },
+			{ id: "d", tone: "danger", title: "Payment failed" },
+		],
+	},
+};
+
+/** A toast carrying an action waits: an undo with a deadline is a trap. */
+export const WithAnAction: Story = {
+	args: {
+		toasts: [
+			{
+				id: "undo",
+				title: "Order archived",
+				description: "#1042 moved out of the list.",
+				action: (
+					<Button size="xs" variant="outline" tone="neutral">
+						Undo
+					</Button>
+				),
+			},
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("button", { name: "Undo" })).toBeVisible();
+	},
+};
+
+/** Dismissing is reported; removing it from the list is the caller's. */
+export const Dismissing: Story = {
+	args: { duration: 0, toasts: [SAMPLE[0]] },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Dismiss" }));
+		await expect(args.onDismiss).toHaveBeenCalledWith("1");
+	},
+};
+
+/** Past `max` the oldest stop being drawn, so a burst cannot bury the page. */
+export const CappedStack: Story = {
+	args: {
+		duration: 0,
+		max: 2,
+		toasts: Array.from({ length: 5 }, (_, index) => ({
+			id: String(index),
+			title: `Message ${index + 1}`,
+		})),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getAllByRole("status")).toHaveLength(2);
+		/* The newest survive. */
+		await expect(canvas.getByText("Message 5")).toBeVisible();
+	},
+};
+
+export const TopCenter: Story = {
+	args: { duration: 0, position: "top-center" },
+};
+
+/**
+ * The uncontrolled shape, and the reason the store exists: `toast()` is callable
+ * from anywhere — an event handler, a promise, a file that is not a component — with
+ * no provider to mount and no hook to thread.
+ */
+export const CalledFromAnywhere: Story = {
+	args: { toasts: undefined, onDismiss: undefined },
+	render: (args) => (
+		<div style={{ padding: "1rem", display: "flex", gap: "0.5rem" }}>
+			<Button onClick={() => toast.success({ title: "Order placed" })}>
+				Place order
+			</Button>
+			<Button
+				variant="outline"
+				tone="neutral"
+				onClick={() => toast.danger({ title: "Payment failed" })}
+			>
+				Fail payment
+			</Button>
+			<Toaster {...args} />
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Place order" }));
+		await expect(canvas.getByText("Order placed")).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: "Dismiss" }));
+		await waitFor(() => expect(canvas.queryByText("Order placed")).toBeNull());
+	},
+};
+
+/** A toast with no action leaves on its own once its time is up. */
+export const LeavesOnItsOwn: Story = {
+	args: { toasts: undefined, onDismiss: undefined, duration: 600 },
+	render: function Render(args) {
+		useEffect(() => {
+			toast({ id: "brief", title: "Draft saved" });
+			return () => toast.dismiss();
+		}, []);
+		return <Toaster {...args} />;
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Draft saved")).toBeVisible();
+		await waitFor(() => expect(canvas.queryByText("Draft saved")).toBeNull(), {
+			timeout: 3000,
+		});
+	},
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour with the defaults, setting at most a spy so the behaviour
+   can be observed. Anything that sets a prop to show it is a variation and belongs
+   above, whatever it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * A named region that is polite, holding a `status` per toast — never `alert`, which
+ * interrupts whatever a screen reader is mid-sentence on. Something that must
+ * interrupt belongs in the page beside what failed, not in a corner that leaves.
+ */
+export const AnnouncedPolitely: Story = {
+	args: { duration: 0 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const region = canvas.getByRole("region", { name: "Notifications" });
+		await expect(region).toHaveAttribute("aria-live", "polite");
+		await expect(within(region).getAllByRole("status")).toHaveLength(2);
+		await expect(canvas.queryByRole("alert")).toBeNull();
+	},
+};
+
+/** Timers hold while focus is inside the stack, so nothing vanishes mid-tab. */
+export const TimersPauseWhileFocused: Story = {
+	args: { toasts: undefined, onDismiss: undefined, duration: 400 },
+	render: function Render(args) {
+		useEffect(() => {
+			toast({ id: "held", title: "Draft saved" });
+			return () => toast.dismiss();
+		}, []);
+		return <Toaster {...args} />;
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		canvas.getByRole("button", { name: "Dismiss" }).focus();
+		/* Well past the duration, and it is still there because focus is inside. */
+		await new Promise((resolve) => setTimeout(resolve, 900));
+		await expect(canvas.getByText("Draft saved")).toBeVisible();
+	},
+};
+
+/** Every toast is dismissible by keyboard alone. */
+export const KeyboardDismisses: Story = {
+	args: { duration: 0, toasts: [SAMPLE[0]] },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		const dismiss = canvas.getByRole("button", { name: "Dismiss" });
+		dismiss.focus();
+		await expect(dismiss).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onDismiss).toHaveBeenCalledWith("1");
+	},
+};

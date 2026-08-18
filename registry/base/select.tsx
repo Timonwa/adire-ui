@@ -92,13 +92,18 @@ export function Select({
 }: SelectProps) {
 	const autoId = useId();
 	const selectId = id ?? autoId;
-	const helperId = `${selectId}-helper`;
+	const descriptionId = `${selectId}-description`;
+	const errorId = `${selectId}-error`;
 	const sizes = SIZES[size];
-	const hasHelper = Boolean(error ?? description);
+	const hasHelper = Boolean(error || description);
 
 	/* Merge, never replace: a form library may pass its own describedby. */
 	const describedBy =
-		[consumerDescribedBy, hasHelper ? helperId : undefined]
+		[
+			consumerDescribedBy,
+			description ? descriptionId : undefined,
+			error ? errorId : undefined,
+		]
 			.filter(Boolean)
 			.join(" ") || undefined;
 
@@ -172,18 +177,24 @@ export function Select({
 				</label>
 			)}
 			{field}
-			{hasHelper && (
+			{description && (
 				<span
-					id={helperId}
-					/* An error that appears after submit must announce itself. */
-					role={error ? "alert" : undefined}
-					className={cn(
-						"mt-1.5 block",
-						sizes.helper,
-						error ? "text-danger-text" : "text-muted",
-					)}
+					id={descriptionId}
+					className={cn("mt-1.5 block text-muted", sizes.helper)}
 				>
-					{error ?? description}
+					{description}
+				</span>
+			)}
+			{error && (
+				<span
+					id={errorId}
+					/* An error that appears after submit must announce itself. The hint
+					   stays put: the rule it states is what the reader needs most while
+					   fixing the error. */
+					role="alert"
+					className={cn("mt-1.5 block text-danger-text", sizes.helper)}
+				>
+					{error}
 				</span>
 			)}
 		</span>

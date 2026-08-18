@@ -19,7 +19,6 @@ const meta = {
 		label: "Sort by",
 		value: "newest",
 		size: "md",
-		radius: "md",
 		align: "start",
 		onChange: fn(),
 	},
@@ -38,21 +37,6 @@ const meta = {
 		size: {
 			control: "select",
 			options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
-		},
-		radius: {
-			control: "select",
-			options: [
-				"none",
-				"xs",
-				"sm",
-				"md",
-				"lg",
-				"xl",
-				"2xl",
-				"3xl",
-				"full",
-				"pill",
-			],
 		},
 		align: { control: "inline-radio", options: ["start", "end"] },
 		maxHeight: { control: "text" },
@@ -177,44 +161,6 @@ export const AlignedToTheEnd: Story = {
 
 export const Disabled: Story = {
 	args: { disabled: true },
-};
-
-/** A long list scrolls inside the panel rather than running off the screen. */
-export const LongList: Story = {
-	args: {
-		label: "Timezone",
-		value: "utc-1",
-		maxHeight: "12rem",
-		items: Array.from({ length: 24 }, (_, index) => ({
-			value: `utc-${index}`,
-			label: `UTC+${index}`,
-		})),
-	},
-};
-
-export const Sizes: Story = {
-	render: (args) => (
-		<div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
-			{(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
-				<Dropdown {...args} key={size} size={size} label={`Size ${size}`} />
-			))}
-		</div>
-	),
-};
-
-export const Radii: Story = {
-	render: (args) => (
-		<div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
-			{(["none", "sm", "md", "lg", "pill"] as const).map((radius) => (
-				<Dropdown
-					{...args}
-					key={radius}
-					radius={radius}
-					label={`Radius ${radius}`}
-				/>
-			))}
-		</div>
-	),
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────

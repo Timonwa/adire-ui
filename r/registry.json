@@ -796,6 +796,226 @@
 			]
 		},
 		{
+			"name": "photo-grid",
+			"type": "registry:ui",
+			"title": "Photo grid",
+			"description": "A gallery in justified rows, the shape Google Photos uses: photos keep their proportions and each row's height is computed so the row fills the width, so nothing is cropped. The partition comes from react-photo-album; this adds the region's name, the tile radius and captions, keyboard-openable tiles, and the library's tokens. It reports which photo was opened — viewing one full-screen is Lightbox's job.",
+			"dependencies": ["react-photo-album"],
+			"registryDependencies": ["@adire/cn"],
+			"files": [
+				{
+					"path": "registry/blocks/photo-grid.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/photo-grid.tsx"
+				}
+			]
+		},
+		{
+			"name": "usage-meter",
+			"type": "registry:ui",
+			"title": "Usage meter",
+			"description": "How much of a quota is spent: a labelled bar with the numbers beside it, warming to amber and then red as it fills. A meter and not a progress bar — progress measures a task moving to completion, a meter a level in a range, and a full meter is bad news rather than done. Thresholds are configurable or off; over the limit is said in words, since a full bar cannot show by how much.",
+			"registryDependencies": ["@adire/cn"],
+			"files": [
+				{
+					"path": "registry/blocks/usage-meter.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/usage-meter.tsx"
+				}
+			]
+		},
+		{
+			"name": "toast",
+			"type": "registry:ui",
+			"title": "Toast",
+			"description": "Brief messages in one polite live region in the top layer — never role=alert, which interrupts a screen reader mid-sentence. Call toast() from anywhere (no provider, no context, the shape Sonner and Chakra's toaster landed on) or drive it with `toasts` and `onDismiss` like every other block. Timers pause while the pointer or focus is inside, and a toast carrying an action waits indefinitely: a deadline on an undo is a trap.",
+			"registryDependencies": ["@adire/cn", "@adire/icon-button"],
+			"files": [
+				{
+					"path": "registry/blocks/toast.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/toast.tsx"
+				}
+			]
+		},
+		{
+			"name": "field",
+			"type": "registry:ui",
+			"title": "Field",
+			"description": "Wires a label, a description and an error to a control that does not carry them itself — Dropdown, a third-party editor, anything custom: it generates the ids, points aria-describedby at whichever lines are showing, and sets aria-invalid. Both lines show when both are given, since the hint states the rule the reader needs while fixing the error. Input, Select and Textarea already own this and do not need it.",
+			"registryDependencies": ["@adire/cn"],
+			"files": [
+				{
+					"path": "registry/blocks/field.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/field.tsx"
+				}
+			]
+		},
+		{
+			"name": "field-group",
+			"type": "registry:ui",
+			"title": "Field group",
+			"description": "A real fieldset and legend around controls that answer one question together — address lines, a date's three boxes, a set of radios. That pairing is the only way several controls share one name: a screen reader announces the legend with each control inside. Stack, row or responsive columns, with a shared description and error.",
+			"registryDependencies": ["@adire/cn"],
+			"files": [
+				{
+					"path": "registry/blocks/field-group.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/field-group.tsx"
+				}
+			]
+		},
+		{
+			"name": "overlay-shared",
+			"type": "registry:ui",
+			"title": "Anchored overlay (shared)",
+			"description": "The anchoring the non-modal overlays share: a hook that positions a panel against its trigger with Floating UI (flipped when there is no room, shifted when it would leave the screen, capped to the height left, kept in place while anything scrolls), plus outside-click and Escape dismissal and focus return. The panels are popovers, so the top layer — not a z-index — is what stops a scroll box clipping them. Installed with Popover, Tooltip and Menu.",
+			"dependencies": ["@floating-ui/dom"],
+			"registryDependencies": ["@adire/cn"],
+			"files": [
+				{
+					"path": "registry/blocks/overlay-shared.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/overlay-shared.tsx"
+				}
+			]
+		},
+		{
+			"name": "modal-shared",
+			"type": "registry:ui",
+			"title": "Modal dialog (shared)",
+			"description": "The modal plumbing Dialog, Modal and SidePanel share: opening and closing a native <dialog> with showModal(), which gives the top layer, the focus trap, the backdrop, the inert page behind and Escape — five things hand-rolled modals get wrong. It keeps React's state in step with the element's own close event and puts focus back where it came from; data-initial-focus picks what starts focused, since React's autoFocus does not fire for an element already mounted.",
+			"registryDependencies": [],
+			"files": [
+				{
+					"path": "registry/blocks/modal-shared.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/modal-shared.tsx"
+				}
+			]
+		},
+		{
+			"name": "popover",
+			"type": "registry:ui",
+			"title": "Popover",
+			"description": "A panel of content or controls anchored to what opened it, and non-modal: the page behind stays live, which decides everything else — no scrim, no focus trap, Escape and outside clicks close, and focus moves into the panel so its controls can be reached. A named group rather than a dialog, because role=dialog would tell a screen reader the page is unavailable, which is untrue here.",
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/icon-button",
+				"@adire/overlay-shared"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/popover.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/popover.tsx"
+				}
+			]
+		},
+		{
+			"name": "tooltip",
+			"type": "registry:ui",
+			"title": "Tooltip",
+			"description": "A short phrase about the control under the pointer or focus, wired with aria-describedby. It holds no controls on purpose: a tooltip cannot be reached by pointer without leaving what it describes. Hover waits out a delay, focus shows it at once, and Escape dismisses it while the pointer stays put — which WCAG 1.4.13 asks for and most tooltips forget.",
+			"registryDependencies": ["@adire/cn", "@adire/overlay-shared"],
+			"files": [
+				{
+					"path": "registry/blocks/tooltip.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/tooltip.tsx"
+				}
+			]
+		},
+		{
+			"name": "menu",
+			"type": "registry:ui",
+			"title": "Menu",
+			"description": "A list of actions anchored to what opened it — the ARIA menu pattern, which is not the dropdown pattern: a menu moves focus onto each item as you arrow through it, while a dropdown chooses a value and keeps focus on the trigger. Arrows wrap, Home and End jump, typing jumps to a label, Enter runs, Escape closes and returns focus, Tab closes rather than walking into the page behind. Separators, danger items, shortcuts and links included.",
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/link",
+				"@adire/overlay-shared"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/menu.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/menu.tsx"
+				}
+			]
+		},
+		{
+			"name": "dialog",
+			"type": "registry:ui",
+			"title": "Dialog",
+			"description": "A question that must be answered before anything else: a header with the question, a body with its consequence, a footer with the two answers. The shape is fixed on purpose — that is what makes it a dialog rather than a Modal. Focus starts on cancel, never on confirm, because a dialog that answers itself on Enter is a trap and the safe answer should be the easy one.",
+			"registryDependencies": [
+				"@adire/button",
+				"@adire/cn",
+				"@adire/icon-button",
+				"@adire/modal-shared"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/dialog.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/dialog.tsx"
+				}
+			]
+		},
+		{
+			"name": "modal",
+			"type": "registry:ui",
+			"title": "Modal",
+			"description": "The top layer with nothing in it: a modal surface whose contents are entirely yours, for the cases that are not questions — a photo, an editor, a form too long to be a confirmation. Sizes up to full-viewport, optional padding, and a close button that sticks rather than scrolling away.",
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/icon-button",
+				"@adire/modal-shared"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/modal.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/modal.tsx"
+				}
+			]
+		},
+		{
+			"name": "side-panel",
+			"type": "registry:ui",
+			"title": "Side panel",
+			"description": "A modal drawer from a logical edge — end is the right in English and the left in Arabic — with a heading, a scrolling body and a pinned footer, for work rather than a question. Uses `hidden open:flex` rather than a bare display class, since a display utility would override the browser's own display:none for a closed dialog and the panel would never leave.",
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/icon-button",
+				"@adire/modal-shared"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/side-panel.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/side-panel.tsx"
+				}
+			]
+		},
+		{
+			"name": "lightbox",
+			"type": "registry:ui",
+			"title": "Lightbox",
+			"description": "One photo at a time, full screen, with the set to arrow through. Built on yet-another-react-lightbox rather than hand-rolled: zoom, pinch, swipe, preloading and the focus trap are a long tail of behaviour a viewer lives by, and none of it is design. What this adds is the library's tokens, so the chrome matches the app, and an index-driven API PhotoGrid can hand straight over.",
+			"dependencies": ["yet-another-react-lightbox"],
+			"registryDependencies": [],
+			"files": [
+				{
+					"path": "registry/blocks/lightbox.tsx",
+					"type": "registry:ui",
+					"target": "components/ui/blocks/lightbox.tsx"
+				}
+			]
+		},
+		{
 			"name": "empty-state",
 			"type": "registry:ui",
 			"title": "Empty state",
@@ -1509,6 +1729,190 @@
 					"path": "registry/blocks/dropdown.stories.tsx",
 					"type": "registry:file",
 					"target": "components/ui/blocks/dropdown.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "photo-grid-story",
+			"type": "registry:item",
+			"title": "Photo grid — Storybook story",
+			"description": "Optional: the PhotoGrid story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/photo-grid"],
+			"files": [
+				{
+					"path": "registry/blocks/photo-grid.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/photo-grid.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "usage-meter-story",
+			"type": "registry:item",
+			"title": "Usage meter — Storybook story",
+			"description": "Optional: the UsageMeter story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/usage-meter"],
+			"files": [
+				{
+					"path": "registry/blocks/usage-meter.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/usage-meter.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "toast-story",
+			"type": "registry:item",
+			"title": "Toast — Storybook story",
+			"description": "Optional: the Toast story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/button", "@adire/toast"],
+			"files": [
+				{
+					"path": "registry/blocks/toast.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/toast.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "field-story",
+			"type": "registry:item",
+			"title": "Field — Storybook story",
+			"description": "Optional: the Field story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/dropdown", "@adire/field"],
+			"files": [
+				{
+					"path": "registry/blocks/field.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/field.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "field-group-story",
+			"type": "registry:item",
+			"title": "Field group — Storybook story",
+			"description": "Optional: the FieldGroup story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": [
+				"@adire/field-group",
+				"@adire/input",
+				"@adire/radio"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/field-group.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/field-group.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "popover-story",
+			"type": "registry:item",
+			"title": "Popover — Storybook story",
+			"description": "Optional: the Popover story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": [
+				"@adire/button",
+				"@adire/input",
+				"@adire/popover"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/popover.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/popover.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "tooltip-story",
+			"type": "registry:item",
+			"title": "Tooltip — Storybook story",
+			"description": "Optional: the Tooltip story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": [
+				"@adire/button",
+				"@adire/icon-button",
+				"@adire/tooltip"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/tooltip.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/tooltip.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "menu-story",
+			"type": "registry:item",
+			"title": "Menu — Storybook story",
+			"description": "Optional: the Menu story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/button", "@adire/menu"],
+			"files": [
+				{
+					"path": "registry/blocks/menu.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/menu.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "dialog-story",
+			"type": "registry:item",
+			"title": "Dialog — Storybook story",
+			"description": "Optional: the Dialog story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/button", "@adire/dialog"],
+			"files": [
+				{
+					"path": "registry/blocks/dialog.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/dialog.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "modal-story",
+			"type": "registry:item",
+			"title": "Modal — Storybook story",
+			"description": "Optional: the Modal story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/button", "@adire/input", "@adire/modal"],
+			"files": [
+				{
+					"path": "registry/blocks/modal.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/modal.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "side-panel-story",
+			"type": "registry:item",
+			"title": "Side panel — Storybook story",
+			"description": "Optional: the SidePanel story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": [
+				"@adire/button",
+				"@adire/input",
+				"@adire/side-panel"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/side-panel.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/side-panel.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "lightbox-story",
+			"type": "registry:item",
+			"title": "Lightbox — Storybook story",
+			"description": "Optional: the Lightbox story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/lightbox", "@adire/photo-grid"],
+			"files": [
+				{
+					"path": "registry/blocks/lightbox.stories.tsx",
+					"type": "registry:file",
+					"target": "components/ui/blocks/lightbox.stories.tsx"
 				}
 			]
 		}

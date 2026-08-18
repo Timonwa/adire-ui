@@ -1,0 +1,155 @@
+"use client";
+
+import { useRef } from "react";
+import type { ReactNode } from "react";
+import { IconButton } from "@/components/ui/base/icon-button";
+import {
+	backdropClose,
+	useModalDialog,
+} from "@/components/ui/blocks/modal-shared";
+import { cn } from "@/lib/utils/cn";
+
+export type SidePanelEdge = "start" | "end" | "top" | "bottom";
+export type SidePanelSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+
+/* Along the panel's own axis: a width for the side edges, a height for the others. */
+const SIZES: Record<SidePanelSize, { side: string; block: string }> = {
+	xs: { side: "max-w-xs", block: "max-h-[14rem]" },
+	sm: { side: "max-w-sm", block: "max-h-[18rem]" },
+	md: { side: "max-w-md", block: "max-h-[24rem]" },
+	lg: { side: "max-w-lg", block: "max-h-[32rem]" },
+	xl: { side: "max-w-2xl", block: "max-h-[40rem]" },
+	"2xl": { side: "max-w-4xl", block: "max-h-[48rem]" },
+	"3xl": { side: "max-w-6xl", block: "max-h-[56rem]" },
+};
+
+/* Logical properties, so start and end follow the writing direction rather than
+   meaning left and right. */
+const EDGES: Record<SidePanelEdge, string> = {
+	start: "inset-y-0 start-0 h-full w-full rounded-e-lg",
+	end: "inset-y-0 end-0 ms-auto h-full w-full rounded-s-lg",
+	top: "inset-x-0 top-0 w-full rounded-b-lg",
+	bottom: "inset-x-0 bottom-0 mt-auto w-full rounded-t-lg",
+};
+
+export interface SidePanelProps {
+	open: boolean;
+	onClose: () => void;
+	/** Names the panel, and shows as its heading unless you hide it. */
+	title: ReactNode;
+	/** Hides the heading while keeping the name for assistive tech. */
+	titleHidden?: boolean;
+	description?: ReactNode;
+	edge?: SidePanelEdge;
+	size?: SidePanelSize;
+	/** Pinned below the content, for the panel's actions. */
+	footer?: ReactNode;
+	showClose?: boolean;
+	closeLabel?: string;
+	closeOnBackdrop?: boolean;
+	className?: string;
+	children: ReactNode;
+}
+
+/**
+ * A panel that comes in from an edge and holds the screen while it is open: filters,
+ * a record's details, a form beside the list it belongs to. Modal, like a dialog —
+ * the page behind is inert — but shaped as a surface with a heading, a scrolling body
+ * and a footer, because what goes in it is usually work rather than a question.
+ *
+ * A real `<dialog>` again, so the focus trap and Escape are the platform's. It comes
+ * from a logical edge: "end" is the right in English and the left in Arabic, which is
+ * what a drawer should do without anyone thinking about it.
+ */
+export function SidePanel({
+	open,
+	onClose,
+	title,
+	titleHidden = false,
+	description,
+	edge = "end",
+	size = "md",
+	footer,
+	showClose = true,
+	closeLabel = "Close",
+	closeOnBackdrop = true,
+	className,
+	children,
+}: SidePanelProps) {
+	const dialogRef = useRef<HTMLDialogElement>(null);
+	const headingId = "side-panel-heading";
+	const sizes = SIZES[size];
+	const alongInline = edge === "start" || edge === "end";
+
+	useModalDialog(dialogRef, open, onClose);
+
+	return (
+		<dialog
+			ref={dialogRef}
+			aria-labelledby={titleHidden ? undefined : headingId}
+			aria-label={titleHidden && typeof title === "string" ? title : undefined}
+			onClick={(event) => closeOnBackdrop && backdropClose(event, onClose)}
+			/* max-w-none and m-0 undo the centring a dialog does by default: a drawer is
+			   pinned to an edge, not floated in the middle. */
+			className={cn(
+				/* `hidden open:flex`, not plain `flex`: a display utility would override the
+				   browser's own `display: none` for a closed dialog, and the panel would
+				   never go away. */
+				"fixed m-0 hidden max-w-none flex-col open:flex",
+				"border border-border bg-surface-raised text-text shadow-xl",
+				"backdrop:bg-overlay",
+				EDGES[edge],
+				alongInline ? sizes.side : sizes.block,
+				className,
+			)}
+		>
+			<div className="flex items-start justify-between gap-4 border-b border-border p-4">
+				<div className="flex min-w-0 flex-col gap-1">
+					<h2
+						id={headingId}
+						className={cn(
+							"font-semibold text-heading text-lg",
+							titleHidden && "sr-only",
+						)}
+					>
+						{title}
+					</h2>
+					{description && <p className="text-muted text-sm">{description}</p>}
+				</div>
+				{showClose && (
+					<IconButton
+						label={closeLabel}
+						variant="ghost"
+						tone="neutral"
+						size="sm"
+						onClick={onClose}
+						data-initial-focus=""
+						className="shrink-0"
+					>
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							strokeWidth="2"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							aria-hidden="true"
+						>
+							<path d="M18 6 6 18" />
+							<path d="m6 6 12 12" />
+						</svg>
+					</IconButton>
+				)}
+			</div>
+
+			{/* The body scrolls, not the panel: the heading and the footer stay put. */}
+			<div className="min-h-0 flex-1 overflow-auto p-4">{children}</div>
+
+			{footer && (
+				<div className="flex flex-wrap items-center justify-end gap-2 border-t border-border p-4">
+					{footer}
+				</div>
+			)}
+		</dialog>
+	);
+}

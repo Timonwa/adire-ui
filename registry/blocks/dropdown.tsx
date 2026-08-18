@@ -15,8 +15,6 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
 export type DropdownSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
-export type DropdownRadius =
-	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
 /** Which edge of the trigger the panel lines up with. */
 export type DropdownAlign = "start" | "end";
 
@@ -72,19 +70,6 @@ const SIZES: Record<
 	},
 };
 
-const RADII: Record<DropdownRadius, string> = {
-	none: "rounded-none",
-	xs: "rounded-xs",
-	sm: "rounded-sm",
-	md: "rounded-md",
-	lg: "rounded-lg",
-	xl: "rounded-xl",
-	"2xl": "rounded-2xl",
-	"3xl": "rounded-3xl",
-	full: "rounded-full",
-	pill: "rounded-pill",
-};
-
 export interface DropdownItem {
 	value: string;
 	label: ReactNode;
@@ -106,7 +91,6 @@ interface DropdownBaseProps extends Omit<
 	/** Shown when nothing is selected. */
 	placeholder?: string;
 	size?: DropdownSize;
-	radius?: DropdownRadius;
 	align?: DropdownAlign;
 	/** Caps the panel and scrolls inside it. */
 	maxHeight?: string;
@@ -177,7 +161,6 @@ export function Dropdown({
 	label,
 	placeholder = "Select…",
 	size = "md",
-	radius = "md",
 	align = "start",
 	maxHeight = "16rem",
 	matchTriggerWidth = false,
@@ -381,7 +364,8 @@ export function Dropdown({
 					"aria-expanded:border-border-focus aria-expanded:shadow-[0_0_0_3px_var(--color-accent-soft)]",
 					"disabled:pointer-events-none disabled:opacity-70",
 					sizes.field,
-					RADII[radius],
+					/* The same radius forms.css gives every native field. */
+					"rounded-md",
 				)}
 				{...props}
 			>
@@ -402,7 +386,8 @@ export function Dropdown({
 				aria-label={label ? undefined : ariaLabel}
 				className={cn(
 					"absolute m-0 overflow-y-auto border border-border bg-surface-raised p-1 shadow-lg",
-					RADII[radius],
+					/* The same radius forms.css gives every native field. */
+					"rounded-md",
 					sizes.text,
 					!open && "hidden",
 				)}
@@ -425,7 +410,7 @@ export function Dropdown({
 							className={cn(
 								"flex cursor-pointer items-center gap-2",
 								sizes.option,
-								RADII[radius === "pill" || radius === "full" ? "md" : radius],
+								"rounded-sm",
 								index === activeIndex && !item.disabled && "bg-neutral-soft",
 								isSelected && "font-semibold text-accent-strong",
 								item.disabled && "cursor-not-allowed text-subtle",

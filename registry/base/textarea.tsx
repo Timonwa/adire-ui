@@ -82,9 +82,11 @@ export function Textarea({
 }: TextareaProps) {
 	const autoId = useId();
 	const fieldId = id ?? autoId;
-	const helperId = `${fieldId}-helper`;
+	const descriptionId = `${fieldId}-description`;
+	const errorId = `${fieldId}-error`;
+	const countId = `${fieldId}-count`;
 	const sizes = SIZES[size];
-	const hasHelper = Boolean(error ?? description);
+	const hasHelper = Boolean(error || description);
 	const ref = useRef<HTMLTextAreaElement>(null);
 	const [length, setLength] = useState(
 		String(value ?? defaultValue ?? "").length,
@@ -108,7 +110,12 @@ export function Textarea({
 
 	/* Merge, never replace: a form library may pass its own describedby. */
 	const describedBy =
-		[consumerDescribedBy, hasHelper || showCount ? helperId : undefined]
+		[
+			consumerDescribedBy,
+			description ? descriptionId : undefined,
+			error ? errorId : undefined,
+			showCount ? countId : undefined,
+		]
 			.filter(Boolean)
 			.join(" ") || undefined;
 
@@ -155,19 +162,29 @@ export function Textarea({
 			/>
 			{(hasHelper || showCount) && (
 				<span
-					id={helperId}
-					/* An error that appears after submit must announce itself. */
-					role={error ? "alert" : undefined}
 					className={cn(
 						"mt-1.5 flex items-baseline justify-between gap-3",
 						sizes.helper,
 					)}
 				>
-					<span className={error ? "text-danger-text" : "text-muted"}>
-						{error ?? description}
+					<span className="flex flex-col gap-1">
+						{description && (
+							<span id={descriptionId} className="text-muted">
+								{description}
+							</span>
+						)}
+						{error && (
+							/* An error that appears after submit must announce itself. The
+							   hint stays put: the rule it states is what the reader needs
+							   most while fixing the error. */
+							<span id={errorId} role="alert" className="text-danger-text">
+								{error}
+							</span>
+						)}
 					</span>
 					{showCount && (
 						<span
+							id={countId}
 							className={cn(
 								"shrink-0 tabular-nums",
 								maxLength && length >= maxLength
