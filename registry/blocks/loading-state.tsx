@@ -24,7 +24,7 @@ const SPINNER_SIZES: Record<StateSize, SpinnerSize> = {
 
 export interface LoadingStateProps extends Omit<
 	StatePanelProps,
-	"media" | "live" | "title" | "description"
+	"media" | "live" | "title" | "description" | "headingLevel"
 > {
 	/** Announced and shown under the spinner. Say what is loading, not just "Loading". */
 	label?: string;

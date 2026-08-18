@@ -92,6 +92,7 @@ export function DataGrid<Row>({
 	rowsPerPageLabel = "Items per page",
 	page,
 	totalRows,
+	hasNextPage,
 	onPageChange,
 	onRowsPerPageChange,
 	paginationVariant,
@@ -106,6 +107,7 @@ export function DataGrid<Row>({
 	const paging = usePaging(items, {
 		page,
 		totalRows,
+		hasNextPage,
 		rowsPerPage,
 		onPageChange,
 		onRowsPerPageChange,

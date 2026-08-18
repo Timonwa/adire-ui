@@ -236,6 +236,7 @@ export function DataTable<Row>({
 	rowsPerPageLabel,
 	page,
 	totalRows,
+	hasNextPage,
 	onPageChange,
 	onRowsPerPageChange,
 	paginationVariant,
@@ -260,6 +261,7 @@ export function DataTable<Row>({
 	const paging = usePaging(rows, {
 		page,
 		totalRows,
+		hasNextPage,
 		rowsPerPage,
 		onPageChange,
 		onRowsPerPageChange,

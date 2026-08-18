@@ -207,7 +207,6 @@ export function PageBar<Item>({
 				page={paging.page}
 				pageCount={paging.pageCount}
 				/* Numbers need a page count; without one they would be invented. */
-				/* Numbers need a page count; without one they would be invented. */
 				variant={paging.totalKnown ? paginationVariant : "summary"}
 				size={size}
 				label={label}
