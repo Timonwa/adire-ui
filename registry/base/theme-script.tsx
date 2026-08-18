@@ -5,6 +5,11 @@ export interface ThemeScriptProps {
 	defaultMode?: ThemeMode;
 	/** localStorage key holding the user's choice. */
 	storageKey?: string;
+	/**
+	 * localStorage key holding the chosen theme, for an app that installed more than
+	 * one. Reads it into [data-brand] before first paint, the same as the mode.
+	 */
+	brandStorageKey?: string;
 }
 
 /**
@@ -17,9 +22,10 @@ export interface ThemeScriptProps {
 export function ThemeScript({
 	defaultMode = "system",
 	storageKey = "theme",
+	brandStorageKey = "brand",
 }: ThemeScriptProps) {
 	/* Inlined and self-invoking: it must run synchronously during parse. */
-	const script = `(function(){try{var s=localStorage.getItem(${JSON.stringify(storageKey)});var d=${JSON.stringify(defaultMode)};var m=s||d;if(m==="system"){m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",m)}catch(e){document.documentElement.setAttribute("data-theme","light")}})()`;
+	const script = `(function(){var e=document.documentElement;try{var s=localStorage.getItem(${JSON.stringify(storageKey)});var d=${JSON.stringify(defaultMode)};var m=s||d;if(m==="system"){m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}e.setAttribute("data-theme",m);var b=localStorage.getItem(${JSON.stringify(brandStorageKey)});if(b){e.setAttribute("data-brand",b)}}catch(x){e.setAttribute("data-theme","light")}})()`;
 
 	// biome-ignore lint/security/noDangerouslySetInnerHtml: inline script by design
 	return <script dangerouslySetInnerHTML={{ __html: script }} />;
@@ -46,4 +52,23 @@ export function applyThemeMode(
 		/* Private browsing or blocked storage — the attribute still applied. */
 	}
 	return resolved;
+}
+
+/**
+ * Switches the whole app to another installed theme and remembers it. Needs that
+ * theme's alternate file imported (`styles/themes/alt/<name>.css`); the primary
+ * theme is whichever one owns `:root`, and is what a null name returns to.
+ *
+ * Mode and theme are separate choices: this leaves light or dark alone.
+ */
+export function applyBrand(brand: string | null, storageKey = "brand"): void {
+	const root = document.documentElement;
+	if (brand) root.setAttribute("data-brand", brand);
+	else root.removeAttribute("data-brand");
+	try {
+		if (brand) localStorage.setItem(storageKey, brand);
+		else localStorage.removeItem(storageKey);
+	} catch {
+		/* Private browsing or blocked storage — the attribute still applied. */
+	}
 }

@@ -1,5 +1,7 @@
 node_modules/
 r/
 pnpm-lock.yaml
+registry/styles/themes/alt/
+tokens/
 .storybook/preview-themes.css
 .check-css/
