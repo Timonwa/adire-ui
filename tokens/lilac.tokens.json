@@ -496,12 +496,6 @@
 				"$value": "350ms"
 			}
 		},
-		"panel": {
-			"scale": {
-				"$type": "number",
-				"$value": "1"
-			}
-		},
 		"blur": {
 			"sm": {
 				"$type": "dimension",
@@ -577,48 +571,6 @@
 			"4xl": {
 				"$type": "number",
 				"$value": "1.1"
-			}
-		},
-		"container": {
-			"xs": {
-				"$type": "dimension",
-				"$value": "20rem"
-			},
-			"sm": {
-				"$type": "dimension",
-				"$value": "24rem"
-			},
-			"md": {
-				"$type": "dimension",
-				"$value": "28rem"
-			},
-			"lg": {
-				"$type": "dimension",
-				"$value": "32rem"
-			},
-			"xl": {
-				"$type": "dimension",
-				"$value": "36rem"
-			},
-			"2xl": {
-				"$type": "dimension",
-				"$value": "42rem"
-			},
-			"3xl": {
-				"$type": "dimension",
-				"$value": "48rem"
-			},
-			"4xl": {
-				"$type": "dimension",
-				"$value": "56rem"
-			},
-			"5xl": {
-				"$type": "dimension",
-				"$value": "64rem"
-			},
-			"6xl": {
-				"$type": "dimension",
-				"$value": "72rem"
 			}
 		},
 		"ease": {
@@ -1555,12 +1507,6 @@
 				"$value": "350ms"
 			}
 		},
-		"panel": {
-			"scale": {
-				"$type": "number",
-				"$value": "1"
-			}
-		},
 		"blur": {
 			"sm": {
 				"$type": "dimension",
@@ -1636,48 +1582,6 @@
 			"4xl": {
 				"$type": "number",
 				"$value": "1.1"
-			}
-		},
-		"container": {
-			"xs": {
-				"$type": "dimension",
-				"$value": "20rem"
-			},
-			"sm": {
-				"$type": "dimension",
-				"$value": "24rem"
-			},
-			"md": {
-				"$type": "dimension",
-				"$value": "28rem"
-			},
-			"lg": {
-				"$type": "dimension",
-				"$value": "32rem"
-			},
-			"xl": {
-				"$type": "dimension",
-				"$value": "36rem"
-			},
-			"2xl": {
-				"$type": "dimension",
-				"$value": "42rem"
-			},
-			"3xl": {
-				"$type": "dimension",
-				"$value": "48rem"
-			},
-			"4xl": {
-				"$type": "dimension",
-				"$value": "56rem"
-			},
-			"5xl": {
-				"$type": "dimension",
-				"$value": "64rem"
-			},
-			"6xl": {
-				"$type": "dimension",
-				"$value": "72rem"
 			}
 		},
 		"ease": {

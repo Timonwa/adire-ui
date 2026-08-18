@@ -496,12 +496,6 @@
 				"$value": "437.5ms"
 			}
 		},
-		"panel": {
-			"scale": {
-				"$type": "number",
-				"$value": "1.05"
-			}
-		},
 		"blur": {
 			"sm": {
 				"$type": "dimension",
@@ -577,48 +571,6 @@
 			"4xl": {
 				"$type": "number",
 				"$value": "1"
-			}
-		},
-		"container": {
-			"xs": {
-				"$type": "dimension",
-				"$value": "21rem"
-			},
-			"sm": {
-				"$type": "dimension",
-				"$value": "25.2rem"
-			},
-			"md": {
-				"$type": "dimension",
-				"$value": "29.4rem"
-			},
-			"lg": {
-				"$type": "dimension",
-				"$value": "33.6rem"
-			},
-			"xl": {
-				"$type": "dimension",
-				"$value": "37.8rem"
-			},
-			"2xl": {
-				"$type": "dimension",
-				"$value": "44.1rem"
-			},
-			"3xl": {
-				"$type": "dimension",
-				"$value": "50.4rem"
-			},
-			"4xl": {
-				"$type": "dimension",
-				"$value": "58.8rem"
-			},
-			"5xl": {
-				"$type": "dimension",
-				"$value": "67.2rem"
-			},
-			"6xl": {
-				"$type": "dimension",
-				"$value": "75.6rem"
 			}
 		},
 		"ease": {
@@ -1555,12 +1507,6 @@
 				"$value": "437.5ms"
 			}
 		},
-		"panel": {
-			"scale": {
-				"$type": "number",
-				"$value": "1.05"
-			}
-		},
 		"blur": {
 			"sm": {
 				"$type": "dimension",
@@ -1636,48 +1582,6 @@
 			"4xl": {
 				"$type": "number",
 				"$value": "1"
-			}
-		},
-		"container": {
-			"xs": {
-				"$type": "dimension",
-				"$value": "21rem"
-			},
-			"sm": {
-				"$type": "dimension",
-				"$value": "25.2rem"
-			},
-			"md": {
-				"$type": "dimension",
-				"$value": "29.4rem"
-			},
-			"lg": {
-				"$type": "dimension",
-				"$value": "33.6rem"
-			},
-			"xl": {
-				"$type": "dimension",
-				"$value": "37.8rem"
-			},
-			"2xl": {
-				"$type": "dimension",
-				"$value": "44.1rem"
-			},
-			"3xl": {
-				"$type": "dimension",
-				"$value": "50.4rem"
-			},
-			"4xl": {
-				"$type": "dimension",
-				"$value": "58.8rem"
-			},
-			"5xl": {
-				"$type": "dimension",
-				"$value": "67.2rem"
-			},
-			"6xl": {
-				"$type": "dimension",
-				"$value": "75.6rem"
 			}
 		},
 		"ease": {

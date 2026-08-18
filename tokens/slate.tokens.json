@@ -496,12 +496,6 @@
 				"$value": "210ms"
 			}
 		},
-		"panel": {
-			"scale": {
-				"$type": "number",
-				"$value": "0.92"
-			}
-		},
 		"blur": {
 			"sm": {
 				"$type": "dimension",
@@ -577,48 +571,6 @@
 			"4xl": {
 				"$type": "number",
 				"$value": "1.15"
-			}
-		},
-		"container": {
-			"xs": {
-				"$type": "dimension",
-				"$value": "18.4rem"
-			},
-			"sm": {
-				"$type": "dimension",
-				"$value": "22.08rem"
-			},
-			"md": {
-				"$type": "dimension",
-				"$value": "25.76rem"
-			},
-			"lg": {
-				"$type": "dimension",
-				"$value": "29.44rem"
-			},
-			"xl": {
-				"$type": "dimension",
-				"$value": "33.12rem"
-			},
-			"2xl": {
-				"$type": "dimension",
-				"$value": "38.64rem"
-			},
-			"3xl": {
-				"$type": "dimension",
-				"$value": "44.16rem"
-			},
-			"4xl": {
-				"$type": "dimension",
-				"$value": "51.52rem"
-			},
-			"5xl": {
-				"$type": "dimension",
-				"$value": "58.88rem"
-			},
-			"6xl": {
-				"$type": "dimension",
-				"$value": "66.24rem"
 			}
 		},
 		"ease": {
@@ -1555,12 +1507,6 @@
 				"$value": "210ms"
 			}
 		},
-		"panel": {
-			"scale": {
-				"$type": "number",
-				"$value": "0.92"
-			}
-		},
 		"blur": {
 			"sm": {
 				"$type": "dimension",
@@ -1636,48 +1582,6 @@
 			"4xl": {
 				"$type": "number",
 				"$value": "1.15"
-			}
-		},
-		"container": {
-			"xs": {
-				"$type": "dimension",
-				"$value": "18.4rem"
-			},
-			"sm": {
-				"$type": "dimension",
-				"$value": "22.08rem"
-			},
-			"md": {
-				"$type": "dimension",
-				"$value": "25.76rem"
-			},
-			"lg": {
-				"$type": "dimension",
-				"$value": "29.44rem"
-			},
-			"xl": {
-				"$type": "dimension",
-				"$value": "33.12rem"
-			},
-			"2xl": {
-				"$type": "dimension",
-				"$value": "38.64rem"
-			},
-			"3xl": {
-				"$type": "dimension",
-				"$value": "44.16rem"
-			},
-			"4xl": {
-				"$type": "dimension",
-				"$value": "51.52rem"
-			},
-			"5xl": {
-				"$type": "dimension",
-				"$value": "58.88rem"
-			},
-			"6xl": {
-				"$type": "dimension",
-				"$value": "66.24rem"
 			}
 		},
 		"ease": {
