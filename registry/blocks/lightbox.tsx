@@ -1,10 +1,12 @@
 "use client";
 
 import YARL from "yet-another-react-lightbox";
+import Captions from "yet-another-react-lightbox/plugins/captions";
 import Counter from "yet-another-react-lightbox/plugins/counter";
 import Thumbnails from "yet-another-react-lightbox/plugins/thumbnails";
 import Zoom from "yet-another-react-lightbox/plugins/zoom";
 import "yet-another-react-lightbox/styles.css";
+import "yet-another-react-lightbox/plugins/captions.css";
 import "yet-another-react-lightbox/plugins/counter.css";
 import "yet-another-react-lightbox/plugins/thumbnails.css";
 import type { ReactNode } from "react";
@@ -15,7 +17,7 @@ export interface LightboxPhoto {
 	alt: string;
 	width?: number;
 	height?: number;
-	/** Shown under the picture. */
+	/** Shown under the picture; its presence loads the captions plugin. */
 	caption?: ReactNode;
 }
 
@@ -54,10 +56,16 @@ export function Lightbox({
 	zoom = true,
 	counter = true,
 }: LightboxProps) {
+	/* Captions load from the data rather than a flag: the library renders a slide's
+	   description only when this plugin is present, so a caption with no plugin is a
+	   prop that silently does nothing. */
+	const captioned = photos.some((photo) => photo.caption !== undefined);
+
 	const plugins = [
 		...(zoom ? [Zoom] : []),
 		...(counter ? [Counter] : []),
 		...(thumbnails ? [Thumbnails] : []),
+		...(captioned ? [Captions] : []),
 	];
 
 	return (

@@ -48,7 +48,17 @@ const meta = {
 	render: function Render(args) {
 		const [index, setIndex] = useState<number>();
 		return (
-			<div style={{ display: "grid", gap: "0.75rem", width: "34rem" }}>
+			<div
+				style={{
+					display: "grid",
+					gap: "0.75rem",
+					/* A definite width with a cap, not a percentage: the album measures its
+					   container, and a percentage against a shrink-to-fit parent resolves to
+					   zero — which draws no gallery at all. max-width keeps it responsive. */
+					width: "34rem",
+					maxWidth: "100%",
+				}}
+			>
 				<PhotoGrid
 					photos={PHOTOS.map((photo) => ({
 						src: photo.src,
