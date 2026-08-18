@@ -1,8 +1,15 @@
 import type { ElementType, HTMLAttributes } from "react";
 import { Link } from "@/components/ui/base/link";
 import { cn } from "@/lib/utils/cn";
+import {
+	FOCUS_RING,
+	RADII,
+	TEXT_DENSE,
+	type Radius,
+	type Size,
+} from "@/lib/utils/scales";
 
-export type PaginationSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type PaginationSize = Size;
 /**
  * Which shape the control takes. All three navigate identically; they differ in
  * how much room they need and how much they tell you.
@@ -15,72 +22,51 @@ export type PaginationSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
  *   a page count, which costs the server a COUNT over the whole filtered set.
  */
 export type PaginationVariant = "worded" | "summary" | "numbers";
-export type PaginationRadius =
-	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
+export type PaginationRadius = Radius;
 
 const SIZES: Record<
 	PaginationSize,
-	{ item: string; text: string; gap: string; icon: string }
+	{ item: string; gap: string; icon: string }
 > = {
 	xs: {
 		item: "min-h-6 min-w-6 px-1",
-		text: "text-xs",
 		gap: "gap-0.5",
 		icon: "size-3",
 	},
 	sm: {
 		item: "min-h-7 min-w-7 px-1.5",
-		text: "text-xs",
 		gap: "gap-1",
 		icon: "size-3.5",
 	},
 	md: {
 		item: "min-h-9 min-w-9 px-2",
-		text: "text-sm",
 		gap: "gap-1",
 		icon: "size-4",
 	},
 	lg: {
 		item: "min-h-10 min-w-10 px-2.5",
-		text: "text-sm",
 		gap: "gap-1.5",
 		icon: "size-4",
 	},
 	xl: {
 		item: "min-h-11 min-w-11 px-3",
-		text: "text-base",
 		gap: "gap-1.5",
 		icon: "size-5",
 	},
 	"2xl": {
 		item: "min-h-12 min-w-12 px-3.5",
-		text: "text-lg",
 		gap: "gap-2",
 		icon: "size-6",
 	},
 	"3xl": {
 		item: "min-h-14 min-w-14 px-4",
-		text: "text-xl",
 		gap: "gap-2",
 		icon: "size-7",
 	},
 };
 
-const RADII: Record<PaginationRadius, string> = {
-	none: "rounded-none",
-	xs: "rounded-xs",
-	sm: "rounded-sm",
-	md: "rounded-md",
-	lg: "rounded-lg",
-	xl: "rounded-xl",
-	"2xl": "rounded-2xl",
-	"3xl": "rounded-3xl",
-	full: "rounded-full",
-	pill: "rounded-pill",
-};
-
 const ITEM_BASE =
-	"flex shrink-0 items-center justify-center font-medium leading-none transition-colors duration-fast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus";
+	"flex shrink-0 items-center justify-center font-medium leading-none transition-colors duration-fast ${FOCUS_RING}";
 const ITEM_IDLE =
 	"text-nav-item hover:bg-neutral-soft hover:text-nav-item-hover";
 /* The current page is filled, not merely tinted: it is the one item you cannot
@@ -298,7 +284,11 @@ export function Pagination({
 	};
 
 	return (
-		<nav aria-label={label} className={cn(sizes.text, className)} {...rest}>
+		<nav
+			aria-label={label}
+			className={cn(TEXT_DENSE[size], className)}
+			{...rest}
+		>
 			{/* role="list" survives list-none — Safari drops list semantics without it. */}
 			<ul
 				role="list"

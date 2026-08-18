@@ -10,30 +10,32 @@ import {
 	type AnchorSide,
 } from "@/components/ui/blocks/overlay-shared";
 import { cn } from "@/lib/utils/cn";
+import {
+	FOCUS_RING_INSET,
+	PANEL,
+	RADII,
+	TEXT,
+	type Radius,
+	type Size,
+} from "@/lib/utils/scales";
 
-export type MenuSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
-export type MenuRadius = "none" | "sm" | "md" | "lg" | "xl";
+export type MenuSize = Size;
+export type MenuRadius = Exclude<
+	Radius,
+	"xs" | "2xl" | "3xl" | "full" | "pill"
+>;
 
-const SIZES: Record<MenuSize, { item: string; text: string; panel: string }> = {
-	xs: { item: "px-2 py-1 gap-1.5", text: "text-xs", panel: "min-w-40 p-1" },
-	sm: { item: "px-2.5 py-1.5 gap-2", text: "text-sm", panel: "min-w-44 p-1" },
-	md: { item: "px-3 py-2 gap-2", text: "text-sm", panel: "min-w-48 p-1.5" },
+const SIZES: Record<MenuSize, { item: string; panel: string }> = {
+	xs: { item: "px-2 py-1 gap-1.5", panel: "min-w-40 p-1" },
+	sm: { item: "px-2.5 py-1.5 gap-2", panel: "min-w-44 p-1" },
+	md: { item: "px-3 py-2 gap-2", panel: "min-w-48 p-1.5" },
 	lg: {
 		item: "px-3.5 py-2.5 gap-2.5",
-		text: "text-base",
 		panel: "min-w-52 p-1.5",
 	},
-	xl: { item: "px-4 py-3 gap-3", text: "text-base", panel: "min-w-56 p-2" },
-	"2xl": { item: "px-5 py-3.5 gap-3", text: "text-lg", panel: "min-w-64 p-2" },
-	"3xl": { item: "px-6 py-4 gap-4", text: "text-xl", panel: "min-w-72 p-2.5" },
-};
-
-const RADII: Record<MenuRadius, string> = {
-	none: "rounded-none",
-	sm: "rounded-sm",
-	md: "rounded-md",
-	lg: "rounded-lg",
-	xl: "rounded-xl",
+	xl: { item: "px-4 py-3 gap-3", panel: "min-w-56 p-2" },
+	"2xl": { item: "px-5 py-3.5 gap-3", panel: "min-w-64 p-2" },
+	"3xl": { item: "px-6 py-4 gap-4", panel: "min-w-72 p-2.5" },
 };
 
 export interface MenuAction {
@@ -206,9 +208,9 @@ export function Menu({
 				aria-label={label}
 				onKeyDown={onKeyDown}
 				className={cn(
-					"absolute m-0 border border-border bg-surface-raised shadow-lg",
+					cn("absolute m-0", PANEL),
 					sizes.panel,
-					sizes.text,
+					TEXT[size],
 					RADII[radius],
 					!open && "hidden",
 					className,
@@ -228,7 +230,7 @@ export function Menu({
 							"flex w-full cursor-pointer items-center text-start no-underline",
 							sizes.item,
 							RADII[radius === "none" ? "none" : "sm"],
-							"focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-border-focus",
+							FOCUS_RING_INSET,
 							action.danger ? "text-danger-text" : "text-text",
 							!action.disabled && "hover:bg-neutral-soft focus:bg-neutral-soft",
 							action.disabled && "cursor-not-allowed text-subtle",

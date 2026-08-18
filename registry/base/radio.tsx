@@ -7,16 +7,10 @@ import type {
 	ReactNode,
 } from "react";
 import { cn } from "@/lib/utils/cn";
+import { type Size, type Tone } from "@/lib/utils/scales";
 
-export type RadioTone =
-	| "primary"
-	| "secondary"
-	| "neutral"
-	| "success"
-	| "warning"
-	| "danger"
-	| "info";
-export type RadioSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type RadioTone = Tone;
+export type RadioSize = Size;
 
 /* Native engine — accent-color recolors the dot; the browser keeps
    auto-contrast, keyboard arrow behavior, and forced-colors. */

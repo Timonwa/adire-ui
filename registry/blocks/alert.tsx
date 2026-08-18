@@ -1,24 +1,25 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
+	LIVE_ROLES,
+	RADII,
+	TEXT,
+	type Live,
+	type Radius,
+	type Size,
+	type Tone,
+} from "@/lib/utils/scales";
+import {
 	IconButton,
 	type IconButtonSize,
 } from "@/components/ui/base/icon-button";
 
 export type AlertVariant = "solid" | "soft" | "outline";
-export type AlertTone =
-	| "primary"
-	| "secondary"
-	| "neutral"
-	| "success"
-	| "warning"
-	| "danger"
-	| "info";
-export type AlertSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
-export type AlertRadius =
-	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
+export type AlertTone = Tone;
+export type AlertSize = Size;
+export type AlertRadius = Radius;
 /** How assertively a screen reader interrupts when the alert appears. */
-export type AlertLive = "off" | "polite" | "assertive";
+export type AlertLive = Live;
 export type AlertHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 /* Same three passive variants as Badge and Accordion — an alert is read. */
@@ -60,7 +61,6 @@ const SIZES: Record<
 		icon: string;
 		/* Matches the leading icon; the button's own ladder drifts from it. */
 		dismissIcon: string;
-		text: string;
 		dismiss: IconButtonSize;
 	}
 > = {
@@ -69,7 +69,6 @@ const SIZES: Record<
 		gap: "gap-1.5",
 		icon: "size-3.5",
 		dismissIcon: "[&_svg]:size-3.5",
-		text: "text-xs",
 		dismiss: "xs",
 	},
 	sm: {
@@ -77,7 +76,6 @@ const SIZES: Record<
 		gap: "gap-2",
 		icon: "size-4",
 		dismissIcon: "[&_svg]:size-4",
-		text: "text-sm",
 		dismiss: "xs",
 	},
 	md: {
@@ -85,7 +83,6 @@ const SIZES: Record<
 		gap: "gap-2.5",
 		icon: "size-5",
 		dismissIcon: "[&_svg]:size-5",
-		text: "text-sm",
 		dismiss: "sm",
 	},
 	lg: {
@@ -93,7 +90,6 @@ const SIZES: Record<
 		gap: "gap-3",
 		icon: "size-5",
 		dismissIcon: "[&_svg]:size-5",
-		text: "text-base",
 		dismiss: "sm",
 	},
 	xl: {
@@ -101,7 +97,6 @@ const SIZES: Record<
 		gap: "gap-3",
 		icon: "size-6",
 		dismissIcon: "[&_svg]:size-6",
-		text: "text-base",
 		dismiss: "md",
 	},
 	"2xl": {
@@ -109,7 +104,6 @@ const SIZES: Record<
 		gap: "gap-4",
 		icon: "size-7",
 		dismissIcon: "[&_svg]:size-7",
-		text: "text-lg",
 		dismiss: "md",
 	},
 	"3xl": {
@@ -117,22 +111,8 @@ const SIZES: Record<
 		gap: "gap-4",
 		icon: "size-8",
 		dismissIcon: "[&_svg]:size-8",
-		text: "text-xl",
 		dismiss: "lg",
 	},
-};
-
-const RADII: Record<AlertRadius, string> = {
-	none: "rounded-none",
-	xs: "rounded-xs",
-	sm: "rounded-sm",
-	md: "rounded-md",
-	lg: "rounded-lg",
-	xl: "rounded-xl",
-	"2xl": "rounded-2xl",
-	"3xl": "rounded-3xl",
-	full: "rounded-full",
-	pill: "rounded-pill",
 };
 
 const ICON_PATHS: Partial<Record<AlertTone, ReactNode>> = {
@@ -158,12 +138,6 @@ const ICON_PATHS: Partial<Record<AlertTone, ReactNode>> = {
 			<path d="M12 8h.01" />
 		</>
 	),
-};
-
-const ROLES: Record<AlertLive, "alert" | "status" | undefined> = {
-	off: undefined,
-	polite: "status",
-	assertive: "alert",
 };
 
 export interface AlertProps extends Omit<
@@ -226,12 +200,12 @@ export function Alert({
 
 	return (
 		<div
-			role={ROLES[live]}
+			role={LIVE_ROLES[live]}
 			className={cn(
 				"flex",
 				sizes.box,
 				sizes.gap,
-				sizes.text,
+				TEXT[size],
 				VARIANTS[variant][tone],
 				RADII[radius],
 				/* forced-colors drops the background, so the tone would vanish; the

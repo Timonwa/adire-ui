@@ -1,8 +1,9 @@
 import { Children, cloneElement, isValidElement, useId } from "react";
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { type Size } from "@/lib/utils/scales";
 
-export type FieldSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type FieldSize = Size;
 
 /* Label and helper sizes come from Select's ladder, so a wired field lines up with
    a native one in the same form. */

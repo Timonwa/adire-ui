@@ -13,8 +13,15 @@ import {
 import { useEffect, useId, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import {
+	DISABLED,
+	FIELD_HEIGHT,
+	PANEL,
+	TEXT,
+	type Size,
+} from "@/lib/utils/scales";
 
-export type DropdownSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type DropdownSize = Size;
 /** Which edge of the trigger the panel lines up with. */
 export type DropdownAlign = "start" | "end";
 
@@ -24,49 +31,42 @@ export type DropdownAlign = "start" | "end";
    than laid out, as in Select. */
 const SIZES: Record<
 	DropdownSize,
-	{ field: string; label: string; option: string; text: string }
+	{ field: string; label: string; option: string }
 > = {
 	xs: {
-		field: "h-7 py-0 ps-2.5 text-xs",
+		field: `${FIELD_HEIGHT["xs"]} ps-2.5 text-xs`,
 		label: "text-xs",
 		option: "px-2.5 py-1",
-		text: "text-xs",
 	},
 	sm: {
-		field: "h-8 py-0 ps-3 text-sm",
+		field: `${FIELD_HEIGHT["sm"]} ps-3 text-sm`,
 		label: "text-xs",
 		option: "px-3 py-1.5",
-		text: "text-sm",
 	},
 	md: {
-		field: "h-10 py-0 ps-3.5 text-sm",
+		field: `${FIELD_HEIGHT["md"]} ps-3.5 text-sm`,
 		label: "text-sm",
 		option: "px-3.5 py-2",
-		text: "text-sm",
 	},
 	lg: {
-		field: "h-11 py-0 ps-4 text-base",
+		field: `${FIELD_HEIGHT["lg"]} ps-4 text-base`,
 		label: "text-sm",
 		option: "px-4 py-2",
-		text: "text-base",
 	},
 	xl: {
-		field: "h-12 py-0 ps-4 text-base",
+		field: `${FIELD_HEIGHT["xl"]} ps-4 text-base`,
 		label: "text-base",
 		option: "px-4 py-2.5",
-		text: "text-base",
 	},
 	"2xl": {
-		field: "h-14 py-0 ps-5 text-lg",
+		field: `${FIELD_HEIGHT["2xl"]} ps-5 text-lg`,
 		label: "text-lg",
 		option: "px-5 py-3",
-		text: "text-lg",
 	},
 	"3xl": {
-		field: "h-16 py-0 ps-6 text-xl",
+		field: `${FIELD_HEIGHT["3xl"]} ps-6 text-xl`,
 		label: "text-xl",
 		option: "px-6 py-3.5",
-		text: "text-xl",
 	},
 };
 
@@ -362,7 +362,7 @@ export function Dropdown({
 					"hover:not-disabled:not-focus:border-accent",
 					"focus-visible:border-border-focus focus-visible:shadow-[0_0_0_3px_var(--color-accent-soft)] focus-visible:outline-none",
 					"aria-expanded:border-border-focus aria-expanded:shadow-[0_0_0_3px_var(--color-accent-soft)]",
-					"disabled:pointer-events-none disabled:opacity-70",
+					DISABLED,
 					sizes.field,
 					/* The same radius forms.css gives every native field. */
 					"rounded-md",
@@ -385,10 +385,11 @@ export function Dropdown({
 				aria-labelledby={label ? labelId : undefined}
 				aria-label={label ? undefined : ariaLabel}
 				className={cn(
-					"absolute m-0 overflow-y-auto border border-border bg-surface-raised p-1 shadow-lg",
+					"absolute m-0 overflow-y-auto p-1",
+					PANEL,
 					/* The same radius forms.css gives every native field. */
 					"rounded-md",
-					sizes.text,
+					TEXT[size],
 					!open && "hidden",
 				)}
 			>

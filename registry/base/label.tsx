@@ -1,7 +1,8 @@
 import type { LabelHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { type Size } from "@/lib/utils/scales";
 
-export type LabelSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type LabelSize = Size;
 
 const SIZES: Record<LabelSize, string> = {
 	xs: "text-xs",

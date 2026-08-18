@@ -4,16 +4,15 @@ import { useState } from "react";
 import type { ElementType, HTMLAttributes, ReactNode } from "react";
 import { Link } from "@/components/ui/base/link";
 import { cn } from "@/lib/utils/cn";
+import {
+	FOCUS_RING,
+	TEXT_DENSE,
+	type Size,
+	type Tone,
+} from "@/lib/utils/scales";
 
-export type BreadcrumbsTone =
-	| "primary"
-	| "secondary"
-	| "neutral"
-	| "success"
-	| "warning"
-	| "danger"
-	| "info";
-export type BreadcrumbsSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type BreadcrumbsTone = Tone;
+export type BreadcrumbsSize = Size;
 /** How the trail behaves when it outgrows its container. */
 export type BreadcrumbsOverflow = "wrap" | "scroll";
 
@@ -31,7 +30,6 @@ const CURRENT_TONES: Record<BreadcrumbsTone, string> = {
 const SIZES: Record<
 	BreadcrumbsSize,
 	{
-		text: string;
 		gap: string;
 		icon: string;
 		separator: string;
@@ -39,49 +37,42 @@ const SIZES: Record<
 	}
 > = {
 	xs: {
-		text: "text-xs",
 		gap: "gap-1",
 		icon: "[&_svg]:size-3",
 		separator: "size-3",
 		ellipsis: "min-h-6 min-w-6 px-1",
 	},
 	sm: {
-		text: "text-xs",
 		gap: "gap-1.5",
 		icon: "[&_svg]:size-3.5",
 		separator: "size-3.5",
 		ellipsis: "min-h-6 min-w-6 px-1",
 	},
 	md: {
-		text: "text-sm",
 		gap: "gap-1.5",
 		icon: "[&_svg]:size-4",
 		separator: "size-4",
 		ellipsis: "min-h-6 min-w-6 px-1.5",
 	},
 	lg: {
-		text: "text-sm",
 		gap: "gap-2",
 		icon: "[&_svg]:size-4",
 		separator: "size-4",
 		ellipsis: "min-h-7 min-w-7 px-1.5",
 	},
 	xl: {
-		text: "text-base",
 		gap: "gap-2",
 		icon: "[&_svg]:size-5",
 		separator: "size-5",
 		ellipsis: "min-h-8 min-w-8 px-2",
 	},
 	"2xl": {
-		text: "text-lg",
 		gap: "gap-2.5",
 		icon: "[&_svg]:size-6",
 		separator: "size-6",
 		ellipsis: "min-h-9 min-w-9 px-2",
 	},
 	"3xl": {
-		text: "text-xl",
 		gap: "gap-3",
 		icon: "[&_svg]:size-7",
 		separator: "size-7",
@@ -185,7 +176,11 @@ export function Breadcrumbs({
 		);
 
 	return (
-		<nav aria-label={label} className={cn(sizes.text, className)} {...props}>
+		<nav
+			aria-label={label}
+			className={cn(TEXT_DENSE[size], className)}
+			{...props}
+		>
 			{/* role="list" survives list-none — Safari drops list semantics without it. */}
 			<ol
 				role="list"
@@ -215,7 +210,7 @@ export function Breadcrumbs({
 									className={cn(
 										"flex shrink-0 items-center justify-center rounded-xs leading-none text-nav-item",
 										"hover:bg-neutral-soft hover:text-nav-item-hover",
-										"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+										FOCUS_RING,
 										sizes.ellipsis,
 									)}
 								>
@@ -260,7 +255,7 @@ export function Breadcrumbs({
 									className={cn(
 										"flex items-center gap-1.5 whitespace-nowrap rounded-xs text-nav-item underline-offset-2",
 										"hover:text-nav-item-hover hover:underline",
-										"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+										FOCUS_RING,
 										sizes.icon,
 									)}
 								>

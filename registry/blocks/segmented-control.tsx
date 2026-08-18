@@ -1,18 +1,10 @@
 import type { FieldsetHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { type Radius, type Size, type Tone } from "@/lib/utils/scales";
 
-export type SegmentedControlTone =
-	| "primary"
-	| "secondary"
-	| "neutral"
-	| "success"
-	| "warning"
-	| "danger"
-	| "info";
-export type SegmentedControlSize =
-	"xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
-export type SegmentedControlRadius =
-	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
+export type SegmentedControlTone = Tone;
+export type SegmentedControlSize = Size;
+export type SegmentedControlRadius = Radius;
 
 /* Tone paints the selected segment; the rest stay quiet. */
 const TONES: Record<SegmentedControlTone, string> = {
@@ -74,7 +66,9 @@ const SIZES: Record<
 };
 
 /* Segment sits one step tighter so its corners follow the track's. */
-const RADII: Record<
+/* Not a copy of the shared radii but a pair derived from them: the segment sits
+   inside the track, so its corners are one step tighter or they read as wrong. */
+const TRACK_RADII: Record<
 	SegmentedControlRadius,
 	{ track: string; segment: string }
 > = {
@@ -151,7 +145,7 @@ export function SegmentedControl({
 	...props
 }: SegmentedControlProps) {
 	const sizes = SIZES[size];
-	const radii = RADII[radius];
+	const radii = TRACK_RADII[radius];
 	const controlled = value !== undefined;
 
 	return (

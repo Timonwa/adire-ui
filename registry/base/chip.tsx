@@ -1,15 +1,9 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { DISABLED, FOCUS_RING, type Size, type Tone } from "@/lib/utils/scales";
 
-export type ChipTone =
-	| "primary"
-	| "secondary"
-	| "neutral"
-	| "success"
-	| "warning"
-	| "danger"
-	| "info";
-export type ChipSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type ChipTone = Tone;
+export type ChipSize = Size;
 
 /* Unselected chips are quiet and identical across tones; the tone shows up
    when selected — a filter row shouldn't be a rainbow until chosen. */
@@ -57,7 +51,7 @@ export function Chip({
 			type={type}
 			aria-pressed={selected}
 			className={cn(
-				"inline-flex items-center justify-center whitespace-nowrap rounded-pill border font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus disabled:pointer-events-none disabled:opacity-50",
+				"inline-flex items-center justify-center whitespace-nowrap rounded-pill border font-medium transition-colors ${FOCUS_RING} ${DISABLED}",
 				SIZES[size],
 				selected
 					? SELECTED_TONES[tone]

@@ -3,14 +3,14 @@
 import { useState } from "react";
 import type { ImgHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { RADII, type Radius } from "@/lib/utils/scales";
 
 export type ImageAspectPreset =
 	"auto" | "square" | "video" | "portrait" | "wide";
 /** A preset, or any custom ratio as "width/height" — e.g. "4/3", "2/1". */
 export type ImageAspect = ImageAspectPreset | `${number}/${number}`;
 export type ImageFit = "cover" | "contain" | "fill" | "none" | "scale-down";
-export type ImageRadius =
-	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
+export type ImageRadius = Radius;
 
 const ASPECTS: Record<ImageAspectPreset, string> = {
 	auto: "",
@@ -26,19 +26,6 @@ const FITS: Record<ImageFit, string> = {
 	fill: "object-fill",
 	none: "object-none",
 	"scale-down": "object-scale-down",
-};
-
-const RADII: Record<ImageRadius, string> = {
-	none: "rounded-none",
-	xs: "rounded-xs",
-	sm: "rounded-sm",
-	md: "rounded-md",
-	lg: "rounded-lg",
-	xl: "rounded-xl",
-	"2xl": "rounded-2xl",
-	"3xl": "rounded-3xl",
-	full: "rounded-full",
-	pill: "rounded-pill",
 };
 
 export interface ImageProps extends Omit<

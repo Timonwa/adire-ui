@@ -1,18 +1,11 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { RADII, type Radius, type Size, type Tone } from "@/lib/utils/scales";
 
 export type TagVariant = "solid" | "soft" | "outline";
-export type TagTone =
-	| "primary"
-	| "secondary"
-	| "neutral"
-	| "success"
-	| "warning"
-	| "danger"
-	| "info";
-export type TagSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
-export type TagRadius =
-	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
+export type TagTone = Tone;
+export type TagSize = Size;
+export type TagRadius = Radius;
 
 /* Passive display component — the passive variant set (solid/soft/outline). */
 const VARIANTS: Record<TagVariant, Record<TagTone, string>> = {
@@ -53,19 +46,6 @@ const SIZES: Record<TagSize, { tag: string; close: string }> = {
 	xl: { tag: "h-9 gap-2 px-3.5 text-base", close: "size-4" },
 	"2xl": { tag: "h-10 gap-2 px-4 text-lg", close: "size-5" },
 	"3xl": { tag: "h-12 gap-2.5 px-5 text-xl", close: "size-6" },
-};
-
-const RADII: Record<TagRadius, string> = {
-	none: "rounded-none",
-	xs: "rounded-xs",
-	sm: "rounded-sm",
-	md: "rounded-md",
-	lg: "rounded-lg",
-	xl: "rounded-xl",
-	"2xl": "rounded-2xl",
-	"3xl": "rounded-3xl",
-	full: "rounded-full",
-	pill: "rounded-pill",
 };
 
 export interface TagProps extends HTMLAttributes<HTMLSpanElement> {

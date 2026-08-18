@@ -1,19 +1,20 @@
 import type { ElementType, HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { TEXT_DENSE } from "@/lib/utils/scales";
 import { Card, type CardAxes } from "@/components/ui/blocks/card";
 import { IconButton } from "@/components/ui/base/icon-button";
 
 const SIZES: Record<
 	NonNullable<CardAxes["size"]>,
-	{ text: string; icon: string; dismiss: "xs" | "sm" | "md" | "lg" }
+	{ icon: string; dismiss: "xs" | "sm" | "md" | "lg" }
 > = {
-	xs: { text: "text-xs", icon: "size-3.5", dismiss: "xs" },
-	sm: { text: "text-xs", icon: "size-4", dismiss: "xs" },
-	md: { text: "text-sm", icon: "size-4", dismiss: "sm" },
-	lg: { text: "text-sm", icon: "size-5", dismiss: "sm" },
-	xl: { text: "text-base", icon: "size-5", dismiss: "md" },
-	"2xl": { text: "text-lg", icon: "size-6", dismiss: "md" },
-	"3xl": { text: "text-xl", icon: "size-7", dismiss: "lg" },
+	xs: { icon: "size-3.5", dismiss: "xs" },
+	sm: { icon: "size-4", dismiss: "xs" },
+	md: { icon: "size-4", dismiss: "sm" },
+	lg: { icon: "size-5", dismiss: "sm" },
+	xl: { icon: "size-5", dismiss: "md" },
+	"2xl": { icon: "size-6", dismiss: "md" },
+	"3xl": { icon: "size-7", dismiss: "lg" },
 };
 
 interface AnnouncementBannerOwnProps extends CardAxes {
@@ -95,7 +96,7 @@ export function AnnouncementBanner({
 	} & HTMLAttributes<HTMLElement>;
 
 	const shell = cn(
-		sizes.text,
+		TEXT_DENSE[size],
 		backgroundImage && "relative bg-cover bg-center text-on-media",
 		className,
 	);

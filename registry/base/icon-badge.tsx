@@ -1,18 +1,11 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
+import { RADII, type Radius, type Size, type Tone } from "@/lib/utils/scales";
 
 export type IconBadgeVariant = "solid" | "soft" | "outline";
-export type IconBadgeTone =
-	| "primary"
-	| "secondary"
-	| "neutral"
-	| "success"
-	| "warning"
-	| "danger"
-	| "info";
-export type IconBadgeSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
-export type IconBadgeRadius =
-	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
+export type IconBadgeTone = Tone;
+export type IconBadgeSize = Size;
+export type IconBadgeRadius = Radius;
 
 /* Passive display component — the passive variant set (solid/soft/outline). */
 const VARIANTS: Record<IconBadgeVariant, Record<IconBadgeTone, string>> = {
@@ -54,19 +47,6 @@ const SIZES: Record<IconBadgeSize, string> = {
 	xl: "size-14 [&_svg]:size-7",
 	"2xl": "size-16 [&_svg]:size-8",
 	"3xl": "size-20 [&_svg]:size-10",
-};
-
-const RADII: Record<IconBadgeRadius, string> = {
-	none: "rounded-none",
-	xs: "rounded-xs",
-	sm: "rounded-sm",
-	md: "rounded-md",
-	lg: "rounded-lg",
-	xl: "rounded-xl",
-	"2xl": "rounded-2xl",
-	"3xl": "rounded-3xl",
-	full: "rounded-full",
-	pill: "rounded-pill",
 };
 
 export interface IconBadgeProps extends HTMLAttributes<HTMLSpanElement> {

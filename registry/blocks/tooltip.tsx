@@ -8,8 +8,9 @@ import {
 	type AnchorSide,
 } from "@/components/ui/blocks/overlay-shared";
 import { cn } from "@/lib/utils/cn";
+import { type Size } from "@/lib/utils/scales";
 
-export type TooltipSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type TooltipSize = Size;
 
 const SIZES: Record<TooltipSize, string> = {
 	xs: "px-1.5 py-0.5 text-[0.625rem]",

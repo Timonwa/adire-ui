@@ -6,19 +6,18 @@ import type {
 } from "react";
 import { Link } from "@/components/ui/base/link";
 import { cn } from "@/lib/utils/cn";
+import {
+	FOCUS_RING,
+	RADII,
+	type Radius,
+	type Size,
+	type Tone,
+} from "@/lib/utils/scales";
 
 export type CardVariant = "solid" | "soft" | "outline";
-export type CardTone =
-	| "primary"
-	| "secondary"
-	| "neutral"
-	| "success"
-	| "warning"
-	| "danger"
-	| "info";
-export type CardSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
-export type CardRadius =
-	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
+export type CardTone = Tone;
+export type CardSize = Size;
+export type CardRadius = Radius;
 /** Matches the elevation token ramp; "none" is a flat card. */
 export type CardElevation = "none" | "1" | "2" | "3" | "4";
 
@@ -65,19 +64,6 @@ const SIZES: Record<CardSize, string> = {
 	xl: "p-6 [--card-pad:1.5rem]",
 	"2xl": "p-8 [--card-pad:2rem]",
 	"3xl": "p-10 [--card-pad:2.5rem]",
-};
-
-const RADII: Record<CardRadius, string> = {
-	none: "rounded-none",
-	xs: "rounded-xs",
-	sm: "rounded-sm",
-	md: "rounded-md",
-	lg: "rounded-lg",
-	xl: "rounded-xl",
-	"2xl": "rounded-2xl",
-	"3xl": "rounded-3xl",
-	full: "rounded-full",
-	pill: "rounded-pill",
 };
 
 const ELEVATIONS: Record<CardElevation, string> = {
@@ -161,7 +147,7 @@ export function Card({
 					/* No display class here: it would win the merge against the flex
 					   layout above and collapse the section gaps. */
 					"gpu-layer hover-lift",
-					"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+					FOCUS_RING,
 				)}
 				{...anchorProps}
 			>

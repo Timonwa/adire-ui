@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { ReactNode, TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
+import { type Size } from "@/lib/utils/scales";
 
-export type TextareaSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type TextareaSize = Size;
 
 /* Padding and text scale like Input; height comes from rows or auto-grow. */
 const SIZES: Record<

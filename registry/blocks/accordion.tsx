@@ -1,18 +1,11 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { RADII, type Radius, type Size, type Tone } from "@/lib/utils/scales";
 
 export type AccordionVariant = "solid" | "soft" | "outline";
-export type AccordionTone =
-	| "primary"
-	| "secondary"
-	| "neutral"
-	| "success"
-	| "warning"
-	| "danger"
-	| "info";
-export type AccordionSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
-export type AccordionRadius =
-	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
+export type AccordionTone = Tone;
+export type AccordionSize = Size;
+export type AccordionRadius = Radius;
 /** h1 is the page title — a panel heading never outranks it. */
 export type AccordionHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
@@ -134,19 +127,6 @@ const SIZES: Record<
 		content: "px-7 pb-6 text-xl",
 		gap: "gap-4",
 	},
-};
-
-const RADII: Record<AccordionRadius, string> = {
-	none: "rounded-none",
-	xs: "rounded-xs",
-	sm: "rounded-sm",
-	md: "rounded-md",
-	lg: "rounded-lg",
-	xl: "rounded-xl",
-	"2xl": "rounded-2xl",
-	"3xl": "rounded-3xl",
-	full: "rounded-full",
-	pill: "rounded-pill",
 };
 
 interface AccordionAxes {

@@ -10,8 +10,12 @@ import {
 import type { ReactNode } from "react";
 import { IconButton } from "@/components/ui/base/icon-button";
 import { cn } from "@/lib/utils/cn";
+import { type Tone } from "@/lib/utils/scales";
 
-export type ToastTone = "neutral" | "success" | "warning" | "danger" | "info";
+export type ToastTone = Extract<
+	Tone,
+	"neutral" | "success" | "warning" | "danger" | "info"
+>;
 export type ToastPosition =
 	| "top-start"
 	| "top-center"

@@ -8,10 +8,11 @@ import {
 	useModalDialog,
 } from "@/components/ui/blocks/modal-shared";
 import { cn } from "@/lib/utils/cn";
+import { RADII, SCRIM, type Radius } from "@/lib/utils/scales";
 
 export type ModalSize =
 	"xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full";
-export type ModalRadius = "none" | "sm" | "md" | "lg" | "xl" | "2xl";
+export type ModalRadius = Exclude<Radius, "xs" | "3xl" | "full" | "pill">;
 
 const SIZES: Record<ModalSize, string> = {
 	xs: "max-w-xs",
@@ -23,15 +24,6 @@ const SIZES: Record<ModalSize, string> = {
 	"3xl": "max-w-6xl",
 	/* Nearly the whole viewport, for a canvas, an editor, a table that needs room. */
 	full: "max-w-none w-[calc(100vw-2rem)] h-[calc(100vh-2rem)]",
-};
-
-const RADII: Record<ModalRadius, string> = {
-	none: "rounded-none",
-	sm: "rounded-sm",
-	md: "rounded-md",
-	lg: "rounded-lg",
-	xl: "rounded-xl",
-	"2xl": "rounded-2xl",
 };
 
 export interface ModalProps {
@@ -86,7 +78,7 @@ export function Modal({
 			onClick={(event) => closeOnBackdrop && backdropClose(event, onClose)}
 			className={cn(
 				"relative m-auto max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] overflow-auto",
-				"border border-border bg-surface-raised text-text shadow-xl backdrop:bg-overlay",
+				"border border-border bg-surface-raised text-text shadow-xl ${SCRIM}",
 				SIZES[size],
 				RADII[radius],
 				padded && "p-6",

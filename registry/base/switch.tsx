@@ -3,16 +3,10 @@
 import { useId } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { type Size, type Tone } from "@/lib/utils/scales";
 
-export type SwitchTone =
-	| "primary"
-	| "secondary"
-	| "neutral"
-	| "success"
-	| "warning"
-	| "danger"
-	| "info";
-export type SwitchSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type SwitchTone = Tone;
+export type SwitchSize = Size;
 
 const TONES: Record<SwitchTone, string> = {
 	primary: "peer-checked:bg-accent",

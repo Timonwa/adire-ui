@@ -4,30 +4,11 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { RowsPhotoAlbum } from "react-photo-album";
 import "react-photo-album/rows.css";
 import { cn } from "@/lib/utils/cn";
+import { FOCUS_RING, GAP_PX, type Gap } from "@/lib/utils/scales";
+import { RADII, type Radius } from "@/lib/utils/scales";
 
-export type PhotoGridGap = "none" | "xs" | "sm" | "md" | "lg" | "xl";
-export type PhotoGridRadius = "none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
-
-/* In pixels, because the layout is measured rather than laid out by CSS: the
-   library needs a number to partition rows with. */
-const GAPS: Record<PhotoGridGap, number> = {
-	none: 0,
-	xs: 2,
-	sm: 4,
-	md: 8,
-	lg: 12,
-	xl: 16,
-};
-
-const RADII: Record<PhotoGridRadius, string> = {
-	none: "rounded-none",
-	xs: "rounded-xs",
-	sm: "rounded-sm",
-	md: "rounded-md",
-	lg: "rounded-lg",
-	xl: "rounded-xl",
-	"2xl": "rounded-2xl",
-};
+export type PhotoGridGap = Gap;
+export type PhotoGridRadius = Exclude<Radius, "3xl" | "full" | "pill">;
 
 export interface Photo {
 	src: string;
@@ -94,7 +75,7 @@ export function PhotoGrid({
 					alt: photo.alt,
 				}))}
 				targetRowHeight={rowHeight}
-				spacing={GAPS[gap]}
+				spacing={GAP_PX[gap]}
 				/* One row is never made of a single stretched photo just to fill the
 				   width; a short last row is better than a distorted one. */
 				rowConstraints={{ singleRowMaxHeight: rowHeight * 1.5 }}
@@ -133,7 +114,7 @@ export function PhotoGrid({
 									aria-label={alt || undefined}
 									className={cn(
 										"absolute inset-0 cursor-zoom-in",
-										"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus",
+										FOCUS_RING,
 										RADII[radius],
 									)}
 								/>

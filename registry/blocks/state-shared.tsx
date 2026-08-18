@@ -1,13 +1,19 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import {
+	LIVE_ROLES,
+	RADII,
+	type Live,
+	type Radius,
+	type Size,
+} from "@/lib/utils/scales";
 
-export type StateSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type StateSize = Size;
 export type StateVariant = "plain" | "outline" | "dashed";
-export type StateRadius =
-	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
+export type StateRadius = Radius;
 export type StateHeadingLevel = 2 | 3 | 4 | 5 | 6;
 /** How assertively a screen reader interrupts when the panel appears. */
-export type StateLive = "off" | "polite" | "assertive";
+export type StateLive = Live;
 
 /* Two gaps, not one: `gap` separates the media, the words and the actions, while
    `textGap` keeps the title and description reading as one paragraph. */
@@ -66,29 +72,10 @@ export const STATE_SIZES: Record<
 	},
 };
 
-const RADII: Record<StateRadius, string> = {
-	none: "rounded-none",
-	xs: "rounded-xs",
-	sm: "rounded-sm",
-	md: "rounded-md",
-	lg: "rounded-lg",
-	xl: "rounded-xl",
-	"2xl": "rounded-2xl",
-	"3xl": "rounded-3xl",
-	full: "rounded-full",
-	pill: "rounded-pill",
-};
-
 const VARIANTS: Record<StateVariant, string> = {
 	plain: "",
 	outline: "border border-border",
 	dashed: "border border-dashed border-border",
-};
-
-const ROLES: Record<StateLive, "alert" | "status" | undefined> = {
-	off: undefined,
-	polite: "status",
-	assertive: "alert",
 };
 
 export interface StatePanelProps extends Omit<
@@ -143,7 +130,7 @@ export function StatePanel({
 
 	return (
 		<div
-			role={ROLES[live]}
+			role={LIVE_ROLES[live]}
 			className={cn(
 				"flex flex-col",
 				/* Always centered and full width: a panel standing in for content

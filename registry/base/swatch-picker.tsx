@@ -2,8 +2,9 @@
 
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
+import { FOCUS_RING, type Size } from "@/lib/utils/scales";
 
-export type SwatchSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type SwatchSize = Size;
 
 /* The fixed decorative palette (--color-tint-*). Labels describe the hue —
    stable across themes because the tint values are too. */
@@ -86,7 +87,7 @@ export function SwatchPicker({
 							   the lightest tint alone is ~2.4:1 on a light background. */
 							"box-content rounded-full ring-1 ring-border-strong ring-inset transition-[box-shadow,transform] duration-fast",
 							SIZES[size],
-							"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus",
+							FOCUS_RING,
 							selected
 								? "ring-2 ring-border-focus ring-offset-2 ring-offset-bg"
 								: "hover:scale-110",

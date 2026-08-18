@@ -10,27 +10,26 @@ import {
 	type AnchorSide,
 } from "@/components/ui/blocks/overlay-shared";
 import { cn } from "@/lib/utils/cn";
+import {
+	FOCUS_RING,
+	PANEL,
+	RADII,
+	TEXT,
+	type Radius,
+	type Size,
+} from "@/lib/utils/scales";
 
-export type PopoverRadius = "none" | "sm" | "md" | "lg" | "xl" | "2xl";
-export type PopoverSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type PopoverRadius = Exclude<Radius, "xs" | "3xl" | "full" | "pill">;
+export type PopoverSize = Size;
 
-const SIZES: Record<PopoverSize, { panel: string; text: string }> = {
-	xs: { panel: "w-48 p-2.5", text: "text-xs" },
-	sm: { panel: "w-56 p-3", text: "text-xs" },
-	md: { panel: "w-72 p-4", text: "text-sm" },
-	lg: { panel: "w-80 p-4", text: "text-sm" },
-	xl: { panel: "w-96 p-5", text: "text-base" },
-	"2xl": { panel: "w-[28rem] p-6", text: "text-base" },
-	"3xl": { panel: "w-[32rem] p-7", text: "text-lg" },
-};
-
-const RADII: Record<PopoverRadius, string> = {
-	none: "rounded-none",
-	sm: "rounded-sm",
-	md: "rounded-md",
-	lg: "rounded-lg",
-	xl: "rounded-xl",
-	"2xl": "rounded-2xl",
+const SIZES: Record<PopoverSize, { panel: string }> = {
+	xs: { panel: "w-48 p-2.5" },
+	sm: { panel: "w-56 p-3" },
+	md: { panel: "w-72 p-4" },
+	lg: { panel: "w-80 p-4" },
+	xl: { panel: "w-96 p-5" },
+	"2xl": { panel: "w-[28rem] p-6" },
+	"3xl": { panel: "w-[32rem] p-7" },
 };
 
 export interface PopoverProps {
@@ -135,10 +134,10 @@ export function Popover({
 				aria-label={label}
 				tabIndex={-1}
 				className={cn(
-					"absolute m-0 border border-border bg-surface-raised shadow-lg",
-					"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus",
+					cn("absolute m-0", PANEL),
+					FOCUS_RING,
 					sizes.panel,
-					sizes.text,
+					TEXT[size],
 					RADII[radius],
 					!open && "hidden",
 					className,

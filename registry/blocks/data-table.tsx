@@ -2,6 +2,7 @@
 
 import type { ElementType, ReactNode, TableHTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
+import { FOCUS_RING, TEXT_DENSE, type Size } from "@/lib/utils/scales";
 import { Checkbox } from "@/components/ui/base/checkbox";
 import { Select } from "@/components/ui/base/select";
 import { Link } from "@/components/ui/base/link";
@@ -38,7 +39,7 @@ const EMPTY_ICON = (
 
 /** Cell padding and text size — this is the table's density. */
 export type DataTableLayout = "auto" | "fixed";
-export type DataTableSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type DataTableSize = Size;
 /**
  * Which rules the body draws. The header keeps its rule at every setting — it is
  * structure, not decoration, and a header that blends into the first row is a
@@ -79,14 +80,14 @@ export interface DataColumn<Row> {
 	wrap?: boolean;
 }
 
-const SIZES: Record<DataTableSize, { cell: string; text: string }> = {
-	xs: { cell: "px-2 py-1", text: "text-xs" },
-	sm: { cell: "px-2.5 py-1.5", text: "text-xs" },
-	md: { cell: "px-3 py-2", text: "text-sm" },
-	lg: { cell: "px-3.5 py-2.5", text: "text-sm" },
-	xl: { cell: "px-4 py-3", text: "text-base" },
-	"2xl": { cell: "px-5 py-3.5", text: "text-lg" },
-	"3xl": { cell: "px-6 py-4", text: "text-xl" },
+const SIZES: Record<DataTableSize, { cell: string }> = {
+	xs: { cell: "px-2 py-1" },
+	sm: { cell: "px-2.5 py-1.5" },
+	md: { cell: "px-3 py-2" },
+	lg: { cell: "px-3.5 py-2.5" },
+	xl: { cell: "px-4 py-3" },
+	"2xl": { cell: "px-5 py-3.5" },
+	"3xl": { cell: "px-6 py-4" },
 };
 
 /* One step down the ladder: in a footer bar the pages sit beside the row count,
@@ -312,7 +313,7 @@ export function DataTable<Row>({
 			linkAs={linkAs}
 			className={cn(
 				sizes.cell,
-				sizes.text,
+				TEXT_DENSE[size],
 				/* The bar is the table's last row, so it takes the same rules. Its top
 				   border sits on the table's bottom one, hence the negative margin —
 				   two abutting borders would otherwise read as one thick rule. */
@@ -339,7 +340,7 @@ export function DataTable<Row>({
 				className={cn(
 					"max-w-full overflow-x-auto",
 					maxHeight && "overflow-y-auto",
-					"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+					FOCUS_RING,
 				)}
 			>
 				{selectable && (
@@ -362,7 +363,7 @@ export function DataTable<Row>({
 					   draws its own, so it clears those first — otherwise every row
 					   header shows a second rule and borders="none" still shows lines. */
 						"[&_td]:border-0 [&_th]:border-0",
-						sizes.text,
+						TEXT_DENSE[size],
 						className,
 					)}
 					{...props}
@@ -455,7 +456,7 @@ export function DataTable<Row>({
 												className={cn(
 													"inline-flex items-center gap-1 rounded-xs font-semibold",
 													"hover:text-nav-item-hover",
-													"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+													FOCUS_RING,
 												)}
 											>
 												{column.header}

@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
+import { RADII } from "@/lib/utils/scales";
 import {
 	Avatar,
 	type AvatarRadius,
@@ -37,19 +38,6 @@ const COUNT_SIZE: Record<AvatarSize, string> = {
 	xl: "size-16",
 	"2xl": "size-20",
 	"3xl": "size-24",
-};
-
-const RADII: Record<AvatarRadius, string> = {
-	none: "rounded-none",
-	xs: "rounded-xs",
-	sm: "rounded-sm",
-	md: "rounded-md",
-	lg: "rounded-lg",
-	xl: "rounded-xl",
-	"2xl": "rounded-2xl",
-	"3xl": "rounded-3xl",
-	full: "rounded-full",
-	pill: "rounded-pill",
 };
 
 export interface AvatarGroupPerson {

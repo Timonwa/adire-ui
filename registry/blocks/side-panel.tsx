@@ -8,9 +8,10 @@ import {
 	useModalDialog,
 } from "@/components/ui/blocks/modal-shared";
 import { cn } from "@/lib/utils/cn";
+import { SCRIM, type Size } from "@/lib/utils/scales";
 
 export type SidePanelEdge = "start" | "end" | "top" | "bottom";
-export type SidePanelSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type SidePanelSize = Size;
 
 /* Along the panel's own axis: a width for the side edges, a height for the others. */
 const SIZES: Record<SidePanelSize, { side: string; block: string }> = {
@@ -97,7 +98,7 @@ export function SidePanel({
 				   never go away. */
 				"fixed m-0 hidden max-w-none flex-col open:flex",
 				"border border-border bg-surface-raised text-text shadow-xl",
-				"backdrop:bg-overlay",
+				SCRIM,
 				EDGES[edge],
 				alongInline ? sizes.side : sizes.block,
 				className,

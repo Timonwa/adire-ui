@@ -1,15 +1,9 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { type Size, type Tone } from "@/lib/utils/scales";
 
-export type TabsTone =
-	| "primary"
-	| "secondary"
-	| "neutral"
-	| "success"
-	| "warning"
-	| "danger"
-	| "info";
-export type TabsSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type TabsTone = Tone;
+export type TabsSize = Size;
 export type TabsOrientation = "horizontal" | "vertical";
 
 const TONES: Record<TabsTone, { selected: string; indicator: string }> = {

@@ -3,16 +3,10 @@
 import { useId } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { type Size, type Tone } from "@/lib/utils/scales";
 
-export type DualToggleTone =
-	| "primary"
-	| "secondary"
-	| "neutral"
-	| "success"
-	| "warning"
-	| "danger"
-	| "info";
-export type DualToggleSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type DualToggleTone = Tone;
+export type DualToggleSize = Size;
 
 const TONES: Record<DualToggleTone, string> = {
 	primary: "bg-accent",

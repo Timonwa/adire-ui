@@ -1,8 +1,12 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { type Size, type Tone } from "@/lib/utils/scales";
 
-export type UsageMeterSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
-export type UsageMeterTone = "primary" | "secondary" | "neutral" | "info";
+export type UsageMeterSize = Size;
+export type UsageMeterTone = Extract<
+	Tone,
+	"primary" | "secondary" | "neutral" | "info"
+>;
 
 const SIZES: Record<
 	UsageMeterSize,

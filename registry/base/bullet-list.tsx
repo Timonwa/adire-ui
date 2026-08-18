@@ -1,16 +1,10 @@
 import type { HTMLAttributes, LiHTMLAttributes } from "react";
 import { createContext, useContext } from "react";
 import { cn } from "@/lib/utils/cn";
+import { type Size, type Tone } from "@/lib/utils/scales";
 
-export type BulletListTone =
-	| "primary"
-	| "secondary"
-	| "neutral"
-	| "success"
-	| "warning"
-	| "danger"
-	| "info";
-export type BulletListSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type BulletListTone = Tone;
+export type BulletListSize = Size;
 
 const DOT_TONES: Record<BulletListTone, string> = {
 	primary: "bg-accent",

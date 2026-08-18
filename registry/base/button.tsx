@@ -5,21 +5,21 @@ import type {
 	ReactNode,
 } from "react";
 import { cn } from "@/lib/utils/cn";
+import {
+	DISABLED,
+	FOCUS_RING,
+	RADII,
+	type Radius,
+	type Size,
+	type Tone,
+} from "@/lib/utils/scales";
 import { Link } from "@/components/ui/base/link";
 import { Spinner } from "@/components/ui/base/spinner";
 
 export type ButtonVariant = "solid" | "soft" | "outline" | "ghost" | "link";
-export type ButtonTone =
-	| "primary"
-	| "secondary"
-	| "neutral"
-	| "success"
-	| "warning"
-	| "danger"
-	| "info";
-export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
-export type ButtonRadius =
-	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
+export type ButtonTone = Tone;
+export type ButtonSize = Size;
+export type ButtonRadius = Radius;
 
 /* variant = how it's painted; tone = which color family. Every entry resolves
    from semantic tokens only, so all 35 combinations are dark-aware for free. */
@@ -84,21 +84,8 @@ const SIZES: Record<ButtonSize, string> = {
 	"3xl": "h-16 gap-3 px-10 text-xl",
 };
 
-const RADII: Record<ButtonRadius, string> = {
-	none: "rounded-none",
-	xs: "rounded-xs",
-	sm: "rounded-sm",
-	md: "rounded-md",
-	lg: "rounded-lg",
-	xl: "rounded-xl",
-	"2xl": "rounded-2xl",
-	"3xl": "rounded-3xl",
-	full: "rounded-full",
-	pill: "rounded-pill",
-};
-
 const BASE =
-	"inline-flex items-center justify-center whitespace-nowrap font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus disabled:pointer-events-none disabled:opacity-50";
+	"inline-flex items-center justify-center whitespace-nowrap font-semibold transition-colors ${FOCUS_RING} ${DISABLED}";
 
 interface ButtonStyleProps {
 	variant?: ButtonVariant;

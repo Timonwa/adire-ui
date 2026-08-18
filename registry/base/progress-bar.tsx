@@ -1,17 +1,10 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
+import { RADII, type Radius, type Size, type Tone } from "@/lib/utils/scales";
 
-export type ProgressBarTone =
-	| "primary"
-	| "secondary"
-	| "neutral"
-	| "success"
-	| "warning"
-	| "danger"
-	| "info";
-export type ProgressBarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
-export type ProgressBarRadius =
-	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full" | "pill";
+export type ProgressBarTone = Tone;
+export type ProgressBarSize = Size;
+export type ProgressBarRadius = Radius;
 
 const TONES: Record<ProgressBarTone, { track: string; fill: string }> = {
 	primary: { track: "bg-accent-soft", fill: "bg-accent" },
@@ -32,19 +25,6 @@ const SIZES: Record<ProgressBarSize, string> = {
 	xl: "h-3",
 	"2xl": "h-4",
 	"3xl": "h-5",
-};
-
-const RADII: Record<ProgressBarRadius, string> = {
-	none: "rounded-none",
-	xs: "rounded-xs",
-	sm: "rounded-sm",
-	md: "rounded-md",
-	lg: "rounded-lg",
-	xl: "rounded-xl",
-	"2xl": "rounded-2xl",
-	"3xl": "rounded-3xl",
-	full: "rounded-full",
-	pill: "rounded-pill",
 };
 
 export interface ProgressBarProps extends HTMLAttributes<HTMLDivElement> {

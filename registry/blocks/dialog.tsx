@@ -9,9 +9,10 @@ import {
 	useModalDialog,
 } from "@/components/ui/blocks/modal-shared";
 import { cn } from "@/lib/utils/cn";
+import { SCRIM, type Size, type Tone } from "@/lib/utils/scales";
 
-export type DialogSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
-export type DialogTone = "primary" | "danger" | "warning";
+export type DialogSize = Size;
+export type DialogTone = Extract<Tone, "primary" | "danger" | "warning">;
 
 const SIZES: Record<
 	DialogSize,
@@ -103,7 +104,7 @@ export function Dialog({
 			onClick={(event) => backdropClose(event, onClose)}
 			className={cn(
 				"m-auto w-[calc(100%-2rem)] rounded-lg border border-border bg-surface-raised text-text shadow-xl",
-				"backdrop:bg-overlay",
+				SCRIM,
 				sizes.panel,
 				className,
 			)}

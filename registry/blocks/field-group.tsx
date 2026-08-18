@@ -1,8 +1,9 @@
 import type { FieldsetHTMLAttributes, ReactNode } from "react";
 import { useId } from "react";
 import { cn } from "@/lib/utils/cn";
+import { type Size } from "@/lib/utils/scales";
 
-export type FieldGroupSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type FieldGroupSize = Size;
 export type FieldGroupLayout = "stack" | "row" | "columns";
 
 const SIZES: Record<

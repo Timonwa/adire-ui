@@ -1,8 +1,9 @@
 import type { ElementType, HTMLAttributes, ReactNode } from "react";
 import { Link } from "@/components/ui/base/link";
 import { cn } from "@/lib/utils/cn";
+import { FOCUS_RING, type Size } from "@/lib/utils/scales";
 
-export type StepperSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type StepperSize = Size;
 export type StepperOrientation = "horizontal" | "vertical";
 
 const SIZES: Record<
@@ -125,9 +126,6 @@ const SIZES: Record<
 		stack: "pb-10",
 	},
 };
-
-const FOCUS_RING =
-	"rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus";
 
 const CHECK = (
 	<svg

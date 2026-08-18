@@ -22,6 +22,9 @@ const config: StorybookConfig = {
 				"@/lib/utils/cn": fileURLToPath(
 					new URL("../registry/lib/cn.ts", import.meta.url),
 				),
+				"@/lib/utils/scales": fileURLToPath(
+					new URL("../registry/lib/scales.ts", import.meta.url),
+				),
 				"@/components/ui": fileURLToPath(
 					new URL("../registry", import.meta.url),
 				),

@@ -1,5 +1,6 @@
 import type { SVGAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
+import { type Size } from "@/lib/utils/scales";
 
 export type SpinnerTone =
 	| "auto"
@@ -10,7 +11,7 @@ export type SpinnerTone =
 	| "warning"
 	| "danger"
 	| "info";
-export type SpinnerSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+export type SpinnerSize = Size;
 
 /* "auto" inherits the surrounding text color — the right default when
    embedded in buttons and fields, where the parent already knows its color. */

@@ -2,6 +2,7 @@
 
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { GAP, type Gap } from "@/lib/utils/scales";
 import { EmptyState } from "@/components/ui/blocks/empty-state";
 import { LoadingState } from "@/components/ui/blocks/loading-state";
 import { BusyWrap, type BusyProps } from "@/components/ui/blocks/busy-shared";
@@ -29,17 +30,7 @@ const EMPTY_ICON = (
 	</svg>
 );
 
-export type DataGridGap = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
-
-const GAPS: Record<DataGridGap, string> = {
-	xs: "gap-1.5",
-	sm: "gap-2",
-	md: "gap-4",
-	lg: "gap-5",
-	xl: "gap-6",
-	"2xl": "gap-8",
-	"3xl": "gap-10",
-};
+export type DataGridGap = Gap;
 
 /**
  * Paging is part of a grid, not an addition to it: the props come from the same
@@ -163,7 +154,7 @@ export function DataGrid<Row>({
 				role="list"
 				aria-label={label}
 				aria-busy={loading || undefined}
-				className={cn("grid list-none", GAPS[gap])}
+				className={cn("grid list-none", GAP[gap])}
 				style={columns}
 			>
 				{loading
@@ -190,7 +181,7 @@ export function DataGrid<Row>({
 				paginationVariant={paginationVariant}
 				pageHref={pageHref}
 				linkAs={linkAs}
-				className={cn("mt-4 border-t border-border pt-3 text-sm", GAPS[gap])}
+				className={cn("mt-4 border-t border-border pt-3 text-sm", GAP[gap])}
 			/>
 		</BusyWrap>
 	);

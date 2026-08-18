@@ -148,11 +148,24 @@
 			]
 		},
 		{
+			"name": "scales",
+			"type": "registry:lib",
+			"title": "scales",
+			"description": "The library's shared vocabularies, declared once: the seven-step size ladder, the ten radii, the gap scale in both classes and pixels, and the tone families. Every component reads from these rather than carrying its own copy — which is how `md` came to mean two different gaps and five components ended up offering a shortened list of radii. In TypeScript rather than CSS because the values are already tokens; what is shared is the mapping from a prop's word to a class name, and Tailwind finds classes by reading source.",
+			"files": [
+				{
+					"path": "registry/lib/scales.ts",
+					"type": "registry:lib",
+					"target": "lib/utils/scales.ts"
+				}
+			]
+		},
+		{
 			"name": "avatar",
 			"type": "registry:ui",
 			"title": "Avatar",
 			"description": "Identity fallback ladder: image → initials → silhouette. Auto tone derives a stable color per name; a failed image falls back to initials automatically.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/avatar.tsx",
@@ -166,7 +179,7 @@
 			"type": "registry:ui",
 			"title": "Badge",
 			"description": "Passive status/count label — variant (solid/soft/outline) × tone, optional status dot. For a clickable pill, use chip.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/badge.tsx",
@@ -180,7 +193,7 @@
 			"type": "registry:ui",
 			"title": "Bullet list",
 			"description": "Themed bulleted list with tone-colored dots and per-item tone overrides — feature lists, benefit rows. Real ul/li semantics.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/bullet-list.tsx",
@@ -194,7 +207,7 @@
 			"type": "registry:ui",
 			"title": "Checkbox",
 			"description": "Native checkbox with label pairing, helper description, indeterminate, tones, and sizes — the engine stays the browser's for free a11y.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/checkbox.tsx",
@@ -208,7 +221,7 @@
 			"type": "registry:ui",
 			"title": "Chip",
 			"description": "Togglable pill button with aria-pressed — filter rows, preset pickers. Quiet until selected; tone shows on selection.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/chip.tsx",
@@ -222,7 +235,7 @@
 			"type": "registry:ui",
 			"title": "Dual toggle",
 			"description": "Two labeled values with a switch-style track between them (Monthly/Yearly) — radio semantics under a switch look, so it announces as a choice.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/dual-toggle.tsx",
@@ -264,7 +277,7 @@
 			"type": "registry:ui",
 			"title": "Icon badge",
 			"description": "Tinted tile wrapping an icon — feature lists, stat cards, empty states. Decorative by default; label it when it carries meaning.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/icon-badge.tsx",
@@ -297,7 +310,7 @@
 			"type": "registry:ui",
 			"title": "Image",
 			"description": "Framework-agnostic image with aspect presets, loading shimmer, and a failure fallback — never a broken-image glyph.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/image.tsx",
@@ -311,7 +324,7 @@
 			"type": "registry:ui",
 			"title": "Input",
 			"description": "Text field with label, helper/error wiring (aria-invalid + aria-describedby), start/end adornments, and the Button height ladder.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/input.tsx",
@@ -325,7 +338,7 @@
 			"type": "registry:ui",
 			"title": "Label",
 			"description": "Field caption for hand-composed layouts — required marker, end hint, the size ladder. Input/Checkbox embed their own.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/label.tsx",
@@ -353,7 +366,7 @@
 			"type": "registry:ui",
 			"title": "Progress bar",
 			"description": "Determinate or indeterminate progress with real progressbar semantics — tone-matched track and fill, value clamping, optional percentage.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/progress-bar.tsx",
@@ -367,7 +380,7 @@
 			"type": "registry:ui",
 			"title": "Radio",
 			"description": "Native radio + RadioGroup with fieldset/legend semantics, group-level value control, tones, and sizes.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/radio.tsx",
@@ -381,7 +394,7 @@
 			"type": "registry:ui",
 			"title": "Select",
 			"description": "Native select with Input's anatomy — label, helper/error wiring, the height ladder, own chevron that sits at the reading end. Custom pickers are the blocks-tier Dropdown.",
-			"registryDependencies": ["@adire/cn", "@adire/spinner"],
+			"registryDependencies": ["@adire/cn", "@adire/scales", "@adire/spinner"],
 			"files": [
 				{
 					"path": "registry/base/select.tsx",
@@ -423,7 +436,7 @@
 			"type": "registry:ui",
 			"title": "Spinner",
 			"description": "The one loading spinner — current-color by default for embedding; label it (role=status) when standalone.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/spinner.tsx",
@@ -437,7 +450,7 @@
 			"type": "registry:ui",
 			"title": "Swatch picker",
 			"description": "Color-coding picker over the decorative tint tokens — picks survive theme swaps; click the selected swatch to clear.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/swatch-picker.tsx",
@@ -451,7 +464,7 @@
 			"type": "registry:ui",
 			"title": "Switch",
 			"description": "Toggle switch over a real checkbox — role=switch semantics, tones, sizes, RTL-mirroring thumb travel.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/switch.tsx",
@@ -465,7 +478,7 @@
 			"type": "registry:ui",
 			"title": "Tag",
 			"description": "Categorical label — keywords, applied filters, assignees. Optional leading icon and remove button whose name includes the tag text.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/tag.tsx",
@@ -479,7 +492,7 @@
 			"type": "registry:ui",
 			"title": "Textarea",
 			"description": "Multi-line field with Input's anatomy plus optional auto-grow (bounded by maxRows) and a character counter.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/textarea.tsx",
@@ -507,7 +520,12 @@
 			"type": "registry:ui",
 			"title": "Button",
 			"description": "Polymorphic button — renders an anchor when href is set. Variants, sizes, radius, loading, and a buttonClasses() escape hatch for styling non-buttons.",
-			"registryDependencies": ["@adire/cn", "@adire/link", "@adire/spinner"],
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/link",
+				"@adire/scales",
+				"@adire/spinner"
+			],
 			"files": [
 				{
 					"path": "registry/base/button.tsx",
@@ -521,7 +539,7 @@
 			"type": "registry:ui",
 			"title": "Accordion",
 			"description": "Disclosure panels built on native <details>/<summary> — keyboard, focus and expanded/collapsed announcement come from the element itself. Data-driven Accordion plus AccordionItem for hand composition; `exclusive` limits it to one open panel using the native name attribute. No client boundary, so an FAQ stays a server component.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/blocks/accordion.tsx",
@@ -535,7 +553,11 @@
 			"type": "registry:ui",
 			"title": "Alert",
 			"description": "Inline message banner — variant × tone, a tone-appropriate icon, optional actions and dismissal. `live` chooses how a screen reader announces it: off for banners already on the page, polite for confirmations, assertive for interrupting errors. Tone is never the only carrier of meaning.",
-			"registryDependencies": ["@adire/cn", "@adire/icon-button"],
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/icon-button",
+				"@adire/scales"
+			],
 			"files": [
 				{
 					"path": "registry/blocks/alert.tsx",
@@ -549,7 +571,7 @@
 			"type": "registry:ui",
 			"title": "Breadcrumbs",
 			"description": "Navigation trail — a nav landmark around an ordered list, last entry marked aria-current=\"page\" and not a link. The chevron mirrors in RTL, separators are hidden from assistive tech, and a long trail scrolls rather than truncating. Pass linkAs to use a router link.",
-			"registryDependencies": ["@adire/cn", "@adire/link"],
+			"registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/blocks/breadcrumbs.tsx",
@@ -563,7 +585,7 @@
 			"type": "registry:ui",
 			"title": "Segmented control",
 			"description": "A row of mutually exclusive options — sort orders, filters, view modes. Real radios in a fieldset, so arrow keys work, the group is announced with its legend, and it submits inside a plain form. Selected styling is peer-checked:, so the uncontrolled version needs no JavaScript. For two options with a track use dual-toggle; for switching content panels use tabs.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/blocks/segmented-control.tsx",
@@ -591,7 +613,7 @@
 			"type": "registry:ui",
 			"title": "Tabs — shared strip",
 			"description": "The tone/size/orientation vocabulary and class builders shared by tabs and tabs-nav, plus TabLabel, which reserves the selected weight's width so bolding the active tab shifts nothing. Installed automatically by either one.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/blocks/tabs-shared.tsx",
@@ -623,7 +645,7 @@
 			"type": "registry:ui",
 			"title": "Card",
 			"description": "Composable surface panel — Card plus CardImage, CardHeader, CardTitle, CardDescription, CardBody and CardFooter as separate exports. Sections bleed against a --card-pad token, so a full-width image or a footer rule reaches the card's edge at any size, and overflow-hidden trims them to its radius. variant × tone read as surfaces, so soft + neutral is the house translucent panel. href makes the whole card one link; without href it takes no click handler, since a clickable div is invisible to a keyboard.",
-			"registryDependencies": ["@adire/cn", "@adire/link"],
+			"registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/blocks/card.tsx",
@@ -688,7 +710,8 @@
 				"@adire/cn",
 				"@adire/empty-state",
 				"@adire/loading-state",
-				"@adire/paged-shared"
+				"@adire/paged-shared",
+				"@adire/scales"
 			],
 			"files": [
 				{
@@ -703,7 +726,7 @@
 			"type": "registry:ui",
 			"title": "Avatar group",
 			"description": "Overlapping row of faces with a count for the rest — maxVisible decides how many show, and anyone past it becomes that count. A real list, so a screen reader announces every name shown and how many were not: the circle reading \"+3\" is announced as \"3 more\", worded through remainingLabel so it can be translated. The ring that cuts each face out of the one behind it belongs to the group, and ringClassName matches it to the surface the group sits on.",
-			"registryDependencies": ["@adire/avatar", "@adire/cn"],
+			"registryDependencies": ["@adire/avatar", "@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/blocks/avatar-group.tsx",
@@ -724,7 +747,8 @@
 				"@adire/empty-state",
 				"@adire/link",
 				"@adire/loading-state",
-				"@adire/paged-shared"
+				"@adire/paged-shared",
+				"@adire/scales"
 			],
 			"files": [
 				{
@@ -771,7 +795,7 @@
 			"type": "registry:ui",
 			"title": "State panel (shared)",
 			"description": "The shape EmptyState, LoadingState and ErrorState share: media, title, description and actions in one stack, with the size, alignment, variant and radius vocabularies, and the live-region decision. Installed with any of the three; not meant to be used directly.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/blocks/state-shared.tsx",
@@ -786,7 +810,7 @@
 			"title": "Dropdown",
 			"description": "Choose one value from a list, in a panel the library draws rather than the browser — for outside forms, where a native select cannot be styled to match: a table's rows-per-page, a sort order, a view switch. Implements the ARIA select-only combobox pattern, so focus never leaves the trigger and nothing has to put it back: arrows move, Home and End jump, Enter and Space choose, Escape closes, typing jumps to a label, Tab closes and moves on, and disabled options are stepped over. The panel lives in the top layer, so a scroll box cannot clip it, and Floating UI flips it when there is no room below. Its field anatomy is Select's, to the pixel.",
 			"dependencies": ["@floating-ui/dom"],
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/blocks/dropdown.tsx",
@@ -801,7 +825,7 @@
 			"title": "Photo grid",
 			"description": "A gallery in justified rows, the shape Google Photos uses: photos keep their proportions and each row's height is computed so the row fills the width, so nothing is cropped. The partition comes from react-photo-album; this adds the region's name, the tile radius and captions, keyboard-openable tiles, and the library's tokens. It reports which photo was opened — viewing one full-screen is Lightbox's job.",
 			"dependencies": ["react-photo-album"],
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/blocks/photo-grid.tsx",
@@ -815,7 +839,7 @@
 			"type": "registry:ui",
 			"title": "Usage meter",
 			"description": "How much of a quota is spent: a labelled bar with the numbers beside it, warming to amber and then red as it fills. A meter and not a progress bar — progress measures a task moving to completion, a meter a level in a range, and a full meter is bad news rather than done. Thresholds are configurable or off; over the limit is said in words, since a full bar cannot show by how much.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/blocks/usage-meter.tsx",
@@ -843,7 +867,7 @@
 			"type": "registry:ui",
 			"title": "Field",
 			"description": "Wires a label, a description and an error to a control that does not carry them itself — Dropdown, a third-party editor, anything custom: it generates the ids, points aria-describedby at whichever lines are showing, and sets aria-invalid. Both lines show when both are given, since the hint states the rule the reader needs while fixing the error. Input, Select and Textarea already own this and do not need it.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/blocks/field.tsx",
@@ -857,7 +881,7 @@
 			"type": "registry:ui",
 			"title": "Field group",
 			"description": "A real fieldset and legend around controls that answer one question together — address lines, a date's three boxes, a set of radios. That pairing is the only way several controls share one name: a screen reader announces the legend with each control inside. Stack, row or responsive columns, with a shared description and error.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/blocks/field-group.tsx",
@@ -903,7 +927,8 @@
 			"registryDependencies": [
 				"@adire/cn",
 				"@adire/icon-button",
-				"@adire/overlay-shared"
+				"@adire/overlay-shared",
+				"@adire/scales"
 			],
 			"files": [
 				{
@@ -918,7 +943,11 @@
 			"type": "registry:ui",
 			"title": "Tooltip",
 			"description": "A short phrase about the control under the pointer or focus, wired with aria-describedby. It holds no controls on purpose: a tooltip cannot be reached by pointer without leaving what it describes. Hover waits out a delay, focus shows it at once, and Escape dismisses it while the pointer stays put — which WCAG 1.4.13 asks for and most tooltips forget.",
-			"registryDependencies": ["@adire/cn", "@adire/overlay-shared"],
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/overlay-shared",
+				"@adire/scales"
+			],
 			"files": [
 				{
 					"path": "registry/blocks/tooltip.tsx",
@@ -935,7 +964,8 @@
 			"registryDependencies": [
 				"@adire/cn",
 				"@adire/link",
-				"@adire/overlay-shared"
+				"@adire/overlay-shared",
+				"@adire/scales"
 			],
 			"files": [
 				{
@@ -954,7 +984,8 @@
 				"@adire/button",
 				"@adire/cn",
 				"@adire/icon-button",
-				"@adire/modal-shared"
+				"@adire/modal-shared",
+				"@adire/scales"
 			],
 			"files": [
 				{
@@ -972,7 +1003,8 @@
 			"registryDependencies": [
 				"@adire/cn",
 				"@adire/icon-button",
-				"@adire/modal-shared"
+				"@adire/modal-shared",
+				"@adire/scales"
 			],
 			"files": [
 				{
@@ -990,7 +1022,8 @@
 			"registryDependencies": [
 				"@adire/cn",
 				"@adire/icon-button",
-				"@adire/modal-shared"
+				"@adire/modal-shared",
+				"@adire/scales"
 			],
 			"files": [
 				{
@@ -1075,7 +1108,7 @@
 			"type": "registry:ui",
 			"title": "Pagination",
 			"description": "Page navigation: a nav landmark around a list of pages, the current one marked aria-current=\"page\". Owns the page window (boundaries, siblings and an ellipsis for each elided stretch), dead-end edges that stop being controls, three UI shapes — numbered pages, chevrons around a summary for narrow screens, and worded Previous/Next for prose, and RTL-aware chevrons. Real links via href — pages are addresses — or buttons via onPageChange, never both: the type forbids it. It paginates nothing itself.",
-			"registryDependencies": ["@adire/cn", "@adire/link"],
+			"registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/blocks/pagination.tsx",
@@ -1089,7 +1122,7 @@
 			"type": "registry:ui",
 			"title": "Stepper",
 			"description": "Progress through a flow: an ordered list of finished, current and upcoming steps, the current one marked aria-current=\"step\", every state announced in words so the tick and the ring are never the only cue. Horizontal or vertical, read-only by default; pass onStepChange or href and finished steps become controls and the list becomes a nav landmark.",
-			"registryDependencies": ["@adire/cn", "@adire/link"],
+			"registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/blocks/stepper.tsx",
