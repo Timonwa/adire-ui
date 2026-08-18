@@ -65,7 +65,7 @@
 			"name": "theme-lilac",
 			"type": "registry:item",
 			"title": "Theme: Lilac",
-			"description": "Muted purple on lilac neutrals — the default theme. Installs themes/lilac.css and points themes.css at it.",
+			"description": "Soft and crafted: muted purple on lilac neutrals, round corners, roomy spacing, a serif display face. The default theme — installs themes/lilac.css and points themes.css at it.",
 			"files": [
 				{
 					"path": "registry/styles/themes/lilac.css",
@@ -83,7 +83,7 @@
 			"name": "theme-ocean",
 			"type": "registry:item",
 			"title": "Theme: Ocean",
-			"description": "Cool teal on sea-glass neutrals. Installs themes/ocean.css and points themes.css at it.",
+			"description": "Crisp and technical: cool teal on sea-glass neutrals, tight corners, compact spacing, one grotesque face throughout. Installs themes/ocean.css and points themes.css at it.",
 			"files": [
 				{
 					"path": "registry/styles/themes/ocean.css",
@@ -101,7 +101,7 @@
 			"name": "theme-ember",
 			"type": "registry:item",
 			"title": "Theme: Ember",
-			"description": "Warm terracotta on sandstone neutrals. Installs themes/ember.css and points themes.css at it.",
+			"description": "Bold and editorial: warm terracotta on sandstone neutrals, near-square corners, airy spacing, a high-contrast serif for headings. Installs themes/ember.css and points themes.css at it.",
 			"files": [
 				{
 					"path": "registry/styles/themes/ember.css",
@@ -119,7 +119,7 @@
 			"name": "theme-slate",
 			"type": "registry:item",
 			"title": "Theme: Slate",
-			"description": "Steel-blue ink on cool graphite neutrals. Installs themes/slate.css and points themes.css at it.",
+			"description": "Quiet and dense: steel-blue ink on cool graphite neutrals, small corners, tight spacing, the system face, near-flat depth. Installs themes/slate.css and points themes.css at it.",
 			"files": [
 				{
 					"path": "registry/styles/themes/slate.css",
