@@ -2,7 +2,13 @@
 
 import type { ElementType, ReactNode, TableHTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
-import { FOCUS_RING, TEXT_DENSE, type Size } from "@/lib/utils/scales";
+import {
+	FOCUS_RING,
+	RADII,
+	type Radius,
+	type Size,
+	TEXT_DENSE,
+} from "@/lib/utils/scales";
 import { Checkbox } from "@/components/ui/base/checkbox";
 import { Link } from "@/components/ui/base/link";
 import { BusyWrap, type BusyProps } from "@/components/ui/blocks/busy-shared";
@@ -43,6 +49,10 @@ export type DataTableSize = Size;
  * Which rules the body draws. The header keeps its rule at every setting, so it
  * stays separated from the first row.
  */
+/* Every step but `full`: an infinite radius bends the header fill and every rule into
+   a lens. Narrowed rather than re-listed, so the ladder stays the one in scales. */
+export type DataTableRadius = Exclude<Radius, "full">;
+
 export type DataTableBorders = "none" | "rows" | "all";
 export type SortDirection = "asc" | "desc";
 
@@ -126,6 +136,8 @@ interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
 	/** Tints alternate rows. Decoration only — never the sole carrier of meaning. */
 	striped?: boolean;
 	borders?: DataTableBorders;
+	/** Rounding of the table's outer edge, from the theme's ladder. */
+	radius?: DataTableRadius;
 	/** Current sort, if any. This component never sorts — it reports intent. */
 	sort?: DataTableSort;
 	/**
@@ -219,6 +231,7 @@ export function DataTable<Row>({
 	size = "md",
 	striped = false,
 	borders = "rows",
+	radius = "lg",
 	sort,
 	onSortChange,
 	loading = false,
@@ -320,7 +333,7 @@ export function DataTable<Row>({
 				   border sits on the table's bottom one, hence the negative margin —
 				   two abutting borders would otherwise read as one thick rule. */
 				borders !== "none" && "-mt-px border-t border-border-strong",
-				borders === "all" && "border-x border-b border-border-strong",
+
 				footerFilled && "bg-bg-inset",
 			)}
 		/>
@@ -332,300 +345,309 @@ export function DataTable<Row>({
 			fetchingLabel={fetchingLabel}
 			className="max-w-full"
 		>
+			{/* The rounded edge lives here rather than on the table: collapsed borders
+			    ignore border-radius, and the corners have to clip the header fill and the
+			    pagination bar as well as the rules. */}
 			<div
-				/* A scrollable region needs a name and a tab stop, or a keyboard user
-			   cannot reach the columns that overflow. */
-				role="region"
-				aria-label={caption}
-				tabIndex={0}
-				style={maxHeight ? { maxHeight } : undefined}
 				className={cn(
-					"max-w-full overflow-x-auto",
-					maxHeight && "overflow-y-auto",
-					FOCUS_RING,
+					"overflow-clip",
+					RADII[radius],
+					borders === "all" && "border border-border-strong",
 				)}
 			>
-				{selectable && (
-					<p role="status" className="sr-only">
-						{`${selected.size} of ${rows.length} selected`}
-					</p>
-				)}
-
-				<table
+				<div
+					/* A scrollable region needs a name and a tab stop, or a keyboard user
+			   cannot reach the columns that overflow. */
+					role="region"
+					aria-label={caption}
+					tabIndex={0}
+					style={maxHeight ? { maxHeight } : undefined}
 					className={cn(
-						"w-full border-collapse",
-						fixed && "table-fixed",
-						/* The outer ring, so "all" means all: without it the header has no top
-					   rule and the table has no edges. */
-						borders === "all" && "border border-border-strong",
-						/* A cell's border beats the table's when they collapse, so the last
+						"max-w-full overflow-x-auto",
+						maxHeight && "overflow-y-auto",
+						FOCUS_RING,
+					)}
+				>
+					{selectable && (
+						<p role="status" className="sr-only">
+							{`${selected.size} of ${rows.length} selected`}
+						</p>
+					)}
+
+					<table
+						className={cn(
+							"w-full border-collapse",
+							fixed && "table-fixed",
+
+							/* A cell's border beats the table's when they collapse, so the last
 					   row's light rule would override the strong outer edge. */
-						borders !== "none" && "[&_tbody_tr:last-child]:border-b-0",
-						/* base.css gives a bare table its own th/td borders. This component
+							borders !== "none" && "[&_tbody_tr:last-child]:border-b-0",
+							/* base.css gives a bare table its own th/td borders. This component
 					   draws its own, so it clears those first — otherwise every row
 					   header shows a second rule and borders="none" still shows lines. */
-						"[&_td]:border-0 [&_th]:border-0",
-						TEXT_DENSE[size],
-						className,
-					)}
-					{...props}
-				>
-					{fixed && (
-						/* One declaration per column, ahead of the rows. A width on the header
-					   cell alone is advice the browser can overrule; a col is not. */
-						<colgroup>
-							{selectable && <col className="w-0" />}
-							{columns.map((column) => (
-								<col
-									key={column.id}
-									style={column.width ? { width: column.width } : undefined}
-								/>
-							))}
-							{rowActions && <col className="w-0" />}
-						</colgroup>
-					)}
-
-					<caption
-						className={cn(
-							showCaption ? "pb-2 text-start text-muted" : "sr-only",
+							"[&_td]:border-0 [&_th]:border-0",
+							TEXT_DENSE[size],
+							className,
 						)}
+						{...props}
 					>
-						{caption}
-					</caption>
+						{fixed && (
+							/* One declaration per column, ahead of the rows. A width on the header
+					   cell alone is advice the browser can overrule; a col is not. */
+							<colgroup>
+								{selectable && <col className="w-0" />}
+								{columns.map((column) => (
+									<col
+										key={column.id}
+										style={column.width ? { width: column.width } : undefined}
+									/>
+								))}
+								{rowActions && <col className="w-0" />}
+							</colgroup>
+						)}
 
-					<thead>
-						<tr
+						<caption
 							className={cn(
-								"border-b border-border-strong",
-								borders === "all" &&
-									"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
+								showCaption ? "pb-2 text-start text-muted" : "sr-only",
 							)}
 						>
-							{selectable && (
-								<th
-									scope="col"
-									className={cn(
-										sizes.cell,
-										"w-0",
-										stickyHeader && "sticky top-0 bg-bg",
-										headerFilled && "bg-bg-inset",
-									)}
-								>
-									<Checkbox
-										aria-label={selectAllLabel}
-										checked={allSelected}
-										indeterminate={!allSelected && someSelected}
-										onChange={() =>
-											onSelectionChange?.(allSelected ? [] : allIds)
-										}
-									/>
-								</th>
-							)}
+							{caption}
+						</caption>
 
-							{columns.map((column) => {
-								const isSorted = sort?.columnId === column.id;
-								/* Third click clears the sort rather than flipping back to asc. */
-								const next: DataTableSort | undefined = !isSorted
-									? { columnId: column.id, direction: "asc" }
-									: sort?.direction === "asc"
-										? { columnId: column.id, direction: "desc" }
-										: undefined;
-
-								return (
-									<th
-										key={column.id}
-										scope="col"
-										/* Only the sorted column claims a direction; the rest say none. */
-										aria-sort={
-											column.sortable
-												? isSorted
-													? ARIA_SORT[sort.direction]
-													: "none"
-												: undefined
-										}
-										className={cn(
-											"font-semibold whitespace-nowrap text-text",
-											sizes.cell,
-											column.align === "end" ? "text-end" : "text-start",
-											stickyHeader && "sticky top-0 bg-bg",
-											headerFilled && "bg-bg-inset",
-										)}
-									>
-										{column.sortable && onSortChange ? (
-											<button
-												type="button"
-												onClick={() => onSortChange(next)}
-												className={cn(
-													"inline-flex items-center gap-1 rounded-xs font-semibold",
-													"hover:text-nav-item-hover",
-													FOCUS_RING,
-												)}
-											>
-												{column.header}
-												<svg
-													viewBox="0 0 24 24"
-													fill="none"
-													stroke="currentColor"
-													strokeWidth="2"
-													strokeLinecap="round"
-													strokeLinejoin="round"
-													aria-hidden="true"
-													className="size-[1.1em] shrink-0 text-subtle"
-												>
-													{isSorted ? (
-														sort.direction === "asc" ? (
-															<path d="m18 15-6-6-6 6" />
-														) : (
-															<path d="m6 9 6 6 6-6" />
-														)
-													) : (
-														<>
-															<path d="m7 15 5 5 5-5" />
-															<path d="m7 9 5-5 5 5" />
-														</>
-													)}
-												</svg>
-											</button>
-										) : (
-											column.header
-										)}
-									</th>
-								);
-							})}
-
-							{rowActions && (
-								<th
-									scope="col"
-									className={cn(
-										"w-0",
-										sizes.cell,
-										stickyHeader && "sticky top-0 bg-bg",
-										headerFilled && "bg-bg-inset",
-									)}
-								>
-									{/* The column has no visible header, but it still needs a name. */}
-									<span className="sr-only">{rowActionsLabel}</span>
-								</th>
-							)}
-						</tr>
-					</thead>
-
-					<tbody>
-						{pageRows.map((row, index) => {
-							const id = rowKey(row);
-							const isSelected = selected.has(id);
-
-							return (
-								<tr
-									key={id}
-									className={cn(
-										rowHref &&
-											"relative has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-accent",
-										borders !== "none" && "border-b border-border",
-										borders === "all" &&
-											"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
-										/* Odd rows, counting from one. */
-										striped && index % 2 === 0 && "bg-bg-subtle",
-										"transition-colors duration-fast hover:bg-neutral-soft",
-										/* Selection wins over the stripe, so the selected row still
-									   reads as selected on an even row. */
-										isSelected && "bg-accent-soft",
-									)}
-								>
-									{selectable && (
-										<td className={cn(sizes.cell, "relative z-10 w-0")}>
-											<Checkbox
-												aria-label={rowLabel(row)}
-												checked={isSelected}
-												onChange={() => toggleRow(id)}
-											/>
-										</td>
-									)}
-
-									{columns.map((column) =>
-										column.rowHeader ? (
-											<th
-												key={column.id}
-												scope="row"
-												className={cn(
-													"font-medium text-text",
-													sizes.cell,
-													column.wrap ? "text-pretty" : "whitespace-nowrap",
-													column.align === "end" ? "text-end" : "text-start",
-												)}
-											>
-												{rowHref ? (
-													<Link
-														as={linkAs}
-														href={rowHref(row)}
-														className="rounded-xs after:absolute after:inset-0 focus-visible:outline-none"
-													>
-														{column.cell(row)}
-													</Link>
-												) : (
-													column.cell(row)
-												)}
-											</th>
-										) : (
-											<td
-												key={column.id}
-												className={cn(
-													sizes.cell,
-													column.wrap ? "text-pretty" : "whitespace-nowrap",
-													column.align === "end" ? "text-end" : "text-start",
-												)}
-											>
-												{column.cell(row)}
-											</td>
-										),
-									)}
-
-									{rowActions && (
-										<td
-											className={cn("relative z-10 w-0 text-end", sizes.cell)}
-										>
-											<div className="flex items-center justify-end gap-1">
-												{rowActions(row)}
-											</div>
-										</td>
-									)}
-								</tr>
-							);
-						})}
-					</tbody>
-
-					{/* tfoot, not a last row: a total belongs to the table's structure, and
-				    a screen reader announces it as a footer rather than another record. */}
-					{columns.some((column) => column.footer) && (
-						<tfoot>
+						<thead>
 							<tr
 								className={cn(
-									"border-t border-border-strong",
-									footerFilled && "bg-bg-inset",
+									"border-b border-border-strong",
 									borders === "all" &&
 										"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
 								)}
 							>
-								{selectable && <td className={cn(sizes.cell, "w-0")} />}
-								{columns.map((column) => (
-									<td
-										key={column.id}
+								{selectable && (
+									<th
+										scope="col"
 										className={cn(
-											"font-semibold whitespace-nowrap",
 											sizes.cell,
-											column.align === "end" ? "text-end" : "text-start",
+											"w-0",
+											stickyHeader && "sticky top-0 bg-bg",
+											headerFilled && "bg-bg-inset",
 										)}
 									>
-										{column.footer?.(rows)}
-									</td>
-								))}
-								{rowActions && <td className={cn(sizes.cell, "w-0")} />}
+										<Checkbox
+											aria-label={selectAllLabel}
+											checked={allSelected}
+											indeterminate={!allSelected && someSelected}
+											onChange={() =>
+												onSelectionChange?.(allSelected ? [] : allIds)
+											}
+										/>
+									</th>
+								)}
+
+								{columns.map((column) => {
+									const isSorted = sort?.columnId === column.id;
+									/* Third click clears the sort rather than flipping back to asc. */
+									const next: DataTableSort | undefined = !isSorted
+										? { columnId: column.id, direction: "asc" }
+										: sort?.direction === "asc"
+											? { columnId: column.id, direction: "desc" }
+											: undefined;
+
+									return (
+										<th
+											key={column.id}
+											scope="col"
+											/* Only the sorted column claims a direction; the rest say none. */
+											aria-sort={
+												column.sortable
+													? isSorted
+														? ARIA_SORT[sort.direction]
+														: "none"
+													: undefined
+											}
+											className={cn(
+												"font-semibold whitespace-nowrap text-text",
+												sizes.cell,
+												column.align === "end" ? "text-end" : "text-start",
+												stickyHeader && "sticky top-0 bg-bg",
+												headerFilled && "bg-bg-inset",
+											)}
+										>
+											{column.sortable && onSortChange ? (
+												<button
+													type="button"
+													onClick={() => onSortChange(next)}
+													className={cn(
+														"inline-flex items-center gap-1 rounded-xs font-semibold",
+														"hover:text-nav-item-hover",
+														FOCUS_RING,
+													)}
+												>
+													{column.header}
+													<svg
+														viewBox="0 0 24 24"
+														fill="none"
+														stroke="currentColor"
+														strokeWidth="2"
+														strokeLinecap="round"
+														strokeLinejoin="round"
+														aria-hidden="true"
+														className="size-[1.1em] shrink-0 text-subtle"
+													>
+														{isSorted ? (
+															sort.direction === "asc" ? (
+																<path d="m18 15-6-6-6 6" />
+															) : (
+																<path d="m6 9 6 6 6-6" />
+															)
+														) : (
+															<>
+																<path d="m7 15 5 5 5-5" />
+																<path d="m7 9 5-5 5 5" />
+															</>
+														)}
+													</svg>
+												</button>
+											) : (
+												column.header
+											)}
+										</th>
+									);
+								})}
+
+								{rowActions && (
+									<th
+										scope="col"
+										className={cn(
+											"w-0",
+											sizes.cell,
+											stickyHeader && "sticky top-0 bg-bg",
+											headerFilled && "bg-bg-inset",
+										)}
+									>
+										{/* The column has no visible header, but it still needs a name. */}
+										<span className="sr-only">{rowActionsLabel}</span>
+									</th>
+								)}
 							</tr>
-						</tfoot>
-					)}
-				</table>
+						</thead>
+
+						<tbody>
+							{pageRows.map((row, index) => {
+								const id = rowKey(row);
+								const isSelected = selected.has(id);
+
+								return (
+									<tr
+										key={id}
+										className={cn(
+											rowHref &&
+												"relative has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-accent",
+											borders !== "none" && "border-b border-border",
+											borders === "all" &&
+												"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
+											/* Odd rows, counting from one. */
+											striped && index % 2 === 0 && "bg-bg-subtle",
+											"transition-colors duration-fast hover:bg-neutral-soft",
+											/* Selection wins over the stripe, so the selected row still
+									   reads as selected on an even row. */
+											isSelected && "bg-accent-soft",
+										)}
+									>
+										{selectable && (
+											<td className={cn(sizes.cell, "relative z-10 w-0")}>
+												<Checkbox
+													aria-label={rowLabel(row)}
+													checked={isSelected}
+													onChange={() => toggleRow(id)}
+												/>
+											</td>
+										)}
+
+										{columns.map((column) =>
+											column.rowHeader ? (
+												<th
+													key={column.id}
+													scope="row"
+													className={cn(
+														"font-medium text-text",
+														sizes.cell,
+														column.wrap ? "text-pretty" : "whitespace-nowrap",
+														column.align === "end" ? "text-end" : "text-start",
+													)}
+												>
+													{rowHref ? (
+														<Link
+															as={linkAs}
+															href={rowHref(row)}
+															className="rounded-xs after:absolute after:inset-0 focus-visible:outline-none"
+														>
+															{column.cell(row)}
+														</Link>
+													) : (
+														column.cell(row)
+													)}
+												</th>
+											) : (
+												<td
+													key={column.id}
+													className={cn(
+														sizes.cell,
+														column.wrap ? "text-pretty" : "whitespace-nowrap",
+														column.align === "end" ? "text-end" : "text-start",
+													)}
+												>
+													{column.cell(row)}
+												</td>
+											),
+										)}
+
+										{rowActions && (
+											<td
+												className={cn("relative z-10 w-0 text-end", sizes.cell)}
+											>
+												<div className="flex items-center justify-end gap-1">
+													{rowActions(row)}
+												</div>
+											</td>
+										)}
+									</tr>
+								);
+							})}
+						</tbody>
+
+						{/* tfoot, not a last row: a total belongs to the table's structure, and
+				    a screen reader announces it as a footer rather than another record. */}
+						{columns.some((column) => column.footer) && (
+							<tfoot>
+								<tr
+									className={cn(
+										"border-t border-border-strong",
+										footerFilled && "bg-bg-inset",
+										borders === "all" &&
+											"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
+									)}
+								>
+									{selectable && <td className={cn(sizes.cell, "w-0")} />}
+									{columns.map((column) => (
+										<td
+											key={column.id}
+											className={cn(
+												"font-semibold whitespace-nowrap",
+												sizes.cell,
+												column.align === "end" ? "text-end" : "text-start",
+											)}
+										>
+											{column.footer?.(rows)}
+										</td>
+									))}
+									{rowActions && <td className={cn(sizes.cell, "w-0")} />}
+								</tr>
+							</tfoot>
+						)}
+					</table>
+				</div>
+				{pageBar}
 			</div>
-			{pageBar}
 		</BusyWrap>
 	);
 }

@@ -4,106 +4,115 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import {
 	DataTable,
 	type DataColumn,
+	type DataTableRadius,
 	type DataTableProps,
 	type DataTableSort,
 } from "@/components/ui/blocks/data-table";
 import { Badge } from "@/components/ui/base/badge";
 import { Button } from "@/components/ui/base/button";
-import { SIZES } from "@/lib/utils/scales";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 import { PAGINATION_VARIANTS } from "@/components/ui/blocks/pagination";
 
-interface Order {
+/* The ladder minus the step the table refuses, derived rather than typed out. */
+const TABLE_RADII = RADIUS_STEPS.filter(
+	(step): step is DataTableRadius => step !== "full",
+);
+
+interface Palette {
 	id: string;
-	ref: string;
-	customer: string;
-	total: number;
-	status: "paid" | "pending" | "refunded";
+	name: string;
+	author: string;
+	installs: number;
+	status: "published" | "draft" | "archived";
 }
 
-const ORDERS: Order[] = [
+const PALETTES: Palette[] = [
 	{
 		id: "1",
-		ref: "#1042",
-		customer: "Ada Lovelace",
-		total: 24000,
-		status: "paid",
+		name: "Indigo Wax",
+		author: "Ada Lovelace",
+		installs: 24000,
+		status: "published",
 	},
 	{
 		id: "2",
-		ref: "#1043",
-		customer: "Grace Hopper",
-		total: 8500,
-		status: "pending",
+		name: "Resist",
+		author: "Grace Hopper",
+		installs: 8500,
+		status: "draft",
 	},
 	{
 		id: "3",
-		ref: "#1044",
-		customer: "Katherine Johnson",
-		total: 15200,
-		status: "paid",
+		name: "Kampala",
+		author: "Katherine Johnson",
+		installs: 15200,
+		status: "published",
 	},
 	{
 		id: "4",
-		ref: "#1045",
-		customer: "Annie Easley",
-		total: 3000,
-		status: "refunded",
+		name: "Starch",
+		author: "Annie Easley",
+		installs: 3000,
+		status: "archived",
 	},
 ];
 
 const STATUS_TONE = {
-	paid: "success",
-	pending: "warning",
-	refunded: "neutral",
+	published: "success",
+	draft: "warning",
+	archived: "neutral",
 } as const;
 
-const money = (value: number) => `₦${value.toLocaleString("en-NG")}`;
+const installs = (value: number) => value.toLocaleString();
 
-const COLUMNS: DataColumn<Order>[] = [
+const COLUMNS: DataColumn<Palette>[] = [
 	{
-		id: "ref",
-		header: "Order",
-		cell: (o) => o.ref,
+		id: "name",
+		header: "Palette",
+		cell: (p) => p.name,
 		rowHeader: true,
 		sortable: true,
 	},
 	{
-		id: "customer",
-		header: "Customer",
-		cell: (o) => o.customer,
+		id: "author",
+		header: "Author",
+		cell: (p) => p.author,
 		sortable: true,
 	},
 	{
-		id: "total",
-		header: "Total",
-		cell: (o) => money(o.total),
+		id: "installs",
+		header: "Installs",
+		cell: (p) => installs(p.installs),
 		align: "end",
 		sortable: true,
 	},
 	{
 		id: "status",
 		header: "Status",
-		cell: (o) => <Badge tone={STATUS_TONE[o.status]}>{o.status}</Badge>,
+		cell: (p) => <Badge tone={STATUS_TONE[p.status]}>{p.status}</Badge>,
 	},
 ];
 
 /* A concrete instance for the stories: Storybook cannot carry a generic's type
    parameter through meta, so Row would widen to unknown and every row callback
    would lose its type. */
-const OrderTable = (props: DataTableProps<Order>) => <DataTable {...props} />;
+const PaletteTable = (props: DataTableProps<Palette>) => (
+	<DataTable {...props} />
+);
 
 const meta = {
 	title: "Blocks/Display/DataTable",
-	component: OrderTable,
+	component: PaletteTable,
 	args: {
 		columns: COLUMNS,
-		rows: ORDERS,
-		rowKey: (order: Order) => order.id,
-		caption: "Recent orders",
+		rows: PALETTES,
+		rowKey: (palette: Palette) => palette.id,
+		caption: "Recent palettes",
 		showCaption: false,
 		size: "md",
 		striped: false,
 		borders: "rows",
+		radius: "lg",
 		loading: false,
 		stickyHeader: false,
 	},
@@ -132,6 +141,12 @@ const meta = {
 			control: "inline-radio",
 			options: ["none", "rows", "all"],
 			description: "Which rules the table draws",
+		},
+		radius: {
+			control: "select",
+			options: [...TABLE_RADII],
+			description:
+				"Rounding of the outer edge; the theme sets what each step is worth",
 		},
 		sort: {
 			control: false,
@@ -189,7 +204,7 @@ const meta = {
 		fetchingLabel: { control: "text" },
 	},
 	parameters: { layout: "padded" },
-} satisfies Meta<typeof OrderTable>;
+} satisfies Meta<typeof PaletteTable>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -202,7 +217,7 @@ export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		/* A named table with real column headers. */
-		const table = canvas.getByRole("table", { name: "Recent orders" });
+		const table = canvas.getByRole("table", { name: "Recent palettes" });
 		await expect(within(table).getAllByRole("columnheader")).toHaveLength(4);
 		await expect(within(table).getAllByRole("row")).toHaveLength(5);
 	},
@@ -213,18 +228,19 @@ export const Sorting: Story = {
 	args: { onSortChange: fn() },
 	render: function Render(args) {
 		const [sort, setSort] = useState<DataTableSort | undefined>({
-			columnId: "total",
+			columnId: "installs",
 			direction: "desc",
 		});
-		const sorted = [...ORDERS].sort((a, b) => {
+		const sorted = [...PALETTES].sort((a, b) => {
 			if (!sort) return 0;
 			const factor = sort.direction === "asc" ? 1 : -1;
-			if (sort.columnId === "total") return (a.total - b.total) * factor;
-			const key = sort.columnId as "ref" | "customer" | "status";
+			if (sort.columnId === "installs")
+				return (a.installs - b.installs) * factor;
+			const key = sort.columnId as "name" | "author" | "status";
 			return String(a[key]).localeCompare(String(b[key])) * factor;
 		});
 		return (
-			<OrderTable
+			<PaletteTable
 				{...args}
 				rows={sorted}
 				sort={sort}
@@ -238,21 +254,21 @@ export const Sorting: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		/* The sorted column says which way; the rest say "none". */
-		const total = canvas.getByRole("columnheader", { name: /Total/ });
+		const total = canvas.getByRole("columnheader", { name: /Installs/ });
 		await expect(total).toHaveAttribute("aria-sort", "descending");
 		await expect(
-			canvas.getByRole("columnheader", { name: /Customer/ }),
+			canvas.getByRole("columnheader", { name: /Author/ }),
 		).toHaveAttribute("aria-sort", "none");
 
 		/* desc → unsorted → asc: the third state is the way back to the original
 		   order, which a two-way toggle never offers. */
-		await userEvent.click(canvas.getByRole("button", { name: /Total/ }));
+		await userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
 		await expect(args.onSortChange).toHaveBeenCalledWith(undefined);
 		await expect(total).toHaveAttribute("aria-sort", "none");
 
-		await userEvent.click(canvas.getByRole("button", { name: /Total/ }));
+		await userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
 		await expect(args.onSortChange).toHaveBeenCalledWith({
-			columnId: "total",
+			columnId: "installs",
 			direction: "asc",
 		});
 		await expect(total).toHaveAttribute("aria-sort", "ascending");
@@ -268,7 +284,7 @@ export const Selection: Story = {
 	   per-row label, which is the point of it. */
 	args: {
 		selectedIds: ["2"],
-		rowLabel: (order: Order) => `Select order ${order.ref}`,
+		rowLabel: (palette: Palette) => `Select ${palette.name}`,
 		onSelectionChange: fn(),
 	},
 	render: function Render(args) {
@@ -283,10 +299,10 @@ export const Selection: Story = {
 						</Button>
 					</div>
 				)}
-				<OrderTable
+				<PaletteTable
 					{...args}
 					selectedIds={ids}
-					rowLabel={(order) => `Select order ${order.ref}`}
+					rowLabel={(palette) => `Select ${palette.name}`}
 					onSelectionChange={(next) => {
 						setIds(next);
 						args.onSelectionChange?.(next);
@@ -298,7 +314,7 @@ export const Selection: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		/* Every row's checkbox says which row it selects. */
-		const row = canvas.getByRole("checkbox", { name: "Select order #1042" });
+		const row = canvas.getByRole("checkbox", { name: "Select Indigo Wax" });
 		await expect(row).not.toBeChecked();
 		await userEvent.click(row);
 		await expect(row).toBeChecked();
@@ -309,7 +325,7 @@ export const Selection: Story = {
 
 		await userEvent.click(all);
 		await expect(
-			canvas.getByRole("checkbox", { name: "Select order #1045" }),
+			canvas.getByRole("checkbox", { name: "Select Starch" }),
 		).toBeChecked();
 	},
 };
@@ -321,13 +337,13 @@ export const Selection: Story = {
  */
 export const RowActions: Story = {
 	args: {
-		rowActions: (order: Order) => (
+		rowActions: (palette: Palette) => (
 			<>
 				<Button size="xs" variant="soft">
-					{`Edit ${order.ref}`}
+					{`Edit ${palette.name}`}
 				</Button>
 				<Button size="xs" variant="ghost" tone="danger">
-					{`Refund ${order.ref}`}
+					{`Refund ${palette.name}`}
 				</Button>
 			</>
 		),
@@ -339,7 +355,7 @@ export const RowActions: Story = {
 			canvas.getByRole("columnheader", { name: "Actions" }),
 		).toBeInTheDocument();
 		await expect(
-			canvas.getByRole("button", { name: "Edit #1042" }),
+			canvas.getByRole("button", { name: "Edit Indigo Wax" }),
 		).toBeVisible();
 	},
 };
@@ -380,9 +396,9 @@ export const StickyHeader: Story = {
 	args: {
 		stickyHeader: true,
 		maxHeight: "12rem",
-		rows: [...ORDERS, ...ORDERS, ...ORDERS].map((order, index) => ({
-			...order,
-			id: `${order.id}-${index}`,
+		rows: [...PALETTES, ...PALETTES, ...PALETTES].map((palette, index) => ({
+			...palette,
+			id: `${palette.id}-${index}`,
 		})),
 	},
 };
@@ -391,21 +407,21 @@ export const StickyHeader: Story = {
 export const WithFooter: Story = {
 	args: {
 		columns: COLUMNS.map((column) =>
-			column.id === "ref"
-				? { ...column, footer: (rows: Order[]) => `${rows.length} orders` }
-				: column.id === "total"
+			column.id === "name"
+				? { ...column, footer: (rows: Palette[]) => `${rows.length} palettes` }
+				: column.id === "installs"
 					? {
 							...column,
-							footer: (rows: Order[]) =>
-								money(rows.reduce((sum, row) => sum + row.total, 0)),
+							footer: (rows: Palette[]) =>
+								installs(rows.reduce((sum, row) => sum + row.installs, 0)),
 						}
 					: column,
 		),
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByText("₦50,700")).toBeVisible();
-		await expect(canvas.getByText("4 orders")).toBeVisible();
+		await expect(canvas.getByText("50,700")).toBeVisible();
+		await expect(canvas.getByText("4 palettes")).toBeVisible();
 	},
 };
 
@@ -421,11 +437,34 @@ export const Borders: Story = {
 			{(["none", "rows", "all"] as const).map((borders) => (
 				<div key={borders} style={{ display: "grid", gap: "0.375rem" }}>
 					<p className="font-semibold text-muted">borders={borders}</p>
-					<OrderTable
+					<PaletteTable
 						{...args}
 						borders={borders}
-						rows={ORDERS.slice(0, 3)}
-						caption={`Recent orders with ${borders} borders`}
+						rows={PALETTES.slice(0, 3)}
+						caption={`Recent palettes with ${borders} borders`}
+					/>
+				</div>
+			))}
+		</div>
+	),
+};
+
+/**
+ * The outer edge, at each step. Shown with borders="all", where the rounding is easiest
+ * to read; the theme decides what every step is worth, so a square theme stays square.
+ */
+export const Radii: Story = {
+	render: (args) => (
+		<div style={{ display: "grid", gap: "1.5rem" }}>
+			{TABLE_RADII.map((radius) => (
+				<div key={radius} style={{ display: "grid", gap: "0.375rem" }}>
+					<p className="font-semibold text-muted">radius={radius}</p>
+					<PaletteTable
+						{...args}
+						radius={radius}
+						borders="all"
+						rows={PALETTES.slice(0, 2)}
+						caption={`Recent palettes at ${radius}`}
 					/>
 				</div>
 			))}
@@ -444,8 +483,8 @@ export const WrappingColumn: Story = {
 			{
 				id: "note",
 				header: "Note",
-				cell: (o: Order) =>
-					`Left at the gate for ${o.customer}, signature not required.`,
+				cell: (p: Palette) =>
+					`Left at the gate for ${p.author}, signature not required.`,
 				wrap: true,
 				width: "16rem",
 			},
@@ -453,7 +492,7 @@ export const WrappingColumn: Story = {
 	},
 	render: (args) => (
 		<div style={{ maxWidth: "42rem" }}>
-			<OrderTable {...args} />
+			<PaletteTable {...args} />
 		</div>
 	),
 };
@@ -469,13 +508,13 @@ export const FilledHeaderAndFooter: Story = {
 		striped: true,
 		borders: "all",
 		columns: COLUMNS.map((column) =>
-			column.id === "ref"
-				? { ...column, footer: (rows: Order[]) => `${rows.length} orders` }
-				: column.id === "total"
+			column.id === "name"
+				? { ...column, footer: (rows: Palette[]) => `${rows.length} palettes` }
+				: column.id === "installs"
 					? {
 							...column,
-							footer: (rows: Order[]) =>
-								money(rows.reduce((sum, row) => sum + row.total, 0)),
+							footer: (rows: Palette[]) =>
+								installs(rows.reduce((sum, row) => sum + row.installs, 0)),
 						}
 					: column,
 		),
@@ -495,8 +534,8 @@ export const Sizes: Story = {
 					<DataTable
 						{...args}
 						size={size}
-						rows={ORDERS.slice(0, 2)}
-						caption={`Recent orders at ${size}`}
+						rows={PALETTES.slice(0, 2)}
+						caption={`Recent palettes at ${size}`}
 					/>
 				</div>
 			))}
@@ -516,7 +555,7 @@ export const Paginated: Story = {
 		await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
 		await expect(canvas.getByText("3\u20134 of 4")).toBeVisible();
 		await expect(
-			canvas.getByRole("rowheader", { name: "#1044" }),
+			canvas.getByRole("rowheader", { name: "Kampala" }),
 		).toBeVisible();
 	},
 };
@@ -551,12 +590,12 @@ export const ServerPaged: Story = {
 		const perPage = 2;
 		const [page, setPage] = useState(2);
 		return (
-			<OrderTable
+			<PaletteTable
 				{...args}
-				rows={ORDERS.slice((page - 1) * perPage, page * perPage)}
+				rows={PALETTES.slice((page - 1) * perPage, page * perPage)}
 				page={page}
 				rowsPerPage={perPage}
-				totalRows={ORDERS.length}
+				totalRows={PALETTES.length}
 				onPageChange={setPage}
 				rowsPerPageOptions={[]}
 			/>
@@ -583,12 +622,12 @@ export const ServerPagedWithoutATotal: Story = {
 		const perPage = 2;
 		const [page, setPage] = useState(1);
 		return (
-			<OrderTable
+			<PaletteTable
 				{...args}
-				rows={ORDERS.slice((page - 1) * perPage, page * perPage)}
+				rows={PALETTES.slice((page - 1) * perPage, page * perPage)}
 				page={page}
 				rowsPerPage={perPage}
-				hasNextPage={page * perPage < ORDERS.length}
+				hasNextPage={page * perPage < PALETTES.length}
 				onPageChange={setPage}
 				rowsPerPageOptions={[]}
 			/>
@@ -614,7 +653,7 @@ export const Fetching: Story = {
 		const canvas = within(canvasElement);
 		/* The rows are still there — that is the whole point. */
 		await expect(
-			canvas.getByRole("rowheader", { name: "#1042" }),
+			canvas.getByRole("rowheader", { name: "Indigo Wax" }),
 		).toBeVisible();
 		await expect(canvas.getByText("Updating…")).toBeInTheDocument();
 		/* Inert, so the sort buttons cannot be reached while it is in flight. */
@@ -632,9 +671,9 @@ export const FixedColumnWidths: Story = {
 		rowsPerPage: 2,
 		borders: "all",
 		columns: COLUMNS.map((column) =>
-			column.id === "customer"
+			column.id === "author"
 				? { ...column, width: "18rem" }
-				: column.id === "ref"
+				: column.id === "name"
 					? { ...column, width: "8rem" }
 					: column,
 		),
@@ -643,10 +682,10 @@ export const FixedColumnWidths: Story = {
 		const canvas = within(canvasElement);
 		const widthOf = (name: string) =>
 			canvas.getByRole("columnheader", { name }).getBoundingClientRect().width;
-		const before = widthOf("Customer");
+		const before = widthOf("Author");
 		await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
 		/* Page two holds names of a different length; the column does not care. */
-		await expect(widthOf("Customer")).toBeCloseTo(before, 0);
+		await expect(widthOf("Author")).toBeCloseTo(before, 0);
 	},
 };
 
@@ -662,7 +701,7 @@ export const RowsAreNamed: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
-			canvas.getByRole("rowheader", { name: "#1042" }),
+			canvas.getByRole("rowheader", { name: "Indigo Wax" }),
 		).toBeVisible();
 	},
 };
@@ -680,7 +719,7 @@ export const UnsortableColumnsSaySoNothing: Story = {
 export const SelectionCountIsAnnounced: Story = {
 	args: {
 		selectedIds: ["1", "3"],
-		rowLabel: (order: Order) => `Select order ${order.ref}`,
+		rowLabel: (palette: Palette) => `Select ${palette.name}`,
 		onSelectionChange: fn(),
 	},
 	play: async ({ canvasElement }) => {
@@ -695,12 +734,12 @@ export const SelectionCountIsAnnounced: Story = {
 export const ScrollableRegionIsReachable: Story = {
 	render: (args) => (
 		<div style={{ maxWidth: "20rem" }}>
-			<OrderTable {...args} rows={ORDERS} />
+			<PaletteTable {...args} rows={PALETTES} />
 		</div>
 	),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const region = canvas.getByRole("region", { name: "Recent orders" });
+		const region = canvas.getByRole("region", { name: "Recent palettes" });
 		await expect(region).toHaveAttribute("tabindex", "0");
 	},
 };
@@ -713,10 +752,10 @@ export const CaptionNamesTheTable: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
-			canvas.getByRole("table", { name: "Recent orders" }),
+			canvas.getByRole("table", { name: "Recent palettes" }),
 		).toBeVisible();
 		/* Hidden by default: most tables already sit under a heading. */
-		await expect(canvas.getByText("Recent orders")).toHaveClass("sr-only");
+		await expect(canvas.getByText("Recent palettes")).toHaveClass("sr-only");
 	},
 };
 
@@ -728,17 +767,17 @@ export const KeyboardOperatesTheTable: Story = {
 	args: {
 		onSortChange: fn(),
 		selectedIds: [],
-		rowLabel: (order: Order) => `Select order ${order.ref}`,
+		rowLabel: (palette: Palette) => `Select ${palette.name}`,
 		onSelectionChange: fn(),
 	},
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
-		const sort = canvas.getByRole("button", { name: /Order/ });
+		const sort = canvas.getByRole("button", { name: /Palette/ });
 		sort.focus();
 		await userEvent.keyboard("{Enter}");
 		await expect(args.onSortChange).toHaveBeenCalled();
 
-		const box = canvas.getByRole("checkbox", { name: "Select order #1042" });
+		const box = canvas.getByRole("checkbox", { name: "Select Indigo Wax" });
 		box.focus();
 		await userEvent.keyboard(" ");
 		await expect(args.onSelectionChange).toHaveBeenCalledWith(["1"]);
