@@ -92,7 +92,13 @@ export const AllFour: Story = {
 			}}
 		>
 			{THEMES.map((theme) => (
-				<div key={theme.name} data-brand={theme.name}>
+				/* Each column carries its own theme's page background, so a card is read
+				   against the canvas it was designed for rather than a neighbour's. */
+				<div
+					key={theme.name}
+					data-brand={theme.name}
+					className="rounded-lg bg-bg p-4"
+				>
 					<div className="mb-3">
 						<p className="font-semibold text-heading">
 							{theme.name} — {theme.character}
@@ -121,7 +127,7 @@ export const AllFourDark: Story = {
 					key={theme.name}
 					data-brand={theme.name}
 					data-theme="dark"
-					className="bg-bg p-4"
+					className="rounded-lg bg-bg p-4"
 				>
 					<p className="mb-3 font-semibold text-heading">{theme.name}</p>
 					<Sample />
@@ -192,7 +198,7 @@ export const TheAxes: Story = {
 				<div
 					key={theme.name}
 					data-brand={theme.name}
-					className="flex flex-col gap-4"
+					className="flex flex-col gap-4 rounded-lg bg-bg p-4"
 				>
 					<p className="font-semibold text-heading">{theme.name}</p>
 
