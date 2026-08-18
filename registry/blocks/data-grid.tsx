@@ -99,8 +99,8 @@ export function DataGrid<Row>({
 	pageHref,
 	linkAs,
 	rowCount,
-	fetching = false,
-	fetchingLabel,
+	busy = false,
+	busyLabel,
 	className,
 	...props
 }: DataGridProps<Row>) {
@@ -148,8 +148,8 @@ export function DataGrid<Row>({
 
 	return (
 		<BusyWrap
-			fetching={fetching}
-			fetchingLabel={fetchingLabel}
+			busy={busy}
+			busyLabel={busyLabel}
 			className={className}
 			{...props}
 		>

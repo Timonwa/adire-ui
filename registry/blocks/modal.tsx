@@ -65,7 +65,7 @@ export interface ModalProps {
 	/**
 	 * Something inside is running. Locks every way out — the close button, the backdrop
 	 * and Escape — so the modal cannot be dismissed out from under work already started.
-	 * For a table refreshing its rows, `fetching` is the prop; this one is for a write.
+	 * For a table refreshing its rows, `busy` is the prop; this one is for a write.
 	 */
 	busy?: boolean;
 	/** Defaults to `dismissible`, and is ignored when that is false. */

@@ -137,11 +137,11 @@ const meta = {
 			control: false,
 			description: "Replaces the count line, or false",
 		},
-		fetching: {
+		busy: {
 			control: "boolean",
 			description: "New data on its way — cards stay, dimmed and inert",
 		},
-		fetchingLabel: { control: "text" },
+		busyLabel: { control: "text" },
 	},
 	parameters: { layout: "padded" },
 } satisfies Meta<typeof DataGrid<Palette>>;
@@ -165,7 +165,7 @@ export const Default: Story = {
 	},
 };
 
-/** The default while fetching: a spinner and a line of text, nothing card-shaped. */
+/** The default while busy: a spinner and a line of text, nothing card-shaped. */
 export const Loading: Story = {
 	args: { loading: true },
 	play: async ({ canvasElement }) => {
@@ -268,7 +268,7 @@ export const Paginated: Story = {
 };
 
 /**
- * Fetching is not loading: the cards a reader was looking at stay on screen, dimmed
+ * Busy is not loading: the cards a reader was looking at stay on screen, dimmed
  * and inert, so a page change neither empties the grid nor lets them click a card
  * that is about to be replaced.
  */
@@ -335,8 +335,8 @@ export const ServerPagedWithoutATotal: Story = {
  * The cards a reader was looking at stay put, dimmed and inert, while the next page
  * arrives.
  */
-export const Fetching: Story = {
-	args: { fetching: true, rowsPerPage: 3 },
+export const Busy: Story = {
+	args: { busy: true, rowsPerPage: 3 },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(

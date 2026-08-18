@@ -197,11 +197,11 @@ const meta = {
 			control: false,
 			description: "Replaces the count line, or false",
 		},
-		fetching: {
+		busy: {
 			control: "boolean",
 			description: "New data on its way — rows stay, dimmed and inert",
 		},
-		fetchingLabel: { control: "text" },
+		busyLabel: { control: "text" },
 	},
 	parameters: { layout: "padded" },
 } satisfies Meta<typeof PaletteTable>;
@@ -361,7 +361,7 @@ export const RowActions: Story = {
 };
 
 /**
- * The first fetch, when there is nothing to keep on screen. Fetching is the one that
+ * The first fetch, when there is nothing to keep on screen. Busy is the one that
  * keeps the rows.
  */
 export const Loading: Story = {
@@ -643,12 +643,12 @@ export const ServerPagedWithoutATotal: Story = {
 };
 
 /**
- * Fetching is not loading: the rows a reader was looking at stay on screen, dimmed
+ * Busy is not loading: the rows a reader was looking at stay on screen, dimmed
  * and inert, so the table neither flickers nor lets them sort data that is halfway
  * replaced. Loading is for the first fetch, when there is nothing to keep.
  */
-export const Fetching: Story = {
-	args: { fetching: true, rowsPerPage: 2, borders: "all" },
+export const Busy: Story = {
+	args: { busy: true, rowsPerPage: 2, borders: "all" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		/* The rows are still there — that is the whole point. */

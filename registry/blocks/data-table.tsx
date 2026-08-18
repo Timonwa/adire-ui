@@ -254,8 +254,8 @@ export function DataTable<Row>({
 	paginationVariant,
 	pageHref,
 	rowCount,
-	fetching = false,
-	fetchingLabel,
+	busy = false,
+	busyLabel,
 	rowActions,
 	rowActionsLabel = "Actions",
 	rowHref,
@@ -340,11 +340,7 @@ export function DataTable<Row>({
 	);
 
 	return (
-		<BusyWrap
-			fetching={fetching}
-			fetchingLabel={fetchingLabel}
-			className="max-w-full"
-		>
+		<BusyWrap busy={busy} busyLabel={busyLabel} className="max-w-full">
 			{/* The rounded edge lives here rather than on the table: collapsed borders
 			    ignore border-radius, and the corners have to clip the header fill and the
 			    pagination bar as well as the rules. */}

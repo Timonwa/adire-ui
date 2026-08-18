@@ -8,9 +8,9 @@ export interface BusyProps {
 	 * `loading`: what is already there stays, dimmed and inert, because taking it
 	 * away and putting it back is what makes a list flicker and jump.
 	 */
-	fetching?: boolean;
-	/** Announced while fetching, and the title on the blocking layer. */
-	fetchingLabel?: string;
+	busy?: boolean;
+	/** Announced while busy, and the title on the blocking layer. */
+	busyLabel?: string;
 }
 
 export interface BusyWrapProps
@@ -25,8 +25,8 @@ export interface BusyWrapProps
  * not-allowed cursor, since inert content cannot show one itself.
  */
 export function BusyWrap({
-	fetching = false,
-	fetchingLabel = "Updating…",
+	busy = false,
+	busyLabel = "Updating…",
 	className,
 	children,
 	...props
@@ -36,19 +36,19 @@ export function BusyWrap({
 			<div
 				/* React passes inert straight through; it is what aria-disabled cannot
 				   do — remove the subtree from the tab order and swallow its clicks. */
-				inert={fetching || undefined}
+				inert={busy || undefined}
 				className={cn(
 					"transition-opacity duration-fast",
-					fetching && "pointer-events-none opacity-50",
+					busy && "pointer-events-none opacity-50",
 				)}
 			>
 				{children}
 			</div>
 
-			{fetching && (
+			{busy && (
 				<div
 					aria-hidden="true"
-					title={fetchingLabel}
+					title={busyLabel}
 					className="absolute inset-0 grid cursor-not-allowed place-items-center"
 				>
 					<Spinner tone="primary" size="lg" />
@@ -60,7 +60,7 @@ export function BusyWrap({
 			    with aria-live rather than role="status", so a host that has a status of
 			    its own (a table announcing its selection count) still owns that role. */}
 			<p aria-live="polite" aria-atomic="true" className="sr-only">
-				{fetching ? fetchingLabel : ""}
+				{busy ? busyLabel : ""}
 			</p>
 		</div>
 	);
