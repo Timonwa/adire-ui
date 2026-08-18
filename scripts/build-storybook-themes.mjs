@@ -23,12 +23,27 @@ for (const file of readdirSync(THEMES_DIR).sort()) {
 	const src = readFileSync(join(THEMES_DIR, file), "utf8");
 	const darkIdx = src.indexOf('[data-theme="dark"]');
 	const inlineIdx = src.lastIndexOf("@theme inline");
-	// Light scope gets @theme primitives + :root semantics; utilities reference
-	// theme vars at runtime, so overriding the vars re-skins everything.
-	const light = declarations(src.slice(0, darkIdx));
+	/* Light scope gets @theme primitives + :root semantics, and the @theme inline
+	   aliases after them. The aliases matter: each is `--color-x: var(--x)`, and a
+	   var() inside a custom property resolves where it is DECLARED, not where it is
+	   used. Left at :root they compute once against whichever brand <html> carries,
+	   then inherit that finished value into every column — which is how a lilac card
+	   ends up with ember's border. Re-declaring them here resolves them against this
+	   scope's own semantics. Stylesheet rules read these aliases (forms.css reaches
+	   for var(--color-border-strong) directly); utilities read the raw token and were
+	   never affected, which is why only some colours followed the card. */
+	const light = [
+		...declarations(src.slice(0, darkIdx)),
+		...declarations(src.slice(inlineIdx)),
+	];
 	const dark = declarations(src.slice(darkIdx, inlineIdx));
 	css += `\n[data-brand="${name}"] {\n${light.join("\n")}\n}\n`;
-	css += `\n[data-brand="${name}"][data-theme="dark"] {\n${dark.join("\n")}\n}\n`;
+	/* Two selectors, because the two attributes land on different elements. The
+	   toolbar puts data-theme on <html> and a comparison story puts data-brand on
+	   each column, so the descendant form is the one that matches there; the
+	   compound form matches a column carrying both itself. Without the descendant
+	   form a column keeps its light tokens on a dark page. */
+	css += `\n[data-brand="${name}"][data-theme="dark"],\n[data-theme="dark"] [data-brand="${name}"] {\n${dark.join("\n")}\n}\n`;
 }
 writeFileSync(OUT, css);
 console.info(`Storybook brand themes generated: ${OUT}`);
