@@ -357,7 +357,11 @@ export function Stepper({
 									as={linkAs}
 									href={href(step, index)}
 									aria-current={isCurrent ? "step" : undefined}
-									className={cn("no-underline", FOCUS_RING)}
+									/* flex, so the content sits at the top of a stretched control: a
+									   button centres its own content vertically, which drops the
+									   marker of any step whose words are shorter than its tallest
+									   sibling's out of line with the rest. */
+									className={cn("flex no-underline", FOCUS_RING)}
 								>
 									{body}
 								</Link>
@@ -366,7 +370,7 @@ export function Stepper({
 									type="button"
 									onClick={() => onStepChange?.(index)}
 									aria-current={isCurrent ? "step" : undefined}
-									className={FOCUS_RING}
+									className={cn("flex", FOCUS_RING)}
 								>
 									{body}
 								</button>

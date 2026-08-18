@@ -97,6 +97,18 @@ export const FinishedStepsAreNavigable: Story = {
 	args: { current: 2, onStepChange: fn() },
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
+		/* Every marker on one line. A button centres its own content vertically, so a
+		   stretched control drops the marker of any step with fewer words than its
+		   tallest sibling — visible only once the steps have uneven descriptions. */
+		const markers = [...canvasElement.querySelectorAll("li")].map((li) =>
+			Math.round(
+				li
+					.querySelector("span[aria-hidden='true'].rounded-full")
+					?.getBoundingClientRect().top ?? -1,
+			),
+		);
+		await expect(new Set(markers).size).toBe(1);
+
 		/* A finished step is a real button: focusable, and reachable by keyboard alone. */
 		const cart = canvas.getByRole("button", { name: /Cart/ });
 		cart.focus();
