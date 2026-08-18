@@ -103,7 +103,10 @@ export const WithAnAction: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("button", { name: "Undo" })).toBeVisible();
+		/* The toast scales in, so it is briefly transparent — wait for it to arrive. */
+		await waitFor(() =>
+			expect(canvas.getByRole("button", { name: "Undo" })).toBeVisible(),
+		);
 	},
 };
 
@@ -131,7 +134,7 @@ export const CappedStack: Story = {
 		const canvas = within(canvasElement);
 		await expect(canvas.getAllByRole("status")).toHaveLength(2);
 		/* The newest survive. */
-		await expect(canvas.getByText("Message 5")).toBeVisible();
+		await waitFor(() => expect(canvas.getByText("Message 5")).toBeVisible());
 	},
 };
 
@@ -165,7 +168,7 @@ export const CalledFromAnywhere: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Place order" }));
-		await expect(canvas.getByText("Order placed")).toBeVisible();
+		await waitFor(() => expect(canvas.getByText("Order placed")).toBeVisible());
 		await userEvent.click(canvas.getByRole("button", { name: "Dismiss" }));
 		await waitFor(() => expect(canvas.queryByText("Order placed")).toBeNull());
 	},
@@ -183,7 +186,7 @@ export const LeavesOnItsOwn: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByText("Draft saved")).toBeVisible();
+		await waitFor(() => expect(canvas.getByText("Draft saved")).toBeVisible());
 		await waitFor(() => expect(canvas.queryByText("Draft saved")).toBeNull(), {
 			timeout: 3000,
 		});

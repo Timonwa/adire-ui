@@ -278,7 +278,9 @@ function ToastItem({
 			role="status"
 			className={cn(
 				"pointer-events-auto flex w-full items-start gap-3 rounded-lg border bg-surface-raised p-3 shadow-3",
-				"motion-safe:animate-in",
+				/* Arrives rather than appearing, and stays still for anyone who asked
+				   their system for less movement. */
+				"motion-safe:animate-scale-in",
 				TONES[tone].panel,
 			)}
 		>
