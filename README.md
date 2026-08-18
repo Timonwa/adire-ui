@@ -88,6 +88,33 @@ Two things a theme cannot reach: **border widths**, because Tailwind fixes `bord
 
 `Assets/Themes` in Storybook renders all four side by side, in light and dark, plus a breakdown of each axis on its own — the fastest way to see what a value actually does.
 
+### Letting your users switch themes
+
+A theme is chosen at install time, but an app can install more than one and let a visitor pick. Each alternate ships scoped to an attribute instead of `:root`:
+
+```bash
+npx shadcn@latest add @adire/theme-lilac      # the primary — owns :root
+npx shadcn@latest add @adire/alt-theme-ocean  # an alternate
+```
+
+Import the alternate after your primary theme, then switch at runtime:
+
+```tsx
+import { applyBrand } from "@/components/ui/base/theme-script";
+
+applyBrand("ocean"); // or applyBrand(null) to go back to the primary
+```
+
+`applyBrand` sets `data-brand` on `<html>` and remembers the choice; `ThemeScript` reads it back before first paint, so a switched theme survives a reload without a flash. Mode and theme stay separate decisions — this leaves light or dark alone.
+
+An alternate wins only where the attribute is set, because `html[data-brand="ocean"]` outranks `:root`. Nothing else changes: every component already reads its values through `var()`.
+
+### Tokens for design tools
+
+`pnpm build` also writes `tokens/<theme>.tokens.json` in the [DTCG format](https://www.designtokens.org/tr/drafts/format/), which Figma imports natively and Style Dictionary reads without a custom parser. Each file carries a complete light set and a complete dark set, so each can be a mode.
+
+The CSS stays the source of truth — these are generated from it. Two things happen on the way out: a `var()` becomes a DTCG alias, keeping the relationship; a `calc()` is worked out, because DTCG has no arithmetic. So a designer sees `1.32rem`, not `calc(var(--type-root) * var(--type-ratio) * var(--type-ratio))`.
+
 ## Customising
 
 Three layers, and the one you edit depends on how wide the change should reach.
