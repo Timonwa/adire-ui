@@ -11,12 +11,15 @@
                  height: h-10 is calc(var(--spacing) * 10)
      Type        --type-root and --type-ratio and the steps derived from them, the
                  three font stacks, the weights, and the h1–h6 scale (--heading-*)
-     Depth       --depth-y / --depth-blur / --depth-alpha and the elevation ramp
+     Depth       --depth-y / --depth-blur / --depth-alpha, the elevation ramp, and
+                 --blur-sm for the overlay
      Motion      --duration-base and its multiples, --ease-* curves
      Layering    --z-* for the overlay ramp
 
-   Border widths and breakpoints are not here: Tailwind fixes `border` at 1px, and
-   breakpoints are shared by every theme.
+   Three things are not here. Tailwind fixes `border` at 1px. Breakpoints are shared,
+   so a layout behaves the same in every theme. And --container-* stays Tailwind’s: the
+   @md: container-query variants build their condition from it, and a query condition
+   cannot read a variable, so theming it drops the variants altogether.
 
    Copy this file and point themes.css at it to add a theme. Single-value changes go
    in overrides.css, which survives a theme switch.
@@ -176,8 +179,6 @@
 	/* The base clock; fast and slow are multiples of it. */
 	--duration-base: 120ms;
 
-	/* Multiplied by every panel width: a dialog's max-w-md, a popover's width. */
-	--panel-scale: 0.92;
 	/* The overlay's backdrop blur. */
 	--blur-sm: 4px;
 
@@ -240,18 +241,6 @@
 		1,
 		calc(var(--prose-leading) - 5 * var(--type-tighten))
 	);
-
-	/* Panel widths, as multiples of --panel-scale. */
-	--container-xs: calc(20rem * var(--panel-scale));
-	--container-sm: calc(24rem * var(--panel-scale));
-	--container-md: calc(28rem * var(--panel-scale));
-	--container-lg: calc(32rem * var(--panel-scale));
-	--container-xl: calc(36rem * var(--panel-scale));
-	--container-2xl: calc(42rem * var(--panel-scale));
-	--container-3xl: calc(48rem * var(--panel-scale));
-	--container-4xl: calc(56rem * var(--panel-scale));
-	--container-5xl: calc(64rem * var(--panel-scale));
-	--container-6xl: calc(72rem * var(--panel-scale));
 
 	/* Fast and slow, as multiples of --duration-base. */
 	--duration-fast: calc(var(--duration-base) * 0.6);
