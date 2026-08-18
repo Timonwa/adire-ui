@@ -134,6 +134,62 @@
 			]
 		},
 		{
+			"name": "alt-theme-lilac",
+			"type": "registry:item",
+			"title": "Alternate theme: Lilac",
+			"description": "Soft and crafted — lilac scoped to html[data-brand=\"lilac\"] instead of :root, so it can sit beside a primary theme and be switched to at runtime. Import it after your primary theme, then call applyBrand(\"lilac\").",
+			"registryDependencies": ["@adire/theme-script"],
+			"files": [
+				{
+					"path": "registry/styles/themes/alt/lilac.css",
+					"type": "registry:style",
+					"target": "styles/themes/alt/lilac.css"
+				}
+			]
+		},
+		{
+			"name": "alt-theme-ocean",
+			"type": "registry:item",
+			"title": "Alternate theme: Ocean",
+			"description": "Crisp and technical — ocean scoped to html[data-brand=\"ocean\"] instead of :root, so it can sit beside a primary theme and be switched to at runtime. Import it after your primary theme, then call applyBrand(\"ocean\").",
+			"registryDependencies": ["@adire/theme-script"],
+			"files": [
+				{
+					"path": "registry/styles/themes/alt/ocean.css",
+					"type": "registry:style",
+					"target": "styles/themes/alt/ocean.css"
+				}
+			]
+		},
+		{
+			"name": "alt-theme-ember",
+			"type": "registry:item",
+			"title": "Alternate theme: Ember",
+			"description": "Bold and editorial — ember scoped to html[data-brand=\"ember\"] instead of :root, so it can sit beside a primary theme and be switched to at runtime. Import it after your primary theme, then call applyBrand(\"ember\").",
+			"registryDependencies": ["@adire/theme-script"],
+			"files": [
+				{
+					"path": "registry/styles/themes/alt/ember.css",
+					"type": "registry:style",
+					"target": "styles/themes/alt/ember.css"
+				}
+			]
+		},
+		{
+			"name": "alt-theme-slate",
+			"type": "registry:item",
+			"title": "Alternate theme: Slate",
+			"description": "Quiet and dense — slate scoped to html[data-brand=\"slate\"] instead of :root, so it can sit beside a primary theme and be switched to at runtime. Import it after your primary theme, then call applyBrand(\"slate\").",
+			"registryDependencies": ["@adire/theme-script"],
+			"files": [
+				{
+					"path": "registry/styles/themes/alt/slate.css",
+					"type": "registry:style",
+					"target": "styles/themes/alt/slate.css"
+				}
+			]
+		},
+		{
 			"name": "cn",
 			"type": "registry:lib",
 			"title": "cn",
