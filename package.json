@@ -3,6 +3,10 @@
 	"version": "0.0.0",
 	"private": true,
 	"description": "Adire UI — a themeable component registry for React and Tailwind CSS; components install into your app as source you own.",
+	"packageManager": "pnpm@11.1.1",
+	"engines": {
+		"node": ">=22"
+	},
 	"scripts": {
 		"build": "node scripts/build-alt-themes.mjs && node scripts/build-tokens.mjs && node scripts/build-token-types.mjs && node scripts/clean-registry-output.mjs && shadcn build --output r",
 		"check:css": "bash scripts/check-css.sh",
