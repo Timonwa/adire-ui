@@ -83,7 +83,6 @@ const TRACK_RADII: Record<
 	"2xl": { track: "rounded-2xl", segment: "rounded-xl" },
 	"3xl": { track: "rounded-3xl", segment: "rounded-2xl" },
 	full: { track: "rounded-full", segment: "rounded-full" },
-	pill: { track: "rounded-pill", segment: "rounded-pill" },
 };
 
 export interface SegmentedControlOption {
@@ -140,7 +139,7 @@ export function SegmentedControl({
 	onChange,
 	tone = "primary",
 	size = "md",
-	radius = "pill",
+	radius = "2xl",
 	fullWidth = false,
 	disabled = false,
 	className,

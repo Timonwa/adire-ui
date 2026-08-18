@@ -14,7 +14,7 @@
  *   3. the components         — which of those words they accept
  *
  * A new brand colour is layer 1, and so is a squarer or denser look. Layer 2 names the
- * step `md`; layer 1 sets what `md` is worth. A component that should refuse `pill` is
+ * step `md`; layer 1 sets what `md` is worth. A component that should refuse `full` is
  * layer 3.
  *
  * The maps are TypeScript rather than CSS because Tailwind compiles the classes it
@@ -22,8 +22,8 @@
  * all. Build one with a template string and it silently produces no CSS.
  *
  * To let a component take fewer values, narrow its prop rather than writing a second
- * map — `Exclude<Radius, "pill" | "full">` keeps one vocabulary and makes the
- * unwanted value a type error.
+ * map — `Exclude<Radius, "full">` keeps one vocabulary and makes the unwanted value a
+ * type error.
  */
 
 /** The size ladder every sized component answers to, smallest first. */
@@ -56,14 +56,17 @@ export const RADIUS_STEPS = [
 	"2xl",
 	"3xl",
 	"full",
-	"pill",
 ] as const;
 export type Radius = (typeof RADIUS_STEPS)[number];
 
 /**
- * `full` is always a circle. `pill` is the roundest step the active theme allows — a
- * stadium in a round theme, a modest corner in a square one. The two differ on anything
- * wider than it is tall.
+ * `none` through `3xl` are steps on the theme's ladder, so a rounder or squarer theme
+ * moves them. `full` is a shape rather than a step: an infinite radius, which CSS
+ * clamps to a stadium on a box wider than it is tall and a circle on a square one.
+ * Every theme renders it the same, because there is no number in it to change.
+ *
+ * A default belongs on the ladder. Reach for `full` only where the shape carries
+ * meaning — a switch's travelling thumb, an avatar, a dot.
  */
 export const RADII: Record<Radius, string> = {
 	none: "rounded-none",
@@ -75,7 +78,6 @@ export const RADII: Record<Radius, string> = {
 	"2xl": "rounded-2xl",
 	"3xl": "rounded-3xl",
 	full: "rounded-full",
-	pill: "rounded-pill",
 };
 
 /**

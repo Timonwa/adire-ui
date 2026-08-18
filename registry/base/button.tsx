@@ -108,7 +108,7 @@ export function buttonClasses({
 	variant = "solid",
 	tone = "primary",
 	size = "md",
-	radius = "pill",
+	radius = "2xl",
 	fullWidth = false,
 	className,
 }: ButtonStyleProps = {}): string {
@@ -144,7 +144,7 @@ export function Button(props: ButtonProps) {
 		variant = "solid",
 		tone = "primary",
 		size = "md",
-		radius = "pill",
+		radius = "2xl",
 		fullWidth = false,
 		loading = false,
 		className,

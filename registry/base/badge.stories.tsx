@@ -16,7 +16,7 @@ const meta = {
 		variant: "soft",
 		tone: "primary",
 		size: "md",
-		radius: "pill",
+		radius: "lg",
 		dot: false,
 	},
 	argTypes: {
@@ -51,7 +51,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The resting badge: a soft primary pill, sized to sit inline with body text. */
+/** The resting badge: a soft primary label, sized to sit inline with body text. */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

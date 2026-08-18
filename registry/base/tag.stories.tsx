@@ -17,7 +17,7 @@ const meta = {
 		variant: "soft",
 		tone: "primary",
 		size: "md",
-		radius: "pill",
+		radius: "lg",
 	},
 	argTypes: {
 		variant: {
@@ -96,7 +96,7 @@ export const Sizes: Story = {
 	),
 };
 
-/** Rounding; pill is the shape most tag rows use. */
+/** Rounding; the theme moves every step except `full`, which is always a stadium. */
 export const Radii: Story = {
 	render: (args) => (
 		<div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>

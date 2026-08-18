@@ -141,9 +141,7 @@ export const ResolvesToRealValues: Story = {
 		<div style={{ display: "flex", gap: "1rem" }}>
 			{THEMES.map((theme) => (
 				<div key={theme.name} data-brand={theme.name}>
-					<Button size="md" radius="pill">
-						{theme.name}
-					</Button>
+					<Button size="md">{theme.name}</Button>
 				</div>
 			))}
 		</div>
@@ -200,7 +198,7 @@ export const TheAxes: Story = {
 
 					{/* Roundness, at three steps plus the roundest the theme allows. */}
 					<div className="flex items-end gap-2">
-						{(["sm", "lg", "3xl", "pill"] as const).map((radius) => (
+						{(["sm", "lg", "3xl", "full"] as const).map((radius) => (
 							<Badge key={radius} radius={radius} tone="primary">
 								{radius}
 							</Badge>

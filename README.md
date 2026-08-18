@@ -39,7 +39,7 @@ Files land in your source tree (`src/styles/*.css`, `components/ui/base/button.t
 | `cn`                                                          | Class-name merge with Tailwind conflict resolution (clsx + tailwind-merge)                                                                                                                                                                                                                                                                                                                        |
 | `scales`                                                      | Every shared vocabulary — the size ladder, radii, gaps, text ladders, focus ring, tone matrices. Which token each prop word points at; the theme decides what those tokens are worth. See [Customising](#customising)                                                                                                                                                                             |
 
-Each component installs only its own file plus the code it genuinely imports — `add @adire/button` brings the button, `cn` and `scales`, nothing else. Every axis is a fixed vocabulary (7 sizes, 10 radii, 7 tones, 5 interactive variants) rather than per-component invention, so components compose without surprises.
+Each component installs only its own file plus the code it genuinely imports — `add @adire/button` brings the button, `cn` and `scales`, nothing else. Every axis is a fixed vocabulary (7 sizes, 9 radii, 7 tones, 5 interactive variants) rather than per-component invention, so components compose without surprises.
 
 ## Using your router
 
@@ -65,14 +65,14 @@ A theme is the whole look, not the palette. One file — `styles/themes/<name>.c
 | Group     | Tokens                                                                                                                                                                                                        | Changing one of them                                                                                        |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Colour    | the `primary` / `secondary` / `foundation` ramps, the status hues, the decorative tints, and the semantic layer over them (`--accent`, `--bg`, `--text`, `--border`, …)                                       | `--accent` moves every accented thing in every component                                                    |
-| Roundness | `--radius-xs` … `--radius-3xl`, plus `--radius-pill` for the roundest step a theme allows                                                                                                                     | `--radius-md` changes every `radius="md"`                                                                   |
+| Roundness | `--radius-xs` … `--radius-3xl`, all derived from `--radius`                                                                                                                                                   | `--radius-md` changes every `radius="md"`                                                                   |
 | Density   | `--spacing`                                                                                                                                                                                                   | one number retunes every padding, gap **and** control height, because `h-10` is `calc(var(--spacing) * 10)` |
 | Type      | `--text-2xs` … `--text-4xl` with paired line heights, `--font-sans` / `--font-display` / `--font-mono`, `--font-weight-*`, `--heading-1` … `--heading-5` with tracking, `--heading-weight`, `--prose-leading` | `--heading-1` changes every unstyled `h1`, markdown and CMS content included                                |
 | Depth     | `--elevation-1` … `--elevation-4`, `--hover-shadow`, `--cta-shadow`, `--glass-*`                                                                                                                              | the whole elevation ramp, tinted to the theme's own hue                                                     |
 | Motion    | `--duration-fast` / `-base` / `-slow`, `--ease-out-expo` / `-out-quint` / `-in-out-soft` / `-spring`                                                                                                          | durations say how long, easing says how it feels                                                            |
 | Layering  | `--z-sticky` … `--z-toast`                                                                                                                                                                                    | the order overlays stack in                                                                                 |
 
-Two things a theme cannot reach: **border widths**, because Tailwind fixes `border` at 1px and a utility override doesn't take, and **breakpoints**, which stay shared so a layout behaves the same in every theme.
+Four things a theme cannot reach. **Border widths**, because Tailwind fixes `border` at 1px and a utility override doesn't take. **Breakpoints**, which stay shared so a layout behaves the same in every theme. **`--container-*`**, Tailwind's own width scale, because the `@md:` container-query variants build their condition from it and a query condition cannot read a variable — theming it drops those variants altogether. And **`rounded-full`**, Tailwind's own infinite radius: a stadium on a box wider than it is tall, a circle on a square one. There is no number in it to theme, which is why it is the right way to say "this shape is the point" — a switch's track, an avatar, a dot. Every other radius is a step on the ladder above, so a squarer theme squares it. **No component defaults to `full`** unless its shape carries meaning.
 
 **To keep a theme but change a few values**, put them in `overrides.css` — it survives theme switches, so it is also how you keep one theme's colour and take another's density:
 
@@ -80,7 +80,7 @@ Two things a theme cannot reach: **border widths**, because Tailwind fixes `bord
 /* styles/overrides.css */
 :root {
 	--spacing: 0.219rem; /* slate's density */
-	--radius-pill: 0.25rem; /* ember's corners */
+	--radius: 0.125rem; /* ember's corners */
 }
 ```
 
@@ -123,7 +123,7 @@ Three layers, and the one you edit depends on how wide the change should reach.
 
 **2. Vocabularies — `lib/utils/scales.ts`.** Which token each prop _word_ points at: `RADII.md` → `rounded-md`, `GAP.lg` → `gap-5`, the size ladder, the text ladders, the focus ring, the tone matrices. The theme decides how round `md` is; this file decides that `md` is the word for it. Edit here to change what the words mean — to make `md` point at a larger step, or to give a component a different ladder.
 
-**3. Components — `components/ui/**`.** Which words each component accepts, and its own layout. They are your files: edit them. To let a component take fewer values, narrow the type rather than writing a second map — `Exclude<Radius, "pill" | "full">` keeps one vocabulary and turns the unwanted value into a type error.
+**3. Components — `components/ui/**`.** Which words each component accepts, and its own layout. They are your files: edit them. To let a component take fewer values, narrow the type rather than writing a second map — `Exclude<Radius, "full">` keeps one vocabulary and turns the unwanted value into a type error.
 
 **Per instance**, every component takes `className`, merged with `tailwind-merge`, so a one-off `className="rounded-none"` wins over the component's own radius without touching either file above.
 

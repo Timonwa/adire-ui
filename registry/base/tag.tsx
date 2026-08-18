@@ -45,14 +45,14 @@ export interface TagProps extends HTMLAttributes<HTMLSpanElement> {
 
 /**
  * Categorical label — keywords, filters applied, assignees. Optionally
- * removable. Read, not pressed: for a pressable pill use Chip; for status or
+ * removable. Read, not pressed: for a pressable label use Chip; for status or
  * counts use Badge.
  */
 export function Tag({
 	variant = "soft",
 	tone = "primary",
 	size = "md",
-	radius = "pill",
+	radius = "lg",
 	start,
 	onRemove,
 	removeLabel = "Remove",

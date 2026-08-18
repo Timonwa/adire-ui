@@ -1,9 +1,17 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { DISABLED, FOCUS_RING, type Size, type Tone } from "@/lib/utils/scales";
+import {
+	DISABLED,
+	FOCUS_RING,
+	RADII,
+	type Radius,
+	type Size,
+	type Tone,
+} from "@/lib/utils/scales";
 
 export type ChipTone = Tone;
 export type ChipSize = Size;
+export type ChipRadius = Radius;
 
 /* Local: a chip's tone paints a pressed state — border, fill and text at once —
    which is not any of the three passive patterns. */
@@ -34,13 +42,15 @@ export interface ChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 	selected?: boolean;
 	tone?: ChipTone;
 	size?: ChipSize;
+	radius?: ChipRadius;
 }
 
-/** Togglable pill button — filter rows, preset pickers. Passive labels are Badge/Tag. */
+/** Togglable button — filter rows, preset pickers. Passive labels are Badge/Tag. */
 export function Chip({
 	selected = false,
 	tone = "primary",
 	size = "md",
+	radius = "lg",
 	className,
 	type = "button",
 	children,
@@ -51,9 +61,10 @@ export function Chip({
 			type={type}
 			aria-pressed={selected}
 			className={cn(
-				"inline-flex items-center justify-center whitespace-nowrap rounded-pill border font-medium transition-colors",
+				"inline-flex items-center justify-center whitespace-nowrap border font-medium transition-colors",
 				FOCUS_RING,
 				DISABLED,
+				RADII[radius],
 				SIZES[size],
 				selected
 					? SELECTED_TONES[tone]

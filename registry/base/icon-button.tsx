@@ -63,7 +63,7 @@ export function IconButton(props: IconButtonProps) {
 		variant = "ghost",
 		tone = "neutral",
 		size = "md",
-		radius = "full",
+		radius = "2xl",
 		loading = false,
 		className,
 		children,

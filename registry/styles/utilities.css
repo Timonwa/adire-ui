@@ -89,10 +89,10 @@
 	box-shadow: var(--shadow-glass);
 }
 
-/* Glass pill — visual cousin of glass-surface WITHOUT backdrop-filter, so
-   rotate/scale hovers stay on the GPU fast path. Use for small animating
-   buttons (theme toggle, menu button). */
-@utility glass-pill {
+/* Visual cousin of glass-surface WITHOUT backdrop-filter, so rotate/scale hovers
+   stay on the GPU fast path. Use for small animating buttons (theme toggle, menu
+   button). Sets no radius — pair it with whichever `rounded-*` the control wants. */
+@utility glass-control {
 	background: var(--color-card-bg);
 	border: 1px solid var(--color-glass-border);
 	box-shadow: var(--shadow-glass);

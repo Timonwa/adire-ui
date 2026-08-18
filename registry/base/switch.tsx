@@ -142,14 +142,14 @@ export function Switch({
 				required={required}
 				/* Only when the description actually renders — it lives in the label branch. */
 				aria-describedby={describedBy}
-				className="peer absolute inset-0 size-full cursor-pointer appearance-none rounded-pill disabled:cursor-not-allowed"
+				className="peer absolute inset-0 size-full cursor-pointer appearance-none rounded-full disabled:cursor-not-allowed"
 				{...props}
 			/>
 			{/* Track. */}
 			<span
 				aria-hidden="true"
 				className={cn(
-					"pointer-events-none absolute inset-0 rounded-pill bg-border-strong transition-colors duration-base",
+					"pointer-events-none absolute inset-0 rounded-full bg-border-strong transition-colors duration-base",
 					/* forced-colors strips background colors, so the drawn track needs
 					   a border to stay visible in High Contrast Mode. */
 					"forced-colors:border forced-colors:border-[ButtonBorder]",

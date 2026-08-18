@@ -163,7 +163,7 @@ export function DualToggle({
 					disabled ? undefined : () => onChange(isEnd ? start.value : end.value)
 				}
 				className={cn(
-					"relative shrink-0 rounded-pill transition-colors duration-base",
+					"relative shrink-0 rounded-full transition-colors duration-base",
 					sizes.track,
 					isEnd ? FILL_TONES[tone] : "bg-border-strong",
 					!disabled && "cursor-pointer",

@@ -11,7 +11,7 @@ const meta = {
 		variant: "solid",
 		tone: "primary",
 		size: "md",
-		radius: "pill",
+		radius: "2xl",
 		loading: false,
 		fullWidth: false,
 		onClick: fn(),
@@ -61,7 +61,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The house default: a solid primary pill at md. */
+/** The house default: a solid primary button at md. */
 export const Default: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);

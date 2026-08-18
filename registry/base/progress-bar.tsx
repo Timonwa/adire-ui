@@ -48,7 +48,7 @@ export function ProgressBar({
 	showValue = false,
 	tone = "primary",
 	size = "md",
-	radius = "pill",
+	radius = "full",
 	className,
 	...props
 }: ProgressBarProps) {

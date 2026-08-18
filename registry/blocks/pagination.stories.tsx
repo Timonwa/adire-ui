@@ -181,7 +181,7 @@ export const Sizes: Story = {
 	),
 };
 
-/** Rounding of each control; pill suits a bar, none suits a control flush in a table. */
+/** Rounding of each control; `full` suits a bar, `none` suits a control flush in a table. */
 export const Radii: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1rem" }}>

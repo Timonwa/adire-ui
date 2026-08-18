@@ -12,7 +12,7 @@ const meta = {
 		showValue: false,
 		tone: "primary",
 		size: "md",
-		radius: "pill",
+		radius: "full",
 	},
 	argTypes: {
 		value: {

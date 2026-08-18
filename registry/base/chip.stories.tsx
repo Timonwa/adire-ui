@@ -154,7 +154,7 @@ export const Disabled: Story = {
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
-/** A pressable pill is a button: Space and Enter both toggle it. */
+/** A pressable chip is a button: Space and Enter both toggle it. */
 export const KeyboardToggles: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

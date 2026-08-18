@@ -56,7 +56,7 @@ const meta = {
 		defaultValue: "newest",
 		tone: "primary",
 		size: "md",
-		radius: "pill",
+		radius: "2xl",
 		hideLabel: false,
 		fullWidth: false,
 		disabled: false,

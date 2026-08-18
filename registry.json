@@ -234,7 +234,7 @@
 			"name": "badge",
 			"type": "registry:ui",
 			"title": "Badge",
-			"description": "Passive status/count label — variant (solid/soft/outline) × tone, optional status dot. For a clickable pill, use chip.",
+			"description": "Passive status/count label — variant (solid/soft/outline) × tone, optional status dot. For a clickable one, use chip.",
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
@@ -276,7 +276,7 @@
 			"name": "chip",
 			"type": "registry:ui",
 			"title": "Chip",
-			"description": "Togglable pill button with aria-pressed — filter rows, preset pickers. Quiet until selected; tone shows on selection.",
+			"description": "Togglable button with aria-pressed — filter rows, preset pickers. Quiet until selected; tone shows on selection.",
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{

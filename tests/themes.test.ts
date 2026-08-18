@@ -41,7 +41,6 @@ const FROM_THE_APP = [
 /* The seeds every derived value is calculated from. */
 const SEEDS = [
 	"--radius",
-	"--radius-pill",
 	"--spacing",
 	"--type-root",
 	"--type-ratio",

@@ -6,7 +6,7 @@
      Colour      the brand ramps (primary, secondary, foundation), the status hues,
                  the decorative tints, and the semantic layer over them, in a light
                  block and a dark one
-     Roundness   --radius and the steps derived from it, plus --radius-pill
+     Roundness   --radius and the steps derived from it
      Density     --spacing, the multiplier behind every padding, gap and control
                  height: h-10 is calc(var(--spacing) * 10)
      Type        --type-root and --type-ratio and the steps derived from them, the
@@ -181,9 +181,7 @@
 	/* The overlay's backdrop blur. */
 	--blur-sm: 12px;
 
-	/* Set directly rather than derived: the roundest shape this theme uses, and the
-	   smallest text size it allows. */
-	--radius-pill: 0.25rem;
+	/* Set directly rather than derived: the smallest text size this theme allows. */
 	--type-floor: 0.75rem;
 
 	/* ---- DERIVED ---- */
@@ -534,7 +532,7 @@
 }
 
 /* Expose semantics as Tailwind utilities (bg-accent, text-muted, border-border,
-   shadow-cta, rounded-pill, …). `inline` because the values reference vars that
+   shadow-cta, rounded-lg, …). `inline` because the values reference vars that
    change with [data-theme]. */
 @theme inline {
 	--color-bg: var(--bg);
