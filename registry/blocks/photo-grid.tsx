@@ -62,11 +62,11 @@ export interface PhotoGridProps extends Omit<
  * proportions, and each row's height is computed so the row fills the width exactly.
  * Nothing is cropped — the height gives, not the picture.
  *
- * The partition comes from `react-photo-album`, which solves it properly (and is
- * what tali already uses). Doing it in CSS alone means fixing every row to one
- * height and cropping the difference, which is a tiled grid wearing a gallery's
- * clothes. This component adds what that library leaves to you: the region's name,
- * the tile's radius and captions, keyboard-openable tiles, and our tokens.
+ * The partition comes from `react-photo-album`, which solves it properly. Doing it
+ * in CSS alone means fixing every row to one height and cropping the difference,
+ * which is a tiled grid wearing a gallery's clothes. This component adds what that
+ * library leaves to you: the region's name, the tile's radius and captions,
+ * keyboard-openable tiles, and our tokens.
  *
  * It shows pictures and reports which one was opened. Viewing one full-screen is
  * Lightbox's job; a gallery that opens into one is the two of them together.
