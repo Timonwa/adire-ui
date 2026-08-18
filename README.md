@@ -32,12 +32,12 @@ Files land in your source tree (`src/styles/*.css`, `components/ui/base/button.t
 | Item                                                          | What it is                                                                                                                                                                                                                                                                                                                                                                                        |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `styles`                                                      | The stylesheet structure — `globals.css` importing the active theme, `overrides.css` (project tweaks that survive theme switches), and the base, typography, forms, animations, utilities and components layers                                                                                                                                                                                   |
-| `theme-lilac` / `theme-ocean` / `theme-ember` / `theme-slate` | Complete palettes (light + dark, matched shadows and glass) — pick one, or use it as the starting point for a custom palette                                                                                                                                                                                                                                                                      |
+| `theme-lilac` / `theme-ocean` / `theme-ember` / `theme-slate` | Four complete looks (light + dark), differing in palette, roundness, density, type scale, fonts and depth — lilac is soft and crafted, ocean crisp and technical, ember bold and editorial, slate quiet and dense. Pick one, or use it as the starting point for your own                                                                                                                         |
 | 27 base components                                            | `avatar`, `badge`, `bullet-list`, `button`, `checkbox`, `chip`, `dual-toggle`, `external-link`, `gradient`, `icon-badge`, `icon-button`, `image`, `input`, `label`, `link`, `overlay`, `progress-bar`, `radio`, `select`, `separator`, `skeleton`, `spinner`, `swatch-picker`, `switch`, `tag`, `textarea`, `theme-script`                                                                        |
 | 30 blocks                                                     | `accordion`, `alert`, `announcement-banner`, `avatar-group`, `breadcrumbs`, `card`, `cta-banner`, `data-grid`, `data-table`, `dialog`, `dropdown`, `empty-state`, `error-state`, `field`, `field-group`, `lightbox`, `loading-state`, `menu`, `modal`, `pagination`, `photo-grid`, `popover`, `segmented-control`, `side-panel`, `stepper`, `tabs`, `tabs-nav`, `toast`, `tooltip`, `usage-meter` |
 | 6 shared seams                                                | `busy-shared`, `modal-shared`, `overlay-shared`, `paged-shared`, `state-shared`, `tabs-shared` — the behaviour two or more blocks run on, installed with whichever pulls it in                                                                                                                                                                                                                    |
 | `cn`                                                          | Class-name merge with Tailwind conflict resolution (clsx + tailwind-merge)                                                                                                                                                                                                                                                                                                                        |
-| `scales`                                                      | Every shared vocabulary — the size ladder, radii, gaps, text ladders, focus ring, tone matrices. The file to edit to restyle the whole library; see [Customising](#customising)                                                                                                                                                                                                                   |
+| `scales`                                                      | Every shared vocabulary — the size ladder, radii, gaps, text ladders, focus ring, tone matrices. Which token each prop word points at; the theme decides what those tokens are worth. See [Customising](#customising)                                                                                                                                                                             |
 
 Each component installs only its own file plus the code it genuinely imports — `add @adire/button` brings the button, `cn` and `scales`, nothing else. Every axis is a fixed vocabulary (7 sizes, 10 radii, 7 tones, 5 interactive variants) rather than per-component invention, so components compose without surprises.
 
@@ -58,13 +58,43 @@ Components style against the semantic token names (`--color-accent`, `--color-bg
 
 Components are organized in tiers — `base` (primitives) → `blocks` (composed) → `patterns` (full sections) → `layouts` (page shells) — and install into matching folders. More components are added tier by tier.
 
+## Theming
+
+A theme is the whole look, not the palette. One file — `styles/themes/<name>.css` — owns every value, and each theme opens with an index of its own dials. What you can change:
+
+| Group     | Tokens                                                                                                                                                                                                        | Changing one of them                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Colour    | the `primary` / `secondary` / `foundation` ramps, the status hues, the decorative tints, and the semantic layer over them (`--accent`, `--bg`, `--text`, `--border`, …)                                       | `--accent` moves every accented thing in every component                                                    |
+| Roundness | `--radius-xs` … `--radius-3xl`, plus `--radius-pill` for the roundest step a theme allows                                                                                                                     | `--radius-md` changes every `radius="md"`                                                                   |
+| Density   | `--spacing`                                                                                                                                                                                                   | one number retunes every padding, gap **and** control height, because `h-10` is `calc(var(--spacing) * 10)` |
+| Type      | `--text-2xs` … `--text-4xl` with paired line heights, `--font-sans` / `--font-display` / `--font-mono`, `--font-weight-*`, `--heading-1` … `--heading-5` with tracking, `--heading-weight`, `--prose-leading` | `--heading-1` changes every unstyled `h1`, markdown and CMS content included                                |
+| Depth     | `--elevation-1` … `--elevation-4`, `--hover-shadow`, `--cta-shadow`, `--glass-*`                                                                                                                              | the whole elevation ramp, tinted to the theme's own hue                                                     |
+| Motion    | `--duration-fast` / `-base` / `-slow`, `--ease-out-expo` / `-out-quint` / `-in-out-soft` / `-spring`                                                                                                          | durations say how long, easing says how it feels                                                            |
+| Layering  | `--z-sticky` … `--z-toast`                                                                                                                                                                                    | the order overlays stack in                                                                                 |
+
+Two things a theme cannot reach: **border widths**, because Tailwind fixes `border` at 1px and a utility override doesn't take, and **breakpoints**, which stay shared so a layout behaves the same in every theme.
+
+**To keep a theme but change a few values**, put them in `overrides.css` — it survives theme switches, so it is also how you keep one theme's colour and take another's density:
+
+```css
+/* styles/overrides.css */
+:root {
+	--spacing: 0.219rem; /* slate's density */
+	--radius-pill: 0.25rem; /* ember's corners */
+}
+```
+
+**To make your own theme**, copy any theme file, rename it, and point `themes.css` at it. Every component reads the tokens, so nothing else changes.
+
+`Assets/Themes` in Storybook renders all four side by side, in light and dark, plus a breakdown of each axis on its own — the fastest way to see what a value actually does.
+
 ## Customising
 
 Three layers, and the one you edit depends on how wide the change should reach.
 
-**1. Values — `styles/themes/*.css`.** Colours, radius values, durations, fonts, as CSS tokens, with a light and a dark block per brand. Change `--accent` and every accented thing in the library moves. Components never hardcode a colour, so this is the only place a brand lives.
+**1. Values — `styles/themes/*.css`.** What the whole look is _worth_, as CSS tokens, with a light and a dark block per brand: the palette, the radius scale, the density multiplier, the type scale and its line heights, the fonts, the elevation ramp, the clock. A theme is not a palette — two apps with the same corners, spacing and type read as the same app whatever the accent, which is why all of it lives here. Change `--accent` and every accented thing moves; change `--radius-md` and every `radius="md"` moves; change `--spacing` and the entire library gets tighter or airier, because every padding, gap and control height is a multiple of it.
 
-**2. Vocabularies — `lib/utils/scales.ts`.** What each prop _word_ means in classes: `RADII.md`, `GAP.lg`, the size ladder, the text ladders, the focus ring, the tone matrices. Change `RADII` here and every component's `radius="md"` follows; change `GAP.lg` and every collection spaced by `lg` follows. This is the file to edit to make the whole library squarer, tighter, or louder on focus.
+**2. Vocabularies — `lib/utils/scales.ts`.** Which token each prop _word_ points at: `RADII.md` → `rounded-md`, `GAP.lg` → `gap-5`, the size ladder, the text ladders, the focus ring, the tone matrices. The theme decides how round `md` is; this file decides that `md` is the word for it. Edit here to change what the words mean — to make `md` point at a larger step, or to give a component a different ladder.
 
 **3. Components — `components/ui/**`.** Which words each component accepts, and its own layout. They are your files: edit them. To let a component take fewer values, narrow the type rather than writing a second map — `Exclude<Radius, "pill" | "full">` keeps one vocabulary and turns the unwanted value into a type error.
 
@@ -72,10 +102,14 @@ Three layers, and the one you edit depends on how wide the change should reach.
 
 ```
 --accent in themes/*.css     → every accented thing, in every component
-RADII.md in scales.ts        → every radius="md", in every component
+--spacing in themes/*.css    → every padding, gap and control height
+--radius-md in themes/*.css  → how round "md" is, everywhere
+RADII.md in scales.ts        → which token radius="md" points at
 radius prop on Card          → that component's vocabulary
 className on one <Card>      → that one card
 ```
+
+`overrides.css` survives theme switches, so it is the place to keep a theme's colours and take another's density — or to square off one theme's corners without forking it.
 
 Two things worth knowing before you edit:
 
