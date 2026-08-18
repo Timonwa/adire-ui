@@ -14,6 +14,8 @@ const meta = {
 		description: "Narrow the list down to what you are looking for.",
 		edge: "end",
 		size: "md",
+		dismissible: true,
+		busy: false,
 		showClose: true,
 		closeOnBackdrop: true,
 		titleHidden: false,
@@ -36,6 +38,14 @@ const meta = {
 		size: {
 			control: "select",
 			options: [...SIZES],
+		},
+		dismissible: {
+			control: "boolean",
+			description: "False takes away the close button, the backdrop and Escape",
+		},
+		busy: {
+			control: "boolean",
+			description: "Locks every way out while something inside is running",
 		},
 		showClose: { control: "boolean" },
 		closeOnBackdrop: { control: "boolean" },
@@ -116,6 +126,41 @@ export const Wide: Story = {
 /** The heading can be hidden while still naming the panel. */
 export const HiddenTitle: Story = {
 	args: { titleHidden: true, description: undefined },
+};
+
+/**
+ * Nothing dismisses it — no close button, no backdrop, no Escape — for a panel that has
+ * to be finished. The close button is also where focus starts, so a panel without one
+ * should mark its own control `data-initial-focus`.
+ */
+export const MustBeFinished: Story = {
+	args: { dismissible: false },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+		const panel = await canvas.findByRole("dialog");
+		/* dismissible wins over showClose, which the meta leaves true: a panel that
+		   cannot be dismissed must not ship with a button that dismisses it. */
+		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+		await userEvent.keyboard("{Escape}");
+		await expect(panel).toBeVisible();
+	},
+};
+
+/**
+ * While something inside is running, every way out is shut: a form half-saved with the
+ * panel gone is worse than a wait.
+ */
+export const Busy: Story = {
+	args: { busy: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+		const panel = await canvas.findByRole("dialog");
+		await expect(canvas.getByRole("button", { name: "Close" })).toBeDisabled();
+		await userEvent.keyboard("{Escape}");
+		await expect(panel).toBeVisible();
+	},
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────

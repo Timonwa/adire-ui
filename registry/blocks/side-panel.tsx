@@ -45,6 +45,18 @@ export interface SidePanelProps {
 	size?: SidePanelSize;
 	/** Pinned below the content, for the panel's actions. */
 	footer?: ReactNode;
+	/**
+	 * Set false when the panel must be finished rather than abandoned: no close button,
+	 * no backdrop click, and Escape does nothing. What is inside then owns the only way
+	 * out, so give it one.
+	 */
+	dismissible?: boolean;
+	/**
+	 * Something inside is running. Locks every way out — the close button, the backdrop
+	 * and Escape — so a form cannot be half-saved and the panel gone.
+	 */
+	busy?: boolean;
+	/** Defaults to `dismissible`, and is ignored when that is false. */
 	showClose?: boolean;
 	closeLabel?: string;
 	closeOnBackdrop?: boolean;
@@ -57,6 +69,10 @@ export interface SidePanelProps {
  * a record's details, a form beside the list it belongs to. Modal, like a dialog —
  * the page behind is inert — but shaped as a surface with a heading, a scrolling body
  * and a footer, because what goes in it is usually work rather than a question.
+ *
+ * `dismissible={false}` removes the close button, the backdrop click and Escape. That
+ * button is also where focus starts, so mark whichever control should take it instead
+ * with `data-initial-focus`.
  *
  * A real `<dialog>` again, so the focus trap and Escape are the platform's. It comes
  * from a logical edge: "end" is the right in English and the left in Arabic, which is
@@ -71,7 +87,9 @@ export function SidePanel({
 	edge = "end",
 	size = "md",
 	footer,
-	showClose = true,
+	dismissible = true,
+	busy = false,
+	showClose = dismissible,
 	closeLabel = "Close",
 	closeOnBackdrop = true,
 	className,
@@ -91,7 +109,14 @@ export function SidePanel({
 			ref={dialogRef}
 			aria-labelledby={titleHidden ? undefined : headingId}
 			aria-label={titleHidden && typeof title === "string" ? title : undefined}
-			onClick={(event) => closeOnBackdrop && backdropClose(event, onClose)}
+			onClick={(event) =>
+				dismissible && !busy && closeOnBackdrop && backdropClose(event, onClose)
+			}
+			/* The platform fires cancel for Escape; preventing it is what holds a panel
+			   that must be finished, or one whose work is already under way. */
+			onCancel={(event) => {
+				if (!dismissible || busy) event.preventDefault();
+			}}
 			/* max-w-none and m-0 undo the centring a dialog does by default: a drawer is
 			   pinned to an edge, not floated in the middle. */
 			className={cn(
@@ -119,12 +144,13 @@ export function SidePanel({
 					</h2>
 					{description && <p className="text-muted text-sm">{description}</p>}
 				</div>
-				{showClose && (
+				{dismissible && showClose && (
 					<IconButton
 						label={closeLabel}
 						variant="ghost"
 						tone="neutral"
 						size="sm"
+						disabled={busy}
 						onClick={onClose}
 						data-initial-focus=""
 						className="shrink-0"
