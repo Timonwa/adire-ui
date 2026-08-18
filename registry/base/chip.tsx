@@ -51,7 +51,9 @@ export function Chip({
 			type={type}
 			aria-pressed={selected}
 			className={cn(
-				"inline-flex items-center justify-center whitespace-nowrap rounded-pill border font-medium transition-colors ${FOCUS_RING} ${DISABLED}",
+				"inline-flex items-center justify-center whitespace-nowrap rounded-pill border font-medium transition-colors",
+				FOCUS_RING,
+				DISABLED,
 				SIZES[size],
 				selected
 					? SELECTED_TONES[tone]

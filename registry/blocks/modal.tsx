@@ -78,7 +78,8 @@ export function Modal({
 			onClick={(event) => closeOnBackdrop && backdropClose(event, onClose)}
 			className={cn(
 				"relative m-auto max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] overflow-auto",
-				"border border-border bg-surface-raised text-text shadow-xl ${SCRIM}",
+				"border border-border bg-surface-raised text-text shadow-xl",
+				SCRIM,
 				SIZES[size],
 				RADII[radius],
 				padded && "p-6",

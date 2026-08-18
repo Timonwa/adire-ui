@@ -106,11 +106,17 @@ export const FOCUS_RING_INSET =
 	"focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-border-focus";
 
 /**
- * How a disabled control looks and behaves: dimmed, and ignoring the pointer. It stays
- * in the accessibility tree, so a screen reader still finds it and reports it as
+ * How an unavailable control looks and behaves: dimmed, and ignoring the pointer. It
+ * stays in the accessibility tree, so a screen reader still finds it and reports it as
  * unavailable.
+ *
+ * Both spellings dim, because both mean unavailable to the reader. Only the real
+ * attribute drops the pointer: a control marked `aria-disabled` — a button mid-request
+ * — has to stay focusable and hoverable, and swallows the activation in JavaScript
+ * instead.
  */
-export const DISABLED = "disabled:pointer-events-none disabled:opacity-50";
+export const DISABLED =
+	"disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50";
 
 /**
  * Text size per size step, in two ladders — pick by what a size step should buy.

@@ -84,8 +84,7 @@ const SIZES: Record<ButtonSize, string> = {
 	"3xl": "h-16 gap-3 px-10 text-xl",
 };
 
-const BASE =
-	"inline-flex items-center justify-center whitespace-nowrap font-semibold transition-colors ${FOCUS_RING} ${DISABLED}";
+const BASE = `inline-flex items-center justify-center whitespace-nowrap font-semibold transition-colors ${FOCUS_RING} ${DISABLED}`;
 
 interface ButtonStyleProps {
 	variant?: ButtonVariant;

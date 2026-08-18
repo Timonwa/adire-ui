@@ -7,10 +7,14 @@
    forced-colors, and print behavior — appearance:none would forfeit all that. */
 
 @layer base {
-	/* Any disabled control dims the same way; the cursor comes from base.css. */
+	/* Any unavailable control dims the same way; the cursor comes from base.css.
+	   aria-disabled is here too, for a field that stays focusable mid-request. */
 	input:disabled,
 	select:disabled,
-	textarea:disabled {
+	textarea:disabled,
+	input[aria-disabled="true"],
+	select[aria-disabled="true"],
+	textarea[aria-disabled="true"] {
 		opacity: 0.5;
 	}
 

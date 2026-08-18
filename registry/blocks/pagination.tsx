@@ -65,8 +65,7 @@ const SIZES: Record<
 	},
 };
 
-const ITEM_BASE =
-	"flex shrink-0 items-center justify-center font-medium leading-none transition-colors duration-fast ${FOCUS_RING}";
+const ITEM_BASE = `flex shrink-0 items-center justify-center font-medium leading-none transition-colors duration-fast ${FOCUS_RING}`;
 const ITEM_IDLE =
 	"text-nav-item hover:bg-neutral-soft hover:text-nav-item-hover";
 /* The current page is filled, not merely tinted: it is the one item you cannot
