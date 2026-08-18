@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/base/button";
 import {
 	DIALOG_TONES,
+	type DialogTone,
 	Dialog,
 	type DialogSize,
 } from "@/components/ui/blocks/dialog";
@@ -20,15 +21,16 @@ const meta = {
 	title: "Blocks/Overlay/Dialog",
 	component: Dialog,
 	args: {
-		title: "Delete order #1042?",
-		description: "This cannot be undone. The customer keeps their receipt.",
-		confirmLabel: "Delete order",
+		title: "Publish the “Indigo Wax” palette?",
+		description:
+			"Anyone installing from your registry gets it as the default theme.",
+		confirmLabel: "Publish palette",
 		cancelLabel: "Cancel",
-		tone: "danger",
+		tone: "primary",
 		size: "md",
-		showClose: true,
+		dismissible: true,
 		open: false,
-		onClose: () => {},
+		onClose: fn(),
 		onConfirm: fn(),
 	},
 	argTypes: {
@@ -61,15 +63,18 @@ const meta = {
 		const [open, setOpen] = useState(false);
 		return (
 			<>
-				{/* A different label from the confirm button, so the two controls have
-				    distinct accessible names. */}
-				<Button tone="danger" onClick={() => setOpen(true)}>
-					Delete…
-				</Button>
+				{/* Says nothing about the action: this trigger is shared by every story,
+				    and each of them confirms something different. The dialog's own copy is
+				    what carries the scenario. It also keeps the two controls' accessible
+				    names distinct from the confirm button's. */}
+				<Button onClick={() => setOpen(true)}>Open dialog</Button>
 				<Dialog
 					{...args}
 					open={open}
-					onClose={() => setOpen(false)}
+					onClose={() => {
+						args.onClose?.();
+						setOpen(false);
+					}}
 					onConfirm={() => {
 						args.onConfirm?.();
 						setOpen(false);
@@ -90,21 +95,36 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Delete…" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
 		const dialog = await canvas.findByRole("dialog", {
-			name: "Delete order #1042?",
+			name: "Publish the “Indigo Wax” palette?",
 		});
 		await expect(dialog).toBeVisible();
 	},
 };
 
 /** A neutral confirmation, for something that is not destructive. */
-export const NeutralTone: Story = {
+export const PrimaryTone: Story = {
 	args: {
-		title: "Publish this album?",
-		description: "Anyone with the link will be able to see it.",
-		confirmLabel: "Publish album",
+		title: "Publish the “Indigo Wax” palette?",
+		description:
+			"Anyone installing from your registry gets it as the default theme.",
+		confirmLabel: "Publish palette",
 		tone: "primary",
+	},
+};
+
+/**
+ * Info, for a consequence worth stating before it happens rather than a risk. Nothing
+ * is lost either way, so the icon reports and the button stays the accent.
+ */
+export const InfoTone: Story = {
+	args: {
+		title: "Rebuild the registry?",
+		description:
+			"Every installed component is regenerated. It takes about a minute, and nothing changes in your source.",
+		confirmLabel: "Rebuild",
+		tone: "info",
 	},
 };
 
@@ -112,8 +132,9 @@ export const NeutralTone: Story = {
 export const WarningTone: Story = {
 	args: {
 		title: "Leave without saving?",
-		description: "Your changes to this order will be lost.",
-		confirmLabel: "Leave",
+		description:
+			"Twelve swatches and the contrast pass are unsaved. Leaving keeps the palette as it was published.",
+		confirmLabel: "Leave without saving",
 		tone: "warning",
 	},
 };
@@ -134,24 +155,160 @@ export const WithBody: Story = {
 /** The confirm button waits while the action runs, and cannot be pressed again. */
 export const Confirming: Story = {
 	args: { confirming: true },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+		const dialog = await canvas.findByRole("dialog");
+
+		/* Every way out is shut while the action runs: dismissing mid-flight would
+		   abandon work the caller has already started. */
+		await expect(canvas.getByRole("button", { name: "Cancel" })).toBeDisabled();
+		await expect(canvas.getByRole("button", { name: "Close" })).toBeDisabled();
+
+		/* Escape leaves it standing, and so does a click on the backdrop — which is the
+		   dialog element itself, since the backdrop is not an element of its own. */
+		await userEvent.keyboard("{Escape}");
+		await expect(dialog).toBeVisible();
+		await userEvent.click(dialog);
+		await expect(dialog).toBeVisible();
+		await expect(args.onClose).not.toHaveBeenCalled();
+	},
 };
 
 /** A destructive dialog can carry a way out that is not the two answers. */
 export const WithFooterStart: Story = {
 	args: {
 		footerStart: (
-			<Button variant="link" tone="neutral" href="#/help/deleting">
-				What happens to receipts?
+			<Button variant="link" tone="neutral" href="#/help/publishing">
+				What does publishing do?
 			</Button>
 		),
+	},
+};
+
+/** Red, for the one that cannot be taken back. Say the noun in the button. */
+export const DangerTone: Story = {
+	args: {
+		title: "Delete the “Indigo Wax” palette?",
+		description:
+			"This cannot be undone. Apps that already installed it keep their copy, but nobody can install it again.",
+		confirmLabel: "Delete palette",
+		tone: "danger",
+	},
+};
+
+/**
+ * A decision with no way around it: no close button, no backdrop click, and Escape
+ * does nothing. The two answers in the footer are the only exits, which is the point —
+ * use it where deferring the choice would leave the app in a state it cannot render.
+ */
+export const MustBeAnswered: Story = {
+	args: {
+		dismissible: false,
+		title: "Two themes claim the same name",
+		description:
+			"“Indigo Wax” already exists in this registry. Replace it, or keep both and rename.",
+		confirmLabel: "Replace it",
+		cancelLabel: "Keep both",
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+		const dialog = canvas.getByRole("dialog");
+		/* No close button offered, and Escape leaves it standing. */
+		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+		await userEvent.keyboard("{Escape}");
+		await expect(dialog).toBeVisible();
+	},
+};
+
+/**
+ * Every tone, since the difference is the point: the brand tones carry no icon at all,
+ * while success, info, warning and danger each say what kind of answer is being asked for
+ * before a word of it is read. Opened one at a time — a dialog owns the top layer.
+ */
+export const Tones: Story = {
+	render: function Render(args) {
+		const [tone, setTone] = useState<DialogTone | null>(null);
+		const COPY: Record<
+			DialogTone,
+			{ title: string; description: string; confirm: string }
+		> = {
+			primary: {
+				title: "Publish the “Indigo Wax” palette?",
+				description:
+					"Anyone installing from your registry gets it as the default.",
+				confirm: "Publish palette",
+			},
+			secondary: {
+				title: "Duplicate this palette?",
+				description:
+					"The copy opens as a draft, so the published one keeps its swatches.",
+				confirm: "Duplicate",
+			},
+			neutral: {
+				title: "Archive the “Indigo Wax” palette?",
+				description:
+					"It leaves the listing. Apps that already installed it keep working.",
+				confirm: "Archive",
+			},
+			success: {
+				title: "Palette published",
+				description:
+					"Indigo Wax is live, and installs as @adire/indigo-wax. Nothing left to do.",
+				confirm: "View it in the registry",
+			},
+			info: {
+				title: "Rebuild the registry?",
+				description:
+					"Every installed component is regenerated. Your source is untouched.",
+				confirm: "Rebuild",
+			},
+			warning: {
+				title: "Leave without saving?",
+				description: "Twelve swatches and the contrast pass are unsaved.",
+				confirm: "Leave without saving",
+			},
+			danger: {
+				title: "Delete the “Indigo Wax” palette?",
+				description: "This cannot be undone. Nobody can install it again.",
+				confirm: "Delete palette",
+			},
+		};
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+				{DIALOG_TONES.map((each) => (
+					<Button
+						key={each}
+						variant="outline"
+						tone="neutral"
+						onClick={() => setTone(each)}
+					>
+						{each}
+					</Button>
+				))}
+				{tone && (
+					<Dialog
+						{...args}
+						open
+						tone={tone}
+						title={COPY[tone].title}
+						description={COPY[tone].description}
+						confirmLabel={COPY[tone].confirm}
+						onClose={() => setTone(null)}
+						onConfirm={() => setTone(null)}
+					/>
+				)}
+			</div>
+		);
 	},
 };
 
 /** Nothing to confirm — a message that only needs acknowledging. */
 export const WithoutConfirm: Story = {
 	args: {
-		title: "Order archived",
-		description: "You can find it under Archived at any time.",
+		title: "Palette published",
+		description: "Find it in the registry whenever you need it.",
 		onConfirm: undefined,
 		cancelLabel: "Got it",
 		tone: "primary",
@@ -184,7 +341,7 @@ export const Sizes: Story = {
 						{...args}
 						open
 						size={openSize}
-						title={`Delete order #1042? (${openSize})`}
+						title={`Publish the “Indigo Wax” palette? (${openSize})`}
 						onClose={() => setOpenSize(null)}
 						onConfirm={() => setOpenSize(null)}
 					/>
@@ -208,7 +365,7 @@ export const Sizes: Story = {
 export const FocusStartsOnTheSafeAnswer: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Delete…" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
 		await canvas.findByRole("dialog");
 		await waitFor(() =>
 			expect(canvas.getByRole("button", { name: "Cancel" })).toHaveFocus(),
@@ -223,12 +380,12 @@ export const FocusStartsOnTheSafeAnswer: Story = {
 export const NamedAndDescribed: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Delete…" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
 		const dialog = await canvas.findByRole("dialog");
 		const described = dialog.getAttribute("aria-describedby");
 		await expect(
 			document.getElementById(described as string),
-		).toHaveTextContent(/cannot be undone/);
+		).toHaveTextContent(/installing from your registry/);
 	},
 };
 
@@ -242,7 +399,7 @@ export const NamedAndDescribed: Story = {
 export const ClosingSyncsStateAndReturnsFocus: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole("button", { name: "Delete…" });
+		const trigger = canvas.getByRole("button", { name: "Open dialog" });
 		await userEvent.click(trigger);
 		const dialog = await canvas.findByRole("dialog");
 
@@ -258,7 +415,7 @@ export const ClosingSyncsStateAndReturnsFocus: Story = {
 export const PageBehindIsInert: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole("button", { name: "Delete…" });
+		const trigger = canvas.getByRole("button", { name: "Open dialog" });
 		await userEvent.click(trigger);
 		await canvas.findByRole("dialog");
 		/* Clicking the trigger behind the backdrop does nothing at all. */

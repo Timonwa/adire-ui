@@ -14,10 +14,12 @@ const meta = {
 	title: "Blocks/Overlay/Modal",
 	component: Modal,
 	args: {
-		label: "Edit order",
+		label: "Edit palette",
 		size: "lg",
 		radius: "lg",
 		padded: true,
+		dismissible: true,
+		busy: false,
 		showClose: true,
 		closeOnBackdrop: true,
 		open: false,
@@ -38,6 +40,14 @@ const meta = {
 			options: [...MODAL_RADII],
 		},
 		padded: { control: "boolean" },
+		dismissible: {
+			control: "boolean",
+			description: "False takes away the close button, the backdrop and Escape",
+		},
+		busy: {
+			control: "boolean",
+			description: "Locks every way out while something inside is running",
+		},
 		showClose: { control: "boolean" },
 		closeOnBackdrop: { control: "boolean" },
 		closeLabel: { control: "text" },
@@ -50,9 +60,9 @@ const meta = {
 				<Button onClick={() => setOpen(true)}>Open modal</Button>
 				<Modal {...args} open={open} onClose={() => setOpen(false)}>
 					<div className="flex flex-col gap-3">
-						<h2 className="font-semibold text-heading text-lg">Edit order</h2>
-						<Input label="Customer" defaultValue="Ada Lovelace" />
-						<Input label="Total" defaultValue="₦24,000" />
+						<h2 className="font-semibold text-heading text-lg">Edit palette</h2>
+						<Input label="Author" defaultValue="Ada Lovelace" />
+						<Input label="Installs" defaultValue="24,000" />
 						<div className="flex justify-end gap-2">
 							<Button
 								variant="outline"
@@ -79,7 +89,7 @@ export const Default: Story = {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
 		await expect(
-			await canvas.findByRole("dialog", { name: "Edit order" }),
+			await canvas.findByRole("dialog", { name: "Edit palette" }),
 		).toBeVisible();
 	},
 };
@@ -116,7 +126,7 @@ export const Sizes: Story = {
 							<h2 className="font-semibold text-heading text-lg">
 								size={openSize}
 							</h2>
-							<Input label="Customer" defaultValue="Ada Lovelace" />
+							<Input label="Author" defaultValue="Ada Lovelace" />
 							<div className="flex justify-end">
 								<Button onClick={() => setOpenSize(null)}>Done</Button>
 							</div>
@@ -148,6 +158,45 @@ export const BackdropDoesNotClose: Story = {
 	args: { closeOnBackdrop: false },
 };
 
+/**
+ * Nothing dismisses it — no close button, no backdrop, no Escape — for a modal that has
+ * to be finished rather than abandoned. Whatever is inside owns the only way out, so it
+ * must offer one.
+ */
+export const MustBeFinished: Story = {
+	args: { dismissible: false },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+		const modal = await canvas.findByRole("dialog");
+		/* Even with showClose left true in the meta: dismissible wins, or a modal that
+		   cannot be dismissed would ship with a button that dismisses it. */
+		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+		await userEvent.keyboard("{Escape}");
+		await expect(modal).toBeVisible();
+		await userEvent.click(modal);
+		await expect(modal).toBeVisible();
+	},
+};
+
+/**
+ * While something inside is running, every way out is shut: leaving mid-flight abandons
+ * work already started, with nothing left on screen to say it is still going.
+ */
+export const Busy: Story = {
+	args: { busy: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+		const modal = await canvas.findByRole("dialog");
+		await expect(canvas.getByRole("button", { name: "Close" })).toBeDisabled();
+		await userEvent.keyboard("{Escape}");
+		await expect(modal).toBeVisible();
+		await userEvent.click(modal);
+		await expect(modal).toBeVisible();
+	},
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behaviour, setting only what that behaviour needs in order to happen
@@ -161,7 +210,7 @@ export const NamedForAssistiveTech: Story = {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
 		await expect(
-			await canvas.findByRole("dialog", { name: "Edit order" }),
+			await canvas.findByRole("dialog", { name: "Edit palette" }),
 		).toBeInTheDocument();
 	},
 };

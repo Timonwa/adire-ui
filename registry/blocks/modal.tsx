@@ -56,6 +56,19 @@ export interface ModalProps {
 	/** Padding around your content. Off for a modal whose content reaches the edges. */
 	padded?: boolean;
 	/** A floating close button in the corner. Off when your content provides its own. */
+	/**
+	 * Set false when the modal must be finished rather than dismissed: no close button,
+	 * no backdrop click, and Escape does nothing. Whatever is inside then owns the only
+	 * way out, so give it one.
+	 */
+	dismissible?: boolean;
+	/**
+	 * Something inside is running. Locks every way out — the close button, the backdrop
+	 * and Escape — so the modal cannot be dismissed out from under work already started.
+	 * For a table refreshing its rows, `fetching` is the prop; this one is for a write.
+	 */
+	busy?: boolean;
+	/** Defaults to `dismissible`, and is ignored when that is false. */
 	showClose?: boolean;
 	closeLabel?: string;
 	/** Off for a modal that must be answered rather than dismissed. */
@@ -82,7 +95,9 @@ export function Modal({
 	size = "lg",
 	radius = "lg",
 	padded = true,
-	showClose = true,
+	dismissible = true,
+	busy = false,
+	showClose = dismissible,
 	closeLabel = "Close",
 	closeOnBackdrop = true,
 	className,
@@ -95,7 +110,14 @@ export function Modal({
 		<dialog
 			ref={dialogRef}
 			aria-label={label}
-			onClick={(event) => closeOnBackdrop && backdropClose(event, onClose)}
+			onClick={(event) =>
+				dismissible && !busy && closeOnBackdrop && backdropClose(event, onClose)
+			}
+			/* The platform fires cancel for Escape; preventing it is what holds a modal
+			   that must be finished, or one whose work is already under way. */
+			onCancel={(event) => {
+				if (!dismissible || busy) event.preventDefault();
+			}}
 			className={cn(
 				"relative m-auto max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] overflow-auto",
 				"border border-border bg-surface-raised text-text shadow-4",
@@ -106,12 +128,13 @@ export function Modal({
 				className,
 			)}
 		>
-			{showClose && (
+			{dismissible && showClose && (
 				<IconButton
 					label={closeLabel}
 					variant="ghost"
 					tone="neutral"
 					size="sm"
+					disabled={busy}
 					onClick={onClose}
 					/* Sticky, so the close button stays in view while the modal's content
 					   scrolls under it. */
