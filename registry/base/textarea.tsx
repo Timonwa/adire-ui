@@ -35,7 +35,7 @@ interface TextareaBaseProps extends Omit<
 > {
 	/** Muted helper line, wired via aria-describedby. */
 	description?: ReactNode;
-	/** Error message — sets aria-invalid, danger styling, and replaces the description. */
+	/** Error message — sets aria-invalid and danger styling, and reads below the description. */
 	error?: ReactNode;
 	size?: TextareaSize;
 	/** Grows with the content instead of scrolling; disables manual resize. */

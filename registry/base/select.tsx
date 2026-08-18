@@ -54,7 +54,7 @@ interface SelectBaseProps extends Omit<
 > {
 	/** Muted helper line, wired via aria-describedby. */
 	description?: ReactNode;
-	/** Error message — sets aria-invalid, danger styling, and replaces the description. */
+	/** Error message — sets aria-invalid and danger styling, and reads below the description. */
 	error?: ReactNode;
 	/** Renders a disabled empty first option ("Choose a country…"). */
 	placeholder?: string;

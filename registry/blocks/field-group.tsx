@@ -27,7 +27,7 @@ export interface FieldGroupProps extends Omit<
 	legend: ReactNode;
 	/** Muted line under the legend, wired to the group through aria-describedby. */
 	description?: ReactNode;
-	/** Replaces the description, and marks the whole group invalid. */
+	/** Reads below the description, and marks the whole group invalid. */
 	error?: ReactNode;
 	size?: FieldGroupSize;
 	/**
@@ -62,13 +62,21 @@ export function FieldGroup({
 	...props
 }: FieldGroupProps) {
 	const id = useId();
-	const helperId = `${id}-helper`;
+	const descriptionId = `${id}-description`;
+	const errorId = `${id}-error`;
 	const sizes = SIZES[size];
-	const helper = error ?? description;
+
+	/* Both, in order, never one instead of the other: the description carries the rule
+	   the group answers to, and an error appears exactly when a reader needs that rule
+	   in front of them. */
+	const describedBy =
+		[description ? descriptionId : undefined, error ? errorId : undefined]
+			.filter(Boolean)
+			.join(" ") || undefined;
 
 	return (
 		<fieldset
-			aria-describedby={helper ? helperId : undefined}
+			aria-describedby={describedBy}
 			aria-invalid={error ? true : undefined}
 			/* min-w-0 defeats the browser's own `min-inline-size: min-content` on a
 			   fieldset, which otherwise stops its contents ever scrolling or shrinking. */
@@ -81,16 +89,21 @@ export function FieldGroup({
 				{legend}
 			</legend>
 
-			{helper && (
+			{description && (
+				<p id={descriptionId} className={cn("mb-2 text-muted", sizes.helper)}>
+					{description}
+				</p>
+			)}
+
+			{error && (
 				<p
-					id={helperId}
-					className={cn(
-						"mb-2",
-						sizes.helper,
-						error ? "text-danger-text" : "text-muted",
-					)}
+					id={errorId}
+					/* An error arriving after submit announces itself; the description above
+					   stays where it is. */
+					role="alert"
+					className={cn("mb-2 text-danger-text", sizes.helper)}
 				>
-					{helper}
+					{error}
 				</p>
 			)}
 

@@ -24,7 +24,7 @@ export interface FieldProps extends Omit<
 	label: ReactNode;
 	/** Muted line under the control, wired through aria-describedby. */
 	description?: ReactNode;
-	/** Replaces the description and marks the control invalid. */
+	/** Reads below the description, and marks the control invalid. */
 	error?: ReactNode;
 	required?: boolean;
 	/**
