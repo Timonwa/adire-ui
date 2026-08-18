@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { IconButton } from "@/components/ui/base/icon-button";
 import {
@@ -78,7 +78,9 @@ export function SidePanel({
 	children,
 }: SidePanelProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
-	const headingId = "side-panel-heading";
+	/* Per instance, not a fixed string: two panels mounted at once would otherwise share
+	   one DOM id, and aria-labelledby would resolve to whichever rendered first. */
+	const headingId = useId();
 	const sizes = SIZES[size];
 	const alongInline = edge === "start" || edge === "end";
 
