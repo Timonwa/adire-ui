@@ -1,3 +1,8 @@
+/* Do not reorder.
+   Tailwind must come first: its @layer declaration sets the precedence every
+   `@layer base` block below relies on.
+   overrides.css must come after the theme: both declare at :root, so only source
+   order decides the winner — which is what lets a project tweak survive a theme switch. */
 @import "tailwindcss";
 @import "./themes.css";
 @import "./overrides.css";

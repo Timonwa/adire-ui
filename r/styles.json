@@ -6,7 +6,7 @@
   "files": [
     {
       "path": "registry/styles/globals.css",
-      "content": "@import \"tailwindcss\";\n@import \"./themes.css\";\n@import \"./overrides.css\";\n@import \"./base.css\";\n@import \"./typography.css\";\n@import \"./forms.css\";\n@import \"./animations.css\";\n@import \"./utilities.css\";\n@import \"./components.css\";\n\n/* Attribute-based dark mode — a theme toggle sets [data-mode=\"dark\"] on <html>. */\n@custom-variant dark (&:where([data-mode=\"dark\"], [data-mode=\"dark\"] *));\n",
+      "content": "/* Do not reorder.\n   Tailwind must come first: its @layer declaration sets the precedence every\n   `@layer base` block below relies on.\n   overrides.css must come after the theme: both declare at :root, so only source\n   order decides the winner — which is what lets a project tweak survive a theme switch. */\n@import \"tailwindcss\";\n@import \"./themes.css\";\n@import \"./overrides.css\";\n@import \"./base.css\";\n@import \"./typography.css\";\n@import \"./forms.css\";\n@import \"./animations.css\";\n@import \"./utilities.css\";\n@import \"./components.css\";\n\n/* Attribute-based dark mode — a theme toggle sets [data-mode=\"dark\"] on <html>. */\n@custom-variant dark (&:where([data-mode=\"dark\"], [data-mode=\"dark\"] *));\n",
       "type": "registry:file",
       "target": "~/src/styles/globals.css"
     },
