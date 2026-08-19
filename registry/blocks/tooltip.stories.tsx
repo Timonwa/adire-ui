@@ -72,6 +72,36 @@ export const Sides: Story = {
 	),
 };
 
+/**
+ * Where it sits along its edge. Spread across the row, since against one centred trigger
+ * the three alignments land in nearly the same place.
+ */
+export const Aligns: Story = {
+	render: (args) => (
+		<div
+			style={{
+				display: "flex",
+				justifyContent: "space-between",
+				gap: "1rem",
+				width: "28rem",
+			}}
+		>
+			{ANCHOR_ALIGNS.map((align) => (
+				<Tooltip
+					{...args}
+					key={align}
+					align={align}
+					content={`Aligned ${align}`}
+				>
+					<Button variant="outline" tone="neutral">
+						{align}
+					</Button>
+				</Tooltip>
+			))}
+		</div>
+	),
+};
+
 /** The tip's text and padding. Match the control it describes rather than the page. */
 export const Sizes: Story = {
 	render: (args) => (

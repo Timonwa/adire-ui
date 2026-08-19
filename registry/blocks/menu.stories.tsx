@@ -7,6 +7,8 @@ import { SIZES } from "@/lib/utils/scales";
 import {
 	ANCHOR_ALIGNS,
 	ANCHOR_SIDES,
+	type AnchorAlign,
+	type AnchorSide,
 } from "@/components/ui/blocks/overlay-shared";
 
 const ACTIONS: MenuAction[] = [
@@ -171,6 +173,100 @@ export const WithADisabledAction: Story = {
 			{ id: "unpublish", label: "Unpublish", disabled: true },
 			{ id: "archive", label: "Archive", onSelect: fn() },
 		],
+	},
+};
+
+/**
+ * Every edge it opens from. Each is a preference rather than a promise: the panel flips to
+ * the opposite edge when there is no room for it, so a story cannot assert where one lands
+ * without owning the space around it.
+ */
+export const Sides: Story = {
+	render: function Render(args) {
+		const [openSide, setOpenSide] = useState<AnchorSide | null>(null);
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+				{ANCHOR_SIDES.map((side) => (
+					<Menu
+						{...args}
+						key={side}
+						side={side}
+						label={`Actions to the ${side}`}
+						open={openSide === side}
+						onOpenChange={(next) => setOpenSide(next ? side : null)}
+						trigger={
+							<Button variant="outline" tone="neutral">
+								{side}
+							</Button>
+						}
+					/>
+				))}
+			</div>
+		);
+	},
+};
+
+/**
+ * Where it sits along that edge. Shown against triggers spread across the row, since
+ * against one centred trigger all three alignments look alike.
+ */
+export const Aligns: Story = {
+	render: function Render(args) {
+		const [openAlign, setOpenAlign] = useState<AnchorAlign | null>(null);
+		return (
+			<div
+				style={{
+					display: "flex",
+					justifyContent: "space-between",
+					gap: "1rem",
+					width: "32rem",
+				}}
+			>
+				{ANCHOR_ALIGNS.map((align) => (
+					<Menu
+						{...args}
+						key={align}
+						align={align}
+						label={`Actions aligned ${align}`}
+						open={openAlign === align}
+						onOpenChange={(next) => setOpenAlign(next ? align : null)}
+						trigger={
+							<Button variant="outline" tone="neutral">
+								{align}
+							</Button>
+						}
+					/>
+				))}
+			</div>
+		);
+	},
+};
+
+/** The rounding the panel accepts — a menu is a small surface, so it stops short of round. */
+export const Radii: Story = {
+	render: function Render(args) {
+		const [openRadius, setOpenRadius] = useState<
+			(typeof MENU_RADII)[number] | null
+		>(null);
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+				{MENU_RADII.map((radius) => (
+					<Menu
+						{...args}
+						key={radius}
+						radius={radius}
+						label={`Actions at ${radius}`}
+						open={openRadius === radius}
+						onOpenChange={(next) => setOpenRadius(next ? radius : null)}
+						trigger={
+							<Button variant="outline" tone="neutral">
+								{radius}
+							</Button>
+						}
+					/>
+				))}
+			</div>
+		);
 	},
 };
 
