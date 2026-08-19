@@ -21,7 +21,8 @@
    @md: container-query variants build their condition from it, and a query condition
    cannot read a variable, so theming it drops the variants altogether.
 
-   Copy this file and point themes.css at it to add a theme. Single-value changes go
+   To build your own look, start from themes/template.css rather than this file — it
+   is a neutral with the same tokens and nothing to unpick. Single-value changes go
    in overrides.css, which survives a theme switch.
 
    Structure: layer 1 registers the brand on top of Tailwind (additive, except the
