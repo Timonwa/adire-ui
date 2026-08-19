@@ -21,8 +21,8 @@ interface AnnouncementBannerOwnProps extends CardAxes {
 	/** Render nothing when false — see the note on persisting a dismissal. */
 	open?: boolean;
 	/** Shows the dismiss button. Remembering the choice is the app's job. */
-	onDismiss?: () => void;
-	dismissLabel?: string;
+	onClose?: () => void;
+	closeLabel?: string;
 	/** Accessible name for the region — translate it. */
 	label?: string;
 	icon?: ReactNode;
@@ -72,8 +72,8 @@ export type AnnouncementBannerProps = AnnouncementBannerOwnProps &
  */
 export function AnnouncementBanner({
 	open = true,
-	onDismiss,
-	dismissLabel = "Dismiss announcement",
+	onClose,
+	closeLabel = "Close announcement",
 	label = "Announcement",
 	icon,
 	backgroundImage,
@@ -110,10 +110,10 @@ export function AnnouncementBanner({
 			)}
 			<p className="min-w-0 text-center">{children}</p>
 			{action && <span className="shrink-0">{action}</span>}
-			{onDismiss && (
+			{onClose && (
 				<IconButton
-					label={dismissLabel}
-					onClick={onDismiss}
+					label={closeLabel}
+					onClick={onClose}
 					variant="ghost"
 					tone="neutral"
 					size={sizes.dismiss}

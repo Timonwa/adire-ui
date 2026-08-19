@@ -62,7 +62,7 @@ const meta = {
 		},
 		icon: { control: false },
 		action: { control: false },
-		dismissLabel: { control: "text" },
+		closeLabel: { control: "text" },
 		variant: { control: "select", options: [...PASSIVE_VARIANTS] },
 		tone: {
 			control: "select",
@@ -124,13 +124,13 @@ export const WithExternalAction: Story = {
 
 /** A close button, for an announcement the reader should be able to be rid of. */
 export const Dismissible: Story = {
-	args: { onDismiss: fn(), icon: <SparkIcon /> },
+	args: { onClose: fn(), icon: <SparkIcon /> },
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(
-			canvas.getByRole("button", { name: "Dismiss announcement" }),
+			canvas.getByRole("button", { name: "Close announcement" }),
 		);
-		await expect(args.onDismiss).toHaveBeenCalledOnce();
+		await expect(args.onClose).toHaveBeenCalledOnce();
 	},
 };
 
@@ -152,14 +152,14 @@ export const DismissingHidesIt: Story = {
 			<AnnouncementBanner
 				{...args}
 				open={open}
-				onDismiss={() => setOpen(false)}
+				onClose={() => setOpen(false)}
 			/>
 		);
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(
-			canvas.getByRole("button", { name: "Dismiss announcement" }),
+			canvas.getByRole("button", { name: "Close announcement" }),
 		);
 		await expect(canvas.queryByRole("complementary")).toBeNull();
 	},
@@ -321,12 +321,12 @@ export const WithBackgroundImage: Story = {
 
 /** The dismiss control is a real button, so the banner can be cleared by keyboard. */
 export const KeyboardDismisses: Story = {
-	args: { onDismiss: fn() },
+	args: { onClose: fn() },
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
-		const dismiss = canvas.getByRole("button", { name: /Dismiss/ });
+		const dismiss = canvas.getByRole("button", { name: /Close/ });
 		dismiss.focus();
 		await userEvent.keyboard("{Enter}");
-		await expect(args.onDismiss).toHaveBeenCalled();
+		await expect(args.onClose).toHaveBeenCalled();
 	},
 };

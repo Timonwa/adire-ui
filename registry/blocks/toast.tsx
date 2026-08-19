@@ -168,7 +168,7 @@ export interface ToasterProps {
 	/** Drives the list from outside, instead of the module store. */
 	toasts?: Toast[];
 	onDismiss?: (id: string) => void;
-	dismissLabel?: string;
+	closeLabel?: string;
 	className?: string;
 }
 
@@ -190,7 +190,7 @@ export function Toaster({
 	label = "Notifications",
 	toasts: controlled,
 	onDismiss,
-	dismissLabel = "Dismiss",
+	closeLabel = "Close",
 	className,
 }: ToasterProps) {
 	const fromStore = useSyncExternalStore(subscribe, snapshot, snapshot);
@@ -238,7 +238,7 @@ export function Toaster({
 					toast={item}
 					duration={duration}
 					paused={paused}
-					dismissLabel={dismissLabel}
+					closeLabel={closeLabel}
 					onDismiss={close}
 				/>
 			))}
@@ -250,13 +250,13 @@ function ToastItem({
 	toast: item,
 	duration,
 	paused,
-	dismissLabel,
+	closeLabel,
 	onDismiss,
 }: {
 	toast: Toast;
 	duration: number;
 	paused: boolean;
-	dismissLabel: string;
+	closeLabel: string;
 	onDismiss: (id: string) => void;
 }) {
 	const tone = item.tone ?? "neutral";
@@ -320,7 +320,7 @@ function ToastItem({
 			</div>
 
 			<IconButton
-				label={dismissLabel}
+				label={closeLabel}
 				variant="ghost"
 				tone="neutral"
 				size="xs"

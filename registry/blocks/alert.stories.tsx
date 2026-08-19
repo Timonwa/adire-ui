@@ -53,7 +53,7 @@ const meta = {
 			options: [...LIVE_LEVELS],
 			description: "How assertively a screen reader announces it on appearing",
 		},
-		dismissLabel: { control: "text" },
+		closeLabel: { control: "text" },
 		children: { control: "text" },
 	},
 	parameters: { layout: "padded" },
@@ -125,12 +125,12 @@ export const AnnouncedAssertively: Story = {
  * on should be closable.
  */
 export const Dismissible: Story = {
-	args: { onDismiss: fn(), title: "Heads up", tone: "warning" },
+	args: { onClose: fn(), title: "Heads up", tone: "warning" },
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
-		const dismiss = canvas.getByRole("button", { name: "Dismiss" });
+		const dismiss = canvas.getByRole("button", { name: "Close" });
 		await userEvent.click(dismiss);
-		await expect(args.onDismiss).toHaveBeenCalledOnce();
+		await expect(args.onClose).toHaveBeenCalledOnce();
 	},
 };
 
@@ -198,7 +198,7 @@ export const Sizes: Story = {
 	render: (args) => (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
 			{SIZES.map((size) => (
-				<Alert {...args} key={size} size={size} onDismiss={fn()}>
+				<Alert {...args} key={size} size={size} onClose={fn()}>
 					{`Size ${size}`}
 				</Alert>
 			))}
@@ -237,13 +237,13 @@ export const NotAnnouncedByDefault: Story = {
 
 /** The dismiss control is reachable and fires from the keyboard, not just a click. */
 export const KeyboardDismisses: Story = {
-	args: { onDismiss: fn() },
+	args: { onClose: fn() },
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
-		const dismiss = canvas.getByRole("button", { name: "Dismiss" });
+		const dismiss = canvas.getByRole("button", { name: "Close" });
 		dismiss.focus();
 		await expect(dismiss).toHaveFocus();
 		await userEvent.keyboard("{Enter}");
-		await expect(args.onDismiss).toHaveBeenCalled();
+		await expect(args.onClose).toHaveBeenCalled();
 	},
 };

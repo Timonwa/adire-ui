@@ -2,7 +2,15 @@
    Every shared keyframe lives here, so animation cadence is one decision made
    once. Components ship their keyframes into this file in the same change that
    adds the component. Durations and easing curves come from the theme; the value
-   inside each var() applies when a theme sets nothing. */
+   inside each var() applies when a theme sets nothing.
+
+   Motion is CSS this library ships, never a JavaScript dependency: the overlays
+   animate through transitions and these keyframes, so nothing here needs a motion
+   library, a provider or a hook.
+
+   A keyframe with no component using it is not dead — the slide pair, for one, is
+   here for the app that installs these files and wants it. Do not delete a keyframe
+   for want of an internal consumer. */
 
 /* Transition durations from the theme. Tailwind generates duration-<number> from a
    bare value rather than from a token, so these three are declared as utilities. */

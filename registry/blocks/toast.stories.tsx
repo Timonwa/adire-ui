@@ -55,7 +55,7 @@ const meta = {
 			description: "Default milliseconds on screen",
 		},
 		label: { control: "text" },
-		dismissLabel: { control: "text" },
+		closeLabel: { control: "text" },
 	},
 	parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof Toaster>;
@@ -115,7 +115,7 @@ export const Dismissing: Story = {
 	args: { duration: 0, toasts: [SAMPLE[0]] },
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Dismiss" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Close" }));
 		await expect(args.onDismiss).toHaveBeenCalledWith("1");
 	},
 };
@@ -218,7 +218,7 @@ export const CalledFromAnywhere: Story = {
 		await waitFor(() =>
 			expect(canvas.getByText("Palette published")).toBeVisible(),
 		);
-		await userEvent.click(canvas.getByRole("button", { name: "Dismiss" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Close" }));
 		await waitFor(() =>
 			expect(canvas.queryByText("Palette published")).toBeNull(),
 		);
@@ -279,7 +279,7 @@ export const TimersPauseWhileFocused: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		canvas.getByRole("button", { name: "Dismiss" }).focus();
+		canvas.getByRole("button", { name: "Close" }).focus();
 		/* Well past the duration, and it is still there because focus is inside. */
 		await new Promise((resolve) => setTimeout(resolve, 900));
 		await expect(canvas.getByText("Draft saved")).toBeVisible();
@@ -291,7 +291,7 @@ export const KeyboardDismisses: Story = {
 	args: { duration: 0, toasts: [SAMPLE[0]] },
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
-		const dismiss = canvas.getByRole("button", { name: "Dismiss" });
+		const dismiss = canvas.getByRole("button", { name: "Close" });
 		dismiss.focus();
 		await expect(dismiss).toHaveFocus();
 		await userEvent.keyboard("{Enter}");

@@ -137,9 +137,9 @@ export interface AlertProps extends Omit<
 	/** Buttons or links, rendered under the message. */
 	actions?: ReactNode;
 	/** Shows a dismiss button. Removing the alert is the caller's to do. */
-	onDismiss?: () => void;
+	onClose?: () => void;
 	/** Accessible name for the dismiss button. */
-	dismissLabel?: string;
+	closeLabel?: string;
 }
 
 /**
@@ -157,8 +157,8 @@ export function Alert({
 	live = "off",
 	icon,
 	actions,
-	onDismiss,
-	dismissLabel = "Dismiss",
+	onClose,
+	closeLabel = "Close",
 	className,
 	children,
 	...props
@@ -218,10 +218,10 @@ export function Alert({
 				)}
 			</div>
 
-			{onDismiss && (
+			{onClose && (
 				<IconButton
-					label={dismissLabel}
-					onClick={onDismiss}
+					label={closeLabel}
+					onClick={onClose}
 					variant="ghost"
 					tone="neutral"
 					size={sizes.dismiss}
