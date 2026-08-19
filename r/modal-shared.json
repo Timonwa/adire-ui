@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "modal-shared",
   "title": "Modal panel (shared)",
-  "description": "The modal plumbing Dialog, Modal and SidePanel share: opening and closing a native <dialog> with showModal(), which gives the top layer, the focus trap, the backdrop, the inert page behind and Escape — five things hand-rolled modals get wrong. It keeps React's state in step with the element's own close event and puts focus back where it came from; data-initial-focus picks what starts focused, since React's autoFocus does not fire for an element already mounted.",
+  "description": "The modal plumbing Dialog, Modal and Drawer share: opening and closing a native <dialog> with showModal(), which gives the top layer, the focus trap, the backdrop, the inert page behind and Escape — five things hand-rolled modals get wrong. It keeps React's state in step with the element's own close event and puts focus back where it came from; data-initial-focus picks what starts focused, since React's autoFocus does not fire for an element already mounted.",
   "registryDependencies": [
     "@adire/cn",
     "@adire/icon-button",
