@@ -8,13 +8,46 @@ import {
 	useModalDialog,
 } from "@/components/ui/blocks/modal-shared";
 import { cn } from "@/lib/utils/cn";
-import { SCRIM, type Size } from "@/lib/utils/scales";
+import {
+	PANEL_WIDTHS,
+	SCRIM,
+	type PanelWidth,
+	type Size,
+} from "@/lib/utils/scales";
 
 export type SidePanelEdge = "start" | "end" | "top" | "bottom";
 export type SidePanelSize = Size;
 
+/* Everything inside that has a size: the padding of each region, the heading and the
+   description, and the close button. */
+const SIZES: Record<
+	SidePanelSize,
+	{ pad: string; title: string; description: string; close: Size }
+> = {
+	xs: { pad: "p-3", title: "text-sm", description: "text-xs", close: "xs" },
+	sm: { pad: "p-3.5", title: "text-base", description: "text-xs", close: "xs" },
+	md: { pad: "p-4", title: "text-lg", description: "text-sm", close: "sm" },
+	lg: { pad: "p-5", title: "text-xl", description: "text-sm", close: "sm" },
+	xl: { pad: "p-6", title: "text-xl", description: "text-base", close: "md" },
+	"2xl": {
+		pad: "p-7",
+		title: "text-2xl",
+		description: "text-base",
+		close: "md",
+	},
+	"3xl": { pad: "p-8", title: "text-3xl", description: "text-lg", close: "lg" },
+};
+
+/* The shared ladder, plus one step no other panel has: `full` is a takeover, and only a
+   drawer is shaped to become one. */
+export const SIDE_PANEL_WIDTHS = [...PANEL_WIDTHS, "full"] as const;
+export type SidePanelWidth = (typeof SIDE_PANEL_WIDTHS)[number];
+
 /* Along the panel's own axis: a width for the side edges, a height for the others. */
-const SIZES: Record<SidePanelSize, { side: string; block: string }> = {
+/* Along the edge it comes from, the panel is bounded by a width; across it, by a height.
+   `full` is neither: it takes the whole viewport, which is why it also drops the scrim —
+   there is nothing left behind it to dim. */
+const WIDTHS: Record<SidePanelWidth, { side: string; block: string }> = {
 	xs: { side: "max-w-xs", block: "max-h-56" },
 	sm: { side: "max-w-sm", block: "max-h-72" },
 	md: { side: "max-w-md", block: "max-h-96" },
@@ -22,6 +55,7 @@ const SIZES: Record<SidePanelSize, { side: string; block: string }> = {
 	xl: { side: "max-w-2xl", block: "max-h-160" },
 	"2xl": { side: "max-w-4xl", block: "max-h-192" },
 	"3xl": { side: "max-w-6xl", block: "max-h-224" },
+	full: { side: "max-w-none", block: "max-h-none h-full" },
 };
 
 /* Logical properties, so start and end follow the writing direction rather than
@@ -42,6 +76,9 @@ export interface SidePanelProps {
 	titleHidden?: boolean;
 	description?: ReactNode;
 	edge?: SidePanelEdge;
+	/** How far the panel comes in, from the shared ladder. `full` takes the screen. */
+	width?: SidePanelWidth;
+	/** Everything inside that has a size: padding, the heading, the close button. */
 	size?: SidePanelSize;
 	/** Pinned below the content, for the panel's actions. */
 	footer?: ReactNode;
@@ -85,6 +122,7 @@ export function SidePanel({
 	titleHidden = false,
 	description,
 	edge = "end",
+	width = "md",
 	size = "md",
 	footer,
 	dismissible = true,
@@ -99,6 +137,7 @@ export function SidePanel({
 	/* Per instance, not a fixed string: two panels mounted at once would otherwise share
 	   one DOM id, and aria-labelledby would resolve to whichever rendered first. */
 	const headingId = useId();
+	const widths = WIDTHS[width];
 	const sizes = SIZES[size];
 	const alongInline = edge === "start" || edge === "end";
 
@@ -125,31 +164,42 @@ export function SidePanel({
 				   never go away. */
 				"fixed m-0 hidden max-w-none flex-col open:flex",
 				"border border-border bg-surface-raised text-text shadow-4",
-				SCRIM,
+				/* No scrim at full: there is nothing left showing behind it to dim. */
+				width !== "full" && SCRIM,
 				EDGES[edge],
-				alongInline ? sizes.side : sizes.block,
+				/* A takeover has no outside, so it has no rounded edge either. */
+				width === "full" && "rounded-none",
+				alongInline ? widths.side : widths.block,
 				className,
 			)}
 		>
-			<div className="flex items-start justify-between gap-4 border-b border-border p-4">
+			<div
+				className={cn(
+					"flex items-start justify-between gap-4 border-b border-border",
+					sizes.pad,
+				)}
+			>
 				<div className="flex min-w-0 flex-col gap-1">
 					<h2
 						id={headingId}
 						className={cn(
-							"font-semibold text-heading text-lg",
+							"font-semibold text-heading",
+							sizes.title,
 							titleHidden && "sr-only",
 						)}
 					>
 						{title}
 					</h2>
-					{description && <p className="text-muted text-sm">{description}</p>}
+					{description && (
+						<p className={cn("text-muted", sizes.description)}>{description}</p>
+					)}
 				</div>
 				{dismissible && showClose && (
 					<IconButton
 						label={closeLabel}
 						variant="ghost"
 						tone="neutral"
-						size="sm"
+						size={sizes.close}
 						disabled={busy}
 						onClick={onClose}
 						data-initial-focus=""
@@ -172,10 +222,17 @@ export function SidePanel({
 			</div>
 
 			{/* The body scrolls, not the panel: the heading and the footer stay put. */}
-			<div className="min-h-0 flex-1 overflow-auto p-4">{children}</div>
+			<div className={cn("min-h-0 flex-1 overflow-auto", sizes.pad)}>
+				{children}
+			</div>
 
 			{footer && (
-				<div className="flex flex-wrap items-center justify-end gap-2 border-t border-border p-4">
+				<div
+					className={cn(
+						"flex flex-wrap items-center justify-end gap-2 border-t border-border",
+						sizes.pad,
+					)}
+				>
 					{footer}
 				</div>
 			)}

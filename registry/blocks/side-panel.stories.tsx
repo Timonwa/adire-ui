@@ -3,7 +3,10 @@ import { useState } from "react";
 import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/components/ui/base/button";
 import { Input } from "@/components/ui/base/input";
-import { SidePanel } from "@/components/ui/blocks/side-panel";
+import {
+	SIDE_PANEL_WIDTHS,
+	SidePanel,
+} from "@/components/ui/blocks/side-panel";
 import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
@@ -13,6 +16,7 @@ const meta = {
 		title: "Filter palettes",
 		description: "Narrow the list down to what you are looking for.",
 		edge: "end",
+		width: "md",
 		size: "md",
 		dismissible: true,
 		busy: false,
@@ -38,6 +42,12 @@ const meta = {
 		size: {
 			control: "select",
 			options: [...SIZES],
+			description: "Padding, heading and close button — not the panel's width",
+		},
+		width: {
+			control: "select",
+			options: [...SIDE_PANEL_WIDTHS],
+			description: "How far the panel comes in — full takes the whole screen",
 		},
 		dismissible: {
 			control: "boolean",
@@ -110,17 +120,17 @@ export const FromTheStart: Story = {
 
 /** Down from the top edge — a command palette, a notification tray. */
 export const FromTheTop: Story = {
-	args: { edge: "top", size: "sm" },
+	args: { edge: "top", width: "sm" },
 };
 
 /** Up from the bottom, which is the sheet a phone expects. */
 export const FromTheBottom: Story = {
-	args: { edge: "bottom", size: "sm" },
+	args: { edge: "bottom", width: "sm" },
 };
 
 /** A wide sheet, for a form or a detail view that needs real room. */
 export const Wide: Story = {
-	args: { size: "xl" },
+	args: { width: "xl" },
 };
 
 /** The heading can be hidden while still naming the panel. */
@@ -161,6 +171,52 @@ export const Busy: Story = {
 		await userEvent.keyboard("{Escape}");
 		await expect(panel).toBeVisible();
 	},
+};
+
+/**
+ * Everything inside, at every step: the padding of each region, the heading, the
+ * description and the close button. The panel's width does not move with it — a wide
+ * drawer can hold ordinary text.
+ */
+export const Sizes: Story = {
+	render: function Render(args) {
+		const [openSize, setOpenSize] = useState<(typeof SIZES)[number] | null>(
+			null,
+		);
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+				{SIZES.map((size) => (
+					<Button
+						key={size}
+						variant="outline"
+						tone="neutral"
+						onClick={() => setOpenSize(size)}
+					>
+						{size}
+					</Button>
+				))}
+				{openSize && (
+					<SidePanel
+						{...args}
+						open
+						size={openSize}
+						title={`Filter palettes (${openSize})`}
+						onClose={() => setOpenSize(null)}
+					>
+						<p className="text-muted">Padding, heading and close button.</p>
+					</SidePanel>
+				)}
+			</div>
+		);
+	},
+};
+
+/**
+ * The whole screen, for a step that deserves the viewport — an editor, an import wizard.
+ * No scrim is drawn at this width: there is nothing left showing behind it to dim.
+ */
+export const FullTakeover: Story = {
+	args: { width: "full" },
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
