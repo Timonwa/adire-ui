@@ -91,7 +91,22 @@ Four things a theme cannot reach. **Border widths**, because Tailwind fixes `bor
 }
 ```
 
-**To make your own theme**, copy any theme file, rename it, and point `themes.css` at it. Every component reads the tokens, so nothing else changes.
+**To make your own theme**, start from the template rather than from a finished theme:
+
+```bash
+npx shadcn@latest add @adire/theme-template
+```
+
+It installs as a working neutral — grey ramps, mid-scale seeds, every token a theme has to declare — so the app runs from the first minute and each edit shows up on its own. Rename the file, point `themes.css` at it, then change values in the order its header gives: the twelve seeds first, since those are what make two themes read as different products rather than different palettes, then the ramps, then the semantics.
+
+Two commands check it, and both take a path so they work on a theme of your own:
+
+```bash
+node scripts/check-theme.mjs styles/themes/mine.css      # a token you left out
+python3 scripts/check-contrast.py styles/themes/mine.css # a pair below WCAG AA
+```
+
+The first is the one that matters most: a missing token is not an error anywhere. The `var()` still parses, the class still compiles, and the value resolves to nothing — so it surfaces as a component bug, in your theme only.
 
 `Assets/Themes` in Storybook renders all four side by side, in light and dark, plus a breakdown of each axis on its own — the fastest way to see what a value actually does.
 

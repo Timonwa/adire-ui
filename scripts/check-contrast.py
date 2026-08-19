@@ -19,6 +19,11 @@ def parse(path):
     s = re.sub(r'/\*.*?\*/', '', s, flags=re.S)
     dark_i = s.index('[data-mode="dark"]')
     inline_i = s.rindex('@theme inline')
+    # Dark is written twice — once for the attribute, once under prefers-color-scheme.
+    # Read the attribute block alone; the copy holds the same values, and a test says so.
+    media_i = s.find('@media (prefers-color-scheme')
+    if media_i > dark_i:
+        inline_i = media_i
     light, dark = {}, {}
     for d, text in ((light, s[:dark_i]), (dark, s[dark_i:inline_i])):
         for name, val in re.findall(r'(--[a-z0-9-]+):\s*([^;]+);', text):
@@ -174,8 +179,13 @@ PAIRS = [
     ('--border-strong', '--bg', 3.0, 'strong border'),
 ]
 
+"""Paths given on the command line are checked instead of the shipped themes, so a
+consumer can run this against a theme of their own."""
+targets = sys.argv[1:] or (sorted(glob.glob('registry/styles/themes/*.css'))
+                           + ['registry/styles/template.css'])
+
 failed = False
-for path in sorted(glob.glob('registry/styles/themes/*.css')):
+for path in targets:
     theme = path.split('/')[-1].removesuffix('.css')
     light, dark = parse(path)
     theme_failed = False

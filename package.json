@@ -2,7 +2,7 @@
 	"name": "adire-ui",
 	"version": "0.0.0",
 	"private": true,
-	"description": "Adire UI — a themeable component registry for React and Tailwind CSS; components install into your app as source you own.",
+	"description": "Adire UI \u2014 a themeable component registry for React and Tailwind CSS; components install into your app as source you own.",
 	"packageManager": "pnpm@11.1.1",
 	"engines": {
 		"node": ">=22"
@@ -10,7 +10,7 @@
 	"scripts": {
 		"build": "node scripts/build-tokens.mjs && node scripts/build-token-types.mjs && node scripts/clean-registry-output.mjs && shadcn build --output r",
 		"check:css": "bash scripts/check-css.sh",
-		"verify": "pnpm typecheck && pnpm check:format && pnpm check:css && pnpm check:contrast && pnpm build && pnpm test",
+		"verify": "pnpm typecheck && pnpm check:format && pnpm check:css && pnpm check:theme && pnpm check:contrast && pnpm build && pnpm test",
 		"check:contrast": "python3 scripts/check-contrast.py",
 		"storybook": "node scripts/build-storybook-themes.mjs && storybook dev -p 6006",
 		"build-storybook": "node scripts/build-storybook-themes.mjs && storybook build",
@@ -18,7 +18,8 @@
 		"test": "node scripts/build-storybook-themes.mjs && vitest run",
 		"test:coverage": "node scripts/build-storybook-themes.mjs && vitest run --coverage",
 		"format": "prettier --write .",
-		"check:format": "prettier --check ."
+		"check:format": "prettier --check .",
+		"check:theme": "node scripts/check-theme.mjs"
 	},
 	"devDependencies": {
 		"@floating-ui/dom": "^1.8.0",

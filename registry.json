@@ -52,6 +52,21 @@
 			]
 		},
 		{
+			"name": "theme-template",
+			"type": "registry:item",
+			"title": "Theme: Template",
+			"description": "A working neutral to build your own theme from — grey ramps, mid-scale seeds, every token a theme must declare. Rename it, point themes.css at it, change values.",
+			"registryDependencies": ["@adire/styles"],
+			"docs": "Stylesheets landed in `src/styles/` — the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThen import it once, in your root layout or entry file:\n\n    import \"@/styles/globals.css\";",
+			"files": [
+				{
+					"path": "registry/styles/template.css",
+					"type": "registry:file",
+					"target": "~/src/styles/themes/template.css"
+				}
+			]
+		},
+		{
 			"name": "theme-lilac",
 			"type": "registry:item",
 			"title": "Theme: Lilac",

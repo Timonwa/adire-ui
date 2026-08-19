@@ -168,3 +168,29 @@ describe("dark twice", () => {
 		});
 	}
 });
+
+describe("the template", () => {
+	/* It is what someone builds their own theme on, so a token the shipped themes gained
+	   and it did not is a hole in every theme made after that point. */
+	const template = readFileSync("registry/styles/template.css", "utf8");
+
+	it("declares every token the themes do", () => {
+		const surface = new Set(THEMES.flatMap((t) => [...declared(read(t))]));
+		const missing = [...surface].filter(
+			(token) => !declared(template).has(token),
+		);
+		expect(missing).toEqual([]);
+	});
+
+	it("resolves every var() it reads", () => {
+		const missing = [...referenced(template)].filter(
+			(name) => !declared(template).has(name) && !FROM_THE_APP.includes(name),
+		);
+		expect(missing).toEqual([]);
+	});
+
+	it("carries both mode blocks", () => {
+		expect(template).toContain('[data-mode="dark"]');
+		expect(template).toContain("@media (prefers-color-scheme: dark)");
+	});
+});
