@@ -965,7 +965,7 @@
 			"name": "modal-shared",
 			"type": "registry:ui",
 			"title": "Modal panel (shared)",
-			"description": "The modal plumbing Dialog, Modal and SidePanel share: opening and closing a native <dialog> with showModal(), which gives the top layer, the focus trap, the backdrop, the inert page behind and Escape — five things hand-rolled modals get wrong. It keeps React's state in step with the element's own close event and puts focus back where it came from; data-initial-focus picks what starts focused, since React's autoFocus does not fire for an element already mounted.",
+			"description": "The modal plumbing Dialog, Modal and Drawer share: opening and closing a native <dialog> with showModal(), which gives the top layer, the focus trap, the backdrop, the inert page behind and Escape — five things hand-rolled modals get wrong. It keeps React's state in step with the element's own close event and puts focus back where it came from; data-initial-focus picks what starts focused, since React's autoFocus does not fire for an element already mounted.",
 			"registryDependencies": [
 				"@adire/cn",
 				"@adire/icon-button",
@@ -1077,9 +1077,9 @@
 			]
 		},
 		{
-			"name": "side-panel",
+			"name": "drawer",
 			"type": "registry:ui",
-			"title": "Side panel",
+			"title": "Drawer",
 			"description": "A modal drawer from a logical edge — end is the right in English and the left in Arabic — with a heading, a scrolling body and a pinned footer, for work rather than a question. Uses `hidden open:flex` rather than a bare display class, since a display utility would override the browser's own display:none for a closed dialog and the panel would never leave.",
 			"registryDependencies": [
 				"@adire/busy-shared",
@@ -1090,9 +1090,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/blocks/side-panel.tsx",
+					"path": "registry/blocks/drawer.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/side-panel.tsx"
+					"target": "components/ui/blocks/drawer.tsx"
 				}
 			]
 		},
@@ -1981,20 +1981,20 @@
 			]
 		},
 		{
-			"name": "side-panel-story",
+			"name": "drawer-story",
 			"type": "registry:item",
-			"title": "Side panel — Storybook story",
-			"description": "Optional: the SidePanel story with interaction tests, for projects that run Storybook.",
+			"title": "Drawer story",
+			"description": "Optional: the Drawer story with interaction tests, for projects that run Storybook.",
 			"registryDependencies": [
 				"@adire/button",
 				"@adire/input",
-				"@adire/side-panel"
+				"@adire/drawer"
 			],
 			"files": [
 				{
-					"path": "registry/blocks/side-panel.stories.tsx",
+					"path": "registry/blocks/drawer.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/side-panel.stories.tsx"
+					"target": "components/ui/blocks/drawer.stories.tsx"
 				}
 			]
 		},

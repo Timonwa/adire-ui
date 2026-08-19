@@ -16,13 +16,13 @@ import {
 	type Size,
 } from "@/lib/utils/scales";
 
-export type SidePanelEdge = "start" | "end" | "top" | "bottom";
-export type SidePanelSize = Size;
+export type DrawerEdge = "start" | "end" | "top" | "bottom";
+export type DrawerSize = Size;
 
 /* Everything inside that has a size: the padding of each region, the heading and the
    description, and the close button. */
 const SIZES: Record<
-	SidePanelSize,
+	DrawerSize,
 	{ pad: string; title: string; description: string; close: Size }
 > = {
 	xs: { pad: "p-3", title: "text-sm", description: "text-xs", close: "xs" },
@@ -41,14 +41,14 @@ const SIZES: Record<
 
 /* The shared ladder, plus one step no other panel has: `full` is a takeover, and only a
    drawer is shaped to become one. */
-export const SIDE_PANEL_WIDTHS = [...PANEL_WIDTHS, "full"] as const;
-export type SidePanelWidth = (typeof SIDE_PANEL_WIDTHS)[number];
+export const DRAWER_DEPTHS = [...PANEL_WIDTHS, "full"] as const;
+export type DrawerDepth = (typeof DRAWER_DEPTHS)[number];
 
-/* Along the panel's own axis: a width for the side edges, a height for the others. */
-/* Along the edge it comes from, the panel is bounded by a width; across it, by a height.
-   `full` is neither: it takes the whole viewport, which is why it also drops the scrim —
-   there is nothing left behind it to dim. */
-const WIDTHS: Record<SidePanelWidth, { side: string; block: string }> = {
+/* One ladder, two axes: `depth` is a width on the side edges and a height on the others,
+   which is why it is not called width. `full` is neither — it takes the whole viewport,
+   and drops the scrim, the border and the rounding with it, since nothing is left behind
+   it to dim or to frame. */
+const DEPTHS: Record<DrawerDepth, { side: string; block: string }> = {
 	xs: { side: "max-w-xs", block: "max-h-56" },
 	sm: { side: "max-w-sm", block: "max-h-72" },
 	md: { side: "max-w-md", block: "max-h-96" },
@@ -61,24 +61,24 @@ const WIDTHS: Record<SidePanelWidth, { side: string; block: string }> = {
 
 /* Logical properties, so start and end follow the writing direction rather than
    meaning left and right. */
-const EDGES: Record<SidePanelEdge, string> = {
+const EDGES: Record<DrawerEdge, string> = {
 	start: "inset-y-0 start-0 h-full w-full rounded-e-lg",
 	end: "inset-y-0 end-0 ms-auto h-full w-full rounded-s-lg",
 	top: "inset-x-0 top-0 w-full rounded-b-lg",
 	bottom: "inset-x-0 bottom-0 mt-auto w-full rounded-t-lg",
 };
 
-export interface SidePanelProps {
+export interface DrawerProps {
 	open: boolean;
 	onClose: () => void;
 	/** Names the panel, and shows as its heading. Required: a drawer says what it is. */
 	title: ReactNode;
 	description?: ReactNode;
-	edge?: SidePanelEdge;
+	edge?: DrawerEdge;
 	/** How far the panel comes in, from the shared ladder. `full` takes the screen. */
-	width?: SidePanelWidth;
+	depth?: DrawerDepth;
 	/** Everything inside that has a size: padding, the heading, the close button. */
-	size?: SidePanelSize;
+	size?: DrawerSize;
 	/** Pinned below the content, for the panel's actions. */
 	footer?: ReactNode;
 	/**
@@ -116,13 +116,13 @@ export interface SidePanelProps {
  * from a logical edge: "end" is the right in English and the left in Arabic, which is
  * what a drawer should do without anyone thinking about it.
  */
-export function SidePanel({
+export function Drawer({
 	open,
 	onClose,
 	title,
 	description,
 	edge = "end",
-	width = "md",
+	depth = "md",
 	size = "md",
 	footer,
 	dismissible = true,
@@ -133,12 +133,12 @@ export function SidePanel({
 	closeOnBackdrop = true,
 	className,
 	children,
-}: SidePanelProps) {
+}: DrawerProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	/* Per instance, not a fixed string: two panels mounted at once would otherwise share
 	   one DOM id, and aria-labelledby would resolve to whichever rendered first. */
 	const headingId = useId();
-	const widths = WIDTHS[width];
+	const depths = DEPTHS[depth];
 	const sizes = SIZES[size];
 	const alongInline = edge === "start" || edge === "end";
 
@@ -162,15 +162,22 @@ export function SidePanel({
 				/* `hidden open:flex`, not plain `flex`: a display utility would override the
 				   browser's own `display: none` for a closed dialog, and the panel would
 				   never go away. */
-				"fixed m-0 hidden max-h-none max-w-none flex-col open:flex",
+				"fixed m-0 hidden flex-col open:flex",
+				/* Unset only the axis the drawer spans, and let `depth` bound the other. Both
+				   have to be unset from the UA stylesheet, which caps a dialog at
+				   calc(100% - 38px) on each — but unsetting them together leaves
+				   `max-h-none` beside the ladder's own `max-h-*`, and tailwind-merge cannot
+				   collapse the pair because those step values are not in its known scale, so
+				   the reset wins and the depth does nothing. */
+				alongInline ? "max-h-none" : "max-w-none",
 				"bg-surface-raised text-text shadow-4",
-				width !== "full" && "border border-border",
+				depth !== "full" && "border border-border",
 				/* No scrim at full: there is nothing left showing behind it to dim. */
-				width !== "full" && SCRIM,
+				depth !== "full" && SCRIM,
 				EDGES[edge],
 				/* A takeover has no outside, so it has no rounded edge either. */
-				width === "full" && "rounded-none",
-				alongInline ? widths.side : widths.block,
+				depth === "full" && "rounded-none",
+				alongInline ? depths.side : depths.block,
 				className,
 			)}
 		>

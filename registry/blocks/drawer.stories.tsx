@@ -4,15 +4,38 @@ import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/components/ui/base/button";
 import { Input } from "@/components/ui/base/input";
 import {
-	SIDE_PANEL_WIDTHS,
-	SidePanel,
-	type SidePanelEdge,
-	type SidePanelWidth,
-} from "@/components/ui/blocks/side-panel";
+	DRAWER_DEPTHS,
+	Drawer,
+	type DrawerEdge,
+	type DrawerDepth,
+} from "@/components/ui/blocks/drawer";
 import { SIZES, type Size } from "@/lib/utils/scales";
 
-/* Enough fields to fill the body, so a panel's height and its scrolling are visible —
-   with two inputs a drawer from the top looks like a bar rather than a form. */
+/* The commonest drawer holds information, not inputs — a record opened beside the list
+   it came from. Long enough that the body's height and its scrolling are visible; with two
+   rows a drawer from the top looks like a bar. */
+function Details() {
+	return (
+		<dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+			{[
+				["Author", "Ada Lovelace"],
+				["Installs", "24,000"],
+				["Swatches", "12"],
+				["Published", "4 March 2026"],
+				["Lowest contrast", "4.8:1"],
+				["Registry path", "@adire/indigo-wax"],
+			].map(([term, value]) => (
+				<div key={term} className="col-span-2 grid grid-cols-subgrid">
+					<dt className="text-muted">{term}</dt>
+					<dd className="text-text">{value}</dd>
+				</div>
+			))}
+		</dl>
+	);
+}
+
+/* A form is what gives a footer something to do, so only the stories about the footer use
+   one. */
 function Fields() {
 	return (
 		<div className="flex flex-col gap-3">
@@ -26,14 +49,53 @@ function Fields() {
 	);
 }
 
+/* The two stories below are about the footer — one because it holds the only way out, the
+   other because its buttons are what `busy` blocks — so each brings its own. */
+function WithFooter({
+	args,
+	...rest
+}: {
+	args: React.ComponentProps<typeof Drawer>;
+} & Partial<React.ComponentProps<typeof Drawer>>) {
+	const [open, setOpen] = useState(false);
+	return (
+		<>
+			<Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
+				Details
+			</Button>
+			<Drawer
+				{...args}
+				{...rest}
+				open={open || Boolean(rest.open)}
+				title="Edit Indigo Wax"
+				onClose={() => setOpen(false)}
+				footer={
+					<>
+						<Button
+							variant="outline"
+							tone="neutral"
+							onClick={() => setOpen(false)}
+						>
+							Cancel
+						</Button>
+						<Button onClick={() => setOpen(false)}>Apply</Button>
+					</>
+				}
+			>
+				<Fields />
+			</Drawer>
+		</>
+	);
+}
+
 const meta = {
-	title: "Blocks/Overlay/SidePanel",
-	component: SidePanel,
+	title: "Blocks/Overlay/Drawer",
+	component: Drawer,
 	args: {
-		title: "Filter palettes",
-		description: "Narrow the list down to what you are looking for.",
+		title: "Indigo Wax",
+		description: "Twelve swatches, published in March.",
 		edge: "end",
-		width: "md",
+		depth: "md",
 		size: "md",
 		dismissible: true,
 		busy: false,
@@ -54,10 +116,11 @@ const meta = {
 			control: "inline-radio",
 			options: ["start", "end", "top", "bottom"],
 		},
-		width: {
+		depth: {
 			control: "select",
-			options: [...SIDE_PANEL_WIDTHS],
-			description: "How far the panel comes in — full takes the whole screen",
+			options: [...DRAWER_DEPTHS],
+			description:
+				"How far it comes in — a width on the sides, a height above and below",
 		},
 		size: {
 			control: "select",
@@ -83,31 +146,15 @@ const meta = {
 		return (
 			<>
 				<Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
-					Filters
+					Details
 				</Button>
-				<SidePanel
-					{...args}
-					open={open}
-					onClose={() => setOpen(false)}
-					footer={
-						<>
-							<Button
-								variant="outline"
-								tone="neutral"
-								onClick={() => setOpen(false)}
-							>
-								Cancel
-							</Button>
-							<Button onClick={() => setOpen(false)}>Apply</Button>
-						</>
-					}
-				>
-					<Fields />
-				</SidePanel>
+				<Drawer {...args} open={open} onClose={() => setOpen(false)}>
+					<Details />
+				</Drawer>
 			</>
 		);
 	},
-} satisfies Meta<typeof SidePanel>;
+} satisfies Meta<typeof Drawer>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -116,42 +163,43 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
 		await expect(
-			await canvas.findByRole("dialog", { name: /Filter palettes/ }),
+			await canvas.findByRole("dialog", { name: /Indigo Wax/ }),
 		).toBeVisible();
 	},
 };
 
 /**
- * How far it comes in: a width on the side edges, a height on the others. `full` is its
- * own story, since it stops being a panel.
+ * How far it comes in, at every step: a width on the side edges, a height on the others.
+ * `full` is on the ladder like the rest — what it does beyond measuring the panel has its
+ * own story below.
  */
 export const Widths: Story = {
 	render: function Render(args) {
-		const [openWidth, setOpenWidth] = useState<SidePanelWidth | null>(null);
+		const [openDepth, setOpenDepth] = useState<DrawerDepth | null>(null);
 		return (
 			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-				{SIDE_PANEL_WIDTHS.filter((width) => width !== "full").map((width) => (
+				{DRAWER_DEPTHS.map((step) => (
 					<Button
-						key={width}
+						key={step}
 						variant="outline"
 						tone="neutral"
-						onClick={() => setOpenWidth(width)}
+						onClick={() => setOpenDepth(step)}
 					>
-						{width}
+						{step}
 					</Button>
 				))}
-				{openWidth && (
-					<SidePanel
+				{openDepth && (
+					<Drawer
 						{...args}
 						open
-						width={openWidth}
-						title={`Filter palettes (${openWidth})`}
-						onClose={() => setOpenWidth(null)}
+						depth={openDepth}
+						title={`Indigo Wax (${openDepth})`}
+						onClose={() => setOpenDepth(null)}
 					>
-						<Fields />
-					</SidePanel>
+						<Details />
+					</Drawer>
 				)}
 			</div>
 		);
@@ -175,15 +223,15 @@ export const Sizes: Story = {
 					</Button>
 				))}
 				{openSize && (
-					<SidePanel
+					<Drawer
 						{...args}
 						open
 						size={openSize}
-						title={`Filter palettes (${openSize})`}
+						title={`Indigo Wax (${openSize})`}
 						onClose={() => setOpenSize(null)}
 					>
-						<Fields />
-					</SidePanel>
+						<Details />
+					</Drawer>
 				)}
 			</div>
 		);
@@ -197,7 +245,7 @@ export const Sizes: Story = {
  */
 export const Edges: Story = {
 	render: function Render(args) {
-		const [openEdge, setOpenEdge] = useState<SidePanelEdge | null>(null);
+		const [openEdge, setOpenEdge] = useState<DrawerEdge | null>(null);
 		return (
 			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
 				{(["start", "end", "top", "bottom"] as const).map((edge) => (
@@ -211,18 +259,65 @@ export const Edges: Story = {
 					</Button>
 				))}
 				{openEdge && (
-					<SidePanel
+					<Drawer
 						{...args}
 						open
 						edge={openEdge}
-						title={`Filter palettes (${openEdge})`}
+						title={`Indigo Wax (${openEdge})`}
 						onClose={() => setOpenEdge(null)}
 					>
-						<Fields />
-					</SidePanel>
+						<Details />
+					</Drawer>
 				)}
 			</div>
 		);
+	},
+};
+
+/**
+ * A footer, for a drawer you submit rather than read. It is pinned below the scrolling
+ * body, so the actions stay reachable however long the form is — which is the whole reason
+ * a form belongs in a drawer rather than a popover.
+ */
+export const WithAForm: Story = {
+	render: function Render(args) {
+		const [open, setOpen] = useState(false);
+		return (
+			<>
+				<Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
+					Details
+				</Button>
+				<Drawer
+					{...args}
+					open={open}
+					title="Edit Indigo Wax"
+					description="Changes publish when you apply them."
+					onClose={() => setOpen(false)}
+					footer={
+						<>
+							<Button
+								variant="outline"
+								tone="neutral"
+								onClick={() => setOpen(false)}
+							>
+								Cancel
+							</Button>
+							<Button onClick={() => setOpen(false)}>Apply</Button>
+						</>
+					}
+				>
+					<Fields />
+				</Drawer>
+			</>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+		await canvas.findByRole("dialog");
+		/* The actions sit outside the scrolling body, so they are reachable without
+		   scrolling to the end of the form. */
+		await expect(canvas.getByRole("button", { name: "Apply" })).toBeVisible();
 	},
 };
 
@@ -232,7 +327,7 @@ export const Edges: Story = {
  * no rounded corner: nothing is left showing behind it to dim or to frame.
  */
 export const FullTakeover: Story = {
-	args: { width: "full" },
+	args: { depth: "full" },
 };
 
 /**
@@ -243,7 +338,7 @@ export const WithoutACloseButton: Story = {
 	args: { showClose: false },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
 		const panel = await canvas.findByRole("dialog");
 		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
 		/* Still leaveable: showClose takes the button away, not the ways out. */
@@ -260,7 +355,7 @@ export const BackdropIgnoresStrayClicks: Story = {
 	args: { closeOnBackdrop: false },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
 		const panel = await canvas.findByRole("dialog");
 		await userEvent.click(panel);
 		await expect(panel).toBeVisible();
@@ -275,9 +370,10 @@ export const BackdropIgnoresStrayClicks: Story = {
  */
 export const MustBeAnswered: Story = {
 	args: { dismissible: false },
+	render: (args) => <WithFooter args={args} />,
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
 		const panel = await canvas.findByRole("dialog");
 		/* dismissible wins over showClose, which the meta leaves true. */
 		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
@@ -295,9 +391,10 @@ export const MustBeAnswered: Story = {
  */
 export const Busy: Story = {
 	args: { busy: true },
+	render: (args) => <WithFooter args={args} />,
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
 		const panel = await canvas.findByRole("dialog");
 		await expect(canvas.getByRole("button", { name: "Close" })).toBeDisabled();
 		/* The footer sits inside the inert subtree, so its actions cannot be activated or
@@ -322,7 +419,7 @@ export const Busy: Story = {
 export const FocusStartsOnTheWayOut: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
 		await canvas.findByRole("dialog");
 		await waitFor(() =>
 			expect(canvas.getByRole("button", { name: "Close" })).toHaveFocus(),
@@ -334,9 +431,9 @@ export const FocusStartsOnTheWayOut: Story = {
 export const NamedForAssistiveTech: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
 		const panel = await canvas.findByRole("dialog");
-		const heading = canvas.getByRole("heading", { name: "Filter palettes" });
+		const heading = canvas.getByRole("heading", { name: "Indigo Wax" });
 		await expect(panel).toHaveAttribute("aria-labelledby", heading.id);
 	},
 };
@@ -348,7 +445,7 @@ export const NamedForAssistiveTech: Story = {
 export const ClosingSyncsStateAndReturnsFocus: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole("button", { name: "Filters" });
+		const trigger = canvas.getByRole("button", { name: "Details" });
 		await userEvent.click(trigger);
 		const panel = await canvas.findByRole("dialog");
 		(panel as HTMLDialogElement).close();
@@ -362,7 +459,7 @@ export const ClosingSyncsStateAndReturnsFocus: Story = {
 export const PageBehindIsInert: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole("button", { name: "Filters" });
+		const trigger = canvas.getByRole("button", { name: "Details" });
 		await userEvent.click(trigger);
 		await canvas.findByRole("dialog");
 		await userEvent.click(trigger, { pointerEventsCheck: 0 });
