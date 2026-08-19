@@ -536,6 +536,127 @@
 		rgba(var(--shadow-hue), calc(var(--depth-alpha) * 3.2));
 }
 
+/* No attribute set — follow the OS. Same declarations as the block above, because
+   CSS cannot share one body between a selector and a media query; the "dark twice"
+   test fails the build if the two ever drift. */
+@media (prefers-color-scheme: dark) {
+	:root:not([data-mode="light"]) {
+		color-scheme: dark;
+
+		--bg: #191010;
+		--bg-subtle: var(--color-foundation-950);
+		--bg-inset: var(--color-foundation-900);
+		--surface: rgba(46, 30, 24, 0.35);
+		--surface-raised: #2b1e17;
+		--overlay: rgba(0, 0, 0, 0.6);
+		--glass-bg: rgba(36, 22, 17, 0.3);
+		--glass-border: rgba(217, 139, 99, 0.2);
+		--card-bg: var(--surface);
+		--card-border: rgba(217, 139, 99, 0.18);
+
+		--text: #eee0d8;
+		--heading: var(--color-foundation-50);
+		--muted: #a4928a;
+		--subtle: var(--color-foundation-400);
+		--disabled: var(--color-foundation-700);
+		--link: var(--accent);
+		--link-hover: var(--accent-strong);
+
+		/* Text items in a set — tabs, crumbs, menu items, segments. One source, so
+			   two components can never drift to different greys. */
+		--nav-item: var(--muted);
+		--nav-item-hover: var(--text);
+		--nav-item-current: var(--accent-strong);
+		/* Text over a photo: the scrim is what makes an unknown image safe. */
+		--media-scrim: rgba(0, 0, 0, 0.5);
+		--on-media: #ffffff;
+
+		--border: var(--color-foundation-800);
+		--border-strong: var(--color-foundation-500);
+		--border-focus: var(--color-primary-400);
+
+		--accent: var(--color-primary-400);
+		--accent-strong: var(--color-primary-300);
+		--accent-soft: rgba(217, 139, 99, 0.16);
+		--on-accent: #191010;
+
+		--secondary: var(--color-secondary-400);
+		--secondary-strong: var(--color-secondary-300);
+		--secondary-soft: color-mix(
+			in srgb,
+			var(--color-secondary-400) 16%,
+			transparent
+		);
+		--on-secondary: var(--color-secondary-950);
+
+		--neutral: var(--color-foundation-300);
+		--neutral-strong: var(--color-foundation-200);
+		--neutral-soft: color-mix(
+			in srgb,
+			var(--color-foundation-400) 16%,
+			transparent
+		);
+		--on-neutral: var(--color-foundation-950);
+
+		--success: var(--color-success-400);
+		--success-strong: var(--color-success-300);
+		--success-soft: color-mix(
+			in srgb,
+			var(--color-success-400) 16%,
+			transparent
+		);
+		--on-success: var(--color-success-950);
+
+		--warning: var(--color-warning-300);
+		--warning-strong: var(--color-warning-200);
+		--warning-soft: color-mix(
+			in srgb,
+			var(--color-warning-400) 16%,
+			transparent
+		);
+		--on-warning: var(--color-warning-950);
+
+		--danger: var(--color-danger-400);
+		--danger-strong: var(--color-danger-300);
+		--danger-soft: color-mix(in srgb, var(--color-danger-400) 16%, transparent);
+		--on-danger: #2b0908;
+
+		--info: var(--color-info-400);
+		--info-strong: var(--color-info-300);
+		--info-soft: color-mix(in srgb, var(--color-info-400) 16%, transparent);
+		--on-info: var(--color-info-950);
+
+		--success-bg: rgba(39, 121, 70, 0.15);
+		--success-border: var(--color-success-800);
+		--success-text: var(--color-success-300);
+		--warning-bg: rgba(176, 109, 23, 0.15);
+		--warning-border: var(--color-warning-800);
+		--warning-text: var(--color-warning-300);
+		--danger-bg: rgba(179, 38, 30, 0.15);
+		--danger-border: var(--color-danger-800);
+		--danger-text: var(--color-danger-300);
+		--info-bg: rgba(37, 107, 156, 0.15);
+		--info-border: var(--color-info-800);
+		--info-text: var(--color-info-300);
+
+		--shadow-hue: 0, 0, 0;
+		--elevation-1: 0 calc(var(--depth-y) * 0.25) calc(var(--depth-blur) * 0.25)
+			rgba(var(--shadow-hue), calc(var(--depth-alpha) * 0.8));
+		--elevation-2: 0 calc(var(--depth-y) * 1) calc(var(--depth-blur) * 1)
+			rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1));
+		--elevation-3: 0 calc(var(--depth-y) * 2.5) calc(var(--depth-blur) * 2.67)
+			rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.2));
+		--elevation-4: 0 calc(var(--depth-y) * 4.5) calc(var(--depth-blur) * 3.83)
+			rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.8));
+		--hover-shadow: 0 calc(var(--depth-y) * 3.5) calc(var(--depth-blur) * 2.7)
+			rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.6));
+		--cta-shadow: 0 calc(var(--depth-y) * 1.5) calc(var(--depth-blur) * 1.5)
+			rgba(var(--shadow-hue), calc(var(--depth-alpha) * 2.4));
+		--cta-hover-shadow: 0 calc(var(--depth-y) * 3) calc(var(--depth-blur) * 2.2)
+			rgba(var(--shadow-hue), calc(var(--depth-alpha) * 3.2));
+	}
+}
+
 /* Expose semantics as Tailwind utilities (bg-accent, text-muted, border-border,
    shadow-cta, rounded-lg, …). `inline` because the values reference vars that
    change with [data-mode]. */

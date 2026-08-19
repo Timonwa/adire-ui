@@ -154,9 +154,14 @@ for (const file of readdirSync(THEMES).sort()) {
 	);
 	const darkAt = code.indexOf('[data-mode="dark"]');
 	const inlineAt = code.lastIndexOf("@theme inline");
+	/* Dark is written twice — once for the attribute, once under prefers-color-scheme.
+	   Read the attribute block only, or the same token arrives twice and the second
+	   copy wins on nothing but source order. */
+	const mediaAt = code.indexOf("@media (prefers-color-scheme");
+	const darkEnd = mediaAt > darkAt ? mediaAt : inlineAt;
 
 	const lightPairs = declarations(code.slice(0, darkAt));
-	const darkPairs = declarations(code.slice(darkAt, inlineAt));
+	const darkPairs = declarations(code.slice(darkAt, darkEnd));
 
 	/* Dark overrides light, the same way the cascade does. */
 	const lightValues = new Map(lightPairs);

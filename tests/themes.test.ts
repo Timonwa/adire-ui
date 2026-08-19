@@ -134,3 +134,37 @@ it("sets color-scheme in both blocks, so native controls follow the theme", () =
 		expect(dark, theme).toContain("color-scheme: dark");
 	}
 });
+
+describe("dark twice", () => {
+	/* Dark is written out twice — once for [data-mode="dark"], once for a visitor who
+	   set no attribute and whose OS asked for dark. CSS cannot share one body between a
+	   selector and a media query, so the copies are what these tests hold together. */
+	const blockAfter = (css: string, marker: string) => {
+		const at = css.indexOf(marker);
+		const open = css.indexOf("{", at);
+		let depth = 0;
+		for (let i = open; i < css.length; i++) {
+			if (css[i] === "{") depth++;
+			else if (css[i] === "}" && --depth === 0) return css.slice(open + 1, i);
+		}
+		return "";
+	};
+	/* All whitespace goes, not just runs of it: the deeper indent makes prettier wrap
+	   a long color-mix() differently in the two copies, which is formatting, not drift. */
+	const declarations = (block: string) =>
+		[...block.matchAll(/(--[a-z0-9-]+|color-scheme):\s*([^;]+);/g)].map(
+			([, name, value]) => `${name}:${value.replace(/\s+/g, "")}`,
+		);
+
+	for (const theme of THEMES) {
+		it(`${theme} carries the same values in both`, () => {
+			const css = stripComments(read(theme));
+			const attribute = declarations(blockAfter(css, '[data-mode="dark"] {'));
+			const preference = declarations(
+				blockAfter(css, ':root:not([data-mode="light"])'),
+			);
+			expect(attribute.length).toBeGreaterThan(50);
+			expect(preference).toEqual(attribute);
+		});
+	}
+});

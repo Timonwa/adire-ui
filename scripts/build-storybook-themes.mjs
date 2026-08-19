@@ -36,7 +36,12 @@ for (const file of readdirSync(THEMES_DIR).sort()) {
 		...declarations(src.slice(0, darkIdx)),
 		...declarations(src.slice(inlineIdx)),
 	];
-	const dark = declarations(src.slice(darkIdx, inlineIdx));
+	/* Stop at the prefers-color-scheme copy of dark, or every declaration lands twice.
+	   The toolbar drives the mode explicitly here, so the OS default is not wanted. */
+	const mediaIdx = src.indexOf("@media (prefers-color-scheme");
+	const dark = declarations(
+		src.slice(darkIdx, mediaIdx > darkIdx ? mediaIdx : inlineIdx),
+	);
 	css += `\n[data-theme="${name}"] {\n${light.join("\n")}\n}\n`;
 	/* Two selectors, because the two attributes land on different elements. The
 	   toolbar puts data-mode on <html> and a comparison story puts data-theme on
