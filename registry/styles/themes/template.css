@@ -21,17 +21,6 @@
    utility names — editing it renames classes. And the DERIVED values are computed
    from the seeds; pinning one to a literal takes that step out of the arithmetic.
 
-   Where the four shipped themes sit, if you want a reference point:
-
-     seed              ember      lilac      ocean      slate      here
-     --radius          0.125rem   0.75rem    0.375rem   0.25rem    0.375rem
-     --spacing         0.27rem    0.25rem    0.234rem   0.219rem   0.25rem
-     --type-root       1.0625rem  1rem       1rem       0.9375rem  1rem
-     --type-ratio      1.2        1.15       1.14       1.12       1.15
-     --prose-leading   1.7        1.65       1.5        1.45       1.6
-     --depth-y         6px        4px        2px        1px        2px
-     --duration-base   250ms      200ms      150ms      120ms      180ms
-
    Run `pnpm check:theme` after editing: it fails on a token you left out and on a
    colour pair that drops below WCAG AA. */
 

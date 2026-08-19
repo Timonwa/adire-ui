@@ -146,6 +146,9 @@ mkdirSync(OUT, { recursive: true });
 const written = [];
 
 for (const file of readdirSync(THEMES).sort()) {
+	/* The template is a neutral starting point, not a look — nobody imports grey
+	   placeholders into Figma as a design system. */
+	if (file === "template.css") continue;
 	if (!file.endsWith(".css")) continue;
 	const name = file.replace(".css", "");
 	const code = readFileSync(join(THEMES, file), "utf8").replace(

@@ -46,11 +46,16 @@ const TYPES = [
 	"typography",
 ];
 
-it("exports one token file per theme", () => {
-	const themes = readdirSync("registry/styles/themes").filter((file) =>
-		file.endsWith(".css"),
+it("exports one token file per theme, and none for the template", () => {
+	/* The template is a neutral to build on, not a look, so it has no design-tool
+	   equivalent — but every real theme must have one or a designer gets a stale set. */
+	const themes = readdirSync("registry/styles/themes")
+		.filter((file) => file.endsWith(".css"))
+		.map((file) => file.replace(".css", ""));
+	const exported = FILES.map((file) => file.replace(".tokens.json", ""));
+	expect(exported.sort()).toEqual(
+		themes.filter((theme) => theme !== "template").sort(),
 	);
-	expect(FILES.length).toBe(themes.length);
 });
 
 for (const file of FILES) {

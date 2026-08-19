@@ -181,8 +181,7 @@ PAIRS = [
 
 """Paths given on the command line are checked instead of the shipped themes, so a
 consumer can run this against a theme of their own."""
-targets = sys.argv[1:] or (sorted(glob.glob('registry/styles/themes/*.css'))
-                           + ['registry/styles/template.css'])
+targets = sys.argv[1:] or sorted(glob.glob('registry/styles/themes/*.css'))
 
 failed = False
 for path in targets:

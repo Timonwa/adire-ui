@@ -45,11 +45,7 @@ const reference = new Set(
 	shipped.flatMap((path) => [...declared(readFileSync(path, "utf8"))]),
 );
 
-/* The template is checked with them: it is the file people copy, so a token it lacks
-   becomes a hole in every theme built on it. */
-const targets = process.argv.slice(2).length
-	? process.argv.slice(2)
-	: [...shipped, "registry/styles/template.css"];
+const targets = process.argv.slice(2).length ? process.argv.slice(2) : shipped;
 
 let failed = false;
 for (const path of targets) {
