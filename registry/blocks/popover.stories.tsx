@@ -8,6 +8,8 @@ import { SIZES, type Size } from "@/lib/utils/scales";
 import {
 	ANCHOR_ALIGNS,
 	ANCHOR_SIDES,
+	type AnchorAlign,
+	type AnchorSide,
 } from "@/components/ui/blocks/overlay-shared";
 
 const meta = {
@@ -59,7 +61,7 @@ const meta = {
 		return (
 			<Popover {...args} open={open} onOpenChange={setOpen}>
 				<div className="flex flex-col gap-2">
-					<Input label="Customer" placeholder="Ada" size="sm" />
+					<Input label="Author" placeholder="Ada Lovelace" size="sm" />
 					<Button size="sm" onClick={() => setOpen(false)}>
 						Apply
 					</Button>
@@ -86,22 +88,123 @@ export const Default: Story = {
 	},
 };
 
-/** Without the heading the panel is bare — its name still reaches assistive tech. */
+/**
+ * Without the heading the panel is bare, and the close button goes with it — they share a
+ * row. Escape and a click outside are then the only ways out, which is enough for a panel
+ * holding one control, and not enough for one holding a form.
+ */
 export const WithoutVisibleLabel: Story = {
 	args: { showLabel: false },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+		const panel = canvas.getByRole("group", { name: "Filter palettes" });
+		/* Named for assistive tech even with nothing on screen saying so. */
+		await expect(panel).toBeVisible();
+		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+	},
 };
 
-/** Prefers the top edge, and still flips if there is no room there. */
-export const AboveTheTrigger: Story = {
-	args: { side: "top" },
+/**
+ * Every edge it can take. Each is a preference rather than a promise: the panel flips to
+ * the opposite edge when there is no room, which is why a story cannot assert where one
+ * lands without owning the space around it.
+ */
+export const Sides: Story = {
+	render: function Render(args) {
+		const [openSide, setOpenSide] = useState<AnchorSide | null>(null);
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+				{ANCHOR_SIDES.map((side) => (
+					<Popover
+						{...args}
+						key={side}
+						side={side}
+						label={`Filter to the ${side}`}
+						open={openSide === side}
+						onOpenChange={(next) => setOpenSide(next ? side : null)}
+						trigger={
+							<Button variant="outline" tone="neutral">
+								{side}
+							</Button>
+						}
+					>
+						<Input label="Author" placeholder="Ada Lovelace" size="sm" />
+					</Popover>
+				))}
+			</div>
+		);
+	},
 };
 
-/** The panel's end edge meets the trigger's, for a control at the end of a row. */
-export const AlignedToTheEnd: Story = {
-	args: { align: "end" },
+/**
+ * Where it sits along that edge. Shown against triggers spread across the row, since
+ * against a single centred trigger all three alignments look alike.
+ */
+export const Aligns: Story = {
+	render: function Render(args) {
+		const [openAlign, setOpenAlign] = useState<AnchorAlign | null>(null);
+		return (
+			<div
+				style={{
+					display: "flex",
+					justifyContent: "space-between",
+					gap: "1rem",
+					width: "32rem",
+				}}
+			>
+				{ANCHOR_ALIGNS.map((align) => (
+					<Popover
+						{...args}
+						key={align}
+						align={align}
+						label={`Filter aligned ${align}`}
+						open={openAlign === align}
+						onOpenChange={(next) => setOpenAlign(next ? align : null)}
+						trigger={
+							<Button variant="outline" tone="neutral">
+								{align}
+							</Button>
+						}
+					>
+						<Input label="Author" placeholder="Ada Lovelace" size="sm" />
+					</Popover>
+				))}
+			</div>
+		);
+	},
 };
 
-/** Panel width and the text inside it. */
+/** The rounding the panel accepts — a popover is small, so it stops short of round. */
+export const Radii: Story = {
+	render: function Render(args) {
+		const [openRadius, setOpenRadius] = useState<
+			(typeof POPOVER_RADII)[number] | null
+		>(null);
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+				{POPOVER_RADII.map((radius) => (
+					<Popover
+						{...args}
+						key={radius}
+						radius={radius}
+						label={`Filter at ${radius}`}
+						open={openRadius === radius}
+						onOpenChange={(next) => setOpenRadius(next ? radius : null)}
+						trigger={
+							<Button variant="outline" tone="neutral">
+								{radius}
+							</Button>
+						}
+					>
+						<Input label="Author" placeholder="Ada Lovelace" size="sm" />
+					</Popover>
+				))}
+			</div>
+		);
+	},
+};
+
 /**
  * Panel width and the text inside it. A popover is not modal, so one trigger per step
  * can sit in a row — open any two to compare them.
@@ -125,7 +228,7 @@ export const Sizes: Story = {
 							</Button>
 						}
 					>
-						<Input label="Customer" placeholder="Ada" size="sm" />
+						<Input label="Author" placeholder="Ada Lovelace" size="sm" />
 					</Popover>
 				))}
 			</div>
@@ -144,7 +247,7 @@ export const PageBehindStaysUsable: Story = {
 		return (
 			<div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
 				<Popover {...args} open={open} onOpenChange={setOpen}>
-					<Input label="Customer" placeholder="Ada" size="sm" />
+					<Input label="Author" placeholder="Ada Lovelace" size="sm" />
 				</Popover>
 				<Button
 					variant="ghost"
@@ -179,9 +282,7 @@ export const FocusMovesIntoThePanel: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-		await expect(
-			canvas.getByRole("textbox", { name: "Customer" }),
-		).toHaveFocus();
+		await expect(canvas.getByRole("textbox", { name: "Author" })).toHaveFocus();
 	},
 };
 

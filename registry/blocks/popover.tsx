@@ -32,14 +32,14 @@ export const POPOVER_RADII = [
 export type PopoverRadius = (typeof POPOVER_RADII)[number];
 export type PopoverSize = Size;
 
-const SIZES: Record<PopoverSize, { panel: string }> = {
-	xs: { panel: "w-48 p-2.5" },
-	sm: { panel: "w-56 p-3" },
-	md: { panel: "w-72 p-4" },
-	lg: { panel: "w-80 p-4" },
-	xl: { panel: "w-96 p-5" },
-	"2xl": { panel: "w-112 p-6" },
-	"3xl": { panel: "w-128 p-7" },
+const SIZES: Record<PopoverSize, { panel: string; close: Size }> = {
+	xs: { panel: "w-48 p-2.5", close: "xs" },
+	sm: { panel: "w-56 p-3", close: "xs" },
+	md: { panel: "w-72 p-4", close: "xs" },
+	lg: { panel: "w-80 p-4", close: "sm" },
+	xl: { panel: "w-96 p-5", close: "sm" },
+	"2xl": { panel: "w-112 p-6", close: "md" },
+	"3xl": { panel: "w-128 p-7", close: "md" },
 };
 
 export interface PopoverProps {
@@ -160,7 +160,7 @@ export function Popover({
 							label={closeLabel}
 							variant="ghost"
 							tone="neutral"
-							size="xs"
+							size={sizes.close}
 							onClick={close}
 						>
 							<svg
