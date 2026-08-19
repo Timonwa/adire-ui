@@ -952,7 +952,7 @@
 			"title": "Anchored overlay (shared)",
 			"description": "The anchoring the non-modal overlays share: a hook that positions a panel against its trigger with Floating UI (flipped when there is no room, shifted when it would leave the screen, capped to the height left, kept in place while anything scrolls), plus outside-click and Escape dismissal and focus return. The panels are popovers, so the top layer — not a z-index — is what stops a scroll box clipping them. Installed with Popover, Tooltip and Menu.",
 			"dependencies": ["@floating-ui/dom"],
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": [],
 			"files": [
 				{
 					"path": "registry/blocks/overlay-shared.tsx",
@@ -1044,7 +1044,6 @@
 				"@adire/busy-shared",
 				"@adire/button",
 				"@adire/cn",
-				"@adire/icon-button",
 				"@adire/modal-shared",
 				"@adire/scales"
 			],
@@ -1063,8 +1062,6 @@
 			"description": "The top layer with nothing in it: a modal surface whose contents are entirely yours, for the cases that are not questions — a photo, an editor, a form too long to be a confirmation. Sizes up to full-viewport, optional padding, and a close button that sticks rather than scrolling away.",
 			"registryDependencies": [
 				"@adire/busy-shared",
-				"@adire/cn",
-				"@adire/icon-button",
 				"@adire/modal-shared",
 				"@adire/scales"
 			],
@@ -1084,7 +1081,6 @@
 			"registryDependencies": [
 				"@adire/busy-shared",
 				"@adire/cn",
-				"@adire/icon-button",
 				"@adire/modal-shared",
 				"@adire/scales"
 			],
@@ -1116,11 +1112,7 @@
 			"type": "registry:ui",
 			"title": "Empty state",
 			"description": "Stands in for content that isn't there — an unfiled list, a search with no matches, a feature not started yet. Owns a soft neutral icon badge (a Lucide inbox by default, replaceable, or droppable), an optional heading promotion, plain/outline/dashed boxes, and the live-region decision for when it replaces content after a fetch.",
-			"registryDependencies": [
-				"@adire/cn",
-				"@adire/icon-badge",
-				"@adire/state-shared"
-			],
+			"registryDependencies": ["@adire/icon-badge", "@adire/state-shared"],
 			"files": [
 				{
 					"path": "registry/blocks/empty-state.tsx",
@@ -1134,11 +1126,7 @@
 			"type": "registry:ui",
 			"title": "Loading state",
 			"description": "Stands in for content still being fetched: a spinner in a polite live region with a label you can announce without showing. Owns the delay — nothing renders until it elapses, so a fetch that resolves quickly never flashes a spinner. For placeholders shaped like the content, use Skeleton instead.",
-			"registryDependencies": [
-				"@adire/cn",
-				"@adire/spinner",
-				"@adire/state-shared"
-			],
+			"registryDependencies": ["@adire/spinner", "@adire/state-shared"],
 			"files": [
 				{
 					"path": "registry/blocks/loading-state.tsx",

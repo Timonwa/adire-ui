@@ -119,6 +119,39 @@ describe("dependencies resolve", () => {
 		}
 		expect([...new Set(missing)]).toEqual([]);
 	});
+
+	it("declares nothing a component does not import", () => {
+		/* The other direction. A declaration nobody imports installs a file the consumer
+		   never asked for and does not need, and there is no error to notice — so the list
+		   only grows. Seven had built up before this checked. */
+		const stale: string[] = [];
+		for (const [path, item] of shipped) {
+			if (!path.endsWith(".tsx") && !path.endsWith(".ts")) continue;
+			if (path.endsWith(".stories.tsx")) continue;
+			const source = readFileSync(path, "utf8");
+			const imported = new Set(
+				[
+					...source.matchAll(
+						/from "@\/(?:components\/ui\/(?:base|blocks|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g,
+					),
+				].map(([, name]) => name),
+			);
+			for (const dependency of item.registryDependencies ?? []) {
+				const name = dependency.replace(/^@[^/]+\//, "");
+				if (imported.has(name)) continue;
+				/* A story shipped by the same item may be the one importing it. */
+				const inSibling = (item.files ?? []).some((file) => {
+					if (!file.path.endsWith(".stories.tsx")) return false;
+					return readFileSync(file.path, "utf8").includes(`/${name}"`);
+				});
+				if (inSibling) continue;
+				stale.push(
+					`${item.name} declares ${dependency}, which it does not import`,
+				);
+			}
+		}
+		expect([...new Set(stale)]).toEqual([]);
+	});
 });
 
 describe("the built output is current", () => {
