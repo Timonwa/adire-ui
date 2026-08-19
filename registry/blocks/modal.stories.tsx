@@ -5,18 +5,26 @@ import { Button } from "@/components/ui/base/button";
 import { Input } from "@/components/ui/base/input";
 import {
 	MODAL_RADII,
-	MODAL_SIZES,
+	MODAL_WIDTHS,
 	Modal,
-	type ModalSize,
+	type ModalWidth,
 } from "@/components/ui/blocks/modal";
+import { SIZES } from "@/lib/utils/scales";
+
+/* A plain SVG as a data URI: the story needs a picture, not a file to ship. */
+const swatch = (w: number, h: number) =>
+	`data:image/svg+xml,${encodeURIComponent(
+		`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="hsl(250 45% 55%)"/></svg>`,
+	)}`;
 
 const meta = {
 	title: "Blocks/Overlay/Modal",
 	component: Modal,
 	args: {
 		label: "Edit palette",
-		size: "lg",
+		width: "lg",
 		radius: "lg",
+		size: "md",
 		padded: true,
 		dismissible: true,
 		busy: false,
@@ -31,13 +39,18 @@ const meta = {
 		onClose: { control: false },
 		children: { control: false },
 		label: { control: "text", description: "Names it for assistive tech" },
-		size: {
+		width: {
 			control: "select",
-			options: [...MODAL_SIZES],
+			options: [...MODAL_WIDTHS],
 		},
 		radius: {
 			control: "select",
 			options: [...MODAL_RADII],
+		},
+		size: {
+			control: "select",
+			options: [...SIZES],
+			description: "Padding, and the close button that goes with it",
 		},
 		padded: { control: "boolean" },
 		dismissible: {
@@ -95,16 +108,58 @@ export const Default: Story = {
 };
 
 /**
- * Every width the panel takes, from a one-field task up to `full`, which is nearly the
- * whole viewport. One at a time: a modal owns the top layer, so they cannot be lined
- * up side by side the way a button ladder can.
+ * Every width the panel takes, from a one-field task to the widest step. One at a time:
+ * a modal owns the top layer, so they cannot be lined up side by side the way a button
+ * ladder can. A panel that takes the whole screen is a side panel at `full`, not this.
  */
-export const Sizes: Story = {
+export const Widths: Story = {
 	render: function Render(args) {
-		const [openSize, setOpenSize] = useState<ModalSize | null>(null);
+		const [openWidth, setOpenWidth] = useState<ModalWidth | null>(null);
 		return (
 			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-				{MODAL_SIZES.map((size) => (
+				{MODAL_WIDTHS.map((width) => (
+					<Button
+						key={width}
+						variant="outline"
+						tone="neutral"
+						onClick={() => setOpenWidth(width)}
+					>
+						{width}
+					</Button>
+				))}
+				{openWidth && (
+					<Modal
+						{...args}
+						open
+						width={openWidth}
+						label={`Modal at ${openWidth}`}
+						onClose={() => setOpenWidth(null)}
+					>
+						<div className="flex flex-col gap-3">
+							<h2 className="font-semibold text-heading text-lg">
+								width={openWidth}
+							</h2>
+							<Input label="Author" defaultValue="Ada Lovelace" />
+							<div className="flex justify-end">
+								<Button onClick={() => setOpenWidth(null)}>Done</Button>
+							</div>
+						</div>
+					</Modal>
+				)}
+			</div>
+		);
+	},
+};
+
+/** Padding, and the close button sized to match it, at every step. */
+export const Sizes: Story = {
+	render: function Render(args) {
+		const [openSize, setOpenSize] = useState<(typeof SIZES)[number] | null>(
+			null,
+		);
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+				{SIZES.map((size) => (
 					<Button
 						key={size}
 						variant="outline"
@@ -122,15 +177,7 @@ export const Sizes: Story = {
 						label={`Modal at ${openSize}`}
 						onClose={() => setOpenSize(null)}
 					>
-						<div className="flex flex-col gap-3">
-							<h2 className="font-semibold text-heading text-lg">
-								size={openSize}
-							</h2>
-							<Input label="Author" defaultValue="Ada Lovelace" />
-							<div className="flex justify-end">
-								<Button onClick={() => setOpenSize(null)}>Done</Button>
-							</div>
-						</div>
+						<p className="text-muted">Padding, and the close button with it.</p>
 					</Modal>
 				)}
 			</div>
@@ -138,32 +185,110 @@ export const Sizes: Story = {
 	},
 };
 
-/** A narrow panel, for a task with one or two fields. */
-export const Small: Story = {
-	args: { size: "sm" },
-};
-
-/** Nearly the whole viewport, for a canvas or an editor. */
-export const FullScreen: Story = {
-	args: { size: "full" },
-};
-
-/** Unpadded, for content that should reach the edges — a photo, a map, a table. */
-export const Unpadded: Story = {
-	args: { padded: false, radius: "xl" },
-};
-
-/** A modal that has to be answered rather than dismissed keeps its backdrop inert. */
-export const BackdropDoesNotClose: Story = {
-	args: { closeOnBackdrop: false },
+/** The rounding the panel accepts — a modal never goes fully round. */
+export const Radii: Story = {
+	render: function Render(args) {
+		const [openRadius, setOpenRadius] = useState<
+			(typeof MODAL_RADII)[number] | null
+		>(null);
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+				{MODAL_RADII.map((radius) => (
+					<Button
+						key={radius}
+						variant="outline"
+						tone="neutral"
+						onClick={() => setOpenRadius(radius)}
+					>
+						{radius}
+					</Button>
+				))}
+				{openRadius && (
+					<Modal
+						{...args}
+						open
+						radius={openRadius}
+						label={`Modal at ${openRadius}`}
+						onClose={() => setOpenRadius(null)}
+					>
+						<p className="text-muted">{`radius=${openRadius}`}</p>
+					</Modal>
+				)}
+			</div>
+		);
+	},
 };
 
 /**
- * Nothing dismisses it — no close button, no backdrop, no Escape — for a modal that has
- * to be finished rather than abandoned. Whatever is inside owns the only way out, so it
+ * Unpadded, for content that owns the whole surface: a photo, a map, a video. The panel's
+ * own padding would draw a frame around it, and the close button hangs over the content
+ * rather than beside it — which is why it is placed by the composition and not the panel.
+ */
+export const Unpadded: Story = {
+	args: { padded: false, radius: "xl", width: "xl" },
+	render: function Render(args) {
+		const [open, setOpen] = useState(false);
+		return (
+			<>
+				<Button onClick={() => setOpen(true)}>Open modal</Button>
+				<Modal {...args} open={open} onClose={() => setOpen(false)}>
+					<img
+						src={swatch(1200, 800)}
+						alt="Indigo cloth drying on a line"
+						className="block h-auto w-full"
+					/>
+					<p className="bg-media-scrim p-4 text-on-media text-sm">
+						Indigo Wax — twelve swatches, dipped four times.
+					</p>
+				</Modal>
+			</>
+		);
+	},
+};
+
+/**
+ * No close button, but still dismissible by the backdrop and Escape — for content that
+ * provides its own way out, so a second one would be redundant.
+ */
+export const WithoutACloseButton: Story = {
+	args: { showClose: false },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+		const modal = await canvas.findByRole("dialog");
+		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+		/* Still leaveable: showClose takes the button away, not the ways out. */
+		await userEvent.click(modal);
+		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+	},
+};
+
+/**
+ * A stray click on the backdrop no longer discards the work inside. The close button and
+ * Escape still work — this prop guards against the accident, not against leaving. For a
+ * modal that must not be left at all, use `dismissible`.
+ */
+export const BackdropIgnoresStrayClicks: Story = {
+	args: { closeOnBackdrop: false },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+		const modal = await canvas.findByRole("dialog");
+		/* The backdrop is the dialog element itself — a click that lands on it and not on
+		   anything inside it. */
+		await userEvent.click(modal);
+		await expect(modal).toBeVisible();
+		/* Escape still works: this prop is about the backdrop alone. */
+		await expect(canvas.getByRole("button", { name: "Close" })).toBeVisible();
+	},
+};
+
+/**
+ * Nothing dismisses it — no close button, no backdrop, no Escape — for a panel that has
+ * to be resolved rather than abandoned. Whatever is inside owns the only way out, so it
  * must offer one.
  */
-export const MustBeFinished: Story = {
+export const MustBeAnswered: Story = {
 	args: { dismissible: false },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -203,6 +328,40 @@ export const Busy: Story = {
    — a spy, or the data it operates on. A story that sets a prop in order to show
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Focus starts where you mark it. `showModal()` focuses the first `autofocus` element, but
+ * React sets that attribute at mount, so an element already in the tree when the panel
+ * opens is never focused by it — `data-initial-focus` is what the panel looks for instead.
+ * Without it the platform focuses the first focusable thing inside, which is usually right.
+ */
+export const FocusStartsWhereMarked: Story = {
+	render: function Render(args) {
+		const [open, setOpen] = useState(false);
+		return (
+			<>
+				<Button onClick={() => setOpen(true)}>Open modal</Button>
+				<Modal {...args} open={open} onClose={() => setOpen(false)}>
+					<div className="flex flex-col gap-3">
+						<Input label="Author" defaultValue="Ada Lovelace" />
+						<Input
+							label="Installs"
+							defaultValue="24,000"
+							data-initial-focus=""
+						/>
+					</div>
+				</Modal>
+			</>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+		await canvas.findByRole("dialog");
+		/* The second field, not the first: the mark decides, not the order. */
+		await expect(canvas.getByLabelText("Installs")).toHaveFocus();
+	},
+};
 
 /** Named, so it is not announced as an anonymous "dialog". */
 export const NamedForAssistiveTech: Story = {

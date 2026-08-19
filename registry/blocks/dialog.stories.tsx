@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/base/button";
 import {
 	DIALOG_TONES,
+	DIALOG_RADII,
 	DIALOG_WIDTHS,
 	type DialogTone,
 	type DialogWidth,
@@ -31,6 +32,7 @@ const meta = {
 		tone: "primary",
 		size: "md",
 		width: "md",
+		radius: "lg",
 		dismissible: true,
 		open: false,
 		onClose: fn(),
@@ -57,6 +59,11 @@ const meta = {
 			control: "select",
 			options: [...DIALOG_WIDTHS],
 			description: "How wide the panel may get — independent of size",
+		},
+		radius: {
+			control: "select",
+			options: [...DIALOG_RADII],
+			description: "The panel's rounding, from the theme's ladder",
 		},
 		size: {
 			control: "select",
@@ -116,6 +123,111 @@ export const Default: Story = {
 	},
 };
 
+/**
+ * How wide the panel may get, at every step, with the type held at md throughout: room to
+ * explain is not the same as bigger words. `full` is the viewport less a modal's margin.
+ */
+export const Widths: Story = {
+	render: function Render(args) {
+		const [openWidth, setOpenWidth] = useState<DialogWidth | null>(null);
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+				{DIALOG_WIDTHS.map((width) => (
+					<Button
+						key={width}
+						variant="outline"
+						tone="neutral"
+						onClick={() => setOpenWidth(width)}
+					>
+						{width}
+					</Button>
+				))}
+				{openWidth && (
+					<Dialog
+						{...args}
+						open
+						width={openWidth}
+						size="md"
+						title={`Publish the “Indigo Wax” palette? (${openWidth})`}
+						onClose={() => setOpenWidth(null)}
+						onConfirm={() => setOpenWidth(null)}
+					/>
+				)}
+			</div>
+		);
+	},
+};
+
+/**
+ * Type and padding, at every step — the panel's width is `width` and does not move with
+ * it. One at a time, since a dialog owns the top layer.
+ */
+export const Sizes: Story = {
+	render: function Render(args) {
+		const [openSize, setOpenSize] = useState<DialogSize | null>(null);
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+				{SIZES.map((size) => (
+					<Button
+						key={size}
+						variant="outline"
+						tone="neutral"
+						onClick={() => setOpenSize(size)}
+					>
+						{size}
+					</Button>
+				))}
+				{openSize && (
+					<Dialog
+						{...args}
+						open
+						size={openSize}
+						title={`Publish the “Indigo Wax” palette? (${openSize})`}
+						onClose={() => setOpenSize(null)}
+						onConfirm={() => setOpenSize(null)}
+					/>
+				)}
+			</div>
+		);
+	},
+};
+
+/**
+ * The rounding the panel accepts — a dialog never goes fully round, so the ladder stops
+ * short of it. The theme decides what each step is worth.
+ */
+export const Radii: Story = {
+	render: function Render(args) {
+		const [openRadius, setOpenRadius] = useState<
+			(typeof DIALOG_RADII)[number] | null
+		>(null);
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+				{DIALOG_RADII.map((radius) => (
+					<Button
+						key={radius}
+						variant="outline"
+						tone="neutral"
+						onClick={() => setOpenRadius(radius)}
+					>
+						{radius}
+					</Button>
+				))}
+				{openRadius && (
+					<Dialog
+						{...args}
+						open
+						radius={openRadius}
+						title={`Publish the “Indigo Wax” palette? (${openRadius})`}
+						onClose={() => setOpenRadius(null)}
+						onConfirm={() => setOpenRadius(null)}
+					/>
+				)}
+			</div>
+		);
+	},
+};
+
 /** More than a sentence: what the answer actually covers. */
 export const WithBody: Story = {
 	args: {
@@ -126,54 +238,6 @@ export const WithBody: Story = {
 				<li>A contrast report for every pairing</li>
 			</ul>
 		),
-	},
-};
-
-/** The confirm button waits while the action runs, and cannot be pressed again. */
-export const Confirming: Story = {
-	args: { confirming: true },
-	play: async ({ args, canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-		const dialog = await canvas.findByRole("dialog");
-
-		/* Every way out is shut while the action runs: dismissing mid-flight would
-		   abandon work the caller has already started. */
-		await expect(canvas.getByRole("button", { name: "Cancel" })).toBeDisabled();
-		await expect(canvas.getByRole("button", { name: "Close" })).toBeDisabled();
-
-		/* Escape leaves it standing, and so does a click on the backdrop — which is the
-		   dialog element itself, since the backdrop is not an element of its own. */
-		await userEvent.keyboard("{Escape}");
-		await expect(dialog).toBeVisible();
-		await userEvent.click(dialog);
-		await expect(dialog).toBeVisible();
-		await expect(args.onClose).not.toHaveBeenCalled();
-	},
-};
-
-/**
- * A decision with no way around it: no close button, no backdrop click, and Escape
- * does nothing. The two answers in the footer are the only exits, which is the point —
- * use it where deferring the choice would leave the app in a state it cannot render.
- */
-export const MustBeAnswered: Story = {
-	args: {
-		dismissible: false,
-		title: "Two themes claim the same name",
-		description:
-			"“Indigo Wax” already exists in this registry. Replace it, or keep both and rename.",
-		confirmLabel: "Replace it",
-		cancelLabel: "Keep both",
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-		const dialog = canvas.getByRole("dialog");
-		/* No close button offered, and Escape leaves it standing. */
-		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
-		await userEvent.keyboard("{Escape}");
-		await expect(dialog).toBeVisible();
 	},
 };
 
@@ -297,71 +361,84 @@ export const Acknowledgement: Story = {
 };
 
 /**
- * How wide the panel may get, at every step, with the type held at md throughout: room to
- * explain is not the same as bigger words. `full` is the viewport less a modal's margin.
+ * No close button, but still dismissible by the backdrop and Escape — for a question whose
+ * answers are the way out, so a third control in the corner only adds noise.
  */
-export const Widths: Story = {
-	render: function Render(args) {
-		const [openWidth, setOpenWidth] = useState<DialogWidth | null>(null);
-		return (
-			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-				{DIALOG_WIDTHS.map((width) => (
-					<Button
-						key={width}
-						variant="outline"
-						tone="neutral"
-						onClick={() => setOpenWidth(width)}
-					>
-						{width}
-					</Button>
-				))}
-				{openWidth && (
-					<Dialog
-						{...args}
-						open
-						width={openWidth}
-						size="md"
-						title={`Publish the “Indigo Wax” palette? (${openWidth})`}
-						onClose={() => setOpenWidth(null)}
-						onConfirm={() => setOpenWidth(null)}
-					/>
-				)}
-			</div>
-		);
+export const WithoutACloseButton: Story = {
+	args: { showClose: false },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+		const dialog = await canvas.findByRole("dialog");
+		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+		/* Still leaveable: showClose takes the button away, not the ways out. */
+		await userEvent.click(dialog);
+		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
 	},
 };
 
 /**
- * Type and padding, at every step — the panel's width is `width` and does not move with
- * it. One at a time, since a dialog owns the top layer.
+ * A stray click on the backdrop no longer discards the question. The close button and
+ * Escape still work — this prop guards against the accident, not against leaving. For a
+ * dialog that must not be left at all, use `dismissible`.
  */
-export const Sizes: Story = {
-	render: function Render(args) {
-		const [openSize, setOpenSize] = useState<DialogSize | null>(null);
-		return (
-			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-				{SIZES.map((size) => (
-					<Button
-						key={size}
-						variant="outline"
-						tone="neutral"
-						onClick={() => setOpenSize(size)}
-					>
-						{size}
-					</Button>
-				))}
-				{openSize && (
-					<Dialog
-						{...args}
-						open
-						size={openSize}
-						title={`Publish the “Indigo Wax” palette? (${openSize})`}
-						onClose={() => setOpenSize(null)}
-						onConfirm={() => setOpenSize(null)}
-					/>
-				)}
-			</div>
-		);
+export const BackdropIgnoresStrayClicks: Story = {
+	args: { closeOnBackdrop: false },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+		const dialog = await canvas.findByRole("dialog");
+		await userEvent.click(dialog);
+		await expect(dialog).toBeVisible();
+		await expect(canvas.getByRole("button", { name: "Close" })).toBeVisible();
+	},
+};
+
+/**
+ * A decision with no way around it: no close button, no backdrop click, and Escape
+ * does nothing. The two answers in the footer are the only exits, which is the point —
+ * use it where deferring the choice would leave the app in a state it cannot render.
+ */
+export const MustBeAnswered: Story = {
+	args: {
+		dismissible: false,
+		title: "Two themes claim the same name",
+		description:
+			"“Indigo Wax” already exists in this registry. Replace it, or keep both and rename.",
+		confirmLabel: "Replace it",
+		cancelLabel: "Keep both",
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+		const dialog = canvas.getByRole("dialog");
+		/* No close button offered, and Escape leaves it standing. */
+		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+		await userEvent.keyboard("{Escape}");
+		await expect(dialog).toBeVisible();
+	},
+};
+
+/** The confirm button waits while the action runs, and cannot be pressed again. */
+export const Confirming: Story = {
+	args: { confirming: true },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+		const dialog = await canvas.findByRole("dialog");
+
+		/* Every way out is shut while the action runs: dismissing mid-flight would
+		   abandon work the caller has already started. */
+		await expect(canvas.getByRole("button", { name: "Cancel" })).toBeDisabled();
+		await expect(canvas.getByRole("button", { name: "Close" })).toBeDisabled();
+
+		/* Escape leaves it standing, and so does a click on the backdrop — which is the
+		   dialog element itself, since the backdrop is not an element of its own. */
+		await userEvent.keyboard("{Escape}");
+		await expect(dialog).toBeVisible();
+		await userEvent.click(dialog);
+		await expect(dialog).toBeVisible();
+		await expect(args.onClose).not.toHaveBeenCalled();
 	},
 };
 
@@ -391,7 +468,7 @@ export const FocusStartsOnTheSafeAnswer: Story = {
  * Named by its own heading and described by its consequence — so a screen reader
  * reads the question and what confirming does, without hunting for either.
  */
-export const NamedAndDescribed: Story = {
+export const NamedForAssistiveTech: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
