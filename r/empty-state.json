@@ -4,7 +4,6 @@
   "title": "Empty state",
   "description": "Stands in for content that isn't there — an unfiled list, a search with no matches, a feature not started yet. Owns a soft neutral icon badge (a Lucide inbox by default, replaceable, or droppable), an optional heading promotion, plain/outline/dashed boxes, and the live-region decision for when it replaces content after a fetch.",
   "registryDependencies": [
-    "@adire/cn",
     "@adire/icon-badge",
     "@adire/state-shared"
   ],

@@ -4,7 +4,6 @@
   "title": "Loading state",
   "description": "Stands in for content still being fetched: a spinner in a polite live region with a label you can announce without showing. Owns the delay — nothing renders until it elapses, so a fetch that resolves quickly never flashes a spinner. For placeholders shaped like the content, use Skeleton instead.",
   "registryDependencies": [
-    "@adire/cn",
     "@adire/spinner",
     "@adire/state-shared"
   ],

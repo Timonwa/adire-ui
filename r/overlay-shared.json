@@ -6,9 +6,7 @@
   "dependencies": [
     "@floating-ui/dom"
   ],
-  "registryDependencies": [
-    "@adire/cn"
-  ],
+  "registryDependencies": [],
   "files": [
     {
       "path": "registry/blocks/overlay-shared.tsx",
