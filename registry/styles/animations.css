@@ -170,3 +170,135 @@
 		}
 	}
 }
+
+/* --- Overlays arriving and leaving ---
+   An overlay that appears instantly reads as a jump, and one that vanishes reads as a
+   glitch — the leaving matters more, because the eye has nothing to follow.
+
+   Both native mechanisms animate the same way, and neither needs JavaScript:
+   `transition-behavior: allow-discrete` lets `display` and `overlay` transition in
+   discrete steps, which is what keeps the element painted through its exit instead of
+   disappearing the moment it closes. `@starting-style` supplies the state to animate
+   from on the way in, since an element that was `display: none` has no previous state
+   to interpolate against.
+
+   Reduced motion is handled once in base.css, which collapses every transition and
+   animation to near-zero — so nothing here needs a media query of its own. */
+@layer base {
+	/* A dialog: modal, dialog and drawer. */
+	dialog {
+		transition:
+			opacity var(--duration-base, 200ms) var(--ease-out-expo, ease),
+			translate var(--duration-base, 200ms) var(--ease-out-expo, ease),
+			scale var(--duration-base, 200ms) var(--ease-out-expo, ease),
+			display var(--duration-base, 200ms) allow-discrete,
+			overlay var(--duration-base, 200ms) allow-discrete;
+		opacity: 0;
+	}
+
+	dialog[open] {
+		opacity: 1;
+	}
+
+	/* The scrim fades with it rather than snapping away underneath. */
+	dialog::backdrop {
+		transition:
+			opacity var(--duration-base, 200ms) var(--ease-out-expo, ease),
+			display var(--duration-base, 200ms) allow-discrete,
+			overlay var(--duration-base, 200ms) allow-discrete;
+		opacity: 0;
+	}
+
+	dialog[open]::backdrop {
+		opacity: 1;
+	}
+
+	@starting-style {
+		dialog[open] {
+			opacity: 0;
+		}
+
+		dialog[open]::backdrop {
+			opacity: 0;
+		}
+	}
+
+	/* A centred panel grows into place; a drawer slides in from the edge it is pinned
+	   to, which is what tells the reader where it came from and where it will go back
+	   to. `data-edge` is on the element for exactly this. */
+	dialog:not([data-edge]) {
+		scale: 0.96;
+	}
+
+	dialog:not([data-edge])[open] {
+		scale: 1;
+	}
+
+	@starting-style {
+		dialog:not([data-edge])[open] {
+			scale: 0.96;
+		}
+	}
+
+	dialog[data-edge="start"] {
+		translate: -100% 0;
+	}
+
+	dialog[data-edge="end"] {
+		translate: 100% 0;
+	}
+
+	dialog[data-edge="top"] {
+		translate: 0 -100%;
+	}
+
+	dialog[data-edge="bottom"] {
+		translate: 0 100%;
+	}
+
+	dialog[data-edge][open] {
+		translate: 0 0;
+	}
+
+	@starting-style {
+		dialog[data-edge="start"][open] {
+			translate: -100% 0;
+		}
+
+		dialog[data-edge="end"][open] {
+			translate: 100% 0;
+		}
+
+		dialog[data-edge="top"][open] {
+			translate: 0 -100%;
+		}
+
+		dialog[data-edge="bottom"][open] {
+			translate: 0 100%;
+		}
+	}
+
+	/* A popover: popover, menu, dropdown and tooltip. Anchored to a trigger, so it grows
+	   from where it is rather than sliding. */
+	[popover] {
+		transition:
+			opacity var(--duration-fast, 120ms) var(--ease-out-expo, ease),
+			scale var(--duration-fast, 120ms) var(--ease-out-expo, ease),
+			display var(--duration-fast, 120ms) allow-discrete,
+			overlay var(--duration-fast, 120ms) allow-discrete;
+		opacity: 0;
+		scale: 0.98;
+	}
+
+	[popover]:popover-open {
+		opacity: 1;
+		scale: 1;
+	}
+
+	@starting-style {
+		[popover]:popover-open {
+			opacity: 0;
+			scale: 0.98;
+		}
+	}
+}

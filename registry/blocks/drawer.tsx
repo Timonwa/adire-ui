@@ -148,6 +148,9 @@ export function Drawer({
 		<dialog
 			ref={dialogRef}
 			aria-labelledby={headingId}
+			/* Read by the stylesheet, which slides the drawer in from the edge it is pinned
+			   to — so it goes back the way it came rather than fading on the spot. */
+			data-edge={edge}
 			onClick={(event) =>
 				dismissible && !busy && closeOnBackdrop && backdropClose(event, onClose)
 			}
