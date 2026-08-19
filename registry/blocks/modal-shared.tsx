@@ -192,6 +192,14 @@ export interface ModalPanelProps extends PanelAxes {
 	/** Extra padding classes when the caller lays out its own regions. */
 	padding?: string;
 	/**
+	 * Where the panel sits and how it is bounded, for a composition that is not a centred
+	 * box — a drawer pinned to an edge. Replaces the floating-panel geometry entirely,
+	 * including the width ladder, so a caller passing this owns its own measure.
+	 */
+	layout?: string;
+	/** Anything the composition needs on the dialog itself, like a data attribute. */
+	dialogProps?: Record<string, string | undefined>;
+	/**
 	 * Given the close button to place, or null when the panel cannot be dismissed. The
 	 * panel decides whether there is one and how big; the composition decides where.
 	 */
@@ -214,6 +222,8 @@ export function ModalPanel({
 	closeLabel = "Close",
 	closeOnBackdrop = true,
 	padding,
+	layout,
+	dialogProps,
 	className,
 	children,
 }: ModalPanelProps) {
@@ -237,15 +247,22 @@ export function ModalPanel({
 			onCancel={(event) => {
 				if (!dismissible || busy) event.preventDefault();
 			}}
+			{...dialogProps}
 			className={cn(
 				/* `hidden open:flex`, not plain `flex`: a display utility would override the
 				   browser's own `display: none` for a closed dialog, and the panel would
 				   never go away. */
-				"relative m-auto hidden max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] flex-col overflow-auto open:flex",
-				"border border-border bg-surface-raised text-text shadow-4",
-				SCRIM,
-				PANEL_WIDTH[width],
-				RADII[radius],
+				"relative hidden flex-col overflow-auto open:flex",
+				"bg-surface-raised text-text",
+				/* A centred box unless the composition says otherwise. Its own geometry and
+				   its width come together: a caller that replaces one replaces both. */
+				layout ??
+					cn(
+						"m-auto max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] border border-border shadow-4",
+						SCRIM,
+						PANEL_WIDTH[width],
+						RADII[radius],
+					),
 				padding ?? sizes.pad,
 				className,
 			)}

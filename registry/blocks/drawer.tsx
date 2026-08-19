@@ -1,20 +1,15 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useId } from "react";
 import type { ReactNode } from "react";
-import { IconButton } from "@/components/ui/base/icon-button";
 import { BusyWrap } from "@/components/ui/blocks/busy-shared";
 import {
-	backdropClose,
-	useModalDialog,
+	ModalPanel,
+	PANEL_WIDTHS,
+	type PanelAxes,
 } from "@/components/ui/blocks/modal-shared";
 import { cn } from "@/lib/utils/cn";
-import {
-	PANEL_WIDTHS,
-	SCRIM,
-	type PanelWidth,
-	type Size,
-} from "@/lib/utils/scales";
+import { SCRIM, type Size } from "@/lib/utils/scales";
 
 export type DrawerEdge = "start" | "end" | "top" | "bottom";
 export type DrawerSize = Size;
@@ -68,37 +63,19 @@ const EDGES: Record<DrawerEdge, string> = {
 	bottom: "inset-x-0 bottom-0 mt-auto w-full rounded-t-lg",
 };
 
-export interface DrawerProps {
+export interface DrawerProps extends PanelAxes {
 	open: boolean;
 	onClose: () => void;
-	/** Names the panel, and shows as its heading. Required: a drawer says what it is. */
+	/** Names the drawer, and shows as its heading. Required: a drawer says what it is. */
 	title: ReactNode;
 	description?: ReactNode;
 	edge?: DrawerEdge;
-	/** How far the panel comes in, from the shared ladder. `full` takes the screen. */
+	/** How far it comes in: a width on the side edges, a height on the others. */
 	depth?: DrawerDepth;
-	/** Everything inside that has a size: padding, the heading, the close button. */
-	size?: DrawerSize;
-	/** Pinned below the content, for the panel's actions. */
+	/** Pinned below the body, for the drawer's actions. */
 	footer?: ReactNode;
-	/**
-	 * Set false when the panel must be finished rather than abandoned: no close button,
-	 * no backdrop click, and Escape does nothing. What is inside then owns the only way
-	 * out, so give it one.
-	 */
-	dismissible?: boolean;
-	/**
-	 * Something inside is running. Locks every way out — the close button, the backdrop
-	 * and Escape — so a form cannot be half-saved and the panel gone.
-	 */
-	busy?: boolean;
 	/** Announced while `busy`, and the title on the layer over the blocked content. */
 	busyLabel?: string;
-	/** Defaults to `dismissible`, and is ignored when that is false. */
-	showClose?: boolean;
-	closeLabel?: string;
-	closeOnBackdrop?: boolean;
-	className?: string;
 	children: ReactNode;
 }
 
@@ -125,47 +102,34 @@ export function Drawer({
 	depth = "md",
 	size = "md",
 	footer,
-	dismissible = true,
 	busy = false,
 	busyLabel = "Working…",
-	showClose = dismissible,
-	closeLabel = "Close",
-	closeOnBackdrop = true,
 	className,
 	children,
+	...panel
 }: DrawerProps) {
-	const dialogRef = useRef<HTMLDialogElement>(null);
-	/* Per instance, not a fixed string: two panels mounted at once would otherwise share
+	/* Per instance, not a fixed string: two drawers mounted at once would otherwise share
 	   one DOM id, and aria-labelledby would resolve to whichever rendered first. */
 	const headingId = useId();
 	const depths = DEPTHS[depth];
 	const sizes = SIZES[size];
 	const alongInline = edge === "start" || edge === "end";
 
-	useModalDialog(dialogRef, open, onClose);
-
 	return (
-		<dialog
-			ref={dialogRef}
-			aria-labelledby={headingId}
+		<ModalPanel
+			{...panel}
+			open={open}
+			onClose={onClose}
+			size={size}
+			busy={busy}
+			labelledBy={headingId}
 			/* Read by the stylesheet, which slides the drawer in from the edge it is pinned
 			   to — so it goes back the way it came rather than fading on the spot. */
-			data-edge={edge}
-			onClick={(event) =>
-				dismissible && !busy && closeOnBackdrop && backdropClose(event, onClose)
-			}
-			/* The platform fires cancel for Escape; preventing it is what holds a panel
-			   that must be finished, or one whose work is already under way. */
-			onCancel={(event) => {
-				if (!dismissible || busy) event.preventDefault();
-			}}
-			/* max-w-none and m-0 undo the centring a dialog does by default: a drawer is
-			   pinned to an edge, not floated in the middle. */
-			className={cn(
-				/* `hidden open:flex`, not plain `flex`: a display utility would override the
-				   browser's own `display: none` for a closed dialog, and the panel would
-				   never go away. */
-				"fixed m-0 hidden flex-col open:flex",
+			dialogProps={{ "data-edge": edge }}
+			/* The drawer's own geometry, in place of the panel's centred box: pinned to an
+			   edge rather than floated, and bounded on one axis by `depth`. */
+			layout={cn(
+				"fixed m-0 shadow-4",
 				/* Unset only the axis the drawer spans, and let `depth` bound the other. Both
 				   have to be unset from the UA stylesheet, which caps a dialog at
 				   calc(100% - 38px) on each — but unsetting them together leaves
@@ -173,83 +137,69 @@ export function Drawer({
 				   collapse the pair because those step values are not in its known scale, so
 				   the reset wins and the depth does nothing. */
 				alongInline ? "max-h-none" : "max-w-none",
-				"bg-surface-raised text-text shadow-4",
-				depth !== "full" && "border border-border",
-				/* No scrim at full: there is nothing left showing behind it to dim. */
-				depth !== "full" && SCRIM,
 				EDGES[edge],
-				/* A takeover has no outside, so it has no rounded edge either. */
-				depth === "full" && "rounded-none",
 				alongInline ? depths.side : depths.block,
-				className,
+				/* A takeover meets every edge of the screen, so it keeps no border, no rounded
+				   corner and no scrim — nothing is left behind it to frame or to dim. */
+				depth === "full" ? "rounded-none" : cn("border border-border", SCRIM),
 			)}
+			/* Each region carries its own padding, so the panel adds none. */
+			padding="p-0"
+			className={className}
 		>
-			<div
-				className={cn(
-					"flex items-start justify-between gap-4 border-b border-border",
-					sizes.pad,
-				)}
-			>
-				<div className="flex min-w-0 flex-col gap-1">
-					<h2
-						id={headingId}
-						className={cn("font-semibold text-heading", sizes.title)}
-					>
-						{title}
-					</h2>
-					{description && (
-						<p className={cn("text-muted", sizes.description)}>{description}</p>
-					)}
-				</div>
-				{dismissible && showClose && (
-					<IconButton
-						label={closeLabel}
-						variant="ghost"
-						tone="neutral"
-						size={sizes.close}
-						disabled={busy}
-						onClick={onClose}
-						data-initial-focus=""
-						className="shrink-0"
-					>
-						<svg
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="2"
-							strokeLinecap="round"
-							strokeLinejoin="round"
-							aria-hidden="true"
-						>
-							<path d="M18 6 6 18" />
-							<path d="m6 6 12 12" />
-						</svg>
-					</IconButton>
-				)}
-			</div>
-
-			{/* The body scrolls, not the panel: the heading and the footer stay put. */}
-			<BusyWrap
-				busy={busy}
-				busyLabel={busyLabel}
-				className="flex min-h-0 flex-1 flex-col"
-				contentClassName="flex min-h-0 flex-1 flex-col"
-			>
-				<div className={cn("min-h-0 flex-1 overflow-auto", sizes.pad)}>
-					{children}
-				</div>
-
-				{footer && (
+			{(close) => (
+				<>
 					<div
 						className={cn(
-							"flex flex-wrap items-center justify-end gap-2 border-t border-border",
+							"flex items-start justify-between gap-4 border-b border-border",
 							sizes.pad,
 						)}
 					>
-						{footer}
+						<div className="flex min-w-0 flex-col gap-1">
+							<h2
+								id={headingId}
+								className={cn("font-semibold text-heading", sizes.title)}
+							>
+								{title}
+							</h2>
+							{description && (
+								<p className={cn("text-muted", sizes.description)}>
+									{description}
+								</p>
+							)}
+						</div>
+						{/* Focus starts on the way out, which is what a reader wants first in a
+						    panel they did not ask a question of. */}
+						{close && (
+							<span className="shrink-0" data-initial-focus="">
+								{close}
+							</span>
+						)}
 					</div>
-				)}
-			</BusyWrap>
-		</dialog>
+
+					<BusyWrap
+						busy={busy}
+						busyLabel={busyLabel}
+						className="flex min-h-0 flex-1 flex-col"
+						contentClassName="flex min-h-0 flex-1 flex-col"
+					>
+						<div className={cn("min-h-0 flex-1 overflow-auto", sizes.pad)}>
+							{children}
+						</div>
+
+						{footer && (
+							<div
+								className={cn(
+									"flex flex-wrap items-center justify-end gap-2 border-t border-border",
+									sizes.pad,
+								)}
+							>
+								{footer}
+							</div>
+						)}
+					</BusyWrap>
+				</>
+			)}
+		</ModalPanel>
 	);
 }

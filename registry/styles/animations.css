@@ -302,3 +302,29 @@
 		}
 	}
 }
+
+/* --- Overlays in right-to-left ---
+   `translate` is physical and the drawer's edges are logical: `end` is the right in
+   English and the left in Arabic, so a drawer that slides in from +100% arrives from the
+   wrong side of the screen in RTL. `:dir()` flips the pair rather than duplicating the
+   whole block, and the start-style values have to be flipped with them or the entry
+   animates from one side and the exit leaves by the other. */
+@layer base {
+	dialog[data-edge="start"]:dir(rtl) {
+		translate: 100% 0;
+	}
+
+	dialog[data-edge="end"]:dir(rtl) {
+		translate: -100% 0;
+	}
+
+	@starting-style {
+		dialog[data-edge="start"][open]:dir(rtl) {
+			translate: 100% 0;
+		}
+
+		dialog[data-edge="end"][open]:dir(rtl) {
+			translate: -100% 0;
+		}
+	}
+}
