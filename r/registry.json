@@ -7,22 +7,12 @@
 			"name": "styles",
 			"type": "registry:item",
 			"title": "Styles",
-			"description": "The house stylesheet structure — globals.css importing themes.css (the active theme selector), overrides.css (project tweaks that survive theme switches), base, typography, forms (native controls on brand), animations, utilities, and components. Defaults to the lilac theme; name another in the same command to start with it instead: `add @adire/styles @adire/theme-ocean`.",
+			"description": "The house stylesheet structure — globals.css importing themes.css (which theme is active), overrides.css (project tweaks that survive a theme switch), base, typography, forms (native controls on brand), animations, utilities, and components. Installed by whichever theme you add.",
 			"files": [
 				{
 					"path": "registry/styles/globals.css",
 					"type": "registry:file",
 					"target": "~/src/styles/globals.css"
-				},
-				{
-					"path": "registry/styles/themes/lilac.css",
-					"type": "registry:file",
-					"target": "~/src/styles/themes/lilac.css"
-				},
-				{
-					"path": "registry/styles/themes.css",
-					"type": "registry:file",
-					"target": "~/src/styles/themes.css"
 				},
 				{
 					"path": "registry/styles/overrides.css",
@@ -65,7 +55,7 @@
 			"name": "theme-lilac",
 			"type": "registry:item",
 			"title": "Theme: Lilac",
-			"description": "Soft and crafted: muted purple on lilac neutrals, round corners, roomy spacing, a serif display face. The default theme — installs themes/lilac.css and points themes.css at it.",
+			"description": "Soft and crafted: muted purple on lilac neutrals, round corners, roomy spacing, a serif display face. Installs the stylesheet structure and points themes.css at themes/lilac.css.",
 			"files": [
 				{
 					"path": "registry/styles/themes/lilac.css",
@@ -77,13 +67,14 @@
 					"type": "registry:file",
 					"target": "~/src/styles/themes.css"
 				}
-			]
+			],
+			"registryDependencies": ["@adire/styles"]
 		},
 		{
 			"name": "theme-ocean",
 			"type": "registry:item",
 			"title": "Theme: Ocean",
-			"description": "Crisp and technical: cool teal on sea-glass neutrals, tight corners, compact spacing, one grotesque face throughout. Installs themes/ocean.css and points themes.css at it.",
+			"description": "Crisp and technical: cool teal on sea-glass neutrals, tight corners, compact spacing, one grotesque face throughout. Installs the stylesheet structure and points themes.css at themes/ocean.css.",
 			"files": [
 				{
 					"path": "registry/styles/themes/ocean.css",
@@ -91,17 +82,18 @@
 					"target": "~/src/styles/themes/ocean.css"
 				},
 				{
-					"path": "registry/styles/selectors/ocean.css",
+					"path": "registry/styles/active/ocean.css",
 					"type": "registry:file",
 					"target": "~/src/styles/themes.css"
 				}
-			]
+			],
+			"registryDependencies": ["@adire/styles"]
 		},
 		{
 			"name": "theme-ember",
 			"type": "registry:item",
 			"title": "Theme: Ember",
-			"description": "Bold and editorial: warm terracotta on sandstone neutrals, near-square corners, airy spacing, a high-contrast serif for headings. Installs themes/ember.css and points themes.css at it.",
+			"description": "Bold and editorial: warm rust on sand neutrals, near-square corners, dense spacing, a high-contrast display face. Installs the stylesheet structure and points themes.css at themes/ember.css.",
 			"files": [
 				{
 					"path": "registry/styles/themes/ember.css",
@@ -109,17 +101,18 @@
 					"target": "~/src/styles/themes/ember.css"
 				},
 				{
-					"path": "registry/styles/selectors/ember.css",
+					"path": "registry/styles/active/ember.css",
 					"type": "registry:file",
 					"target": "~/src/styles/themes.css"
 				}
-			]
+			],
+			"registryDependencies": ["@adire/styles"]
 		},
 		{
 			"name": "theme-slate",
 			"type": "registry:item",
 			"title": "Theme: Slate",
-			"description": "Quiet and dense: steel-blue ink on cool graphite neutrals, small corners, tight spacing, the system face, near-flat depth. Installs themes/slate.css and points themes.css at it.",
+			"description": "Quiet and dense: cool slate on gray neutrals, small corners, the tightest spacing, a neutral grotesque. Installs the stylesheet structure and points themes.css at themes/slate.css.",
 			"files": [
 				{
 					"path": "registry/styles/themes/slate.css",
@@ -127,67 +120,12 @@
 					"target": "~/src/styles/themes/slate.css"
 				},
 				{
-					"path": "registry/styles/selectors/slate.css",
+					"path": "registry/styles/active/slate.css",
 					"type": "registry:file",
 					"target": "~/src/styles/themes.css"
 				}
-			]
-		},
-		{
-			"name": "alt-theme-lilac",
-			"type": "registry:item",
-			"title": "Alternate theme: Lilac",
-			"description": "Soft and crafted — lilac scoped to html[data-theme=\"lilac\"] instead of :root, so it can sit beside a primary theme and be switched to at runtime. Import it after your primary theme, then call applyBrand(\"lilac\").",
-			"registryDependencies": ["@adire/theme-script"],
-			"files": [
-				{
-					"path": "registry/styles/themes/alt/lilac.css",
-					"type": "registry:style",
-					"target": "styles/themes/alt/lilac.css"
-				}
-			]
-		},
-		{
-			"name": "alt-theme-ocean",
-			"type": "registry:item",
-			"title": "Alternate theme: Ocean",
-			"description": "Crisp and technical — ocean scoped to html[data-theme=\"ocean\"] instead of :root, so it can sit beside a primary theme and be switched to at runtime. Import it after your primary theme, then call applyBrand(\"ocean\").",
-			"registryDependencies": ["@adire/theme-script"],
-			"files": [
-				{
-					"path": "registry/styles/themes/alt/ocean.css",
-					"type": "registry:style",
-					"target": "styles/themes/alt/ocean.css"
-				}
-			]
-		},
-		{
-			"name": "alt-theme-ember",
-			"type": "registry:item",
-			"title": "Alternate theme: Ember",
-			"description": "Bold and editorial — ember scoped to html[data-theme=\"ember\"] instead of :root, so it can sit beside a primary theme and be switched to at runtime. Import it after your primary theme, then call applyBrand(\"ember\").",
-			"registryDependencies": ["@adire/theme-script"],
-			"files": [
-				{
-					"path": "registry/styles/themes/alt/ember.css",
-					"type": "registry:style",
-					"target": "styles/themes/alt/ember.css"
-				}
-			]
-		},
-		{
-			"name": "alt-theme-slate",
-			"type": "registry:item",
-			"title": "Alternate theme: Slate",
-			"description": "Quiet and dense — slate scoped to html[data-theme=\"slate\"] instead of :root, so it can sit beside a primary theme and be switched to at runtime. Import it after your primary theme, then call applyBrand(\"slate\").",
-			"registryDependencies": ["@adire/theme-script"],
-			"files": [
-				{
-					"path": "registry/styles/themes/alt/slate.css",
-					"type": "registry:style",
-					"target": "styles/themes/alt/slate.css"
-				}
-			]
+			],
+			"registryDependencies": ["@adire/styles"]
 		},
 		{
 			"name": "cn",
