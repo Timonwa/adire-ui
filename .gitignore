@@ -5,3 +5,4 @@ node_modules/
 coverage/
 storybook-static/
 debug-storybook.log
+_private
