@@ -1,160 +1,74 @@
 "use client";
 
-import { useRef } from "react";
 import type { ReactNode } from "react";
-import { IconButton } from "@/components/ui/base/icon-button";
+import { BusyWrap } from "@/components/ui/blocks/busy-shared";
 import {
-	backdropClose,
-	useModalDialog,
+	ModalPanel,
+	PANEL_RADII,
+	PANEL_WIDTHS,
+	type PanelAxes,
+	type PanelRadius,
+	type PanelWidth,
 } from "@/components/ui/blocks/modal-shared";
-import { cn } from "@/lib/utils/cn";
-import { RADII, SCRIM, type Radius } from "@/lib/utils/scales";
+import type { Size } from "@/lib/utils/scales";
 
-export const MODAL_SIZES = [
-	"xs",
-	"sm",
-	"md",
-	"lg",
-	"xl",
-	"2xl",
-	"3xl",
-	"full",
-] as const;
-export type ModalSize = (typeof MODAL_SIZES)[number];
+/* The panel's own vocabularies, re-exported under this component's name so a consumer
+   narrowing a prop has one place to look. They are the shared ones, not copies. */
+export const MODAL_WIDTHS = PANEL_WIDTHS;
+export const MODAL_RADII = PANEL_RADII;
+export type ModalWidth = PanelWidth;
+export type ModalRadius = PanelRadius;
+export type ModalSize = Size;
 
-/* The rounding steps a panel this size accepts. `satisfies` checks each one is a real
-   radius. */
-export const MODAL_RADII = [
-	"none",
-	"sm",
-	"md",
-	"lg",
-	"xl",
-	"2xl",
-] as const satisfies readonly Radius[];
-export type ModalRadius = (typeof MODAL_RADII)[number];
-
-const SIZES: Record<ModalSize, string> = {
-	xs: "max-w-xs",
-	sm: "max-w-sm",
-	md: "max-w-md",
-	lg: "max-w-lg",
-	xl: "max-w-2xl",
-	"2xl": "max-w-4xl",
-	"3xl": "max-w-6xl",
-	/* Nearly the whole viewport, for a canvas, an editor, a table that needs room. */
-	full: "max-w-none w-[calc(100vw-2rem)] h-[calc(100vh-2rem)]",
-};
-
-export interface ModalProps {
+export interface ModalProps extends PanelAxes {
 	open: boolean;
 	onClose: () => void;
 	/** Names it. A modal with no name is announced as "dialog" and nothing else. */
 	label: string;
-	size?: ModalSize;
-	radius?: ModalRadius;
-	/** Padding around your content. Off for a modal whose content reaches the edges. */
+	/** Off for content that should reach the panel's edges — a photo, a map, a table. */
 	padded?: boolean;
-	/** A floating close button in the corner. Off when your content provides its own. */
-	/**
-	 * Set false when the modal must be finished rather than dismissed: no close button,
-	 * no backdrop click, and Escape does nothing. Whatever is inside then owns the only
-	 * way out, so give it one.
-	 */
-	dismissible?: boolean;
-	/**
-	 * Something inside is running. Locks every way out — the close button, the backdrop
-	 * and Escape — so the modal cannot be dismissed out from under work already started.
-	 * For a table refreshing its rows, `busy` is the prop; this one is for a write.
-	 */
-	busy?: boolean;
-	/** Defaults to `dismissible`, and is ignored when that is false. */
-	showClose?: boolean;
-	closeLabel?: string;
-	/** Off for a modal that must be answered rather than dismissed. */
-	closeOnBackdrop?: boolean;
-	className?: string;
+	/** Announced while `busy`, and the title on the layer over the dimmed content. */
+	busyLabel?: string;
 	children: ReactNode;
 }
 
 /**
- * The top layer with nothing in it: a modal surface whose contents are entirely
- * yours. Where `dialog` fixes a shape — a question, its consequence, two answers —
- * this fixes none, for the cases that are not questions: a photo, an editor, a form
- * too long to be a confirmation.
+ * The top layer with nothing in it: the same panel `dialog` is built on, with none of its
+ * shape. Where a dialog fixes a header and a footer around a question, this fixes
+ * neither, for the cases that are not questions — a photo, an editor, a form too long to
+ * be a confirmation.
  *
- * A real `<dialog>` opened with `showModal()`, so the focus trap, the backdrop, the
- * inert page behind and Escape are the platform's rather than ours. Mark the control
- * that should hold focus first with `data-initial-focus`; without it the platform
- * focuses the first focusable thing inside, which is usually right.
+ * Every axis it shares with `dialog` — width, rounding, size, and every way the panel can
+ * and cannot be left — is the panel's, so the two never drift. Mark the control that
+ * should hold focus first with `data-initial-focus`; without it the platform focuses the
+ * first focusable thing inside, which is usually right.
  */
 export function Modal({
-	open,
-	onClose,
-	label,
-	size = "lg",
-	radius = "lg",
 	padded = true,
-	dismissible = true,
-	busy = false,
-	showClose = dismissible,
-	closeLabel = "Close",
-	closeOnBackdrop = true,
-	className,
+	busyLabel = "Working…",
 	children,
+	...panel
 }: ModalProps) {
-	const dialogRef = useRef<HTMLDialogElement>(null);
-	useModalDialog(dialogRef, open, onClose);
-
 	return (
-		<dialog
-			ref={dialogRef}
-			aria-label={label}
-			onClick={(event) =>
-				dismissible && !busy && closeOnBackdrop && backdropClose(event, onClose)
-			}
-			/* The platform fires cancel for Escape; preventing it is what holds a modal
-			   that must be finished, or one whose work is already under way. */
-			onCancel={(event) => {
-				if (!dismissible || busy) event.preventDefault();
-			}}
-			className={cn(
-				"relative m-auto max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] overflow-auto",
-				"border border-border bg-surface-raised text-text shadow-4",
-				SCRIM,
-				SIZES[size],
-				RADII[radius],
-				padded && "p-6",
-				className,
+		<ModalPanel {...panel} padding={padded ? undefined : "p-0"}>
+			{(close) => (
+				<>
+					{close && (
+						<div className="sticky top-0 z-10 h-0 self-stretch">
+							<span className="absolute end-0 top-0 bg-surface-raised">
+								{close}
+							</span>
+						</div>
+					)}
+					{/* Dimmed, inert and announced while work runs. The close button stays
+					    outside it, disabled rather than removed from the tree — inert would
+					    take it out of the accessibility tree instead of marking it
+					    unavailable. */}
+					<BusyWrap busy={panel.busy} busyLabel={busyLabel}>
+						{children}
+					</BusyWrap>
+				</>
 			)}
-		>
-			{dismissible && showClose && (
-				<IconButton
-					label={closeLabel}
-					variant="ghost"
-					tone="neutral"
-					size="sm"
-					disabled={busy}
-					onClick={onClose}
-					/* Sticky, so the close button stays in view while the modal's content
-					   scrolls under it. */
-					className="sticky top-0 float-end z-10 bg-surface-raised"
-				>
-					<svg
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="2"
-						strokeLinecap="round"
-						strokeLinejoin="round"
-						aria-hidden="true"
-					>
-						<path d="M18 6 6 18" />
-						<path d="m6 6 12 12" />
-					</svg>
-				</IconButton>
-			)}
-			{children}
-		</dialog>
+		</ModalPanel>
 	);
 }

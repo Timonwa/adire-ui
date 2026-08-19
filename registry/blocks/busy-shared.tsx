@@ -11,6 +11,11 @@ export interface BusyProps {
 	busy?: boolean;
 	/** Announced while busy, and the title on the blocking layer. */
 	busyLabel?: string;
+	/**
+	 * The spinner over the dimmed content. Off where something else already says work is
+	 * running — a confirm button that is itself spinning — so the wait is stated once.
+	 */
+	spinner?: boolean;
 }
 
 export interface BusyWrapProps
@@ -27,6 +32,7 @@ export interface BusyWrapProps
 export function BusyWrap({
 	busy = false,
 	busyLabel = "Updating…",
+	spinner = true,
 	className,
 	children,
 	...props
@@ -45,7 +51,7 @@ export function BusyWrap({
 				{children}
 			</div>
 
-			{busy && (
+			{busy && spinner && (
 				<div
 					aria-hidden="true"
 					title={busyLabel}

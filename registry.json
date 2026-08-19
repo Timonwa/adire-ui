@@ -964,9 +964,13 @@
 		{
 			"name": "modal-shared",
 			"type": "registry:ui",
-			"title": "Modal dialog (shared)",
+			"title": "Modal panel (shared)",
 			"description": "The modal plumbing Dialog, Modal and SidePanel share: opening and closing a native <dialog> with showModal(), which gives the top layer, the focus trap, the backdrop, the inert page behind and Escape — five things hand-rolled modals get wrong. It keeps React's state in step with the element's own close event and puts focus back where it came from; data-initial-focus picks what starts focused, since React's autoFocus does not fire for an element already mounted.",
-			"registryDependencies": [],
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/icon-button",
+				"@adire/scales"
+			],
 			"files": [
 				{
 					"path": "registry/blocks/modal-shared.tsx",
@@ -1037,6 +1041,7 @@
 			"title": "Dialog",
 			"description": "A question that must be answered before anything else: a header with the question, a body with its consequence, a footer with the two answers. The shape is fixed on purpose — that is what makes it a dialog rather than a Modal. Focus starts on cancel, never on confirm, because a dialog that answers itself on Enter is a trap and the safe answer should be the easy one.",
 			"registryDependencies": [
+				"@adire/busy-shared",
 				"@adire/button",
 				"@adire/cn",
 				"@adire/icon-button",
@@ -1057,6 +1062,7 @@
 			"title": "Modal",
 			"description": "The top layer with nothing in it: a modal surface whose contents are entirely yours, for the cases that are not questions — a photo, an editor, a form too long to be a confirmation. Sizes up to full-viewport, optional padding, and a close button that sticks rather than scrolling away.",
 			"registryDependencies": [
+				"@adire/busy-shared",
 				"@adire/cn",
 				"@adire/icon-button",
 				"@adire/modal-shared",

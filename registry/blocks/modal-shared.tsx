@@ -1,7 +1,18 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
+import { IconButton } from "@/components/ui/base/icon-button";
+import { cn } from "@/lib/utils/cn";
+import {
+	PANEL_WIDTH,
+	PANEL_WIDTHS,
+	RADII,
+	SCRIM,
+	type PanelWidth,
+	type Radius,
+	type Size,
+} from "@/lib/utils/scales";
 
 /**
  * Drives a native `<dialog>` as a modal from a React `open` prop.
@@ -63,4 +74,194 @@ export function backdropClose(
 	onClose: () => void,
 ) {
 	if (event.target === event.currentTarget) onClose();
+}
+
+/* ── The panel ──────────────────────────────────────────────────────────────────
+   Modal and Dialog are one surface. The difference between them is what goes in it:
+   Modal takes whatever you give it, Dialog fixes a header and a footer around a
+   question. Everything else — the surface, the widths, the rounding, the padding, the
+   close button and where it sits, and every way the panel can and cannot be left — is
+   here, once, so the two cannot drift apart again.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+export const PANEL_RADII = [
+	"none",
+	"sm",
+	"md",
+	"lg",
+	"xl",
+	"2xl",
+] as const satisfies readonly Radius[];
+export type PanelRadius = (typeof PANEL_RADII)[number];
+
+export { PANEL_WIDTHS };
+export type { PanelWidth };
+
+/** Padding, and the size of the close button that goes with it. */
+export const PANEL_SIZE: Record<Size, { pad: string; close: Size }> = {
+	xs: { pad: "p-4", close: "xs" },
+	sm: { pad: "p-5", close: "xs" },
+	md: { pad: "p-6", close: "sm" },
+	lg: { pad: "p-6", close: "sm" },
+	xl: { pad: "p-7", close: "md" },
+	"2xl": { pad: "p-8", close: "md" },
+	"3xl": { pad: "p-10", close: "lg" },
+};
+
+/** The axes every modal surface answers to, whatever is inside it. */
+export interface PanelAxes {
+	/** How wide the panel may get, from the shared ladder. */
+	width?: PanelWidth;
+	radius?: PanelRadius;
+	/** Padding and the close button — everything about the panel that has a size. */
+	size?: Size;
+	/**
+	 * Set false when the panel must be finished rather than dismissed: no close button,
+	 * no backdrop click, and Escape does nothing. What is inside then owns the only way
+	 * out, so give it one.
+	 */
+	dismissible?: boolean;
+	/**
+	 * Something inside is running. Locks every way out — the close button, the backdrop
+	 * and Escape — so the panel cannot be dismissed out from under work already started.
+	 */
+	busy?: boolean;
+	/** Defaults to `dismissible`, and is ignored when that is false. */
+	showClose?: boolean;
+	closeLabel?: string;
+	/** Off for a panel that should only be left through a control inside it. */
+	closeOnBackdrop?: boolean;
+	className?: string;
+}
+
+/**
+ * The close button, for the composition to place. The panel does not put it anywhere
+ * itself: only the thing being composed knows what it sits beside — a dialog puts it on
+ * the heading's line, a modal hangs it in the corner over arbitrary content. Placing it
+ * from the panel meant reserving room across the whole panel, which pushed the body and
+ * the footer in from the edge as well.
+ */
+export function PanelClose({
+	label,
+	size,
+	disabled,
+	onClose,
+	className,
+}: {
+	label: string;
+	size: Size;
+	disabled?: boolean;
+	onClose: () => void;
+	className?: string;
+}) {
+	return (
+		<IconButton
+			label={label}
+			variant="ghost"
+			tone="neutral"
+			size={size}
+			disabled={disabled}
+			onClick={onClose}
+			className={className}
+		>
+			<svg
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth="2"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				aria-hidden="true"
+			>
+				<path d="M18 6 6 18" />
+				<path d="m6 6 12 12" />
+			</svg>
+		</IconButton>
+	);
+}
+
+export interface ModalPanelProps extends PanelAxes {
+	open: boolean;
+	onClose: () => void;
+	/** Names the panel where nothing inside it does. */
+	label?: string;
+	/** The id of the heading that names it, for a panel that has one. */
+	labelledBy?: string;
+	describedBy?: string;
+	initialFocus?: RefObject<HTMLElement | null>;
+	/** Extra padding classes when the caller lays out its own regions. */
+	padding?: string;
+	/**
+	 * Given the close button to place, or null when the panel cannot be dismissed. The
+	 * panel decides whether there is one and how big; the composition decides where.
+	 */
+	children: ReactNode | ((close: ReactNode) => ReactNode);
+}
+
+export function ModalPanel({
+	open,
+	onClose,
+	label,
+	labelledBy,
+	describedBy,
+	initialFocus,
+	width = "lg",
+	radius = "lg",
+	size = "md",
+	dismissible = true,
+	busy = false,
+	showClose = dismissible,
+	closeLabel = "Close",
+	closeOnBackdrop = true,
+	padding,
+	className,
+	children,
+}: ModalPanelProps) {
+	const dialogRef = useRef<HTMLDialogElement>(null);
+	const sizes = PANEL_SIZE[size];
+	const closable = dismissible && showClose;
+
+	useModalDialog(dialogRef, open, onClose, initialFocus);
+
+	return (
+		<dialog
+			ref={dialogRef}
+			aria-label={labelledBy ? undefined : label}
+			aria-labelledby={labelledBy}
+			aria-describedby={describedBy}
+			onClick={(event) =>
+				dismissible && !busy && closeOnBackdrop && backdropClose(event, onClose)
+			}
+			/* The platform fires cancel for Escape; preventing it is what holds a panel
+			   that must be finished, or one whose work is already under way. */
+			onCancel={(event) => {
+				if (!dismissible || busy) event.preventDefault();
+			}}
+			className={cn(
+				/* `hidden open:flex`, not plain `flex`: a display utility would override the
+				   browser's own `display: none` for a closed dialog, and the panel would
+				   never go away. */
+				"relative m-auto hidden max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] flex-col overflow-auto open:flex",
+				"border border-border bg-surface-raised text-text shadow-4",
+				SCRIM,
+				PANEL_WIDTH[width],
+				RADII[radius],
+				padding ?? sizes.pad,
+				className,
+			)}
+		>
+			{typeof children === "function"
+				? children(
+						closable ? (
+							<PanelClose
+								label={closeLabel}
+								size={sizes.close}
+								disabled={busy}
+								onClose={onClose}
+							/>
+						) : null,
+					)
+				: children}
+		</dialog>
+	);
 }

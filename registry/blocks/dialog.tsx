@@ -1,28 +1,26 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useId } from "react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/base/button";
-import { IconButton } from "@/components/ui/base/icon-button";
+import { BusyWrap } from "@/components/ui/blocks/busy-shared";
 import {
-	backdropClose,
-	useModalDialog,
+	ModalPanel,
+	PANEL_RADII,
+	PANEL_WIDTHS,
+	type PanelAxes,
+	type PanelRadius,
+	type PanelWidth,
 } from "@/components/ui/blocks/modal-shared";
 import { cn } from "@/lib/utils/cn";
-import {
-	PANEL_WIDTH,
-	PANEL_WIDTHS,
-	SCRIM,
-	TONES,
-	type PanelWidth,
-	type Size,
-	type Tone,
-} from "@/lib/utils/scales";
+import { TONES, type Size, type Tone } from "@/lib/utils/scales";
 
 export type DialogSize = Size;
-/* The shared ladder under the component's own name. */
+/* The panel's own ladders under this component's name. */
 export const DIALOG_WIDTHS = PANEL_WIDTHS;
+export const DIALOG_RADII = PANEL_RADII;
 export type DialogWidth = PanelWidth;
+export type DialogRadius = PanelRadius;
 
 /* The whole ladder. A dialog asks about anything, so there is no tone it cannot be
    asking in — including success, for the one that only reports what already went right. */
@@ -33,73 +31,19 @@ export type DialogTone = Tone;
    text — asking for room is not asking for bigger words. */
 /* Everything in the panel that has a size takes it from the same step — the answers, the
    close button and the tone icon, not only the padding and the type. */
+/* What a dialog adds to the panel's size: the type of its heading and body, the answers,
+   and the tone icon. Padding and the close button are the panel's. */
 const SIZES: Record<
 	DialogSize,
-	{
-		pad: string;
-		title: string;
-		body: string;
-		button: Size;
-		close: Size;
-		icon: string;
-	}
+	{ title: string; body: string; button: Size; icon: string }
 > = {
-	xs: {
-		pad: "p-4",
-		title: "text-base",
-		body: "text-xs",
-		button: "xs",
-		close: "xs",
-		icon: "size-4",
-	},
-	sm: {
-		pad: "p-5",
-		title: "text-lg",
-		body: "text-sm",
-		button: "sm",
-		close: "xs",
-		icon: "size-4",
-	},
-	md: {
-		pad: "p-6",
-		title: "text-lg",
-		body: "text-sm",
-		button: "md",
-		close: "sm",
-		icon: "size-5",
-	},
-	lg: {
-		pad: "p-6",
-		title: "text-xl",
-		body: "text-base",
-		button: "md",
-		close: "sm",
-		icon: "size-5",
-	},
-	xl: {
-		pad: "p-7",
-		title: "text-xl",
-		body: "text-base",
-		button: "lg",
-		close: "md",
-		icon: "size-6",
-	},
-	"2xl": {
-		pad: "p-8",
-		title: "text-2xl",
-		body: "text-lg",
-		button: "lg",
-		close: "md",
-		icon: "size-6",
-	},
-	"3xl": {
-		pad: "p-10",
-		title: "text-3xl",
-		body: "text-lg",
-		button: "xl",
-		close: "lg",
-		icon: "size-7",
-	},
+	xs: { title: "text-base", body: "text-xs", button: "xs", icon: "size-4" },
+	sm: { title: "text-lg", body: "text-sm", button: "sm", icon: "size-4" },
+	md: { title: "text-lg", body: "text-sm", button: "md", icon: "size-5" },
+	lg: { title: "text-xl", body: "text-base", button: "md", icon: "size-5" },
+	xl: { title: "text-xl", body: "text-base", button: "lg", icon: "size-6" },
+	"2xl": { title: "text-2xl", body: "text-lg", button: "lg", icon: "size-6" },
+	"3xl": { title: "text-3xl", body: "text-lg", button: "xl", icon: "size-7" },
 };
 
 /* Carried in the header as well as on the confirm button, so the kind of answer being
@@ -148,7 +92,7 @@ const ICONS: Record<DialogTone, ReactNode> = {
 	),
 };
 
-export interface DialogProps {
+export interface DialogProps extends PanelAxes {
 	open: boolean;
 	onClose: () => void;
 	/** The question, as a heading. It names the dialog for assistive tech too. */
@@ -166,29 +110,13 @@ export interface DialogProps {
 	cancelLabel?: string;
 	onConfirm?: () => void;
 	/**
-	 * Waits on the confirm button while the action runs, and locks every other way out
-	 * — cancel, the close button, the backdrop and Escape — so the dialog cannot be
-	 * dismissed out from under work that has already started.
+	 * Waits on the confirm button while the action runs, and locks every other way out.
+	 * The same state the panel calls `busy`, named for what a dialog is doing.
 	 */
 	confirming?: boolean;
+	/** Announced while `confirming`. */
+	confirmingLabel?: string;
 	tone?: DialogTone;
-	/** Everything inside that has a size: padding, type, the buttons, the icons. */
-	size?: DialogSize;
-	/** How wide the panel may get, from the shared ladder. */
-	width?: DialogWidth;
-	/**
-	 * Set false when a decision is required: no close button, no backdrop click, and
-	 * Escape does nothing, so the only ways out are the answers in the footer. Keep
-	 * at least one of them — a dialog with no answer and no escape is a trap.
-	 */
-	dismissible?: boolean;
-	/**
-	 * Defaults to `dismissible`, and is ignored when that is false: a required decision
-	 * cannot be handed a button that ends it anyway.
-	 */
-	showClose?: boolean;
-	closeLabel?: string;
-	className?: string;
 }
 
 /**
@@ -216,132 +144,109 @@ export function Dialog({
 	cancelLabel = "Cancel",
 	onConfirm,
 	confirming = false,
+	confirmingLabel = "Working…",
 	tone = "primary",
 	size = "md",
-	width = "md",
-	dismissible = true,
-	showClose = dismissible,
-	closeLabel = "Close",
-	className,
+	...panel
 }: DialogProps) {
 	const id = useId();
 	const titleId = `${id}-title`;
 	const descriptionId = `${id}-description`;
-	const dialogRef = useRef<HTMLDialogElement>(null);
 	const sizes = SIZES[size];
 
-	useModalDialog(dialogRef, open, onClose);
-
 	return (
-		<dialog
-			ref={dialogRef}
-			aria-labelledby={titleId}
-			aria-describedby={description ? descriptionId : undefined}
-			onClick={(event) =>
-				dismissible && !confirming && backdropClose(event, onClose)
-			}
-			/* The platform fires cancel for Escape; preventing it is what keeps a required
-			   decision — or one already under way — on screen. */
-			onCancel={(event) => {
-				if (!dismissible || confirming) event.preventDefault();
-			}}
-			className={cn(
-				"m-auto w-[calc(100%-2rem)] rounded-lg border border-border bg-surface-raised text-text shadow-4",
-				SCRIM,
-				PANEL_WIDTH[width],
-				sizes.pad,
-				className,
-			)}
+		<ModalPanel
+			{...panel}
+			open={open}
+			onClose={onClose}
+			size={size}
+			labelledBy={titleId}
+			describedBy={description ? descriptionId : undefined}
+			/* The panel's own word for the same state: nothing may dismiss a dialog while
+			   the action it asked about is running. */
+			busy={confirming}
 		>
-			<div className="flex items-start justify-between gap-4">
-				<div className="flex min-w-0 items-start gap-3">
-					{ICONS[tone] && (
-						<svg
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="2"
-							strokeLinecap="round"
-							strokeLinejoin="round"
-							aria-hidden="true"
-							className={cn("mt-0.5 shrink-0", sizes.icon, TONE_TEXT[tone])}
-						>
-							{ICONS[tone]}
-						</svg>
+			{(close) => (
+				<>
+					<div className="flex items-start justify-between gap-4">
+						<div className="flex min-w-0 items-start gap-3">
+							{ICONS[tone] && (
+								<svg
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="2"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									aria-hidden="true"
+									className={cn("mt-0.5 shrink-0", sizes.icon, TONE_TEXT[tone])}
+								>
+									{ICONS[tone]}
+								</svg>
+							)}
+							<h2
+								id={titleId}
+								className={cn("font-semibold text-heading", sizes.title)}
+							>
+								{title}
+							</h2>
+						</div>
+						{close && <span className="-me-1 -mt-1 shrink-0">{close}</span>}
+					</div>
+
+					{description && (
+						<p id={descriptionId} className={cn("mt-2 text-muted", sizes.body)}>
+							{description}
+						</p>
 					)}
-					<h2
-						id={titleId}
-						className={cn("font-semibold text-heading", sizes.title)}
-					>
-						{title}
-					</h2>
-				</div>
-				{dismissible && showClose && (
-					<IconButton
-						label={closeLabel}
-						variant="ghost"
-						tone="neutral"
-						size={sizes.close}
-						disabled={confirming}
-						onClick={onClose}
-						className="-me-1 -mt-1 shrink-0"
-					>
-						<svg
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="2"
-							strokeLinecap="round"
-							strokeLinejoin="round"
-							aria-hidden="true"
+
+					{children && (
+						/* Blocked and announced while the action runs, but with no spinner of its
+				   own: the confirm button is already saying so. */
+						<BusyWrap
+							busy={confirming}
+							busyLabel={confirmingLabel}
+							spinner={false}
+							className={cn("mt-4", sizes.body)}
 						>
-							<path d="M18 6 6 18" />
-							<path d="m6 6 12 12" />
-						</svg>
-					</IconButton>
-				)}
-			</div>
+							{children}
+						</BusyWrap>
+					)}
 
-			{description && (
-				<p id={descriptionId} className={cn("mt-2 text-muted", sizes.body)}>
-					{description}
-				</p>
-			)}
-
-			{children && <div className={cn("mt-4", sizes.body)}>{children}</div>}
-
-			<div className="mt-6 flex flex-wrap items-center justify-end gap-2">
-				{/* The answers share a group so they wrap together: loose in the row, the
+					<div className="mt-6 flex flex-wrap items-center justify-end gap-2">
+						{/* The answers share a group so they wrap together: loose in the row, the
 				    confirm button drops to a line of its own and the pair stops reading as
 				    a pair. */}
-				<div className="flex flex-wrap items-center justify-end gap-2">
-					<Button
-						/* Focus starts here, on the safe answer — see the note in modal-shared
+						<div className="flex flex-wrap items-center justify-end gap-2">
+							<Button
+								/* Focus starts here, on the safe answer — see the note in modal-shared
 						   about why this is an attribute rather than React's autoFocus. */
-						data-initial-focus=""
-						/* Quiet beside a confirm button, because the confirm is the action. With
+								data-initial-focus=""
+								/* Quiet beside a confirm button, because the confirm is the action. With
 						   no confirm it IS the action, so it carries the tone instead of sitting
 						   there grey under a coloured icon. */
-						variant={onConfirm ? "outline" : "solid"}
-						tone={onConfirm ? "neutral" : tone}
-						size={sizes.button}
-						disabled={confirming}
-						onClick={onClose}
-					>
-						{cancelLabel}
-					</Button>
-					{onConfirm && (
-						<Button
-							tone={tone}
-							size={sizes.button}
-							loading={confirming}
-							onClick={onConfirm}
-						>
-							{confirmLabel}
-						</Button>
-					)}
-				</div>
-			</div>
-		</dialog>
+								variant={onConfirm ? "outline" : "solid"}
+								tone={onConfirm ? "neutral" : tone}
+								size={sizes.button}
+								disabled={confirming}
+								onClick={onClose}
+							>
+								{cancelLabel}
+							</Button>
+							{onConfirm && (
+								<Button
+									tone={tone}
+									size={sizes.button}
+									loading={confirming}
+									onClick={onConfirm}
+								>
+									{confirmLabel}
+								</Button>
+							)}
+						</div>
+					</div>
+				</>
+			)}
+		</ModalPanel>
 	);
 }
