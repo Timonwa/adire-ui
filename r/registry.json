@@ -68,7 +68,8 @@
 					"target": "~/src/styles/themes.css"
 				}
 			],
-			"registryDependencies": ["@adire/styles"]
+			"registryDependencies": ["@adire/styles"],
+			"docs": "Stylesheets landed in `src/styles/` — the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThen import it once, in your root layout or entry file:\n\n    import \"@/styles/globals.css\";"
 		},
 		{
 			"name": "theme-ocean",
@@ -87,7 +88,8 @@
 					"target": "~/src/styles/themes.css"
 				}
 			],
-			"registryDependencies": ["@adire/styles"]
+			"registryDependencies": ["@adire/styles"],
+			"docs": "Stylesheets landed in `src/styles/` — the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThen import it once, in your root layout or entry file:\n\n    import \"@/styles/globals.css\";"
 		},
 		{
 			"name": "theme-ember",
@@ -106,7 +108,8 @@
 					"target": "~/src/styles/themes.css"
 				}
 			],
-			"registryDependencies": ["@adire/styles"]
+			"registryDependencies": ["@adire/styles"],
+			"docs": "Stylesheets landed in `src/styles/` — the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThen import it once, in your root layout or entry file:\n\n    import \"@/styles/globals.css\";"
 		},
 		{
 			"name": "theme-slate",
@@ -125,7 +128,8 @@
 					"target": "~/src/styles/themes.css"
 				}
 			],
-			"registryDependencies": ["@adire/styles"]
+			"registryDependencies": ["@adire/styles"],
+			"docs": "Stylesheets landed in `src/styles/` — the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThen import it once, in your root layout or entry file:\n\n    import \"@/styles/globals.css\";"
 		},
 		{
 			"name": "cn",
