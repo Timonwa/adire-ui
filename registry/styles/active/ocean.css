@@ -1,0 +1,4 @@
+/* Which theme is active — rewritten by a theme install: `npx shadcn add
+   @adire/theme-ocean` points this file at ocean. Do not put project tweaks
+   here; they belong in overrides.css, which survives a theme switch. */
+@import "./themes/ocean.css";

@@ -8,7 +8,7 @@
 		"node": ">=22"
 	},
 	"scripts": {
-		"build": "node scripts/build-alt-themes.mjs && node scripts/build-tokens.mjs && node scripts/build-token-types.mjs && node scripts/clean-registry-output.mjs && shadcn build --output r",
+		"build": "node scripts/build-tokens.mjs && node scripts/build-token-types.mjs && node scripts/clean-registry-output.mjs && shadcn build --output r",
 		"check:css": "bash scripts/check-css.sh",
 		"verify": "pnpm typecheck && pnpm check:format && pnpm check:css && pnpm check:contrast && pnpm build && pnpm test",
 		"check:contrast": "python3 scripts/check-contrast.py",

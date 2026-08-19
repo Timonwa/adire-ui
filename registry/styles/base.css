@@ -9,14 +9,10 @@
 		-webkit-text-size-adjust: 100%;
 		/* Kill the gray tap flash on mobile — components show their own states. */
 		-webkit-tap-highlight-color: transparent;
-		/* Native scrollbars, pickers, and popups follow the theme. */
-		color-scheme: light;
-		/* Scrollbars tinted to the tokens, where supported. */
+		/* Scrollbars tinted to the tokens, where supported. `color-scheme` — what
+		   native scrollbars, pickers and popups follow — is the theme's, since a
+		   theme can be dark whatever the mode says. */
 		scrollbar-color: var(--color-border-strong) transparent;
-	}
-
-	[data-mode="dark"] {
-		color-scheme: dark;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {

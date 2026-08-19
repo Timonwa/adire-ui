@@ -122,57 +122,15 @@ it("gives each theme its own values", () => {
 	expect(fingerprints.size).toBe(THEMES.length);
 });
 
-describe("the alternate themes", () => {
-	const ALT = join(DIR, "alt");
-	const readAlt = (theme: string) =>
-		readFileSync(join(ALT, `${theme}.css`), "utf8");
-
-	it("ships one alternate per theme", () => {
-		const alts = readdirSync(ALT)
-			.filter((file) => file.endsWith(".css"))
-			.map((file) => file.replace(".css", ""));
-		expect(alts.sort()).toEqual([...THEMES].sort());
-	});
-
+it("sets color-scheme in both blocks, so native controls follow the theme", () => {
+	/* It lives in the theme, not base.css, because a theme can be dark whatever the
+	   mode says. Left out, a dark page still renders white scrollbars and pickers. */
 	for (const theme of THEMES) {
-		describe(theme, () => {
-			const alt = readAlt(theme);
-
-			it("scopes itself above :root without touching it", () => {
-				/* html[data-theme] is (0,1,1) against :root's (0,1,0), which is what makes
-				   an alternate win where the attribute is set and nowhere else. */
-				expect(alt).toContain(`html[data-theme="${theme}"] {`);
-				expect(alt).toContain(
-					`html[data-theme="${theme}"][data-mode="dark"] {`,
-				);
-				expect(alt).not.toMatch(/^:root/m);
-				/* @theme registers token names with Tailwind, which only the primary
-				   theme needs to do; a second one would collide on :root. */
-				expect(alt).not.toContain("@theme");
-			});
-
-			it("carries the same values as the theme it mirrors", () => {
-				const primary = stripComments(read(theme));
-				const values = (css: string, scope: string) => {
-					const at = css.indexOf(scope);
-					const block = css.slice(at, css.indexOf("\n}", at));
-					return new Map(
-						[...block.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map(
-							([, name, value]) => [name, value.replace(/\s+/g, " ").trim()],
-						),
-					);
-				};
-				const mirrored = values(
-					stripComments(alt),
-					`html[data-theme="${theme}"] {`,
-				);
-				const source = values(primary, ":root {");
-				const drifted: string[] = [];
-				for (const [name, value] of source) {
-					if (mirrored.get(name) !== value) drifted.push(name);
-				}
-				expect(drifted).toEqual([]);
-			});
-		});
+		const css = stripComments(read(theme));
+		const dark = css.slice(css.indexOf('[data-mode="dark"]'));
+		expect(css.slice(0, css.indexOf('[data-mode="dark"]')), theme).toContain(
+			"color-scheme: light",
+		);
+		expect(dark, theme).toContain("color-scheme: dark");
 	}
 });

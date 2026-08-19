@@ -264,6 +264,9 @@
    Raw vars here; @theme inline below exposes them as utilities.
    ============================================================ */
 :root {
+	/* What native scrollbars, pickers and popups render as. */
+	color-scheme: light;
+
 	/* Surfaces. */
 	--bg: var(--color-primary-100);
 	--bg-subtle: var(--color-primary-50);
@@ -427,6 +430,8 @@
 
 /* Dark mode — semantic remapping only; primitives and components never change. */
 [data-mode="dark"] {
+	color-scheme: dark;
+
 	--bg: #101418;
 	--bg-subtle: var(--color-foundation-950);
 	--bg-inset: var(--color-foundation-900);
