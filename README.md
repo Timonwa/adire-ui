@@ -8,15 +8,20 @@ Adire (_ah-DEE-ray_) is the Yoruba craft of resist-dyed cloth: one pattern, a di
 
 ## Quickstart
 
-Point your app's `components.json` at the registry:
+Point your app's `components.json` at the registry. The repository is private while the library is being built, so the request carries a token — the URL is the same one it will be when it opens, with headers added:
 
 ```jsonc
 {
 	"registries": {
-		"@adire": "https://raw.githubusercontent.com/Timonwa/adire-ui/main/r/{name}.json",
+		"@adire": {
+			"url": "https://raw.githubusercontent.com/Timonwa/adire-ui/main/r/{name}.json",
+			"headers": { "Authorization": "Bearer ${GITHUB_TOKEN}" },
+		},
 	},
 }
 ```
+
+`GITHUB_TOKEN` is read from the environment, so put a fine-grained personal access token with read access to this repository in `.env.local` and keep it out of the repo. When the library goes public, delete the headers and the string form works again.
 
 Then install:
 
