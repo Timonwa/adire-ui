@@ -3,6 +3,7 @@
 import { useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { IconButton } from "@/components/ui/base/icon-button";
+import { BusyWrap } from "@/components/ui/blocks/busy-shared";
 import {
 	backdropClose,
 	useModalDialog,
@@ -70,10 +71,8 @@ const EDGES: Record<SidePanelEdge, string> = {
 export interface SidePanelProps {
 	open: boolean;
 	onClose: () => void;
-	/** Names the panel, and shows as its heading unless you hide it. */
+	/** Names the panel, and shows as its heading. Required: a drawer says what it is. */
 	title: ReactNode;
-	/** Hides the heading while keeping the name for assistive tech. */
-	titleHidden?: boolean;
 	description?: ReactNode;
 	edge?: SidePanelEdge;
 	/** How far the panel comes in, from the shared ladder. `full` takes the screen. */
@@ -93,6 +92,8 @@ export interface SidePanelProps {
 	 * and Escape — so a form cannot be half-saved and the panel gone.
 	 */
 	busy?: boolean;
+	/** Announced while `busy`, and the title on the layer over the blocked content. */
+	busyLabel?: string;
 	/** Defaults to `dismissible`, and is ignored when that is false. */
 	showClose?: boolean;
 	closeLabel?: string;
@@ -119,7 +120,6 @@ export function SidePanel({
 	open,
 	onClose,
 	title,
-	titleHidden = false,
 	description,
 	edge = "end",
 	width = "md",
@@ -127,6 +127,7 @@ export function SidePanel({
 	footer,
 	dismissible = true,
 	busy = false,
+	busyLabel = "Working…",
 	showClose = dismissible,
 	closeLabel = "Close",
 	closeOnBackdrop = true,
@@ -146,8 +147,7 @@ export function SidePanel({
 	return (
 		<dialog
 			ref={dialogRef}
-			aria-labelledby={titleHidden ? undefined : headingId}
-			aria-label={titleHidden && typeof title === "string" ? title : undefined}
+			aria-labelledby={headingId}
 			onClick={(event) =>
 				dismissible && !busy && closeOnBackdrop && backdropClose(event, onClose)
 			}
@@ -162,8 +162,9 @@ export function SidePanel({
 				/* `hidden open:flex`, not plain `flex`: a display utility would override the
 				   browser's own `display: none` for a closed dialog, and the panel would
 				   never go away. */
-				"fixed m-0 hidden max-w-none flex-col open:flex",
-				"border border-border bg-surface-raised text-text shadow-4",
+				"fixed m-0 hidden max-h-none max-w-none flex-col open:flex",
+				"bg-surface-raised text-text shadow-4",
+				width !== "full" && "border border-border",
 				/* No scrim at full: there is nothing left showing behind it to dim. */
 				width !== "full" && SCRIM,
 				EDGES[edge],
@@ -182,11 +183,7 @@ export function SidePanel({
 				<div className="flex min-w-0 flex-col gap-1">
 					<h2
 						id={headingId}
-						className={cn(
-							"font-semibold text-heading",
-							sizes.title,
-							titleHidden && "sr-only",
-						)}
+						className={cn("font-semibold text-heading", sizes.title)}
 					>
 						{title}
 					</h2>
@@ -222,20 +219,27 @@ export function SidePanel({
 			</div>
 
 			{/* The body scrolls, not the panel: the heading and the footer stay put. */}
-			<div className={cn("min-h-0 flex-1 overflow-auto", sizes.pad)}>
-				{children}
-			</div>
-
-			{footer && (
-				<div
-					className={cn(
-						"flex flex-wrap items-center justify-end gap-2 border-t border-border",
-						sizes.pad,
-					)}
-				>
-					{footer}
+			<BusyWrap
+				busy={busy}
+				busyLabel={busyLabel}
+				className="flex min-h-0 flex-1 flex-col"
+				contentClassName="flex min-h-0 flex-1 flex-col"
+			>
+				<div className={cn("min-h-0 flex-1 overflow-auto", sizes.pad)}>
+					{children}
 				</div>
-			)}
+
+				{footer && (
+					<div
+						className={cn(
+							"flex flex-wrap items-center justify-end gap-2 border-t border-border",
+							sizes.pad,
+						)}
+					>
+						{footer}
+					</div>
+				)}
+			</BusyWrap>
 		</dialog>
 	);
 }

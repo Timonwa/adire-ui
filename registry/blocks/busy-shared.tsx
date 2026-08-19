@@ -16,6 +16,8 @@ export interface BusyProps {
 	 * running — a confirm button that is itself spinning — so the wait is stated once.
 	 */
 	spinner?: boolean;
+	/** Classes for the blocked subtree, where its own layout has to survive being wrapped. */
+	contentClassName?: string;
 }
 
 export interface BusyWrapProps
@@ -34,6 +36,7 @@ export function BusyWrap({
 	busyLabel = "Updating…",
 	spinner = true,
 	className,
+	contentClassName,
 	children,
 	...props
 }: BusyWrapProps) {
@@ -46,6 +49,7 @@ export function BusyWrap({
 				className={cn(
 					"transition-opacity duration-fast",
 					busy && "pointer-events-none opacity-50",
+					contentClassName,
 				)}
 			>
 				{children}

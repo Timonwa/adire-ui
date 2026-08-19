@@ -6,8 +6,25 @@ import { Input } from "@/components/ui/base/input";
 import {
 	SIDE_PANEL_WIDTHS,
 	SidePanel,
+	type SidePanelEdge,
+	type SidePanelWidth,
 } from "@/components/ui/blocks/side-panel";
-import { SIZES } from "@/lib/utils/scales";
+import { SIZES, type Size } from "@/lib/utils/scales";
+
+/* Enough fields to fill the body, so a panel's height and its scrolling are visible —
+   with two inputs a drawer from the top looks like a bar rather than a form. */
+function Fields() {
+	return (
+		<div className="flex flex-col gap-3">
+			<Input label="Author" placeholder="Ada Lovelace" />
+			<Input label="Minimum installs" placeholder="1,000" />
+			<Input label="Published after" placeholder="2026-01-01" />
+			<Input label="Swatches" placeholder="12" />
+			<Input label="Contrast at least" placeholder="4.5" />
+			<Input label="Registry path" placeholder="@adire/indigo-wax" />
+		</div>
+	);
+}
 
 const meta = {
 	title: "Blocks/Overlay/SidePanel",
@@ -22,7 +39,6 @@ const meta = {
 		busy: false,
 		showClose: true,
 		closeOnBackdrop: true,
-		titleHidden: false,
 		open: false,
 		onClose: () => {},
 		children: null,
@@ -31,23 +47,22 @@ const meta = {
 		open: { control: false },
 		onClose: { control: false },
 		children: { control: false },
-		footer: { control: false },
+		footer: { control: false, description: "Pinned below the body" },
 		title: { control: "text" },
-		titleHidden: { control: "boolean" },
 		description: { control: "text" },
 		edge: {
 			control: "inline-radio",
 			options: ["start", "end", "top", "bottom"],
 		},
-		size: {
-			control: "select",
-			options: [...SIZES],
-			description: "Padding, heading and close button — not the panel's width",
-		},
 		width: {
 			control: "select",
 			options: [...SIDE_PANEL_WIDTHS],
 			description: "How far the panel comes in — full takes the whole screen",
+		},
+		size: {
+			control: "select",
+			options: [...SIZES],
+			description: "Padding, heading and close button — not the panel's width",
 		},
 		dismissible: {
 			control: "boolean",
@@ -55,8 +70,9 @@ const meta = {
 		},
 		busy: {
 			control: "boolean",
-			description: "Locks every way out while something inside is running",
+			description: "Locks every way out, and blocks the body and footer",
 		},
+		busyLabel: { control: "text" },
 		showClose: { control: "boolean" },
 		closeOnBackdrop: { control: "boolean" },
 		closeLabel: { control: "text" },
@@ -76,20 +92,17 @@ const meta = {
 					footer={
 						<>
 							<Button
-								variant="ghost"
+								variant="outline"
 								tone="neutral"
 								onClick={() => setOpen(false)}
 							>
-								Clear
+								Cancel
 							</Button>
 							<Button onClick={() => setOpen(false)}>Apply</Button>
 						</>
 					}
 				>
-					<div className="flex flex-col gap-3">
-						<Input label="Customer" placeholder="Ada" />
-						<Input label="Minimum installs" placeholder="1,000" />
-					</div>
+					<Fields />
 				</SidePanel>
 			</>
 		);
@@ -99,10 +112,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * A sheet from the edge, on the platform's top layer, so the page behind it goes inert
- * without any effort.
- */
+/** A drawer from the reading end, with a heading, a scrolling body and pinned actions. */
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -113,76 +123,45 @@ export const Default: Story = {
 	},
 };
 
-/** From the start edge — the left in English, the right in Arabic. */
-export const FromTheStart: Story = {
-	args: { edge: "start" },
-};
-
-/** Down from the top edge — a command palette, a notification tray. */
-export const FromTheTop: Story = {
-	args: { edge: "top", width: "sm" },
-};
-
-/** Up from the bottom, which is the sheet a phone expects. */
-export const FromTheBottom: Story = {
-	args: { edge: "bottom", width: "sm" },
-};
-
-/** A wide sheet, for a form or a detail view that needs real room. */
-export const Wide: Story = {
-	args: { width: "xl" },
-};
-
-/** The heading can be hidden while still naming the panel. */
-export const HiddenTitle: Story = {
-	args: { titleHidden: true, description: undefined },
-};
-
 /**
- * Nothing dismisses it — no close button, no backdrop, no Escape — for a panel that has
- * to be finished. The close button is also where focus starts, so a panel without one
- * should mark its own control `data-initial-focus`.
+ * How far it comes in: a width on the side edges, a height on the others. `full` is its
+ * own story, since it stops being a panel.
  */
-export const MustBeFinished: Story = {
-	args: { dismissible: false },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
-		const panel = await canvas.findByRole("dialog");
-		/* dismissible wins over showClose, which the meta leaves true: a panel that
-		   cannot be dismissed must not ship with a button that dismisses it. */
-		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
-		await userEvent.keyboard("{Escape}");
-		await expect(panel).toBeVisible();
+export const Widths: Story = {
+	render: function Render(args) {
+		const [openWidth, setOpenWidth] = useState<SidePanelWidth | null>(null);
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+				{SIDE_PANEL_WIDTHS.filter((width) => width !== "full").map((width) => (
+					<Button
+						key={width}
+						variant="outline"
+						tone="neutral"
+						onClick={() => setOpenWidth(width)}
+					>
+						{width}
+					</Button>
+				))}
+				{openWidth && (
+					<SidePanel
+						{...args}
+						open
+						width={openWidth}
+						title={`Filter palettes (${openWidth})`}
+						onClose={() => setOpenWidth(null)}
+					>
+						<Fields />
+					</SidePanel>
+				)}
+			</div>
+		);
 	},
 };
 
-/**
- * While something inside is running, every way out is shut: a form half-saved with the
- * panel gone is worse than a wait.
- */
-export const Busy: Story = {
-	args: { busy: true },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
-		const panel = await canvas.findByRole("dialog");
-		await expect(canvas.getByRole("button", { name: "Close" })).toBeDisabled();
-		await userEvent.keyboard("{Escape}");
-		await expect(panel).toBeVisible();
-	},
-};
-
-/**
- * Everything inside, at every step: the padding of each region, the heading, the
- * description and the close button. The panel's width does not move with it — a wide
- * drawer can hold ordinary text.
- */
+/** Padding, the heading and the close button, at every step. */
 export const Sizes: Story = {
 	render: function Render(args) {
-		const [openSize, setOpenSize] = useState<(typeof SIZES)[number] | null>(
-			null,
-		);
+		const [openSize, setOpenSize] = useState<Size | null>(null);
 		return (
 			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
 				{SIZES.map((size) => (
@@ -203,7 +182,43 @@ export const Sizes: Story = {
 						title={`Filter palettes (${openSize})`}
 						onClose={() => setOpenSize(null)}
 					>
-						<p className="text-muted">Padding, heading and close button.</p>
+						<Fields />
+					</SidePanel>
+				)}
+			</div>
+		);
+	},
+};
+
+/**
+ * Every edge it comes from. `start` and `end` are logical, so they follow the writing
+ * direction rather than meaning left and right; the two of them fill the screen's height,
+ * while `top` and `bottom` fill its width and take their measure from the same ladder.
+ */
+export const Edges: Story = {
+	render: function Render(args) {
+		const [openEdge, setOpenEdge] = useState<SidePanelEdge | null>(null);
+		return (
+			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+				{(["start", "end", "top", "bottom"] as const).map((edge) => (
+					<Button
+						key={edge}
+						variant="outline"
+						tone="neutral"
+						onClick={() => setOpenEdge(edge)}
+					>
+						{edge}
+					</Button>
+				))}
+				{openEdge && (
+					<SidePanel
+						{...args}
+						open
+						edge={openEdge}
+						title={`Filter palettes (${openEdge})`}
+						onClose={() => setOpenEdge(null)}
+					>
+						<Fields />
 					</SidePanel>
 				)}
 			</div>
@@ -213,10 +228,87 @@ export const Sizes: Story = {
 
 /**
  * The whole screen, for a step that deserves the viewport — an editor, an import wizard.
- * No scrim is drawn at this width: there is nothing left showing behind it to dim.
+ * Every edge of the panel meets an edge of the screen, so there is no scrim, no border and
+ * no rounded corner: nothing is left showing behind it to dim or to frame.
  */
 export const FullTakeover: Story = {
 	args: { width: "full" },
+};
+
+/**
+ * No close button, but still dismissible by the backdrop and Escape — for a panel whose
+ * footer already offers the way out.
+ */
+export const WithoutACloseButton: Story = {
+	args: { showClose: false },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+		const panel = await canvas.findByRole("dialog");
+		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+		/* Still leaveable: showClose takes the button away, not the ways out. */
+		await userEvent.click(panel);
+		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+	},
+};
+
+/**
+ * A stray click on the backdrop no longer discards a half-filled form. The close button
+ * and Escape still work — this prop guards against the accident, not against leaving.
+ */
+export const BackdropIgnoresStrayClicks: Story = {
+	args: { closeOnBackdrop: false },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+		const panel = await canvas.findByRole("dialog");
+		await userEvent.click(panel);
+		await expect(panel).toBeVisible();
+		await expect(canvas.getByRole("button", { name: "Close" })).toBeVisible();
+	},
+};
+
+/**
+ * Nothing dismisses it — no close button, no backdrop, no Escape — for a panel that has to
+ * be resolved rather than abandoned. Its footer owns the only way out, which is why the
+ * actions there are the answers and not a "clear".
+ */
+export const MustBeAnswered: Story = {
+	args: { dismissible: false },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+		const panel = await canvas.findByRole("dialog");
+		/* dismissible wins over showClose, which the meta leaves true. */
+		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+		await userEvent.keyboard("{Escape}");
+		await expect(panel).toBeVisible();
+		/* The footer still answers it. */
+		await expect(canvas.getByRole("button", { name: "Apply" })).toBeVisible();
+	},
+};
+
+/**
+ * While something inside is running, every way out is shut and the body and footer go with
+ * it: a form half-saved with the panel gone is worse than a wait. The footer's own buttons
+ * are blocked too, which the panel could not do by disabling them one by one.
+ */
+export const Busy: Story = {
+	args: { busy: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+		const panel = await canvas.findByRole("dialog");
+		await expect(canvas.getByRole("button", { name: "Close" })).toBeDisabled();
+		/* The footer sits inside the inert subtree, so its actions cannot be activated or
+		   tabbed to. Testing Library reads roles from the DOM rather than the real
+		   accessibility tree, so the button is still queryable — what proves the block is
+		   the inert ancestor, not its absence. */
+		const apply = canvas.getByRole("button", { name: "Apply" });
+		await expect(apply.closest("[inert]")).not.toBeNull();
+		await userEvent.keyboard("{Escape}");
+		await expect(panel).toBeVisible();
+	},
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
@@ -225,17 +317,6 @@ export const FullTakeover: Story = {
    — a spy, or the data it operates on. A story that sets a prop in order to show
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
-
-/** Named by its own heading, so the name and the visible title cannot drift apart. */
-export const NamedByItsHeading: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
-		const panel = await canvas.findByRole("dialog");
-		const heading = canvas.getByRole("heading", { name: "Filter palettes" });
-		await expect(panel).toHaveAttribute("aria-labelledby", heading.id);
-	},
-};
 
 /** Focus starts on the close button, which is the way out of a panel. */
 export const FocusStartsOnTheWayOut: Story = {
@@ -246,6 +327,17 @@ export const FocusStartsOnTheWayOut: Story = {
 		await waitFor(() =>
 			expect(canvas.getByRole("button", { name: "Close" })).toHaveFocus(),
 		);
+	},
+};
+
+/** Named by its own heading, so the name and the visible title cannot drift apart. */
+export const NamedForAssistiveTech: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+		const panel = await canvas.findByRole("dialog");
+		const heading = canvas.getByRole("heading", { name: "Filter palettes" });
+		await expect(panel).toHaveAttribute("aria-labelledby", heading.id);
 	},
 };
 
@@ -263,5 +355,17 @@ export const ClosingSyncsStateAndReturnsFocus: Story = {
 		fireEvent(panel, new Event("close"));
 		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
 		await expect(trigger).toHaveFocus();
+	},
+};
+
+/** The page behind is inert while it is open — the platform's doing, not ours. */
+export const PageBehindIsInert: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const trigger = canvas.getByRole("button", { name: "Filters" });
+		await userEvent.click(trigger);
+		await canvas.findByRole("dialog");
+		await userEvent.click(trigger, { pointerEventsCheck: 0 });
+		await expect(canvas.getByRole("dialog")).toBeVisible();
 	},
 };
