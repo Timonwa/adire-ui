@@ -137,7 +137,7 @@
 				{
 					"path": "registry/lib/cn.ts",
 					"type": "registry:lib",
-					"target": "lib/utils/cn.ts"
+					"target": "@lib/utils/cn.ts"
 				}
 			]
 		},
@@ -150,7 +150,7 @@
 				{
 					"path": "registry/lib/scales.ts",
 					"type": "registry:lib",
-					"target": "lib/utils/scales.ts"
+					"target": "@lib/utils/scales.ts"
 				}
 			]
 		},
@@ -164,7 +164,7 @@
 				{
 					"path": "registry/base/avatar.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/avatar.tsx"
+					"target": "@ui/base/avatar.tsx"
 				}
 			]
 		},
@@ -178,7 +178,7 @@
 				{
 					"path": "registry/base/badge.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/badge.tsx"
+					"target": "@ui/base/badge.tsx"
 				}
 			]
 		},
@@ -192,7 +192,7 @@
 				{
 					"path": "registry/base/bullet-list.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/bullet-list.tsx"
+					"target": "@ui/base/bullet-list.tsx"
 				}
 			]
 		},
@@ -206,7 +206,7 @@
 				{
 					"path": "registry/base/checkbox.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/checkbox.tsx"
+					"target": "@ui/base/checkbox.tsx"
 				}
 			]
 		},
@@ -220,7 +220,7 @@
 				{
 					"path": "registry/base/chip.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/chip.tsx"
+					"target": "@ui/base/chip.tsx"
 				}
 			]
 		},
@@ -234,7 +234,7 @@
 				{
 					"path": "registry/base/dual-toggle.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/dual-toggle.tsx"
+					"target": "@ui/base/dual-toggle.tsx"
 				}
 			]
 		},
@@ -248,7 +248,7 @@
 				{
 					"path": "registry/base/external-link.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/external-link.tsx"
+					"target": "@ui/base/external-link.tsx"
 				}
 			]
 		},
@@ -262,7 +262,7 @@
 				{
 					"path": "registry/base/gradient.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/gradient.tsx"
+					"target": "@ui/base/gradient.tsx"
 				}
 			]
 		},
@@ -276,7 +276,7 @@
 				{
 					"path": "registry/base/icon-badge.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/icon-badge.tsx"
+					"target": "@ui/base/icon-badge.tsx"
 				}
 			]
 		},
@@ -295,7 +295,7 @@
 				{
 					"path": "registry/base/icon-button.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/icon-button.tsx"
+					"target": "@ui/base/icon-button.tsx"
 				}
 			]
 		},
@@ -309,7 +309,7 @@
 				{
 					"path": "registry/base/image.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/image.tsx"
+					"target": "@ui/base/image.tsx"
 				}
 			]
 		},
@@ -323,7 +323,7 @@
 				{
 					"path": "registry/base/input.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/input.tsx"
+					"target": "@ui/base/input.tsx"
 				}
 			]
 		},
@@ -337,7 +337,7 @@
 				{
 					"path": "registry/base/label.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/label.tsx"
+					"target": "@ui/base/label.tsx"
 				}
 			]
 		},
@@ -351,7 +351,7 @@
 				{
 					"path": "registry/base/overlay.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/overlay.tsx"
+					"target": "@ui/base/overlay.tsx"
 				}
 			]
 		},
@@ -365,7 +365,7 @@
 				{
 					"path": "registry/base/progress-bar.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/progress-bar.tsx"
+					"target": "@ui/base/progress-bar.tsx"
 				}
 			]
 		},
@@ -379,7 +379,7 @@
 				{
 					"path": "registry/base/radio.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/radio.tsx"
+					"target": "@ui/base/radio.tsx"
 				}
 			]
 		},
@@ -393,7 +393,7 @@
 				{
 					"path": "registry/base/select.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/select.tsx"
+					"target": "@ui/base/select.tsx"
 				}
 			]
 		},
@@ -407,7 +407,7 @@
 				{
 					"path": "registry/base/separator.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/separator.tsx"
+					"target": "@ui/base/separator.tsx"
 				}
 			]
 		},
@@ -421,7 +421,7 @@
 				{
 					"path": "registry/base/skeleton.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/skeleton.tsx"
+					"target": "@ui/base/skeleton.tsx"
 				}
 			]
 		},
@@ -435,7 +435,7 @@
 				{
 					"path": "registry/base/spinner.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/spinner.tsx"
+					"target": "@ui/base/spinner.tsx"
 				}
 			]
 		},
@@ -449,7 +449,7 @@
 				{
 					"path": "registry/base/swatch-picker.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/swatch-picker.tsx"
+					"target": "@ui/base/swatch-picker.tsx"
 				}
 			]
 		},
@@ -463,7 +463,7 @@
 				{
 					"path": "registry/base/switch.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/switch.tsx"
+					"target": "@ui/base/switch.tsx"
 				}
 			]
 		},
@@ -477,7 +477,7 @@
 				{
 					"path": "registry/base/tag.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/tag.tsx"
+					"target": "@ui/base/tag.tsx"
 				}
 			]
 		},
@@ -491,7 +491,7 @@
 				{
 					"path": "registry/base/textarea.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/textarea.tsx"
+					"target": "@ui/base/textarea.tsx"
 				}
 			]
 		},
@@ -504,7 +504,7 @@
 				{
 					"path": "registry/base/theme-script.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/theme-script.tsx"
+					"target": "@ui/base/theme-script.tsx"
 				}
 			],
 			"registryDependencies": []
@@ -524,7 +524,7 @@
 				{
 					"path": "registry/base/button.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/button.tsx"
+					"target": "@ui/base/button.tsx"
 				}
 			]
 		},
@@ -538,7 +538,7 @@
 				{
 					"path": "registry/blocks/accordion.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/accordion.tsx"
+					"target": "@ui/blocks/accordion.tsx"
 				}
 			]
 		},
@@ -556,7 +556,7 @@
 				{
 					"path": "registry/blocks/alert.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/alert.tsx"
+					"target": "@ui/blocks/alert.tsx"
 				}
 			]
 		},
@@ -570,7 +570,7 @@
 				{
 					"path": "registry/blocks/breadcrumbs.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/breadcrumbs.tsx"
+					"target": "@ui/blocks/breadcrumbs.tsx"
 				}
 			]
 		},
@@ -584,7 +584,7 @@
 				{
 					"path": "registry/blocks/segmented-control.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/segmented-control.tsx"
+					"target": "@ui/blocks/segmented-control.tsx"
 				}
 			]
 		},
@@ -598,7 +598,7 @@
 				{
 					"path": "registry/blocks/tabs.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/tabs.tsx"
+					"target": "@ui/blocks/tabs.tsx"
 				}
 			]
 		},
@@ -612,7 +612,7 @@
 				{
 					"path": "registry/blocks/tabs-shared.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/tabs-shared.tsx"
+					"target": "@ui/blocks/tabs-shared.tsx"
 				}
 			]
 		},
@@ -630,7 +630,7 @@
 				{
 					"path": "registry/blocks/tabs-nav.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/tabs-nav.tsx"
+					"target": "@ui/blocks/tabs-nav.tsx"
 				}
 			]
 		},
@@ -644,7 +644,7 @@
 				{
 					"path": "registry/blocks/card.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/card.tsx"
+					"target": "@ui/blocks/card.tsx"
 				}
 			]
 		},
@@ -658,7 +658,7 @@
 				{
 					"path": "registry/base/link.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/base/link.tsx"
+					"target": "@ui/base/link.tsx"
 				}
 			]
 		},
@@ -672,7 +672,7 @@
 				{
 					"path": "registry/blocks/cta-banner.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/cta-banner.tsx"
+					"target": "@ui/blocks/cta-banner.tsx"
 				}
 			]
 		},
@@ -690,7 +690,7 @@
 				{
 					"path": "registry/blocks/announcement-banner.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/announcement-banner.tsx"
+					"target": "@ui/blocks/announcement-banner.tsx"
 				}
 			]
 		},
@@ -711,7 +711,7 @@
 				{
 					"path": "registry/blocks/data-grid.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/data-grid.tsx"
+					"target": "@ui/blocks/data-grid.tsx"
 				}
 			]
 		},
@@ -725,7 +725,7 @@
 				{
 					"path": "registry/blocks/avatar-group.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/avatar-group.tsx"
+					"target": "@ui/blocks/avatar-group.tsx"
 				}
 			]
 		},
@@ -748,7 +748,7 @@
 				{
 					"path": "registry/blocks/data-table.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/data-table.tsx"
+					"target": "@ui/blocks/data-table.tsx"
 				}
 			]
 		},
@@ -766,7 +766,7 @@
 				{
 					"path": "registry/blocks/paged-shared.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/paged-shared.tsx"
+					"target": "@ui/blocks/paged-shared.tsx"
 				}
 			]
 		},
@@ -780,7 +780,7 @@
 				{
 					"path": "registry/blocks/busy-shared.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/busy-shared.tsx"
+					"target": "@ui/blocks/busy-shared.tsx"
 				}
 			]
 		},
@@ -794,7 +794,7 @@
 				{
 					"path": "registry/blocks/state-shared.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/state-shared.tsx"
+					"target": "@ui/blocks/state-shared.tsx"
 				}
 			]
 		},
@@ -809,7 +809,7 @@
 				{
 					"path": "registry/blocks/dropdown.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/dropdown.tsx"
+					"target": "@ui/blocks/dropdown.tsx"
 				}
 			]
 		},
@@ -824,7 +824,7 @@
 				{
 					"path": "registry/blocks/photo-grid.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/photo-grid.tsx"
+					"target": "@ui/blocks/photo-grid.tsx"
 				}
 			]
 		},
@@ -838,7 +838,7 @@
 				{
 					"path": "registry/blocks/usage-meter.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/usage-meter.tsx"
+					"target": "@ui/blocks/usage-meter.tsx"
 				}
 			]
 		},
@@ -852,7 +852,7 @@
 				{
 					"path": "registry/blocks/toast.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/toast.tsx"
+					"target": "@ui/blocks/toast.tsx"
 				}
 			]
 		},
@@ -866,7 +866,7 @@
 				{
 					"path": "registry/blocks/field.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/field.tsx"
+					"target": "@ui/blocks/field.tsx"
 				}
 			]
 		},
@@ -880,7 +880,7 @@
 				{
 					"path": "registry/blocks/field-group.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/field-group.tsx"
+					"target": "@ui/blocks/field-group.tsx"
 				}
 			]
 		},
@@ -895,7 +895,7 @@
 				{
 					"path": "registry/blocks/overlay-shared.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/overlay-shared.tsx"
+					"target": "@ui/blocks/overlay-shared.tsx"
 				}
 			]
 		},
@@ -913,7 +913,7 @@
 				{
 					"path": "registry/blocks/modal-shared.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/modal-shared.tsx"
+					"target": "@ui/blocks/modal-shared.tsx"
 				}
 			]
 		},
@@ -932,7 +932,7 @@
 				{
 					"path": "registry/blocks/popover.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/popover.tsx"
+					"target": "@ui/blocks/popover.tsx"
 				}
 			]
 		},
@@ -950,7 +950,7 @@
 				{
 					"path": "registry/blocks/tooltip.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/tooltip.tsx"
+					"target": "@ui/blocks/tooltip.tsx"
 				}
 			]
 		},
@@ -969,7 +969,7 @@
 				{
 					"path": "registry/blocks/menu.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/menu.tsx"
+					"target": "@ui/blocks/menu.tsx"
 				}
 			]
 		},
@@ -989,7 +989,7 @@
 				{
 					"path": "registry/blocks/dialog.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/dialog.tsx"
+					"target": "@ui/blocks/dialog.tsx"
 				}
 			]
 		},
@@ -1007,7 +1007,7 @@
 				{
 					"path": "registry/blocks/modal.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/modal.tsx"
+					"target": "@ui/blocks/modal.tsx"
 				}
 			]
 		},
@@ -1026,7 +1026,7 @@
 				{
 					"path": "registry/blocks/drawer.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/drawer.tsx"
+					"target": "@ui/blocks/drawer.tsx"
 				}
 			]
 		},
@@ -1041,7 +1041,7 @@
 				{
 					"path": "registry/blocks/lightbox.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/lightbox.tsx"
+					"target": "@ui/blocks/lightbox.tsx"
 				}
 			]
 		},
@@ -1055,7 +1055,7 @@
 				{
 					"path": "registry/blocks/empty-state.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/empty-state.tsx"
+					"target": "@ui/blocks/empty-state.tsx"
 				}
 			]
 		},
@@ -1069,7 +1069,7 @@
 				{
 					"path": "registry/blocks/loading-state.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/loading-state.tsx"
+					"target": "@ui/blocks/loading-state.tsx"
 				}
 			]
 		},
@@ -1088,7 +1088,7 @@
 				{
 					"path": "registry/blocks/error-state.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/error-state.tsx"
+					"target": "@ui/blocks/error-state.tsx"
 				}
 			]
 		},
@@ -1102,7 +1102,7 @@
 				{
 					"path": "registry/blocks/pagination.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/pagination.tsx"
+					"target": "@ui/blocks/pagination.tsx"
 				}
 			]
 		},
@@ -1116,7 +1116,7 @@
 				{
 					"path": "registry/blocks/stepper.tsx",
 					"type": "registry:ui",
-					"target": "components/ui/blocks/stepper.tsx"
+					"target": "@ui/blocks/stepper.tsx"
 				}
 			]
 		},
@@ -1130,7 +1130,7 @@
 				{
 					"path": "registry/base/button.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/button.stories.tsx"
+					"target": "@ui/base/button.stories.tsx"
 				}
 			]
 		},
@@ -1144,7 +1144,7 @@
 				{
 					"path": "registry/base/avatar.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/avatar.stories.tsx"
+					"target": "@ui/base/avatar.stories.tsx"
 				}
 			]
 		},
@@ -1158,7 +1158,7 @@
 				{
 					"path": "registry/base/badge.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/badge.stories.tsx"
+					"target": "@ui/base/badge.stories.tsx"
 				}
 			]
 		},
@@ -1172,7 +1172,7 @@
 				{
 					"path": "registry/base/bullet-list.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/bullet-list.stories.tsx"
+					"target": "@ui/base/bullet-list.stories.tsx"
 				}
 			]
 		},
@@ -1186,7 +1186,7 @@
 				{
 					"path": "registry/base/checkbox.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/checkbox.stories.tsx"
+					"target": "@ui/base/checkbox.stories.tsx"
 				}
 			]
 		},
@@ -1200,7 +1200,7 @@
 				{
 					"path": "registry/base/chip.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/chip.stories.tsx"
+					"target": "@ui/base/chip.stories.tsx"
 				}
 			]
 		},
@@ -1214,7 +1214,7 @@
 				{
 					"path": "registry/base/external-link.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/external-link.stories.tsx"
+					"target": "@ui/base/external-link.stories.tsx"
 				}
 			]
 		},
@@ -1228,7 +1228,7 @@
 				{
 					"path": "registry/base/gradient.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/gradient.stories.tsx"
+					"target": "@ui/base/gradient.stories.tsx"
 				}
 			]
 		},
@@ -1242,7 +1242,7 @@
 				{
 					"path": "registry/base/icon-badge.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/icon-badge.stories.tsx"
+					"target": "@ui/base/icon-badge.stories.tsx"
 				}
 			]
 		},
@@ -1256,7 +1256,7 @@
 				{
 					"path": "registry/base/icon-button.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/icon-button.stories.tsx"
+					"target": "@ui/base/icon-button.stories.tsx"
 				}
 			]
 		},
@@ -1270,7 +1270,7 @@
 				{
 					"path": "registry/base/image.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/image.stories.tsx"
+					"target": "@ui/base/image.stories.tsx"
 				}
 			]
 		},
@@ -1284,7 +1284,7 @@
 				{
 					"path": "registry/base/input.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/input.stories.tsx"
+					"target": "@ui/base/input.stories.tsx"
 				}
 			]
 		},
@@ -1298,7 +1298,7 @@
 				{
 					"path": "registry/base/label.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/label.stories.tsx"
+					"target": "@ui/base/label.stories.tsx"
 				}
 			]
 		},
@@ -1312,7 +1312,7 @@
 				{
 					"path": "registry/base/overlay.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/overlay.stories.tsx"
+					"target": "@ui/base/overlay.stories.tsx"
 				}
 			]
 		},
@@ -1326,7 +1326,7 @@
 				{
 					"path": "registry/base/progress-bar.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/progress-bar.stories.tsx"
+					"target": "@ui/base/progress-bar.stories.tsx"
 				}
 			]
 		},
@@ -1340,7 +1340,7 @@
 				{
 					"path": "registry/base/radio.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/radio.stories.tsx"
+					"target": "@ui/base/radio.stories.tsx"
 				}
 			]
 		},
@@ -1354,7 +1354,7 @@
 				{
 					"path": "registry/base/select.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/select.stories.tsx"
+					"target": "@ui/base/select.stories.tsx"
 				}
 			]
 		},
@@ -1368,7 +1368,7 @@
 				{
 					"path": "registry/base/separator.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/separator.stories.tsx"
+					"target": "@ui/base/separator.stories.tsx"
 				}
 			]
 		},
@@ -1382,7 +1382,7 @@
 				{
 					"path": "registry/base/skeleton.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/skeleton.stories.tsx"
+					"target": "@ui/base/skeleton.stories.tsx"
 				}
 			]
 		},
@@ -1396,7 +1396,7 @@
 				{
 					"path": "registry/base/spinner.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/spinner.stories.tsx"
+					"target": "@ui/base/spinner.stories.tsx"
 				}
 			]
 		},
@@ -1410,7 +1410,7 @@
 				{
 					"path": "registry/base/swatch-picker.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/swatch-picker.stories.tsx"
+					"target": "@ui/base/swatch-picker.stories.tsx"
 				}
 			]
 		},
@@ -1424,7 +1424,7 @@
 				{
 					"path": "registry/base/switch.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/switch.stories.tsx"
+					"target": "@ui/base/switch.stories.tsx"
 				}
 			]
 		},
@@ -1438,7 +1438,7 @@
 				{
 					"path": "registry/base/dual-toggle.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/dual-toggle.stories.tsx"
+					"target": "@ui/base/dual-toggle.stories.tsx"
 				}
 			]
 		},
@@ -1452,7 +1452,7 @@
 				{
 					"path": "registry/base/tag.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/tag.stories.tsx"
+					"target": "@ui/base/tag.stories.tsx"
 				}
 			]
 		},
@@ -1466,7 +1466,7 @@
 				{
 					"path": "registry/base/textarea.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/textarea.stories.tsx"
+					"target": "@ui/base/textarea.stories.tsx"
 				}
 			]
 		},
@@ -1480,7 +1480,7 @@
 				{
 					"path": "registry/blocks/accordion.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/accordion.stories.tsx"
+					"target": "@ui/blocks/accordion.stories.tsx"
 				}
 			]
 		},
@@ -1494,7 +1494,7 @@
 				{
 					"path": "registry/blocks/alert.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/alert.stories.tsx"
+					"target": "@ui/blocks/alert.stories.tsx"
 				}
 			]
 		},
@@ -1508,7 +1508,7 @@
 				{
 					"path": "registry/blocks/breadcrumbs.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/breadcrumbs.stories.tsx"
+					"target": "@ui/blocks/breadcrumbs.stories.tsx"
 				}
 			]
 		},
@@ -1522,7 +1522,7 @@
 				{
 					"path": "registry/blocks/segmented-control.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/segmented-control.stories.tsx"
+					"target": "@ui/blocks/segmented-control.stories.tsx"
 				}
 			]
 		},
@@ -1536,7 +1536,7 @@
 				{
 					"path": "registry/blocks/tabs.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/tabs.stories.tsx"
+					"target": "@ui/blocks/tabs.stories.tsx"
 				}
 			]
 		},
@@ -1550,7 +1550,7 @@
 				{
 					"path": "registry/blocks/tabs-nav.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/tabs-nav.stories.tsx"
+					"target": "@ui/blocks/tabs-nav.stories.tsx"
 				}
 			]
 		},
@@ -1569,7 +1569,7 @@
 				{
 					"path": "registry/blocks/card.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/card.stories.tsx"
+					"target": "@ui/blocks/card.stories.tsx"
 				}
 			]
 		},
@@ -1583,7 +1583,7 @@
 				{
 					"path": "registry/base/link.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/base/link.stories.tsx"
+					"target": "@ui/base/link.stories.tsx"
 				}
 			]
 		},
@@ -1597,7 +1597,7 @@
 				{
 					"path": "registry/blocks/cta-banner.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/cta-banner.stories.tsx"
+					"target": "@ui/blocks/cta-banner.stories.tsx"
 				}
 			]
 		},
@@ -1615,7 +1615,7 @@
 				{
 					"path": "registry/blocks/announcement-banner.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/announcement-banner.stories.tsx"
+					"target": "@ui/blocks/announcement-banner.stories.tsx"
 				}
 			]
 		},
@@ -1634,7 +1634,7 @@
 				{
 					"path": "registry/blocks/data-grid.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/data-grid.stories.tsx"
+					"target": "@ui/blocks/data-grid.stories.tsx"
 				}
 			]
 		},
@@ -1648,7 +1648,7 @@
 				{
 					"path": "registry/blocks/avatar-group.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/avatar-group.stories.tsx"
+					"target": "@ui/blocks/avatar-group.stories.tsx"
 				}
 			]
 		},
@@ -1666,7 +1666,7 @@
 				{
 					"path": "registry/blocks/data-table.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/data-table.stories.tsx"
+					"target": "@ui/blocks/data-table.stories.tsx"
 				}
 			]
 		},
@@ -1680,7 +1680,7 @@
 				{
 					"path": "registry/blocks/empty-state.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/empty-state.stories.tsx"
+					"target": "@ui/blocks/empty-state.stories.tsx"
 				}
 			]
 		},
@@ -1694,7 +1694,7 @@
 				{
 					"path": "registry/blocks/loading-state.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/loading-state.stories.tsx"
+					"target": "@ui/blocks/loading-state.stories.tsx"
 				}
 			]
 		},
@@ -1708,7 +1708,7 @@
 				{
 					"path": "registry/blocks/error-state.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/error-state.stories.tsx"
+					"target": "@ui/blocks/error-state.stories.tsx"
 				}
 			]
 		},
@@ -1722,7 +1722,7 @@
 				{
 					"path": "registry/blocks/pagination.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/pagination.stories.tsx"
+					"target": "@ui/blocks/pagination.stories.tsx"
 				}
 			]
 		},
@@ -1736,7 +1736,7 @@
 				{
 					"path": "registry/blocks/stepper.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/stepper.stories.tsx"
+					"target": "@ui/blocks/stepper.stories.tsx"
 				}
 			]
 		},
@@ -1750,7 +1750,7 @@
 				{
 					"path": "registry/blocks/dropdown.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/dropdown.stories.tsx"
+					"target": "@ui/blocks/dropdown.stories.tsx"
 				}
 			]
 		},
@@ -1764,7 +1764,7 @@
 				{
 					"path": "registry/blocks/photo-grid.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/photo-grid.stories.tsx"
+					"target": "@ui/blocks/photo-grid.stories.tsx"
 				}
 			]
 		},
@@ -1778,7 +1778,7 @@
 				{
 					"path": "registry/blocks/usage-meter.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/usage-meter.stories.tsx"
+					"target": "@ui/blocks/usage-meter.stories.tsx"
 				}
 			]
 		},
@@ -1792,7 +1792,7 @@
 				{
 					"path": "registry/blocks/toast.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/toast.stories.tsx"
+					"target": "@ui/blocks/toast.stories.tsx"
 				}
 			]
 		},
@@ -1806,7 +1806,7 @@
 				{
 					"path": "registry/blocks/field.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/field.stories.tsx"
+					"target": "@ui/blocks/field.stories.tsx"
 				}
 			]
 		},
@@ -1824,7 +1824,7 @@
 				{
 					"path": "registry/blocks/field-group.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/field-group.stories.tsx"
+					"target": "@ui/blocks/field-group.stories.tsx"
 				}
 			]
 		},
@@ -1842,7 +1842,7 @@
 				{
 					"path": "registry/blocks/popover.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/popover.stories.tsx"
+					"target": "@ui/blocks/popover.stories.tsx"
 				}
 			]
 		},
@@ -1860,7 +1860,7 @@
 				{
 					"path": "registry/blocks/tooltip.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/tooltip.stories.tsx"
+					"target": "@ui/blocks/tooltip.stories.tsx"
 				}
 			]
 		},
@@ -1874,7 +1874,7 @@
 				{
 					"path": "registry/blocks/menu.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/menu.stories.tsx"
+					"target": "@ui/blocks/menu.stories.tsx"
 				}
 			]
 		},
@@ -1888,7 +1888,7 @@
 				{
 					"path": "registry/blocks/dialog.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/dialog.stories.tsx"
+					"target": "@ui/blocks/dialog.stories.tsx"
 				}
 			]
 		},
@@ -1902,7 +1902,7 @@
 				{
 					"path": "registry/blocks/modal.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/modal.stories.tsx"
+					"target": "@ui/blocks/modal.stories.tsx"
 				}
 			]
 		},
@@ -1920,7 +1920,7 @@
 				{
 					"path": "registry/blocks/drawer.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/drawer.stories.tsx"
+					"target": "@ui/blocks/drawer.stories.tsx"
 				}
 			]
 		},
@@ -1934,7 +1934,7 @@
 				{
 					"path": "registry/blocks/lightbox.stories.tsx",
 					"type": "registry:file",
-					"target": "components/ui/blocks/lightbox.stories.tsx"
+					"target": "@ui/blocks/lightbox.stories.tsx"
 				}
 			]
 		}
