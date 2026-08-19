@@ -23,8 +23,17 @@ export type ModalSize = Size;
 export interface ModalProps extends PanelAxes {
 	open: boolean;
 	onClose: () => void;
-	/** Names it. A modal with no name is announced as "dialog" and nothing else. */
-	label: string;
+	/**
+	 * Names it. A modal with no name is announced as "dialog" and nothing else — so give
+	 * it this, or `labelledBy` where your content already shows a heading.
+	 */
+	label?: string;
+	/**
+	 * The id of a heading inside the modal that names it. Prefer this over `label` when
+	 * there is one: a label repeating a visible heading is a second copy to keep in step,
+	 * and the two drift.
+	 */
+	labelledBy?: string;
 	/** Off for content that should reach the panel's edges — a photo, a map, a table. */
 	padded?: boolean;
 	/** Announced while `busy`, and the title on the layer over the dimmed content. */

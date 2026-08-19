@@ -110,12 +110,10 @@ export interface DialogProps extends PanelAxes {
 	cancelLabel?: string;
 	onConfirm?: () => void;
 	/**
-	 * Waits on the confirm button while the action runs, and locks every other way out.
-	 * The same state the panel calls `busy`, named for what a dialog is doing.
+	 * Announced while `busy`. The confirm button carries the spinner, so the content is
+	 * blocked without one of its own.
 	 */
-	confirming?: boolean;
-	/** Announced while `confirming`. */
-	confirmingLabel?: string;
+	busyLabel?: string;
 	tone?: DialogTone;
 }
 
@@ -143,8 +141,8 @@ export function Dialog({
 	confirmLabel = "Confirm",
 	cancelLabel = "Cancel",
 	onConfirm,
-	confirming = false,
-	confirmingLabel = "Working…",
+	busy = false,
+	busyLabel = "Working…",
 	tone = "primary",
 	size = "md",
 	...panel
@@ -164,7 +162,7 @@ export function Dialog({
 			describedBy={description ? descriptionId : undefined}
 			/* The panel's own word for the same state: nothing may dismiss a dialog while
 			   the action it asked about is running. */
-			busy={confirming}
+			busy={busy}
 		>
 			{(close) => (
 				<>
@@ -204,8 +202,8 @@ export function Dialog({
 						/* Blocked and announced while the action runs, but with no spinner of its
 				   own: the confirm button is already saying so. */
 						<BusyWrap
-							busy={confirming}
-							busyLabel={confirmingLabel}
+							busy={busy}
+							busyLabel={busyLabel}
 							spinner={false}
 							className={cn("mt-4", sizes.body)}
 						>
@@ -228,7 +226,7 @@ export function Dialog({
 								variant={onConfirm ? "outline" : "solid"}
 								tone={onConfirm ? "neutral" : tone}
 								size={sizes.button}
-								disabled={confirming}
+								disabled={busy}
 								onClick={onClose}
 							>
 								{cancelLabel}
@@ -237,7 +235,7 @@ export function Dialog({
 								<Button
 									tone={tone}
 									size={sizes.button}
-									loading={confirming}
+									loading={busy}
 									onClick={onConfirm}
 								>
 									{confirmLabel}

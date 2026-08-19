@@ -50,7 +50,7 @@ const meta = {
 		},
 		confirmLabel: { control: "text" },
 		cancelLabel: { control: "text" },
-		confirming: { control: "boolean" },
+		busy: { control: "boolean" },
 		tone: {
 			control: "inline-radio",
 			options: [...DIALOG_TONES],
@@ -425,7 +425,7 @@ export const MustBeAnswered: Story = {
 
 /** The confirm button waits while the action runs, and cannot be pressed again. */
 export const Confirming: Story = {
-	args: { confirming: true },
+	args: { busy: true },
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
@@ -470,7 +470,7 @@ export const FocusStartsOnTheSafeAnswer: Story = {
 
 /**
  * Named by its own heading and described by its consequence — so a screen reader
- * reads the question and what confirming does, without hunting for either.
+ * reads the question and what busy does, without hunting for either.
  */
 export const NamedForAssistiveTech: Story = {
 	play: async ({ canvasElement }) => {

@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { Spinner } from "@/components/ui/base/spinner";
 import { cn } from "@/lib/utils/cn";
+import type { Size } from "@/lib/utils/scales";
 
 export interface BusyProps {
 	/**
@@ -18,6 +19,8 @@ export interface BusyProps {
 	spinner?: boolean;
 	/** Classes for the blocked subtree, where its own layout has to survive being wrapped. */
 	contentClassName?: string;
+	/** Size of the spinner, for a host whose own size it should follow. */
+	spinnerSize?: Size;
 }
 
 export interface BusyWrapProps
@@ -35,6 +38,7 @@ export function BusyWrap({
 	busy = false,
 	busyLabel = "Updating…",
 	spinner = true,
+	spinnerSize = "lg",
 	className,
 	contentClassName,
 	children,
@@ -61,7 +65,7 @@ export function BusyWrap({
 					title={busyLabel}
 					className="absolute inset-0 grid cursor-not-allowed place-items-center"
 				>
-					<Spinner tone="primary" size="lg" />
+					<Spinner tone="primary" size={spinnerSize} />
 				</div>
 			)}
 
