@@ -265,25 +265,36 @@ function ToastItem({
 	const life = item.duration ?? (item.action ? 0 : duration);
 	const left = useRef(life);
 	const since = useRef(0);
+	/* Leaving, not left: the toast stays mounted through its exit and reports the
+	   dismissal when the animation ends. Every other overlay gets this from the top
+	   layer, which holds a closed dialog on screen while it transitions; a toast is an
+	   ordinary element, so unmounting it on the frame is what made it blink out. */
+	const [leaving, setLeaving] = useState(false);
 
 	useEffect(() => {
-		if (life === 0 || paused) return;
+		if (life === 0 || paused || leaving) return;
 		since.current = performance.now();
-		const timer = setTimeout(() => onDismiss(item.id), left.current);
+		const timer = setTimeout(() => setLeaving(true), left.current);
 		return () => {
 			clearTimeout(timer);
 			left.current -= performance.now() - since.current;
 		};
-	}, [life, paused, item.id, onDismiss]);
+	}, [life, paused, leaving]);
 
 	return (
 		<div
 			role="status"
+			/* The enter animation ends too, so the flag decides whether this is the exit. */
+			onAnimationEnd={() => {
+				if (leaving) onDismiss(item.id);
+			}}
 			className={cn(
 				"pointer-events-auto flex w-full items-start gap-3 rounded-lg border bg-surface-raised p-3 shadow-3",
-				/* Arrives rather than appearing, and stays still for anyone who asked
-				   their system for less movement. */
-				"motion-safe:animate-scale-in",
+				/* Not `motion-safe:`, which would drop the class altogether under reduced
+				   motion — and with no animation there is no animationend, so the toast
+				   would never leave. base.css collapses every duration to near-zero
+				   instead, which still fires. */
+				leaving ? "animate-scale-out" : "animate-scale-in",
 				TONES[tone].panel,
 			)}
 		>
