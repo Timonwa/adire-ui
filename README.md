@@ -26,9 +26,11 @@ Point your app's `components.json` at the registry. The repository is private wh
 Then install:
 
 ```bash
-npx shadcn@latest add @adire/styles  # once per new app — the stylesheet structure + token contract
-npx shadcn@latest add @adire/button  # pulls cn automatically
+npx shadcn@latest add @adire/theme-lilac  # once per new app — a look, and the stylesheet structure with it
+npx shadcn@latest add @adire/button       # pulls cn automatically
 ```
+
+Pick a different look and it is the same command: `add @adire/theme-ember`. A theme is the whole look, not the palette, so that one choice moves the corners, the density, the type and the depth as well as the colour.
 
 Files land in your source tree (`src/styles/*.css`, `components/ui/base/button.tsx`, `lib/utils/cn.ts`) and are yours from that moment — edit them to fit the project.
 
@@ -36,8 +38,8 @@ Files land in your source tree (`src/styles/*.css`, `components/ui/base/button.t
 
 | Item                                                          | What it is                                                                                                                                                                                                                                                                                                                                                                                    |
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `styles`                                                      | The stylesheet structure — `globals.css` importing the active theme, `overrides.css` (project tweaks that survive theme switches), and the base, typography, forms, animations, utilities and components layers                                                                                                                                                                               |
-| `theme-lilac` / `theme-ocean` / `theme-ember` / `theme-slate` | Four complete looks (light + dark), differing in palette, roundness, density, type scale, fonts and depth — lilac is soft and crafted, ocean crisp and technical, ember bold and editorial, slate quiet and dense. Pick one, or use it as the starting point for your own                                                                                                                     |
+| `styles`                                                      | The stylesheet structure — `globals.css` importing the active theme, `overrides.css` (project tweaks that survive a theme switch), and the base, typography, forms, animations, utilities and components layers. Installed by whichever theme you add                                                                                                                                         |
+| `theme-lilac` / `theme-ocean` / `theme-ember` / `theme-slate` | Four complete looks (light + dark), differing in palette, roundness, density, type scale, fonts and depth — lilac is soft and crafted, ocean crisp and technical, ember bold and editorial, slate quiet and dense. Install one; it brings `styles` with it                                                                                                                                    |
 | 27 base components                                            | `avatar`, `badge`, `bullet-list`, `button`, `checkbox`, `chip`, `dual-toggle`, `external-link`, `gradient`, `icon-badge`, `icon-button`, `image`, `input`, `label`, `link`, `overlay`, `progress-bar`, `radio`, `select`, `separator`, `skeleton`, `spinner`, `swatch-picker`, `switch`, `tag`, `textarea`, `theme-script`                                                                    |
 | 30 blocks                                                     | `accordion`, `alert`, `announcement-banner`, `avatar-group`, `breadcrumbs`, `card`, `cta-banner`, `data-grid`, `data-table`, `dialog`, `dropdown`, `empty-state`, `error-state`, `field`, `field-group`, `lightbox`, `loading-state`, `menu`, `modal`, `pagination`, `photo-grid`, `popover`, `segmented-control`, `drawer`, `stepper`, `tabs`, `tabs-nav`, `toast`, `tooltip`, `usage-meter` |
 | 6 shared seams                                                | `busy-shared`, `modal-shared`, `overlay-shared`, `paged-shared`, `state-shared`, `tabs-shared` — the behaviour two or more blocks run on, installed with whichever pulls it in                                                                                                                                                                                                                |
@@ -93,26 +95,31 @@ Four things a theme cannot reach. **Border widths**, because Tailwind fixes `bor
 
 `Assets/Themes` in Storybook renders all four side by side, in light and dark, plus a breakdown of each axis on its own — the fastest way to see what a value actually does.
 
-### Letting your users switch themes
+### Light and dark
 
-A theme is chosen at install time, but an app can install more than one and let a visitor pick. Each alternate ships scoped to an attribute instead of `:root`:
-
-```bash
-npx shadcn@latest add @adire/theme-lilac      # the primary — owns :root
-npx shadcn@latest add @adire/alt-theme-ocean  # an alternate
-```
-
-Import the alternate after your primary theme, then switch at runtime:
+The mode is one attribute, `data-mode` on `<html>`. A theme carries a light block and a dark one, and dark is a re-colour: of lilac's 237 values only 73 change, because the corners, density, type and depth are the theme's, not the mode's. Ember in dark is still ember.
 
 ```tsx
-import { applyTheme } from "@/components/ui/base/theme-script";
+import { applyMode, ThemeScript } from "@/components/ui/base/theme-script";
 
-applyTheme("ocean"); // or applyTheme(null) to go back to the primary
+applyMode("dark"); // or "light", or "system"
 ```
 
-`applyTheme` sets `data-theme` on `<html>` and remembers the choice. Pass `themeStorageKey` to `ThemeScript` and it reads that back before first paint, so a switched theme survives a reload without a flash — a one-theme app leaves it off and gets a smaller script. Mode and theme stay separate decisions: `data-mode` is light or dark, `data-theme` is the look, and this leaves the mode alone.
+`ThemeScript` belongs in `<head>` and resolves the stored choice before first paint, so a dark visitor never sees a white flash. An app that ships one mode needs neither — no attribute, no script.
 
-An alternate wins only where the attribute is set, because `html[data-theme="ocean"]` outranks `:root`. Nothing else changes: every component already reads its values through `var()`.
+**A mode is yours to extend.** Nothing in the library assumes there are two: add a block in `overrides.css` and set the attribute to match.
+
+```css
+/* styles/overrides.css */
+[data-mode="high-contrast"] {
+	--text: #000;
+	--border: #000;
+}
+```
+
+### Changing your theme
+
+Install a different one — `add @adire/theme-ember` rewrites `themes.css` to point at it and nothing else changes, because every component reads its values through `var()`. To compare before committing, `Assets/Themes` in Storybook renders all four side by side.
 
 ### Tokens for design tools
 
