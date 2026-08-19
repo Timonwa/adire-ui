@@ -164,9 +164,11 @@ export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
-		await expect(
-			await canvas.findByRole("dialog", { name: /Indigo Wax/ }),
-		).toBeVisible();
+		await waitFor(async () =>
+			expect(
+				await canvas.findByRole("dialog", { name: /Indigo Wax/ }),
+			).toBeVisible(),
+		);
 	},
 };
 
@@ -317,7 +319,9 @@ export const WithAForm: Story = {
 		await canvas.findByRole("dialog");
 		/* The actions sit outside the scrolling body, so they are reachable without
 		   scrolling to the end of the form. */
-		await expect(canvas.getByRole("button", { name: "Apply" })).toBeVisible();
+		await waitFor(() =>
+			expect(canvas.getByRole("button", { name: "Apply" })).toBeVisible(),
+		);
 	},
 };
 
@@ -358,8 +362,10 @@ export const BackdropIgnoresStrayClicks: Story = {
 		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
 		const panel = await canvas.findByRole("dialog");
 		await userEvent.click(panel);
-		await expect(panel).toBeVisible();
-		await expect(canvas.getByRole("button", { name: "Close" })).toBeVisible();
+		await waitFor(() => expect(panel).toBeVisible());
+		await waitFor(() =>
+			expect(canvas.getByRole("button", { name: "Close" })).toBeVisible(),
+		);
 	},
 };
 
@@ -378,9 +384,11 @@ export const MustBeAnswered: Story = {
 		/* dismissible wins over showClose, which the meta leaves true. */
 		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
 		await userEvent.keyboard("{Escape}");
-		await expect(panel).toBeVisible();
+		await waitFor(() => expect(panel).toBeVisible());
 		/* The footer still answers it. */
-		await expect(canvas.getByRole("button", { name: "Apply" })).toBeVisible();
+		await waitFor(() =>
+			expect(canvas.getByRole("button", { name: "Apply" })).toBeVisible(),
+		);
 	},
 };
 
@@ -404,7 +412,7 @@ export const Busy: Story = {
 		const apply = canvas.getByRole("button", { name: "Apply" });
 		await expect(apply.closest("[inert]")).not.toBeNull();
 		await userEvent.keyboard("{Escape}");
-		await expect(panel).toBeVisible();
+		await waitFor(() => expect(panel).toBeVisible());
 	},
 };
 
@@ -463,6 +471,6 @@ export const PageBehindIsInert: Story = {
 		await userEvent.click(trigger);
 		await canvas.findByRole("dialog");
 		await userEvent.click(trigger, { pointerEventsCheck: 0 });
-		await expect(canvas.getByRole("dialog")).toBeVisible();
+		await waitFor(() => expect(canvas.getByRole("dialog")).toBeVisible());
 	},
 };

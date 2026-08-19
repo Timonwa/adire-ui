@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/components/ui/base/button";
 import { Input } from "@/components/ui/base/input";
 import { Popover, POPOVER_RADII } from "@/components/ui/blocks/popover";
@@ -82,9 +82,11 @@ export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-		await expect(
-			canvas.getByRole("group", { name: "Filter palettes" }),
-		).toBeVisible();
+		await waitFor(() =>
+			expect(
+				canvas.getByRole("group", { name: "Filter palettes" }),
+			).toBeVisible(),
+		);
 	},
 };
 
@@ -100,7 +102,7 @@ export const WithoutVisibleLabel: Story = {
 		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
 		const panel = canvas.getByRole("group", { name: "Filter palettes" });
 		/* Named for assistive tech even with nothing on screen saying so. */
-		await expect(panel).toBeVisible();
+		await waitFor(() => expect(panel).toBeVisible());
 		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
 	},
 };
@@ -264,9 +266,11 @@ export const PageBehindStaysUsable: Story = {
 		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
 		/* The button behind the open panel still works. */
 		await userEvent.click(canvas.getByRole("button", { name: /Clicked/ }));
-		await expect(
-			canvas.getByRole("button", { name: "Clicked 1 times" }),
-		).toBeVisible();
+		await waitFor(() =>
+			expect(
+				canvas.getByRole("button", { name: "Clicked 1 times" }),
+			).toBeVisible(),
+		);
 	},
 };
 
@@ -293,9 +297,13 @@ export const KeyboardEscapeCloses: Story = {
 		const trigger = canvas.getByRole("button", { name: "Filter" });
 		await userEvent.click(trigger);
 		await userEvent.keyboard("{Escape}");
-		await expect(
-			canvas.queryByRole("group", { name: "Filter palettes" }),
-		).toBeNull();
+		/* It leaves on a transition now, so it is still in the tree for a moment after
+		   closing — the wait is the point rather than a flake. */
+		await waitFor(() =>
+			expect(
+				canvas.queryByRole("group", { name: "Filter palettes" }),
+			).toBeNull(),
+		);
 	},
 };
 
@@ -305,9 +313,13 @@ export const ClickOutsideCloses: Story = {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
 		await userEvent.click(document.body);
-		await expect(
-			canvas.queryByRole("group", { name: "Filter palettes" }),
-		).toBeNull();
+		/* It leaves on a transition now, so it is still in the tree for a moment after
+		   closing — the wait is the point rather than a flake. */
+		await waitFor(() =>
+			expect(
+				canvas.queryByRole("group", { name: "Filter palettes" }),
+			).toBeNull(),
+		);
 	},
 };
 

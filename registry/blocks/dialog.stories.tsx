@@ -119,7 +119,7 @@ export const Default: Story = {
 		const dialog = await canvas.findByRole("dialog", {
 			name: "Publish the “Indigo Wax” palette?",
 		});
-		await expect(dialog).toBeVisible();
+		await waitFor(() => expect(dialog).toBeVisible());
 	},
 };
 
@@ -351,9 +351,11 @@ export const Acknowledgement: Story = {
 		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
 		const dialog = await canvas.findByRole("dialog");
 		/* One answer, and it is the acknowledgement. */
-		await expect(
-			within(dialog).getByRole("button", { name: "Got it" }),
-		).toBeVisible();
+		await waitFor(() =>
+			expect(
+				within(dialog).getByRole("button", { name: "Got it" }),
+			).toBeVisible(),
+		);
 		await expect(
 			within(dialog).queryByRole("button", { name: /Confirm|Publish/ }),
 		).toBeNull();
@@ -389,8 +391,10 @@ export const BackdropIgnoresStrayClicks: Story = {
 		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
 		const dialog = await canvas.findByRole("dialog");
 		await userEvent.click(dialog);
-		await expect(dialog).toBeVisible();
-		await expect(canvas.getByRole("button", { name: "Close" })).toBeVisible();
+		await waitFor(() => expect(dialog).toBeVisible());
+		await waitFor(() =>
+			expect(canvas.getByRole("button", { name: "Close" })).toBeVisible(),
+		);
 	},
 };
 
@@ -415,7 +419,7 @@ export const MustBeAnswered: Story = {
 		/* No close button offered, and Escape leaves it standing. */
 		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
 		await userEvent.keyboard("{Escape}");
-		await expect(dialog).toBeVisible();
+		await waitFor(() => expect(dialog).toBeVisible());
 	},
 };
 
@@ -435,9 +439,9 @@ export const Confirming: Story = {
 		/* Escape leaves it standing, and so does a click on the backdrop — which is the
 		   dialog element itself, since the backdrop is not an element of its own. */
 		await userEvent.keyboard("{Escape}");
-		await expect(dialog).toBeVisible();
+		await waitFor(() => expect(dialog).toBeVisible());
 		await userEvent.click(dialog);
-		await expect(dialog).toBeVisible();
+		await waitFor(() => expect(dialog).toBeVisible());
 		await expect(args.onClose).not.toHaveBeenCalled();
 	},
 };
@@ -511,6 +515,6 @@ export const PageBehindIsInert: Story = {
 		await canvas.findByRole("dialog");
 		/* Clicking the trigger behind the backdrop does nothing at all. */
 		await userEvent.click(trigger, { pointerEventsCheck: 0 });
-		await expect(canvas.getByRole("dialog")).toBeVisible();
+		await waitFor(() => expect(canvas.getByRole("dialog")).toBeVisible());
 	},
 };

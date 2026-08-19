@@ -101,9 +101,11 @@ export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-		await expect(
-			await canvas.findByRole("dialog", { name: "Edit palette" }),
-		).toBeVisible();
+		await waitFor(async () =>
+			expect(
+				await canvas.findByRole("dialog", { name: "Edit palette" }),
+			).toBeVisible(),
+		);
 	},
 };
 
@@ -277,9 +279,11 @@ export const BackdropIgnoresStrayClicks: Story = {
 		/* The backdrop is the dialog element itself — a click that lands on it and not on
 		   anything inside it. */
 		await userEvent.click(modal);
-		await expect(modal).toBeVisible();
+		await waitFor(() => expect(modal).toBeVisible());
 		/* Escape still works: this prop is about the backdrop alone. */
-		await expect(canvas.getByRole("button", { name: "Close" })).toBeVisible();
+		await waitFor(() =>
+			expect(canvas.getByRole("button", { name: "Close" })).toBeVisible(),
+		);
 	},
 };
 
@@ -298,9 +302,9 @@ export const MustBeAnswered: Story = {
 		   cannot be dismissed would ship with a button that dismisses it. */
 		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
 		await userEvent.keyboard("{Escape}");
-		await expect(modal).toBeVisible();
+		await waitFor(() => expect(modal).toBeVisible());
 		await userEvent.click(modal);
-		await expect(modal).toBeVisible();
+		await waitFor(() => expect(modal).toBeVisible());
 	},
 };
 
@@ -316,9 +320,9 @@ export const Busy: Story = {
 		const modal = await canvas.findByRole("dialog");
 		await expect(canvas.getByRole("button", { name: "Close" })).toBeDisabled();
 		await userEvent.keyboard("{Escape}");
-		await expect(modal).toBeVisible();
+		await waitFor(() => expect(modal).toBeVisible());
 		await userEvent.click(modal);
-		await expect(modal).toBeVisible();
+		await waitFor(() => expect(modal).toBeVisible());
 	},
 };
 
@@ -400,6 +404,6 @@ export const PageBehindIsInert: Story = {
 		await userEvent.click(trigger);
 		await canvas.findByRole("dialog");
 		await userEvent.click(trigger, { pointerEventsCheck: 0 });
-		await expect(canvas.getByRole("dialog")).toBeVisible();
+		await waitFor(() => expect(canvas.getByRole("dialog")).toBeVisible());
 	},
 };

@@ -112,7 +112,9 @@ export const Choosing: Story = {
 			canvas.getByRole("option", { name: "Highest total" }),
 		);
 		await expect(args.onChange).toHaveBeenCalledWith("total");
-		await expect(canvas.getByText("Sorting by total")).toBeVisible();
+		await waitFor(() =>
+			expect(canvas.getByText("Sorting by total")).toBeVisible(),
+		);
 	},
 };
 
@@ -176,7 +178,9 @@ export const WithIconsAndDescriptions: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("combobox", { name: "Visibility" }));
-		await expect(canvas.getByText("Everyone in the workspace")).toBeVisible();
+		await waitFor(() =>
+			expect(canvas.getByText("Everyone in the workspace")).toBeVisible(),
+		);
 	},
 };
 
@@ -204,9 +208,11 @@ export const NamedByAriaLabel: Story = {
 	args: { label: undefined, "aria-label": "Rows per page" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(
-			canvas.getByRole("combobox", { name: "Rows per page" }),
-		).toBeVisible();
+		await waitFor(() =>
+			expect(
+				canvas.getByRole("combobox", { name: "Rows per page" }),
+			).toBeVisible(),
+		);
 	},
 };
 

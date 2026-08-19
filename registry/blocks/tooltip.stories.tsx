@@ -175,7 +175,9 @@ export const FocusShowsItImmediately: Story = {
 		const canvas = within(canvasElement);
 		canvas.getByRole("button", { name: "Pending" }).focus();
 		/* findBy, not getBy: showing it is a state change, so the query has to wait. */
-		await expect(await canvas.findByRole("tooltip")).toBeVisible();
+		await waitFor(async () =>
+			expect(await canvas.findByRole("tooltip")).toBeVisible(),
+		);
 	},
 };
 
@@ -199,7 +201,9 @@ export const KeyboardEscapeDismisses: Story = {
 		const canvas = within(canvasElement);
 		const trigger = canvas.getByRole("button", { name: "Pending" });
 		trigger.focus();
-		await expect(await canvas.findByRole("tooltip")).toBeVisible();
+		await waitFor(async () =>
+			expect(await canvas.findByRole("tooltip")).toBeVisible(),
+		);
 		await userEvent.keyboard("{Escape}");
 		await waitFor(() => expect(canvas.queryByRole("tooltip")).toBeNull());
 	},
