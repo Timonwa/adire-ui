@@ -11,7 +11,7 @@
       "path": "registry/base/skeleton.tsx",
       "content": "import type { HTMLAttributes } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\n\nexport type SkeletonShape = \"text\" | \"circle\" | \"rect\";\n\nconst SHAPES: Record<SkeletonShape, string> = {\n\t/* Slightly inset so stacked text lines read as lines, not a block. */\n\ttext: \"h-[1em] w-full rounded-sm\",\n\tcircle: \"rounded-full\",\n\trect: \"rounded-md\",\n};\n\nexport interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {\n\tshape?: SkeletonShape;\n\t/** Text-shape only: renders n stacked lines, the last one shorter. */\n\tlines?: number;\n}\n\n/**\n * Loading placeholder over the shimmer utility. Size it with className\n * (w-40 h-24, size-12 for circles); text shape sizes itself to the font.\n * Hidden from screen readers — announce loading on the region (aria-busy),\n * not on every bone.\n */\nexport function Skeleton({\n\tshape = \"rect\",\n\tlines,\n\tclassName,\n\t...props\n}: SkeletonProps) {\n\tif (shape === \"text\" && lines && lines > 1) {\n\t\treturn (\n\t\t\t<div aria-hidden=\"true\" className={cn(\"space-y-2\", className)} {...props}>\n\t\t\t\t{Array.from({ length: lines }, (_, i) => (\n\t\t\t\t\t<div\n\t\t\t\t\t\tkey={i}\n\t\t\t\t\t\tclassName={cn(\"skeleton\", SHAPES.text, i === lines - 1 && \"w-4/5\")}\n\t\t\t\t\t/>\n\t\t\t\t))}\n\t\t\t</div>\n\t\t);\n\t}\n\n\treturn (\n\t\t<div\n\t\t\taria-hidden=\"true\"\n\t\t\tclassName={cn(\"skeleton\", SHAPES[shape], className)}\n\t\t\t{...props}\n\t\t/>\n\t);\n}\n",
       "type": "registry:ui",
-      "target": "components/ui/base/skeleton.tsx"
+      "target": "@ui/base/skeleton.tsx"
     }
   ],
   "type": "registry:ui"

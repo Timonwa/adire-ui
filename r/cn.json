@@ -12,7 +12,7 @@
       "path": "registry/lib/cn.ts",
       "content": "import { clsx, type ClassValue } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merges class names, resolving Tailwind conflicts — the later class wins, so a\n * caller's `className` can override a component's defaults.\n */\nexport function cn(...inputs: ClassValue[]): string {\n\treturn twMerge(clsx(inputs));\n}\n",
       "type": "registry:lib",
-      "target": "lib/utils/cn.ts"
+      "target": "@lib/utils/cn.ts"
     }
   ],
   "type": "registry:lib"

@@ -9,7 +9,7 @@
       "path": "registry/base/link.tsx",
       "content": "import type { AnchorHTMLAttributes, ElementType } from \"react\";\n\n/**\n * The one seam every internal link in the library routes through — Button,\n * IconButton, Card, Breadcrumbs and TabsNav all render this. Point it at your\n * router once and the whole set follows:\n *\n *     import NextLink from \"next/link\";\n *     const DEFAULT_LINK: ElementType = NextLink;\n *\n * It matters because a plain `<a>` to an internal route costs a full page\n * reload — no prefetch, no scroll restoration, no client-side transition.\n * Offsite destinations use ExternalLink instead, where a router adds nothing.\n */\nconst DEFAULT_LINK: ElementType = \"a\";\n\nexport interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {\n\thref: string;\n\t/** Overrides the default above for one instance. */\n\tas?: ElementType;\n}\n\nexport function Link({ as: Component = DEFAULT_LINK, ...props }: LinkProps) {\n\treturn <Component {...props} />;\n}\n",
       "type": "registry:ui",
-      "target": "components/ui/base/link.tsx"
+      "target": "@ui/base/link.tsx"
     }
   ],
   "type": "registry:ui"
