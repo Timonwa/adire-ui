@@ -2,17 +2,17 @@ import type { Decorator, Preview } from "@storybook/react-vite";
 import "../registry/styles/globals.css";
 import "./preview-themes.css";
 
-/* Dark mode is attribute-driven ([data-theme="dark"] on <html>), so the
+/* Dark mode is attribute-driven ([data-mode="dark"] on <html>), so the
    built-in backgrounds addon is disabled — it would fight the token model.
    The toolbar toggle below drives the attribute instead. */
 const withTheme: Decorator = (Story, context) => {
 	document.documentElement.setAttribute(
-		"data-theme",
-		context.globals.theme ?? "light",
+		"data-mode",
+		context.globals.mode ?? "light",
 	);
 	document.documentElement.setAttribute(
-		"data-brand",
-		context.globals.brand ?? "lilac",
+		"data-theme",
+		context.globals.theme ?? "lilac",
 	);
 	document.documentElement.style.background = "var(--color-bg)";
 	return <Story />;
@@ -20,26 +20,26 @@ const withTheme: Decorator = (Story, context) => {
 
 const preview: Preview = {
 	globalTypes: {
-		theme: {
-			description: "Color theme",
+		mode: {
+			description: "Light or dark",
 			toolbar: {
-				title: "Theme",
+				title: "Mode",
 				icon: "mirror",
 				items: ["light", "dark"],
 				dynamicTitle: true,
 			},
 		},
-		brand: {
-			description: "Brand theme",
+		theme: {
+			description: "Theme",
 			toolbar: {
-				title: "Brand",
+				title: "Theme",
 				icon: "paintbrush",
 				items: ["ember", "lilac", "ocean", "slate"],
 				dynamicTitle: true,
 			},
 		},
 	},
-	initialGlobals: { theme: "light", brand: "lilac" },
+	initialGlobals: { mode: "light", theme: "lilac" },
 	decorators: [withTheme],
 	parameters: {
 		options: {

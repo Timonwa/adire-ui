@@ -139,11 +139,11 @@ describe("the alternate themes", () => {
 			const alt = readAlt(theme);
 
 			it("scopes itself above :root without touching it", () => {
-				/* html[data-brand] is (0,1,1) against :root's (0,1,0), which is what makes
+				/* html[data-theme] is (0,1,1) against :root's (0,1,0), which is what makes
 				   an alternate win where the attribute is set and nowhere else. */
-				expect(alt).toContain(`html[data-brand="${theme}"] {`);
+				expect(alt).toContain(`html[data-theme="${theme}"] {`);
 				expect(alt).toContain(
-					`html[data-brand="${theme}"][data-theme="dark"] {`,
+					`html[data-theme="${theme}"][data-mode="dark"] {`,
 				);
 				expect(alt).not.toMatch(/^:root/m);
 				/* @theme registers token names with Tailwind, which only the primary
@@ -164,7 +164,7 @@ describe("the alternate themes", () => {
 				};
 				const mirrored = values(
 					stripComments(alt),
-					`html[data-brand="${theme}"] {`,
+					`html[data-theme="${theme}"] {`,
 				);
 				const source = values(primary, ":root {");
 				const drifted: string[] = [];

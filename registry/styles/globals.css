@@ -8,5 +8,5 @@
 @import "./utilities.css";
 @import "./components.css";
 
-/* Attribute-based dark mode — a theme toggle sets [data-theme="dark"] on <html>. */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* Attribute-based dark mode — a theme toggle sets [data-mode="dark"] on <html>. */
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));

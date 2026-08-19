@@ -59,7 +59,7 @@ const DEFAULT_LINK: ElementType = NextLink;
 
 One edit and the whole set does client-side navigation with prefetch, instead of the full page reload a plain `<a>` causes. Individual instances can still override it with `linkAs`. Offsite destinations use `external-link`, which stays a plain anchor — a router adds nothing there, and it hardens `rel` against tab-napping.
 
-Components style against the semantic token names (`--color-accent`, `--color-bg`, …), never raw values — swap the values in `themes.css` per app and every component follows. Dark mode is token overrides under `[data-theme="dark"]`; components never branch on the theme.
+Components style against the semantic token names (`--color-accent`, `--color-bg`, …), never raw values — swap the values in `themes.css` per app and every component follows. Dark mode is token overrides under `[data-mode="dark"]`; components never branch on the theme.
 
 Components are organized in tiers — `base` (primitives) → `blocks` (composed) → `patterns` (full sections) → `layouts` (page shells) — and install into matching folders. More components are added tier by tier.
 
@@ -105,14 +105,14 @@ npx shadcn@latest add @adire/alt-theme-ocean  # an alternate
 Import the alternate after your primary theme, then switch at runtime:
 
 ```tsx
-import { applyBrand } from "@/components/ui/base/theme-script";
+import { applyTheme } from "@/components/ui/base/theme-script";
 
-applyBrand("ocean"); // or applyBrand(null) to go back to the primary
+applyTheme("ocean"); // or applyTheme(null) to go back to the primary
 ```
 
-`applyBrand` sets `data-brand` on `<html>` and remembers the choice; `ThemeScript` reads it back before first paint, so a switched theme survives a reload without a flash. Mode and theme stay separate decisions — this leaves light or dark alone.
+`applyTheme` sets `data-theme` on `<html>` and remembers the choice. Pass `themeStorageKey` to `ThemeScript` and it reads that back before first paint, so a switched theme survives a reload without a flash — a one-theme app leaves it off and gets a smaller script. Mode and theme stay separate decisions: `data-mode` is light or dark, `data-theme` is the look, and this leaves the mode alone.
 
-An alternate wins only where the attribute is set, because `html[data-brand="ocean"]` outranks `:root`. Nothing else changes: every component already reads its values through `var()`.
+An alternate wins only where the attribute is set, because `html[data-theme="ocean"]` outranks `:root`. Nothing else changes: every component already reads its values through `var()`.
 
 ### Tokens for design tools
 

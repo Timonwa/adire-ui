@@ -425,7 +425,7 @@
 }
 
 /* Dark mode — semantic remapping only; primitives and components never change. */
-[data-theme="dark"] {
+[data-mode="dark"] {
 	--bg: #191010;
 	--bg-subtle: var(--color-foundation-950);
 	--bg-inset: var(--color-foundation-900);
@@ -533,7 +533,7 @@
 
 /* Expose semantics as Tailwind utilities (bg-accent, text-muted, border-border,
    shadow-cta, rounded-lg, …). `inline` because the values reference vars that
-   change with [data-theme]. */
+   change with [data-mode]. */
 @theme inline {
 	--color-bg: var(--bg);
 	--color-bg-subtle: var(--bg-subtle);

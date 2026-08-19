@@ -11,7 +11,7 @@ import {
 	CardTitle,
 } from "@/components/ui/blocks/card";
 
-/* Storybook-only: consumers install one theme and never have [data-brand], but the
+/* Storybook-only: consumers install one theme and never have [data-theme], but the
    generated preview stylesheet rescopes every theme under that attribute — which is
    what lets one page render all four at once. */
 const THEMES = [
@@ -67,7 +67,7 @@ function Sample() {
 
 const meta = {
 	title: "Assets/Themes",
-	/* The brand toolbar picks one theme for every other story; this page ignores it
+	/* The theme toolbar picks one theme for every other story; this page ignores it
 	   and scopes each column itself, so all four can be compared at once. */
 	parameters: { layout: "padded" },
 } satisfies Meta;
@@ -96,7 +96,7 @@ export const AllFourLight: Story = {
 				   against the canvas it was designed for rather than a neighbour's. */
 				<div
 					key={theme.name}
-					data-brand={theme.name}
+					data-theme={theme.name}
 					className="rounded-lg bg-bg p-4"
 				>
 					<div className="mb-3">
@@ -127,8 +127,8 @@ export const AllFourDark: Story = {
 			{THEMES.map((theme) => (
 				<div
 					key={theme.name}
-					data-brand={theme.name}
-					data-theme="dark"
+					data-theme={theme.name}
+					data-mode="dark"
 					className="rounded-lg bg-bg p-4"
 				>
 					<div className="mb-3">
@@ -146,14 +146,14 @@ export const AllFourDark: Story = {
 
 /**
  * Reads back what the browser actually computed for each theme: a resolved height,
- * corner and text size per brand, all different. A theme whose seeds go missing renders
+ * corner and text size per theme, all different. A theme whose seeds go missing renders
  * without complaint and compiles clean, so this is the story that notices.
  */
 export const ResolvesToRealValues: Story = {
 	render: () => (
 		<div style={{ display: "flex", gap: "1rem" }}>
 			{THEMES.map((theme) => (
-				<div key={theme.name} data-brand={theme.name}>
+				<div key={theme.name} data-theme={theme.name}>
 					<Button size="md">{theme.name}</Button>
 				</div>
 			))}
@@ -206,7 +206,7 @@ export const TheAxes: Story = {
 			{THEMES.map((theme) => (
 				<div
 					key={theme.name}
-					data-brand={theme.name}
+					data-theme={theme.name}
 					className="flex flex-col gap-4 rounded-lg bg-bg p-4"
 				>
 					<p className="font-semibold text-heading">{theme.name}</p>

@@ -152,7 +152,7 @@ for (const file of readdirSync(THEMES).sort()) {
 		/\/\*[\s\S]*?\*\//g,
 		"",
 	);
-	const darkAt = code.indexOf('[data-theme="dark"]');
+	const darkAt = code.indexOf('[data-mode="dark"]');
 	const inlineAt = code.lastIndexOf("@theme inline");
 
 	const lightPairs = declarations(code.slice(0, darkAt));

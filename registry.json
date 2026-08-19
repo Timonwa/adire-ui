@@ -137,7 +137,7 @@
 			"name": "alt-theme-lilac",
 			"type": "registry:item",
 			"title": "Alternate theme: Lilac",
-			"description": "Soft and crafted — lilac scoped to html[data-brand=\"lilac\"] instead of :root, so it can sit beside a primary theme and be switched to at runtime. Import it after your primary theme, then call applyBrand(\"lilac\").",
+			"description": "Soft and crafted — lilac scoped to html[data-theme=\"lilac\"] instead of :root, so it can sit beside a primary theme and be switched to at runtime. Import it after your primary theme, then call applyBrand(\"lilac\").",
 			"registryDependencies": ["@adire/theme-script"],
 			"files": [
 				{
@@ -151,7 +151,7 @@
 			"name": "alt-theme-ocean",
 			"type": "registry:item",
 			"title": "Alternate theme: Ocean",
-			"description": "Crisp and technical — ocean scoped to html[data-brand=\"ocean\"] instead of :root, so it can sit beside a primary theme and be switched to at runtime. Import it after your primary theme, then call applyBrand(\"ocean\").",
+			"description": "Crisp and technical — ocean scoped to html[data-theme=\"ocean\"] instead of :root, so it can sit beside a primary theme and be switched to at runtime. Import it after your primary theme, then call applyBrand(\"ocean\").",
 			"registryDependencies": ["@adire/theme-script"],
 			"files": [
 				{
@@ -165,7 +165,7 @@
 			"name": "alt-theme-ember",
 			"type": "registry:item",
 			"title": "Alternate theme: Ember",
-			"description": "Bold and editorial — ember scoped to html[data-brand=\"ember\"] instead of :root, so it can sit beside a primary theme and be switched to at runtime. Import it after your primary theme, then call applyBrand(\"ember\").",
+			"description": "Bold and editorial — ember scoped to html[data-theme=\"ember\"] instead of :root, so it can sit beside a primary theme and be switched to at runtime. Import it after your primary theme, then call applyBrand(\"ember\").",
 			"registryDependencies": ["@adire/theme-script"],
 			"files": [
 				{
@@ -179,7 +179,7 @@
 			"name": "alt-theme-slate",
 			"type": "registry:item",
 			"title": "Alternate theme: Slate",
-			"description": "Quiet and dense — slate scoped to html[data-brand=\"slate\"] instead of :root, so it can sit beside a primary theme and be switched to at runtime. Import it after your primary theme, then call applyBrand(\"slate\").",
+			"description": "Quiet and dense — slate scoped to html[data-theme=\"slate\"] instead of :root, so it can sit beside a primary theme and be switched to at runtime. Import it after your primary theme, then call applyBrand(\"slate\").",
 			"registryDependencies": ["@adire/theme-script"],
 			"files": [
 				{
@@ -561,7 +561,7 @@
 			"name": "theme-script",
 			"type": "registry:ui",
 			"title": "Theme script",
-			"description": "Sets [data-theme] before first paint so dark-mode visitors never see a white flash; ships applyThemeMode for the runtime toggle.",
+			"description": "Sets [data-mode] before first paint so dark-mode visitors never see a white flash; ships applyThemeMode for the runtime toggle.",
 			"files": [
 				{
 					"path": "registry/base/theme-script.tsx",

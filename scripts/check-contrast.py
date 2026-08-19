@@ -17,7 +17,7 @@ def parse(path):
     # Comments first: prose that happens to mention a selector or a token must not
     # be mistaken for the real thing.
     s = re.sub(r'/\*.*?\*/', '', s, flags=re.S)
-    dark_i = s.index('[data-theme="dark"]')
+    dark_i = s.index('[data-mode="dark"]')
     inline_i = s.rindex('@theme inline')
     light, dark = {}, {}
     for d, text in ((light, s[:dark_i]), (dark, s[dark_i:inline_i])):
