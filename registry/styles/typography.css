@@ -2,8 +2,7 @@
    The type system on top of preflight — which strips ALL type styling, so an
    unstyled h1 renders like a paragraph and these defaults ARE the design.
    They live in @layer base, so any utility (text-4xl, font-sans) still wins;
-   long-form content (markdown, CMS) gets its own prose treatment when that
-   ships. */
+   long-form content (markdown, CMS) opts into the `prose` utility, in prose.css. */
 
 @layer base {
 	/* Reads the active theme: sizes, tracking, weight and leading all come from

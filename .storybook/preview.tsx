@@ -51,7 +51,7 @@ const preview: Preview = {
 			storySort: {
 				order: [
 					"Foundations",
-					["Colours", "Typography", "Spacing", "Elevation", "Motion"],
+					["Colours", "Typography", "Prose", "Spacing", "Elevation", "Motion"],
 					"Base",
 					"Blocks",
 					[

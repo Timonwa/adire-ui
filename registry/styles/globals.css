@@ -8,6 +8,7 @@
 @import "./overrides.css";
 @import "./base.css";
 @import "./typography.css";
+@import "./prose.css";
 @import "./forms.css";
 @import "./animations.css";
 @import "./utilities.css";
