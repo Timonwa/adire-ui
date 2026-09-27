@@ -47,44 +47,44 @@
 		Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
 	/* Primary — the brand's leading hue. */
-	--color-primary-50: #f7f9fa;
-	--color-primary-100: #eef1f4;
-	--color-primary-200: #dde3e8;
-	--color-primary-300: #c5cfd7;
-	--color-primary-400: #9dabb8;
-	--color-primary-500: #778694;
-	--color-primary-600: #606d7a;
-	--color-primary-700: #4b5560;
-	--color-primary-800: #373f48;
-	--color-primary-900: #252b31;
-	--color-primary-950: #15191d;
+	--color-primary-50: #f6f9fc;
+	--color-primary-100: #ecf1f8;
+	--color-primary-200: #d9e3ef;
+	--color-primary-300: #bfd0e2;
+	--color-primary-400: #92acc7;
+	--color-primary-500: #6b87a4;
+	--color-primary-600: #556e89;
+	--color-primary-700: #41566c;
+	--color-primary-800: #2f4052;
+	--color-primary-900: #202b38;
+	--color-primary-950: #121921;
 
 	/* Secondary — the supporting hue. */
-	--color-secondary-50: #f7f9fa;
-	--color-secondary-100: #eef1f4;
-	--color-secondary-200: #dde3e8;
-	--color-secondary-300: #c5cfd7;
-	--color-secondary-400: #9dabb8;
-	--color-secondary-500: #778694;
-	--color-secondary-600: #606d7a;
-	--color-secondary-700: #4b5560;
-	--color-secondary-800: #373f48;
-	--color-secondary-900: #252b31;
-	--color-secondary-950: #15191d;
+	--color-secondary-50: #fbf8f5;
+	--color-secondary-100: #f6efea;
+	--color-secondary-200: #ece0d6;
+	--color-secondary-300: #ddc9ba;
+	--color-secondary-400: #c1a28a;
+	--color-secondary-500: #9d7d63;
+	--color-secondary-600: #82654d;
+	--color-secondary-700: #664e3b;
+	--color-secondary-800: #4d3a2a;
+	--color-secondary-900: #35271c;
+	--color-secondary-950: #1f160f;
 
 	/* Foundation — the brand's grays, visibly tinted toward the primary hue
 	   (Tailwind's own neutral/gray/slate/stone/zinc remain untouched). */
-	--color-foundation-50: #f7f9fa;
-	--color-foundation-100: #eef1f4;
-	--color-foundation-200: #dde3e8;
-	--color-foundation-300: #c5cfd7;
-	--color-foundation-400: #9dabb8;
-	--color-foundation-500: #778694;
-	--color-foundation-600: #606d7a;
-	--color-foundation-700: #4b5560;
-	--color-foundation-800: #373f48;
-	--color-foundation-900: #252b31;
-	--color-foundation-950: #15191d;
+	--color-foundation-50: #f9f9f9;
+	--color-foundation-100: #f1f1f1;
+	--color-foundation-200: #e2e2e2;
+	--color-foundation-300: #cdcdcd;
+	--color-foundation-400: #a9a9a9;
+	--color-foundation-500: #848484;
+	--color-foundation-600: #6b6b6b;
+	--color-foundation-700: #545454;
+	--color-foundation-800: #3e3e3e;
+	--color-foundation-900: #2a2a2a;
+	--color-foundation-950: #181818;
 
 	/* Status hues — consistent across all themes. */
 	--color-success-50: #f2f9f4;
@@ -276,7 +276,11 @@
 	--glass-bg: rgba(250, 251, 252, 0.14);
 	--glass-border: rgba(250, 251, 252, 0.45);
 	--card-bg: var(--surface);
-	--card-border: rgba(71, 90, 107, 0.18);
+	--card-border: color-mix(
+		in srgb,
+		var(--color-foundation-600) 18%,
+		transparent
+	);
 
 	/* Text. */
 	--text: #33383e;
@@ -306,7 +310,7 @@
 	   color-mix so themes need no extra literals. */
 	--accent: var(--color-primary-600);
 	--accent-strong: var(--color-primary-700);
-	--accent-soft: rgba(71, 90, 107, 0.14);
+	--accent-soft: color-mix(in srgb, var(--color-primary-600) 14%, transparent);
 	--on-accent: #ffffff;
 
 	--secondary: var(--color-secondary-600);
@@ -429,21 +433,29 @@
 [data-mode="dark"] {
 	color-scheme: dark;
 
-	--bg: #101418;
+	--bg: #0c141c;
 	--bg-subtle: var(--color-foundation-950);
 	--bg-inset: var(--color-foundation-900);
-	--surface: rgba(26, 32, 38, 0.35);
-	--surface-raised: #1d242b;
+	--surface: rgba(21, 32, 45, 0.35);
+	--surface-raised: #172433;
 	--field: color-mix(in srgb, var(--color-foundation-400) 8%, transparent);
 	--overlay: rgba(0, 0, 0, 0.6);
-	--glass-bg: rgba(20, 26, 31, 0.3);
-	--glass-border: rgba(139, 167, 189, 0.2);
+	--glass-bg: rgba(16, 26, 37, 0.3);
+	--glass-border: color-mix(
+		in srgb,
+		var(--color-foundation-400) 20%,
+		transparent
+	);
 	--card-bg: var(--surface);
-	--card-border: rgba(139, 167, 189, 0.18);
+	--card-border: color-mix(
+		in srgb,
+		var(--color-foundation-400) 18%,
+		transparent
+	);
 
-	--text: #e2e6ea;
+	--text: #e5e5e5;
 	--heading: var(--color-foundation-50);
-	--muted: #969ea6;
+	--muted: #9d9d9d;
 	--subtle: var(--color-foundation-400);
 	--disabled: var(--color-foundation-700);
 	--link: var(--secondary);
@@ -464,8 +476,8 @@
 
 	--accent: var(--color-primary-400);
 	--accent-strong: var(--color-primary-300);
-	--accent-soft: rgba(139, 167, 189, 0.16);
-	--on-accent: #101418;
+	--accent-soft: color-mix(in srgb, var(--color-primary-400) 16%, transparent);
+	--on-accent: #0c141c;
 
 	--secondary: var(--color-secondary-400);
 	--secondary-strong: var(--color-secondary-300);
@@ -542,21 +554,29 @@
 	:root:not([data-mode="light"]) {
 		color-scheme: dark;
 
-		--bg: #101418;
+		--bg: #0c141c;
 		--bg-subtle: var(--color-foundation-950);
 		--bg-inset: var(--color-foundation-900);
-		--surface: rgba(26, 32, 38, 0.35);
-		--surface-raised: #1d242b;
+		--surface: rgba(21, 32, 45, 0.35);
+		--surface-raised: #172433;
 		--field: color-mix(in srgb, var(--color-foundation-400) 8%, transparent);
 		--overlay: rgba(0, 0, 0, 0.6);
-		--glass-bg: rgba(20, 26, 31, 0.3);
-		--glass-border: rgba(139, 167, 189, 0.2);
+		--glass-bg: rgba(16, 26, 37, 0.3);
+		--glass-border: color-mix(
+			in srgb,
+			var(--color-foundation-400) 20%,
+			transparent
+		);
 		--card-bg: var(--surface);
-		--card-border: rgba(139, 167, 189, 0.18);
+		--card-border: color-mix(
+			in srgb,
+			var(--color-foundation-400) 18%,
+			transparent
+		);
 
-		--text: #e2e6ea;
+		--text: #e5e5e5;
 		--heading: var(--color-foundation-50);
-		--muted: #969ea6;
+		--muted: #9d9d9d;
 		--subtle: var(--color-foundation-400);
 		--disabled: var(--color-foundation-700);
 		--link: var(--secondary);
@@ -577,8 +597,12 @@
 
 		--accent: var(--color-primary-400);
 		--accent-strong: var(--color-primary-300);
-		--accent-soft: rgba(139, 167, 189, 0.16);
-		--on-accent: #101418;
+		--accent-soft: color-mix(
+			in srgb,
+			var(--color-primary-400) 16%,
+			transparent
+		);
+		--on-accent: #0c141c;
 
 		--secondary: var(--color-secondary-400);
 		--secondary-strong: var(--color-secondary-300);
