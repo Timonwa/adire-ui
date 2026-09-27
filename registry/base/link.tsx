@@ -16,17 +16,24 @@ import { cn } from "@/lib/utils/cn";
 const DEFAULT_LINK: ElementType = "a";
 
 /**
- * `bare` is the default because the components above pass their own complete
+ * Ranked as a link, not as the palette: `primary` is how a link looks unless
+ * you say otherwise, and `secondary` is the alternative — so the two read the
+ * other way round from the theme's own primary and secondary.
+ *
+ * `none` is the default because the components above pass their own complete
  * className — a styled default would underline every link-shaped Button. It is
  * also why base resets anchors: a link inside a button must look like a button.
- * A link written in prose wants `text`.
+ * A link written in prose wants `primary`.
  */
-const VARIANTS = {
-	bare: "",
-	text: "text-link underline decoration-link/40 underline-offset-2 transition-colors hover:text-link-hover hover:decoration-2 hover:decoration-link-hover",
+export const LINK_VARIANTS = {
+	none: "",
+	primary:
+		"text-link underline decoration-link/40 underline-offset-2 transition-colors hover:text-link-hover hover:decoration-2 hover:decoration-link-hover",
+	secondary:
+		"text-accent underline decoration-accent/40 underline-offset-2 transition-colors hover:text-accent-strong hover:decoration-2 hover:decoration-accent-strong",
 } as const;
 
-export type LinkVariant = keyof typeof VARIANTS;
+export type LinkVariant = keyof typeof LINK_VARIANTS;
 
 export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 	href: string;
@@ -37,9 +44,11 @@ export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 
 export function Link({
 	as: Component = DEFAULT_LINK,
-	variant = "bare",
+	variant = "none",
 	className,
 	...props
 }: LinkProps) {
-	return <Component className={cn(VARIANTS[variant], className)} {...props} />;
+	return (
+		<Component className={cn(LINK_VARIANTS[variant], className)} {...props} />
+	);
 }

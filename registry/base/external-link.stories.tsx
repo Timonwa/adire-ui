@@ -22,6 +22,11 @@ const meta = {
 			control: "boolean",
 			description: "Screen-reader '(opens in new tab)' suffix",
 		},
+		variant: {
+			control: "inline-radio",
+			options: ["none", "primary", "secondary"],
+			description: "The same ranking Link uses; primary by default",
+		},
 	},
 } satisfies Meta<typeof ExternalLink>;
 
@@ -61,6 +66,17 @@ export const Inline: Story = {
 			migration notes for every version.
 		</p>
 	),
+};
+
+/** The alternative ranking, the same one Link offers. */
+export const Secondary: Story = {
+	args: { variant: "secondary" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("link", { name: "Visit the docs (opens in new tab)" }),
+		).toHaveClass("underline", "text-accent");
+	},
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────

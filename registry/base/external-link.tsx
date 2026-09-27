@@ -1,5 +1,6 @@
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { LINK_VARIANTS, type LinkVariant } from "@/components/ui/base/link";
 
 export interface ExternalLinkProps extends Omit<
 	AnchorHTMLAttributes<HTMLAnchorElement>,
@@ -12,6 +13,12 @@ export interface ExternalLinkProps extends Omit<
 	showIcon?: boolean;
 	/** Set false only for trusted destinations that need the opener (rare). */
 	announceNewTab?: boolean;
+	/**
+	 * The same ranking Link uses. Defaults to `primary` rather than `none`,
+	 * because an offsite link is always shown as a link — nothing composes this
+	 * one the way Button and Card compose Link.
+	 */
+	variant?: LinkVariant;
 }
 
 /**
@@ -28,6 +35,7 @@ export function ExternalLink({
 	children,
 	showIcon = true,
 	announceNewTab = true,
+	variant = "primary",
 	className,
 	...props
 }: ExternalLinkProps) {
@@ -36,13 +44,9 @@ export function ExternalLink({
 			href={href}
 			target="_blank"
 			rel="noopener noreferrer"
-			/* Underlined at rest — links inside prose must not rely on color alone
-			   (WCAG G183); the underline softens to 40% so it reads refined. */
-			className={cn(
-				"text-link underline decoration-link/40 underline-offset-4",
-				"hover:text-link-hover hover:decoration-2 hover:decoration-link-hover",
-				className,
-			)}
+			/* Underlined at rest unless variant="none": links in prose must not rely on
+			   colour alone (WCAG G183); the underline softens to 40% so it reads refined. */
+			className={cn(LINK_VARIANTS[variant], "underline-offset-4", className)}
 			{...props}
 		>
 			{children}

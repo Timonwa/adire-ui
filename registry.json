@@ -262,7 +262,7 @@
 			"type": "registry:ui",
 			"title": "External link",
 			"description": "Offsite anchor: new tab, rel hardened against tab-napping, screen-reader new-tab note, optional RTL-flipping arrow.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/link"],
 			"files": [
 				{
 					"path": "registry/base/external-link.tsx",

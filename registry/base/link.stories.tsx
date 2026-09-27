@@ -28,16 +28,27 @@ export const Default: Story = {
 };
 
 /**
- * `text` is for a link written in prose. The default is unstyled because base
- * resets anchors and the composing components pass their own className — a
- * styled default would underline every link-shaped Button.
+ * How a link looks unless you say otherwise — for one written in prose. The
+ * default variant is unstyled because base resets anchors and the composing
+ * components pass their own className; a styled default would underline every
+ * link-shaped Button.
  */
-export const Text: Story = {
-	args: { variant: "text" },
+export const Primary: Story = {
+	args: { variant: "primary" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const link = canvas.getByRole("link", { name: "Pricing" });
-		await expect(link).toHaveClass("underline");
+		await expect(link).toHaveClass("underline", "text-link");
+	},
+};
+
+/** The alternative, for a link that is an action rather than prose. */
+export const Secondary: Story = {
+	args: { variant: "secondary" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const link = canvas.getByRole("link", { name: "Pricing" });
+		await expect(link).toHaveClass("underline", "text-accent");
 	},
 };
 
