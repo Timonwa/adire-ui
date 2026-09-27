@@ -8,15 +8,15 @@ const BILLING: [
 	{ value: string; label: string },
 	{ value: string; label: string },
 ] = [
-	{ value: "monthly", label: "Monthly" },
-	{ value: "yearly", label: "Yearly" },
+	{ value: "grid", label: "Grid" },
+	{ value: "list", label: "List" },
 ];
 
 const meta = {
 	title: "Base/DualToggle",
 	component: DualToggle,
 	args: {
-		label: "Billing period",
+		label: "View",
 		options: BILLING,
 		tone: "primary",
 		size: "md",
@@ -42,11 +42,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 function BillingDemo(props: Partial<React.ComponentProps<typeof DualToggle>>) {
-	const [period, setPeriod] = useState("monthly");
+	const [period, setPeriod] = useState("grid");
 	return (
 		<div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
 			<DualToggle
-				label="Billing period"
+				label="View"
 				options={BILLING}
 				value={period}
 				onChange={setPeriod}
@@ -62,10 +62,10 @@ export const Default: Story = {
 	render: (args) => <BillingDemo tone={args.tone} size={args.size} />,
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByText("Yearly"));
-		await expect(canvas.getByText("Selected: yearly")).toBeVisible();
-		await userEvent.click(canvas.getByText("Monthly"));
-		await expect(canvas.getByText("Selected: monthly")).toBeVisible();
+		await userEvent.click(canvas.getByText("List"));
+		await expect(canvas.getByText("Selected: list")).toBeVisible();
+		await userEvent.click(canvas.getByText("Grid"));
+		await expect(canvas.getByText("Selected: grid")).toBeVisible();
 	},
 };
 
@@ -81,7 +81,7 @@ export const Tones: Story = {
 					{...args}
 					key={tone}
 					tone={tone}
-					value="yearly"
+					value="list"
 					label={`${tone} billing period`}
 				/>
 			))}
@@ -101,7 +101,7 @@ export const Sizes: Story = {
 					{...args}
 					key={size}
 					size={size}
-					value="yearly"
+					value="list"
 					label={`${size} billing period`}
 				/>
 			))}
@@ -114,7 +114,7 @@ export const Sizes: Story = {
  * readable.
  */
 export const Disabled: Story = {
-	args: { disabled: true, value: "yearly" },
+	args: { disabled: true, value: "list" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		for (const radio of canvas.getAllByRole("radio")) {
@@ -136,12 +136,10 @@ export const AnnouncedAsARadioGroup: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
-			canvas.getByRole("radiogroup", { name: "Billing period" }),
+			canvas.getByRole("radiogroup", { name: "View" }),
 		).toBeVisible();
-		await expect(canvas.getByRole("radio", { name: "Monthly" })).toBeChecked();
-		await expect(
-			canvas.getByRole("radio", { name: "Yearly" }),
-		).not.toBeChecked();
+		await expect(canvas.getByRole("radio", { name: "Grid" })).toBeChecked();
+		await expect(canvas.getByRole("radio", { name: "List" })).not.toBeChecked();
 		/* No switch role anywhere — that ambiguity is the whole reason this exists. */
 		await expect(canvas.queryByRole("switch")).not.toBeInTheDocument();
 		/* The track is decoration: exactly two focusable controls (the radios). */
@@ -155,8 +153,8 @@ export const KeyboardMovesSelection: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.tab();
-		await expect(canvas.getByRole("radio", { name: "Monthly" })).toHaveFocus();
+		await expect(canvas.getByRole("radio", { name: "Grid" })).toHaveFocus();
 		await userEvent.keyboard("{ArrowRight}");
-		await expect(canvas.getByText("Selected: yearly")).toBeVisible();
+		await expect(canvas.getByText("Selected: list")).toBeVisible();
 	},
 };

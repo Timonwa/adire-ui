@@ -216,7 +216,7 @@ export const EmptyOverridden: Story = {
 			<Card size="lg" variant="outline">
 				<CardTitle headingLevel={3}>No palettes yet</CardTitle>
 				<CardDescription>
-					Orders appear here as soon as the first one is placed.
+					Palettes appear here once the first one is published.
 				</CardDescription>
 			</Card>
 		),

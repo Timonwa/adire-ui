@@ -7,7 +7,7 @@ const meta = {
 	title: "Base/Switch",
 	component: Switch,
 	args: {
-		label: "Email notifications",
+		label: "New palette alerts",
 		tone: "primary",
 		size: "md",
 		onChange: fn(),
@@ -48,9 +48,9 @@ export const Default: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		/* Real switch semantics — announced as a switch, toggled from the label. */
-		const toggle = canvas.getByRole("switch", { name: "Email notifications" });
+		const toggle = canvas.getByRole("switch", { name: "New palette alerts" });
 		await expect(toggle).not.toBeChecked();
-		await userEvent.click(canvas.getByText("Email notifications"));
+		await userEvent.click(canvas.getByText("New palette alerts"));
 		await expect(toggle).toBeChecked();
 		await expect(args.onChange).toHaveBeenCalledOnce();
 	},
@@ -63,14 +63,14 @@ export const Default: Story = {
 export const WithDescription: Story = {
 	args: {
 		label: "Weekly digest",
-		description: "One email, every Monday morning.",
+		description: "New palettes, every Monday morning.",
 		defaultChecked: true,
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
 			canvas.getByRole("switch", { name: "Weekly digest" }),
-		).toHaveAccessibleDescription("One email, every Monday morning.");
+		).toHaveAccessibleDescription("New palettes, every Monday morning.");
 	},
 };
 
@@ -138,7 +138,11 @@ export const Sizes: Story = {
 
 /** Cannot be flipped, with the current setting still readable. */
 export const Disabled: Story = {
-	args: { disabled: true, defaultChecked: true, label: "Locked by your plan" },
+	args: {
+		disabled: true,
+		defaultChecked: true,
+		label: "Locked by the registry owner",
+	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByRole("switch")).toBeDisabled();

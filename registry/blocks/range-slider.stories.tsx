@@ -219,13 +219,13 @@ export const Sizes: Story = {
 /** Guidance and a group-level error, wired through the fieldset. */
 export const WithDescriptionAndError: Story = {
 	args: {
-		description: "Rooms are shown when they fit this many.",
-		error: "Choose a range that includes at least one room.",
+		description: "Palettes with this many swatches are shown.",
+		error: "Choose a range that includes at least one palette.",
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByRole("alert")).toHaveTextContent(
-			/at least one room/,
+			/at least one palette/,
 		);
 	},
 };

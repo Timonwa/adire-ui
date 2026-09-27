@@ -8,7 +8,7 @@ import { SIZES } from "@/lib/utils/scales";
 const SORTS: DropdownItem[] = [
 	{ value: "newest", label: "Newest first" },
 	{ value: "oldest", label: "Oldest first" },
-	{ value: "total", label: "Highest total" },
+	{ value: "installs", label: "Most installs" },
 	{ value: "author", label: "Author A–Z" },
 ];
 
@@ -109,22 +109,22 @@ export const Choosing: Story = {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("combobox"));
 		await userEvent.click(
-			canvas.getByRole("option", { name: "Highest total" }),
+			canvas.getByRole("option", { name: "Most installs" }),
 		);
-		await expect(args.onChange).toHaveBeenCalledWith("total");
+		await expect(args.onChange).toHaveBeenCalledWith("installs");
 		await waitFor(() =>
-			expect(canvas.getByText("Sorting by total")).toBeVisible(),
+			expect(canvas.getByText("Sorting by installs")).toBeVisible(),
 		);
 	},
 };
 
 /** The selected option is ticked and marked `aria-selected`, not colour alone. */
 export const SelectedIsMarked: Story = {
-	args: { value: "total" },
+	args: { value: "installs" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("combobox"));
-		const option = canvas.getByRole("option", { name: "Highest total" });
+		const option = canvas.getByRole("option", { name: "Most installs" });
 		await expect(option).toHaveAttribute("aria-selected", "true");
 	},
 };
@@ -152,7 +152,7 @@ export const WithIconsAndDescriptions: Story = {
 			{
 				value: "team",
 				label: "Team",
-				description: "Everyone in the workspace",
+				description: "Everyone in the registry",
 				icon: (
 					<Icon>
 						<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -179,7 +179,7 @@ export const WithIconsAndDescriptions: Story = {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("combobox", { name: "Visibility" }));
 		await waitFor(() =>
-			expect(canvas.getByText("Everyone in the workspace")).toBeVisible(),
+			expect(canvas.getByText("Everyone in the registry")).toBeVisible(),
 		);
 	},
 };
@@ -189,14 +189,14 @@ export const WithDisabledOption: Story = {
 	args: {
 		items: [
 			...SORTS.slice(0, 2),
-			{ value: "total", label: "Highest total", disabled: true },
+			{ value: "installs", label: "Most installs", disabled: true },
 		],
 		onChange: fn(),
 	},
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("combobox"));
-		const disabled = canvas.getByRole("option", { name: "Highest total" });
+		const disabled = canvas.getByRole("option", { name: "Most installs" });
 		await expect(disabled).toHaveAttribute("aria-disabled", "true");
 		await userEvent.click(disabled);
 		await expect(args.onChange).not.toHaveBeenCalled();
@@ -422,7 +422,7 @@ export const KeyboardSkipsDisabled: Story = {
 		items: [
 			{ value: "newest", label: "Newest first" },
 			{ value: "oldest", label: "Oldest first", disabled: true },
-			{ value: "total", label: "Highest total" },
+			{ value: "installs", label: "Most installs" },
 		],
 	},
 	play: async ({ canvasElement }) => {
@@ -432,7 +432,7 @@ export const KeyboardSkipsDisabled: Story = {
 		await userEvent.keyboard("{ArrowDown}{ArrowDown}");
 		await expect(trigger).toHaveAttribute(
 			"aria-activedescendant",
-			canvas.getByRole("option", { name: "Highest total" }).id,
+			canvas.getByRole("option", { name: "Most installs" }).id,
 		);
 	},
 };

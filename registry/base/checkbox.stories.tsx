@@ -7,7 +7,7 @@ const meta = {
 	title: "Base/Checkbox",
 	component: Checkbox,
 	args: {
-		label: "Email me about updates",
+		label: "Email me when a palette is published",
 		tone: "primary",
 		size: "md",
 		indeterminate: false,
@@ -49,9 +49,11 @@ export const Default: Story = {
 		const canvas = within(canvasElement);
 		/* Clicking the LABEL toggles the box — proves the pairing is real. */
 		const box = canvas.getByRole("checkbox", {
-			name: "Email me about updates",
+			name: "Email me when a palette is published",
 		});
-		await userEvent.click(canvas.getByText("Email me about updates"));
+		await userEvent.click(
+			canvas.getByText("Email me when a palette is published"),
+		);
 		await expect(box).toBeChecked();
 		await expect(args.onChange).toHaveBeenCalledOnce();
 	},
@@ -63,12 +65,14 @@ export const Default: Story = {
  */
 export const WithDescription: Story = {
 	args: {
-		label: "Enable notifications",
+		label: "Notify me about new workshops",
 		description: "We only send one digest per week — no marketing.",
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const box = canvas.getByRole("checkbox", { name: "Enable notifications" });
+		const box = canvas.getByRole("checkbox", {
+			name: "Notify me about new workshops",
+		});
 		/* The helper line is announced with the control, not just visually near it. */
 		await expect(box).toHaveAccessibleDescription(
 			"We only send one digest per week — no marketing.",
@@ -91,7 +95,11 @@ export const Indeterminate: Story = {
 
 /** Locked by something outside this form, with its current value still readable. */
 export const Disabled: Story = {
-	args: { label: "Locked by your plan", disabled: true, defaultChecked: true },
+	args: {
+		label: "Locked by the registry owner",
+		disabled: true,
+		defaultChecked: true,
+	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByRole("checkbox")).toBeDisabled();

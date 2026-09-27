@@ -141,15 +141,15 @@ export const Dismissible: Story = {
 export const WithActions: Story = {
 	args: {
 		tone: "warning",
-		title: "Storage almost full",
-		children: "You have used 92% of your plan's storage.",
+		title: "Registry almost full",
+		children: "92% of your palette slots are used.",
 		actions: (
 			<>
 				<Button size="sm" tone="warning">
 					Upgrade
 				</Button>
 				<Button size="sm" variant="ghost" tone="warning">
-					Manage files
+					Manage palettes
 				</Button>
 			</>
 		),

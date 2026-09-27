@@ -8,7 +8,7 @@ const meta = {
 	title: "Base/Radio",
 	component: RadioGroup,
 	args: {
-		label: "Billing cycle",
+		label: "Workshop session",
 		tone: "primary",
 		size: "md",
 		orientation: "vertical",
@@ -36,8 +36,12 @@ const meta = {
 	},
 	render: (args) => (
 		<RadioGroup {...args}>
-			<Radio value="monthly" label="Monthly" defaultChecked />
-			<Radio value="yearly" label="Yearly" description="Two months free." />
+			<Radio value="morning" label="Morning" defaultChecked />
+			<Radio
+				value="afternoon"
+				label="Afternoon"
+				description="Two indigo dips instead of one."
+			/>
 		</RadioGroup>
 	),
 } satisfies Meta<typeof RadioGroup>;
@@ -51,25 +55,27 @@ export const Default: Story = {
 		const canvas = within(canvasElement);
 		/* Fieldset semantics — the group is named, the options are radios in it. */
 		await expect(
-			canvas.getByRole("group", { name: "Billing cycle" }),
+			canvas.getByRole("group", { name: "Workshop session" }),
 		).toBeVisible();
-		const yearly = canvas.getByRole("radio", { name: "Yearly" });
-		await userEvent.click(canvas.getByText("Yearly"));
-		await expect(yearly).toBeChecked();
+		const afternoon = canvas.getByRole("radio", { name: "Afternoon" });
+		await userEvent.click(canvas.getByText("Afternoon"));
+		await expect(afternoon).toBeChecked();
 		await expect(
-			canvas.getByRole("radio", { name: "Monthly" }),
+			canvas.getByRole("radio", { name: "Morning" }),
 		).not.toBeChecked();
-		await expect(yearly).toHaveAccessibleDescription("Two months free.");
+		await expect(afternoon).toHaveAccessibleDescription(
+			"Two indigo dips instead of one.",
+		);
 	},
 };
 
 function ControlledDemo() {
-	const [plan, setPlan] = useState("monthly");
+	const [plan, setPlan] = useState("morning");
 	return (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
-			<RadioGroup label="Billing cycle" value={plan} onValueChange={setPlan}>
-				<Radio value="monthly" label="Monthly" />
-				<Radio value="yearly" label="Yearly" />
+			<RadioGroup label="Workshop session" value={plan} onValueChange={setPlan}>
+				<Radio value="morning" label="Morning" />
+				<Radio value="afternoon" label="Afternoon" />
 			</RadioGroup>
 			<output>Selected: {plan}</output>
 		</div>
@@ -81,8 +87,8 @@ export const Controlled: Story = {
 	render: () => <ControlledDemo />,
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByText("Yearly"));
-		await expect(canvas.getByText("Selected: yearly")).toBeVisible();
+		await userEvent.click(canvas.getByText("Afternoon"));
+		await expect(canvas.getByText("Selected: afternoon")).toBeVisible();
 	},
 };
 
@@ -164,17 +170,17 @@ export const DisabledGroup: Story = {
 export const KeyboardMovesWithinTheGroup: Story = {
 	render: (args) => (
 		<RadioGroup {...args}>
-			<Radio value="monthly" label="Monthly" defaultChecked />
-			<Radio value="yearly" label="Yearly" />
+			<Radio value="morning" label="Morning" defaultChecked />
+			<Radio value="afternoon" label="Afternoon" />
 		</RadioGroup>
 	),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.tab();
-		await expect(canvas.getByRole("radio", { name: "Monthly" })).toHaveFocus();
+		await expect(canvas.getByRole("radio", { name: "Morning" })).toHaveFocus();
 		await userEvent.keyboard("{ArrowDown}");
-		const yearly = canvas.getByRole("radio", { name: "Yearly" });
-		await expect(yearly).toHaveFocus();
-		await expect(yearly).toBeChecked();
+		const afternoon = canvas.getByRole("radio", { name: "Afternoon" });
+		await expect(afternoon).toHaveFocus();
+		await expect(afternoon).toBeChecked();
 	},
 };

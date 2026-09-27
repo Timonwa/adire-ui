@@ -24,9 +24,9 @@ const meta = {
 	},
 	render: (args) => (
 		<BulletList {...args}>
-			<BulletListItem>Unlimited projects with no seat limits</BulletListItem>
+			<BulletListItem>Twelve swatches in every palette</BulletListItem>
 			<BulletListItem>Every theme, every component, forever</BulletListItem>
-			<BulletListItem>Priority support with a real human</BulletListItem>
+			<BulletListItem>Contrast checked for every pairing</BulletListItem>
 		</BulletList>
 	),
 } satisfies Meta<typeof BulletList>;

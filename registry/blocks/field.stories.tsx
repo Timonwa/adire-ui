@@ -56,7 +56,7 @@ export const Default: Story = {};
 
 /** Guidance under the control, wired as a description so it never joins the name. */
 export const WithDescription: Story = {
-	args: { description: "Applies to every table in the workspace." },
+	args: { description: "Applies to every list of palettes." },
 };
 
 /** The message is announced, and both description and error reach the control together. */
@@ -96,12 +96,14 @@ export const RespectsExistingWiring: Story = {
  */
 export const WithDescriptionAndError: Story = {
 	args: {
-		description: "Applies to every table in the workspace.",
+		description: "Applies to every list of palettes.",
 		error: "Choose a page size.",
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByText(/Applies to every table/)).toBeVisible();
+		await expect(
+			canvas.getByText(/Applies to every list of palettes/),
+		).toBeVisible();
 		await expect(canvas.getByRole("alert")).toHaveTextContent(
 			"Choose a page size.",
 		);

@@ -14,8 +14,8 @@ const SAMPLE: Toast[] = [
 	{
 		id: "2",
 		tone: "warning",
-		title: "Storage almost full",
-		description: "9.8 GB of 10 GB used.",
+		title: "Registry almost full",
+		description: "48 of 50 palette slots used.",
 	},
 ];
 
@@ -79,7 +79,7 @@ export const Tones: Story = {
 			{ id: "n", title: "Draft saved" },
 			{ id: "s", tone: "success", title: "Palette published" },
 			{ id: "i", tone: "info", title: "New version available" },
-			{ id: "w", tone: "warning", title: "Storage almost full" },
+			{ id: "w", tone: "warning", title: "Registry almost full" },
 			{ id: "d", tone: "danger", title: "Publish failed" },
 		],
 	},

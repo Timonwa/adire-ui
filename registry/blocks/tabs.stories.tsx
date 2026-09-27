@@ -8,17 +8,17 @@ const ITEMS: TabsItem[] = [
 	{
 		value: "overview",
 		label: "Overview",
-		content: "Everything at a glance: usage, spend, and open issues.",
+		content: "Swatches, installs and contrast at a glance.",
 	},
 	{
 		value: "activity",
 		label: "Activity",
-		content: "A running log of who changed what, and when.",
+		content: "Who changed which swatch, and when.",
 	},
 	{
 		value: "settings",
 		label: "Settings",
-		content: "Rename the workspace, manage members, or delete it.",
+		content: "Rename the palette, manage reviewers, or archive it.",
 	},
 ];
 
@@ -27,7 +27,7 @@ const meta = {
 	component: Tabs,
 	args: {
 		items: ITEMS,
-		label: "Workspace sections",
+		label: "Palette sections",
 		tone: "primary",
 		size: "md",
 		orientation: "horizontal",
@@ -82,7 +82,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const list = canvas.getByRole("tablist", { name: "Workspace sections" });
+		const list = canvas.getByRole("tablist", { name: "Palette sections" });
 		await expect(list).toBeVisible();
 		await expect(canvas.getAllByRole("tab")).toHaveLength(3);
 		await expect(canvas.getByRole("tab", { name: "Overview" })).toHaveAttribute(
@@ -90,12 +90,12 @@ export const Default: Story = {
 			"true",
 		);
 		await expect(canvas.getByRole("tabpanel")).toHaveTextContent(
-			"Everything at a glance",
+			"installs and contrast at a glance",
 		);
 
 		await userEvent.click(canvas.getByRole("tab", { name: "Settings" }));
 		await expect(canvas.getByRole("tabpanel")).toHaveTextContent(
-			"Rename the workspace",
+			"Rename the palette",
 		);
 	},
 };
@@ -184,14 +184,14 @@ export const FullWidth: Story = {
 /** A long list scrolls rather than wrapping, so the row stays one line. */
 export const ManyTabs: Story = {
 	args: {
-		label: "Report sections",
+		label: "Palette report",
 		items: [
-			"Summary",
-			"Traffic",
-			"Conversions",
-			"Revenue",
-			"Retention",
-			"Cohorts",
+			"Swatches",
+			"Contrast",
+			"Dark mode",
+			"Installs",
+			"Versions",
+			"Reviews",
 			"Exports",
 		].map((name) => ({
 			value: name.toLowerCase(),

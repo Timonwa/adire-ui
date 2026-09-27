@@ -7,15 +7,15 @@ const meta = {
 	title: "Base/Select",
 	component: Select,
 	args: {
-		label: "Country",
-		placeholder: "Choose a country…",
+		label: "Workshop city",
+		placeholder: "Choose a city…",
 		size: "md",
 		onChange: fn(),
 		children: (
 			<>
-				<option value="ng">Nigeria</option>
-				<option value="gh">Ghana</option>
-				<option value="ke">Kenya</option>
+				<option value="lagos">Lagos</option>
+				<option value="abuja">Abuja</option>
+				<option value="ibadan">Ibadan</option>
 			</>
 		),
 	},
@@ -57,49 +57,47 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
-		const field = canvas.getByRole("combobox", { name: "Country" });
-		await userEvent.selectOptions(field, "gh");
-		await expect(field).toHaveValue("gh");
+		const field = canvas.getByRole("combobox", { name: "Workshop city" });
+		await userEvent.selectOptions(field, "abuja");
+		await expect(field).toHaveValue("abuja");
 		await expect(args.onChange).toHaveBeenCalled();
 	},
 };
 
 /** Guidance that is not an error, wired as a description so the name stays the label. */
 export const WithDescription: Story = {
-	args: { description: "Where you currently live." },
+	args: { description: "Where you'll attend the workshop." },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
-			canvas.getByRole("combobox", { name: "Country" }),
-		).toHaveAccessibleDescription("Where you currently live.");
+			canvas.getByRole("combobox", { name: "Workshop city" }),
+		).toHaveAccessibleDescription("Where you'll attend the workshop.");
 	},
 };
 
 /** The message is announced and the control is marked invalid. */
 export const WithError: Story = {
-	args: { error: "Pick a country to continue." },
+	args: { error: "Pick a city to continue." },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const field = canvas.getByRole("combobox", { name: "Country" });
+		const field = canvas.getByRole("combobox", { name: "Workshop city" });
 		await expect(field).toHaveAttribute("aria-invalid", "true");
-		await expect(field).toHaveAccessibleDescription(
-			"Pick a country to continue.",
-		);
+		await expect(field).toHaveAccessibleDescription("Pick a city to continue.");
 	},
 };
 
 /** Grouped options — native optgroup works untouched. */
 export const Grouped: Story = {
 	args: {
-		label: "Team member",
+		label: "Reviewer",
 		placeholder: "Assign to…",
 		children: (
 			<>
-				<optgroup label="Design">
+				<optgroup label="Dyers">
 					<option value="ada">Ada</option>
 					<option value="grace">Grace</option>
 				</optgroup>
-				<optgroup label="Engineering">
+				<optgroup label="Curators">
 					<option value="alan">Alan</option>
 					<option value="kat">Katherine</option>
 				</optgroup>
@@ -117,7 +115,7 @@ export const Required: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
-			canvas.getByRole("combobox", { name: /Country/ }),
+			canvas.getByRole("combobox", { name: /Workshop city/ }),
 		).toBeRequired();
 	},
 };
@@ -138,10 +136,10 @@ export const Sizes: Story = {
 
 /** Options still arriving — disabled, spinner in place of the chevron. */
 export const Loading: Story = {
-	args: { loading: true, placeholder: "Loading countries…" },
+	args: { loading: true, placeholder: "Loading cities…" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const field = canvas.getByRole("combobox", { name: "Country" });
+		const field = canvas.getByRole("combobox", { name: "Workshop city" });
 		/* Keyboard users must still reach the field while its options load. */
 		await expect(field).not.toBeDisabled();
 		await expect(field).toHaveAttribute("aria-disabled", "true");
@@ -155,7 +153,7 @@ export const Disabled: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
-			canvas.getByRole("combobox", { name: "Country" }),
+			canvas.getByRole("combobox", { name: "Workshop city" }),
 		).toBeDisabled();
 	},
 };

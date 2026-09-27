@@ -12,7 +12,7 @@ const meta = {
 	title: "Blocks/Display/UsageMeter",
 	component: UsageMeter,
 	args: {
-		label: "Storage",
+		label: "Gallery storage",
 		value: 4.2,
 		limit: 10,
 		format: gb,
@@ -87,14 +87,14 @@ export const SeatCount: Story = {
 		value: 18,
 		limit: 20,
 		format: (amount: number) => `${amount}`,
-		description: "Invite more people on the Team plan.",
+		description: "Add more galleries on a larger plan.",
 	},
 };
 
 /** Replace the numbers line when the quota is better said another way. */
 export const CustomSummary: Story = {
 	args: {
-		label: "API calls",
+		label: "Installs",
 		value: 742_000,
 		limit: 1_000_000,
 		summary: "742k of 1M this month",
@@ -141,7 +141,7 @@ export const Sizes: Story = {
 export const AnnouncedAsAMeter: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const meter = canvas.getByRole("meter", { name: "Storage" });
+		const meter = canvas.getByRole("meter", { name: "Gallery storage" });
 		await expect(meter).toHaveAttribute("aria-valuenow", "4.2");
 		await expect(meter).toHaveAttribute("aria-valuemax", "10");
 		await expect(meter).toHaveAttribute("aria-valuetext", "4.2 GB of 10 GB");

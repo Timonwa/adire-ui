@@ -13,7 +13,7 @@ const meta = {
 	title: "Base/Tag",
 	component: Tag,
 	args: {
-		children: "design",
+		children: "indigo",
 		variant: "soft",
 		tone: "neutral",
 		size: "md",
@@ -115,7 +115,7 @@ export const Removable: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(
-			canvas.getByRole("button", { name: "Remove design" }),
+			canvas.getByRole("button", { name: "Remove indigo" }),
 		);
 		await expect(args.onRemove).toHaveBeenCalledOnce();
 	},
@@ -147,7 +147,7 @@ export const Truncated: Story = {
 };
 
 function FilterListDemo() {
-	const [tags, setTags] = useState(["design", "engineering", "research"]);
+	const [tags, setTags] = useState(["indigo", "resist", "starch"]);
 	return (
 		<div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
 			{tags.map((tag) => (
@@ -171,10 +171,10 @@ export const RemovingOneFromASet: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(
-			canvas.getByRole("button", { name: "Remove engineering" }),
+			canvas.getByRole("button", { name: "Remove resist" }),
 		);
-		await expect(canvas.queryByText("engineering")).not.toBeInTheDocument();
-		await expect(canvas.getByText("design")).toBeVisible();
+		await expect(canvas.queryByText("resist")).not.toBeInTheDocument();
+		await expect(canvas.getByText("indigo")).toBeVisible();
 	},
 };
 

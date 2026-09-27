@@ -4,10 +4,22 @@ import { TabsNav, type TabsNavItem } from "@/components/ui/blocks/tabs-nav";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const ITEMS: TabsNavItem[] = [
-	{ value: "overview", label: "Overview", href: "/projects/1" },
-	{ value: "files", label: "Files", href: "/projects/1/files" },
-	{ value: "members", label: "Members", href: "/projects/1/members" },
-	{ value: "settings", label: "Settings", href: "/projects/1/settings" },
+	{ value: "overview", label: "Overview", href: "/palettes/indigo-wax" },
+	{
+		value: "swatches",
+		label: "Swatches",
+		href: "/palettes/indigo-wax/swatches",
+	},
+	{
+		value: "reviewers",
+		label: "Reviewers",
+		href: "/palettes/indigo-wax/reviewers",
+	},
+	{
+		value: "settings",
+		label: "Settings",
+		href: "/palettes/indigo-wax/settings",
+	},
 ];
 
 const meta = {
@@ -15,8 +27,8 @@ const meta = {
 	component: TabsNav,
 	args: {
 		items: ITEMS,
-		label: "Project sections",
-		current: "files",
+		label: "Palette sections",
+		current: "swatches",
 		tone: "primary",
 		size: "md",
 		orientation: "horizontal",
@@ -55,14 +67,13 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const nav = canvas.getByRole("navigation", { name: "Project sections" });
+		const nav = canvas.getByRole("navigation", { name: "Palette sections" });
 		await expect(within(nav).getAllByRole("link")).toHaveLength(4);
 		await expect(canvas.queryByRole("tablist")).toBeNull();
 		await expect(canvas.queryAllByRole("tab")).toHaveLength(0);
-		await expect(canvas.getByRole("link", { name: "Files" })).toHaveAttribute(
-			"aria-current",
-			"page",
-		);
+		await expect(
+			canvas.getByRole("link", { name: "Swatches" }),
+		).toHaveAttribute("aria-current", "page");
 	},
 };
 

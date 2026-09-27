@@ -162,7 +162,7 @@ export const AsSection: Story = {
 		>
 			{/* Headings own --color-text by default; a colored surface opts its
 				   headings into the surface color explicitly. */}
-			<h3 style={{ margin: 0, color: "inherit" }}>Quarterly review</h3>
+			<h3 style={{ margin: 0, color: "inherit" }}>Workshop season</h3>
 			<p style={{ margin: "0.5rem 0 0", opacity: 0.9 }}>
 				Backdrops come from tokens too.
 			</p>
