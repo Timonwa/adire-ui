@@ -1,12 +1,12 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-  "name": "data-table-firebase-story",
+  "name": "data-table-story",
   "title": "Data table (Firebase) — Storybook story",
   "description": "Optional: the DataTable story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
     "@adire/badge",
     "@adire/button",
-    "@adire/data-table-firebase"
+    "@adire-firebase/data-table"
   ],
   "files": [
     {

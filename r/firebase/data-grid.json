@@ -1,6 +1,6 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-  "name": "data-grid-firebase",
+  "name": "data-grid",
   "title": "Data grid (Firebase)",
   "description": "The data-grid for a Firestore-backed list: identical in every way but its paging, which reports direction and two flags rather than a page number and a total, because a cursor query has no count.",
   "registryDependencies": [
@@ -8,7 +8,7 @@
     "@adire/cn",
     "@adire/empty-state",
     "@adire/loading-state",
-    "@adire/paged-firebase-shared",
+    "@adire-firebase/paged-shared",
     "@adire/scales"
   ],
   "files": [

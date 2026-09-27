@@ -1,11 +1,10 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-  "name": "pagination-firebase-story",
+  "name": "pagination-story",
   "title": "Pagination (Firebase) — Storybook story",
   "description": "Optional: the Pagination story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/data-table",
-    "@adire/pagination-firebase"
+    "@adire-firebase/pagination"
   ],
   "files": [
     {

@@ -1,12 +1,12 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-  "name": "data-grid-firebase-story",
+  "name": "data-grid-story",
   "title": "Data grid (Firebase) — Storybook story",
   "description": "Optional: the DataGrid story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
     "@adire/badge",
     "@adire/card",
-    "@adire/data-grid-firebase",
+    "@adire-firebase/data-grid",
     "@adire/skeleton"
   ],
   "files": [

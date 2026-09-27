@@ -9,6 +9,10 @@ import { describe, expect, it } from "vitest";
 
 interface Item {
 	name: string;
+	/** `@adire/button` or `@adire-firebase/data-table` — a name is unique only within its registry. */
+	id: string;
+	/** Where `pnpm build` writes this item's JSON. */
+	out: string;
 	type: string;
 	title?: string;
 	description?: string;
@@ -17,11 +21,32 @@ interface Item {
 	files?: { path: string; type: string; target?: string }[];
 }
 
-const registry = JSON.parse(readFileSync("registry.json", "utf8")) as {
-	items: Item[];
-};
-const items = registry.items;
-const names = new Set(items.map((item) => item.name));
+/* Two registries: the Firebase twins install to the same files as their regular
+   counterparts, so they live under their own namespace. */
+const MANIFESTS = [
+	{ file: "registry.json", namespace: "@adire", out: "r" },
+	{
+		file: "registry-firebase/registry.json",
+		namespace: "@adire-firebase",
+		out: "r/firebase",
+	},
+];
+const items: Item[] = MANIFESTS.flatMap(({ file, namespace, out }) =>
+	(JSON.parse(readFileSync(file, "utf8")) as { items: Item[] }).items.map(
+		(item) => ({ ...item, id: `${namespace}/${item.name}`, out }),
+	),
+);
+const byId = new Map(items.map((item) => [item.id, item]));
+const OUR_NAMESPACE = /^@adire(-firebase)?\//;
+
+/** The file names an item installs, without extension — what an import resolves to. */
+const installs = (item: Item | undefined) =>
+	(item?.files ?? []).map((file) =>
+		(file.target ?? file.path)
+			.split("/")
+			.pop()
+			?.replace(/\.tsx?$/, ""),
+	);
 
 /** Every file the registry ships, by path. */
 const shipped = new Map<string, Item>();
@@ -43,15 +68,12 @@ const sources = onDisk("registry").filter(
 	(path) => !OURS.some((ending) => path.endsWith(ending)),
 );
 
-/** Every item the CLI would fetch for `name`, dependencies of dependencies included. */
-function closure(name: string, seen = new Set<string>()): Set<string> {
-	const item = items.find((candidate) => candidate.name === name);
-	for (const dependency of item?.registryDependencies ?? []) {
-		if (!dependency.startsWith("@adire/")) continue;
-		const target = dependency.replace("@adire/", "");
-		if (seen.has(target)) continue;
-		seen.add(target);
-		closure(target, seen);
+/** Every item the CLI would fetch for `id`, dependencies of dependencies included. */
+function closure(id: string, seen = new Set<string>()): Set<string> {
+	for (const dependency of byId.get(id)?.registryDependencies ?? []) {
+		if (!OUR_NAMESPACE.test(dependency) || seen.has(dependency)) continue;
+		seen.add(dependency);
+		closure(dependency, seen);
 	}
 	return seen;
 }
@@ -77,8 +99,8 @@ describe("the manifest and the tree agree", () => {
 	it("names each item once", () => {
 		const seen = new Set<string>();
 		const duplicates = items
-			.map((item) => item.name)
-			.filter((name) => (seen.has(name) ? true : (seen.add(name), false)));
+			.map((item) => item.id)
+			.filter((id) => (seen.has(id) ? true : (seen.add(id), false)));
 		expect(duplicates).toEqual([]);
 	});
 });
@@ -88,9 +110,8 @@ describe("dependencies resolve", () => {
 		const dangling: string[] = [];
 		for (const item of items) {
 			for (const dependency of item.registryDependencies ?? []) {
-				if (!dependency.startsWith("@adire/")) continue;
-				const target = dependency.replace("@adire/", "");
-				if (!names.has(target)) dangling.push(`${item.name} -> ${dependency}`);
+				if (!OUR_NAMESPACE.test(dependency)) continue;
+				if (!byId.has(dependency)) dangling.push(`${item.id} -> ${dependency}`);
 			}
 		}
 		expect(dangling).toEqual([]);
@@ -105,7 +126,9 @@ describe("dependencies resolve", () => {
 			if (!path.endsWith(".tsx") && !path.endsWith(".ts")) continue;
 			if (path.endsWith(".stories.tsx")) continue;
 			const source = readFileSync(path, "utf8");
-			const installed = closure(item.name);
+			const installed = new Set(
+				[...closure(item.id)].flatMap((id) => installs(byId.get(id))),
+			);
 			for (const [, imported] of source.matchAll(
 				/from "@\/(?:components\/ui\/(?:base|blocks|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g,
 			)) {
@@ -113,9 +136,7 @@ describe("dependencies resolve", () => {
 				/* A file may import a sibling shipped by the same item. */
 				if ((item.files ?? []).some((f) => f.path.endsWith(`/${imported}.tsx`)))
 					continue;
-				missing.push(
-					`${item.name} imports ${imported}, which nothing installs`,
-				);
+				missing.push(`${item.id} imports ${imported}, which nothing installs`);
 			}
 		}
 		expect([...new Set(missing)]).toEqual([]);
@@ -140,6 +161,13 @@ describe("dependencies resolve", () => {
 			for (const dependency of item.registryDependencies ?? []) {
 				const name = dependency.replace(/^@[^/]+\//, "");
 				if (imported.has(name)) continue;
+				/* Or by the file it installs: @adire-firebase/paged-shared is paged-firebase-shared. */
+				if (
+					installs(byId.get(dependency)).some(
+						(file) => file && imported.has(file),
+					)
+				)
+					continue;
 				/* A story shipped by the same item may be the one importing it. */
 				const inSibling = (item.files ?? []).some((file) => {
 					if (!file.path.endsWith(".stories.tsx")) return false;
@@ -147,7 +175,7 @@ describe("dependencies resolve", () => {
 				});
 				if (inSibling) continue;
 				stale.push(
-					`${item.name} declares ${dependency}, which it does not import`,
+					`${item.id} declares ${dependency}, which it does not import`,
 				);
 			}
 		}
@@ -156,12 +184,10 @@ describe("dependencies resolve", () => {
 });
 
 describe("the built output is current", () => {
-	const built = existsSync("r") ? readdirSync("r") : [];
-
 	it("has a built file for every item", () => {
 		const absent = items
-			.map((item) => `${item.name}.json`)
-			.filter((file) => !built.includes(file));
+			.map((item) => join(item.out, `${item.name}.json`))
+			.filter((path) => !existsSync(path));
 		expect(absent).toEqual([]);
 	});
 
@@ -169,7 +195,7 @@ describe("the built output is current", () => {
 		/* A stale r/ ships yesterday's component to whoever installs today. */
 		const stale: string[] = [];
 		for (const item of items) {
-			const path = join("r", `${item.name}.json`);
+			const path = join(item.out, `${item.name}.json`);
 			if (!existsSync(path)) continue;
 			const output = JSON.parse(readFileSync(path, "utf8")) as {
 				files?: { path: string; content?: string }[];
@@ -177,7 +203,7 @@ describe("the built output is current", () => {
 			for (const file of output.files ?? []) {
 				if (file.content === undefined) continue;
 				const source = readFileSync(file.path, "utf8");
-				if (file.content !== source) stale.push(`${item.name}: ${file.path}`);
+				if (file.content !== source) stale.push(`${item.id}: ${file.path}`);
 			}
 		}
 		expect(stale).toEqual([]);
@@ -335,5 +361,39 @@ describe("the opt-in theme checks", () => {
 			readFileSync("registry/scripts/theme-variables.json", "utf8"),
 		) as string[];
 		expect(shippedList).toEqual([...declared].sort());
+	});
+});
+
+describe("the two registries", () => {
+	it("ship no source file twice", () => {
+		const owners = new Map<string, string[]>();
+		for (const item of items)
+			for (const file of item.files ?? [])
+				owners.set(file.path, [...(owners.get(file.path) ?? []), item.id]);
+		const twice = [...owners].filter(([, ids]) => ids.length > 1);
+		expect(twice).toEqual([]);
+	});
+
+	it("never pull a regular item that installs over a Firebase one", () => {
+		/* Both twins install to the same file, so a Firebase item depending on the
+		   regular one would overwrite itself the moment it was installed. */
+		const targets = (item: Item | undefined) =>
+			new Set((item?.files ?? []).map((file) => file.target));
+		const firebaseTargets = new Set(
+			items
+				.filter((item) => item.id.startsWith("@adire-firebase/"))
+				.flatMap((item) => [...targets(item)]),
+		);
+		const clashes: string[] = [];
+		for (const item of items.filter((i) =>
+			i.id.startsWith("@adire-firebase/"),
+		)) {
+			for (const id of closure(item.id)) {
+				if (!id.startsWith("@adire/")) continue;
+				for (const target of targets(byId.get(id)))
+					if (firebaseTargets.has(target)) clashes.push(`${item.id} -> ${id}`);
+			}
+		}
+		expect(clashes).toEqual([]);
 	});
 });

@@ -1,6 +1,6 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-  "name": "pagination-firebase",
+  "name": "pagination",
   "title": "Pagination (Firebase)",
   "description": "Cursor pagination for a Firestore-backed list: first/previous/next/last as directions rather than page numbers, because a cursor knows only where it is, not how far along. Same variants, sizes and link/callback modes as the offset one.",
   "registryDependencies": [

@@ -1,12 +1,12 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-  "name": "paged-firebase-shared",
+  "name": "paged-shared",
   "title": "Paging, Firebase (shared)",
   "description": "The paging the Firebase data-table and data-grid both run on: usePaging with cursor flags instead of a row count, and the PageBar it renders. Installed with either; not meant to be used directly.",
   "registryDependencies": [
     "@adire/cn",
     "@adire/dropdown",
-    "@adire/pagination-firebase"
+    "@adire-firebase/pagination"
   ],
   "files": [
     {

@@ -20,8 +20,6 @@ Install names are the component's name in kebab case: `@adire/data-table`, `@adi
 
 A few files come along as dependencies rather than on their own: `cn` (class merging), `scales` (the shared prop vocabularies, below), and the shared seams — `busy-shared`, `modal-shared`, `overlay-shared`, `paged-shared`, `state-shared`, `tabs-shared` — that two or more blocks run on.
 
-**Firebase twins.** `data-table-firebase`, `data-grid-firebase` and `pagination-firebase` page by Firestore cursor: Previous and Next only, with no page count. Each looks the same as its regular twin and installs to the same file, so a project has one or the other, never both.
-
 ## Installing and reinstalling
 
 Each install brings the component, plus only what its code imports — `@adire/button` brings `button`, `cn` and `scales`. Installing again later updates everything it pulls in.
