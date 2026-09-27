@@ -106,7 +106,7 @@ export const ManualActivation: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const [first, second] = canvas.getAllByRole("tab");
-		first.focus();
+		first?.focus();
 		await userEvent.keyboard("{ArrowRight}");
 		await expect(second).toHaveFocus();
 		await expect(second).toHaveAttribute("aria-selected", "false");
@@ -149,7 +149,7 @@ export const Vertical: Story = {
 		const list = canvas.getByRole("tablist");
 		await expect(list).toHaveAttribute("aria-orientation", "vertical");
 		const [first, second] = canvas.getAllByRole("tab");
-		first.focus();
+		first?.focus();
 		await userEvent.keyboard("{ArrowDown}");
 		await expect(second).toHaveFocus();
 	},
@@ -158,7 +158,7 @@ export const Vertical: Story = {
 /** A tab that cannot be opened stays visible and is skipped by the arrow keys. */
 export const WithDisabledTab: Story = {
 	args: {
-		items: [ITEMS[0], { ...ITEMS[1], disabled: true }, ITEMS[2]],
+		items: [ITEMS[0]!, { ...ITEMS[1]!, disabled: true }, ITEMS[2]!],
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -285,7 +285,7 @@ export const KeyboardNavigation: Story = {
 		await expect(first).toHaveAttribute("tabindex", "0");
 		await expect(second).toHaveAttribute("tabindex", "-1");
 
-		first.focus();
+		first?.focus();
 		await userEvent.keyboard("{ArrowRight}");
 		await expect(second).toHaveFocus();
 		await expect(second).toHaveAttribute("aria-selected", "true");

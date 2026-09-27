@@ -80,7 +80,7 @@ export const Default: Story = {
 /** A disabled entry is not a link at all — nothing to focus or activate. */
 export const WithDisabledItem: Story = {
 	args: {
-		items: [...ITEMS.slice(0, 3), { ...ITEMS[3], disabled: true }],
+		items: [...ITEMS.slice(0, 3), { ...ITEMS[3]!, disabled: true }],
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -89,7 +89,7 @@ export const WithDisabledItem: Story = {
 		   width, so the label appears twice in the DOM but once to a screen reader. */
 		const disabled = canvas
 			.getAllByText("Settings")[0]
-			.closest('[aria-disabled="true"]');
+			?.closest('[aria-disabled="true"]');
 		await expect(disabled).toBeTruthy();
 
 		/* No hover fill, which would make it look clickable. Checked on the classes:

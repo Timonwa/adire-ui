@@ -52,8 +52,8 @@ describe("the toast store", () => {
 	it("keeps whatever the caller passed alongside the id", () => {
 		toast({ title: "Placed", description: "Order #1042", duration: 0 });
 		const [only] = getToasts();
-		expect(only.description).toBe("Order #1042");
-		expect(only.duration).toBe(0);
+		expect(only?.description).toBe("Order #1042");
+		expect(only?.duration).toBe(0);
 	});
 
 	it("dismisses one and leaves the rest", () => {

@@ -118,7 +118,7 @@ export const MarkersAreNotAnnounced: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const [first] = canvas.getAllByRole("listitem");
-		await expect(first.querySelector('[aria-hidden="true"]')).not.toBeNull();
+		await expect(first?.querySelector('[aria-hidden="true"]')).not.toBeNull();
 		/* The item reads as its text, with nothing standing in for the marker. */
 		await expect(first).toHaveAccessibleName("");
 	},

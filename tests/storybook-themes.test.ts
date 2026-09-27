@@ -19,7 +19,7 @@ const themes = readdirSync(THEMES_DIR)
 /** Every custom property a rule declares, by name. */
 function names(block: string): string[] {
 	return [...block.matchAll(/(--[a-z0-9-]+):\s*[^;]+;/g)].map(
-		([, name]) => name,
+		([, name = ""]) => name,
 	);
 }
 

@@ -43,7 +43,7 @@ const THEMED =
  */
 function classesIn(source: string): string[] {
 	const found = new Set<string>();
-	for (const [, literal] of source.matchAll(/"([^"\n{}]*?)"/g)) {
+	for (const [, literal = ""] of source.matchAll(/"([^"\n{}]*?)"/g)) {
 		if (!/^[a-z0-9:@[\]\-_./%\s()]+$/.test(literal)) continue;
 		for (const candidate of literal.split(/\s+/)) {
 			if (!candidate) continue;
@@ -82,7 +82,7 @@ describe("every themed class the components use", () => {
 			const emitted = [" ", ",", ":", "{", ">", "+", "~", "[", "\n"].some(
 				(next) => CSS.includes(selector + next),
 			);
-			if (!emitted) dead.push(`${cls} (${files[0].replace("registry/", "")})`);
+			if (!emitted) dead.push(`${cls} (${files[0]?.replace("registry/", "")})`);
 		}
 		expect(dead).toEqual([]);
 	});
@@ -107,7 +107,7 @@ describe("the generated token contract", () => {
 		const missing: string[] = [];
 		for (const path of sources("registry")) {
 			const source = readFileSync(path, "utf8");
-			for (const [, name] of source.matchAll(/var\((--[a-z0-9-]+)\)/g)) {
+			for (const [, name = ""] of source.matchAll(/var\((--[a-z0-9-]+)\)/g)) {
 				if (hooks.includes(name)) continue;
 				if ((THEME_TOKENS as readonly string[]).includes(name)) continue;
 				/* Tailwind's own variables, which the theme does not own. */

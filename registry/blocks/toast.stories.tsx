@@ -112,7 +112,7 @@ export const WithAnAction: Story = {
 
 /** Dismissing is reported; removing it from the list is the caller's. */
 export const Dismissing: Story = {
-	args: { duration: 0, toasts: [SAMPLE[0]] },
+	args: { duration: 0, toasts: [SAMPLE[0]!] },
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Close" }));
@@ -288,7 +288,7 @@ export const TimersPauseWhileFocused: Story = {
 
 /** Every toast is dismissible by keyboard alone. */
 export const KeyboardDismisses: Story = {
-	args: { duration: 0, toasts: [SAMPLE[0]] },
+	args: { duration: 0, toasts: [SAMPLE[0]!] },
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		const dismiss = canvas.getByRole("button", { name: "Close" });

@@ -16,7 +16,9 @@ const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 /** Custom properties this file declares, ignoring any named inside a comment. */
 function declared(css: string): Set<string> {
 	const names = new Set<string>();
-	for (const [, name] of stripComments(css).matchAll(/(--[a-z0-9-]+)\s*:/g)) {
+	for (const [, name = ""] of stripComments(css).matchAll(
+		/(--[a-z0-9-]+)\s*:/g,
+	)) {
 		names.add(name);
 	}
 	return names;
@@ -25,7 +27,9 @@ function declared(css: string): Set<string> {
 /** Custom properties this file reads through var(). */
 function referenced(css: string): Set<string> {
 	const names = new Set<string>();
-	for (const [, name] of stripComments(css).matchAll(/var\((--[a-z0-9-]+)/g)) {
+	for (const [, name = ""] of stripComments(css).matchAll(
+		/var\((--[a-z0-9-]+)/g,
+	)) {
 		names.add(name);
 	}
 	return names;
@@ -102,6 +106,7 @@ it("gives every theme the same token surface", () => {
 		tokens: declared(read(theme)),
 	}));
 	const [first, ...rest] = surfaces;
+	if (!first) throw new Error("no themes to compare");
 	for (const other of rest) {
 		const missing = [...first.tokens].filter((t) => !other.tokens.has(t));
 		const extra = [...other.tokens].filter((t) => !first.tokens.has(t));
@@ -156,7 +161,7 @@ describe("dark twice", () => {
 	   a long color-mix() differently in the two copies, which is formatting, not drift. */
 	const declarations = (block: string) =>
 		[...block.matchAll(/(--[a-z0-9-]+|color-scheme):\s*([^;]+);/g)].map(
-			([, name, value]) => `${name}:${value.replace(/\s+/g, "")}`,
+			([, name, value = ""]) => `${name}:${value.replace(/\s+/g, "")}`,
 		);
 
 	for (const theme of THEMES) {

@@ -73,7 +73,7 @@ describe("every story file", () => {
 			} else if (
 				parts.length !== 3 ||
 				parts[0] !== "Blocks" ||
-				!GROUPS.includes(parts[1])
+				!GROUPS.includes(parts[1] ?? "")
 			) {
 				wrong.push(`${path}: ${title}`);
 			}
@@ -119,7 +119,7 @@ describe("stories read the vocabularies", () => {
 		for (const path of files) {
 			const src = read(path);
 			for (const array of src.matchAll(/\[\s*((?:"[a-z0-9A-Z-]+",?\s*)+)\]/g)) {
-				const members = array[1]
+				const members = (array[1] ?? "")
 					.split(",")
 					.map((entry) => entry.trim().replace(/"/g, ""))
 					.filter(Boolean);
@@ -131,7 +131,9 @@ describe("stories read the vocabularies", () => {
 					);
 					if (indexes.some((index) => index < 0)) continue;
 					if (
-						indexes.every((index, at) => at === 0 || index > indexes[at - 1])
+						indexes.every(
+							(index, at) => at === 0 || index > (indexes[at - 1] ?? -1),
+						)
 					) {
 						found.push(
 							`${path}: ${ladder.name} written out as [${members.join(",")}]`,
@@ -152,14 +154,14 @@ describe("the accessibility section", () => {
 		for (const match of src.matchAll(
 			/export const (\w+): Story = \{([\s\S]*?)\n\};/g,
 		)) {
-			const [, name, body] = match;
+			const [, name = "", body = ""] = match;
 			if (name === "Default") continue;
 			if (!/\n\tplay:/.test(body) || /\n\trender:/.test(body)) continue;
 			/* Args that are only spies do not make it a variation. */
 			const args = body.match(/\n\targs:\s*\{([\s\S]*?)\n?\t\}/)?.[1] ?? "";
 			const settings = [
 				...args.matchAll(/([a-zA-Z][\w-]*):\s*([^\n,]*)/g),
-			].filter(([, , value]) => !/^fn\(\)/.test(value.trim()));
+			].filter(([, , value = ""]) => !/^fn\(\)/.test(value.trim()));
 			if (settings.length) continue;
 			found.push({ name, below: divider >= 0 && match.index > divider });
 		}

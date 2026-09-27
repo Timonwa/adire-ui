@@ -6,7 +6,7 @@ Adire UI is a themeable React component library for Tailwind CSS v4, distributed
 
 - **Project type / tooling**: single package (not a monorepo; `pnpm-workspace.yaml` holds pnpm settings only), pnpm 11.1.1, Node 22+.
 - **Framework**: none — a component registry built with the shadcn CLI (`shadcn build`). It must work in any React setup: Next.js, React Router, Vite, TanStack Router or a custom one.
-- **Language**: TypeScript 5.9 strict, React 19.
+- **Language**: TypeScript 5.9 strict plus `noUncheckedIndexedAccess` (so the code passes the strictest setting an app might use), React 19.
 - **Rendering**: components are server-safe by default; `"use client"` only where a component needs the browser (see Boundaries).
 - **Styling**: Tailwind CSS v4, themed through CSS variables; DTCG tokens in `tokens/`.
 - **Validation**: None.
