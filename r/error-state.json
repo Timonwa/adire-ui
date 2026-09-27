@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "error-state",
   "title": "Error state",
-  "description": "Stands in for content that failed to load — the fallback you render from an error boundary, not the boundary itself (Next.js generates one per route segment in error.tsx; pass its reset as onRetry). Owns a danger icon badge, the retry button, a native disclosure for the stack or request id, and a polite live region by default.",
+  "description": "Stands in for content that failed to load — the fallback you render from an error boundary, not the boundary itself (Next.js generates one per route segment in error.tsx; pass its reset as onRetry). Owns a danger icon badge, the retry button, a native disclosure for the stack or request id, and a polite live region by default. Text details copy to the clipboard in one click.",
   "registryDependencies": [
     "@adire/button",
     "@adire/cn",

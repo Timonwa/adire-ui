@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "dialog",
   "title": "Dialog",
-  "description": "A question that must be answered before anything else: a header with the question, a body with its consequence, a footer with the two answers. The shape is fixed on purpose — that is what makes it a dialog rather than a Modal. Focus starts on cancel, never on confirm, because a dialog that answers itself on Enter is a trap and the safe answer should be the easy one.",
+  "description": "A question that must be answered before anything else: a header with the question, a body with its consequence, a footer with the two answers. The shape is fixed on purpose — that is what makes it a dialog rather than a Modal. Focus starts on cancel, never on confirm, because a dialog that answers itself on Enter is a trap and the safe answer should be the easy one. confirmDisabled holds the confirm back until something inside is done, while cancel stays live.",
   "registryDependencies": [
     "@adire/busy-shared",
     "@adire/button",

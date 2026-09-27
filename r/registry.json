@@ -164,7 +164,7 @@
 			"name": "scales",
 			"type": "registry:lib",
 			"title": "scales",
-			"description": "The library's shared vocabularies, declared once: the seven-step size ladder, the ten radii, the gap scale in both classes and pixels, and the tone families. Every component reads from these rather than carrying its own copy — which is how `md` came to mean two different gaps and five components ended up offering a shortened list of radii. In TypeScript rather than CSS because the values are already tokens; what is shared is the mapping from a prop's word to a class name, and Tailwind finds classes by reading source.",
+			"description": "The library's shared vocabularies, declared once: the seven-step size ladder, the nine radii, the gap scale in both classes and pixels, and the tone families. Every component reads from these rather than carrying its own copy — which is how `md` came to mean two different gaps and five components ended up offering a shortened list of radii. In TypeScript rather than CSS because the values are already tokens; what is shared is the mapping from a prop's word to a class name, and Tailwind finds classes by reading source.",
 			"files": [
 				{
 					"path": "registry/lib/scales.ts",
@@ -262,7 +262,7 @@
 			"type": "registry:ui",
 			"title": "External link",
 			"description": "Offsite anchor: new tab, rel hardened against tab-napping, screen-reader new-tab note, optional RTL-flipping arrow.",
-			"registryDependencies": ["@adire/cn"],
+			"registryDependencies": ["@adire/cn", "@adire/link"],
 			"files": [
 				{
 					"path": "registry/base/external-link.tsx",
@@ -336,7 +336,7 @@
 			"name": "input",
 			"type": "registry:ui",
 			"title": "Input",
-			"description": "Text field with label, helper/error wiring (aria-invalid + aria-describedby), start/end adornments, and the Button height ladder.",
+			"description": "Text field with label, helper/error wiring (aria-invalid + aria-describedby), start/end adornments, and the Button height ladder. An optional character count reads against maxLength.",
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
@@ -462,7 +462,7 @@
 			"name": "swatch-picker",
 			"type": "registry:ui",
 			"title": "Swatch picker",
-			"description": "Color-coding picker over the decorative tint tokens — picks survive theme swaps; click the selected swatch to clear.",
+			"description": "Color-coding picker over the decorative tint tokens. It hands back a readable key (\"teal\") rather than the CSS value, so a stored pick reads plainly and survives theme swaps; paint it with SWATCH_TOKENS. Click the selected swatch to clear.",
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
@@ -597,7 +597,7 @@
 			"name": "segmented-control",
 			"type": "registry:ui",
 			"title": "Segmented control",
-			"description": "A row of mutually exclusive options — sort orders, filters, view modes. Real radios in a fieldset, so arrow keys work, the group is announced with its legend, and it submits inside a plain form. Selected styling is peer-checked:, so the uncontrolled version needs no JavaScript. For two options with a track use dual-toggle; for switching content panels use tabs.",
+			"description": "A row of mutually exclusive options — sort orders, filters, view modes. Real radios in a fieldset, so arrow keys work, the group is announced with its legend, and it submits inside a plain form. Selected styling is peer-checked:, so the uncontrolled version needs no JavaScript. For two options with a track use dual-toggle; for switching content panels use tabs. Options can show their icon alone, keeping the label as the accessible name.",
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
@@ -671,8 +671,8 @@
 			"name": "link",
 			"type": "registry:ui",
 			"title": "Link",
-			"description": "The one seam every internal link in the library routes through — Button, IconButton, Card, Breadcrumbs and TabsNav all render it. Point its default at next/link once and the whole set follows, instead of passing a router link at every call site. A plain <a> to an internal route costs a full page reload; offsite destinations use external-link, where a router adds nothing.",
-			"registryDependencies": [],
+			"description": "The one seam every internal link in the library routes through — Button, IconButton, Card, Breadcrumbs and TabsNav all render it. Point its default at next/link once and the whole set follows, instead of passing a router link at every call site. A plain <a> to an internal route costs a full page reload; offsite destinations use external-link, where a router adds nothing. Variants: none (the default, for components that pass their own className), primary for a link in prose, and secondary.",
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/link.tsx",
@@ -749,10 +749,261 @@
 			]
 		},
 		{
+			"name": "list-filter-menu",
+			"type": "registry:ui",
+			"title": "List filter menu",
+			"description": "A list's filters, sort field and sort order in one panel behind a single button. Takes any number of filter groups rather than a fixed one, so a list narrows by as many fields as it has, and the trigger carries a dot when anything is applied because the filters are out of sight inside it. Clearing shows only when there is something to clear. Every word it shows can be replaced.",
+			"registryDependencies": [
+				"@adire/button",
+				"@adire/dropdown",
+				"@adire/icon-button",
+				"@adire/popover",
+				"@adire/segmented-control",
+				"@adire/tooltip"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/list-filter-menu.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/list-filter-menu.tsx"
+				}
+			]
+		},
+		{
+			"name": "theme-mode-provider",
+			"type": "registry:ui",
+			"title": "Theme mode provider",
+			"description": "Owns the data-mode attribute the stylesheets read, so an app does not have to. ThemeScript has already painted the right mode before hydration; this keeps it current and gives a toggle something to call. The stored choice and the OS preference are both external stores, so each is read through useSyncExternalStore and the resolved mode is derived — there is no state to fall out of sync. Ships useThemeMode for anything that needs the resolved mode.",
+			"registryDependencies": ["@adire/theme-script"],
+			"files": [
+				{
+					"path": "registry/base/theme-mode-provider.tsx",
+					"type": "registry:ui",
+					"target": "@ui/base/theme-mode-provider.tsx"
+				}
+			]
+		},
+		{
+			"name": "theme-mode-provider-story",
+			"type": "registry:item",
+			"title": "Theme mode provider — Storybook story",
+			"description": "Optional: the ThemeModeProvider story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": [
+				"@adire/theme-mode-provider",
+				"@adire/theme-script",
+				"@adire/theme-toggle"
+			],
+			"files": [
+				{
+					"path": "registry/base/theme-mode-provider.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/base/theme-mode-provider.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "input-select",
+			"type": "registry:ui",
+			"title": "Input select",
+			"description": "An input and a select in one frame — amount + currency, phone + dial code. The frame carries the border and focus ring; the two native controls inside are bare, so they stay real form fields (validation, autofill, form libraries) while reading as one. The select takes either end and swaps sides in RTL. The type refuses a field with no accessible name: either a visible label or an explicit aria-label.",
+			"registryDependencies": ["@adire/cn", "@adire/scales", "@adire/spinner"],
+			"files": [
+				{
+					"path": "registry/blocks/input-select.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/input-select.tsx"
+				}
+			]
+		},
+		{
+			"name": "input-select-story",
+			"type": "registry:item",
+			"title": "Input select — Storybook story",
+			"description": "Optional: the InputSelect story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/input-select"],
+			"files": [
+				{
+					"path": "registry/blocks/input-select.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/input-select.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "password-input",
+			"type": "registry:ui",
+			"title": "Password input",
+			"description": "A password field with a reveal toggle. The toggle is a pressed/unpressed button with one name, so a screen reader hears “Show password, pressed” rather than a label that changes under it; the field itself stays a real password input for the browser's managers and autofill. The toggle is a control, which is why it cannot live in Input's decorative end slot. The type refuses a field with no accessible name.",
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/field",
+				"@adire/icon-button",
+				"@adire/scales",
+				"@adire/spinner"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/password-input.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/password-input.tsx"
+				}
+			]
+		},
+		{
+			"name": "password-input-story",
+			"type": "registry:item",
+			"title": "Password input — Storybook story",
+			"description": "Optional: the PasswordInput story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/password-input"],
+			"files": [
+				{
+					"path": "registry/blocks/password-input.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/password-input.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "range-slider",
+			"type": "registry:ui",
+			"title": "Range slider",
+			"description": "Two thumbs on one track with the bounds typed beside them, inside a real fieldset. The thumbs are custom because two native ranges cannot share a track; each still carries the slider role, its bounds, and a value text a person would say. Keyboard, snapping and the default step (about a hundred stops across the span, never below one) are exported as pure helpers, so the maths is testable without the DOM. The typed fields can be hidden for a compact filter row.",
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/field-group",
+				"@adire/input",
+				"@adire/scales"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/range-slider.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/range-slider.tsx"
+				}
+			]
+		},
+		{
+			"name": "range-slider-story",
+			"type": "registry:item",
+			"title": "Range slider — Storybook story",
+			"description": "Optional: the RangeSlider story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/range-slider"],
+			"files": [
+				{
+					"path": "registry/blocks/range-slider.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/range-slider.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "search-input",
+			"type": "registry:ui",
+			"title": "Search input",
+			"description": "A search field: a magnifier at the start, a clear button that appears once there is text, and a spinner while results are on their way. A real type=\"search\" input, so the platform's Escape-to-clear and history behave; the clear button is a control of its own, which is why it cannot live in Input's decorative end slot. The type refuses a field with no accessible name.",
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/field",
+				"@adire/icon-button",
+				"@adire/scales",
+				"@adire/spinner"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/search-input.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/search-input.tsx"
+				}
+			]
+		},
+		{
+			"name": "search-input-story",
+			"type": "registry:item",
+			"title": "Search input — Storybook story",
+			"description": "Optional: the SearchInput story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/search-input"],
+			"files": [
+				{
+					"path": "registry/blocks/search-input.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/search-input.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "theme-toggle",
+			"type": "registry:ui",
+			"title": "Theme toggle",
+			"description": "Light, dark or follow the system, as one radio group — so arrow keys move between them and the choice is announced with its group. It owns no state: the app hands it the stored mode and applies the one handed back (applyMode from theme-script), so every toggle on a page agrees with the script that ran before paint. Segmented or a single cycling button, for a settings page or a navbar.",
+			"registryDependencies": [
+				"@adire/button",
+				"@adire/icon-button",
+				"@adire/segmented-control",
+				"@adire/theme-script"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/theme-toggle.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/theme-toggle.tsx"
+				}
+			]
+		},
+		{
+			"name": "theme-toggle-story",
+			"type": "registry:item",
+			"title": "Theme toggle — Storybook story",
+			"description": "Optional: the ThemeToggle story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/theme-script", "@adire/theme-toggle"],
+			"files": [
+				{
+					"path": "registry/blocks/theme-toggle.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/theme-toggle.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "theme-mode-toggle",
+			"type": "registry:ui",
+			"title": "Theme mode toggle",
+			"description": "The toggle already wired to ThemeModeProvider — the one an app renders. ThemeToggle is deliberately prop-driven and knows nothing about where the mode lives; this binds the two so no app writes that line for itself. Every other prop passes through, so a navbar asks for variant=\"button\" and a settings page takes the default segmented control.",
+			"registryDependencies": [
+				"@adire/theme-mode-provider",
+				"@adire/theme-toggle"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/theme-mode-toggle.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/theme-mode-toggle.tsx"
+				}
+			]
+		},
+		{
+			"name": "theme-mode-toggle-story",
+			"type": "registry:item",
+			"title": "Theme mode toggle — Storybook story",
+			"description": "Optional: the ThemeModeToggle story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": [
+				"@adire/theme-mode-provider",
+				"@adire/theme-mode-toggle",
+				"@adire/theme-script",
+				"@adire/theme-toggle"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/theme-mode-toggle.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/theme-mode-toggle.stories.tsx"
+				}
+			]
+		},
+		{
 			"name": "data-table",
 			"type": "registry:ui",
 			"title": "Data table",
-			"description": "Tabular data in a real table: a caption that names it (hidden by default — a caption is the table's accessible name, not a title), headers scoped to their column, aria-sort on the sorted one, an opt-in row-header column, and a real tfoot for totals. It never sorts and never selects: onSortChange cycles unsorted → ascending → descending → unsorted and onSelectionChange reports intent, so a server-paginated table sorts on the server rather than reordering one page. Selection carries select-all with an indeterminate state, an announced count, and a type that requires a per-row label. rowHref makes each row open a page through a real link stretched across it, so ⌘-click and copy-link work and a control in the row never follows it. Cells hold one line and the table scrolls; size is the density; striped, borders, header and footer fills, sticky header with maxHeight, and rowActions where the table owns the column and you own the controls.",
+			"description": "Tabular data in a real table: a caption that names it (hidden by default — a caption is the table's accessible name, not a title), headers scoped to their column, aria-sort on the sorted one, an opt-in row-header column, and a real tfoot for totals. It never sorts and never selects: onSortChange cycles unsorted → ascending → descending → unsorted and onSelectionChange reports intent, so a server-paginated table sorts on the server rather than reordering one page. Selection carries select-all with an indeterminate state, an announced count, and a type that requires a per-row label. rowHref makes each row open a page through a real link stretched across it, so ⌘-click and copy-link work and a control in the row never follows it. Cells hold one line and the table scrolls; size is the density; striped, borders, header and footer fills, sticky header with maxHeight, and rowActions where the table owns the column and you own the controls. Ships DataTableSkeleton beside it: the table's own shape while its rows load, drawn in skeleton blocks at the same widths and density, so a Suspense fallback lines up with the table that replaces it.",
 			"registryDependencies": [
 				"@adire/busy-shared",
 				"@adire/checkbox",
@@ -761,7 +1012,9 @@
 				"@adire/link",
 				"@adire/loading-state",
 				"@adire/paged-shared",
-				"@adire/scales"
+				"@adire/scales",
+				"@adire/skeleton",
+				"@adire/tooltip"
 			],
 			"files": [
 				{
@@ -821,7 +1074,7 @@
 			"name": "dropdown",
 			"type": "registry:ui",
 			"title": "Dropdown",
-			"description": "Choose one value from a list, in a panel the library draws rather than the browser — for outside forms, where a native select cannot be styled to match: a table's rows-per-page, a sort order, a view switch. Implements the ARIA select-only combobox pattern, so focus never leaves the trigger and nothing has to put it back: arrows move, Home and End jump, Enter and Space choose, Escape closes, typing jumps to a label, Tab closes and moves on, and disabled options are stepped over. The panel lives in the top layer, so a scroll box cannot clip it, and Floating UI flips it when there is no room below. Its field anatomy is Select's, to the pixel.",
+			"description": "Choose one value from a list, in a panel the library draws rather than the browser — for outside forms, where a native select cannot be styled to match: a table's rows-per-page, a sort order, a view switch. Implements the ARIA select-only combobox pattern, so focus never leaves the trigger and nothing has to put it back: arrows move, Home and End jump, Enter and Space choose, Escape closes, typing jumps to a label, Tab closes and moves on, and disabled options are stepped over. The panel lives in the top layer, so a scroll box cannot clip it, and Floating UI flips it when there is no room below. It looks like a toolbar control, not a field — forms use Select.",
 			"dependencies": ["@floating-ui/dom"],
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
@@ -836,9 +1089,9 @@
 			"name": "photo-grid",
 			"type": "registry:ui",
 			"title": "Photo grid",
-			"description": "A gallery in justified rows, the shape Google Photos uses: photos keep their proportions and each row's height is computed so the row fills the width, so nothing is cropped. The partition comes from react-photo-album; this adds the region's name, the tile radius and captions, keyboard-openable tiles, and the library's tokens. It reports which photo was opened — viewing one full-screen is Lightbox's job.",
+			"description": "A gallery in justified rows, the shape Google Photos uses: photos keep their proportions and each row's height is computed so the row fills the width, so nothing is cropped. The partition comes from react-photo-album; this adds the region's name, the tile radius and captions, keyboard-openable tiles, and the library's tokens. It reports which photo was opened — viewing one full-screen is Lightbox's job. Tiles take your own overlay controls, can be locked, and the grid has loading and empty states.",
 			"dependencies": ["react-photo-album"],
-			"registryDependencies": ["@adire/cn", "@adire/scales"],
+			"registryDependencies": ["@adire/cn", "@adire/scales", "@adire/skeleton"],
 			"files": [
 				{
 					"path": "registry/blocks/photo-grid.tsx",
@@ -977,7 +1230,7 @@
 			"name": "menu",
 			"type": "registry:ui",
 			"title": "Menu",
-			"description": "A list of actions anchored to what opened it — the ARIA menu pattern, which is not the dropdown pattern: a menu moves focus onto each item as you arrow through it, while a dropdown chooses a value and keeps focus on the trigger. Arrows wrap, Home and End jump, typing jumps to a label, Enter runs, Escape closes and returns focus, Tab closes rather than walking into the page behind. Separators, danger items, shortcuts and links included.",
+			"description": "A list of actions anchored to what opened it — the ARIA menu pattern, which is not the dropdown pattern: a menu moves focus onto each item as you arrow through it, while a dropdown chooses a value and keeps focus on the trigger. Arrows wrap, Home and End jump, typing jumps to a label, Enter runs, Escape closes and returns focus, Tab closes rather than walking into the page behind. Separators, items toned for what they do (danger by default), shortcuts and links included.",
 			"registryDependencies": [
 				"@adire/cn",
 				"@adire/link",
@@ -996,7 +1249,7 @@
 			"name": "dialog",
 			"type": "registry:ui",
 			"title": "Dialog",
-			"description": "A question that must be answered before anything else: a header with the question, a body with its consequence, a footer with the two answers. The shape is fixed on purpose — that is what makes it a dialog rather than a Modal. Focus starts on cancel, never on confirm, because a dialog that answers itself on Enter is a trap and the safe answer should be the easy one.",
+			"description": "A question that must be answered before anything else: a header with the question, a body with its consequence, a footer with the two answers. The shape is fixed on purpose — that is what makes it a dialog rather than a Modal. Focus starts on cancel, never on confirm, because a dialog that answers itself on Enter is a trap and the safe answer should be the easy one. confirmDisabled holds the confirm back until something inside is done, while cancel stays live.",
 			"registryDependencies": [
 				"@adire/busy-shared",
 				"@adire/button",
@@ -1034,7 +1287,7 @@
 			"name": "drawer",
 			"type": "registry:ui",
 			"title": "Drawer",
-			"description": "A modal drawer from a logical edge — end is the right in English and the left in Arabic — with a heading, a scrolling body and a pinned footer, for work rather than a question. Uses `hidden open:flex` rather than a bare display class, since a display utility would override the browser's own display:none for a closed dialog and the panel would never leave.",
+			"description": "A modal drawer from a logical edge — end is the right in English and the left in Arabic — with a heading, a scrolling body and a pinned footer, for work rather than a question. Uses `hidden open:flex` rather than a bare display class, since a display utility would override the browser's own display:none for a closed dialog and the panel would never leave. padBody={false} drops the body's padding for content pinned to its top edge.",
 			"registryDependencies": [
 				"@adire/busy-shared",
 				"@adire/cn",
@@ -1096,11 +1349,12 @@
 			"name": "error-state",
 			"type": "registry:ui",
 			"title": "Error state",
-			"description": "Stands in for content that failed to load — the fallback you render from an error boundary, not the boundary itself (Next.js generates one per route segment in error.tsx; pass its reset as onRetry). Owns a danger icon badge, the retry button, a native disclosure for the stack or request id, and a polite live region by default.",
+			"description": "Stands in for content that failed to load — the fallback you render from an error boundary, not the boundary itself (Next.js generates one per route segment in error.tsx; pass its reset as onRetry). Owns a danger icon badge, the retry button, a native disclosure for the stack or request id, and a polite live region by default. Text details copy to the clipboard in one click.",
 			"registryDependencies": [
 				"@adire/button",
 				"@adire/cn",
 				"@adire/icon-badge",
+				"@adire/icon-button",
 				"@adire/state-shared"
 			],
 			"files": [
@@ -1115,7 +1369,7 @@
 			"name": "pagination",
 			"type": "registry:ui",
 			"title": "Pagination",
-			"description": "Page navigation: a nav landmark around a list of pages, the current one marked aria-current=\"page\". Owns the page window (boundaries, siblings and an ellipsis for each elided stretch), dead-end edges that stop being controls, three UI shapes — numbered pages, chevrons around a summary for narrow screens, and worded Previous/Next for prose, and RTL-aware chevrons. Real links via href — pages are addresses — or buttons via onPageChange, never both: the type forbids it. It paginates nothing itself.",
+			"description": "Page navigation: a nav landmark around a list of pages, the current one marked aria-current=\"page\". Owns the page window (boundaries, siblings and an ellipsis for each elided stretch), dead-end edges that stop being controls, four UI shapes — numbered pages, chevrons around a summary for narrow screens, worded Previous/Next for prose, and first/last as double chevrons outside the steps (edges), and RTL-aware chevrons. Real links via href — pages are addresses — or buttons via onPageChange, never both: the type forbids it. It paginates nothing itself.",
 			"registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
 			"files": [
 				{
@@ -1672,6 +1926,20 @@
 			]
 		},
 		{
+			"name": "list-filter-menu-story",
+			"type": "registry:item",
+			"title": "List filter menu — Storybook story",
+			"description": "Optional: the ListFilterMenu story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/list-filter-menu"],
+			"files": [
+				{
+					"path": "registry/blocks/list-filter-menu.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/list-filter-menu.stories.tsx"
+				}
+			]
+		},
+		{
 			"name": "data-table-story",
 			"type": "registry:item",
 			"title": "Data table — Storybook story",
@@ -1954,6 +2222,138 @@
 					"path": "registry/blocks/lightbox.stories.tsx",
 					"type": "registry:file",
 					"target": "@ui/blocks/lightbox.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "pagination-firebase",
+			"type": "registry:ui",
+			"title": "Pagination (Firebase)",
+			"description": "Cursor pagination for a Firestore-backed list: first/previous/next/last as directions rather than page numbers, because a cursor knows only where it is, not how far along. Same variants, sizes and link/callback modes as the offset one.",
+			"registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
+			"files": [
+				{
+					"path": "registry/blocks/pagination-firebase.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/pagination-firebase.tsx"
+				}
+			]
+		},
+		{
+			"name": "paged-firebase-shared",
+			"type": "registry:ui",
+			"title": "Paging, Firebase (shared)",
+			"description": "The paging the Firebase data-table and data-grid both run on: usePaging with cursor flags instead of a row count, and the PageBar it renders. Installed with either; not meant to be used directly.",
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/dropdown",
+				"@adire/pagination-firebase"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/paged-firebase-shared.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/paged-firebase-shared.tsx"
+				}
+			]
+		},
+		{
+			"name": "data-grid-firebase",
+			"type": "registry:ui",
+			"title": "Data grid (Firebase)",
+			"description": "The data-grid for a Firestore-backed list: identical in every way but its paging, which reports direction and two flags rather than a page number and a total, because a cursor query has no count.",
+			"registryDependencies": [
+				"@adire/busy-shared",
+				"@adire/cn",
+				"@adire/empty-state",
+				"@adire/loading-state",
+				"@adire/paged-firebase-shared",
+				"@adire/scales"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/data-grid-firebase.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/data-grid.tsx"
+				}
+			]
+		},
+		{
+			"name": "data-table-firebase",
+			"type": "registry:ui",
+			"title": "Data table (Firebase)",
+			"description": "The data-table for a Firestore-backed list: identical in every way but its paging, which reports direction and two flags rather than a page number and a total, because a cursor query has no count.",
+			"registryDependencies": [
+				"@adire/busy-shared",
+				"@adire/checkbox",
+				"@adire/cn",
+				"@adire/empty-state",
+				"@adire/link",
+				"@adire/loading-state",
+				"@adire/paged-firebase-shared",
+				"@adire/scales",
+				"@adire/skeleton",
+				"@adire/tooltip"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/data-table-firebase.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/data-table.tsx"
+				}
+			]
+		},
+		{
+			"name": "data-table-firebase-story",
+			"type": "registry:item",
+			"title": "Data table (Firebase) — Storybook story",
+			"description": "Optional: the DataTable story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": [
+				"@adire/badge",
+				"@adire/button",
+				"@adire/data-table-firebase"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/data-table-firebase.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/data-table.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "data-grid-firebase-story",
+			"type": "registry:item",
+			"title": "Data grid (Firebase) — Storybook story",
+			"description": "Optional: the DataGrid story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": [
+				"@adire/badge",
+				"@adire/card",
+				"@adire/data-grid-firebase",
+				"@adire/skeleton"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/data-grid-firebase.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/data-grid.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "pagination-firebase-story",
+			"type": "registry:item",
+			"title": "Pagination (Firebase) — Storybook story",
+			"description": "Optional: the Pagination story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": [
+				"@adire/data-table",
+				"@adire/pagination-firebase"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/pagination-firebase.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/pagination-firebase.stories.tsx"
 				}
 			]
 		}

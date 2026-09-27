@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "dropdown",
   "title": "Dropdown",
-  "description": "Choose one value from a list, in a panel the library draws rather than the browser — for outside forms, where a native select cannot be styled to match: a table's rows-per-page, a sort order, a view switch. Implements the ARIA select-only combobox pattern, so focus never leaves the trigger and nothing has to put it back: arrows move, Home and End jump, Enter and Space choose, Escape closes, typing jumps to a label, Tab closes and moves on, and disabled options are stepped over. The panel lives in the top layer, so a scroll box cannot clip it, and Floating UI flips it when there is no room below. Its field anatomy is Select's, to the pixel.",
+  "description": "Choose one value from a list, in a panel the library draws rather than the browser — for outside forms, where a native select cannot be styled to match: a table's rows-per-page, a sort order, a view switch. Implements the ARIA select-only combobox pattern, so focus never leaves the trigger and nothing has to put it back: arrows move, Home and End jump, Enter and Space choose, Escape closes, typing jumps to a label, Tab closes and moves on, and disabled options are stepped over. The panel lives in the top layer, so a scroll box cannot clip it, and Floating UI flips it when there is no room below. It looks like a toolbar control, not a field — forms use Select.",
   "dependencies": [
     "@floating-ui/dom"
   ],

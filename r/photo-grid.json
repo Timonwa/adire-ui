@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "photo-grid",
   "title": "Photo grid",
-  "description": "A gallery in justified rows, the shape Google Photos uses: photos keep their proportions and each row's height is computed so the row fills the width, so nothing is cropped. The partition comes from react-photo-album; this adds the region's name, the tile radius and captions, keyboard-openable tiles, and the library's tokens. It reports which photo was opened — viewing one full-screen is Lightbox's job.",
+  "description": "A gallery in justified rows, the shape Google Photos uses: photos keep their proportions and each row's height is computed so the row fills the width, so nothing is cropped. The partition comes from react-photo-album; this adds the region's name, the tile radius and captions, keyboard-openable tiles, and the library's tokens. It reports which photo was opened — viewing one full-screen is Lightbox's job. Tiles take your own overlay controls, can be locked, and the grid has loading and empty states.",
   "dependencies": [
     "react-photo-album"
   ],

@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "list-filter-menu",
   "title": "List filter menu",
-  "description": "A list's filters, sort field and sort order in one panel behind a single button. Takes any number of filter groups rather than a fixed one, so a list narrows by as many fields as it has, and the trigger carries a dot when anything is applied because the filters are out of sight inside it. Clearing shows only when there is something to clear. It carries every control at every width: a wide toolbar may repeat some for one-click reach, but a control that vanishes from the panel at a breakpoint is one a reader has to learn two places for.",
+  "description": "A list's filters, sort field and sort order in one panel behind a single button. Takes any number of filter groups rather than a fixed one, so a list narrows by as many fields as it has, and the trigger carries a dot when anything is applied because the filters are out of sight inside it. Clearing shows only when there is something to clear. Every word it shows can be replaced.",
   "registryDependencies": [
     "@adire/button",
     "@adire/dropdown",

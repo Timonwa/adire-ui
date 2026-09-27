@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "menu",
   "title": "Menu",
-  "description": "A list of actions anchored to what opened it — the ARIA menu pattern, which is not the dropdown pattern: a menu moves focus onto each item as you arrow through it, while a dropdown chooses a value and keeps focus on the trigger. Arrows wrap, Home and End jump, typing jumps to a label, Enter runs, Escape closes and returns focus, Tab closes rather than walking into the page behind. Separators, danger items, shortcuts and links included.",
+  "description": "A list of actions anchored to what opened it — the ARIA menu pattern, which is not the dropdown pattern: a menu moves focus onto each item as you arrow through it, while a dropdown chooses a value and keeps focus on the trigger. Arrows wrap, Home and End jump, typing jumps to a label, Enter runs, Escape closes and returns focus, Tab closes rather than walking into the page behind. Separators, items toned for what they do (danger by default), shortcuts and links included.",
   "registryDependencies": [
     "@adire/cn",
     "@adire/link",

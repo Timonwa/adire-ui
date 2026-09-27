@@ -164,7 +164,7 @@
 			"name": "scales",
 			"type": "registry:lib",
 			"title": "scales",
-			"description": "The library's shared vocabularies, declared once: the seven-step size ladder, the ten radii, the gap scale in both classes and pixels, and the tone families. Every component reads from these rather than carrying its own copy — which is how `md` came to mean two different gaps and five components ended up offering a shortened list of radii. In TypeScript rather than CSS because the values are already tokens; what is shared is the mapping from a prop's word to a class name, and Tailwind finds classes by reading source.",
+			"description": "The library's shared vocabularies, declared once: the seven-step size ladder, the nine radii, the gap scale in both classes and pixels, and the tone families. Every component reads from these rather than carrying its own copy — which is how `md` came to mean two different gaps and five components ended up offering a shortened list of radii. In TypeScript rather than CSS because the values are already tokens; what is shared is the mapping from a prop's word to a class name, and Tailwind finds classes by reading source.",
 			"files": [
 				{
 					"path": "registry/lib/scales.ts",
@@ -336,7 +336,7 @@
 			"name": "input",
 			"type": "registry:ui",
 			"title": "Input",
-			"description": "Text field with label, helper/error wiring (aria-invalid + aria-describedby), start/end adornments, and the Button height ladder.",
+			"description": "Text field with label, helper/error wiring (aria-invalid + aria-describedby), start/end adornments, and the Button height ladder. An optional character count reads against maxLength.",
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
@@ -597,7 +597,7 @@
 			"name": "segmented-control",
 			"type": "registry:ui",
 			"title": "Segmented control",
-			"description": "A row of mutually exclusive options — sort orders, filters, view modes. Real radios in a fieldset, so arrow keys work, the group is announced with its legend, and it submits inside a plain form. Selected styling is peer-checked:, so the uncontrolled version needs no JavaScript. For two options with a track use dual-toggle; for switching content panels use tabs.",
+			"description": "A row of mutually exclusive options — sort orders, filters, view modes. Real radios in a fieldset, so arrow keys work, the group is announced with its legend, and it submits inside a plain form. Selected styling is peer-checked:, so the uncontrolled version needs no JavaScript. For two options with a track use dual-toggle; for switching content panels use tabs. Options can show their icon alone, keeping the label as the accessible name.",
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
@@ -671,7 +671,7 @@
 			"name": "link",
 			"type": "registry:ui",
 			"title": "Link",
-			"description": "The one seam every internal link in the library routes through — Button, IconButton, Card, Breadcrumbs and TabsNav all render it. Point its default at next/link once and the whole set follows, instead of passing a router link at every call site. A plain <a> to an internal route costs a full page reload; offsite destinations use external-link, where a router adds nothing.",
+			"description": "The one seam every internal link in the library routes through — Button, IconButton, Card, Breadcrumbs and TabsNav all render it. Point its default at next/link once and the whole set follows, instead of passing a router link at every call site. A plain <a> to an internal route costs a full page reload; offsite destinations use external-link, where a router adds nothing. Variants: none (the default, for components that pass their own className), primary for a link in prose, and secondary.",
 			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
@@ -752,7 +752,7 @@
 			"name": "list-filter-menu",
 			"type": "registry:ui",
 			"title": "List filter menu",
-			"description": "A list's filters, sort field and sort order in one panel behind a single button. Takes any number of filter groups rather than a fixed one, so a list narrows by as many fields as it has, and the trigger carries a dot when anything is applied because the filters are out of sight inside it. Clearing shows only when there is something to clear. It carries every control at every width: a wide toolbar may repeat some for one-click reach, but a control that vanishes from the panel at a breakpoint is one a reader has to learn two places for.",
+			"description": "A list's filters, sort field and sort order in one panel behind a single button. Takes any number of filter groups rather than a fixed one, so a list narrows by as many fields as it has, and the trigger carries a dot when anything is applied because the filters are out of sight inside it. Clearing shows only when there is something to clear. Every word it shows can be replaced.",
 			"registryDependencies": [
 				"@adire/button",
 				"@adire/dropdown",
@@ -1074,7 +1074,7 @@
 			"name": "dropdown",
 			"type": "registry:ui",
 			"title": "Dropdown",
-			"description": "Choose one value from a list, in a panel the library draws rather than the browser — for outside forms, where a native select cannot be styled to match: a table's rows-per-page, a sort order, a view switch. Implements the ARIA select-only combobox pattern, so focus never leaves the trigger and nothing has to put it back: arrows move, Home and End jump, Enter and Space choose, Escape closes, typing jumps to a label, Tab closes and moves on, and disabled options are stepped over. The panel lives in the top layer, so a scroll box cannot clip it, and Floating UI flips it when there is no room below. Its field anatomy is Select's, to the pixel.",
+			"description": "Choose one value from a list, in a panel the library draws rather than the browser — for outside forms, where a native select cannot be styled to match: a table's rows-per-page, a sort order, a view switch. Implements the ARIA select-only combobox pattern, so focus never leaves the trigger and nothing has to put it back: arrows move, Home and End jump, Enter and Space choose, Escape closes, typing jumps to a label, Tab closes and moves on, and disabled options are stepped over. The panel lives in the top layer, so a scroll box cannot clip it, and Floating UI flips it when there is no room below. It looks like a toolbar control, not a field — forms use Select.",
 			"dependencies": ["@floating-ui/dom"],
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
@@ -1089,7 +1089,7 @@
 			"name": "photo-grid",
 			"type": "registry:ui",
 			"title": "Photo grid",
-			"description": "A gallery in justified rows, the shape Google Photos uses: photos keep their proportions and each row's height is computed so the row fills the width, so nothing is cropped. The partition comes from react-photo-album; this adds the region's name, the tile radius and captions, keyboard-openable tiles, and the library's tokens. It reports which photo was opened — viewing one full-screen is Lightbox's job.",
+			"description": "A gallery in justified rows, the shape Google Photos uses: photos keep their proportions and each row's height is computed so the row fills the width, so nothing is cropped. The partition comes from react-photo-album; this adds the region's name, the tile radius and captions, keyboard-openable tiles, and the library's tokens. It reports which photo was opened — viewing one full-screen is Lightbox's job. Tiles take your own overlay controls, can be locked, and the grid has loading and empty states.",
 			"dependencies": ["react-photo-album"],
 			"registryDependencies": ["@adire/cn", "@adire/scales", "@adire/skeleton"],
 			"files": [
@@ -1230,7 +1230,7 @@
 			"name": "menu",
 			"type": "registry:ui",
 			"title": "Menu",
-			"description": "A list of actions anchored to what opened it — the ARIA menu pattern, which is not the dropdown pattern: a menu moves focus onto each item as you arrow through it, while a dropdown chooses a value and keeps focus on the trigger. Arrows wrap, Home and End jump, typing jumps to a label, Enter runs, Escape closes and returns focus, Tab closes rather than walking into the page behind. Separators, danger items, shortcuts and links included.",
+			"description": "A list of actions anchored to what opened it — the ARIA menu pattern, which is not the dropdown pattern: a menu moves focus onto each item as you arrow through it, while a dropdown chooses a value and keeps focus on the trigger. Arrows wrap, Home and End jump, typing jumps to a label, Enter runs, Escape closes and returns focus, Tab closes rather than walking into the page behind. Separators, items toned for what they do (danger by default), shortcuts and links included.",
 			"registryDependencies": [
 				"@adire/cn",
 				"@adire/link",
@@ -1249,7 +1249,7 @@
 			"name": "dialog",
 			"type": "registry:ui",
 			"title": "Dialog",
-			"description": "A question that must be answered before anything else: a header with the question, a body with its consequence, a footer with the two answers. The shape is fixed on purpose — that is what makes it a dialog rather than a Modal. Focus starts on cancel, never on confirm, because a dialog that answers itself on Enter is a trap and the safe answer should be the easy one.",
+			"description": "A question that must be answered before anything else: a header with the question, a body with its consequence, a footer with the two answers. The shape is fixed on purpose — that is what makes it a dialog rather than a Modal. Focus starts on cancel, never on confirm, because a dialog that answers itself on Enter is a trap and the safe answer should be the easy one. confirmDisabled holds the confirm back until something inside is done, while cancel stays live.",
 			"registryDependencies": [
 				"@adire/busy-shared",
 				"@adire/button",
@@ -1287,7 +1287,7 @@
 			"name": "drawer",
 			"type": "registry:ui",
 			"title": "Drawer",
-			"description": "A modal drawer from a logical edge — end is the right in English and the left in Arabic — with a heading, a scrolling body and a pinned footer, for work rather than a question. Uses `hidden open:flex` rather than a bare display class, since a display utility would override the browser's own display:none for a closed dialog and the panel would never leave.",
+			"description": "A modal drawer from a logical edge — end is the right in English and the left in Arabic — with a heading, a scrolling body and a pinned footer, for work rather than a question. Uses `hidden open:flex` rather than a bare display class, since a display utility would override the browser's own display:none for a closed dialog and the panel would never leave. padBody={false} drops the body's padding for content pinned to its top edge.",
 			"registryDependencies": [
 				"@adire/busy-shared",
 				"@adire/cn",
@@ -1349,7 +1349,7 @@
 			"name": "error-state",
 			"type": "registry:ui",
 			"title": "Error state",
-			"description": "Stands in for content that failed to load — the fallback you render from an error boundary, not the boundary itself (Next.js generates one per route segment in error.tsx; pass its reset as onRetry). Owns a danger icon badge, the retry button, a native disclosure for the stack or request id, and a polite live region by default.",
+			"description": "Stands in for content that failed to load — the fallback you render from an error boundary, not the boundary itself (Next.js generates one per route segment in error.tsx; pass its reset as onRetry). Owns a danger icon badge, the retry button, a native disclosure for the stack or request id, and a polite live region by default. Text details copy to the clipboard in one click.",
 			"registryDependencies": [
 				"@adire/button",
 				"@adire/cn",
@@ -1369,7 +1369,7 @@
 			"name": "pagination",
 			"type": "registry:ui",
 			"title": "Pagination",
-			"description": "Page navigation: a nav landmark around a list of pages, the current one marked aria-current=\"page\". Owns the page window (boundaries, siblings and an ellipsis for each elided stretch), dead-end edges that stop being controls, three UI shapes — numbered pages, chevrons around a summary for narrow screens, and worded Previous/Next for prose, and RTL-aware chevrons. Real links via href — pages are addresses — or buttons via onPageChange, never both: the type forbids it. It paginates nothing itself.",
+			"description": "Page navigation: a nav landmark around a list of pages, the current one marked aria-current=\"page\". Owns the page window (boundaries, siblings and an ellipsis for each elided stretch), dead-end edges that stop being controls, four UI shapes — numbered pages, chevrons around a summary for narrow screens, worded Previous/Next for prose, and first/last as double chevrons outside the steps (edges), and RTL-aware chevrons. Real links via href — pages are addresses — or buttons via onPageChange, never both: the type forbids it. It paginates nothing itself.",
 			"registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
 			"files": [
 				{

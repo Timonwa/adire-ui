@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "drawer",
   "title": "Drawer",
-  "description": "A modal drawer from a logical edge — end is the right in English and the left in Arabic — with a heading, a scrolling body and a pinned footer, for work rather than a question. Uses `hidden open:flex` rather than a bare display class, since a display utility would override the browser's own display:none for a closed dialog and the panel would never leave.",
+  "description": "A modal drawer from a logical edge — end is the right in English and the left in Arabic — with a heading, a scrolling body and a pinned footer, for work rather than a question. Uses `hidden open:flex` rather than a bare display class, since a display utility would override the browser's own display:none for a closed dialog and the panel would never leave. padBody={false} drops the body's padding for content pinned to its top edge.",
   "registryDependencies": [
     "@adire/busy-shared",
     "@adire/cn",

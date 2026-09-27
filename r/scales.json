@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "scales",
   "title": "scales",
-  "description": "The library's shared vocabularies, declared once: the seven-step size ladder, the ten radii, the gap scale in both classes and pixels, and the tone families. Every component reads from these rather than carrying its own copy — which is how `md` came to mean two different gaps and five components ended up offering a shortened list of radii. In TypeScript rather than CSS because the values are already tokens; what is shared is the mapping from a prop's word to a class name, and Tailwind finds classes by reading source.",
+  "description": "The library's shared vocabularies, declared once: the seven-step size ladder, the nine radii, the gap scale in both classes and pixels, and the tone families. Every component reads from these rather than carrying its own copy — which is how `md` came to mean two different gaps and five components ended up offering a shortened list of radii. In TypeScript rather than CSS because the values are already tokens; what is shared is the mapping from a prop's word to a class name, and Tailwind finds classes by reading source.",
   "files": [
     {
       "path": "registry/lib/scales.ts",
