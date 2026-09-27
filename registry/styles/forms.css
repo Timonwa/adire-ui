@@ -39,7 +39,8 @@
 		padding: 0.5rem 0.75rem;
 		border: 1px solid var(--color-border-strong);
 		border-radius: var(--radius-md);
-		background: var(--color-surface-raised);
+		/* See-through: a solid fill vanishes on any surface that matches it. */
+		background: var(--color-field);
 		transition:
 			border-color var(--duration-fast) ease,
 			box-shadow var(--duration-fast) ease;

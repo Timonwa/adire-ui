@@ -613,6 +613,10 @@
 				"$value": "{color.foundation.50}"
 			}
 		},
+		"field": {
+			"$type": "color",
+			"$value": "color-mix(in srgb, #6a5a72 7%, transparent)"
+		},
 		"overlay": {
 			"$type": "color",
 			"$value": "rgba(26, 21, 31, 0.5)"
@@ -1621,6 +1625,10 @@
 				"$type": "color",
 				"$value": "#221a29"
 			}
+		},
+		"field": {
+			"$type": "color",
+			"$value": "color-mix(in srgb, #a894b1 8%, transparent)"
 		},
 		"overlay": {
 			"$type": "color",

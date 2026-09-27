@@ -13,7 +13,7 @@ const THEMES = new URL("../registry/styles/themes", import.meta.url).pathname;
 const OUT = new URL("../tokens", import.meta.url).pathname;
 
 const COLOUR =
-	/^--(color|bg|text$|accent|secondary|on-|heading$|muted|subtle|link|nav-item|disabled|overlay|glass-bg|glass-border|media-scrim|surface|card-|neutral|success|warning|danger|info|primary|tint|border|shadow-hue)/;
+	/^--(color|bg|text$|accent|secondary|on-|heading$|muted|subtle|link|nav-item|disabled|overlay|glass-bg|glass-border|media-scrim|surface|field$|card-|neutral|success|warning|danger|info|primary|tint|border|shadow-hue)/;
 
 function typeOf(name, value) {
 	if (COLOUR.test(name)) return "color";

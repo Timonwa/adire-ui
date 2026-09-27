@@ -28,6 +28,7 @@ export type SemanticColour =
 	| "danger-strong"
 	| "danger-text"
 	| "disabled"
+	| "field"
 	| "glass-bg"
 	| "glass-border"
 	| "heading"
@@ -127,6 +128,7 @@ export type ThemeToken =
 	| "--color-danger-strong"
 	| "--color-danger-text"
 	| "--color-disabled"
+	| "--color-field"
 	| "--color-foundation-100"
 	| "--color-foundation-200"
 	| "--color-foundation-300"
@@ -280,6 +282,7 @@ export type ThemeToken =
 	| "--elevation-2"
 	| "--elevation-3"
 	| "--elevation-4"
+	| "--field"
 	| "--font-display"
 	| "--font-mono"
 	| "--font-sans"
@@ -421,6 +424,7 @@ export const SEMANTIC_COLOURS: readonly SemanticColour[] = [
 	"danger-strong",
 	"danger-text",
 	"disabled",
+	"field",
 	"glass-bg",
 	"glass-border",
 	"heading",
@@ -520,6 +524,7 @@ export const THEME_TOKENS: readonly ThemeToken[] = [
 	"--color-danger-strong",
 	"--color-danger-text",
 	"--color-disabled",
+	"--color-field",
 	"--color-foundation-100",
 	"--color-foundation-200",
 	"--color-foundation-300",
@@ -673,6 +678,7 @@ export const THEME_TOKENS: readonly ThemeToken[] = [
 	"--elevation-2",
 	"--elevation-3",
 	"--elevation-4",
+	"--field",
 	"--font-display",
 	"--font-mono",
 	"--font-sans",

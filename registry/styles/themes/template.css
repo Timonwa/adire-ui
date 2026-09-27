@@ -271,6 +271,7 @@
 	--bg-inset: var(--color-primary-200);
 	--surface: rgba(250, 251, 252, 0.18);
 	--surface-raised: var(--color-foundation-50);
+	--field: color-mix(in srgb, var(--color-foundation-600) 7%, transparent);
 	--overlay: rgba(22, 25, 29, 0.5);
 	--glass-bg: rgba(250, 251, 252, 0.14);
 	--glass-border: rgba(250, 251, 252, 0.45);
@@ -433,6 +434,7 @@
 	--bg-inset: var(--color-foundation-900);
 	--surface: rgba(26, 32, 38, 0.35);
 	--surface-raised: #1d242b;
+	--field: color-mix(in srgb, var(--color-foundation-400) 8%, transparent);
 	--overlay: rgba(0, 0, 0, 0.6);
 	--glass-bg: rgba(20, 26, 31, 0.3);
 	--glass-border: rgba(139, 167, 189, 0.2);
@@ -545,6 +547,7 @@
 		--bg-inset: var(--color-foundation-900);
 		--surface: rgba(26, 32, 38, 0.35);
 		--surface-raised: #1d242b;
+		--field: color-mix(in srgb, var(--color-foundation-400) 8%, transparent);
 		--overlay: rgba(0, 0, 0, 0.6);
 		--glass-bg: rgba(20, 26, 31, 0.3);
 		--glass-border: rgba(139, 167, 189, 0.2);
@@ -663,6 +666,7 @@
 	--color-bg-inset: var(--bg-inset);
 	--color-surface: var(--surface);
 	--color-surface-raised: var(--surface-raised);
+	--color-field: var(--field);
 	--color-overlay: var(--overlay);
 	--color-glass-bg: var(--glass-bg);
 	--color-glass-border: var(--glass-border);
