@@ -7,17 +7,12 @@
 			"name": "styles",
 			"type": "registry:item",
 			"title": "Styles",
-			"description": "The house stylesheet structure — globals.css importing themes.css (which theme is active), overrides.css (project tweaks that survive a theme switch), base, typography, prose (a `prose` class for markdown and CMS content, emitted only where used), forms (native controls on brand), animations, utilities, and components. Installed by whichever theme you add.",
+			"description": "The house stylesheet structure — globals.css importing themes.css (which theme is active), base, typography, prose (a `prose` class for markdown and CMS content, emitted only where used), forms (native controls on brand), animations, utilities, and components. Installed by whichever theme you add. Project tweaks go in an overrides.css of your own, imported by globals.css after the theme — the registry never ships that file, so no install can wipe it.",
 			"files": [
 				{
 					"path": "registry/styles/globals.css",
 					"type": "registry:file",
 					"target": "~/src/styles/globals.css"
-				},
-				{
-					"path": "registry/styles/overrides.css",
-					"type": "registry:file",
-					"target": "~/src/styles/overrides.css"
 				},
 				{
 					"path": "registry/styles/base.css",

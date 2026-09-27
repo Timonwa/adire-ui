@@ -2,19 +2,13 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "styles",
   "title": "Styles",
-  "description": "The house stylesheet structure — globals.css importing themes.css (which theme is active), overrides.css (project tweaks that survive a theme switch), base, typography, prose (a `prose` class for markdown and CMS content, emitted only where used), forms (native controls on brand), animations, utilities, and components. Installed by whichever theme you add.",
+  "description": "The house stylesheet structure — globals.css importing themes.css (which theme is active), base, typography, prose (a `prose` class for markdown and CMS content, emitted only where used), forms (native controls on brand), animations, utilities, and components. Installed by whichever theme you add. Project tweaks go in an overrides.css of your own, imported by globals.css after the theme — the registry never ships that file, so no install can wipe it.",
   "files": [
     {
       "path": "registry/styles/globals.css",
-      "content": "/* Do not reorder.\n   Tailwind must come first: its @layer declaration sets the precedence every\n   `@layer base` block below relies on.\n   overrides.css must come after the theme: both declare at :root, so only source\n   order decides the winner — which is what lets a project tweak survive a theme switch. */\n@import \"tailwindcss\";\n@import \"./themes.css\";\n@import \"./overrides.css\";\n@import \"./base.css\";\n@import \"./typography.css\";\n@import \"./prose.css\";\n@import \"./forms.css\";\n@import \"./animations.css\";\n@import \"./utilities.css\";\n@import \"./components.css\";\n\n/* Attribute-based dark mode — a theme toggle sets [data-mode=\"dark\"] on <html>. */\n@custom-variant dark (&:where([data-mode=\"dark\"], [data-mode=\"dark\"] *));\n",
+      "content": "/* Do not reorder.\n   Tailwind must come first: its @layer declaration sets the precedence every\n   `@layer base` block below relies on.\n   Project overrides: create src/styles/overrides.css (the registry never ships\n   it, so no install overwrites it) and import it right after themes.css:\n     @import \"./overrides.css\";\n   A reinstall with --overwrite resets this file, so add that line back. */\n@import \"tailwindcss\";\n@import \"./themes.css\";\n@import \"./base.css\";\n@import \"./typography.css\";\n@import \"./prose.css\";\n@import \"./forms.css\";\n@import \"./animations.css\";\n@import \"./utilities.css\";\n@import \"./components.css\";\n\n/* Attribute-based dark mode — a theme toggle sets [data-mode=\"dark\"] on <html>. */\n@custom-variant dark (&:where([data-mode=\"dark\"], [data-mode=\"dark\"] *));\n",
       "type": "registry:file",
       "target": "~/src/styles/globals.css"
-    },
-    {
-      "path": "registry/styles/overrides.css",
-      "content": "/* --- Project overrides ---\n   Anything here wins over the active theme (imported before this file). Adjust\n   tokens for THIS project here — never edit the theme files, and never put\n   overrides in themes.css (installing a theme rewrites it). Example:\n\n   @theme {\n     --color-primary-600: #0f766e;\n   }\n   :root {\n     --accent: var(--color-primary-600);\n   }\n*/\n",
-      "type": "registry:file",
-      "target": "~/src/styles/overrides.css"
     },
     {
       "path": "registry/styles/base.css",

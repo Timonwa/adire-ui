@@ -32,13 +32,44 @@ npx shadcn@latest add @adire/button       # pulls cn automatically
 
 Pick a different look and it is the same command: `add @adire/theme-ember`. A theme is the whole look, not the palette, so that one choice moves the corners, the density, the type and the depth as well as the colour.
 
-Files land in your source tree (`src/styles/*.css`, `components/ui/base/button.tsx`, `lib/utils/cn.ts`) and are yours from that moment — edit them to fit the project.
+Files land in your source tree (`src/styles/*.css`, `components/ui/base/button.tsx`, `lib/utils/cn.ts`) and are yours from that moment. Edit them to fit the project.
+
+### Overriding the styles
+
+The recommended way to change Adire's look for your project is an `overrides.css` of your own, imported into `globals.css`. The registry never ships that file, so no install can overwrite it: reinstalling Adire puts its own files back, and your changes stay in one place instead of being redone by hand.
+
+1. **Create `src/styles/overrides.css`** beside the other stylesheets, and put your changes in it:
+
+   ```css
+   /* src/styles/overrides.css — yours; the registry never ships it */
+   @theme {
+   	--color-primary-600: #0f766e;
+   }
+   :root {
+   	--accent: var(--color-primary-600);
+   }
+   ```
+
+2. **Import it in `globals.css`, straight after the theme**, so it wins over the theme's values:
+
+   ```css
+   @import "tailwindcss";
+   @import "./themes.css";
+   @import "./overrides.css"; /* ← add this line */
+   @import "./base.css";
+   ```
+
+Import it from `globals.css` rather than from your layout: Tailwind only reads `@theme` inside the stylesheet that imports it, so an overrides file imported on its own would lose every `@theme` change silently.
+
+**After a reinstall** with `--overwrite`, `globals.css` is the registry's again, so add the one import line back. Your `overrides.css` is untouched.
+
+**Upgrading from a version that shipped `overrides.css`:** the file is no longer part of the registry, so an update will not replace it again — but check that `globals.css` still imports it, and add the line back if not.
 
 ## What's inside
 
 | Item                                                          | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `styles`                                                      | The stylesheet structure — `globals.css` importing the active theme, `overrides.css` (project tweaks that survive a theme switch), and the base, typography, prose, forms, animations, utilities and components layers. Installed by whichever theme you add. `class="prose"` styles markdown or CMS HTML with the theme's tokens, and costs nothing until a page uses it; `not-prose` switches it off for a component embedded inside                                                                                   |
+| `styles`                                                      | The stylesheet structure — `globals.css` importing the active theme, and the base, typography, prose, forms, animations, utilities and components layers. Installed by whichever theme you add. `class="prose"` styles markdown or CMS HTML with the theme's tokens, and costs nothing until a page uses it; `not-prose` switches it off for a component embedded inside                                                                                                                                                 |
 | `theme-lilac` / `theme-ocean` / `theme-ember` / `theme-slate` | Four complete looks (light + dark), differing in palette, roundness, density, type scale, fonts and depth — lilac is soft and crafted, ocean crisp and technical, ember bold and editorial, slate quiet and dense. Install one; it brings `styles` with it                                                                                                                                                                                                                                                               |
 | 28 base components                                            | `avatar`, `badge`, `bullet-list`, `button`, `checkbox`, `chip`, `dual-toggle`, `external-link`, `gradient`, `icon-badge`, `icon-button`, `image`, `input`, `label`, `link`, `overlay`, `progress-bar`, `radio`, `select`, `separator`, `skeleton`, `spinner`, `swatch-picker`, `switch`, `tag`, `textarea`, `theme-mode-provider`, `theme-script`                                                                                                                                                                        |
 | 37 blocks                                                     | `accordion`, `alert`, `announcement-banner`, `avatar-group`, `breadcrumbs`, `card`, `cta-banner`, `data-grid`, `data-table`, `dialog`, `dropdown`, `empty-state`, `error-state`, `field`, `field-group`, `input-select`, `lightbox`, `list-filter-menu`, `loading-state`, `menu`, `modal`, `pagination`, `password-input`, `photo-grid`, `popover`, `range-slider`, `search-input`, `segmented-control`, `drawer`, `stepper`, `tabs`, `tabs-nav`, `theme-mode-toggle`, `theme-toggle`, `toast`, `tooltip`, `usage-meter` |
@@ -61,7 +92,7 @@ const DEFAULT_LINK: ElementType = NextLink;
 
 One edit and the whole set does client-side navigation with prefetch, instead of the full page reload a plain `<a>` causes. Individual instances can still override it with `linkAs`. Offsite destinations use `external-link`, which stays a plain anchor — a router adds nothing there, and it hardens `rel` against tab-napping.
 
-Components style against the semantic token names (`--color-accent`, `--color-bg`, …), never raw values — swap the values in `themes.css` per app and every component follows. Dark mode is token overrides under `[data-mode="dark"]`; components never branch on the theme.
+Components style against the semantic token names (`--color-accent`, `--color-bg`, …), never raw values — change the values in [your own `overrides.css`](#overriding-the-styles) and every component follows. Dark mode is token overrides under `[data-mode="dark"]`; components never branch on the theme.
 
 Components are organized in tiers — `base` (primitives) → `blocks` (composed) → `patterns` (full sections) → `layouts` (page shells) — and install into matching folders. More components are added tier by tier.
 
@@ -81,10 +112,10 @@ A theme is the whole look, not the palette. One file — `styles/themes/<name>.c
 
 Four things a theme cannot reach. **Border widths**, because Tailwind fixes `border` at 1px and a utility override doesn't take. **Breakpoints**, which stay shared so a layout behaves the same in every theme. **`--container-*`**, Tailwind's own width scale, because the `@md:` container-query variants build their condition from it and a query condition cannot read a variable — theming it drops those variants altogether. And **`rounded-full`**, Tailwind's own infinite radius: a stadium on a box wider than it is tall, a circle on a square one. There is no number in it to theme, which is why it is the right way to say "this shape is the point" — a switch's track, an avatar, a dot. Every other radius is a step on the ladder above, so a squarer theme squares it. **No component defaults to `full`** unless its shape carries meaning.
 
-**To keep a theme but change a few values**, put them in `overrides.css` — it survives theme switches, so it is also how you keep one theme's colour and take another's density:
+**To keep a theme but change a few values**, put them in [your own `overrides.css`](#overriding-the-styles), — no theme install touches it, so it is also how you keep one theme's colour and take another's density:
 
 ```css
-/* styles/overrides.css */
+/* src/styles/overrides.css */
 :root {
 	--spacing: 0.219rem; /* slate's density */
 	--radius: 0.125rem; /* ember's corners */
@@ -122,10 +153,10 @@ applyMode("dark"); // or "light", or "system"
 
 `ThemeScript` belongs in `<head>` and resolves the stored choice before first paint, so a dark visitor never sees a white flash. An app that ships one mode needs neither — no attribute, no script.
 
-**A mode is yours to extend.** Nothing in the library assumes there are two: add a block in `overrides.css` and set the attribute to match.
+**A mode is yours to extend.** Nothing in the library assumes there are two: add a block in [your own `overrides.css`](#overriding-the-styles) and set the attribute to match.
 
 ```css
-/* styles/overrides.css */
+/* src/styles/overrides.css */
 [data-mode="high-contrast"] {
 	--text: #000;
 	--border: #000;
@@ -163,7 +194,7 @@ radius prop on Card          → that component's vocabulary
 className on one <Card>      → that one card
 ```
 
-`overrides.css` survives theme switches, so it is the place to keep a theme's colours and take another's density — or to square off one theme's corners without forking it.
+[Your own `overrides.css`](#overriding-the-styles) survives theme switches, so it is the place to keep a theme's colours and take another's density — or to square off one theme's corners without forking it.
 
 Two things worth knowing before you edit:
 

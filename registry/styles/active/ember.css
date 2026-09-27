@@ -1,4 +1,5 @@
 /* Which theme is active — rewritten by a theme install: `npx shadcn add
    @adire/theme-ember` points this file at ember. Do not put project tweaks
-   here; they belong in overrides.css, which survives a theme switch. */
+   here; they belong in your own overrides.css, imported in
+   globals.css right after themes.css. */
 @import "./themes/ember.css";

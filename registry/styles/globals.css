@@ -1,11 +1,12 @@
 /* Do not reorder.
    Tailwind must come first: its @layer declaration sets the precedence every
    `@layer base` block below relies on.
-   overrides.css must come after the theme: both declare at :root, so only source
-   order decides the winner — which is what lets a project tweak survive a theme switch. */
+   Project overrides: create src/styles/overrides.css (the registry never ships
+   it, so no install overwrites it) and import it right after themes.css:
+     @import "./overrides.css";
+   A reinstall with --overwrite resets this file, so add that line back. */
 @import "tailwindcss";
 @import "./themes.css";
-@import "./overrides.css";
 @import "./base.css";
 @import "./typography.css";
 @import "./prose.css";

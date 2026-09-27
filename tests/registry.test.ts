@@ -193,3 +193,26 @@ describe("files survive the install", () => {
 		expect(openers).toEqual([]);
 	});
 });
+
+describe("the stylesheet structure", () => {
+	it("imports only files an install puts beside it", () => {
+		/* A project's own changes live in the app's stylesheet, never here: an import
+		   of a file the registry does not ship breaks every install. */
+		/* By installed name: themes.css comes from whichever theme is added. */
+		const ships = new Set(
+			items
+				.filter(
+					(item) => item.name === "styles" || item.name.startsWith("theme-"),
+				)
+				.flatMap((item) => item.files ?? [])
+				.map((file) => (file.target ?? file.path).split("/").pop()),
+		);
+		const imports = [
+			...readFileSync("registry/styles/globals.css", "utf8")
+				/* The header shows an example import; only real ones count. */
+				.replace(/\/\*[\s\S]*?\*\//g, "")
+				.matchAll(/@import "\.\/([^"]+)"/g),
+		].map((match) => match[1]);
+		expect(imports.filter((file) => !ships.has(file))).toEqual([]);
+	});
+});
