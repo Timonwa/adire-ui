@@ -27,7 +27,7 @@ const meta = {
 		variant: "ghost",
 		tone: "neutral",
 		size: "md",
-		radius: "full",
+		radius: "md",
 		loading: false,
 		children: <CloseIcon />,
 		onClick: fn(),
