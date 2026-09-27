@@ -4,6 +4,7 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/components/ui/base/button";
 import { Input } from "@/components/ui/base/input";
 import { Popover, POPOVER_RADII } from "@/components/ui/blocks/popover";
+import { Tooltip } from "@/components/ui/blocks/tooltip";
 import { SIZES, type Size } from "@/lib/utils/scales";
 import {
 	ANCHOR_ALIGNS,
@@ -328,9 +329,31 @@ export const TriggerAnnouncesState: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const trigger = canvas.getByRole("button", { name: "Filter" });
-		const anchor = trigger.parentElement;
-		await expect(anchor).toHaveAttribute("aria-expanded", "false");
+		await expect(trigger).toHaveAttribute("aria-expanded", "false");
+		await expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
 		await userEvent.click(trigger);
-		await expect(anchor).toHaveAttribute("aria-expanded", "true");
+		await expect(trigger).toHaveAttribute("aria-expanded", "true");
+		const panel = canvas.getByRole("group", { name: "Filter palettes" });
+		await expect(trigger).toHaveAttribute("aria-controls", panel.id);
+	},
+};
+
+/** A tooltip between the two still lets the state reach the button. */
+export const TriggerInsideATooltip: Story = {
+	args: {
+		trigger: (
+			<Tooltip content="Narrow the list">
+				<Button variant="outline" tone="neutral">
+					Filter
+				</Button>
+			</Tooltip>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const trigger = canvas.getByRole("button", { name: "Filter" });
+		await expect(trigger).toHaveAttribute("aria-expanded", "false");
+		await userEvent.click(trigger);
+		await expect(trigger).toHaveAttribute("aria-expanded", "true");
 	},
 };

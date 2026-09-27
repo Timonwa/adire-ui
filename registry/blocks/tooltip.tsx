@@ -1,7 +1,7 @@
 "use client";
 
 import { cloneElement, isValidElement, useId, useRef, useState } from "react";
-import type { ReactElement, ReactNode } from "react";
+import type { AriaAttributes, ReactElement, ReactNode } from "react";
 import {
 	useAnchoredPanel,
 	type AnchorAlign,
@@ -22,7 +22,9 @@ const SIZES: Record<TooltipSize, string> = {
 	"3xl": "px-5 py-3 text-xl",
 };
 
-export interface TooltipProps {
+/* aria-* passes through to the child, so a Popover or Menu that clones its state onto
+   the trigger still reaches the button when a Tooltip sits between them. */
+export interface TooltipProps extends AriaAttributes {
 	/** The element it describes. Must be focusable, or the tip is mouse-only. */
 	children: ReactElement<Record<string, unknown>>;
 	/** The tip itself — a phrase, never controls. */
@@ -68,6 +70,7 @@ export function Tooltip({
 	delay = 400,
 	asLabel = false,
 	className,
+	...aria
 }: TooltipProps) {
 	const id = useId();
 	const tipId = `${id}-tip`;
@@ -92,11 +95,11 @@ export function Tooltip({
 	/* Only the ARIA is cloned onto the child. The ref goes on a wrapper instead: the
 	   child may be any component, and most do not pass a ref through to their DOM
 	   node — a tooltip that silently fails to position is worse than an extra span. */
+	const tipAttribute = asLabel ? "aria-labelledby" : "aria-describedby";
 	const described = isValidElement(children)
 		? cloneElement(children, {
-				[asLabel ? "aria-labelledby" : "aria-describedby"]: open
-					? tipId
-					: undefined,
+				...aria,
+				[tipAttribute]: open ? tipId : aria[tipAttribute],
 			})
 		: children;
 

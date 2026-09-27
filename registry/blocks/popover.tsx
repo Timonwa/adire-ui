@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { cloneElement, isValidElement, useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { IconButton } from "@/components/ui/base/icon-button";
 import {
@@ -124,14 +124,17 @@ export function Popover({
 			<span
 				ref={anchorRef}
 				className="inline-flex"
-				/* The trigger is the caller's element, so its ARIA is set here rather
-				   than by cloning something whose shape we do not know. */
-				aria-expanded={open}
-				aria-controls={panelId}
-				aria-haspopup="dialog"
 				onClick={() => onOpenChange(!open)}
 			>
-				{trigger}
+				{/* The popup state goes on the trigger itself: assistive tech reads it from the
+				    button, not from a wrapper it never lands on. */}
+				{isValidElement<Record<string, unknown>>(trigger)
+					? cloneElement(trigger, {
+							"aria-expanded": open,
+							"aria-controls": panelId,
+							"aria-haspopup": "dialog",
+						})
+					: trigger}
 			</span>
 
 			<div
