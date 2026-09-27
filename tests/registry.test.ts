@@ -21,8 +21,8 @@ interface Item {
 	files?: { path: string; type: string; target?: string }[];
 }
 
-/* Two registries: the Firebase twins install to the same files as their regular
-   counterparts, so they live under their own namespace. */
+/* Two registries: the Firebase twins live under their own namespace, and install
+   under their -firebase file names beside the regular components. */
 const MANIFESTS = [
 	{ file: "registry.json", namespace: "@adire", out: "r" },
 	{
@@ -124,7 +124,6 @@ describe("dependencies resolve", () => {
 		const missing: string[] = [];
 		for (const [path, item] of shipped) {
 			if (!path.endsWith(".tsx") && !path.endsWith(".ts")) continue;
-			if (path.endsWith(".stories.tsx")) continue;
 			const source = readFileSync(path, "utf8");
 			const installed = new Set(
 				[...closure(item.id)].flatMap((id) => installs(byId.get(id))),
@@ -149,7 +148,6 @@ describe("dependencies resolve", () => {
 		const stale: string[] = [];
 		for (const [path, item] of shipped) {
 			if (!path.endsWith(".tsx") && !path.endsWith(".ts")) continue;
-			if (path.endsWith(".stories.tsx")) continue;
 			const source = readFileSync(path, "utf8");
 			const imported = new Set(
 				[
@@ -374,26 +372,15 @@ describe("the two registries", () => {
 		expect(twice).toEqual([]);
 	});
 
-	it("never pull a regular item that installs over a Firebase one", () => {
-		/* Both twins install to the same file, so a Firebase item depending on the
-		   regular one would overwrite itself the moment it was installed. */
-		const targets = (item: Item | undefined) =>
-			new Set((item?.files ?? []).map((file) => file.target));
-		const firebaseTargets = new Set(
-			items
-				.filter((item) => item.id.startsWith("@adire-firebase/"))
-				.flatMap((item) => [...targets(item)]),
-		);
-		const clashes: string[] = [];
-		for (const item of items.filter((i) =>
-			i.id.startsWith("@adire-firebase/"),
-		)) {
-			for (const id of closure(item.id)) {
-				if (!id.startsWith("@adire/")) continue;
-				for (const target of targets(byId.get(id)))
-					if (firebaseTargets.has(target)) clashes.push(`${item.id} -> ${id}`);
-			}
-		}
-		expect(clashes).toEqual([]);
+	it("never pull the regular twin into a Firebase item", () => {
+		/* A Firebase table that brought the regular pagination along would install two
+		   pagers, and the app would have no way to tell which one it imports. */
+		const twins = ["data-table", "data-grid", "pagination", "paged-shared"];
+		const pulled: string[] = [];
+		for (const item of items.filter((i) => i.id.startsWith("@adire-firebase/")))
+			for (const id of closure(item.id))
+				if (twins.some((twin) => id.startsWith(`@adire/${twin}`)))
+					pulled.push(`${item.id} -> ${id}`);
+		expect(pulled).toEqual([]);
 	});
 });

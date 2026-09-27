@@ -34,7 +34,7 @@ npx shadcn@latest add @adire-firebase/data-grid
 npx shadcn@latest add @adire-firebase/pagination
 ```
 
-Each one installs to the same file as Adire's version of it — `data-table.tsx`, `data-grid.tsx` — so a project uses one or the other for each component, never both.
+Each one installs under its own name, beside Adire's components — `data-table-firebase.tsx`, `data-grid-firebase.tsx`, `pagination-firebase.tsx` — so import it by that name: `import { DataTable } from "@/components/ui/blocks/data-table-firebase"`.
 
 | Item                           | What it is                                                    |
 | ------------------------------ | ------------------------------------------------------------- |
@@ -51,4 +51,5 @@ The source files live beside Adire's, in `registry/blocks/`, with a `-firebase` 
 
 - **Mirror every change.** A change to Adire's `data-table`, `data-grid`, `pagination` or `paged-shared` must be made to its Firebase version too, in the same change. They're separate copies on purpose, so nothing keeps them in step except you. Pagination is a rewrite rather than a copy, so mirror the behaviour, not the lines.
 - **The manifest is [`registry.json`](registry.json)** in this folder. `pnpm build` builds it into `r/firebase/`, beside Adire's own `r/`.
-- **Depend on `@adire/…` for anything shared, and never on Adire's own `data-table`, `data-grid`, `pagination` or `paged-shared`.** Those install to the same files, so pulling one in would overwrite the Firebase version. The registry tests fail if that happens.
+- **Keep the `-firebase` file names.** The files import each other by them, and each installs under the same name, so every import still resolves in an app. The registry tests fail if an import, in a component or a story, names a file nothing installs.
+- **Depend on `@adire/…` for anything shared, and never on Adire's own `data-table`, `data-grid`, `pagination` or `paged-shared`.** An app would get two tables or two pagers, with nothing to say which one it uses. The registry tests fail if that happens.
