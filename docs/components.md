@@ -1,6 +1,6 @@
 # Components
 
-What's in the library, how installing and reinstalling work, the prop words every component shares, and the types you can build on. For each component's own props, see its story in Storybook — every prop has a control and a description there.
+What's in the library, how installing and reinstalling work, the prop words every component shares, and the types you can build on. For each component's own props, see its story in the [live Storybook](https://adire-ui.vercel.app/) — every prop has a control and a description there.
 
 ## What's in the library
 
@@ -101,7 +101,7 @@ Accessibility is tested, not assumed:
 
 ## See each component working
 
-Every component has stories covering its props and states, with a control and description for every prop. Run Storybook from the Adire repository with `pnpm storybook`. Its **Foundations** pages show the active theme's colours, type, spacing, shadows and motion, token by token.
+Every component has stories covering its props and states, with a control and description for every prop, in the [live Storybook](https://adire-ui.vercel.app/). You can also run it from the Adire repository with `pnpm storybook`. Its **Foundations** pages show the active theme's colours, type, spacing, shadows and motion, token by token.
 
 ## Next steps
 

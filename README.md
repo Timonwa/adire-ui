@@ -6,6 +6,8 @@ Themeable React components for Tailwind CSS v4, installed into your app as sourc
 - **One library, any look.** Every component reads its colours, corners, spacing and type from your theme, so switching themes restyles the whole app.
 - **Any React framework.** Next.js, React Router, Vite or your own setup.
 
+See every component, in every theme, in the [live Storybook](https://adire-ui.vercel.app/).
+
 ## Install
 
 Adire is fetched by the shadcn CLI from a registry. Add it to `components.json` in your app:
