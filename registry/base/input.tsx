@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { FIELD_HEIGHT, type Size } from "@/lib/utils/scales";
+import { FIELD_HEIGHT, FIELD_TEXT, type Size } from "@/lib/utils/scales";
 
 export type InputSize = Size;
 
@@ -13,37 +13,37 @@ const SIZES: Record<
 	{ field: string; label: string; helper: string }
 > = {
 	xs: {
-		field: `${FIELD_HEIGHT["xs"]} px-2.5 text-xs`,
+		field: `${FIELD_HEIGHT["xs"]} ${FIELD_TEXT["xs"]}`,
 		label: "text-xs",
 		helper: "text-2xs",
 	},
 	sm: {
-		field: `${FIELD_HEIGHT["sm"]} px-3 text-sm`,
+		field: `${FIELD_HEIGHT["sm"]} ${FIELD_TEXT["sm"]}`,
 		label: "text-xs",
 		helper: "text-xs",
 	},
 	md: {
-		field: `${FIELD_HEIGHT["md"]} px-3.5 text-sm`,
+		field: `${FIELD_HEIGHT["md"]} ${FIELD_TEXT["md"]}`,
 		label: "text-sm",
 		helper: "text-xs",
 	},
 	lg: {
-		field: `${FIELD_HEIGHT["lg"]} px-4 text-base`,
+		field: `${FIELD_HEIGHT["lg"]} ${FIELD_TEXT["lg"]}`,
 		label: "text-sm",
 		helper: "text-sm",
 	},
 	xl: {
-		field: `${FIELD_HEIGHT["xl"]} px-4 text-base`,
+		field: `${FIELD_HEIGHT["xl"]} ${FIELD_TEXT["xl"]}`,
 		label: "text-base",
 		helper: "text-sm",
 	},
 	"2xl": {
-		field: `${FIELD_HEIGHT["2xl"]} px-5 text-lg`,
+		field: `${FIELD_HEIGHT["2xl"]} ${FIELD_TEXT["2xl"]}`,
 		label: "text-lg",
 		helper: "text-base",
 	},
 	"3xl": {
-		field: `${FIELD_HEIGHT["3xl"]} px-6 text-xl`,
+		field: `${FIELD_HEIGHT["3xl"]} ${FIELD_TEXT["3xl"]}`,
 		label: "text-xl",
 		helper: "text-lg",
 	},

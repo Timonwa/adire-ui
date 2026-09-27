@@ -202,8 +202,8 @@ export const TEXT_DENSE: Record<Size, string> = {
 /**
  * The height of a form control at each size step. Input, Select and Dropdown all read
  * it, which is what makes them line up in one row — so change a height here and the
- * whole row keeps matching. Horizontal padding is each component's own, since a
- * select needs room for its chevron and an input does not.
+ * whole row keeps matching. Text fields share FIELD_TEXT below; a select adds room
+ * for its chevron on top.
  */
 export const FIELD_HEIGHT: Record<Size, string> = {
 	xs: "h-7 py-0",
@@ -213,6 +213,28 @@ export const FIELD_HEIGHT: Record<Size, string> = {
 	xl: "h-12 py-0",
 	"2xl": "h-14 py-0",
 	"3xl": "h-16 py-0",
+};
+
+/** A text field's padding and type at each step — Input, PasswordInput, SearchInput and InputSelect share it. */
+export const FIELD_TEXT: Record<Size, string> = {
+	xs: "px-2.5 text-xs",
+	sm: "px-3 text-sm",
+	md: "px-3.5 text-sm",
+	lg: "px-4 text-base",
+	xl: "px-4 text-base",
+	"2xl": "px-5 text-lg",
+	"3xl": "px-6 text-xl",
+};
+
+/** The IconButton size for a control inside a field of each size — a reveal or clear button. */
+export const FIELD_BUTTON_SIZES: Record<Size, Size> = {
+	xs: "xs",
+	sm: "xs",
+	md: "sm",
+	lg: "sm",
+	xl: "md",
+	"2xl": "md",
+	"3xl": "lg",
 };
 
 /** How assertively a screen reader interrupts when something appears, quietest first. */

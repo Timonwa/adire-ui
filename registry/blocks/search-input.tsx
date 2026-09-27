@@ -2,40 +2,20 @@
 
 import { useRef } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
-import {
-	IconButton,
-	type IconButtonSize,
-} from "@/components/ui/base/icon-button";
+import { IconButton } from "@/components/ui/base/icon-button";
 import { Spinner } from "@/components/ui/base/spinner";
 import { Field } from "@/components/ui/blocks/field";
 import { cn } from "@/lib/utils/cn";
-import { FIELD_HEIGHT, type Size } from "@/lib/utils/scales";
+import {
+	FIELD_BUTTON_SIZES,
+	FIELD_HEIGHT,
+	FIELD_TEXT,
+	type Size,
+} from "@/lib/utils/scales";
 
 export type SearchInputSize = Size;
 
-/* Input's ladder — text and horizontal padding per step — so the field lines up with a
-   plain Input in the same form. */
-const FIELD_TEXT: Record<SearchInputSize, string> = {
-	xs: "px-2.5 text-xs",
-	sm: "px-3 text-sm",
-	md: "px-3.5 text-sm",
-	lg: "px-4 text-base",
-	xl: "px-4 text-base",
-	"2xl": "px-5 text-lg",
-	"3xl": "px-6 text-xl",
-};
-
 /* The clear button sits one step under the field, so it fits inside it. */
-const BUTTON_SIZES: Record<SearchInputSize, IconButtonSize> = {
-	xs: "xs",
-	sm: "xs",
-	md: "sm",
-	lg: "sm",
-	xl: "md",
-	"2xl": "md",
-	"3xl": "lg",
-};
-
 /* Lucide `search` and `x`. */
 const SEARCH_ICON = (
 	<svg
@@ -147,7 +127,7 @@ function SearchControl({
 			{showClear && (
 				<IconButton
 					label={clearLabel}
-					size={BUTTON_SIZES[size]}
+					size={FIELD_BUTTON_SIZES[size]}
 					variant="ghost"
 					tone="neutral"
 					disabled={disabled}

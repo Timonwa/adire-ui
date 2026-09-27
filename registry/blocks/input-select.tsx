@@ -3,7 +3,7 @@
 import { useId } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { FIELD_HEIGHT, type Size } from "@/lib/utils/scales";
+import { FIELD_HEIGHT, FIELD_TEXT, type Size } from "@/lib/utils/scales";
 import { Spinner } from "@/components/ui/base/spinner";
 
 export type InputSelectSize = Size;
@@ -23,43 +23,43 @@ const SIZES: Record<
 	{ input: string; select: string; label: string; helper: string }
 > = {
 	xs: {
-		input: "px-2.5 text-xs",
+		input: FIELD_TEXT["xs"],
 		select: "ps-2 pe-6 text-xs",
 		label: "text-xs",
 		helper: "text-2xs",
 	},
 	sm: {
-		input: "px-3 text-sm",
+		input: FIELD_TEXT["sm"],
 		select: "ps-2.5 pe-7 text-sm",
 		label: "text-xs",
 		helper: "text-xs",
 	},
 	md: {
-		input: "px-3.5 text-sm",
+		input: FIELD_TEXT["md"],
 		select: "ps-3 pe-8 text-sm",
 		label: "text-sm",
 		helper: "text-xs",
 	},
 	lg: {
-		input: "px-4 text-base",
+		input: FIELD_TEXT["lg"],
 		select: "ps-3 pe-8 text-base",
 		label: "text-sm",
 		helper: "text-sm",
 	},
 	xl: {
-		input: "px-4 text-base",
+		input: FIELD_TEXT["xl"],
 		select: "ps-3.5 pe-9 text-base",
 		label: "text-base",
 		helper: "text-sm",
 	},
 	"2xl": {
-		input: "px-5 text-lg",
+		input: FIELD_TEXT["2xl"],
 		select: "ps-4 pe-10 text-lg",
 		label: "text-lg",
 		helper: "text-base",
 	},
 	"3xl": {
-		input: "px-6 text-xl",
+		input: FIELD_TEXT["3xl"],
 		select: "ps-5 pe-11 text-xl",
 		label: "text-xl",
 		helper: "text-lg",
