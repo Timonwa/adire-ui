@@ -4,7 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { Overlay } from "@/components/ui/base/overlay";
 
 const meta = {
-	title: "Base/Overlay",
+	title: "Base/Overlay/Overlay",
 	component: Overlay,
 	args: {
 		visible: true,

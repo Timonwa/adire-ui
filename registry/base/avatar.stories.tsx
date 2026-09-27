@@ -12,7 +12,7 @@ const PORTRAIT =
 	);
 
 const meta = {
-	title: "Base/Avatar",
+	title: "Base/Display/Avatar",
 	component: Avatar,
 	args: {
 		name: "Ada Lovelace",

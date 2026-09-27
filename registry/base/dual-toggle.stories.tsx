@@ -13,7 +13,7 @@ const BILLING: [
 ];
 
 const meta = {
-	title: "Base/DualToggle",
+	title: "Base/Forms/DualToggle",
 	component: DualToggle,
 	args: {
 		label: "View",

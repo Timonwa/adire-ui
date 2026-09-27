@@ -4,7 +4,7 @@ import { Spinner } from "@/components/ui/base/spinner";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
-	title: "Base/Spinner",
+	title: "Base/Feedback/Spinner",
 	component: Spinner,
 	args: {
 		tone: "primary",

@@ -11,9 +11,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
 			"files": [
 				{
-					"path": "registry/blocks/pagination-firebase.tsx",
+					"path": "registry/composite/pagination-firebase.tsx",
 					"type": "registry:ui",
-					"target": "@ui/blocks/pagination-firebase.tsx"
+					"target": "@ui/composite/pagination-firebase.tsx"
 				}
 			]
 		},
@@ -29,9 +29,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/blocks/paged-firebase-shared.tsx",
+					"path": "registry/composite/paged-firebase-shared.tsx",
 					"type": "registry:ui",
-					"target": "@ui/blocks/paged-firebase-shared.tsx"
+					"target": "@ui/composite/paged-firebase-shared.tsx"
 				}
 			]
 		},
@@ -50,9 +50,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/blocks/data-grid-firebase.tsx",
+					"path": "registry/composite/data-grid-firebase.tsx",
 					"type": "registry:ui",
-					"target": "@ui/blocks/data-grid-firebase.tsx"
+					"target": "@ui/composite/data-grid-firebase.tsx"
 				}
 			]
 		},
@@ -75,9 +75,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/blocks/data-table-firebase.tsx",
+					"path": "registry/composite/data-table-firebase.tsx",
 					"type": "registry:ui",
-					"target": "@ui/blocks/data-table-firebase.tsx"
+					"target": "@ui/composite/data-table-firebase.tsx"
 				}
 			]
 		},
@@ -93,9 +93,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/blocks/data-table-firebase.stories.tsx",
+					"path": "registry/composite/data-table-firebase.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/blocks/data-table-firebase.stories.tsx"
+					"target": "@ui/composite/data-table-firebase.stories.tsx"
 				}
 			]
 		},
@@ -112,9 +112,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/blocks/data-grid-firebase.stories.tsx",
+					"path": "registry/composite/data-grid-firebase.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/blocks/data-grid-firebase.stories.tsx"
+					"target": "@ui/composite/data-grid-firebase.stories.tsx"
 				}
 			]
 		},
@@ -126,9 +126,9 @@
 			"registryDependencies": ["@adire-firebase/pagination"],
 			"files": [
 				{
-					"path": "registry/blocks/pagination-firebase.stories.tsx",
+					"path": "registry/composite/pagination-firebase.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/blocks/pagination-firebase.stories.tsx"
+					"target": "@ui/composite/pagination-firebase.stories.tsx"
 				}
 			]
 		}

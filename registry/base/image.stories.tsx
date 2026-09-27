@@ -9,7 +9,7 @@ const DEMO_SRC = `data:image/svg+xml,${encodeURIComponent(
 )}`;
 
 const meta = {
-	title: "Base/Image",
+	title: "Base/Display/Image",
 	component: Image,
 	args: {
 		src: DEMO_SRC,

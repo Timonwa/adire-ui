@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/base/label";
 import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
-	title: "Base/Label",
+	title: "Base/Forms/Label",
 	component: Label,
 	args: {
 		children: "Display name",

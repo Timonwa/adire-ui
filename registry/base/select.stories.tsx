@@ -4,7 +4,7 @@ import { Select } from "@/components/ui/base/select";
 import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
-	title: "Base/Select",
+	title: "Base/Forms/Select",
 	component: Select,
 	args: {
 		label: "Workshop city",

@@ -3,7 +3,7 @@ import { expect, within } from "storybook/test";
 import { Gradient } from "@/components/ui/base/gradient";
 
 const meta = {
-	title: "Base/Gradient",
+	title: "Base/Display/Gradient",
 	component: Gradient,
 	args: {
 		type: "linear",

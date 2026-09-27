@@ -4,7 +4,7 @@ import { Textarea } from "@/components/ui/base/textarea";
 import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
-	title: "Base/Textarea",
+	title: "Base/Forms/Textarea",
 	component: Textarea,
 	args: {
 		label: "Release notes",

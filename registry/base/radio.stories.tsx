@@ -5,7 +5,7 @@ import { Radio, RadioGroup } from "@/components/ui/base/radio";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
-	title: "Base/Radio",
+	title: "Base/Forms/Radio",
 	component: RadioGroup,
 	args: {
 		label: "Workshop session",

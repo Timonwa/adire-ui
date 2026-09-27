@@ -3,7 +3,7 @@ import { expect, within } from "storybook/test";
 import { Separator } from "@/components/ui/base/separator";
 
 const meta = {
-	title: "Base/Separator",
+	title: "Base/Display/Separator",
 	component: Separator,
 	args: {
 		orientation: "horizontal",

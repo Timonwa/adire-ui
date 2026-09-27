@@ -5,7 +5,7 @@ import {
 	useThemeMode,
 } from "@/components/ui/base/theme-mode-provider";
 import { MODE_KEY } from "@/components/ui/base/theme-script";
-import { ThemeToggle } from "@/components/ui/blocks/theme-toggle";
+import { ThemeToggle } from "@/components/ui/composite/theme-toggle";
 
 /* What an app renders: the provider owns the mode, the toggle only asks for it. */
 function ModeControls() {
@@ -22,7 +22,7 @@ function ModeControls() {
 }
 
 const meta = {
-	title: "Base/ThemeModeProvider",
+	title: "Base/Forms/ThemeModeProvider",
 	component: ThemeModeProvider,
 	parameters: {
 		docs: {

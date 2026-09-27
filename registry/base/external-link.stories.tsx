@@ -3,7 +3,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { ExternalLink } from "@/components/ui/base/external-link";
 
 const meta = {
-	title: "Base/ExternalLink",
+	title: "Base/Navigation/ExternalLink",
 	component: ExternalLink,
 	args: {
 		href: "https://example.com",

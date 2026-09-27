@@ -4,7 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { Link, LinkProvider } from "@/components/ui/base/link";
 
 const meta = {
-	title: "Base/Link",
+	title: "Base/Navigation/Link",
 	component: Link,
 	args: { href: "/pricing", children: "Pricing" },
 	argTypes: {

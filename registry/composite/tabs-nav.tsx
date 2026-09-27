@@ -1,0 +1,95 @@
+import type { ElementType, HTMLAttributes, ReactNode } from "react";
+import { Link } from "@/components/ui/base/link";
+import { cn } from "@/lib/utils/cn";
+import {
+	TabLabel,
+	tabClasses,
+	tabListClasses,
+	type TabsAxes,
+} from "@/components/ui/composite/tabs-shared";
+
+export type {
+	TabsOrientation,
+	TabsSize,
+	TabsTone,
+} from "@/components/ui/composite/tabs-shared";
+
+export interface TabsNavItem {
+	/** Matched against `current` to mark the active route. */
+	value: string;
+	label: ReactNode;
+	href: string;
+	icon?: ReactNode;
+	disabled?: boolean;
+}
+
+export interface TabsNavProps
+	extends Omit<HTMLAttributes<HTMLElement>, "children">, TabsAxes {
+	items: TabsNavItem[];
+	/** Accessible name for the nav landmark — translate it. */
+	label: string;
+	/** `value` of the route currently open. */
+	current: string;
+	/** Swap in a router link (Next's `Link`) for client-side navigation. */
+	linkAs?: ElementType;
+}
+
+/**
+ * Tabs that navigate: same strip as tabs, but a nav landmark of links with
+ * `aria-current="page"` instead of the ARIA tabs pattern. A link that changes
+ * the route is navigation, and role="tab" would promise a panel that never
+ * appears. Needs no client boundary, so it can sit in a server layout.
+ */
+export function TabsNav({
+	items,
+	label,
+	current,
+	linkAs,
+	tone = "primary",
+	size = "md",
+	orientation = "horizontal",
+	fullWidth = false,
+	className,
+	...props
+}: TabsNavProps) {
+	const axes = { tone, size, orientation, fullWidth };
+
+	return (
+		<nav aria-label={label} className={className} {...props}>
+			{/* role="list" survives list-none — Safari drops list semantics without it. */}
+			<ul role="list" className={cn(tabListClasses(axes), "list-none")}>
+				{items.map((item) => {
+					const isCurrent = item.value === current;
+					const styles = tabClasses({ ...axes, selected: isCurrent });
+
+					return (
+						<li
+							key={item.value}
+							className={cn(
+								"flex",
+								fullWidth && orientation === "horizontal" && "flex-1",
+							)}
+						>
+							{item.disabled ? (
+								<span aria-disabled="true" className={cn(styles, "opacity-50")}>
+									{item.icon}
+									<TabLabel>{item.label}</TabLabel>
+								</span>
+							) : (
+								<Link
+									as={linkAs}
+									href={item.href}
+									aria-current={isCurrent ? "page" : undefined}
+									className={cn(styles, "w-full")}
+								>
+									{item.icon}
+									<TabLabel>{item.label}</TabLabel>
+								</Link>
+							)}
+						</li>
+					);
+				})}
+			</ul>
+		</nav>
+	);
+}

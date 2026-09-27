@@ -53,7 +53,15 @@ const preview: Preview = {
 					"Foundations",
 					["Colours", "Typography", "Prose", "Spacing", "Elevation", "Motion"],
 					"Base",
-					"Blocks",
+					[
+						"Disclosure",
+						"Display",
+						"Feedback",
+						"Forms",
+						"Navigation",
+						"Overlay",
+					],
+					"Composite",
 					[
 						"Disclosure",
 						"Display",

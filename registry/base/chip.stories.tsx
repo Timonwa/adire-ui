@@ -5,7 +5,7 @@ import { Chip } from "@/components/ui/base/chip";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
-	title: "Base/Chip",
+	title: "Base/Display/Chip",
 	component: Chip,
 	args: {
 		children: "Filter",

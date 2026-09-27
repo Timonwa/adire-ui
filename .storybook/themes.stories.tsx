@@ -9,7 +9,7 @@ import {
 	CardDescription,
 	CardHeader,
 	CardTitle,
-} from "@/components/ui/blocks/card";
+} from "@/components/ui/composite/card";
 
 /* Storybook-only: consumers install one theme and never have [data-theme], but the
    generated preview stylesheet rescopes every theme under that attribute — which is

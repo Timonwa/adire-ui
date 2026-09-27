@@ -9,7 +9,7 @@ import {
 } from "@/lib/utils/scales";
 
 const meta = {
-	title: "Base/Badge",
+	title: "Base/Display/Badge",
 	component: Badge,
 	args: {
 		children: "Badge",

@@ -4,7 +4,7 @@ import { BulletList, BulletListItem } from "@/components/ui/base/bullet-list";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
-	title: "Base/BulletList",
+	title: "Base/Display/BulletList",
 	component: BulletList,
 	args: {
 		tone: "primary",

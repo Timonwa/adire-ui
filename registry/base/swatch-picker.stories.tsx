@@ -10,7 +10,7 @@ import {
 } from "@/lib/utils/scales";
 
 const meta = {
-	title: "Base/SwatchPicker",
+	title: "Base/Forms/SwatchPicker",
 	component: SwatchPicker,
 	args: {
 		label: "Label color",

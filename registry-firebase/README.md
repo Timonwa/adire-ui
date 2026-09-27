@@ -34,7 +34,7 @@ npx shadcn@latest add @adire-firebase/data-grid
 npx shadcn@latest add @adire-firebase/pagination
 ```
 
-Each one installs under its own name, beside Adire's components — `data-table-firebase.tsx`, `data-grid-firebase.tsx`, `pagination-firebase.tsx` — so import it by that name: `import { DataTable } from "@/components/ui/blocks/data-table-firebase"`.
+Each one installs under its own name, beside Adire's components — `data-table-firebase.tsx`, `data-grid-firebase.tsx`, `pagination-firebase.tsx` — so import it by that name: `import { DataTable } from "@/components/ui/composite/data-table-firebase"`.
 
 | Item                           | What it is                                                    |
 | ------------------------------ | ------------------------------------------------------------- |
@@ -47,7 +47,7 @@ Each has an optional story too, named with `-story`, such as `@adire-firebase/da
 
 ## Keep it in step with Adire
 
-The source files live beside Adire's, in `registry/blocks/`, with a `-firebase` suffix: `data-table-firebase.tsx`, `data-grid-firebase.tsx`, `pagination-firebase.tsx` and `paged-firebase-shared.tsx`. Their stories sit beside them.
+The source files live beside Adire's, in `registry/composite/`, with a `-firebase` suffix: `data-table-firebase.tsx`, `data-grid-firebase.tsx`, `pagination-firebase.tsx` and `paged-firebase-shared.tsx`. Their stories sit beside them.
 
 - **Mirror every change.** A change to Adire's `data-table`, `data-grid`, `pagination` or `paged-shared` must be made to its Firebase version too, in the same change. They're separate copies on purpose, so nothing keeps them in step except you. Pagination is a rewrite rather than a copy, so mirror the behaviour, not the lines.
 - **The manifest is [`registry.json`](registry.json)** in this folder. `pnpm build` builds it into `r/firebase/`, beside Adire's own `r/`.

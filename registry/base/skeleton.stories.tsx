@@ -3,7 +3,7 @@ import { expect } from "storybook/test";
 import { Skeleton } from "@/components/ui/base/skeleton";
 
 const meta = {
-	title: "Base/Skeleton",
+	title: "Base/Feedback/Skeleton",
 	component: Skeleton,
 	args: {
 		shape: "rect",

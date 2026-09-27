@@ -4,7 +4,7 @@ import { Switch } from "@/components/ui/base/switch";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
-	title: "Base/Switch",
+	title: "Base/Forms/Switch",
 	component: Switch,
 	args: {
 		label: "New palette alerts",

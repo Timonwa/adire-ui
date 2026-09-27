@@ -4,7 +4,7 @@ import { ProgressBar } from "@/components/ui/base/progress-bar";
 import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
-	title: "Base/ProgressBar",
+	title: "Base/Feedback/ProgressBar",
 	component: ProgressBar,
 	args: {
 		value: 62,

@@ -4,7 +4,7 @@ import { Button, INTERACTIVE_VARIANTS } from "@/components/ui/base/button";
 import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
-	title: "Base/Button",
+	title: "Base/Forms/Button",
 	component: Button,
 	args: {
 		children: "Button",

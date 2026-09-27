@@ -10,7 +10,7 @@ import {
 } from "@/lib/utils/scales";
 
 const meta = {
-	title: "Base/Tag",
+	title: "Base/Display/Tag",
 	component: Tag,
 	args: {
 		children: "indigo",

@@ -159,7 +159,7 @@ export default function RootLayout({
 Then render the toggle wherever it belongs — `variant="button"` for a navbar, the default segmented control for a settings page:
 
 ```tsx
-import { ThemeModeToggle } from "@/components/ui/blocks/theme-mode-toggle";
+import { ThemeModeToggle } from "@/components/ui/composite/theme-mode-toggle";
 
 <ThemeModeToggle variant="button" />;
 ```

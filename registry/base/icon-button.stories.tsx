@@ -20,7 +20,7 @@ function CloseIcon() {
 }
 
 const meta = {
-	title: "Base/IconButton",
+	title: "Base/Forms/IconButton",
 	component: IconButton,
 	args: {
 		label: "Close",

@@ -25,7 +25,7 @@ function SparkIcon() {
 }
 
 const meta = {
-	title: "Base/IconBadge",
+	title: "Base/Display/IconBadge",
 	component: IconBadge,
 	args: {
 		variant: "soft",

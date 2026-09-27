@@ -1,0 +1,180 @@
+"use client";
+
+import { useId, useRef, useState } from "react";
+import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
+import { cn } from "@/lib/utils/cn";
+import {
+	TAB_SIZES,
+	TabLabel,
+	tabClasses,
+	tabListClasses,
+	type TabsAxes,
+} from "@/components/ui/composite/tabs-shared";
+
+export type {
+	TabsOrientation,
+	TabsSize,
+	TabsTone,
+} from "@/components/ui/composite/tabs-shared";
+
+/** Whether moving focus also selects, or selection needs Enter/Space. */
+export type TabsActivation = "automatic" | "manual";
+
+export interface TabsItem {
+	value: string;
+	label: ReactNode;
+	icon?: ReactNode;
+	disabled?: boolean;
+	content: ReactNode;
+}
+
+export interface TabsProps
+	extends
+		Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue">,
+		TabsAxes {
+	items: TabsItem[];
+	/** Accessible name for the tab list — say what the tabs switch between. */
+	label: string;
+	/** Uncontrolled starting tab; defaults to the first enabled one. */
+	defaultValue?: string;
+	/** Controlled selection. Pair with onChange. */
+	value?: string;
+	onChange?: (value: string) => void;
+	/** Use "manual" when a panel is expensive — arrows then move focus only. */
+	activation?: TabsActivation;
+	/** For pinning the list when the panels scroll, or spacing it from its panels. */
+	listClassName?: string;
+}
+
+/**
+ * Tabbed panels following the ARIA tabs pattern: arrow keys move between tabs,
+ * Home/End jump to the ends, and every panel stays in the DOM so form state and
+ * `aria-controls` survive a switch.
+ *
+ * When a tab navigates to a route instead of revealing a panel, use tabs-nav —
+ * role="tab" would promise a panel that never appears. For choosing a value,
+ * use segmented-control.
+ */
+export function Tabs({
+	items,
+	label,
+	defaultValue,
+	value,
+	onChange,
+	tone = "primary",
+	size = "md",
+	orientation = "horizontal",
+	activation = "automatic",
+	fullWidth = false,
+	className,
+	listClassName,
+	...props
+}: TabsProps) {
+	const baseId = useId();
+	const listRef = useRef<HTMLDivElement>(null);
+	const firstEnabled = items.find((item) => !item.disabled)?.value;
+	const [uncontrolled, setUncontrolled] = useState(
+		defaultValue ?? firstEnabled,
+	);
+	const selected = value ?? uncontrolled;
+	const vertical = orientation === "vertical";
+	const axes = { tone, size, orientation, fullWidth };
+
+	const select = (next: string) => {
+		if (value === undefined) setUncontrolled(next);
+		onChange?.(next);
+	};
+
+	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+		const keys = vertical
+			? { prev: "ArrowUp", next: "ArrowDown" }
+			: { prev: "ArrowLeft", next: "ArrowRight" };
+		if (![keys.prev, keys.next, "Home", "End"].includes(event.key)) return;
+		event.preventDefault();
+
+		/* Read the enabled tabs from the DOM so the order always matches what a
+		   user sees, whatever the caller did to the items array. */
+		const tabs = Array.from(
+			listRef.current?.querySelectorAll<HTMLButtonElement>(
+				'[role="tab"]:not([disabled])',
+			) ?? [],
+		);
+		if (tabs.length === 0) return;
+
+		const from = tabs.findIndex((tab) => tab.dataset.value === selected);
+		let index: number;
+		if (event.key === "Home") index = 0;
+		else if (event.key === "End") index = tabs.length - 1;
+		/* Wraps, per the ARIA pattern. */
+		else if (event.key === keys.next) index = (from + 1) % tabs.length;
+		else index = (from - 1 + tabs.length) % tabs.length;
+
+		const target = tabs[index];
+		if (!target) return;
+		target.focus();
+		if (activation === "automatic" && target.dataset.value) {
+			select(target.dataset.value);
+		}
+	};
+
+	return (
+		<div
+			className={cn(vertical && "flex items-start gap-4", className)}
+			{...props}
+		>
+			<div
+				ref={listRef}
+				role="tablist"
+				aria-label={label}
+				aria-orientation={orientation}
+				onKeyDown={onKeyDown}
+				className={cn(tabListClasses(axes), listClassName)}
+			>
+				{items.map((item) => {
+					const isSelected = item.value === selected;
+					return (
+						<button
+							key={item.value}
+							type="button"
+							role="tab"
+							id={`${baseId}-tab-${item.value}`}
+							data-value={item.value}
+							aria-selected={isSelected}
+							aria-controls={`${baseId}-panel-${item.value}`}
+							/* Roving tabindex: one stop for the whole list, then arrows. */
+							tabIndex={isSelected ? 0 : -1}
+							disabled={item.disabled}
+							onClick={() => select(item.value)}
+							className={cn(
+								tabClasses({ ...axes, selected: isSelected }),
+								"disabled:cursor-not-allowed disabled:opacity-50",
+							)}
+						>
+							{item.icon}
+							<TabLabel>{item.label}</TabLabel>
+						</button>
+					);
+				})}
+			</div>
+
+			{items.map((item) => (
+				<div
+					key={item.value}
+					role="tabpanel"
+					id={`${baseId}-panel-${item.value}`}
+					aria-labelledby={`${baseId}-tab-${item.value}`}
+					/* Kept in the DOM: aria-controls must resolve, and anything typed
+					   into a panel survives a switch away and back. */
+					hidden={item.value !== selected}
+					tabIndex={0}
+					className={cn(
+						"min-w-0 flex-1",
+						vertical ? undefined : TAB_SIZES[size].panel,
+					)}
+				>
+					{item.content}
+				</div>
+			))}
+		</div>
+	);
+}

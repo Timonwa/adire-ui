@@ -6,7 +6,7 @@ import { GAPS, RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 /* The story conventions, as checks. Each of these caught something real when it was a
    one-off script; here they keep it caught. */
 
-const DIRS = ["registry/base", "registry/blocks"];
+const DIRS = ["registry/base", "registry/composite"];
 const files = DIRS.flatMap((dir) =>
 	readdirSync(dir)
 		.filter((file) => file.endsWith(".stories.tsx"))
@@ -14,7 +14,7 @@ const files = DIRS.flatMap((dir) =>
 );
 const read = (path: string) => readFileSync(path, "utf8");
 
-/** The closed set of groups a block may be filed under. */
+/** The closed set of groups a component may be filed under, in either tier. */
 const GROUPS = [
 	"Disclosure",
 	"Display",
@@ -62,22 +62,17 @@ describe("every story file", () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it("files blocks under one of the six groups, and base under none", () => {
-		const wrong: string[] = [];
-		for (const path of files) {
+	it("files every component under its tier and one of the six groups", () => {
+		const wrong = files.filter((path) => {
 			const title = read(path).match(/\n\ttitle:\s*"([^"]+)"/)?.[1] ?? "";
 			const parts = title.split("/");
-			if (path.includes("/base/")) {
-				if (parts.length !== 2 || parts[0] !== "Base")
-					wrong.push(`${path}: ${title}`);
-			} else if (
+			const tier = path.includes("/base/") ? "Base" : "Composite";
+			return (
 				parts.length !== 3 ||
-				parts[0] !== "Blocks" ||
+				parts[0] !== tier ||
 				!GROUPS.includes(parts[1] ?? "")
-			) {
-				wrong.push(`${path}: ${title}`);
-			}
-		}
+			);
+		});
 		expect(wrong).toEqual([]);
 	});
 

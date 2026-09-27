@@ -15,7 +15,7 @@ function MailIcon() {
 }
 
 const meta = {
-	title: "Base/Input",
+	title: "Base/Forms/Input",
 	component: Input,
 	args: {
 		label: "Email",

@@ -4,17 +4,16 @@ What's in the library, how installing and reinstalling work, the prop words ever
 
 ## What's in the library
 
-Components come in two tiers. **Base** components are single elements; **blocks** are composed from them. They install into `components/ui/base/` and `components/ui/blocks/`.
+Components come in two tiers. **Base** components are single elements; **composite** components are built from them. They install into `components/ui/base/` and `components/ui/composite/`.
 
-| Group      | Components                                                                                                                                                                                                                                                                      |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Base       | Avatar, Badge, BulletList, Button, Checkbox, Chip, DualToggle, ExternalLink, Gradient, IconBadge, IconButton, Image, Input, Label, Link, Overlay, ProgressBar, Radio, Select, Separator, Skeleton, Spinner, SwatchPicker, Switch, Tag, Textarea, ThemeModeProvider, ThemeScript |
-| Forms      | Dropdown, Field, FieldGroup, InputSelect, PasswordInput, RangeSlider, SearchInput, ThemeToggle, ThemeModeToggle                                                                                                                                                                 |
-| Display    | AnnouncementBanner, AvatarGroup, Card, CtaBanner, DataGrid, DataTable, PhotoGrid, UsageMeter                                                                                                                                                                                    |
-| Feedback   | Alert, EmptyState, ErrorState, LoadingState, Toast                                                                                                                                                                                                                              |
-| Navigation | Breadcrumbs, Pagination, Stepper, TabsNav                                                                                                                                                                                                                                       |
-| Overlay    | Dialog, Drawer, Lightbox, ListFilterMenu, Menu, Modal, Popover, Tooltip                                                                                                                                                                                                         |
-| Disclosure | Accordion, SegmentedControl, Tabs                                                                                                                                                                                                                                               |
+| Group      | Base                                                                                                                                  | Composite                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Forms      | Button, Checkbox, DualToggle, IconButton, Input, Label, Radio, Select, SwatchPicker, Switch, Textarea, ThemeModeProvider, ThemeScript | Dropdown, Field, FieldGroup, InputSelect, PasswordInput, RangeSlider, SearchInput, ThemeModeToggle, ThemeToggle |
+| Display    | Avatar, Badge, BulletList, Chip, Gradient, IconBadge, Image, Separator, Tag                                                           | AnnouncementBanner, AvatarGroup, Card, CtaBanner, DataGrid, DataTable, PhotoGrid, UsageMeter                    |
+| Feedback   | ProgressBar, Skeleton, Spinner                                                                                                        | Alert, EmptyState, ErrorState, LoadingState, Toast                                                              |
+| Navigation | ExternalLink, Link                                                                                                                    | Breadcrumbs, Pagination, Stepper, TabsNav                                                                       |
+| Overlay    | Overlay                                                                                                                               | Dialog, Drawer, Lightbox, ListFilterMenu, Menu, Modal, Popover, Tooltip                                         |
+| Disclosure | —                                                                                                                                     | Accordion, SegmentedControl, Tabs                                                                               |
 
 Install names are the component's name in kebab case: `@adire/data-table`, `@adire/icon-button`.
 
