@@ -1,7 +1,9 @@
 export type ThemeMode = "light" | "dark" | "system";
 
-/** localStorage key for the mode. Prefixed so it can't collide with next-themes. */
-const MODE_KEY = "adire-mode";
+/** localStorage key for the mode. Namespaced because "theme" is a name anything
+    in a host app might take — another library, or the app's own code. Override it
+    with `storageKey` when two apps share an origin and must not share a choice. */
+export const MODE_KEY = "adire-mode";
 
 export interface ThemeScriptProps {
 	/** Used when nothing is stored yet — "system" follows the OS setting. */

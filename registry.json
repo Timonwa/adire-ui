@@ -770,6 +770,38 @@
 			]
 		},
 		{
+			"name": "theme-mode-provider",
+			"type": "registry:ui",
+			"title": "Theme mode provider",
+			"description": "Owns the data-mode attribute the stylesheets read, so an app does not have to. ThemeScript has already painted the right mode before hydration; this keeps it current and gives a toggle something to call. The stored choice and the OS preference are both external stores, so each is read through useSyncExternalStore and the resolved mode is derived — there is no state to fall out of sync. Ships useThemeMode for anything that needs the resolved mode.",
+			"registryDependencies": ["@adire/theme-script"],
+			"files": [
+				{
+					"path": "registry/base/theme-mode-provider.tsx",
+					"type": "registry:ui",
+					"target": "@ui/base/theme-mode-provider.tsx"
+				}
+			]
+		},
+		{
+			"name": "theme-mode-provider-story",
+			"type": "registry:item",
+			"title": "Theme mode provider — Storybook story",
+			"description": "Optional: the ThemeModeProvider story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": [
+				"@adire/theme-mode-provider",
+				"@adire/theme-script",
+				"@adire/theme-toggle"
+			],
+			"files": [
+				{
+					"path": "registry/base/theme-mode-provider.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/base/theme-mode-provider.stories.tsx"
+				}
+			]
+		},
+		{
 			"name": "input-select",
 			"type": "registry:ui",
 			"title": "Input select",
@@ -895,6 +927,75 @@
 					"path": "registry/blocks/search-input.stories.tsx",
 					"type": "registry:file",
 					"target": "@ui/blocks/search-input.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "theme-toggle",
+			"type": "registry:ui",
+			"title": "Theme toggle",
+			"description": "Light, dark or follow the system, as one radio group — so arrow keys move between them and the choice is announced with its group. It owns no state: the app hands it the stored mode and applies the one handed back (applyMode from theme-script), so every toggle on a page agrees with the script that ran before paint. Segmented or a single cycling button, for a settings page or a navbar.",
+			"registryDependencies": [
+				"@adire/button",
+				"@adire/icon-button",
+				"@adire/segmented-control",
+				"@adire/theme-script"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/theme-toggle.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/theme-toggle.tsx"
+				}
+			]
+		},
+		{
+			"name": "theme-toggle-story",
+			"type": "registry:item",
+			"title": "Theme toggle — Storybook story",
+			"description": "Optional: the ThemeToggle story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/theme-script", "@adire/theme-toggle"],
+			"files": [
+				{
+					"path": "registry/blocks/theme-toggle.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/theme-toggle.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "theme-mode-toggle",
+			"type": "registry:ui",
+			"title": "Theme mode toggle",
+			"description": "The toggle already wired to ThemeModeProvider — the one an app renders. ThemeToggle is deliberately prop-driven and knows nothing about where the mode lives; this binds the two so no app writes that line for itself. Every other prop passes through, so a navbar asks for variant=\"button\" and a settings page takes the default segmented control.",
+			"registryDependencies": [
+				"@adire/theme-mode-provider",
+				"@adire/theme-toggle"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/theme-mode-toggle.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/theme-mode-toggle.tsx"
+				}
+			]
+		},
+		{
+			"name": "theme-mode-toggle-story",
+			"type": "registry:item",
+			"title": "Theme mode toggle — Storybook story",
+			"description": "Optional: the ThemeModeToggle story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": [
+				"@adire/theme-mode-provider",
+				"@adire/theme-mode-toggle",
+				"@adire/theme-script",
+				"@adire/theme-toggle"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/theme-mode-toggle.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/theme-mode-toggle.stories.tsx"
 				}
 			]
 		},
