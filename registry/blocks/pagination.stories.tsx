@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { DataTable, type DataColumn } from "@/components/ui/blocks/data-table";
 import {
 	Pagination,
 	PAGINATION_VARIANTS,

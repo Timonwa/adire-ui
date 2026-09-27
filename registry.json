@@ -2027,7 +2027,7 @@
 			"type": "registry:item",
 			"title": "Pagination — Storybook story",
 			"description": "Optional: the Pagination story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@adire/data-table", "@adire/pagination"],
+			"registryDependencies": ["@adire/pagination"],
 			"files": [
 				{
 					"path": "registry/blocks/pagination.stories.tsx",

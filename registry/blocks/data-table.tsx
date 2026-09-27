@@ -15,10 +15,7 @@ import { Skeleton } from "@/components/ui/base/skeleton";
 import { Tooltip } from "@/components/ui/blocks/tooltip";
 import { BusyWrap, type BusyProps } from "@/components/ui/blocks/busy-shared";
 import { EmptyState } from "@/components/ui/blocks/empty-state";
-import type {
-	PaginationSize,
-	PaginationVariant,
-} from "@/components/ui/blocks/pagination";
+import type { PaginationSize } from "@/components/ui/blocks/pagination";
 import {
 	PageBar,
 	usePaging,
