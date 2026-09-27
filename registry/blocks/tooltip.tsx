@@ -41,6 +41,12 @@ export interface TooltipProps {
 	 * the case where the tip IS that label.
 	 */
 	asLabel?: boolean;
+	/**
+	 * Classes for the anchor the child sits in. It is `inline-flex`, so in a flex row
+	 * it hugs the child and a `w-full` child collapses with it — give it `flex-1` or
+	 * `w-full` there. A grid track already stretches it.
+	 */
+	className?: string;
 }
 
 /**
@@ -61,6 +67,7 @@ export function Tooltip({
 	size = "md",
 	delay = 400,
 	asLabel = false,
+	className,
 }: TooltipProps) {
 	const id = useId();
 	const tipId = `${id}-tip`;
@@ -97,7 +104,7 @@ export function Tooltip({
 		<>
 			<span
 				ref={anchorRef}
-				className="inline-flex"
+				className={cn("inline-flex", className)}
 				onPointerEnter={() => show(false)}
 				onPointerLeave={hide}
 				/* Capture, so these fire for whatever the child renders. Focus shows the

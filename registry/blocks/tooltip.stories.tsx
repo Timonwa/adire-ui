@@ -44,6 +44,11 @@ const meta = {
 			control: "boolean",
 			description: "Names the control instead of describing it",
 		},
+		className: {
+			control: "text",
+			description:
+				"Classes for the anchor — `flex-1` or `w-full` where the child must fill a flex row",
+		},
 	},
 	parameters: { layout: "centered" },
 } satisfies Meta<typeof Tooltip>;
@@ -53,6 +58,41 @@ type Story = StoryObj<typeof meta>;
 
 /** A short description of the control it is attached to, on hover and on focus. */
 export const Default: Story = {};
+
+/**
+ * In a flex row the anchor hugs its child, so a `w-full` child collapses to its
+ * content. `className="flex-1"` lets the anchor take its share, as the plain wrapper
+ * beside it does. A grid track needs none of this — it stretches the anchor already.
+ */
+export const FillingAFlexRow: Story = {
+	render: (args) => (
+		<div className="flex w-full max-w-2xl gap-4">
+			<Tooltip {...args} className="flex-1">
+				<button
+					type="button"
+					className="w-full rounded-md border border-border p-4"
+				>
+					Tooltipped
+				</button>
+			</Tooltip>
+			<div className="flex-1">
+				<button
+					type="button"
+					className="w-full rounded-md border border-border p-4"
+				>
+					Untooltipped
+				</button>
+			</div>
+		</div>
+	),
+	parameters: { layout: "padded" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const width = (name: string) =>
+			canvas.getByRole("button", { name }).getBoundingClientRect().width;
+		await expect(width("Tooltipped")).toBeCloseTo(width("Untooltipped"), 0);
+	},
+};
 
 /**
  * Which edge it prefers. It still flips to the opposite side when there is no room, so
