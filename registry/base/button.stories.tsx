@@ -11,7 +11,7 @@ const meta = {
 		variant: "solid",
 		tone: "primary",
 		size: "md",
-		radius: "2xl",
+		radius: "md",
 		loading: false,
 		fullWidth: false,
 		onClick: fn(),
@@ -165,6 +165,26 @@ export const AsLink: Story = {
 export const FullWidth: Story = {
 	args: { fullWidth: true },
 	parameters: { layout: "padded" },
+};
+
+/** Beside a text field it shares the field's corners, so a search box and its button read as one row. */
+export const BesideAField: Story = {
+	/* Unset, so the story checks the default rather than the meta's own `md`. */
+	args: { children: "Search", radius: undefined },
+	render: (args) => (
+		<div className="flex items-center gap-2">
+			<input type="search" aria-label="Search the dye works" />
+			<Button {...args} />
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const radius = (element: HTMLElement) =>
+			getComputedStyle(element).borderTopLeftRadius;
+		const field = canvas.getByRole("searchbox");
+		await expect(radius(field)).not.toBe("0px");
+		await expect(radius(canvas.getByRole("button"))).toBe(radius(field));
+	},
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────

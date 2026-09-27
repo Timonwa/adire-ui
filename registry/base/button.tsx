@@ -100,6 +100,7 @@ export interface ButtonStyleProps {
 	variant?: ButtonVariant;
 	tone?: ButtonTone;
 	size?: ButtonSize;
+	/** Defaults to `md`, the step form fields use, so a button beside an input shares its corners. */
 	radius?: ButtonRadius;
 	fullWidth?: boolean;
 	className?: string;
@@ -110,7 +111,7 @@ export function buttonClasses({
 	variant = "solid",
 	tone = "primary",
 	size = "md",
-	radius = "2xl",
+	radius = "md",
 	fullWidth = false,
 	className,
 }: ButtonStyleProps = {}): string {
@@ -146,7 +147,7 @@ export function Button(props: ButtonProps) {
 		variant = "solid",
 		tone = "primary",
 		size = "md",
-		radius = "2xl",
+		radius = "md",
 		fullWidth = false,
 		loading = false,
 		className,

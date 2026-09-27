@@ -145,7 +145,7 @@ export function SegmentedControl({
 	onChange,
 	tone = "primary",
 	size = "md",
-	radius = "2xl",
+	radius = "md",
 	fullWidth = false,
 	disabled = false,
 	className,
