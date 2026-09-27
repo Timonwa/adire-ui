@@ -25,7 +25,7 @@ Language / framework standards (bucket A — enforced everywhere, detail in the 
 - **Firebase** — the library itself has no Firebase code. A separate registry holds cursor-paged twins of the data components for Firebase apps; see Data Store below.
 - **Backend / API** — not applicable.
 - **Redis** — not applicable.
-- **DevOps** — no CI workflows yet; `pnpm verify` is the gate (`devops` for anything added later).
+- **DevOps** — GitHub Actions run `pnpm verify` on every PR and push, and release-please cuts releases (see CI/CD below; `devops` for anything added later).
 - **Security** — client-side rules via `frontend-security`; no server side.
 - **Audits** (manually invoked, on request) — the audits bundles carry one red-team audit per domain (`accessibility-audit`, `storybook-audit`, `conventions-audit`, `dependency-audit`, `frontend-audit`, `performance-audit`, `codebase-audit`, `security-audit`), each writing a scored report to `_reports/`; run them all via `audit-all`. Audit phase: `development`.
 
@@ -160,7 +160,10 @@ None — single package.
 
 ## CI/CD & Deploy
 
-None yet. Consumers install straight from `r/` on GitHub (`raw.githubusercontent.com/Timonwa/adire-ui/main/r/{name}.json`), so `r/` must be rebuilt and committed with every change that affects it. `vercel.json` exists for a Storybook deploy.
+- **`.github/workflows/ci.yml`** — on every PR and push to `main`: `pnpm verify` (with Playwright's Chromium for the story tests), then fails if `r/` or `tokens/` differ from the build.
+- **`.github/workflows/pr-title.yml`** — a PR title must be a Conventional Commit, because a squash merge makes it the commit message.
+- **`.github/workflows/release.yml`** — release-please keeps a release PR open from the Conventional Commits on `main`; merging it bumps `package.json`, updates `CHANGELOG.md`, tags `vX.Y.Z` and publishes a GitHub Release. Config in `release-please-config.json` and `.release-please-manifest.json`.
+- No deploy. Consumers install straight from `r/` on GitHub (`raw.githubusercontent.com/Timonwa/adire-ui/main/r/{name}.json`, or a tag in place of `main` for a fixed version), so `r/` must be rebuilt and committed with every change that affects it. `vercel.json` exists for a Storybook deploy.
 
 ## Env Vars & Config
 
@@ -195,7 +198,7 @@ type(scope): subject
 ## PR Guidelines
 
 - Title follows conventional-commit format
-- PR template: None yet
+- PR template: `.github/pull_request_template.md`
 - Run `pnpm verify` before submitting
 
 ## Boundaries

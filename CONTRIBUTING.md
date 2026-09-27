@@ -81,7 +81,9 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `fe
 - Keep one component — its file, its story and its registry entries — in one commit.
 - The same change repeated across many files, such as one prop renamed everywhere, can share a commit.
 - Rebuilt files in `r/` go in the commit that caused them, or in a `build: regenerate the registry` commit of their own.
-- Run `pnpm verify` before every commit.
+- Run `pnpm verify` before every commit. CI runs it again on every pull request, and fails if `r/` or `tokens/` was not rebuilt.
+
+Releases are cut from these commit messages: `feat` bumps the minor version and `fix` the patch while Adire is below 1.0, and both land in `CHANGELOG.md`. A pull request's title becomes its commit message when it is squash-merged, so it has to follow the same format.
 
 ## Report a problem or suggest a change
 
