@@ -2,7 +2,12 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { SwatchPicker } from "@/components/ui/base/swatch-picker";
-import { SIZES } from "@/lib/utils/scales";
+import {
+	SIZES,
+	SWATCHES,
+	SWATCH_TOKENS,
+	type SwatchKey,
+} from "@/lib/utils/scales";
 
 const meta = {
 	title: "Base/SwatchPicker",
@@ -15,7 +20,11 @@ const meta = {
 	},
 	argTypes: {
 		label: { control: "text", description: "Group name for assistive tech" },
-		value: { control: "text", description: "Selected token; empty = none" },
+		value: {
+			control: "select",
+			options: ["", ...SWATCHES.map((swatch) => swatch.key)],
+			description: "Selected swatch key; empty = none",
+		},
 		size: {
 			control: "select",
 			options: [...SIZES],
@@ -36,7 +45,7 @@ function PickerDemo({
 }: {
 	size?: Parameters<typeof SwatchPicker>[0]["size"];
 }) {
-	const [color, setColor] = useState("");
+	const [color, setColor] = useState<SwatchKey | "">("");
 	return (
 		<div style={{ display: "grid", gap: "0.75rem" }}>
 			<SwatchPicker
@@ -49,14 +58,14 @@ function PickerDemo({
 				{color ? (
 					<span
 						style={{
-							background: color,
+							background: SWATCH_TOKENS[color],
 							color: "white",
 							padding: "0.125rem 0.5rem",
 							borderRadius: "1rem",
 							fontSize: "0.875rem",
 						}}
 					>
-						picked
+						{color}
 					</span>
 				) : (
 					"none"
@@ -66,7 +75,7 @@ function PickerDemo({
 	);
 }
 
-/** Pick, see the token applied, toggle off by clicking again. */
+/** Pick, see the key it hands back painted with its token, toggle off by clicking again. */
 export const Default: Story = {
 	render: () => <PickerDemo />,
 	play: async ({ canvasElement }) => {
@@ -76,7 +85,7 @@ export const Default: Story = {
 		await expect(
 			canvas.getByRole("button", { name: "Teal", pressed: true }),
 		).toBeVisible();
-		await expect(canvas.getByText("picked")).toBeVisible();
+		await expect(canvas.getByText("teal")).toBeVisible();
 		/* Clicking the selected swatch clears the choice. */
 		await userEvent.click(teal);
 		await expect(canvas.getByText("none")).toBeVisible();
@@ -156,6 +165,6 @@ export const KeyboardPicks: Story = {
 		const first = canvas.getAllByRole("button")[0];
 		await expect(first).toHaveFocus();
 		await userEvent.keyboard("{Enter}");
-		await expect(args.onChange).toHaveBeenCalled();
+		await expect(args.onChange).toHaveBeenCalledWith("light-gray");
 	},
 };

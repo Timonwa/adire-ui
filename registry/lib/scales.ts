@@ -43,6 +43,36 @@ export const TONES = [
 export type Tone = (typeof TONES)[number];
 
 /**
+ * The fixed decorative palette (--color-tint-*): for picking a colour that means
+ * nothing but "this one, not that one" — a label, a folder, a calendar. Apart from
+ * `TONES`, which carry meaning and must not be chosen for decoration.
+ *
+ * Store the `key`. It is stable, readable in a database and survives a re-theme;
+ * `token` is what it paints with, and the labels name the hue because the tint
+ * values hold across themes.
+ */
+export const SWATCHES = [
+	{ key: "light-gray", token: "var(--color-tint-1)", label: "Light gray" },
+	{ key: "gray", token: "var(--color-tint-2)", label: "Gray" },
+	{ key: "brown", token: "var(--color-tint-3)", label: "Brown" },
+	{ key: "orange", token: "var(--color-tint-4)", label: "Orange" },
+	{ key: "amber", token: "var(--color-tint-5)", label: "Amber" },
+	{ key: "green", token: "var(--color-tint-6)", label: "Green" },
+	{ key: "teal", token: "var(--color-tint-7)", label: "Teal" },
+	{ key: "blue", token: "var(--color-tint-8)", label: "Blue" },
+	{ key: "purple", token: "var(--color-tint-9)", label: "Purple" },
+	{ key: "pink", token: "var(--color-tint-10)", label: "Pink" },
+	{ key: "red", token: "var(--color-tint-11)", label: "Red" },
+] as const;
+
+export type SwatchKey = (typeof SWATCHES)[number]["key"];
+export type SwatchToken = (typeof SWATCHES)[number]["token"];
+
+export const SWATCH_TOKENS = Object.fromEntries(
+	SWATCHES.map((swatch) => [swatch.key, swatch.token]),
+) as Record<SwatchKey, SwatchToken>;
+
+/**
  * The rounding ladder, squarest first: this array is its order, and the record below
  * maps each step to its class.
  */

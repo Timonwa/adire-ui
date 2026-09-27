@@ -462,7 +462,7 @@
 			"name": "swatch-picker",
 			"type": "registry:ui",
 			"title": "Swatch picker",
-			"description": "Color-coding picker over the decorative tint tokens — picks survive theme swaps; click the selected swatch to clear.",
+			"description": "Color-coding picker over the decorative tint tokens. It hands back a readable key (\"teal\") rather than the CSS value, so a stored pick reads plainly and survives theme swaps; paint it with SWATCH_TOKENS. Click the selected swatch to clear.",
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{

@@ -2,27 +2,21 @@
 
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
-import { FOCUS_RING, type Size } from "@/lib/utils/scales";
+import {
+	FOCUS_RING,
+	SWATCHES,
+	SWATCH_TOKENS,
+	type Size,
+	type SwatchKey,
+	type SwatchToken,
+} from "@/lib/utils/scales";
 
 export type SwatchSize = Size;
 
-/* The fixed decorative palette (--color-tint-*). Labels describe the hue —
-   stable across themes because the tint values are too. */
-export const SWATCHES = [
-	{ token: "var(--color-tint-1)", label: "Light gray" },
-	{ token: "var(--color-tint-2)", label: "Gray" },
-	{ token: "var(--color-tint-3)", label: "Brown" },
-	{ token: "var(--color-tint-4)", label: "Orange" },
-	{ token: "var(--color-tint-5)", label: "Amber" },
-	{ token: "var(--color-tint-6)", label: "Green" },
-	{ token: "var(--color-tint-7)", label: "Teal" },
-	{ token: "var(--color-tint-8)", label: "Blue" },
-	{ token: "var(--color-tint-9)", label: "Purple" },
-	{ token: "var(--color-tint-10)", label: "Pink" },
-	{ token: "var(--color-tint-11)", label: "Red" },
-] as const;
-
-export type SwatchToken = (typeof SWATCHES)[number]["token"];
+/* The palette is a scale, not this component's own: an app storing a pick needs
+   the keys without pulling a client component into its server graph. */
+export { SWATCHES, SWATCH_TOKENS };
+export type { SwatchKey, SwatchToken };
 
 /* Dot size plus padding, so every size clears the 24px target minimum
    (WCAG 2.5.8) even when the visible dot is smaller. */
@@ -42,19 +36,19 @@ export interface SwatchPickerProps extends Omit<
 > {
 	/** Group name for assistive tech ("Label color"). */
 	label: string;
-	/** The selected token (a `var(--color-tint-*)` string); "" when none. */
-	value?: string;
-	/** Picked token, or "" when the selected swatch is toggled off. */
-	onChange: (value: string) => void;
+	/** The selected swatch's key ("teal"); "" when none. */
+	value?: SwatchKey | "";
+	/** Picked key, or "" when the selected swatch is toggled off. */
+	onChange: (value: SwatchKey | "") => void;
 	size?: SwatchSize;
 	/** Override a swatch's accessible name (e.g. localized hue names). */
 	getSwatchLabel?: (label: string) => string;
 }
 
 /**
- * A row of color swatches picking one decorative tint. Values are tokens, so
- * a stored pick renders correctly under every theme; clicking the selected
- * swatch again clears it.
+ * A row of color swatches picking one decorative tint. Values are keys, which
+ * read plainly in a database and survive a re-theme — paint a stored one with
+ * `SWATCH_TOKENS[key]`. Clicking the selected swatch again clears it.
  */
 export function SwatchPicker({
 	label,
@@ -73,14 +67,14 @@ export function SwatchPicker({
 			{...props}
 		>
 			{SWATCHES.map((swatch) => {
-				const selected = value === swatch.token;
+				const selected = value === swatch.key;
 				return (
 					<button
-						key={swatch.token}
+						key={swatch.key}
 						type="button"
 						aria-pressed={selected}
 						aria-label={getSwatchLabel?.(swatch.label) ?? swatch.label}
-						onClick={() => onChange(selected ? "" : swatch.token)}
+						onClick={() => onChange(selected ? "" : swatch.key)}
 						style={{ backgroundColor: swatch.token }}
 						className={cn(
 							/* ring-inset gives light swatches a detectable boundary —
