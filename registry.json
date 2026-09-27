@@ -749,6 +749,27 @@
 			]
 		},
 		{
+			"name": "list-filter-menu",
+			"type": "registry:ui",
+			"title": "List filter menu",
+			"description": "A list's filters, sort field and sort order in one panel behind a single button. Takes any number of filter groups rather than a fixed one, so a list narrows by as many fields as it has, and the trigger carries a dot when anything is applied because the filters are out of sight inside it. Clearing shows only when there is something to clear. It carries every control at every width: a wide toolbar may repeat some for one-click reach, but a control that vanishes from the panel at a breakpoint is one a reader has to learn two places for.",
+			"registryDependencies": [
+				"@adire/button",
+				"@adire/dropdown",
+				"@adire/icon-button",
+				"@adire/popover",
+				"@adire/segmented-control",
+				"@adire/tooltip"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/list-filter-menu.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/list-filter-menu.tsx"
+				}
+			]
+		},
+		{
 			"name": "data-table",
 			"type": "registry:ui",
 			"title": "Data table",
@@ -1671,6 +1692,20 @@
 					"path": "registry/blocks/avatar-group.stories.tsx",
 					"type": "registry:file",
 					"target": "@ui/blocks/avatar-group.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "list-filter-menu-story",
+			"type": "registry:item",
+			"title": "List filter menu — Storybook story",
+			"description": "Optional: the ListFilterMenu story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/list-filter-menu"],
+			"files": [
+				{
+					"path": "registry/blocks/list-filter-menu.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/list-filter-menu.stories.tsx"
 				}
 			]
 		},
