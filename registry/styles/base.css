@@ -147,4 +147,10 @@
 	dialog::backdrop {
 		background: var(--color-overlay);
 	}
+
+	/* showModal() makes the page inert but leaves it scrolling under the backdrop; hold
+	   it while any modal dialog is open. In CSS, so nesting needs no counter. */
+	html:has(dialog:modal) {
+		overflow: hidden;
+	}
 }

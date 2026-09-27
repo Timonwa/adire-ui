@@ -408,6 +408,21 @@ export const PageBehindIsInert: Story = {
 	},
 };
 
+/** The page behind stops scrolling while it is open, and scrolls again once it closes. */
+export const PageBehindHoldsStill: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const page = document.documentElement;
+		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+		const dialog = await canvas.findByRole("dialog");
+		await expect(getComputedStyle(page).overflow).toBe("hidden");
+		(dialog as HTMLDialogElement).close();
+		fireEvent(dialog, new Event("close"));
+		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+		await expect(getComputedStyle(page).overflow).not.toBe("hidden");
+	},
+};
+
 /**
  * Opened from a centred block — an empty state, a hero — its text still starts at the
  * edge. The top layer lifts it out of the layout, not out of CSS inheritance.
