@@ -9,6 +9,7 @@ const meta = {
 	args: { href: "/pricing", children: "Pricing" },
 	argTypes: {
 		href: { control: "text" },
+		variant: { control: "inline-radio" },
 		as: { control: false, description: "Router link for this instance" },
 	},
 } satisfies Meta<typeof Link>;
@@ -23,6 +24,20 @@ export const Default: Story = {
 		const link = canvas.getByRole("link", { name: "Pricing" });
 		await expect(link.tagName).toBe("A");
 		await expect(link).toHaveAttribute("href", "/pricing");
+	},
+};
+
+/**
+ * `text` is for a link written in prose. The default is unstyled because base
+ * resets anchors and the composing components pass their own className — a
+ * styled default would underline every link-shaped Button.
+ */
+export const Text: Story = {
+	args: { variant: "text" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const link = canvas.getByRole("link", { name: "Pricing" });
+		await expect(link).toHaveClass("underline");
 	},
 };
 

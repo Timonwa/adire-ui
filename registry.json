@@ -672,7 +672,7 @@
 			"type": "registry:ui",
 			"title": "Link",
 			"description": "The one seam every internal link in the library routes through — Button, IconButton, Card, Breadcrumbs and TabsNav all render it. Point its default at next/link once and the whole set follows, instead of passing a router link at every call site. A plain <a> to an internal route costs a full page reload; offsite destinations use external-link, where a router adds nothing.",
-			"registryDependencies": [],
+			"registryDependencies": ["@adire/cn"],
 			"files": [
 				{
 					"path": "registry/base/link.tsx",
