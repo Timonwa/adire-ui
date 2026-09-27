@@ -8,10 +8,10 @@
 		"node": ">=22"
 	},
 	"scripts": {
-		"build": "node scripts/build-tokens.mjs && node scripts/build-token-types.mjs && node scripts/clean-registry-output.mjs && shadcn build --output r",
+		"build": "node scripts/build-tokens.mjs && node scripts/build-token-types.mjs && node scripts/build-theme-variables.mjs && node scripts/clean-registry-output.mjs && shadcn build --output r",
 		"check:css": "bash scripts/check-css.sh",
 		"verify": "pnpm typecheck && pnpm check:format && pnpm check:css && pnpm check:theme && pnpm check:contrast && pnpm build && pnpm test",
-		"check:contrast": "python3 scripts/check-contrast.py",
+		"check:contrast": "node registry/scripts/check-contrast.mjs registry/styles/themes/*.css",
 		"storybook": "node scripts/build-storybook-themes.mjs && storybook dev -p 6006",
 		"build-storybook": "node scripts/build-storybook-themes.mjs && storybook build",
 		"typecheck": "tsc --noEmit",
@@ -19,7 +19,7 @@
 		"test:coverage": "node scripts/build-storybook-themes.mjs && vitest run --coverage",
 		"format": "prettier --write .",
 		"check:format": "prettier --check .",
-		"check:theme": "node scripts/check-theme.mjs"
+		"check:theme": "node registry/scripts/check-theme.mjs registry/styles/themes/*.css"
 	},
 	"devDependencies": {
 		"@floating-ui/dom": "^1.8.0",

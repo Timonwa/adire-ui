@@ -67,6 +67,29 @@
 			]
 		},
 		{
+			"name": "theme-checks",
+			"type": "registry:item",
+			"title": "Theme checks",
+			"description": "Opt-in: two Node scripts for a theme of your own. check-theme finds a variable the theme left out — which fails silently, rendering as nothing — and check-contrast measures every text and UI pair against WCAG AA in light and dark. Nothing depends on this item, so it installs only when asked for. Run them with node scripts/adire/check-theme.mjs and node scripts/adire/check-contrast.mjs; each checks src/styles/themes by default, or the paths you pass.",
+			"files": [
+				{
+					"path": "registry/scripts/check-theme.mjs",
+					"type": "registry:file",
+					"target": "~/scripts/adire/check-theme.mjs"
+				},
+				{
+					"path": "registry/scripts/check-contrast.mjs",
+					"type": "registry:file",
+					"target": "~/scripts/adire/check-contrast.mjs"
+				},
+				{
+					"path": "registry/scripts/theme-variables.json",
+					"type": "registry:file",
+					"target": "~/scripts/adire/theme-variables.json"
+				}
+			]
+		},
+		{
 			"name": "theme-lilac",
 			"type": "registry:item",
 			"title": "Theme: Lilac",

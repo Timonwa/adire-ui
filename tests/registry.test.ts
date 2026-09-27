@@ -316,3 +316,24 @@ describe("contracts a consumer can type against", () => {
 		expect(inline).toEqual([]);
 	});
 });
+
+describe("the opt-in theme checks", () => {
+	it("ship the variable list every theme declares today", () => {
+		/* The checks read the list beside them in an app; a stale one passes a theme
+		   that is missing a variable added since. */
+		const declared = new Set<string>();
+		for (const file of readdirSync("registry/styles/themes")) {
+			if (!file.endsWith(".css")) continue;
+			const css = readFileSync(
+				join("registry/styles/themes", file),
+				"utf8",
+			).replace(/\/\*[\s\S]*?\*\//g, "");
+			for (const match of css.matchAll(/(--[a-z0-9-]+)\s*:/g))
+				declared.add(match[1] as string);
+		}
+		const shippedList = JSON.parse(
+			readFileSync("registry/scripts/theme-variables.json", "utf8"),
+		) as string[];
+		expect(shippedList).toEqual([...declared].sort());
+	});
+});

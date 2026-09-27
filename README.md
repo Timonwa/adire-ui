@@ -12,12 +12,12 @@ Point your app's `components.json` at the registry. The repository is private wh
 
 ```jsonc
 {
-	"registries": {
-		"@adire": {
-			"url": "https://raw.githubusercontent.com/Timonwa/adire-ui/main/r/{name}.json",
-			"headers": { "Authorization": "Bearer ${GITHUB_TOKEN}" },
-		},
-	},
+  "registries": {
+    "@adire": {
+      "url": "https://raw.githubusercontent.com/Timonwa/adire-ui/main/r/{name}.json",
+      "headers": { "Authorization": "Bearer ${GITHUB_TOKEN}" },
+    },
+  },
 }
 ```
 
@@ -43,10 +43,10 @@ The recommended way to change Adire's look for your project is an `overrides.css
    ```css
    /* src/styles/overrides.css — yours; the registry never ships it */
    @theme {
-   	--color-primary-600: #0f766e;
+     --color-primary-600: #0f766e;
    }
    :root {
-   	--accent: var(--color-primary-600);
+     --accent: var(--color-primary-600);
    }
    ```
 
@@ -89,17 +89,17 @@ import NextLink from "next/link";
 import { LinkProvider } from "@/components/ui/base/link";
 
 export default function RootLayout({
-	children,
+  children,
 }: {
-	children: React.ReactNode;
+  children: React.ReactNode;
 }) {
-	return (
-		<html lang="en">
-			<body>
-				<LinkProvider component={NextLink}>{children}</LinkProvider>
-			</body>
-		</html>
-	);
+  return (
+    <html lang="en">
+      <body>
+        <LinkProvider component={NextLink}>{children}</LinkProvider>
+      </body>
+    </html>
+  );
 }
 ```
 
@@ -132,8 +132,8 @@ Four things a theme cannot reach. **Border widths**, because Tailwind fixes `bor
 ```css
 /* src/styles/overrides.css */
 :root {
-	--spacing: 0.219rem; /* slate's density */
-	--radius: 0.125rem; /* ember's corners */
+  --spacing: 0.219rem; /* slate's density */
+  --radius: 0.125rem; /* ember's corners */
 }
 ```
 
@@ -145,11 +145,12 @@ npx shadcn@latest add @adire/theme-template
 
 It installs as a working neutral — grey ramps, mid-scale seeds, every token a theme has to declare — so the app runs from the first minute and each edit shows up on its own. Rename the file, point `themes.css` at it, then change values in the order its header gives: the twelve seeds first, since those are what make two themes read as different products rather than different palettes, then the ramps, then the semantics.
 
-Two commands check it, and both take a path so they work on a theme of your own:
+Two checks catch a missing variable and low contrast. They're opt-in — install them, then run them from your project's root:
 
 ```bash
-node scripts/check-theme.mjs styles/themes/mine.css      # a token you left out
-python3 scripts/check-contrast.py styles/themes/mine.css # a pair below WCAG AA
+npx shadcn@latest add @adire/theme-checks
+node scripts/adire/check-theme.mjs     # a variable you left out
+node scripts/adire/check-contrast.mjs  # a pair below WCAG AA
 ```
 
 The first is the one that matters most: a missing token is not an error anywhere. The `var()` still parses, the class still compiles, and the value resolves to nothing — so it surfaces as a component bug, in your theme only.
@@ -173,8 +174,8 @@ applyMode("dark"); // or "light", or "system"
 ```css
 /* src/styles/overrides.css */
 [data-mode="high-contrast"] {
-	--text: #000;
-	--border: #000;
+  --text: #000;
+  --border: #000;
 }
 ```
 
