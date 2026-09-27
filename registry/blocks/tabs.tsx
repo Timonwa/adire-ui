@@ -107,6 +107,7 @@ export function Tabs({
 		else index = (from - 1 + tabs.length) % tabs.length;
 
 		const target = tabs[index];
+		if (!target) return;
 		target.focus();
 		if (activation === "automatic" && target.dataset.value) {
 			select(target.dataset.value);

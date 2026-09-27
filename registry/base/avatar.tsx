@@ -44,8 +44,8 @@ const TONE_ORDER = Object.keys(TONES) as Array<Exclude<AvatarTone, "auto">>;
 export function initialsFromName(name: string): string {
 	const words = name.trim().split(/\s+/).filter(Boolean);
 	if (words.length === 0) return "";
-	const first = words[0][0] ?? "";
-	const last = words.length > 1 ? (words[words.length - 1][0] ?? "") : "";
+	const first = words[0]?.[0] ?? "";
+	const last = words.length > 1 ? (words[words.length - 1]?.[0] ?? "") : "";
 	return (first + last).toUpperCase();
 }
 
@@ -53,7 +53,7 @@ export function initialsFromName(name: string): string {
 export function toneFromName(name: string): Exclude<AvatarTone, "auto"> {
 	let hash = 0;
 	for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) % 997;
-	return TONE_ORDER[hash % TONE_ORDER.length];
+	return TONE_ORDER[hash % TONE_ORDER.length] ?? "neutral";
 }
 
 export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
