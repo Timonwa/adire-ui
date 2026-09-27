@@ -54,6 +54,8 @@
 
 	/* Ambient pulse for the ambient-gradient utility. */
 	--animate-pulse-gradient: pulse-gradient 6s ease-in-out infinite;
+	/* Concentric rings breathing behind a mark — a status or maintenance page's brand panel. */
+	--animate-ripple: ripple 4s var(--ease-in-out-soft, ease-in-out) infinite;
 
 	@keyframes fade-in {
 		from {
@@ -147,6 +149,19 @@
 		}
 		50% {
 			background-position: 100% 50%;
+		}
+	}
+
+	/* Grows a step and thins, then settles; staggered per ring it reads as a slow pulse. */
+	@keyframes ripple {
+		0%,
+		100% {
+			transform: scale(1);
+			opacity: 1;
+		}
+		50% {
+			transform: scale(1.06);
+			opacity: 0.55;
 		}
 	}
 
