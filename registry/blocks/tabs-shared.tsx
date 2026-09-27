@@ -78,10 +78,16 @@ export function tabClasses({
 		vertical ? "justify-start" : "justify-center",
 		"transition-colors duration-fast",
 		"focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus",
-		vertical ? "-me-px border-e-2 text-start" : "-mb-px border-b-2",
+		vertical
+			? "-me-px rounded-s-md border-e-2 text-start"
+			: "-mb-px rounded-t-md border-b-2",
 		selected
 			? cn("font-semibold", tones.selected, tones.indicator)
-			: "border-transparent font-medium text-nav-item hover:text-nav-item-hover",
+			: cn(
+					"border-transparent font-medium text-nav-item",
+					/* :hover still matches a disabled tab, which would then look clickable. */
+					"hover:not-disabled:not-aria-disabled:bg-neutral-soft hover:not-disabled:not-aria-disabled:text-nav-item-hover",
+				),
 		/* forced-colors drops the tone, so the selection needs a non-color cue. */
 		selected && "forced-colors:underline",
 		fullWidth && !vertical && "flex-1",

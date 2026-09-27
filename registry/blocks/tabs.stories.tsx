@@ -167,6 +167,12 @@ export const WithDisabledTab: Story = {
 		canvas.getByRole("tab", { name: "Overview" }).focus();
 		await userEvent.keyboard("{ArrowRight}");
 		await expect(canvas.getByRole("tab", { name: "Settings" })).toHaveFocus();
+
+		/* No hover fill, which would make it look clickable. Checked on the classes:
+		   a synthetic hover never matches :hover, so the painted colour proves nothing. */
+		await expect(
+			canvas.getByRole("tab", { name: "Activity" }).className,
+		).not.toMatch(/(^|\s)hover:(?!not-disabled:not-aria-disabled:)/);
 	},
 };
 

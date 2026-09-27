@@ -80,6 +80,12 @@ export const WithDisabledItem: Story = {
 			.getAllByText("Settings")[0]
 			.closest('[aria-disabled="true"]');
 		await expect(disabled).toBeTruthy();
+
+		/* No hover fill, which would make it look clickable. Checked on the classes:
+		   a synthetic hover never matches :hover, so the painted colour proves nothing. */
+		await expect(disabled?.className).not.toMatch(
+			/(^|\s)hover:(?!not-disabled:not-aria-disabled:)/,
+		);
 	},
 };
 
