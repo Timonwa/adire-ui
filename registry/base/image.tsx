@@ -106,7 +106,7 @@ export function Image({
 				/* Keep the alt when the image fails — otherwise a meaningful image
 				   degrades to silence for assistive tech. */
 				<span
-					className="block size-full"
+					className="flex size-full items-center justify-center bg-bg-subtle text-muted"
 					{...(alt
 						? { role: "img", "aria-label": alt }
 						: { "aria-hidden": true })}
