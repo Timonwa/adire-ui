@@ -50,6 +50,8 @@ const preview: Preview = {
 			   stories too and throws out each file's reading order. */
 			storySort: {
 				order: [
+					"Foundations",
+					["Colours", "Typography", "Spacing", "Elevation", "Motion"],
 					"Base",
 					"Blocks",
 					[
