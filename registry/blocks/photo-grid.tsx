@@ -111,6 +111,10 @@ function overlayReveal(photo: Photo): string {
  *
  * It shows pictures and reports which one was opened. Viewing one full-screen is
  * Lightbox's job; a gallery that opens into one is the two of them together.
+ *
+ * Its parent needs a width of its own. The rows are laid out from the measured width,
+ * so inside a parent sized by its content — an `inline-block`, or a centring flex row
+ * with no width — it measures 0 and renders nothing. Give that parent a width.
  */
 export function PhotoGrid({
 	photos,

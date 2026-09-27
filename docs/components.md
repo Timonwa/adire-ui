@@ -86,6 +86,10 @@ How this applies depends on your framework. For example, Next.js's App Router re
 
 Where server components exist, those that don't need the browser have no `"use client"`, so they render on the server. Some take a function that a server page is meant to pass — `Pagination` and `Stepper` accept `href={(page) => …}` to render real links — and they stay server-safe on purpose. Components with state, effects or event handlers are client components, and work anywhere a client component does.
 
+## Components that measure their container
+
+`PhotoGrid` lays out its rows from the width of its container, so the container needs a width of its own. A full-width column, or any parent that sets a width, just works. A parent that takes its width from its content — an `inline-block`, or a flex row that centres its children without giving them a width — measures 0, and the grid draws nothing. Give that parent a width, such as `w-full`.
+
 ## Accessibility
 
 Accessibility is tested, not assumed:
