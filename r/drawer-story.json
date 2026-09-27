@@ -5,8 +5,9 @@
   "description": "Optional: the Drawer story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
     "@adire/button",
+    "@adire/drawer",
     "@adire/input",
-    "@adire/drawer"
+    "@adire/tabs"
   ],
   "files": [
     {

@@ -1575,7 +1575,7 @@
 			"type": "registry:item",
 			"title": "Input — Storybook story",
 			"description": "Optional: the Input story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@adire/input"],
+			"registryDependencies": ["@adire/button", "@adire/input"],
 			"files": [
 				{
 					"path": "registry/base/input.stories.tsx",
@@ -2069,7 +2069,11 @@
 			"type": "registry:item",
 			"title": "Photo grid — Storybook story",
 			"description": "Optional: the PhotoGrid story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@adire/photo-grid"],
+			"registryDependencies": [
+				"@adire/empty-state",
+				"@adire/lightbox",
+				"@adire/photo-grid"
+			],
 			"files": [
 				{
 					"path": "registry/blocks/photo-grid.stories.tsx",
@@ -2146,7 +2150,8 @@
 			"registryDependencies": [
 				"@adire/button",
 				"@adire/input",
-				"@adire/popover"
+				"@adire/popover",
+				"@adire/tooltip"
 			],
 			"files": [
 				{
@@ -2223,8 +2228,9 @@
 			"description": "Optional: the Drawer story with interaction tests, for projects that run Storybook.",
 			"registryDependencies": [
 				"@adire/button",
+				"@adire/drawer",
 				"@adire/input",
-				"@adire/drawer"
+				"@adire/tabs"
 			],
 			"files": [
 				{

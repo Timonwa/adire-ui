@@ -6,7 +6,8 @@
   "registryDependencies": [
     "@adire/button",
     "@adire/input",
-    "@adire/popover"
+    "@adire/popover",
+    "@adire/tooltip"
   ],
   "files": [
     {
