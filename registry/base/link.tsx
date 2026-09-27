@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { createContext, createElement, useContext } from "react";
 import type { AnchorHTMLAttributes, ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { LINK_VARIANTS, type LinkVariant } from "@/lib/utils/scales";
@@ -46,8 +46,10 @@ export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 
 export function Link({ as, variant = "none", className, ...props }: LinkProps) {
 	const routerLink = useContext(LinkComponentContext);
-	const Component = as ?? routerLink;
-	return (
-		<Component className={cn(LINK_VARIANTS[variant], className)} {...props} />
-	);
+	/* createElement, not JSX: the router comes from context and never changes identity,
+	   but the React Compiler's lint reads `<Component>` here as a component made in render. */
+	return createElement(as ?? routerLink, {
+		className: cn(LINK_VARIANTS[variant], className),
+		...props,
+	});
 }
