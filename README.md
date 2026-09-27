@@ -81,16 +81,31 @@ Each component installs only its own file plus the code it genuinely imports —
 
 ## Using your router
 
-Every component that links internally — `button`, `icon-button`, `card`, `breadcrumbs`, `tabs-nav` — renders through `link`, and that file is the single place to switch:
+Every component that links internally — `button`, `icon-button`, `card`, `breadcrumbs`, `tabs-nav` — renders through `link`. Set your router once, in your own root layout:
 
 ```tsx
-// components/ui/base/link.tsx
+// src/app/layout.tsx
 import NextLink from "next/link";
+import { LinkProvider } from "@/components/ui/base/link";
 
-const DEFAULT_LINK: ElementType = NextLink;
+export default function RootLayout({
+	children,
+}: {
+	children: React.ReactNode;
+}) {
+	return (
+		<html lang="en">
+			<body>
+				<LinkProvider component={NextLink}>{children}</LinkProvider>
+			</body>
+		</html>
+	);
+}
 ```
 
-One edit and the whole set does client-side navigation with prefetch, instead of the full page reload a plain `<a>` causes. Individual instances can still override it with `linkAs`. Offsite destinations use `external-link`, which stays a plain anchor — a router adds nothing there, and it hardens `rel` against tab-napping.
+It lives in your layout rather than in `link.tsx` because installing any component that renders Link reinstalls `link.tsx`, and a router set there would go with it.
+
+One provider and the whole set does client-side navigation with prefetch, instead of the full page reload a plain `<a>` causes. Individual instances can still override it with `linkAs`. **Upgrading from a version where you edited `DEFAULT_LINK` in `link.tsx`:** that constant is gone — move your router to `LinkProvider`. Offsite destinations use `external-link`, which stays a plain anchor — a router adds nothing there, and it hardens `rel` against tab-napping.
 
 Components style against the semantic token names (`--color-accent`, `--color-bg`, …), never raw values — change the values in [your own `overrides.css`](#overriding-the-styles) and every component follows. Dark mode is token overrides under `[data-mode="dark"]`; components never branch on the theme.
 

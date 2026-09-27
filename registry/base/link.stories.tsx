@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { AnchorHTMLAttributes } from "react";
 import { expect, userEvent, within } from "storybook/test";
-import { Link } from "@/components/ui/base/link";
+import { Link, LinkProvider } from "@/components/ui/base/link";
 
 const meta = {
 	title: "Base/Link",
@@ -53,8 +53,8 @@ export const Secondary: Story = {
 };
 
 /**
- * Stands in for `next/link`: whatever component is passed receives href and the
- * rest of the props, which is how one edit switches the whole library over.
+ * Stands in for `next/link`: whatever component is given receives href and the
+ * rest of the props, whether through LinkProvider or one Link's `as`.
  */
 function FakeRouterLink({
 	href,
@@ -68,6 +68,7 @@ function FakeRouterLink({
 	);
 }
 
+/** One instance's `as` wins over the provider. */
 export const WithRouterComponent: Story = {
 	args: { as: FakeRouterLink },
 	play: async ({ canvasElement }) => {
@@ -95,5 +96,22 @@ export const KeyboardReaches: Story = {
 		const canvas = within(canvasElement);
 		await userEvent.tab();
 		await expect(canvas.getByRole("link", { name: "Pricing" })).toHaveFocus();
+	},
+};
+
+/** Set once in the app's layout, and every Link inside renders through your router. */
+export const WithLinkProvider: Story = {
+	decorators: [
+		(Story) => (
+			<LinkProvider component={FakeRouterLink}>
+				<Story />
+			</LinkProvider>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const link = canvas.getByRole("link", { name: "Pricing" });
+		await expect(link).toHaveAttribute("data-router", "true");
+		await expect(link).toHaveAttribute("href", "/pricing");
 	},
 };

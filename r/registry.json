@@ -262,7 +262,7 @@
 			"type": "registry:ui",
 			"title": "External link",
 			"description": "Offsite anchor: new tab, rel hardened against tab-napping, screen-reader new-tab note, optional RTL-flipping arrow.",
-			"registryDependencies": ["@adire/cn", "@adire/link"],
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/external-link.tsx",
@@ -671,8 +671,8 @@
 			"name": "link",
 			"type": "registry:ui",
 			"title": "Link",
-			"description": "The one seam every internal link in the library routes through — Button, IconButton, Card, Breadcrumbs and TabsNav all render it. Point its default at next/link once and the whole set follows, instead of passing a router link at every call site. A plain <a> to an internal route costs a full page reload; offsite destinations use external-link, where a router adds nothing. Variants: none (the default, for components that pass their own className), primary for a link in prose, and secondary.",
-			"registryDependencies": ["@adire/cn"],
+			"description": "The one seam every internal link in the library routes through — Button, IconButton, Card, Breadcrumbs and TabsNav all render it. Set your router once with LinkProvider in your own root layout and the whole set follows — not by editing this file, which any install that renders Link rewrites. A plain <a> to an internal route costs a full page reload; offsite destinations use external-link, where a router adds nothing. Variants: none (the default, for components that pass their own className), primary for a link in prose, and secondary.",
+			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/link.tsx",

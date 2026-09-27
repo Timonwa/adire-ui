@@ -1,6 +1,6 @@
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { LINK_VARIANTS, type LinkVariant } from "@/components/ui/base/link";
+import { LINK_VARIANTS, type LinkVariant } from "@/lib/utils/scales";
 
 export interface ExternalLinkProps extends Omit<
 	AnchorHTMLAttributes<HTMLAnchorElement>,
