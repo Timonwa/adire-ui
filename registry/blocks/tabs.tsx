@@ -42,6 +42,8 @@ export interface TabsProps
 	onChange?: (value: string) => void;
 	/** Use "manual" when a panel is expensive — arrows then move focus only. */
 	activation?: TabsActivation;
+	/** For pinning the list when the panels scroll, or spacing it from its panels. */
+	listClassName?: string;
 }
 
 /**
@@ -65,6 +67,7 @@ export function Tabs({
 	activation = "automatic",
 	fullWidth = false,
 	className,
+	listClassName,
 	...props
 }: TabsProps) {
 	const baseId = useId();
@@ -125,7 +128,7 @@ export function Tabs({
 				aria-label={label}
 				aria-orientation={orientation}
 				onKeyDown={onKeyDown}
-				className={tabListClasses(axes)}
+				className={cn(tabListClasses(axes), listClassName)}
 			>
 				{items.map((item) => {
 					const isSelected = item.value === selected;

@@ -63,6 +63,11 @@ const meta = {
 			description: "Whether arrow keys select, or only move focus",
 		},
 		fullWidth: { control: "boolean" },
+		listClassName: {
+			control: "text",
+			description:
+				"Classes for the tab list — pin it, or space it from the panels",
+		},
 	},
 	parameters: { layout: "padded" },
 } satisfies Meta<typeof Tabs>;
@@ -193,6 +198,32 @@ export const ManyTabs: Story = {
 			<Tabs {...args} />
 		</div>
 	),
+};
+
+/** The list stays pinned while long panels scroll under it. */
+export const StickyList: Story = {
+	args: {
+		listClassName: "sticky top-0 z-10 bg-bg",
+		items: ITEMS.map((item) => ({
+			...item,
+			content: (
+				<div style={{ display: "grid", gap: "1rem", paddingTop: "1rem" }}>
+					{Array.from({ length: 12 }, (_, i) => (
+						<p key={i}>{item.content}</p>
+					))}
+				</div>
+			),
+		})),
+	},
+	render: (args) => (
+		<div style={{ maxHeight: "16rem", overflowY: "auto" }}>
+			<Tabs {...args} />
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("tablist")).toHaveClass("sticky");
+	},
 };
 
 /** The colour family of the selected tab and its indicator. */
