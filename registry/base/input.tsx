@@ -1,4 +1,6 @@
-import { useId } from "react";
+"use client";
+
+import { useId, useState } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { FIELD_HEIGHT, type Size } from "@/lib/utils/scales";
@@ -59,6 +61,8 @@ interface InputBaseProps extends Omit<
 	start?: ReactNode;
 	/** Adornment at the reading end (icon, suffix). */
 	end?: ReactNode;
+	/** Shows "n/maxLength" at the reading end of the helper row. */
+	showCount?: boolean;
 	size?: InputSize;
 }
 
@@ -84,10 +88,12 @@ export function Input({
 	start,
 	end,
 	size = "md",
+	showCount = false,
 	className,
 	id,
 	disabled,
 	required,
+	onChange,
 	"aria-describedby": consumerDescribedBy,
 	...props
 }: InputProps) {
@@ -95,8 +101,15 @@ export function Input({
 	const inputId = id ?? autoId;
 	const descriptionId = `${inputId}-description`;
 	const errorId = `${inputId}-error`;
+	const countId = `${inputId}-count`;
 	const sizes = SIZES[size];
 	const hasHelper = Boolean(error || description);
+	const [typedLength, setTypedLength] = useState(
+		String(props.defaultValue ?? "").length,
+	);
+	/* A controlled value is counted as given, so a reset from outside moves the count. */
+	const length =
+		props.value !== undefined ? String(props.value).length : typedLength;
 
 	/* Merge, never replace: a form library may pass its own describedby. */
 	const describedBy =
@@ -104,6 +117,7 @@ export function Input({
 			consumerDescribedBy,
 			description ? descriptionId : undefined,
 			error ? errorId : undefined,
+			showCount ? countId : undefined,
 		]
 			.filter(Boolean)
 			.join(" ") || undefined;
@@ -124,6 +138,10 @@ export function Input({
 				required={required}
 				aria-invalid={error ? true : undefined}
 				aria-describedby={describedBy}
+				onChange={(event) => {
+					if (showCount) setTypedLength(event.target.value.length);
+					onChange?.(event);
+				}}
 				className={cn(
 					"w-full",
 					sizes.field,
@@ -147,7 +165,7 @@ export function Input({
 		</span>
 	);
 
-	if (!label && !hasHelper) return field;
+	if (!label && !hasHelper && !showCount) return field;
 
 	return (
 		<span className={cn("block", disabled && "opacity-70")}>
@@ -166,24 +184,41 @@ export function Input({
 				</label>
 			)}
 			{field}
-			{description && (
+			{(hasHelper || showCount) && (
 				<span
-					id={descriptionId}
-					className={cn("mt-1.5 block text-muted", sizes.helper)}
+					className={cn(
+						"mt-1.5 flex items-baseline justify-between gap-3",
+						sizes.helper,
+					)}
 				>
-					{description}
-				</span>
-			)}
-			{error && (
-				<span
-					id={errorId}
-					/* An error that appears after submit must announce itself. The hint
-					   stays put: the rule it states is what the reader needs most while
-					   fixing the error. */
-					role="alert"
-					className={cn("mt-1.5 block text-danger-text", sizes.helper)}
-				>
-					{error}
+					<span className="flex flex-col gap-1">
+						{description && (
+							<span id={descriptionId} className="text-muted">
+								{description}
+							</span>
+						)}
+						{error && (
+							/* An error that appears after submit must announce itself. The
+							   hint stays put: the rule it states is what the reader needs
+							   most while fixing the error. */
+							<span id={errorId} role="alert" className="text-danger-text">
+								{error}
+							</span>
+						)}
+					</span>
+					{showCount && (
+						<span
+							id={countId}
+							className={cn(
+								"shrink-0 tabular-nums",
+								props.maxLength && length >= props.maxLength
+									? "text-danger-text"
+									: "text-subtle",
+							)}
+						>
+							{props.maxLength ? `${length}/${props.maxLength}` : length}
+						</span>
+					)}
 				</span>
 			)}
 		</span>

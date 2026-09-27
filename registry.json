@@ -770,6 +770,135 @@
 			]
 		},
 		{
+			"name": "input-select",
+			"type": "registry:ui",
+			"title": "Input select",
+			"description": "An input and a select in one frame — amount + currency, phone + dial code. The frame carries the border and focus ring; the two native controls inside are bare, so they stay real form fields (validation, autofill, form libraries) while reading as one. The select takes either end and swaps sides in RTL. The type refuses a field with no accessible name: either a visible label or an explicit aria-label.",
+			"registryDependencies": ["@adire/cn", "@adire/scales", "@adire/spinner"],
+			"files": [
+				{
+					"path": "registry/blocks/input-select.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/input-select.tsx"
+				}
+			]
+		},
+		{
+			"name": "input-select-story",
+			"type": "registry:item",
+			"title": "Input select — Storybook story",
+			"description": "Optional: the InputSelect story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/input-select"],
+			"files": [
+				{
+					"path": "registry/blocks/input-select.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/input-select.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "password-input",
+			"type": "registry:ui",
+			"title": "Password input",
+			"description": "A password field with a reveal toggle. The toggle is a pressed/unpressed button with one name, so a screen reader hears “Show password, pressed” rather than a label that changes under it; the field itself stays a real password input for the browser's managers and autofill. The toggle is a control, which is why it cannot live in Input's decorative end slot. The type refuses a field with no accessible name.",
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/field",
+				"@adire/icon-button",
+				"@adire/scales",
+				"@adire/spinner"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/password-input.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/password-input.tsx"
+				}
+			]
+		},
+		{
+			"name": "password-input-story",
+			"type": "registry:item",
+			"title": "Password input — Storybook story",
+			"description": "Optional: the PasswordInput story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/password-input"],
+			"files": [
+				{
+					"path": "registry/blocks/password-input.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/password-input.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "range-slider",
+			"type": "registry:ui",
+			"title": "Range slider",
+			"description": "Two thumbs on one track with the bounds typed beside them, inside a real fieldset. The thumbs are custom because two native ranges cannot share a track; each still carries the slider role, its bounds, and a value text a person would say. Keyboard, snapping and the default step (about a hundred stops across the span, never below one) are exported as pure helpers, so the maths is testable without the DOM. The typed fields can be hidden for a compact filter row.",
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/field-group",
+				"@adire/input",
+				"@adire/scales"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/range-slider.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/range-slider.tsx"
+				}
+			]
+		},
+		{
+			"name": "range-slider-story",
+			"type": "registry:item",
+			"title": "Range slider — Storybook story",
+			"description": "Optional: the RangeSlider story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/range-slider"],
+			"files": [
+				{
+					"path": "registry/blocks/range-slider.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/range-slider.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "search-input",
+			"type": "registry:ui",
+			"title": "Search input",
+			"description": "A search field: a magnifier at the start, a clear button that appears once there is text, and a spinner while results are on their way. A real type=\"search\" input, so the platform's Escape-to-clear and history behave; the clear button is a control of its own, which is why it cannot live in Input's decorative end slot. The type refuses a field with no accessible name.",
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/field",
+				"@adire/icon-button",
+				"@adire/scales",
+				"@adire/spinner"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/search-input.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/search-input.tsx"
+				}
+			]
+		},
+		{
+			"name": "search-input-story",
+			"type": "registry:item",
+			"title": "Search input — Storybook story",
+			"description": "Optional: the SearchInput story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": ["@adire/search-input"],
+			"files": [
+				{
+					"path": "registry/blocks/search-input.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/search-input.stories.tsx"
+				}
+			]
+		},
+		{
 			"name": "data-table",
 			"type": "registry:ui",
 			"title": "Data table",

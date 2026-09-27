@@ -23,7 +23,8 @@ export interface FieldProps extends Omit<
 	HTMLAttributes<HTMLDivElement>,
 	"children"
 > {
-	label: ReactNode;
+	/** Leave it out only when the control names itself with `aria-label`. */
+	label?: ReactNode;
 	/** Muted line under the control, wired through aria-describedby. */
 	description?: ReactNode;
 	/** Reads below the description, and marks the control invalid. */
@@ -91,17 +92,19 @@ export function Field({
 
 	return (
 		<div className={cn("flex flex-col", className)} {...props}>
-			<label
-				htmlFor={only?.props.id ? String(only.props.id) : controlId}
-				className={cn("mb-1.5 font-medium text-text", sizes.label)}
-			>
-				{label}
-				{required && (
-					<span aria-hidden="true" className="text-danger">
-						{" *"}
-					</span>
-				)}
-			</label>
+			{label && (
+				<label
+					htmlFor={only?.props.id ? String(only.props.id) : controlId}
+					className={cn("mb-1.5 font-medium text-text", sizes.label)}
+				>
+					{label}
+					{required && (
+						<span aria-hidden="true" className="text-danger">
+							{" *"}
+						</span>
+					)}
+				</label>
+			)}
 
 			{control}
 

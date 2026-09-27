@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
+import { Button } from "@/components/ui/base/button";
 import { Input } from "@/components/ui/base/input";
 import { SIZES } from "@/lib/utils/scales";
 
@@ -42,6 +44,10 @@ const meta = {
 		required: {
 			control: "boolean",
 			description: "Adds the * marker and native required",
+		},
+		showCount: {
+			control: "boolean",
+			description: "Counts what is typed against maxLength",
 		},
 		disabled: { control: "boolean" },
 		type: { control: "text", description: "Any native input type" },
@@ -219,5 +225,43 @@ export const KeyboardReaches: Story = {
 		await expect(field).toHaveFocus();
 		await userEvent.keyboard("typed");
 		await expect(field).toHaveValue("typed");
+	},
+};
+
+/** The limit is stated before it is reached, not only once it is broken. */
+export const WithCount: Story = {
+	args: { label: "Palette name", showCount: true, maxLength: 20 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const field = canvas.getByRole("textbox", { name: "Palette name" });
+		await expect(canvas.getByText("0/20")).toBeVisible();
+		await userEvent.type(field, "Ceremony");
+		await expect(canvas.getByText("8/20")).toBeVisible();
+	},
+};
+
+/** A controlled value is counted as given, so a reset from outside moves the count too. */
+export const CountFollowsAControlledValue: Story = {
+	args: { label: "Palette name", showCount: true, maxLength: 20 },
+	render: function Render(args) {
+		const [name, setName] = useState("Indigo Wax");
+		return (
+			<div style={{ display: "grid", gap: "0.75rem" }}>
+				<Input
+					{...args}
+					value={name}
+					onChange={(event) => setName(event.target.value)}
+				/>
+				<Button size="sm" variant="outline" onClick={() => setName("")}>
+					Reset
+				</Button>
+			</div>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("10/20")).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: "Reset" }));
+		await expect(canvas.getByText("0/20")).toBeVisible();
 	},
 };
