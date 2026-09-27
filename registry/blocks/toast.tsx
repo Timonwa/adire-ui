@@ -203,6 +203,17 @@ export function Toaster({
 		[onDismiss],
 	);
 
+	/* An open modal sits in the browser's top layer, above every z-index. As a popover the
+	   region joins that layer, and re-raising it on each toast lands it above the modal. */
+	const regionRef = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		const region = regionRef.current;
+		if (!region || shown.length === 0) return;
+		if (typeof region.showPopover !== "function") return;
+		if (region.matches(":popover-open")) region.hidePopover();
+		region.showPopover();
+	}, [shown.length]);
+
 	if (shown.length === 0) {
 		/* The region stays mounted while empty: a live region announces changes to its
 		   contents, so it has to exist before the first toast arrives. */
@@ -218,6 +229,8 @@ export function Toaster({
 
 	return (
 		<div
+			ref={regionRef}
+			popover="manual"
 			role="region"
 			aria-label={label}
 			aria-live="polite"
@@ -226,7 +239,8 @@ export function Toaster({
 			onFocusCapture={() => setPaused(true)}
 			onBlurCapture={() => setPaused(false)}
 			className={cn(
-				"pointer-events-none fixed z-50 flex max-h-screen w-full max-w-sm flex-col gap-2 p-4",
+				/* The popover UA sheet centres, frames and clips; every one is undone here. */
+				"pointer-events-none fixed inset-auto z-(--z-toast) m-0 flex max-h-screen w-full max-w-sm flex-col gap-2 overflow-visible border-0 bg-transparent p-4 text-inherit",
 				position.startsWith("bottom") ? "flex-col-reverse" : "flex-col",
 				POSITIONS[position],
 				className,
@@ -281,6 +295,7 @@ function ToastItem({
 		};
 	}, [life, paused, leaving]);
 
+	const isTitleOnly = !item.description && !item.action;
 	return (
 		<div
 			role="status"
@@ -289,7 +304,9 @@ function ToastItem({
 				if (leaving) onDismiss(item.id);
 			}}
 			className={cn(
-				"pointer-events-auto flex w-full items-start gap-3 rounded-lg border bg-surface-raised p-3 shadow-3",
+				"pointer-events-auto flex w-full gap-3 rounded-lg border bg-surface-raised p-3 shadow-3",
+				/* A lone title centres against the close button; a body lines up from the top. */
+				isTitleOnly ? "items-center" : "items-start",
 				/* Not `motion-safe:`, which would drop the class altogether under reduced
 				   motion — and with no animation there is no animationend, so the toast
 				   would never leave. base.css collapses every duration to near-zero
@@ -306,7 +323,11 @@ function ToastItem({
 				strokeLinecap="round"
 				strokeLinejoin="round"
 				aria-hidden="true"
-				className={cn("mt-0.5 size-5 shrink-0", TONES[tone].icon)}
+				className={cn(
+					"size-5 shrink-0",
+					!isTitleOnly && "mt-0.5",
+					TONES[tone].icon,
+				)}
 			>
 				{ICONS[tone]}
 			</svg>

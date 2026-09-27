@@ -51,6 +51,10 @@ const meta = {
 		confirmLabel: { control: "text" },
 		cancelLabel: { control: "text" },
 		busy: { control: "boolean" },
+		confirmDisabled: {
+			control: "boolean",
+			description: "Holds the confirm back until something inside is done",
+		},
 		tone: {
 			control: "inline-radio",
 			options: [...DIALOG_TONES],
@@ -443,6 +447,23 @@ export const Confirming: Story = {
 		await userEvent.click(dialog);
 		await waitFor(() => expect(dialog).toBeVisible());
 		await expect(args.onClose).not.toHaveBeenCalled();
+	},
+};
+
+/**
+ * The confirm waits on something inside — a phrase typed, a box ticked — while cancel
+ * stays live: waiting is not the same as running.
+ */
+export const ConfirmWaits: Story = {
+	args: { confirmDisabled: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+		await canvas.findByRole("dialog");
+		await expect(
+			canvas.getByRole("button", { name: "Publish palette" }),
+		).toBeDisabled();
+		await expect(canvas.getByRole("button", { name: "Cancel" })).toBeEnabled();
 	},
 };
 

@@ -110,6 +110,11 @@ export interface DialogProps extends PanelAxes {
 	cancelLabel?: string;
 	onConfirm?: () => void;
 	/**
+	 * Holds the confirm button back until something inside is done — a phrase typed, a
+	 * box ticked. Cancel stays live: waiting is not the same as running.
+	 */
+	confirmDisabled?: boolean;
+	/**
 	 * Announced while `busy`. The confirm button carries the spinner, so the content is
 	 * blocked without one of its own.
 	 */
@@ -141,6 +146,7 @@ export function Dialog({
 	confirmLabel = "Confirm",
 	cancelLabel = "Cancel",
 	onConfirm,
+	confirmDisabled = false,
 	busy = false,
 	busyLabel = "Working…",
 	tone = "primary",
@@ -236,6 +242,7 @@ export function Dialog({
 									tone={tone}
 									size={sizes.button}
 									loading={busy}
+									disabled={confirmDisabled}
 									onClick={onConfirm}
 								>
 									{confirmLabel}

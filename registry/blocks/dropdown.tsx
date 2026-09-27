@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils/cn";
 import {
 	DISABLED,
 	FIELD_HEIGHT,
+	FOCUS_RING,
 	PANEL,
 	TEXT,
 	type Size,
@@ -242,7 +243,7 @@ export function Dropdown({
 
 	const step = (from: number, direction: 1 | -1) => {
 		for (let i = from + direction; i >= 0 && i < items.length; i += direction) {
-			if (!items[i].disabled) return i;
+			if (!items[i]?.disabled) return i;
 		}
 		return from;
 	};
@@ -250,7 +251,7 @@ export function Dropdown({
 	const firstEnabled = () => items.findIndex((item) => !item.disabled);
 	const lastEnabled = () => {
 		for (let i = items.length - 1; i >= 0; i--)
-			if (!items[i].disabled) return i;
+			if (!items[i]?.disabled) return i;
 		return 0;
 	};
 
@@ -351,19 +352,16 @@ export function Dropdown({
 					}
 				}}
 				className={cn(
-					/* The same field anatomy as Select: surface-raised, a strong border,
-					   accent on hover, and the soft ring on focus rather than an outline —
-					   forms.css sets that for native controls, and a dropdown standing in
-					   for one has to match it. */
+					/* A toolbar control, not a field: it stands beside the sort and filter
+					   buttons, so it takes the outline neutral button's border, hover and
+					   focus ring; forms use Select. */
 					"group relative inline-flex w-full items-center justify-between gap-2 pe-9 text-start",
-					"border border-border-strong bg-surface-raised text-text",
-					"transition-[border-color,box-shadow] duration-fast",
-					"hover:not-disabled:not-focus:border-accent",
-					"focus-visible:border-border-focus focus-visible:shadow-[0_0_0_3px_var(--color-accent-soft)] focus-visible:outline-none",
-					"aria-expanded:border-border-focus aria-expanded:shadow-[0_0_0_3px_var(--color-accent-soft)]",
+					"border border-border-strong text-text",
+					"transition-colors duration-fast",
+					"hover:not-disabled:bg-neutral-soft aria-expanded:bg-neutral-soft",
+					FOCUS_RING,
 					DISABLED,
 					sizes.field,
-					/* The same radius forms.css gives every native field. */
 					"rounded-md",
 				)}
 				{...props}
@@ -386,7 +384,6 @@ export function Dropdown({
 				className={cn(
 					"absolute m-0 overflow-y-auto p-1",
 					PANEL,
-					/* The same radius forms.css gives every native field. */
 					"rounded-md",
 					TEXT[size],
 					!open && "hidden",

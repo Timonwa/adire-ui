@@ -74,6 +74,12 @@ export interface DrawerProps extends PanelAxes {
 	depth?: DrawerDepth;
 	/** Pinned below the body, for the drawer's actions. */
 	footer?: ReactNode;
+	/**
+	 * Drops the body's padding, for content that pins something to the top edge —
+	 * a tab strip has to meet the header, and padding would leave a gap that the
+	 * list then scrolls through. That content owns its own spacing.
+	 */
+	padBody?: boolean;
 	/** Announced while `busy`, and the title on the layer over the blocked content. */
 	busyLabel?: string;
 	children: ReactNode;
@@ -102,6 +108,7 @@ export function Drawer({
 	depth = "md",
 	size = "md",
 	footer,
+	padBody = true,
 	busy = false,
 	busyLabel = "Working…",
 	className,
@@ -130,6 +137,9 @@ export function Drawer({
 			   edge rather than floated, and bounded on one axis by `depth`. */
 			layout={cn(
 				"fixed m-0 shadow-4",
+				/* Only the body scrolls. The shared panel's `overflow-auto` would scroll the
+				   header and footer away with long content. */
+				"overflow-hidden",
 				/* Unset only the axis the drawer spans, and let `depth` bound the other. Both
 				   have to be unset from the UA stylesheet, which caps a dialog at
 				   calc(100% - 38px) on each — but unsetting them together leaves
@@ -183,7 +193,12 @@ export function Drawer({
 						className="flex min-h-0 flex-1 flex-col"
 						contentClassName="flex min-h-0 flex-1 flex-col"
 					>
-						<div className={cn("min-h-0 flex-1 overflow-auto", sizes.pad)}>
+						<div
+							className={cn(
+								"min-h-0 flex-1 overflow-auto",
+								padBody && sizes.pad,
+							)}
+						>
 							{children}
 						</div>
 

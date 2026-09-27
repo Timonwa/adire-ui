@@ -84,7 +84,7 @@ export const WithADangerousAction: Story = {
 			{
 				id: "delete",
 				label: "Delete palette",
-				danger: true,
+				tone: "danger",
 				separatorBefore: true,
 				onSelect: fn(),
 			},
@@ -317,7 +317,7 @@ export const RunningAnAction: Story = {
 		await userEvent.click(
 			await canvas.findByRole("menuitem", { name: "Duplicate" }),
 		);
-		await expect(args.actions[1].onSelect).toHaveBeenCalledOnce();
+		await expect(args.actions[1]?.onSelect).toHaveBeenCalledOnce();
 		await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
 	},
 };
@@ -408,6 +408,6 @@ export const KeyboardRunsAnAction: Story = {
 		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
 		await canvas.findByRole("menu");
 		await userEvent.keyboard("{Enter}");
-		await expect(args.actions[0].onSelect).toHaveBeenCalled();
+		await expect(args.actions[0]?.onSelect).toHaveBeenCalled();
 	},
 };

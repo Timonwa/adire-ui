@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/components/ui/base/button";
 import { Input } from "@/components/ui/base/input";
+import { Tabs } from "@/components/ui/blocks/tabs";
 import {
 	DRAWER_DEPTHS,
 	Drawer,
@@ -99,6 +100,7 @@ const meta = {
 		size: "md",
 		dismissible: true,
 		busy: false,
+		padBody: true,
 		showClose: true,
 		closeOnBackdrop: true,
 		open: false,
@@ -110,6 +112,11 @@ const meta = {
 		onClose: { control: false },
 		children: { control: false },
 		footer: { control: false, description: "Pinned below the body" },
+		padBody: {
+			control: "boolean",
+			description:
+				"False drops the body's padding, for content pinned to the top",
+		},
 		title: { control: "text" },
 		description: { control: "text" },
 		edge: {
@@ -169,6 +176,50 @@ export const Default: Story = {
 				await canvas.findByRole("dialog", { name: /Indigo Wax/ }),
 			).toBeVisible(),
 		);
+	},
+};
+
+/**
+ * `padBody={false}` for content that pins itself to the top — a tab strip has to meet
+ * the header, and the body's padding would leave a gap the list scrolls through.
+ */
+export const UnpaddedBody: Story = {
+	args: { padBody: false },
+	render: function Render(args) {
+		const [open, setOpen] = useState(false);
+		return (
+			<>
+				<Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
+					Details
+				</Button>
+				<Drawer {...args} open={open} onClose={() => setOpen(false)}>
+					<Tabs
+						label="Record sections"
+						listClassName="sticky top-0 z-10 bg-surface-raised"
+						items={["Overview", "Activity", "Settings"].map((name) => ({
+							value: name.toLowerCase(),
+							label: name,
+							content: (
+								<div className="flex flex-col gap-4 p-4">
+									{Array.from({ length: 30 }, (_, index) => (
+										<p key={index}>
+											{name} line {index + 1}.
+										</p>
+									))}
+								</div>
+							),
+						}))}
+					/>
+				</Drawer>
+			</>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+		const tablist = await canvas.findByRole("tablist");
+		const body = tablist.closest(".overflow-auto") as HTMLElement;
+		await expect(getComputedStyle(body).paddingTop).toBe("0px");
 	},
 };
 

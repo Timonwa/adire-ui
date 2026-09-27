@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import {
+	cloneElement,
+	isValidElement,
+	useEffect,
+	useId,
+	useRef,
+	useState,
+} from "react";
 import type { ReactNode } from "react";
 import { Link } from "@/components/ui/base/link";
 import {
@@ -45,6 +52,14 @@ const SIZES: Record<MenuSize, { item: string; panel: string }> = {
 	"3xl": { item: "px-6 py-4 gap-4", panel: "min-w-72 p-2.5" },
 };
 
+/* Two by default. To add one, name it here and give it a class below. */
+export type MenuActionTone = "neutral" | "danger";
+
+const ACTION_TONES: Record<MenuActionTone, string> = {
+	neutral: "text-text",
+	danger: "text-danger-text",
+};
+
 export interface MenuAction {
 	id: string;
 	label: ReactNode;
@@ -53,8 +68,8 @@ export interface MenuAction {
 	/** Keyboard shortcut to show at the end — display only; you still bind it. */
 	shortcut?: string;
 	disabled?: boolean;
-	/** Marks it destructive: danger text, and it reads as such. */
-	danger?: boolean;
+	/** `danger` marks a destructive action. */
+	tone?: MenuActionTone;
 	/** A rule above this item, for grouping without a heading. */
 	separatorBefore?: boolean;
 	onSelect?: () => void;
@@ -116,14 +131,21 @@ export function Menu({
 		.map((action, index) => (action.disabled ? -1 : index))
 		.filter((index) => index >= 0);
 
+	const firstEnabled = enabled[0] ?? 0;
+
+	// The roving index resets each time the menu opens — state adjusted on the
+	// prop change during render (React's documented pattern), not in an effect.
+	const [wasOpen, setWasOpen] = useState(open);
+	if (open !== wasOpen) {
+		setWasOpen(open);
+		if (open) setActiveIndex(firstEnabled);
+	}
+
 	/* Focus moves onto the item itself, unlike a dropdown: a menu item is a control,
 	   and the pattern expects focus to be where the action is. */
 	useEffect(() => {
-		if (!open) return;
-		const first = enabled[0] ?? 0;
-		setActiveIndex(first);
-		itemsRef.current[first]?.focus();
-	}, [open]);
+		if (open) itemsRef.current[firstEnabled]?.focus();
+	}, [open, firstEnabled]);
 
 	function close(restoreFocus = true) {
 		onOpenChange(false);
@@ -196,15 +218,20 @@ export function Menu({
 
 	return (
 		<>
+			{/* The popup state goes on the trigger itself: assistive tech reads it from the
+			    button, not from a wrapper it never lands on. */}
 			<span
 				ref={anchorRef}
 				className="inline-flex"
-				aria-haspopup="menu"
-				aria-expanded={open}
-				aria-controls={menuId}
 				onClick={() => (open ? close(false) : onOpenChange(true))}
 			>
-				{trigger}
+				{isValidElement<Record<string, unknown>>(trigger)
+					? cloneElement(trigger, {
+							"aria-haspopup": "menu",
+							"aria-expanded": open,
+							"aria-controls": menuId,
+						})
+					: trigger}
 			</span>
 
 			<div
@@ -238,7 +265,7 @@ export function Menu({
 							sizes.item,
 							RADII[radius === "none" ? "none" : "sm"],
 							FOCUS_RING_INSET,
-							action.danger ? "text-danger-text" : "text-text",
+							ACTION_TONES[action.tone ?? "neutral"],
 							!action.disabled && "hover:bg-neutral-soft focus:bg-neutral-soft",
 							action.disabled && "cursor-not-allowed text-subtle",
 						),
