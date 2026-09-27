@@ -40,6 +40,8 @@ const RadioGroupContext = createContext<RadioGroupContextValue>({
 	size: "md",
 });
 
+export type RadioGroupOrientation = "vertical" | "horizontal";
+
 export interface RadioGroupProps extends Omit<
 	FieldsetHTMLAttributes<HTMLFieldSetElement>,
 	"onChange"
@@ -57,7 +59,7 @@ export interface RadioGroupProps extends Omit<
 	onValueChange?: (value: string) => void;
 	tone?: RadioTone;
 	size?: RadioSize;
-	orientation?: "vertical" | "horizontal";
+	orientation?: RadioGroupOrientation;
 	/**
 	 * Marks the group and every radio in it. HTML has no required fieldset, so this
 	 * reaches the inputs — where one required radio makes the whole group required.
@@ -126,7 +128,7 @@ export function RadioGroup({
 	);
 }
 
-interface RadioBaseProps extends Omit<
+export interface RadioBaseProps extends Omit<
 	InputHTMLAttributes<HTMLInputElement>,
 	"size" | "type" | "aria-label"
 > {

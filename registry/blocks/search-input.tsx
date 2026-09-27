@@ -46,7 +46,7 @@ const CLEAR_ICON = (
 	</svg>
 );
 
-interface SearchInputBaseProps extends Omit<
+export interface SearchInputBaseProps extends Omit<
 	InputHTMLAttributes<HTMLInputElement>,
 	"type" | "size" | "aria-label"
 > {

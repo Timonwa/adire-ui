@@ -50,7 +50,7 @@ const SIZES: Record<
 	},
 };
 
-interface SelectBaseProps extends Omit<
+export interface SelectBaseProps extends Omit<
 	SelectHTMLAttributes<HTMLSelectElement>,
 	"size" | "aria-label"
 > {

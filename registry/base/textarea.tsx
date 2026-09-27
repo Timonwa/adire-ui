@@ -29,7 +29,7 @@ const SIZES: Record<
 	"3xl": { field: "px-6 py-4 text-xl", label: "text-xl", helper: "text-lg" },
 };
 
-interface TextareaBaseProps extends Omit<
+export interface TextareaBaseProps extends Omit<
 	TextareaHTMLAttributes<HTMLTextAreaElement>,
 	"aria-label"
 > {

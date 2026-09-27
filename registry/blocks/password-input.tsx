@@ -49,7 +49,7 @@ const EYE_OFF_ICON = (
 	</svg>
 );
 
-interface PasswordInputBaseProps extends Omit<
+export interface PasswordInputBaseProps extends Omit<
 	InputHTMLAttributes<HTMLInputElement>,
 	"type" | "size" | "aria-label"
 > {

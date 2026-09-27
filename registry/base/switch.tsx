@@ -82,7 +82,9 @@ const SIZES: Record<
 	},
 };
 
-interface SwitchBaseProps extends Omit<
+export type SwitchLabelPlacement = "start" | "end";
+
+export interface SwitchBaseProps extends Omit<
 	InputHTMLAttributes<HTMLInputElement>,
 	"size" | "type" | "role" | "aria-label"
 > {
@@ -91,7 +93,7 @@ interface SwitchBaseProps extends Omit<
 	tone?: SwitchTone;
 	size?: SwitchSize;
 	/** Which side of the control the label sits — "start" for settings rows. */
-	labelPlacement?: "start" | "end";
+	labelPlacement?: SwitchLabelPlacement;
 }
 
 /**

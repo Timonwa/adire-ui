@@ -148,7 +148,7 @@ export function pageItems(
 	];
 }
 
-interface PaginationBaseProps extends Omit<
+export interface PaginationBaseProps extends Omit<
 	HTMLAttributes<HTMLElement>,
 	"children" | "onChange"
 > {

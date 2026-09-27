@@ -32,7 +32,7 @@ const SIZES: Record<IconButtonSize, string> = {
 	"3xl": "size-16 [&_svg]:size-8",
 };
 
-interface IconButtonCommonProps {
+export interface IconButtonCommonProps {
 	/**
 	 * Accessible name — REQUIRED. An icon-only control is meaningless to a
 	 * screen reader without it ("button" tells a user nothing).

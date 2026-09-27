@@ -96,7 +96,7 @@ const SIZES: Record<ButtonSize, string> = {
 
 const BASE = `inline-flex items-center justify-center whitespace-nowrap font-semibold transition-colors ${FOCUS_RING} ${DISABLED}`;
 
-interface ButtonStyleProps {
+export interface ButtonStyleProps {
 	variant?: ButtonVariant;
 	tone?: ButtonTone;
 	size?: ButtonSize;
@@ -124,7 +124,7 @@ export function buttonClasses({
 	);
 }
 
-interface ButtonCommonProps extends ButtonStyleProps {
+export interface ButtonCommonProps extends ButtonStyleProps {
 	loading?: boolean;
 	/** Required: a button with no content has no accessible name. */
 	children: ReactNode;

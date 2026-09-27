@@ -122,7 +122,7 @@ const ARIA_SORT: Record<SortDirection, "ascending" | "descending"> = {
  * Paging is part of a table, not an addition to it: the props come from the shared
  * seam DataGrid runs on too, so a page is found the same way in both.
  */
-interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
+export interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
 	columns: DataColumn<Row>[];
 	rows: Row[];
 	/** Stable identity per row — the React key, and the selection id. */
@@ -198,7 +198,7 @@ interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
 	tableClassName?: string;
 }
 
-type DataTableSelection<Row> =
+export type DataTableSelection<Row> =
 	| {
 			selectedIds?: undefined;
 			onSelectionChange?: never;

@@ -66,7 +66,7 @@ const SIZES: Record<
 	},
 };
 
-interface InputSelectBaseProps extends Omit<
+export interface InputSelectBaseProps extends Omit<
 	InputHTMLAttributes<HTMLInputElement>,
 	"size" | "aria-label"
 > {

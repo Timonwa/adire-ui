@@ -149,7 +149,7 @@ export interface StepperStep {
 	description?: ReactNode;
 }
 
-interface StepperBaseProps extends Omit<
+export interface StepperBaseProps extends Omit<
 	HTMLAttributes<HTMLElement>,
 	"children" | "onChange"
 > {

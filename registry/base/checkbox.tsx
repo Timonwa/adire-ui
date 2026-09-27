@@ -21,7 +21,7 @@ const SIZES: Record<
 	"3xl": { box: "size-8", label: "text-2xl", description: "text-xl" },
 };
 
-interface CheckboxBaseProps extends Omit<
+export interface CheckboxBaseProps extends Omit<
 	InputHTMLAttributes<HTMLInputElement>,
 	"size" | "type" | "aria-label"
 > {

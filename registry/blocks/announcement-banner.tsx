@@ -19,7 +19,7 @@ const SIZES: Record<
 	"3xl": { icon: "size-7", dismiss: "lg" },
 };
 
-interface AnnouncementBannerOwnProps extends CardAxes {
+export interface AnnouncementBannerOwnProps extends CardAxes {
 	/** Render nothing when false — see the note on persisting a dismissal. */
 	open?: boolean;
 	/** Shows the dismiss button. Remembering the choice is the app's job. */

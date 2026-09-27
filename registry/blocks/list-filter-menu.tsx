@@ -31,6 +31,8 @@ const FILTER_ICON = (
 	</svg>
 );
 
+export type ListFilterSortOrder = "asc" | "desc";
+
 export interface ListFilterOption {
 	value: string;
 	label: string;
@@ -51,8 +53,8 @@ export interface ListFilterMenuProps {
 	filters: readonly ListFilterGroup[];
 	sortOptions: readonly ListFilterOption[];
 	sortBy: string;
-	sortOrder: "asc" | "desc";
-	onSortChange: (sortBy: string, sortOrder: "asc" | "desc") => void;
+	sortOrder: ListFilterSortOrder;
+	onSortChange: (sortBy: string, sortOrder: ListFilterSortOrder) => void;
 	/** Whether anything is narrowed or re-sorted, so clearing is worth offering. */
 	isDirty: boolean;
 	onReset: () => void;
@@ -157,7 +159,9 @@ export function ListFilterMenu({
 						]}
 						value={sortOrder}
 						disabled={busy}
-						onChange={(value) => onSortChange(sortBy, value as "asc" | "desc")}
+						onChange={(value) =>
+							onSortChange(sortBy, value as ListFilterSortOrder)
+						}
 					/>
 					{isDirty && (
 						<Button

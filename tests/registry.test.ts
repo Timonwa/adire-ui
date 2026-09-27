@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 /* What breaks a consumer's `shadcn add` is invisible locally: a file the manifest names
@@ -214,5 +215,104 @@ describe("the stylesheet structure", () => {
 				.matchAll(/@import "\.\/([^"]+)"/g),
 		].map((match) => match[1]);
 		expect(imports.filter((file) => !ships.has(file))).toEqual([]);
+	});
+});
+
+describe("contracts a consumer can type against", () => {
+	/* A type a component uses but does not export is one a consumer re-declares by
+	   hand, and that copy drifts the moment the component changes. */
+	const modules = sources.filter(
+		(path) => /\.tsx?$/.test(path) && !/\.stories\.tsx$/.test(path),
+	);
+	const exported = (node: ts.Node) =>
+		(ts.getCombinedModifierFlags(node as ts.Declaration) &
+			ts.ModifierFlags.Export) !==
+		0;
+
+	it("exports every type an exported component, prop type or function uses", () => {
+		const hidden: string[] = [];
+		for (const path of modules) {
+			const file = ts.createSourceFile(
+				path,
+				readFileSync(path, "utf8"),
+				ts.ScriptTarget.Latest,
+				true,
+			);
+			const local = new Map<string, ts.Node>();
+			const shown = new Set<string>();
+			for (const statement of file.statements) {
+				if (
+					ts.isInterfaceDeclaration(statement) ||
+					ts.isTypeAliasDeclaration(statement)
+				) {
+					local.set(statement.name.text, statement);
+					if (exported(statement)) shown.add(statement.name.text);
+				}
+				if (
+					ts.isExportDeclaration(statement) &&
+					statement.exportClause &&
+					ts.isNamedExports(statement.exportClause)
+				) {
+					for (const element of statement.exportClause.elements)
+						shown.add(element.name.text);
+				}
+			}
+			const seen = new Set<string>();
+			const walk = (node: ts.Node) => {
+				if (ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName)) {
+					const name = node.typeName.text;
+					if (local.has(name) && !shown.has(name) && !seen.has(name)) {
+						seen.add(name);
+						hidden.push(`${path}: ${name}`);
+						walk(local.get(name) as ts.Node);
+					}
+				}
+				ts.forEachChild(node, walk);
+			};
+			for (const statement of file.statements) {
+				if (!exported(statement)) continue;
+				if (ts.isFunctionDeclaration(statement)) {
+					for (const parameter of statement.parameters)
+						if (parameter.type) walk(parameter.type);
+					if (statement.type) walk(statement.type);
+				}
+				if (
+					ts.isInterfaceDeclaration(statement) ||
+					ts.isTypeAliasDeclaration(statement)
+				)
+					walk(statement);
+			}
+		}
+		expect(hidden).toEqual([]);
+	});
+
+	it("names every set of words a prop accepts", () => {
+		/* "start" | "end" written inline on a prop has no name to import. */
+		const inline: string[] = [];
+		for (const path of modules) {
+			const file = ts.createSourceFile(
+				path,
+				readFileSync(path, "utf8"),
+				ts.ScriptTarget.Latest,
+				true,
+			);
+			const visit = (node: ts.Node, owner?: string) => {
+				const name = ts.isInterfaceDeclaration(node) ? node.name.text : owner;
+				if (
+					name?.endsWith("Props") &&
+					ts.isPropertySignature(node) &&
+					node.type &&
+					ts.isUnionTypeNode(node.type) &&
+					node.type.types.filter(
+						(type) =>
+							ts.isLiteralTypeNode(type) && ts.isStringLiteral(type.literal),
+					).length >= 2
+				)
+					inline.push(`${path}: ${name}.${node.name.getText(file)}`);
+				ts.forEachChild(node, (child) => visit(child, name));
+			};
+			visit(file);
+		}
+		expect(inline).toEqual([]);
 	});
 });

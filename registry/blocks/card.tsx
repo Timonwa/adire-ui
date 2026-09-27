@@ -52,7 +52,7 @@ export interface CardAxes {
 	elevation?: CardElevation;
 }
 
-interface CardOwnProps extends CardAxes {
+export interface CardOwnProps extends CardAxes {
 	children?: ReactNode;
 }
 

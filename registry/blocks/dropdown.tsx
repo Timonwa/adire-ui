@@ -81,7 +81,7 @@ export interface DropdownItem {
 	icon?: ReactNode;
 }
 
-interface DropdownBaseProps extends Omit<
+export interface DropdownBaseProps extends Omit<
 	ButtonHTMLAttributes<HTMLButtonElement>,
 	"value" | "onChange" | "children"
 > {
