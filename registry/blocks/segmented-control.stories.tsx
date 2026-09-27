@@ -67,6 +67,10 @@ const meta = {
 			control: "boolean",
 			description: "Keeps the legend for AT only",
 		},
+		hideOptionLabels: {
+			control: "boolean",
+			description: "Each option shows its icon alone, named by its label",
+		},
 		options: { control: "object" },
 		name: {
 			control: "text",
@@ -168,6 +172,54 @@ export const WithIcons: Story = {
 			{ value: "grid", label: "Grid", icon: <GridIcon /> },
 			{ value: "list", label: "List", icon: <ListIcon /> },
 		],
+	},
+};
+
+/**
+ * Icons alone, for a toolbar with no room for words. Each label stays on as the
+ * option's accessible name and its hover tooltip.
+ */
+export const IconsOnly: Story = {
+	args: {
+		label: "View",
+		hideLabel: true,
+		hideOptionLabels: true,
+		name: "icons-only",
+		defaultValue: "grid",
+		options: [
+			{ value: "grid", label: "Grid", icon: <GridIcon /> },
+			{ value: "list", label: "List", icon: <ListIcon /> },
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const list = canvas.getByRole("radio", { name: "List" });
+		await expect(
+			canvasElement.querySelector(`label[for="${list.id}"]`),
+		).toHaveAttribute("title", "List");
+		await userEvent.click(list);
+		await expect(list).toBeChecked();
+		await expect(canvas.getByRole("radio", { name: "Grid" })).not.toBeChecked();
+	},
+};
+
+/** An option given no icon keeps its text, rather than drawing a blank segment. */
+export const IconsOnlyMissingIcon: Story = {
+	args: {
+		label: "View",
+		hideLabel: true,
+		hideOptionLabels: true,
+		name: "icons-only-missing",
+		defaultValue: "grid",
+		options: [
+			{ value: "grid", label: "Grid", icon: <GridIcon /> },
+			{ value: "table", label: "Table" },
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Table")).not.toHaveClass("sr-only");
+		await expect(canvas.getByText("Grid")).toHaveClass("sr-only");
 	},
 };
 

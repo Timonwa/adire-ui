@@ -100,6 +100,11 @@ export interface SegmentedControlProps extends Omit<
 	label: string;
 	/** Hides the legend visually while keeping it for assistive tech. */
 	hideLabel?: boolean;
+	/**
+	 * Draws each option as its icon alone; the label stays on as the accessible
+	 * name and becomes the option's tooltip. An option with no `icon` keeps its text.
+	 */
+	hideOptionLabels?: boolean;
 	options: SegmentedControlOption[];
 	/**
 	 * Radio group name. Required: it groups the inputs for arrow-key navigation
@@ -132,6 +137,7 @@ export interface SegmentedControlProps extends Omit<
 export function SegmentedControl({
 	label,
 	hideLabel = false,
+	hideOptionLabels = false,
 	options,
 	name,
 	defaultValue,
@@ -174,6 +180,7 @@ export function SegmentedControl({
 			<div
 				className={cn(
 					"inline-flex gap-0.5 bg-neutral-soft",
+					"ring-1 ring-border-strong ring-inset",
 					/* Scrolls rather than wraps — a track split over two lines reads as a
 					   layout bug. */
 					"max-w-full overflow-x-auto scrollbar-none",
@@ -186,6 +193,8 @@ export function SegmentedControl({
 				{options.map((option) => {
 					const id = `${name}-${option.value}`;
 					const checked = controlled ? value === option.value : undefined;
+					/* Without an icon, hiding the text would leave the segment blank. */
+					const iconOnly = hideOptionLabels && Boolean(option.icon);
 
 					return (
 						/* Wrapped per option: peer-* is a sibling selector, so a flat row
@@ -193,9 +202,12 @@ export function SegmentedControl({
 						<span
 							key={option.value}
 							/* min-w-fit, so fullWidth shares out spare space but never squeezes
-							   a label into an ellipsis — the track scrolls instead. */
+							   a label into an ellipsis — the track scrolls instead. `relative`
+							   anchors the sr-only radio here: unanchored, it sits against the
+							   nearest positioned ancestor, and focusing it on click scrolls a
+							   drawer to wherever that lands. */
 							className={cn(
-								"inline-flex",
+								"relative inline-flex",
 								fullWidth ? "min-w-fit flex-1" : "shrink-0",
 							)}
 						>
@@ -217,6 +229,12 @@ export function SegmentedControl({
 							/>
 							<label
 								htmlFor={id}
+								/* Tooltip only: the name comes from the text inside the label. */
+								title={
+									iconOnly && typeof option.label === "string"
+										? option.label
+										: undefined
+								}
 								className={cn(
 									"flex w-full items-center justify-center gap-1.5 whitespace-nowrap font-medium text-nav-item",
 									"transition-colors duration-fast",
@@ -237,7 +255,11 @@ export function SegmentedControl({
 								)}
 							>
 								{option.icon}
-								{option.label}
+								{iconOnly ? (
+									<span className="sr-only">{option.label}</span>
+								) : (
+									option.label
+								)}
 							</label>
 						</span>
 					);
