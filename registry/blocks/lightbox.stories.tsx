@@ -68,7 +68,7 @@ const meta = {
 					}))}
 					label="Adire workshop"
 					rowHeight={120}
-					onOpen={setIndex}
+					onPhotoClick={setIndex}
 				/>
 				<Lightbox
 					{...args}

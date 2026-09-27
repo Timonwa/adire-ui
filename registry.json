@@ -840,7 +840,7 @@
 			"title": "Photo grid",
 			"description": "A gallery in justified rows, the shape Google Photos uses: photos keep their proportions and each row's height is computed so the row fills the width, so nothing is cropped. The partition comes from react-photo-album; this adds the region's name, the tile radius and captions, keyboard-openable tiles, and the library's tokens. It reports which photo was opened — viewing one full-screen is Lightbox's job.",
 			"dependencies": ["react-photo-album"],
-			"registryDependencies": ["@adire/cn", "@adire/scales"],
+			"registryDependencies": ["@adire/cn", "@adire/scales", "@adire/skeleton"],
 			"files": [
 				{
 					"path": "registry/blocks/photo-grid.tsx",

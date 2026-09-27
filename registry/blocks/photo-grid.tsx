@@ -3,6 +3,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { RowsPhotoAlbum } from "react-photo-album";
 import "react-photo-album/rows.css";
+import { Skeleton } from "@/components/ui/base/skeleton";
 import { cn } from "@/lib/utils/cn";
 import {
 	FOCUS_RING,
@@ -37,6 +38,17 @@ export interface Photo {
 	caption?: ReactNode;
 	/** Wider sources for the browser to choose from. */
 	srcSet?: { src: string; width: number; height: number }[];
+	/**
+	 * Locks the tile: it cannot be opened, and it dims. The overlay still renders,
+	 * so the caller says why — a spinner, a badge, whatever the state is.
+	 */
+	disabled?: boolean;
+	/**
+	 * Holds this tile's chrome — its caption and its overlay — open when the pointer
+	 * is elsewhere, for a tile that stays marked. Otherwise both appear on hover and
+	 * on keyboard focus.
+	 */
+	overlayVisible?: boolean;
 }
 
 export interface PhotoGridProps extends Omit<
@@ -54,7 +66,36 @@ export interface PhotoGridProps extends Omit<
 	gap?: PhotoGridGap;
 	radius?: PhotoGridRadius;
 	/** Makes each tile a button reporting its index — wire it to Lightbox yourself. */
-	onOpen?: (index: number) => void;
+	onPhotoClick?: (index: number) => void;
+	/**
+	 * A layer over each tile for your own controls. It ignores pointer events so the
+	 * tile stays openable; an interactive child opts back in with `pointer-events-auto`.
+	 * Shown on hover and on focus over a scrim; `overlayVisible` holds it open.
+	 */
+	renderOverlay?: (photo: Photo, index: number) => ReactNode;
+	/** Bones in the same justified rows. */
+	loading?: boolean;
+	/** Stands in for the grid when there are no photos. */
+	empty?: ReactNode;
+	/**
+	 * Width to partition the rows at until the container has been measured. Without
+	 * it the server renders an empty frame and every photo pops in on hydration,
+	 * since the real width is only knowable in a browser.
+	 */
+	defaultContainerWidth?: number;
+}
+
+/* Keyboard focus as well as hover, so a control the Tab key reaches is one the reader
+   can see — `:focus-visible`, not `:focus-within`, or a control clicked with the mouse
+   holds the overlay open after the pointer has left. A coarse pointer cannot hover at
+   all, so there the controls simply stay. */
+function overlayReveal(photo: Photo): string {
+	return photo.overlayVisible
+		? "opacity-100"
+		: cn(
+				"opacity-0 group-hover:opacity-100",
+				"group-has-[:focus-visible]:opacity-100 pointer-coarse:opacity-100",
+			);
 }
 
 /**
@@ -66,7 +107,7 @@ export interface PhotoGridProps extends Omit<
  * in CSS alone means fixing every row to one height and cropping the difference,
  * which is a tiled grid wearing a gallery's clothes. This component adds what that
  * library leaves to you: the region's name, the tile's radius and captions,
- * keyboard-openable tiles, and our tokens.
+ * keyboard-openable tiles, a per-tile slot for your own controls, and the tokens.
  *
  * It shows pictures and reports which one was opened. Viewing one full-screen is
  * Lightbox's job; a gallery that opens into one is the two of them together.
@@ -77,10 +118,33 @@ export function PhotoGrid({
 	rowHeight = 200,
 	gap = "sm",
 	radius = "md",
-	onOpen,
+	onPhotoClick,
+	renderOverlay,
+	loading = false,
+	empty,
+	defaultContainerWidth = 1024,
 	className,
 	...props
 }: PhotoGridProps) {
+	if (loading) {
+		return (
+			<PhotoGridSkeleton
+				rowHeight={rowHeight}
+				gap={gap}
+				radius={radius}
+				className={className}
+			/>
+		);
+	}
+
+	if (photos.length === 0 && empty) {
+		return (
+			<section aria-label={label} className={className} {...props}>
+				{empty}
+			</section>
+		);
+	}
+
 	return (
 		<section aria-label={label} className={className} {...props}>
 			<RowsPhotoAlbum
@@ -92,14 +156,17 @@ export function PhotoGrid({
 				}))}
 				targetRowHeight={rowHeight}
 				spacing={GAP_PX[gap]}
+				defaultContainerWidth={defaultContainerWidth}
 				/* One row is never made of a single stretched photo just to fill the
 				   width; a short last row is better than a distorted one. */
 				rowConstraints={{ singleRowMaxHeight: rowHeight * 1.5 }}
 				render={{
+					/* A picture with a caption and controls over it is a figure — and it has
+					   to be a flow element either way, since a span may hold no div. */
 					image: ({ alt, ...rest }, { photo, index }) => (
-						<span
+						<figure
 							className={cn(
-								"group relative block size-full overflow-hidden",
+								"group relative m-0 size-full overflow-hidden",
 								RADII[radius],
 							)}
 						>
@@ -108,37 +175,113 @@ export function PhotoGrid({
 								alt={alt}
 								loading="lazy"
 								decoding="async"
-								className="size-full object-cover"
+								className={cn(
+									"size-full object-cover",
+									photo.disabled && "opacity-50",
+								)}
 							/>
 							{photo.caption && (
-								<span
+								<figcaption
 									className={cn(
 										"pointer-events-none absolute inset-x-0 bottom-0 bg-media-scrim p-2 text-on-media text-xs",
-										"opacity-0 transition-opacity duration-fast",
-										"group-hover:opacity-100 group-focus-within:opacity-100",
+										"transition-opacity duration-fast",
+										overlayReveal(photo),
 									)}
 								>
 									{photo.caption}
-								</span>
+								</figcaption>
 							)}
-							{onOpen && (
+							{onPhotoClick && !photo.disabled && (
 								/* A real button over the tile, so the gallery is walkable by Tab
-								   and openable by Enter. The image carries the name. */
+								   and openable by Enter. A pointer, not a zoom cursor: what `onPhotoClick`
+								   does is the caller's, and a route change is as valid an answer as
+								   a viewer. The image carries the name. */
 								<button
 									type="button"
-									onClick={() => onOpen(index)}
+									onClick={() => onPhotoClick(index)}
 									aria-label={alt || undefined}
 									className={cn(
-										"absolute inset-0 cursor-zoom-in",
+										"absolute inset-0 cursor-pointer",
 										FOCUS_RING,
 										RADII[radius],
 									)}
 								/>
 							)}
-						</span>
+							{renderOverlay && (
+								<>
+									{/* The controls sit over a picture of unknown colour, so they
+									    get their own scrim rather than trusting it to be dark. */}
+									<div
+										aria-hidden="true"
+										className={cn(
+											"pointer-events-none absolute inset-0 bg-gradient-to-t from-media-scrim to-transparent",
+											"transition-opacity duration-fast",
+											overlayReveal(photo),
+										)}
+									/>
+									{/* A sibling of the open button, never its parent: a control
+									    nested inside it would be a button within a button, which no
+									    browser exposes to the keyboard. */}
+									<div
+										className={cn(
+											"pointer-events-none absolute inset-0 z-10",
+											"transition-opacity duration-fast",
+											overlayReveal(photo),
+										)}
+									>
+										{renderOverlay(photo, index)}
+									</div>
+								</>
+							)}
+						</figure>
 					),
 				}}
 			/>
 		</section>
+	);
+}
+
+/* Rows of varied-width blocks at one height, standing in for the proportions the real
+   photos will have. Three rows is enough to read as a gallery. */
+const SKELETON_ROWS = [
+	[3, 2, 1.5],
+	[2, 2.5, 1.5],
+	[2.5, 1.5],
+];
+
+export interface PhotoGridSkeletonProps {
+	rowHeight?: number;
+	gap?: PhotoGridGap;
+	radius?: PhotoGridRadius;
+	className?: string;
+}
+
+/** The same justified rows while the set loads. Announce loading on the page, not here. */
+export function PhotoGridSkeleton({
+	rowHeight = 200,
+	gap = "sm",
+	radius = "md",
+	className,
+}: PhotoGridSkeletonProps) {
+	const spacing = GAP_PX[gap];
+	return (
+		<div
+			aria-hidden="true"
+			className={cn("flex flex-col", className)}
+			style={{ gap: spacing }}
+		>
+			{SKELETON_ROWS.map((row, rowIndex) => (
+				<div key={rowIndex} className="flex" style={{ gap: spacing }}>
+					{row.map((flex, cellIndex) => (
+						<div key={cellIndex} style={{ flex }} className="min-w-0">
+							<Skeleton
+								className={cn("w-full", RADII[radius])}
+								style={{ height: rowHeight }}
+							/>
+						</div>
+					))}
+				</div>
+			))}
+		</div>
 	);
 }

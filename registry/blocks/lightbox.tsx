@@ -44,7 +44,7 @@ export interface LightboxProps {
  *
  * Adds the library's tokens, so the chrome matches the app, and an index-driven API:
  * pass the index to open on and `undefined` to close, which is what `photo-grid`'s
- * `onOpen` hands over. Arrow keys move, Escape closes, and focus returns to whatever
+ * `onPhotoClick` hands over. Arrow keys move, Escape closes, and focus returns to whatever
  * opened it.
  */
 export function Lightbox({
