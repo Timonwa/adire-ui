@@ -31,7 +31,8 @@
    ramp: bg-primary-500, text-secondary-700, border-foundation-200, …
    ============================================================ */
 @theme {
-	/* Fonts — expose the custom properties from your font loader (e.g. next/font).
+	/* Fonts — set --font-family, --font-family-display and --font-family-mono
+	   from your font loader or your own CSS.
 	   --font-display exists so headings can take a display face; it falls back to
 	   the sans stack until an app sets one. */
 	--font-sans:

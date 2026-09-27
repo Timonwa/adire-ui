@@ -574,7 +574,7 @@
 			"name": "accordion",
 			"type": "registry:ui",
 			"title": "Accordion",
-			"description": "Disclosure panels built on native <details>/<summary> — keyboard, focus and expanded/collapsed announcement come from the element itself. Data-driven Accordion plus AccordionItem for hand composition; `exclusive` limits it to one open panel using the native name attribute. No client boundary, so an FAQ stays a server component.",
+			"description": "Disclosure panels built on native <details>/<summary> — keyboard, focus and expanded/collapsed announcement come from the element itself. Data-driven Accordion plus AccordionItem for hand composition; `exclusive` limits it to one open panel using the native name attribute. No client boundary, so where server components exist, an FAQ stays one.",
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
@@ -694,7 +694,7 @@
 			"name": "link",
 			"type": "registry:ui",
 			"title": "Link",
-			"description": "The one seam every internal link in the library routes through — Button, IconButton, Card, Breadcrumbs and TabsNav all render it. Set your router once with LinkProvider in your own root layout and the whole set follows — not by editing this file, which any install that renders Link rewrites. A plain <a> to an internal route costs a full page reload; offsite destinations use external-link, where a router adds nothing. Variants: none (the default, for components that pass their own className), primary for a link in prose, and secondary.",
+			"description": "The one seam every internal link in the library routes through — Button, IconButton, Card, Breadcrumbs and TabsNav all render it. Set your router once with LinkProvider near the root of your app and the whole set follows (routers differ: for example, Next.js's link works as it is, while React Router's takes `to` and needs a two-line wrapper) — not by editing this file, which any install that renders Link rewrites. A plain <a> to an internal route costs a full page reload; offsite destinations use external-link, where a router adds nothing. Variants: none (the default, for components that pass their own className), primary for a link in prose, and secondary.",
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
@@ -1372,7 +1372,7 @@
 			"name": "error-state",
 			"type": "registry:ui",
 			"title": "Error state",
-			"description": "Stands in for content that failed to load — the fallback you render from an error boundary, not the boundary itself (Next.js generates one per route segment in error.tsx; pass its reset as onRetry). Owns a danger icon badge, the retry button, a native disclosure for the stack or request id, and a polite live region by default. Text details copy to the clipboard in one click.",
+			"description": "Stands in for content that failed to load — the fallback you render from an error boundary, not the boundary itself (use your framework's — Next.js's error.tsx, React Router's errorElement — or react-error-boundary, and pass its reset as onRetry). Owns a danger icon badge, the retry button, a native disclosure for the stack or request id, and a polite live region by default. Text details copy to the clipboard in one click.",
 			"registryDependencies": [
 				"@adire/button",
 				"@adire/cn",

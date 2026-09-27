@@ -10,19 +10,21 @@ export type { LinkVariant };
 /**
  * The one seam every internal link in the library routes through — Button,
  * IconButton, Card, Breadcrumbs and TabsNav all render this. Set your router once,
- * in your own root layout, and the whole set follows:
+ * near the root of your app, and the whole set follows:
  *
- *     import NextLink from "next/link";
- *     <LinkProvider component={NextLink}>{children}</LinkProvider>
+ *     <LinkProvider component={RouterLink}>{children}</LinkProvider>
  *
- * In your layout, not in this file: installing anything that renders Link
+ * The component receives `href`. Routers differ: Next.js's link takes `href` as it
+ * is, while one that takes `to` — for example React Router's — needs a two-line
+ * wrapper that passes one as the other.
+ * At your app's root, not in this file: installing anything that renders Link
  * reinstalls this file, and a router set here would go with it. A plain `<a>` to an
  * internal route costs a full page reload; offsite destinations use ExternalLink.
  */
 const LinkComponentContext = createContext<ElementType>("a");
 
 export interface LinkProviderProps {
-	/** Your router's link — `next/link`, React Router's `Link`. */
+	/** Your router's link. It is given `href`, so wrap one that expects `to`. */
 	component: ElementType;
 	children: ReactNode;
 }

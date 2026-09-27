@@ -13,8 +13,9 @@ export interface ThemeScriptProps {
 
 /**
  * Sets [data-mode] on <html> BEFORE first paint, so a dark-mode visitor never
- * sees a white flash. Render it in <head> (Next.js: in the root layout) —
- * anything that runs after hydration is already too late.
+ * sees a white flash. Render it in <head> — anything that runs after hydration
+ * is already too late. In a client-only app, React renders after the first paint,
+ * so inline this script in index.html's <head> instead.
  *
  * The toggle itself is app state; this only resolves the initial value.
  */
