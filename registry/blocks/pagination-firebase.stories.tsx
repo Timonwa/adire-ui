@@ -126,32 +126,35 @@ export const RealLinks: Story = {
 	},
 };
 
-const EVENTS = Array.from({ length: 47 }, (_, index) => `Event ${index + 1}`);
+const PALETTES = Array.from(
+	{ length: 47 },
+	(_, index) => `Palette ${index + 1}`,
+);
 const PAGE_SIZE = 10;
 
 function CursorList() {
 	/* Stands in for a cursor-paged fetch: the page index lives here, not in the control. */
 	const [page, setPage] = useState(0);
-	const lastPage = Math.ceil(EVENTS.length / PAGE_SIZE) - 1;
+	const lastPage = Math.ceil(PALETTES.length / PAGE_SIZE) - 1;
 	const targets: Record<CursorDirection, number> = {
 		first: 0,
 		previous: Math.max(0, page - 1),
 		next: Math.min(lastPage, page + 1),
 		last: lastPage,
 	};
-	const visible = EVENTS.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+	const visible = PALETTES.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 	return (
 		<div className="flex w-96 max-w-full flex-col gap-3">
 			<ul className="grid gap-1 text-sm text-text">
-				{visible.map((event) => (
-					<li key={event}>{event}</li>
+				{visible.map((palette) => (
+					<li key={palette}>{palette}</li>
 				))}
 			</ul>
 			<Pagination
 				variant="edges"
 				hasPrevious={page > 0}
 				hasNext={page < lastPage}
-				summary={`${page * PAGE_SIZE + 1}–${page * PAGE_SIZE + visible.length} of ${EVENTS.length}`}
+				summary={`${page * PAGE_SIZE + 1}–${page * PAGE_SIZE + visible.length} of ${PALETTES.length}`}
 				onNavigate={(direction) => setPage(targets[direction])}
 			/>
 		</div>
