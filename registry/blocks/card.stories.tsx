@@ -150,6 +150,15 @@ export const VariantsAndTones: Story = {
 			))}
 		</div>
 	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		for (const tone of TONES) {
+			const card = canvas.getByText(`outline · ${tone}`);
+			await expect(getComputedStyle(card).backgroundColor).not.toBe(
+				"rgba(0, 0, 0, 0)",
+			);
+		}
+	},
 };
 
 /**

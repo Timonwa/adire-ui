@@ -372,14 +372,16 @@ export const SURFACE_TONES: Record<PassiveVariant, Record<Tone, string>> = {
 		danger: "bg-danger-soft text-danger-text",
 		info: "bg-info-soft text-info-text",
 	},
+	/* Filled with the surface, so an outline card on a tinted page reads as a card
+	   rather than a rule drawn around its content. */
 	outline: {
-		primary: "border border-accent text-text",
-		secondary: "border border-secondary text-text",
-		neutral: "border border-card-border text-text",
-		success: "border border-success text-text",
-		warning: "border border-warning-border text-text",
-		danger: "border border-danger text-text",
-		info: "border border-info text-text",
+		primary: "border border-accent bg-surface text-text",
+		secondary: "border border-secondary bg-surface text-text",
+		neutral: "border border-card-border bg-surface text-text",
+		success: "border border-success bg-surface text-text",
+		warning: "border border-warning-border bg-surface text-text",
+		danger: "border border-danger bg-surface text-text",
+		info: "border border-info bg-surface text-text",
 	},
 };
 
