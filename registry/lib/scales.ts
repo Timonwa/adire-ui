@@ -1,3 +1,8 @@
+export const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const; // The size ladder, smallest first.
+
+/* The shadcn CLI drops every comment above a file's first line of code, so the
+   file opens with SIZES and its explanation follows. */
+
 /**
  * Every vocabulary the components share: what each prop word means in classes.
  *
@@ -25,9 +30,6 @@
  * map — `Exclude<Radius, "full">` keeps one vocabulary and makes the unwanted value a
  * type error.
  */
-
-/** The size ladder every sized component answers to, smallest first. */
-export const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
 export type Size = (typeof SIZES)[number];
 
 /** Tone families, in the order they appear in the docs. */

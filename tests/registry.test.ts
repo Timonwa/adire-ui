@@ -182,3 +182,14 @@ describe("the built output is current", () => {
 		expect(stale).toEqual([]);
 	});
 });
+
+describe("files survive the install", () => {
+	it("opens every script with code, not a comment", () => {
+		/* The shadcn CLI drops every comment above a file's first line of code, so a
+		   header placed there never reaches the consumer (shadcn-ui/ui#9206). */
+		const openers = [...shipped.keys()]
+			.filter((path) => /\.tsx?$/.test(path))
+			.filter((path) => /^\s*(\/\*|\/\/)/.test(readFileSync(path, "utf8")));
+		expect(openers).toEqual([]);
+	});
+});
