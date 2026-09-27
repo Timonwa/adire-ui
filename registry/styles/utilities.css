@@ -125,7 +125,9 @@
 	will-change: transform;
 }
 
-/* Hover lift for interactive cards. */
+/* Hover lift for interactive cards. Set `--hover-border-color` on the element to
+   keep a card that carries its own colour — a tone bar drawn with `border-s-*` —
+   instead of having the accent repaint every side. */
 @utility hover-lift {
 	transition:
 		transform var(--duration-slow) var(--ease-out-expo),
@@ -137,11 +139,19 @@
 	&:hover {
 		transform: translateY(-2px);
 		box-shadow: var(--shadow-hover);
-		border-color: var(--color-accent);
+		border-color: var(--hover-border-color, var(--color-accent));
 	}
 
 	&:active {
 		transform: translateY(0);
 		transition-duration: var(--duration-fast);
+	}
+
+	/* A card that cannot be an anchor itself — it holds a button — stretches a
+	   link over its face instead. The ring belongs on the card, not on the word
+	   the link wraps. */
+	&:has(a:focus-visible) {
+		outline: 2px solid var(--color-border-focus);
+		outline-offset: 2px;
 	}
 }
