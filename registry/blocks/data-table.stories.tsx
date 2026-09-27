@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import {
 	DataTable,
+	DataTableSkeleton,
 	type DataColumn,
 	type DataTableRadius,
 	type DataTableProps,
@@ -137,6 +138,14 @@ const meta = {
 			description: "Cell padding and text size — the table's density",
 		},
 		striped: { control: "boolean", description: "Tints alternate rows" },
+		className: {
+			control: "text",
+			description: "Classes for the component — the table and its paging bar",
+		},
+		tableClassName: {
+			control: "text",
+			description: "Classes for the <table> alone",
+		},
 		borders: {
 			control: "inline-radio",
 			options: ["none", "rows", "all"],
@@ -164,6 +173,10 @@ const meta = {
 		selectAllLabel: {
 			control: "text",
 			description: "Names the header checkbox that selects every row",
+		},
+		disableSelection: {
+			control: false,
+			description: "Why a row cannot be selected, or nothing when it can",
 		},
 		rowActions: { control: false, description: "Controls for one row" },
 		rowHref: { control: false, description: "Makes each row open a page" },
@@ -331,6 +344,36 @@ export const Selection: Story = {
 };
 
 /**
+ * A row that cannot be taken keeps its checkbox — disabled, and named with the reason —
+ * and select-all passes over it.
+ */
+export const SomeRowsCannotBeSelected: Story = {
+	args: {
+		selectedIds: [],
+		rowLabel: (palette: Palette) => `Select ${palette.name}`,
+		onSelectionChange: fn(),
+		disableSelection: (palette: Palette) =>
+			palette.status === "archived"
+				? "Archived palettes cannot be refunded"
+				: undefined,
+	},
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		const starch = canvas.getByRole("checkbox", {
+			name: "Select Starch — Archived palettes cannot be refunded",
+		});
+		await expect(starch).toHaveAttribute("aria-disabled", "true");
+		await userEvent.click(starch);
+		await expect(args.onSelectionChange).not.toHaveBeenCalled();
+
+		await userEvent.click(
+			canvas.getByRole("checkbox", { name: "Select all rows" }),
+		);
+		await expect(args.onSelectionChange).toHaveBeenCalledWith(["1", "2", "3"]);
+	},
+};
+
+/**
  * The table owns the actions column, its hidden header and its alignment; the
  * controls are yours. Each is named per row, so a screen reader does not hear
  * four buttons called "Edit".
@@ -369,6 +412,26 @@ export const Loading: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByRole("status")).toHaveTextContent("Loading rows…");
+		await expect(canvas.queryByRole("table")).toBeNull();
+	},
+};
+
+/**
+ * The table's own shape while the rows load, for a Suspense fallback or a first
+ * fetch: the same widths and density as the table it stands in for, so nothing
+ * shifts when the rows arrive. Bones only — no header text, no rules — because a
+ * skeleton that half-renders reads as a table that failed to load. `Loading` is
+ * the other one: a spinner, for when the columns are not to hand.
+ */
+export const Skeleton: Story = {
+	render: () => <DataTableSkeleton columns={COLUMNS} rowActions />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		/* Bones only: nothing the real table says is spelled out here, so the
+		   wait never reads as a table that arrived with its data missing. */
+		await expect(canvas.queryByText("Palette")).toBeNull();
+		/* Decoration throughout: the whole thing is hidden from assistive tech,
+		   which hears the region's aria-busy instead. */
 		await expect(canvas.queryByRole("table")).toBeNull();
 	},
 };

@@ -11,6 +11,8 @@ import {
 } from "@/lib/utils/scales";
 import { Checkbox } from "@/components/ui/base/checkbox";
 import { Link } from "@/components/ui/base/link";
+import { Skeleton } from "@/components/ui/base/skeleton";
+import { Tooltip } from "@/components/ui/blocks/tooltip";
 import { BusyWrap, type BusyProps } from "@/components/ui/blocks/busy-shared";
 import { EmptyState } from "@/components/ui/blocks/empty-state";
 import type {
@@ -110,6 +112,9 @@ const PAGINATION_SIZES: Record<DataTableSize, PaginationSize> = {
 	"3xl": "xl",
 };
 
+/* Cycled through the skeleton's cells so the bars land at different lengths. */
+const SKELETON_CELL_WIDTHS = ["w-3/4", "w-1/2", "w-5/6", "w-2/3", "w-2/5"];
+
 /* aria-sort belongs on the header cell and takes these exact values. */
 const ARIA_SORT: Record<SortDirection, "ascending" | "descending"> = {
 	asc: "ascending",
@@ -188,6 +193,12 @@ interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
 	rowHref?: (row: Row) => string;
 	/** Router link for the row links; the default lives in link.tsx. */
 	linkAs?: ElementType;
+	/**
+	 * Classes for the `<table>` itself. `className` styles the component — the box
+	 * holding the table and the paging bar together — so a background or a border
+	 * there covers both, which is almost always what a caller means.
+	 */
+	tableClassName?: string;
 }
 
 type DataTableSelection<Row> =
@@ -196,6 +207,7 @@ type DataTableSelection<Row> =
 			onSelectionChange?: never;
 			rowLabel?: never;
 			selectAllLabel?: never;
+			disableSelection?: never;
 	  }
 	| {
 			selectedIds: string[];
@@ -206,6 +218,12 @@ type DataTableSelection<Row> =
 			 */
 			rowLabel: (row: Row) => string;
 			selectAllLabel?: string;
+			/**
+			 * Why a row cannot be selected, or nothing when it can. A row with a reason
+			 * keeps its checkbox — disabled, carrying the reason as its name — rather
+			 * than losing it, so the reader learns the rule instead of wondering.
+			 */
+			disableSelection?: (row: Row) => string | undefined;
 	  };
 
 export type DataTableProps<Row> = DataTableBaseProps<Row> &
@@ -264,7 +282,9 @@ export function DataTable<Row>({
 	onSelectionChange,
 	rowLabel,
 	selectAllLabel = "Select all rows",
+	disableSelection,
 	className,
+	tableClassName,
 	...props
 }: DataTableProps<Row>) {
 	const sizes = SIZES[size];
@@ -281,8 +301,9 @@ export function DataTable<Row>({
 	const pageRows = paging.visible;
 	const selectable = selectedIds !== undefined;
 	const selected = new Set(selectedIds ?? []);
-	/* Select-all covers the page on screen, not rows the reader cannot see. */
-	const allIds = pageRows.map(rowKey);
+	/* Select-all covers the page on screen, not rows the reader cannot see, and
+	   not rows it is not allowed to take. */
+	const allIds = pageRows.filter((row) => !disableSelection?.(row)).map(rowKey);
 	const allSelected =
 		pageRows.length > 0 && allIds.every((id) => selected.has(id));
 	const someSelected = allIds.some((id) => selected.has(id));
@@ -349,6 +370,7 @@ export function DataTable<Row>({
 					"overflow-clip",
 					RADII[radius],
 					borders === "all" && "border border-border-strong",
+					className,
 				)}
 			>
 				<div
@@ -383,7 +405,7 @@ export function DataTable<Row>({
 					   header shows a second rule and borders="none" still shows lines. */
 							"[&_td]:border-0 [&_th]:border-0",
 							TEXT_DENSE[size],
-							className,
+							tableClassName,
 						)}
 						{...props}
 					>
@@ -398,7 +420,7 @@ export function DataTable<Row>({
 										style={column.width ? { width: column.width } : undefined}
 									/>
 								))}
-								{rowActions && <col className="w-0" />}
+								{rowActions && <col className="w-12" />}
 							</colgroup>
 						)}
 
@@ -514,7 +536,7 @@ export function DataTable<Row>({
 									<th
 										scope="col"
 										className={cn(
-											"w-0",
+											"w-12",
 											sizes.cell,
 											stickyHeader && "sticky top-0 bg-bg",
 											headerFilled && "bg-bg-inset",
@@ -551,10 +573,11 @@ export function DataTable<Row>({
 									>
 										{selectable && (
 											<td className={cn(sizes.cell, "relative z-10 w-0")}>
-												<Checkbox
-													aria-label={rowLabel(row)}
+												<SelectionCheckbox
+													label={rowLabel(row)}
+													reason={disableSelection?.(row)}
 													checked={isSelected}
-													onChange={() => toggleRow(id)}
+													onToggle={() => toggleRow(id)}
 												/>
 											</td>
 										)}
@@ -636,7 +659,7 @@ export function DataTable<Row>({
 											{column.footer?.(rows)}
 										</td>
 									))}
-									{rowActions && <td className={cn(sizes.cell, "w-0")} />}
+									{rowActions && <td className={cn(sizes.cell, "w-12")} />}
 								</tr>
 							</tfoot>
 						)}
@@ -645,5 +668,161 @@ export function DataTable<Row>({
 				{pageBar}
 			</div>
 		</BusyWrap>
+	);
+}
+
+/**
+ * A row's checkbox, or the same checkbox saying why it cannot be ticked.
+ * `aria-disabled` rather than `disabled`: a disabled control takes no pointer or
+ * focus, so the tooltip explaining it would never open.
+ */
+function SelectionCheckbox({
+	label,
+	reason,
+	checked,
+	onToggle,
+}: {
+	label: string;
+	reason: string | undefined;
+	checked: boolean;
+	onToggle: () => void;
+}) {
+	if (!reason) {
+		return (
+			<Checkbox aria-label={label} checked={checked} onChange={onToggle} />
+		);
+	}
+	return (
+		<Tooltip content={reason}>
+			<Checkbox
+				aria-label={`${label} — ${reason}`}
+				aria-disabled="true"
+				checked={false}
+				readOnly
+				className="cursor-not-allowed opacity-50"
+			/>
+		</Tooltip>
+	);
+}
+
+/**
+ * Only what a skeleton needs from a column. `DataColumn` satisfies it, so a
+ * caller passes the very same array the table will get and the two line up
+ * instead of approximating each other.
+ */
+export interface DataTableSkeletonColumn {
+	header?: ReactNode;
+	width?: string;
+	align?: "start" | "end";
+}
+
+export interface DataTableSkeletonProps {
+	columns: DataTableSkeletonColumn[];
+	rows?: number;
+	size?: DataTableSize;
+	/** Reserves the actions column, so nothing shifts sideways when it arrives. */
+	rowActions?: boolean;
+	/** Reserves the paging bar, so the list does not grow a row on arrival. */
+	pageBar?: boolean;
+	className?: string;
+}
+
+/**
+ * The table's shape while its rows load, drawn in skeleton blocks alone — no
+ * header text, no dividers. Same widths and density as the table it stands in
+ * for, so nothing moves when the rows arrive. Announce loading on the region.
+ */
+export function DataTableSkeleton({
+	columns,
+	rows = 5,
+	size = "md",
+	rowActions = false,
+	pageBar = true,
+	className,
+}: DataTableSkeletonProps) {
+	const sizes = SIZES[size];
+	const fixed = columns.some((column) => column.width);
+
+	return (
+		<div aria-hidden="true" className={cn("overflow-clip", className)}>
+			<div className="max-w-full overflow-x-auto">
+				<table
+					className={cn(
+						"w-full border-collapse",
+						fixed && "table-fixed",
+						"[&_td]:border-0 [&_th]:border-0",
+						TEXT_DENSE[size],
+					)}
+				>
+					{fixed && (
+						<colgroup>
+							{columns.map((column, index) => (
+								<col
+									key={index}
+									style={column.width ? { width: column.width } : undefined}
+								/>
+							))}
+							{rowActions && <col className="w-12" />}
+						</colgroup>
+					)}
+
+					<thead>
+						<tr>
+							{columns.map((column, index) => (
+								<th key={index} scope="col" className={sizes.cell}>
+									<Skeleton
+										shape="text"
+										className={cn("w-1/3", column.align === "end" && "ms-auto")}
+									/>
+								</th>
+							))}
+							{rowActions && (
+								<th scope="col" className={cn("w-12", sizes.cell)} />
+							)}
+						</tr>
+					</thead>
+
+					<tbody>
+						{Array.from({ length: rows }, (_, row) => (
+							<tr key={row}>
+								{columns.map((column, index) => (
+									<td key={index} className={sizes.cell}>
+										<Skeleton
+											shape="text"
+											className={cn(
+												/* Uneven on purpose: equal bars read as a grid of
+												   boxes rather than as text waiting to arrive. */
+												SKELETON_CELL_WIDTHS[
+													(row + index) % SKELETON_CELL_WIDTHS.length
+												],
+												column.align === "end" && "ms-auto",
+											)}
+										/>
+									</td>
+								))}
+								{rowActions && (
+									<td className={cn(sizes.cell, "w-12")}>
+										<Skeleton shape="rect" className="ms-auto size-7" />
+									</td>
+								)}
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+
+			{pageBar && (
+				<div
+					className={cn(
+						"flex flex-wrap items-center justify-between gap-3",
+						sizes.cell,
+						TEXT_DENSE[size],
+					)}
+				>
+					<Skeleton shape="text" className="w-28" />
+					<Skeleton shape="rect" className="h-8 w-20" />
+				</div>
+			)}
+		</div>
 	);
 }

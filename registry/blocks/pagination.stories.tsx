@@ -61,6 +61,8 @@ const meta = {
 		label: { control: "text", description: "Names the nav landmark" },
 		previousLabel: { control: "text" },
 		nextLabel: { control: "text" },
+		firstLabel: { control: "text", description: "Edges shape" },
+		lastLabel: { control: "text", description: "Edges shape" },
 		summary: { control: false, description: "Wording for the compact summary" },
 		showSummary: {
 			control: "boolean",
@@ -265,6 +267,38 @@ export const NumbersLongRunIsElided: Story = {
 /** More neighbours around the current page, for a wide container. */
 export const NumbersMoreSiblings: Story = {
 	args: { variant: "numbers", page: 50, pageCount: 100, siblingCount: 3 },
+};
+
+/**
+ * First and last as double chevrons outside the steps, around the summary — for a long
+ * list where the ends matter more than any page between.
+ */
+export const EdgesShape: Story = {
+	args: { variant: "edges" },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Last page" }));
+		await expect(args.onPageChange).toHaveBeenCalledWith(20);
+		await userEvent.click(canvas.getByRole("button", { name: "First page" }));
+		await expect(args.onPageChange).toHaveBeenCalledWith(1);
+	},
+};
+
+/** At an end, the control for that end is a dead end too. */
+export const EdgesAtTheStart: Story = {
+	args: { variant: "edges", page: 1 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.queryByRole("button", { name: "First page" }),
+		).toBeNull();
+		await expect(
+			canvas.queryByRole("button", { name: "Previous page" }),
+		).toBeNull();
+		await expect(
+			canvas.getByRole("button", { name: "Last page" }),
+		).toBeVisible();
+	},
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────

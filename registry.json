@@ -752,7 +752,7 @@
 			"name": "data-table",
 			"type": "registry:ui",
 			"title": "Data table",
-			"description": "Tabular data in a real table: a caption that names it (hidden by default — a caption is the table's accessible name, not a title), headers scoped to their column, aria-sort on the sorted one, an opt-in row-header column, and a real tfoot for totals. It never sorts and never selects: onSortChange cycles unsorted → ascending → descending → unsorted and onSelectionChange reports intent, so a server-paginated table sorts on the server rather than reordering one page. Selection carries select-all with an indeterminate state, an announced count, and a type that requires a per-row label. rowHref makes each row open a page through a real link stretched across it, so ⌘-click and copy-link work and a control in the row never follows it. Cells hold one line and the table scrolls; size is the density; striped, borders, header and footer fills, sticky header with maxHeight, and rowActions where the table owns the column and you own the controls.",
+			"description": "Tabular data in a real table: a caption that names it (hidden by default — a caption is the table's accessible name, not a title), headers scoped to their column, aria-sort on the sorted one, an opt-in row-header column, and a real tfoot for totals. It never sorts and never selects: onSortChange cycles unsorted → ascending → descending → unsorted and onSelectionChange reports intent, so a server-paginated table sorts on the server rather than reordering one page. Selection carries select-all with an indeterminate state, an announced count, and a type that requires a per-row label. rowHref makes each row open a page through a real link stretched across it, so ⌘-click and copy-link work and a control in the row never follows it. Cells hold one line and the table scrolls; size is the density; striped, borders, header and footer fills, sticky header with maxHeight, and rowActions where the table owns the column and you own the controls. Ships DataTableSkeleton beside it: the table's own shape while its rows load, drawn in skeleton blocks at the same widths and density, so a Suspense fallback lines up with the table that replaces it.",
 			"registryDependencies": [
 				"@adire/busy-shared",
 				"@adire/checkbox",
@@ -761,7 +761,9 @@
 				"@adire/link",
 				"@adire/loading-state",
 				"@adire/paged-shared",
-				"@adire/scales"
+				"@adire/scales",
+				"@adire/skeleton",
+				"@adire/tooltip"
 			],
 			"files": [
 				{
@@ -1954,6 +1956,138 @@
 					"path": "registry/blocks/lightbox.stories.tsx",
 					"type": "registry:file",
 					"target": "@ui/blocks/lightbox.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "pagination-firebase",
+			"type": "registry:ui",
+			"title": "Pagination (Firebase)",
+			"description": "Cursor pagination for a Firestore-backed list: first/previous/next/last as directions rather than page numbers, because a cursor knows only where it is, not how far along. Same variants, sizes and link/callback modes as the offset one.",
+			"registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
+			"files": [
+				{
+					"path": "registry/blocks/pagination-firebase.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/pagination-firebase.tsx"
+				}
+			]
+		},
+		{
+			"name": "paged-firebase-shared",
+			"type": "registry:ui",
+			"title": "Paging, Firebase (shared)",
+			"description": "The paging the Firebase data-table and data-grid both run on: usePaging with cursor flags instead of a row count, and the PageBar it renders. Installed with either; not meant to be used directly.",
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/dropdown",
+				"@adire/pagination-firebase"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/paged-firebase-shared.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/paged-firebase-shared.tsx"
+				}
+			]
+		},
+		{
+			"name": "data-grid-firebase",
+			"type": "registry:ui",
+			"title": "Data grid (Firebase)",
+			"description": "The data-grid for a Firestore-backed list: identical in every way but its paging, which reports direction and two flags rather than a page number and a total, because a cursor query has no count.",
+			"registryDependencies": [
+				"@adire/busy-shared",
+				"@adire/cn",
+				"@adire/empty-state",
+				"@adire/loading-state",
+				"@adire/paged-firebase-shared",
+				"@adire/scales"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/data-grid-firebase.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/data-grid.tsx"
+				}
+			]
+		},
+		{
+			"name": "data-table-firebase",
+			"type": "registry:ui",
+			"title": "Data table (Firebase)",
+			"description": "The data-table for a Firestore-backed list: identical in every way but its paging, which reports direction and two flags rather than a page number and a total, because a cursor query has no count.",
+			"registryDependencies": [
+				"@adire/busy-shared",
+				"@adire/checkbox",
+				"@adire/cn",
+				"@adire/empty-state",
+				"@adire/link",
+				"@adire/loading-state",
+				"@adire/paged-firebase-shared",
+				"@adire/scales",
+				"@adire/skeleton",
+				"@adire/tooltip"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/data-table-firebase.tsx",
+					"type": "registry:ui",
+					"target": "@ui/blocks/data-table.tsx"
+				}
+			]
+		},
+		{
+			"name": "data-table-firebase-story",
+			"type": "registry:item",
+			"title": "Data table (Firebase) — Storybook story",
+			"description": "Optional: the DataTable story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": [
+				"@adire/badge",
+				"@adire/button",
+				"@adire/data-table-firebase"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/data-table-firebase.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/data-table.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "data-grid-firebase-story",
+			"type": "registry:item",
+			"title": "Data grid (Firebase) — Storybook story",
+			"description": "Optional: the DataGrid story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": [
+				"@adire/badge",
+				"@adire/card",
+				"@adire/data-grid-firebase",
+				"@adire/skeleton"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/data-grid-firebase.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/data-grid.stories.tsx"
+				}
+			]
+		},
+		{
+			"name": "pagination-firebase-story",
+			"type": "registry:item",
+			"title": "Pagination (Firebase) — Storybook story",
+			"description": "Optional: the Pagination story with interaction tests, for projects that run Storybook.",
+			"registryDependencies": [
+				"@adire/data-table",
+				"@adire/pagination-firebase"
+			],
+			"files": [
+				{
+					"path": "registry/blocks/pagination-firebase.stories.tsx",
+					"type": "registry:file",
+					"target": "@ui/blocks/pagination-firebase.stories.tsx"
 				}
 			]
 		}

@@ -2,6 +2,7 @@ import type { ElementType, HTMLAttributes } from "react";
 import { Link } from "@/components/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import {
+	DISABLED,
 	FOCUS_RING,
 	RADII,
 	TEXT_DENSE,
@@ -20,8 +21,15 @@ export type PaginationSize = Size;
  * - `summary` — chevrons around "Page 4 of 20". The same idea, narrower.
  * - `numbers` — every page reachable in one click. Needs the most room, and needs
  *   a page count, which costs the server a COUNT over the whole filtered set.
+ * - `edges` — first and last as double chevrons outside previous and next, around the
+ *   summary. For a long list where the ends matter more than any page in between.
  */
-export const PAGINATION_VARIANTS = ["worded", "summary", "numbers"] as const;
+export const PAGINATION_VARIANTS = [
+	"worded",
+	"summary",
+	"numbers",
+	"edges",
+] as const;
 export type PaginationVariant = (typeof PAGINATION_VARIANTS)[number];
 export type PaginationRadius = Radius;
 
@@ -72,10 +80,24 @@ const ITEM_IDLE =
 /* The current page is filled, not merely tinted: it is the one item you cannot
    navigate to, so it should not look like the others. */
 const ITEM_CURRENT = "bg-accent text-on-accent";
-const ITEM_DISABLED = "text-subtle";
+/* Dimmed like every unavailable control, not only recoloured: a theme's subtle text can
+   sit too close to the live colour to read as a dead end on its own. */
+const ITEM_DISABLED = `text-subtle ${DISABLED}`;
 
 const CHEVRON_LEFT = <path d="m15 18-6-6 6-6" />;
 const CHEVRON_RIGHT = <path d="m9 18 6-6-6-6" />;
+const CHEVRONS_LEFT = (
+	<>
+		<path d="m11 17-5-5 5-5" />
+		<path d="m18 17-5-5 5-5" />
+	</>
+);
+const CHEVRONS_RIGHT = (
+	<>
+		<path d="m6 17 5-5-5-5" />
+		<path d="m13 17 5-5-5-5" />
+	</>
+);
 
 /** A gap in the run of pages, rendered as an ellipsis. */
 export type PageItem = number | "gap-start" | "gap-end";
@@ -144,9 +166,12 @@ interface PaginationBaseProps extends Omit<
 	variant?: PaginationVariant;
 	/** Wording for the compact summary. */
 	summary?: (page: number, pageCount: number) => string;
-	/** Accessible names for the edges, in every shape. */
+	/** Accessible names for the steps, in every shape. */
 	previousLabel?: string;
 	nextLabel?: string;
+	/** Accessible names for the ends, in the `edges` shape. */
+	firstLabel?: string;
+	lastLabel?: string;
 	/** Visible wording in the `worded` shape. */
 	previousWord?: string;
 	nextWord?: string;
@@ -189,6 +214,8 @@ export function Pagination({
 	summary = (current, total) => `Page ${current} of ${total}`,
 	previousLabel = "Previous page",
 	nextLabel = "Next page",
+	firstLabel = "First page",
+	lastLabel = "Last page",
 	previousWord = "Previous",
 	nextWord = "Next",
 	pageLabel = (target) => `Go to page ${target}`,
@@ -215,7 +242,9 @@ export function Pagination({
 		icon: typeof CHEVRON_LEFT,
 		word?: string,
 	) => {
-		const disabled = target < 1 || target > pageCount;
+		/* An end is a dead end when it is the page already shown, not only when it is
+		   out of range: "first" from page one goes nowhere. */
+		const disabled = target < 1 || target > pageCount || target === clamped;
 		const chevron = (
 			<svg
 				viewBox="0 0 24 24"
@@ -300,6 +329,7 @@ export function Pagination({
 					sizes.gap,
 				)}
 			>
+				{variant === "edges" && <li>{step(1, firstLabel, CHEVRONS_LEFT)}</li>}
 				<li>
 					{step(
 						clamped - 1,
@@ -392,6 +422,9 @@ export function Pagination({
 						variant === "worded" ? nextWord : undefined,
 					)}
 				</li>
+				{variant === "edges" && (
+					<li>{step(pageCount, lastLabel, CHEVRONS_RIGHT)}</li>
+				)}
 			</ul>
 		</nav>
 	);
