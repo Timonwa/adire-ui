@@ -162,7 +162,7 @@ None — single package.
 
 - **`.github/workflows/ci.yml`** — on every PR and push to `main`: `pnpm verify` (with Playwright's Chromium for the story tests), then fails if `r/` or `tokens/` differ from the build.
 - **`.github/workflows/pr-title.yml`** — a PR title must be a Conventional Commit, because a squash merge makes it the commit message.
-- **`.github/workflows/release.yml`** — release-please keeps a release PR open from the Conventional Commits on `main`; merging it bumps `package.json`, updates `CHANGELOG.md`, tags `vX.Y.Z` and publishes a GitHub Release. Config in `release-please-config.json` and `.release-please-manifest.json`.
+- **`.github/workflows/release.yml`** — run by hand from the Actions tab (not on push, until the first release): release-please opens a release PR from the Conventional Commits on `main`, starting at `0.1.0`; merging it bumps `package.json`, updates `CHANGELOG.md`, tags `vX.Y.Z` and publishes a GitHub Release. Config in `release-please-config.json` and `.release-please-manifest.json`.
 - No deploy. Consumers install straight from `r/` on GitHub (`raw.githubusercontent.com/Timonwa/adire-ui/main/r/{name}.json`, or a tag in place of `main` for a fixed version), so `r/` must be rebuilt and committed with every change that affects it. `vercel.json` exists for a Storybook deploy.
 
 ## Env Vars & Config

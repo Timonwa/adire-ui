@@ -1,8 +1,8 @@
 name: Release
 
+# Manual until the first release; to propose one on every merge, add `push: { branches: [main] }`.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions: {}
 
