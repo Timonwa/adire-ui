@@ -407,3 +407,23 @@ export const PageBehindIsInert: Story = {
 		await waitFor(() => expect(canvas.getByRole("dialog")).toBeVisible());
 	},
 };
+
+/**
+ * Opened from a centred block — an empty state, a hero — its text still starts at the
+ * edge. The top layer lifts it out of the layout, not out of CSS inheritance.
+ */
+export const IgnoresACentredParent: Story = {
+	decorators: [
+		(Story) => (
+			<div className="text-center">
+				<Story />
+			</div>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+		const dialog = await canvas.findByRole("dialog");
+		await expect(getComputedStyle(dialog).textAlign).toBe("start");
+	},
+};

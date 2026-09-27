@@ -253,7 +253,9 @@ export function ModalPanel({
 				   browser's own `display: none` for a closed dialog, and the panel would
 				   never go away. */
 				"relative hidden flex-col overflow-auto open:flex",
-				"bg-surface-raised text-text",
+				/* text-start: the top layer lifts it out of the layout, not out of
+				   inheritance, so a centred parent would centre every line inside. */
+				"bg-surface-raised text-start text-text",
 				/* A centred box unless the composition says otherwise. Its own geometry and
 				   its width come together: a caller that replaces one replaces both. */
 				layout ??
