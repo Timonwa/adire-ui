@@ -21,7 +21,6 @@ const meta = {
 		hideLabel: true,
 		size: "sm",
 		tone: "primary",
-		radius: "lg",
 	},
 	argTypes: {
 		modes: {

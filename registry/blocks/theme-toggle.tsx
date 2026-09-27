@@ -111,6 +111,7 @@ export interface ThemeToggleProps {
 	name?: string;
 	size?: ThemeToggleSize;
 	tone?: ThemeToggleTone;
+	/** Unset, it takes the default of the button or segmented control it renders. */
 	radius?: ThemeToggleRadius;
 	fullWidth?: boolean;
 	disabled?: boolean;
@@ -149,7 +150,7 @@ export function ThemeToggle({
 	name,
 	size = "sm",
 	tone = "primary",
-	radius = "lg",
+	radius,
 	fullWidth = false,
 	disabled = false,
 	className,
