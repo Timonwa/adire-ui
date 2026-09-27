@@ -1,3 +1,5 @@
+"use client";
+
 import type { ElementType, HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { TEXT_DENSE } from "@/lib/utils/scales";
@@ -104,7 +106,10 @@ export function AnnouncementBanner({
 	const content = (
 		<div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
 			{icon && (
-				<span aria-hidden="true" className={cn("shrink-0", sizes.icon)}>
+				<span
+					aria-hidden="true"
+					className={cn("shrink-0 [&_svg]:size-full", sizes.icon)}
+				>
 					{icon}
 				</span>
 			)}

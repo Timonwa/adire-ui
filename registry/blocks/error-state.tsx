@@ -1,7 +1,10 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "@/components/ui/base/button";
 import { IconBadge } from "@/components/ui/base/icon-badge";
+import { IconButton } from "@/components/ui/base/icon-button";
 import {
 	StatePanel,
 	type StatePanelProps,
@@ -24,6 +27,39 @@ const DEFAULT_ICON = (
 	</svg>
 );
 
+/* Lucide `copy`. */
+const COPY_ICON = (
+	<svg
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth="2"
+		strokeLinecap="round"
+		strokeLinejoin="round"
+		aria-hidden="true"
+	>
+		<rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+		<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+	</svg>
+);
+
+/* Lucide `check`. */
+const COPIED_ICON = (
+	<svg
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth="2"
+		strokeLinecap="round"
+		strokeLinejoin="round"
+		aria-hidden="true"
+	>
+		<path d="M20 6 9 17l-5-5" />
+	</svg>
+);
+
+const COPIED_RESET_MS = 2000;
+
 export interface ErrorStateProps extends StatePanelProps {
 	/** Icon inside the badge, or false for no badge at all. */
 	icon?: ReactNode | false;
@@ -33,6 +69,8 @@ export interface ErrorStateProps extends StatePanelProps {
 	/** Technical detail, hidden behind a native disclosure — never shown by default. */
 	details?: ReactNode;
 	detailsLabel?: string;
+	copyLabel?: string;
+	copiedLabel?: string;
 }
 
 /**
@@ -44,7 +82,8 @@ export interface ErrorStateProps extends StatePanelProps {
  *
  * Ships generic wording, so <ErrorState /> alone is already usable; say what failed
  * and what to do next when you know. `details` is for the stack or request id —
- * kept behind a disclosure so it helps a bug report without shouting at everyone.
+ * kept behind a disclosure so it helps a bug report without shouting at everyone,
+ * and copyable in one click when it is text, since it is written to be passed on.
  */
 export function ErrorState({
 	icon,
@@ -54,6 +93,8 @@ export function ErrorState({
 	retryLabel = "Try again",
 	details,
 	detailsLabel = "Error details",
+	copyLabel = "Copy",
+	copiedLabel = "Copied",
 	title = "Something went wrong",
 	description = "We couldn't load this. Try again in a moment.",
 	/* An error replacing content mid-task is worth announcing, unlike an empty
@@ -62,6 +103,24 @@ export function ErrorState({
 	actions,
 	...props
 }: ErrorStateProps) {
+	const [isCopied, setIsCopied] = useState(false);
+	const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+	useEffect(() => () => clearTimeout(resetTimer.current), []);
+
+	const copy = async (text: string) => {
+		/* A refused clipboard leaves the label alone — the text is on screen and
+		   selectable, so there is nothing to report and nothing lost. */
+		try {
+			await navigator.clipboard.writeText(text);
+		} catch {
+			return;
+		}
+		setIsCopied(true);
+		clearTimeout(resetTimer.current);
+		resetTimer.current = setTimeout(() => setIsCopied(false), COPIED_RESET_MS);
+	};
+
 	return (
 		<StatePanel
 			size={size}
@@ -115,9 +174,24 @@ export function ErrorState({
 							<path d="m6 9 6 6 6-6" />
 						</svg>
 					</summary>
-					<pre className="mt-2 max-h-40 overflow-auto rounded-md bg-bg-inset p-3 text-start font-mono text-muted text-xs whitespace-pre-wrap">
-						{details}
-					</pre>
+					<div className="relative mt-2">
+						<pre className="max-h-40 overflow-auto rounded-md bg-bg-inset p-3 pe-10 text-start font-mono text-muted text-xs whitespace-pre-wrap">
+							{details}
+						</pre>
+						{/* Only text can be put on the clipboard; a `details` of nodes
+						    is left to be selected by hand. */}
+						{typeof details === "string" && (
+							<IconButton
+								label={isCopied ? copiedLabel : copyLabel}
+								size="xs"
+								variant="ghost"
+								className="absolute end-1.5 top-1.5"
+								onClick={() => void copy(details)}
+							>
+								{isCopied ? COPIED_ICON : COPY_ICON}
+							</IconButton>
+						)}
+					</div>
 				</details>
 			)}
 		</StatePanel>

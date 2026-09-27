@@ -1103,6 +1103,7 @@
 				"@adire/button",
 				"@adire/cn",
 				"@adire/icon-badge",
+				"@adire/icon-button",
 				"@adire/state-shared"
 			],
 			"files": [

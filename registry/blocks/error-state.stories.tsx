@@ -25,6 +25,8 @@ const meta = {
 			control: "text",
 			description: "Stack or request id, behind a disclosure",
 		},
+		copyLabel: { control: "text" },
+		copiedLabel: { control: "text" },
 		onRetry: { control: false, description: "Shows the retry button" },
 		size: {
 			control: "select",
@@ -126,6 +128,28 @@ export const WithDetails: Story = {
 		await expect(canvas.getByText(/TypeError/)).not.toBeVisible();
 		await userEvent.click(canvas.getByText("Error details"));
 		await expect(canvas.getByText(/TypeError/)).toBeVisible();
+		// The stack is written to be passed on, so it is reachable to copy.
+		await expect(canvas.getByRole("button", { name: "Copy" })).toBeVisible();
+	},
+};
+
+/** Nodes rather than text: there is nothing to put on the clipboard, so no button. */
+export const WithDetailsAsNodes: Story = {
+	args: {
+		details: (
+			<ul>
+				<li>Request 8f21c0</li>
+				<li>Region eu-west-1</li>
+			</ul>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByText("Error details"));
+		await expect(canvas.getByText("Request 8f21c0")).toBeVisible();
+		await expect(
+			canvas.queryByRole("button", { name: "Copy" }),
+		).not.toBeInTheDocument();
 	},
 };
 
