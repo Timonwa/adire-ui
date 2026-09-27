@@ -68,7 +68,7 @@ export interface MenuAction {
 	/** Keyboard shortcut to show at the end — display only; you still bind it. */
 	shortcut?: string;
 	disabled?: boolean;
-	/** `danger` marks a destructive action. */
+	/** Colours the item for what it does: `neutral` unless set, `danger` for a destructive action, and any tone the app has added to `MenuActionTone`. */
 	tone?: MenuActionTone;
 	/** A rule above this item, for grouping without a heading. */
 	separatorBefore?: boolean;
