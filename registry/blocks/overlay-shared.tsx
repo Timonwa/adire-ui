@@ -124,8 +124,12 @@ export function useDismiss(
 	onDismiss: () => void,
 	insideRefs: RefObject<HTMLElement | null>[],
 ) {
+	// Latest refs behind a ref, written in an effect (never during render), so the
+	// listeners below see the current set without re-subscribing.
 	const refs = useRef(insideRefs);
-	refs.current = insideRefs;
+	useEffect(() => {
+		refs.current = insideRefs;
+	});
 
 	useEffect(() => {
 		if (!open) return;
