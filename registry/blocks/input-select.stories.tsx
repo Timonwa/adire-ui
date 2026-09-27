@@ -160,7 +160,12 @@ export const Loading: Story = {
 
 /** While its options load, a change on the select is not reported. */
 export const LoadingIgnoresAChange: Story = {
-	args: { loading: true, selectValue: "USD", onSelectChange: fn() },
+	args: {
+		loading: true,
+		selectValue: "USD",
+		selectDefaultValue: undefined,
+		onSelectChange: fn(),
+	},
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.selectOptions(
