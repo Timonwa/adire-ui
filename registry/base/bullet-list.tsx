@@ -1,3 +1,5 @@
+"use client";
+
 import type { HTMLAttributes, LiHTMLAttributes } from "react";
 import { createContext, useContext } from "react";
 import { cn } from "@/lib/utils/cn";

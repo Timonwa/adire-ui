@@ -1,3 +1,5 @@
+"use client";
+
 import { Children, cloneElement, isValidElement, useId } from "react";
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";

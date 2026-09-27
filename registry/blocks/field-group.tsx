@@ -1,3 +1,5 @@
+"use client";
+
 import type { FieldsetHTMLAttributes, ReactNode } from "react";
 import { useId } from "react";
 import { cn } from "@/lib/utils/cn";
