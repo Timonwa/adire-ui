@@ -75,7 +75,7 @@ export const Secondary: Story = {
 		const canvas = within(canvasElement);
 		await expect(
 			canvas.getByRole("link", { name: "Visit the docs (opens in new tab)" }),
-		).toHaveClass("underline", "text-accent");
+		).toHaveClass("underline", "text-link-secondary");
 	},
 };
 

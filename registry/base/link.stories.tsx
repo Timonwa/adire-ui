@@ -48,7 +48,27 @@ export const Secondary: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const link = canvas.getByRole("link", { name: "Pricing" });
-		await expect(link).toHaveClass("underline", "text-accent");
+		await expect(link).toHaveClass("underline", "text-link-secondary");
+	},
+};
+
+/** The two side by side: the primary link in the primary colour, the secondary in the secondary colour. */
+export const PrimaryAndSecondary: Story = {
+	render: (args) => (
+		<p className="flex gap-4">
+			<Link {...args} variant="primary">
+				Pricing
+			</Link>
+			<Link {...args} variant="secondary">
+				Contact the dyers
+			</Link>
+		</p>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const colour = (name: string) =>
+			getComputedStyle(canvas.getByRole("link", { name })).color;
+		await expect(colour("Pricing")).not.toBe(colour("Contact the dyers"));
 	},
 };
 

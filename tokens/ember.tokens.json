@@ -709,6 +709,14 @@
 			},
 			"hover": {
 				"$value": "{accent.strong}"
+			},
+			"secondary": {
+				"base": {
+					"$value": "{secondary.base}"
+				},
+				"hover": {
+					"$value": "{secondary.strong}"
+				}
 			}
 		},
 		"nav": {
@@ -794,10 +802,10 @@
 		},
 		"secondary": {
 			"base": {
-				"$value": "{color.secondary.600}"
+				"$value": "{color.secondary.700}"
 			},
 			"strong": {
-				"$value": "{color.secondary.700}"
+				"$value": "{color.secondary.800}"
 			},
 			"soft": {
 				"base": {
@@ -806,7 +814,7 @@
 				},
 				"hover": {
 					"$type": "color",
-					"$value": "color-mix(in srgb, #8f6a28 22%, transparent)"
+					"$value": "color-mix(in srgb, #715222 22%, transparent)"
 				}
 			}
 		},
@@ -1723,6 +1731,14 @@
 			},
 			"hover": {
 				"$value": "{accent.strong}"
+			},
+			"secondary": {
+				"base": {
+					"$value": "{secondary.base}"
+				},
+				"hover": {
+					"$value": "{secondary.strong}"
+				}
 			}
 		},
 		"nav": {

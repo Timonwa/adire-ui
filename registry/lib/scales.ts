@@ -412,8 +412,8 @@ export const ACCENT_TONES: Record<Tone, string> = {
 
 /**
  * Ranked as a link, not as the palette: `primary` is how a link looks unless
- * you say otherwise, and `secondary` is the alternative — so the two read the
- * other way round from the theme's own primary and secondary.
+ * you say otherwise, in the primary colour; `secondary` is the alternative, in the
+ * secondary colour. Each reads its own theme token, so a theme can still re-point either.
  *
  * `none` is Link's default because the components that render it pass their own complete
  * className — a styled default would underline every link-shaped Button. It is
@@ -425,7 +425,7 @@ export const LINK_VARIANTS = {
 	primary:
 		"text-link underline decoration-link/40 underline-offset-2 transition-colors hover:text-link-hover hover:decoration-2 hover:decoration-link-hover",
 	secondary:
-		"text-accent underline decoration-accent/40 underline-offset-2 transition-colors hover:text-accent-strong hover:decoration-2 hover:decoration-accent-strong",
+		"text-link-secondary underline decoration-link-secondary/40 underline-offset-2 transition-colors hover:text-link-secondary-hover hover:decoration-2 hover:decoration-link-secondary-hover",
 } as const;
 
 export type LinkVariant = keyof typeof LINK_VARIANTS;

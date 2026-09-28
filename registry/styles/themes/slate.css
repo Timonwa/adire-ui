@@ -290,8 +290,10 @@
 	--muted: var(--color-foundation-700);
 	--subtle: var(--color-foundation-600);
 	--disabled: var(--color-foundation-400);
-	--link: var(--secondary);
-	--link-hover: var(--secondary-strong);
+	--link: var(--accent);
+	--link-hover: var(--accent-strong);
+	--link-secondary: var(--secondary);
+	--link-secondary-hover: var(--secondary-strong);
 
 	/* Text items in a set — tabs, crumbs, menu items, segments. One source, so
 	   two components can never drift to different greys. */
@@ -452,8 +454,10 @@
 	--muted: #969ea6;
 	--subtle: var(--color-foundation-400);
 	--disabled: var(--color-foundation-700);
-	--link: var(--secondary);
-	--link-hover: var(--secondary-strong);
+	--link: var(--accent);
+	--link-hover: var(--accent-strong);
+	--link-secondary: var(--secondary);
+	--link-secondary-hover: var(--secondary-strong);
 
 	/* Text items in a set — tabs, crumbs, menu items, segments. One source, so
 	   two components can never drift to different greys. */
@@ -565,8 +569,10 @@
 		--muted: #969ea6;
 		--subtle: var(--color-foundation-400);
 		--disabled: var(--color-foundation-700);
-		--link: var(--secondary);
-		--link-hover: var(--secondary-strong);
+		--link: var(--accent);
+		--link-hover: var(--accent-strong);
+		--link-secondary: var(--secondary);
+		--link-secondary-hover: var(--secondary-strong);
 
 		/* Text items in a set — tabs, crumbs, menu items, segments. One source, so
 			   two components can never drift to different greys. */
@@ -688,6 +694,8 @@
 	--color-on-danger: var(--on-danger);
 	--color-link: var(--link);
 	--color-link-hover: var(--link-hover);
+	--color-link-secondary: var(--link-secondary);
+	--color-link-secondary-hover: var(--link-secondary-hover);
 	--color-nav-item: var(--nav-item);
 	--color-nav-item-hover: var(--nav-item-hover);
 	--color-nav-item-current: var(--nav-item-current);

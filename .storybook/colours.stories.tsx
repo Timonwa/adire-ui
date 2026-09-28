@@ -129,7 +129,7 @@ const ROLE_GROUPS = [
 	{
 		title: "Text",
 		description:
-			"Text colours. text is body copy; heading is stronger; muted and subtle are quieter. link is the secondary colour. nav-item is the one grey that tabs, breadcrumbs and menu items share.",
+			"Text colours. text is body copy; heading is stronger; muted and subtle are quieter. link is the primary colour and link-secondary the secondary colour, for the two kinds of link. nav-item is the one grey that tabs, breadcrumbs and menu items share.",
 		swatches: [
 			"bg-text",
 			"bg-heading",
@@ -138,6 +138,8 @@ const ROLE_GROUPS = [
 			"bg-disabled",
 			"bg-link",
 			"bg-link-hover",
+			"bg-link-secondary",
+			"bg-link-secondary-hover",
 			"bg-nav-item",
 			"bg-nav-item-hover",
 			"bg-nav-item-current",

@@ -41,6 +41,8 @@ export type SemanticColour =
 	| "info-text"
 	| "link"
 	| "link-hover"
+	| "link-secondary"
+	| "link-secondary-hover"
 	| "media-scrim"
 	| "muted"
 	| "nav-item"
@@ -163,6 +165,8 @@ export type ThemeToken =
 	| "--color-info-text"
 	| "--color-link"
 	| "--color-link-hover"
+	| "--color-link-secondary"
+	| "--color-link-secondary-hover"
 	| "--color-media-scrim"
 	| "--color-muted"
 	| "--color-nav-item"
@@ -315,6 +319,8 @@ export type ThemeToken =
 	| "--info-text"
 	| "--link"
 	| "--link-hover"
+	| "--link-secondary"
+	| "--link-secondary-hover"
 	| "--media-scrim"
 	| "--muted"
 	| "--nav-item"
@@ -437,6 +443,8 @@ export const SEMANTIC_COLOURS: readonly SemanticColour[] = [
 	"info-text",
 	"link",
 	"link-hover",
+	"link-secondary",
+	"link-secondary-hover",
 	"media-scrim",
 	"muted",
 	"nav-item",
@@ -559,6 +567,8 @@ export const THEME_TOKENS: readonly ThemeToken[] = [
 	"--color-info-text",
 	"--color-link",
 	"--color-link-hover",
+	"--color-link-secondary",
+	"--color-link-secondary-hover",
 	"--color-media-scrim",
 	"--color-muted",
 	"--color-nav-item",
@@ -711,6 +721,8 @@ export const THEME_TOKENS: readonly ThemeToken[] = [
 	"--info-text",
 	"--link",
 	"--link-hover",
+	"--link-secondary",
+	"--link-secondary-hover",
 	"--media-scrim",
 	"--muted",
 	"--nav-item",

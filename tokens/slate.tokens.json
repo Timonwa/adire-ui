@@ -705,10 +705,18 @@
 		},
 		"link": {
 			"base": {
-				"$value": "{secondary.base}"
+				"$value": "{accent.base}"
 			},
 			"hover": {
-				"$value": "{secondary.strong}"
+				"$value": "{accent.strong}"
+			},
+			"secondary": {
+				"base": {
+					"$value": "{secondary.base}"
+				},
+				"hover": {
+					"$value": "{secondary.strong}"
+				}
 			}
 		},
 		"nav": {
@@ -1719,10 +1727,18 @@
 		},
 		"link": {
 			"base": {
-				"$value": "{secondary.base}"
+				"$value": "{accent.base}"
 			},
 			"hover": {
-				"$value": "{secondary.strong}"
+				"$value": "{accent.strong}"
+			},
+			"secondary": {
+				"base": {
+					"$value": "{secondary.base}"
+				},
+				"hover": {
+					"$value": "{secondary.strong}"
+				}
 			}
 		},
 		"nav": {

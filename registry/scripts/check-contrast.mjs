@@ -116,6 +116,8 @@ const PAIRS = [
 	["--subtle", "--bg", 4.5, "subtle/placeholder"],
 	["--link", "--bg", 4.5, "link"],
 	["--link-hover", "--bg", 4.5, "link hover"],
+	["--link-secondary", "--bg", 4.5, "secondary link"],
+	["--link-secondary-hover", "--bg", 4.5, "secondary link hover"],
 	["--nav-item", "--bg", 4.5, "set item at rest"],
 	["--nav-item-hover", "--bg", 4.5, "set item hovered"],
 	["--nav-item-current", "--bg", 4.5, "set item current"],
