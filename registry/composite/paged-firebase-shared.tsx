@@ -35,6 +35,12 @@ export interface PagingProps {
 	hasNextPage?: boolean;
 	/** Which way the reader asked for; the host fetches with the cursor it holds. */
 	onNavigate?: (direction: CursorDirection) => void;
+	/**
+	 * A new page size also starts the list over — the cursors held were for the old
+	 * one — and the host does both in one update. One callback rather than this plus
+	 * `onNavigate("first")`, because a host that writes the page size and the page to
+	 * the same place (a URL, say) would apply the second over the first and lose it.
+	 */
 	onRowsPerPageChange?: (rowsPerPage: number) => void;
 	/**
 	 * Which shape the page control takes — see the Pagination block. The bar defaults
@@ -109,11 +115,7 @@ export function usePaging<Item>(
 					? describeRows(page, perPage, totalRows)
 					: undefined,
 			navigate: (direction) => onNavigate?.(direction),
-			setPerPage: (next) => {
-				onRowsPerPageChange?.(next);
-				/* A new page size starts the list over: the cursors held were for the old one. */
-				onNavigate?.("first");
-			},
+			setPerPage: (next) => onRowsPerPageChange?.(next),
 		};
 	}
 

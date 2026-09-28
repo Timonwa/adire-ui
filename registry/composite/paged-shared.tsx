@@ -38,6 +38,12 @@ export interface PagingProps {
 	/** Whether another page exists, for an API that reports no total. */
 	hasNextPage?: boolean;
 	onPageChange?: (page: number) => void;
+	/**
+	 * A new page size also returns to page one — page four of a ten-a-page list is
+	 * off the end at fifty — and the host does both in one update. `onPageChange` is
+	 * not fired beside it, because a host that writes the size and the page to the
+	 * same place would apply the second over the first and lose it.
+	 */
 	onRowsPerPageChange?: (rowsPerPage: number) => void;
 	/**
 	 * Which shape the page control takes — see the Pagination block. The bar defaults
@@ -123,12 +129,16 @@ export function usePaging<Item>(
 			onPageChange?.(next);
 		},
 		setPerPage: (next) => {
-			if (!onRowsPerPageChange) {
-				setOwnPerPage(next);
-				/* Page four of a ten-a-page list is off the end at fifty a page. */
-				setOwnPage(1);
+			/* One event, one callback. A host that owns the size owns the page with it,
+			   and firing both would make a host that writes them to the same place
+			   apply the second over the first. */
+			if (onRowsPerPageChange) {
+				onRowsPerPageChange(next);
+				return;
 			}
-			onRowsPerPageChange?.(next);
+			setOwnPerPage(next);
+			/* Page four of a ten-a-page list is off the end at fifty a page. */
+			setOwnPage(1);
 			onPageChange?.(1);
 		},
 	};
