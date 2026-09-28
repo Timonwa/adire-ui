@@ -19,7 +19,8 @@
 		"test:coverage": "node scripts/build-storybook-themes.mjs && vitest run --coverage",
 		"format": "prettier --write .",
 		"check:format": "prettier --check .",
-		"check:theme": "node registry/scripts/check-theme.mjs registry/styles/themes/*.css"
+		"check:theme": "node registry/scripts/check-theme.mjs registry/styles/themes/*.css",
+		"labels:seed": "node scripts/seed-labels.mjs"
 	},
 	"devDependencies": {
 		"@floating-ui/dom": "^1.8.0",
