@@ -145,6 +145,8 @@ export interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
 	radius?: DataTableRadius;
 	/** Current sort, if any. This component never sorts — it reports intent. */
 	sort?: DataTableSort;
+	/** What the host falls back to when the sort is cleared, if it has one. */
+	defaultSort?: DataTableSort;
 	/**
 	 * Called with the next state in the cycle: unsorted → ascending → descending →
 	 * unsorted. The third click reports `undefined`, so a reader can get back to
@@ -251,6 +253,7 @@ export function DataTable<Row>({
 	borders = "rows",
 	radius = "lg",
 	sort,
+	defaultSort,
 	onSortChange,
 	loading = false,
 	loadingLabel = "Loading rows…",
@@ -463,12 +466,18 @@ export function DataTable<Row>({
 
 								{columns.map((column) => {
 									const isSorted = sort?.columnId === column.id;
-									/* Third click clears the sort rather than flipping back to asc. */
+									/* Third click clears the sort rather than flipping back to
+									   asc — except on the column the list already falls back to,
+									   where cleared and current are the same state, so clearing
+									   would leave the header stuck on one direction forever. */
+									const isFallbackColumn = defaultSort?.columnId === column.id;
 									const next: DataTableSort | undefined = !isSorted
 										? { columnId: column.id, direction: "asc" }
 										: sort?.direction === "asc"
 											? { columnId: column.id, direction: "desc" }
-											: undefined;
+											: isFallbackColumn
+												? { columnId: column.id, direction: "asc" }
+												: undefined;
 
 									return (
 										<th
