@@ -6,15 +6,15 @@ import type {
 	ElementType,
 } from "react";
 import { cn } from "@/lib/utils/cn";
-import { Link } from "@/components/ui/base/link";
-import { Spinner } from "@/components/ui/base/spinner";
+import { Link } from "@/ui/base/link";
+import { Spinner } from "@/ui/base/spinner";
 import {
 	buttonClasses,
 	type ButtonRadius,
 	type ButtonSize,
 	type ButtonTone,
 	type ButtonVariant,
-} from "@/components/ui/base/button";
+} from "@/ui/base/button";
 
 export type IconButtonVariant = ButtonVariant;
 export type IconButtonTone = ButtonTone;

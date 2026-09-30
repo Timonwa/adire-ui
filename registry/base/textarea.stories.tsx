@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Textarea } from "@/components/ui/base/textarea";
+import { Textarea } from "@/ui/base/textarea";
 import { SIZES } from "@/lib/utils/scales";
 
 const meta = {

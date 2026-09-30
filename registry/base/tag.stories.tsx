@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Tag } from "@/components/ui/base/tag";
+import { Tag } from "@/ui/base/tag";
 import {
 	PASSIVE_VARIANTS,
 	RADIUS_STEPS,

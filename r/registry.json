@@ -578,9 +578,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
-					"path": "registry/composite/accordion.tsx",
+					"path": "registry/components/accordion.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/accordion.tsx"
+					"target": "@ui/components/accordion.tsx"
 				}
 			]
 		},
@@ -596,9 +596,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/alert.tsx",
+					"path": "registry/components/alert.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/alert.tsx"
+					"target": "@ui/components/alert.tsx"
 				}
 			]
 		},
@@ -610,9 +610,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
 			"files": [
 				{
-					"path": "registry/composite/breadcrumbs.tsx",
+					"path": "registry/components/breadcrumbs.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/breadcrumbs.tsx"
+					"target": "@ui/components/breadcrumbs.tsx"
 				}
 			]
 		},
@@ -624,9 +624,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
-					"path": "registry/composite/segmented-control.tsx",
+					"path": "registry/components/segmented-control.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/segmented-control.tsx"
+					"target": "@ui/components/segmented-control.tsx"
 				}
 			]
 		},
@@ -638,9 +638,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/tabs-shared"],
 			"files": [
 				{
-					"path": "registry/composite/tabs.tsx",
+					"path": "registry/components/tabs.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/tabs.tsx"
+					"target": "@ui/components/tabs.tsx"
 				}
 			]
 		},
@@ -652,9 +652,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
-					"path": "registry/composite/tabs-shared.tsx",
+					"path": "registry/components/tabs-shared.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/tabs-shared.tsx"
+					"target": "@ui/components/tabs-shared.tsx"
 				}
 			]
 		},
@@ -670,9 +670,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/tabs-nav.tsx",
+					"path": "registry/components/tabs-nav.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/tabs-nav.tsx"
+					"target": "@ui/components/tabs-nav.tsx"
 				}
 			]
 		},
@@ -684,9 +684,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
 			"files": [
 				{
-					"path": "registry/composite/card.tsx",
+					"path": "registry/components/card.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/card.tsx"
+					"target": "@ui/components/card.tsx"
 				}
 			]
 		},
@@ -712,9 +712,9 @@
 			"registryDependencies": ["@adire/card", "@adire/cn"],
 			"files": [
 				{
-					"path": "registry/composite/cta-banner.tsx",
+					"path": "registry/components/cta-banner.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/cta-banner.tsx"
+					"target": "@ui/components/cta-banner.tsx"
 				}
 			]
 		},
@@ -730,9 +730,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/announcement-banner.tsx",
+					"path": "registry/components/announcement-banner.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/announcement-banner.tsx"
+					"target": "@ui/components/announcement-banner.tsx"
 				}
 			]
 		},
@@ -751,9 +751,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/data-grid.tsx",
+					"path": "registry/components/data-grid.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/data-grid.tsx"
+					"target": "@ui/components/data-grid.tsx"
 				}
 			]
 		},
@@ -765,9 +765,9 @@
 			"registryDependencies": ["@adire/avatar", "@adire/cn", "@adire/scales"],
 			"files": [
 				{
-					"path": "registry/composite/avatar-group.tsx",
+					"path": "registry/components/avatar-group.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/avatar-group.tsx"
+					"target": "@ui/components/avatar-group.tsx"
 				}
 			]
 		},
@@ -786,9 +786,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/list-filter-menu.tsx",
+					"path": "registry/components/list-filter-menu.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/list-filter-menu.tsx"
+					"target": "@ui/components/list-filter-menu.tsx"
 				}
 			]
 		},
@@ -832,9 +832,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/scales", "@adire/spinner"],
 			"files": [
 				{
-					"path": "registry/composite/input-select.tsx",
+					"path": "registry/components/input-select.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/input-select.tsx"
+					"target": "@ui/components/input-select.tsx"
 				}
 			]
 		},
@@ -846,9 +846,9 @@
 			"registryDependencies": ["@adire/input-select"],
 			"files": [
 				{
-					"path": "registry/composite/input-select.stories.tsx",
+					"path": "registry/components/input-select.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/input-select.stories.tsx"
+					"target": "@ui/components/input-select.stories.tsx"
 				}
 			]
 		},
@@ -866,9 +866,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/password-input.tsx",
+					"path": "registry/components/password-input.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/password-input.tsx"
+					"target": "@ui/components/password-input.tsx"
 				}
 			]
 		},
@@ -880,9 +880,9 @@
 			"registryDependencies": ["@adire/password-input"],
 			"files": [
 				{
-					"path": "registry/composite/password-input.stories.tsx",
+					"path": "registry/components/password-input.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/password-input.stories.tsx"
+					"target": "@ui/components/password-input.stories.tsx"
 				}
 			]
 		},
@@ -899,9 +899,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/range-slider.tsx",
+					"path": "registry/components/range-slider.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/range-slider.tsx"
+					"target": "@ui/components/range-slider.tsx"
 				}
 			]
 		},
@@ -913,9 +913,9 @@
 			"registryDependencies": ["@adire/range-slider"],
 			"files": [
 				{
-					"path": "registry/composite/range-slider.stories.tsx",
+					"path": "registry/components/range-slider.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/range-slider.stories.tsx"
+					"target": "@ui/components/range-slider.stories.tsx"
 				}
 			]
 		},
@@ -933,9 +933,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/search-input.tsx",
+					"path": "registry/components/search-input.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/search-input.tsx"
+					"target": "@ui/components/search-input.tsx"
 				}
 			]
 		},
@@ -947,9 +947,9 @@
 			"registryDependencies": ["@adire/search-input"],
 			"files": [
 				{
-					"path": "registry/composite/search-input.stories.tsx",
+					"path": "registry/components/search-input.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/search-input.stories.tsx"
+					"target": "@ui/components/search-input.stories.tsx"
 				}
 			]
 		},
@@ -966,9 +966,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/theme-toggle.tsx",
+					"path": "registry/components/theme-toggle.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/theme-toggle.tsx"
+					"target": "@ui/components/theme-toggle.tsx"
 				}
 			]
 		},
@@ -980,9 +980,9 @@
 			"registryDependencies": ["@adire/theme-script", "@adire/theme-toggle"],
 			"files": [
 				{
-					"path": "registry/composite/theme-toggle.stories.tsx",
+					"path": "registry/components/theme-toggle.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/theme-toggle.stories.tsx"
+					"target": "@ui/components/theme-toggle.stories.tsx"
 				}
 			]
 		},
@@ -997,9 +997,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/theme-mode-toggle.tsx",
+					"path": "registry/components/theme-mode-toggle.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/theme-mode-toggle.tsx"
+					"target": "@ui/components/theme-mode-toggle.tsx"
 				}
 			]
 		},
@@ -1016,9 +1016,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/theme-mode-toggle.stories.tsx",
+					"path": "registry/components/theme-mode-toggle.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/theme-mode-toggle.stories.tsx"
+					"target": "@ui/components/theme-mode-toggle.stories.tsx"
 				}
 			]
 		},
@@ -1041,9 +1041,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/data-table.tsx",
+					"path": "registry/components/data-table.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/data-table.tsx"
+					"target": "@ui/components/data-table.tsx"
 				}
 			]
 		},
@@ -1059,9 +1059,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/paged-shared.tsx",
+					"path": "registry/components/paged-shared.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/paged-shared.tsx"
+					"target": "@ui/components/paged-shared.tsx"
 				}
 			]
 		},
@@ -1073,9 +1073,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/spinner"],
 			"files": [
 				{
-					"path": "registry/composite/busy-shared.tsx",
+					"path": "registry/components/busy-shared.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/busy-shared.tsx"
+					"target": "@ui/components/busy-shared.tsx"
 				}
 			]
 		},
@@ -1087,9 +1087,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
-					"path": "registry/composite/state-shared.tsx",
+					"path": "registry/components/state-shared.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/state-shared.tsx"
+					"target": "@ui/components/state-shared.tsx"
 				}
 			]
 		},
@@ -1102,9 +1102,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
-					"path": "registry/composite/dropdown.tsx",
+					"path": "registry/components/dropdown.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/dropdown.tsx"
+					"target": "@ui/components/dropdown.tsx"
 				}
 			]
 		},
@@ -1117,9 +1117,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/scales", "@adire/skeleton"],
 			"files": [
 				{
-					"path": "registry/composite/photo-grid.tsx",
+					"path": "registry/components/photo-grid.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/photo-grid.tsx"
+					"target": "@ui/components/photo-grid.tsx"
 				}
 			]
 		},
@@ -1131,9 +1131,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
-					"path": "registry/composite/usage-meter.tsx",
+					"path": "registry/components/usage-meter.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/usage-meter.tsx"
+					"target": "@ui/components/usage-meter.tsx"
 				}
 			]
 		},
@@ -1145,9 +1145,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/icon-button"],
 			"files": [
 				{
-					"path": "registry/composite/toast.tsx",
+					"path": "registry/components/toast.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/toast.tsx"
+					"target": "@ui/components/toast.tsx"
 				}
 			]
 		},
@@ -1159,9 +1159,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
-					"path": "registry/composite/field.tsx",
+					"path": "registry/components/field.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/field.tsx"
+					"target": "@ui/components/field.tsx"
 				}
 			]
 		},
@@ -1173,9 +1173,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/scales"],
 			"files": [
 				{
-					"path": "registry/composite/field-group.tsx",
+					"path": "registry/components/field-group.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/field-group.tsx"
+					"target": "@ui/components/field-group.tsx"
 				}
 			]
 		},
@@ -1188,9 +1188,9 @@
 			"registryDependencies": [],
 			"files": [
 				{
-					"path": "registry/composite/overlay-shared.tsx",
+					"path": "registry/components/overlay-shared.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/overlay-shared.tsx"
+					"target": "@ui/components/overlay-shared.tsx"
 				}
 			]
 		},
@@ -1206,9 +1206,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/modal-shared.tsx",
+					"path": "registry/components/modal-shared.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/modal-shared.tsx"
+					"target": "@ui/components/modal-shared.tsx"
 				}
 			]
 		},
@@ -1225,9 +1225,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/popover.tsx",
+					"path": "registry/components/popover.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/popover.tsx"
+					"target": "@ui/components/popover.tsx"
 				}
 			]
 		},
@@ -1243,9 +1243,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/tooltip.tsx",
+					"path": "registry/components/tooltip.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/tooltip.tsx"
+					"target": "@ui/components/tooltip.tsx"
 				}
 			]
 		},
@@ -1262,9 +1262,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/menu.tsx",
+					"path": "registry/components/menu.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/menu.tsx"
+					"target": "@ui/components/menu.tsx"
 				}
 			]
 		},
@@ -1282,9 +1282,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/dialog.tsx",
+					"path": "registry/components/dialog.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/dialog.tsx"
+					"target": "@ui/components/dialog.tsx"
 				}
 			]
 		},
@@ -1300,9 +1300,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/modal.tsx",
+					"path": "registry/components/modal.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/modal.tsx"
+					"target": "@ui/components/modal.tsx"
 				}
 			]
 		},
@@ -1319,9 +1319,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/drawer.tsx",
+					"path": "registry/components/drawer.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/drawer.tsx"
+					"target": "@ui/components/drawer.tsx"
 				}
 			]
 		},
@@ -1334,9 +1334,9 @@
 			"registryDependencies": [],
 			"files": [
 				{
-					"path": "registry/composite/lightbox.tsx",
+					"path": "registry/components/lightbox.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/lightbox.tsx"
+					"target": "@ui/components/lightbox.tsx"
 				}
 			]
 		},
@@ -1348,9 +1348,9 @@
 			"registryDependencies": ["@adire/icon-badge", "@adire/state-shared"],
 			"files": [
 				{
-					"path": "registry/composite/empty-state.tsx",
+					"path": "registry/components/empty-state.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/empty-state.tsx"
+					"target": "@ui/components/empty-state.tsx"
 				}
 			]
 		},
@@ -1362,9 +1362,9 @@
 			"registryDependencies": ["@adire/spinner", "@adire/state-shared"],
 			"files": [
 				{
-					"path": "registry/composite/loading-state.tsx",
+					"path": "registry/components/loading-state.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/loading-state.tsx"
+					"target": "@ui/components/loading-state.tsx"
 				}
 			]
 		},
@@ -1382,9 +1382,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/error-state.tsx",
+					"path": "registry/components/error-state.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/error-state.tsx"
+					"target": "@ui/components/error-state.tsx"
 				}
 			]
 		},
@@ -1396,9 +1396,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
 			"files": [
 				{
-					"path": "registry/composite/pagination.tsx",
+					"path": "registry/components/pagination.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/pagination.tsx"
+					"target": "@ui/components/pagination.tsx"
 				}
 			]
 		},
@@ -1410,9 +1410,9 @@
 			"registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
 			"files": [
 				{
-					"path": "registry/composite/stepper.tsx",
+					"path": "registry/components/stepper.tsx",
 					"type": "registry:ui",
-					"target": "@ui/composite/stepper.tsx"
+					"target": "@ui/components/stepper.tsx"
 				}
 			]
 		},
@@ -1774,9 +1774,9 @@
 			"registryDependencies": ["@adire/accordion"],
 			"files": [
 				{
-					"path": "registry/composite/accordion.stories.tsx",
+					"path": "registry/components/accordion.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/accordion.stories.tsx"
+					"target": "@ui/components/accordion.stories.tsx"
 				}
 			]
 		},
@@ -1788,9 +1788,9 @@
 			"registryDependencies": ["@adire/alert", "@adire/button"],
 			"files": [
 				{
-					"path": "registry/composite/alert.stories.tsx",
+					"path": "registry/components/alert.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/alert.stories.tsx"
+					"target": "@ui/components/alert.stories.tsx"
 				}
 			]
 		},
@@ -1802,9 +1802,9 @@
 			"registryDependencies": ["@adire/breadcrumbs"],
 			"files": [
 				{
-					"path": "registry/composite/breadcrumbs.stories.tsx",
+					"path": "registry/components/breadcrumbs.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/breadcrumbs.stories.tsx"
+					"target": "@ui/components/breadcrumbs.stories.tsx"
 				}
 			]
 		},
@@ -1816,9 +1816,9 @@
 			"registryDependencies": ["@adire/segmented-control"],
 			"files": [
 				{
-					"path": "registry/composite/segmented-control.stories.tsx",
+					"path": "registry/components/segmented-control.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/segmented-control.stories.tsx"
+					"target": "@ui/components/segmented-control.stories.tsx"
 				}
 			]
 		},
@@ -1830,9 +1830,9 @@
 			"registryDependencies": ["@adire/tabs"],
 			"files": [
 				{
-					"path": "registry/composite/tabs.stories.tsx",
+					"path": "registry/components/tabs.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/tabs.stories.tsx"
+					"target": "@ui/components/tabs.stories.tsx"
 				}
 			]
 		},
@@ -1844,9 +1844,9 @@
 			"registryDependencies": ["@adire/tabs-nav"],
 			"files": [
 				{
-					"path": "registry/composite/tabs-nav.stories.tsx",
+					"path": "registry/components/tabs-nav.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/tabs-nav.stories.tsx"
+					"target": "@ui/components/tabs-nav.stories.tsx"
 				}
 			]
 		},
@@ -1863,9 +1863,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/card.stories.tsx",
+					"path": "registry/components/card.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/card.stories.tsx"
+					"target": "@ui/components/card.stories.tsx"
 				}
 			]
 		},
@@ -1891,9 +1891,9 @@
 			"registryDependencies": ["@adire/button", "@adire/cta-banner"],
 			"files": [
 				{
-					"path": "registry/composite/cta-banner.stories.tsx",
+					"path": "registry/components/cta-banner.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/cta-banner.stories.tsx"
+					"target": "@ui/components/cta-banner.stories.tsx"
 				}
 			]
 		},
@@ -1909,9 +1909,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/announcement-banner.stories.tsx",
+					"path": "registry/components/announcement-banner.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/announcement-banner.stories.tsx"
+					"target": "@ui/components/announcement-banner.stories.tsx"
 				}
 			]
 		},
@@ -1928,9 +1928,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/data-grid.stories.tsx",
+					"path": "registry/components/data-grid.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/data-grid.stories.tsx"
+					"target": "@ui/components/data-grid.stories.tsx"
 				}
 			]
 		},
@@ -1942,9 +1942,9 @@
 			"registryDependencies": ["@adire/avatar-group", "@adire/card"],
 			"files": [
 				{
-					"path": "registry/composite/avatar-group.stories.tsx",
+					"path": "registry/components/avatar-group.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/avatar-group.stories.tsx"
+					"target": "@ui/components/avatar-group.stories.tsx"
 				}
 			]
 		},
@@ -1956,9 +1956,9 @@
 			"registryDependencies": ["@adire/list-filter-menu"],
 			"files": [
 				{
-					"path": "registry/composite/list-filter-menu.stories.tsx",
+					"path": "registry/components/list-filter-menu.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/list-filter-menu.stories.tsx"
+					"target": "@ui/components/list-filter-menu.stories.tsx"
 				}
 			]
 		},
@@ -1974,9 +1974,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/data-table.stories.tsx",
+					"path": "registry/components/data-table.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/data-table.stories.tsx"
+					"target": "@ui/components/data-table.stories.tsx"
 				}
 			]
 		},
@@ -1988,9 +1988,9 @@
 			"registryDependencies": ["@adire/button", "@adire/empty-state"],
 			"files": [
 				{
-					"path": "registry/composite/empty-state.stories.tsx",
+					"path": "registry/components/empty-state.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/empty-state.stories.tsx"
+					"target": "@ui/components/empty-state.stories.tsx"
 				}
 			]
 		},
@@ -2002,9 +2002,9 @@
 			"registryDependencies": ["@adire/loading-state"],
 			"files": [
 				{
-					"path": "registry/composite/loading-state.stories.tsx",
+					"path": "registry/components/loading-state.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/loading-state.stories.tsx"
+					"target": "@ui/components/loading-state.stories.tsx"
 				}
 			]
 		},
@@ -2016,9 +2016,9 @@
 			"registryDependencies": ["@adire/button", "@adire/error-state"],
 			"files": [
 				{
-					"path": "registry/composite/error-state.stories.tsx",
+					"path": "registry/components/error-state.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/error-state.stories.tsx"
+					"target": "@ui/components/error-state.stories.tsx"
 				}
 			]
 		},
@@ -2030,9 +2030,9 @@
 			"registryDependencies": ["@adire/pagination"],
 			"files": [
 				{
-					"path": "registry/composite/pagination.stories.tsx",
+					"path": "registry/components/pagination.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/pagination.stories.tsx"
+					"target": "@ui/components/pagination.stories.tsx"
 				}
 			]
 		},
@@ -2044,9 +2044,9 @@
 			"registryDependencies": ["@adire/button", "@adire/stepper"],
 			"files": [
 				{
-					"path": "registry/composite/stepper.stories.tsx",
+					"path": "registry/components/stepper.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/stepper.stories.tsx"
+					"target": "@ui/components/stepper.stories.tsx"
 				}
 			]
 		},
@@ -2058,9 +2058,9 @@
 			"registryDependencies": ["@adire/dropdown", "@adire/select"],
 			"files": [
 				{
-					"path": "registry/composite/dropdown.stories.tsx",
+					"path": "registry/components/dropdown.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/dropdown.stories.tsx"
+					"target": "@ui/components/dropdown.stories.tsx"
 				}
 			]
 		},
@@ -2076,9 +2076,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/photo-grid.stories.tsx",
+					"path": "registry/components/photo-grid.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/photo-grid.stories.tsx"
+					"target": "@ui/components/photo-grid.stories.tsx"
 				}
 			]
 		},
@@ -2090,9 +2090,9 @@
 			"registryDependencies": ["@adire/usage-meter"],
 			"files": [
 				{
-					"path": "registry/composite/usage-meter.stories.tsx",
+					"path": "registry/components/usage-meter.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/usage-meter.stories.tsx"
+					"target": "@ui/components/usage-meter.stories.tsx"
 				}
 			]
 		},
@@ -2104,9 +2104,9 @@
 			"registryDependencies": ["@adire/button", "@adire/toast"],
 			"files": [
 				{
-					"path": "registry/composite/toast.stories.tsx",
+					"path": "registry/components/toast.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/toast.stories.tsx"
+					"target": "@ui/components/toast.stories.tsx"
 				}
 			]
 		},
@@ -2118,9 +2118,9 @@
 			"registryDependencies": ["@adire/dropdown", "@adire/field"],
 			"files": [
 				{
-					"path": "registry/composite/field.stories.tsx",
+					"path": "registry/components/field.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/field.stories.tsx"
+					"target": "@ui/components/field.stories.tsx"
 				}
 			]
 		},
@@ -2136,9 +2136,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/field-group.stories.tsx",
+					"path": "registry/components/field-group.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/field-group.stories.tsx"
+					"target": "@ui/components/field-group.stories.tsx"
 				}
 			]
 		},
@@ -2155,9 +2155,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/popover.stories.tsx",
+					"path": "registry/components/popover.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/popover.stories.tsx"
+					"target": "@ui/components/popover.stories.tsx"
 				}
 			]
 		},
@@ -2173,9 +2173,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/tooltip.stories.tsx",
+					"path": "registry/components/tooltip.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/tooltip.stories.tsx"
+					"target": "@ui/components/tooltip.stories.tsx"
 				}
 			]
 		},
@@ -2187,9 +2187,9 @@
 			"registryDependencies": ["@adire/button", "@adire/menu"],
 			"files": [
 				{
-					"path": "registry/composite/menu.stories.tsx",
+					"path": "registry/components/menu.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/menu.stories.tsx"
+					"target": "@ui/components/menu.stories.tsx"
 				}
 			]
 		},
@@ -2201,9 +2201,9 @@
 			"registryDependencies": ["@adire/button", "@adire/dialog"],
 			"files": [
 				{
-					"path": "registry/composite/dialog.stories.tsx",
+					"path": "registry/components/dialog.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/dialog.stories.tsx"
+					"target": "@ui/components/dialog.stories.tsx"
 				}
 			]
 		},
@@ -2215,9 +2215,9 @@
 			"registryDependencies": ["@adire/button", "@adire/input", "@adire/modal"],
 			"files": [
 				{
-					"path": "registry/composite/modal.stories.tsx",
+					"path": "registry/components/modal.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/modal.stories.tsx"
+					"target": "@ui/components/modal.stories.tsx"
 				}
 			]
 		},
@@ -2234,9 +2234,9 @@
 			],
 			"files": [
 				{
-					"path": "registry/composite/drawer.stories.tsx",
+					"path": "registry/components/drawer.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/drawer.stories.tsx"
+					"target": "@ui/components/drawer.stories.tsx"
 				}
 			]
 		},
@@ -2248,9 +2248,9 @@
 			"registryDependencies": ["@adire/lightbox", "@adire/photo-grid"],
 			"files": [
 				{
-					"path": "registry/composite/lightbox.stories.tsx",
+					"path": "registry/components/lightbox.stories.tsx",
 					"type": "registry:file",
-					"target": "@ui/composite/lightbox.stories.tsx"
+					"target": "@ui/components/lightbox.stories.tsx"
 				}
 			]
 		}

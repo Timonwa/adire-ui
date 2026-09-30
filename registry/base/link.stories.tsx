@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { AnchorHTMLAttributes } from "react";
 import { expect, userEvent, within } from "storybook/test";
-import { Link, LinkProvider } from "@/components/ui/base/link";
+import { Link, LinkProvider } from "@/ui/base/link";
 
 const meta = {
 	title: "Base/Navigation/Link",

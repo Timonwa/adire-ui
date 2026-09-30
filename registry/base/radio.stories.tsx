@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Radio, RadioGroup } from "@/components/ui/base/radio";
+import { Radio, RadioGroup } from "@/ui/base/radio";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {

@@ -1,0 +1,403 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { EmptyState } from "@/ui/components/empty-state";
+import { Lightbox } from "@/ui/components/lightbox";
+import {
+	type Photo,
+	PHOTO_GRID_RADII,
+	PhotoGrid,
+} from "@/ui/components/photo-grid";
+import { cn } from "@/lib/utils/cn";
+import { GAPS } from "@/lib/utils/scales";
+
+const CheckIcon = () => (
+	<svg
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth="3"
+		strokeLinecap="round"
+		strokeLinejoin="round"
+		aria-hidden="true"
+		className="size-3"
+	>
+		<path d="M20 6 9 17l-5-5" />
+	</svg>
+);
+
+const TrashIcon = () => (
+	<svg
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth="2"
+		strokeLinecap="round"
+		strokeLinejoin="round"
+		aria-hidden="true"
+		className="size-3.5"
+	>
+		<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+	</svg>
+);
+
+/* Inline SVG data URLs: a story should not depend on a network, and these carry
+   real proportions so the justified rows do what they do in production. */
+const swatch = (w: number, h: number, hue: number) =>
+	`data:image/svg+xml;utf8,${encodeURIComponent(
+		`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="hsl(${hue} 45% 62%)"/></svg>`,
+	)}`;
+
+const PHOTOS: Photo[] = [
+	{
+		src: swatch(1600, 1000, 20),
+		alt: "Indigo vat, wide",
+		width: 1600,
+		height: 1000,
+	},
+	{
+		src: swatch(900, 1200, 200),
+		alt: "Cloth drying, tall",
+		width: 900,
+		height: 1200,
+	},
+	{
+		src: swatch(1200, 1200, 140),
+		alt: "Folded wrapper",
+		width: 1200,
+		height: 1200,
+	},
+	{
+		src: swatch(1800, 900, 300),
+		alt: "Workshop bench",
+		width: 1800,
+		height: 900,
+	},
+	{
+		src: swatch(1000, 1400, 40),
+		alt: "Tied resist pattern",
+		width: 1000,
+		height: 1400,
+	},
+	{
+		src: swatch(1500, 1100, 260),
+		alt: "Stamped motif",
+		width: 1500,
+		height: 1100,
+	},
+	{ src: swatch(1300, 800, 90), alt: "Dye trays", width: 1300, height: 800 },
+];
+
+const meta = {
+	title: "Components/Display/PhotoGrid",
+	component: PhotoGrid,
+	args: {
+		photos: PHOTOS,
+		label: "Adire workshop",
+		rowHeight: 180,
+		gap: "sm",
+		radius: "md",
+	},
+	argTypes: {
+		photos: { control: false },
+		label: { control: "text", description: "Accessible name for the list" },
+		rowHeight: {
+			control: "number",
+			description: "Target height for a row, in px",
+		},
+		gap: {
+			control: "inline-radio",
+			options: [...GAPS],
+		},
+		radius: {
+			control: "select",
+			options: [...PHOTO_GRID_RADII],
+		},
+		onPhotoClick: { control: false, description: "Makes each tile a button" },
+		renderOverlay: { control: false, description: "Your controls, per tile" },
+		loading: { control: "boolean" },
+		empty: { control: false, description: "Shown when there are no photos" },
+		defaultContainerWidth: {
+			control: "number",
+			description: "Width to lay out at before the container is measured",
+		},
+	},
+	parameters: { layout: "padded" },
+	/* Text, not a viewer: the grid ships none, and a story implying otherwise would
+	   teach the wrong thing. */
+	render: function Render(args) {
+		const [opened, setOpened] = useState<number>();
+		return (
+			<div style={{ display: "grid", gap: "0.75rem" }}>
+				{args.onPhotoClick && (
+					<p className="text-muted text-sm">
+						{opened === undefined
+							? "Click a photo"
+							: `Clicked ${args.photos[opened]?.alt}`}
+					</p>
+				)}
+				<PhotoGrid
+					{...args}
+					onPhotoClick={
+						args.onPhotoClick &&
+						((index) => {
+							setOpened(index);
+							args.onPhotoClick?.(index);
+						})
+					}
+				/>
+			</div>
+		);
+	},
+} satisfies Meta<typeof PhotoGrid>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Each row's height is computed so the row fills the width; nothing is cropped. */
+export const Default: Story = {};
+
+/** Taller rows show fewer, larger photos per row. */
+export const TallerRows: Story = {
+	args: { rowHeight: 260 },
+};
+
+/** No gap and no rounding, for a mosaic that reads as one surface. */
+export const TightGap: Story = {
+	args: { gap: "none", radius: "none" },
+};
+
+/** Captions surface on hover and on keyboard focus, over a scrim. */
+export const WithCaptions: Story = {
+	args: {
+		onPhotoClick: fn(),
+		photos: PHOTOS.map((photo) => ({ ...photo, caption: photo.alt })),
+	},
+};
+
+/** Each tile is a button reporting its index; what that means is the caller's. */
+export const ClickingReportsTheIndex: Story = {
+	args: { onPhotoClick: fn() },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Folded wrapper" }),
+		);
+		await expect(args.onPhotoClick).toHaveBeenCalledWith(2);
+		await expect(canvas.getByText("Clicked Folded wrapper")).toBeVisible();
+	},
+};
+
+/** One photo still lays out as a row rather than stretching to fill the width. */
+export const SinglePhoto: Story = {
+	args: { photos: PHOTOS.slice(0, 1) },
+};
+
+/** Bones in the same justified rows, so nothing shifts when the photos arrive. */
+export const Loading: Story = { args: { loading: true } };
+
+/** Nothing to show: your own empty state stands in for the rows. */
+export const Empty: Story = {
+	args: {
+		photos: [],
+		empty: (
+			<EmptyState
+				title="No photos yet"
+				description="Upload the first one to start the gallery."
+			/>
+		),
+	},
+};
+
+/** A locked tile dims; `overlayVisible` keeps its reason on screen without a hover. */
+export const LockedTile: Story = {
+	args: {
+		onPhotoClick: fn(),
+		photos: PHOTOS.map((photo, index) =>
+			index === 1 ? { ...photo, disabled: true, overlayVisible: true } : photo,
+		),
+		renderOverlay: (photo) =>
+			photo.disabled ? (
+				<span className="absolute inset-x-0 bottom-0 bg-media-scrim p-2 text-center text-on-media text-xs">
+					Working…
+				</span>
+			) : null,
+	},
+};
+
+/** Clicking a tile ticks it, and `renderOverlay` carries the rest of its controls. */
+export const SelectableWithActions: Story = {
+	args: { onPhotoClick: fn() },
+	render: function Render(args) {
+		const [selected, setSelected] = useState<string[]>([]);
+		const [removed, setRemoved] = useState<string[]>([]);
+		const photos = PHOTOS.filter((photo) => !removed.includes(photo.src)).map(
+			(photo) => ({ ...photo, overlayVisible: selected.includes(photo.src) }),
+		);
+		const toggle = (src: string) =>
+			setSelected((current) =>
+				current.includes(src)
+					? current.filter((item) => item !== src)
+					: [...current, src],
+			);
+
+		return (
+			<div style={{ display: "grid", gap: "0.75rem" }}>
+				<p className="text-muted text-sm">
+					{selected.length === 0
+						? "Nothing selected"
+						: `${selected.length} selected`}
+				</p>
+				<PhotoGrid
+					{...args}
+					photos={photos}
+					onPhotoClick={(index) => {
+						const photo = photos[index];
+						if (photo) toggle(photo.src);
+						args.onPhotoClick?.(index);
+					}}
+					renderOverlay={(photo) => {
+						const isSelected = selected.includes(photo.src);
+						return (
+							<>
+								<button
+									type="button"
+									aria-pressed={isSelected}
+									aria-label={`Select ${photo.alt}`}
+									onClick={() => toggle(photo.src)}
+									className={cn(
+										"pointer-events-auto absolute start-2 top-2 flex size-5 items-center justify-center rounded-xs border-2 border-on-media",
+										isSelected ? "bg-on-media text-heading" : "bg-media-scrim",
+									)}
+								>
+									{isSelected && <CheckIcon />}
+								</button>
+								<button
+									type="button"
+									aria-label={`Remove ${photo.alt}`}
+									onClick={() =>
+										setRemoved((current) => [...current, photo.src])
+									}
+									className="pointer-events-auto absolute end-2 bottom-2 flex size-7 items-center justify-center rounded-xs bg-media-scrim text-on-media"
+								>
+									<TrashIcon />
+								</button>
+							</>
+						);
+					}}
+				/>
+			</div>
+		);
+	},
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+
+		// A control in the overlay wins the click, rather than the open button under it.
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Select Folded wrapper" }),
+		);
+		await expect(canvas.getByText("1 selected")).toBeVisible();
+		await expect(args.onPhotoClick).not.toHaveBeenCalled();
+
+		// And the tile underneath is a target too, so the whole photo ticks.
+		await userEvent.click(canvas.getByRole("button", { name: "Dye trays" }));
+		await expect(args.onPhotoClick).toHaveBeenCalledWith(6);
+		await expect(canvas.getByText("2 selected")).toBeVisible();
+	},
+};
+
+/** The grid ships no viewer; this is what pairing it with Lightbox looks like. */
+export const PairedWithALightbox: Story = {
+	args: { onPhotoClick: fn() },
+	render: function Render(args) {
+		const [opened, setOpened] = useState<number>();
+		return (
+			<>
+				<PhotoGrid
+					{...args}
+					onPhotoClick={(index) => {
+						setOpened(index);
+						args.onPhotoClick?.(index);
+					}}
+				/>
+				<Lightbox
+					photos={PHOTOS}
+					index={opened}
+					onIndexChange={setOpened}
+					onClose={() => setOpened(undefined)}
+				/>
+			</>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Dye trays" }));
+		await waitFor(() =>
+			expect(document.querySelector(".yarl__container")).toBeTruthy(),
+		);
+	},
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * A named region rather than a list: the rows are a layout, not an ordered set, and
+ * each photo carries its own alt text. The name is what a screen reader offers when
+ * skipping between regions of the page.
+ */
+export const NamedGalleryRegion: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const gallery = canvas.getByRole("region", { name: "Adire workshop" });
+		await expect(
+			within(gallery).getAllByRole("img", { hidden: true }),
+		).toHaveLength(PHOTOS.length);
+		await expect(canvas.getByAltText("Cloth drying, tall")).toBeVisible();
+	},
+};
+
+/** An overlay control is the tile button's sibling, so both are reachable by Tab. */
+export const OverlayControlsAreReachable: Story = {
+	args: {
+		onPhotoClick: fn(),
+		photos: PHOTOS.slice(0, 1),
+		renderOverlay: (photo) => (
+			<button
+				type="button"
+				aria-label={`Remove ${photo.alt}`}
+				className="pointer-events-auto absolute end-2 bottom-2 bg-media-scrim p-1 text-on-media"
+			>
+				<TrashIcon />
+			</button>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.tab();
+		await expect(
+			canvas.getByRole("button", { name: "Indigo vat, wide" }),
+		).toHaveFocus();
+		await userEvent.tab();
+		await expect(
+			canvas.getByRole("button", { name: "Remove Indigo vat, wide" }),
+		).toHaveFocus();
+	},
+};
+
+/** Clickable tiles are real buttons: walkable by Tab, fired by Enter. */
+export const KeyboardActivatesATile: Story = {
+	args: { onPhotoClick: fn() },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.tab();
+		const first = canvas.getByRole("button", { name: "Indigo vat, wide" });
+		await expect(first).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onPhotoClick).toHaveBeenCalledWith(0);
+	},
+};

@@ -17,7 +17,7 @@ Your app's `components.json` tells the shadcn CLI where to fetch Adire from and 
 {
   "tailwind": { "css": "src/styles/globals.css" },
   "aliases": {
-    "ui": "@/components/ui",
+    "ui": "@/ui",
     "lib": "@/lib",
     "utils": "@/lib/utils/cn",
   },
@@ -31,7 +31,7 @@ Your app's `components.json` tells the shadcn CLI where to fetch Adire from and 
 ```
 
 - **`registries`** adds Adire as the `@adire` namespace. The repository is private while the library is being built, so the request carries a token: put a fine-grained GitHub personal access token with read access to the repository in `.env.local` as `GITHUB_TOKEN`, and keep it out of version control. When the library goes public, the `headers` go away.
-- **`aliases`** decide where files land. Components install under your `ui` alias and helpers under your `lib` alias, so check they point where your code lives.
+- **`aliases`** decide where files land. Components install under your `ui` alias, in one folder per tier, and helpers under your `lib` alias. With `"ui": "@/ui"` they land in `src/ui/base/` and `src/ui/components/`; the shadcn default, `@/components/ui`, puts them in `src/components/ui/base/` and `src/components/ui/components/` instead, so pick the one that suits your project.
 - **`tailwind.css`** is your main stylesheet, the file the CLI adds CSS to.
 
 ## Install a theme and a component
@@ -72,7 +72,7 @@ Every component that links somewhere inside your app — Button, IconButton, Car
 ```tsx
 // src/app/layout.tsx
 import NextLink from "next/link";
-import { LinkProvider } from "@/components/ui/base/link";
+import { LinkProvider } from "@/ui/base/link";
 
 export default function RootLayout({
   children,
@@ -95,7 +95,7 @@ Other routers take `to` instead — for example, React Router and TanStack Route
 // src/main.tsx (React Router)
 import type { AnchorHTMLAttributes } from "react";
 import { BrowserRouter, Link as RouterLink } from "react-router";
-import { LinkProvider } from "@/components/ui/base/link";
+import { LinkProvider } from "@/ui/base/link";
 
 function Link({
   href = "",
@@ -131,9 +131,9 @@ Put both in your root layout, or your app's top-level component. The rest depend
 ```tsx
 // src/app/layout.tsx
 import NextLink from "next/link";
-import { LinkProvider } from "@/components/ui/base/link";
-import { ThemeModeProvider } from "@/components/ui/base/theme-mode-provider";
-import { ThemeScript } from "@/components/ui/base/theme-script";
+import { LinkProvider } from "@/ui/base/link";
+import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
+import { ThemeScript } from "@/ui/base/theme-script";
 import "@/styles/globals.css";
 
 export default function RootLayout({
@@ -159,7 +159,7 @@ export default function RootLayout({
 Then render the toggle wherever it belongs — `variant="button"` for a navbar, the default segmented control for a settings page:
 
 ```tsx
-import { ThemeModeToggle } from "@/components/ui/composite/theme-mode-toggle";
+import { ThemeModeToggle } from "@/ui/components/theme-mode-toggle";
 
 <ThemeModeToggle variant="button" />;
 ```

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { Spinner } from "@/components/ui/base/spinner";
+import { Spinner } from "@/ui/base/spinner";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { DualToggle } from "@/components/ui/base/dual-toggle";
+import { DualToggle } from "@/ui/base/dual-toggle";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const BILLING: [

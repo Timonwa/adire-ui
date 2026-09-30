@@ -61,7 +61,7 @@ const preview: Preview = {
 						"Navigation",
 						"Overlay",
 					],
-					"Composite",
+					"Components",
 					[
 						"Disclosure",
 						"Display",

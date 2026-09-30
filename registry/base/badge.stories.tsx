@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { Badge } from "@/components/ui/base/badge";
+import { Badge } from "@/ui/base/badge";
 import {
 	PASSIVE_VARIANTS,
 	RADIUS_STEPS,

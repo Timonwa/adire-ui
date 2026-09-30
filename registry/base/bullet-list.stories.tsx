@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { BulletList, BulletListItem } from "@/components/ui/base/bullet-list";
+import { BulletList, BulletListItem } from "@/ui/base/bullet-list";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { Gradient } from "@/components/ui/base/gradient";
+import { Gradient } from "@/ui/base/gradient";
 
 const meta = {
 	title: "Base/Display/Gradient",

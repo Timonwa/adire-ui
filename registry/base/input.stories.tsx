@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Button } from "@/components/ui/base/button";
-import { Input } from "@/components/ui/base/input";
+import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
 import { SIZES } from "@/lib/utils/scales";
 
 function MailIcon() {

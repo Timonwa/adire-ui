@@ -56,9 +56,7 @@ export default defineConfig({
 						"@/lib/utils/scales": fileURLToPath(
 							new URL("./registry/lib/scales.ts", import.meta.url),
 						),
-						"@/components/ui": fileURLToPath(
-							new URL("./registry", import.meta.url),
-						),
+						"@/ui": fileURLToPath(new URL("./registry", import.meta.url)),
 					},
 				},
 				test: {

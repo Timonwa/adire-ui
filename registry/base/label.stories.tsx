@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Label } from "@/components/ui/base/label";
+import { Label } from "@/ui/base/label";
 import { SIZES } from "@/lib/utils/scales";
 
 const meta = {

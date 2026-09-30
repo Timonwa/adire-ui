@@ -4,7 +4,7 @@ import { useId } from "react";
 import type { ReactNode, SelectHTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
 import { FIELD_HEIGHT, type Size } from "@/lib/utils/scales";
-import { Spinner } from "@/components/ui/base/spinner";
+import { Spinner } from "@/ui/base/spinner";
 
 export type SelectSize = Size;
 

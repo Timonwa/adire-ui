@@ -8,11 +8,7 @@ import {
 	useSyncExternalStore,
 	type ReactNode,
 } from "react";
-import {
-	MODE_KEY,
-	applyMode,
-	type ThemeMode,
-} from "@/components/ui/base/theme-script";
+import { MODE_KEY, applyMode, type ThemeMode } from "@/ui/base/theme-script";
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 

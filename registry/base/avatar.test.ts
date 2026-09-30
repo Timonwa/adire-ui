@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initialsFromName, toneFromName } from "@/components/ui/base/avatar";
+import { initialsFromName, toneFromName } from "@/ui/base/avatar";
 
 describe("initialsFromName", () => {
 	it("takes the first and last word", () => {

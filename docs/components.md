@@ -4,9 +4,9 @@ What's in the library, how installing and reinstalling work, the prop words ever
 
 ## What's in the library
 
-Components come in two tiers. **Base** components are single elements; **composite** components are built from them. They install into `components/ui/base/` and `components/ui/composite/`.
+Components come in two tiers. **Base** components are single elements; the **components** tier is built from them. They install into `base/` and `components/` under your `ui` alias — `src/ui/base/` and `src/ui/components/` with `"ui": "@/ui"`.
 
-| Group      | Base                                                                                                                                  | Composite                                                                                                       |
+| Group      | Base                                                                                                                                  | Components                                                                                                      |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Forms      | Button, Checkbox, DualToggle, IconButton, Input, Label, Radio, Select, SwatchPicker, Switch, Textarea, ThemeModeProvider, ThemeScript | Dropdown, Field, FieldGroup, InputSelect, PasswordInput, RangeSlider, SearchInput, ThemeModeToggle, ThemeToggle |
 | Display    | Avatar, Badge, BulletList, Chip, Gradient, IconBadge, Image, Separator, Tag                                                           | AnnouncementBanner, AvatarGroup, Card, CtaBanner, DataGrid, DataTable, PhotoGrid, UsageMeter                    |
@@ -57,7 +57,7 @@ For a one-off change to a single instance, every component takes `className`. It
 Every component exports its props type, and every type those props are built from, so your own code can use them rather than re-declaring a copy that drifts when the component changes:
 
 ```tsx
-import { Button, type ButtonProps } from "@/components/ui/base/button";
+import { Button, type ButtonProps } from "@/ui/base/button";
 
 export function DangerButton(props: ButtonProps) {
   return <Button tone="danger" {...props} />;

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { Image } from "@/components/ui/base/image";
+import { Image } from "@/ui/base/image";
 import { RADIUS_STEPS } from "@/lib/utils/scales";
 
 /* Deterministic local artwork — stories never depend on the network. */

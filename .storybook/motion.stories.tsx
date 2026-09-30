@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button } from "@/components/ui/base/button";
+import { Button } from "@/ui/base/button";
 import { Page, Section, useResolvedStyle } from "./foundation-shared";
 
 const DURATIONS = [

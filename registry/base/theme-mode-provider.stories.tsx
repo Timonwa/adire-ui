@@ -1,11 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import {
-	ThemeModeProvider,
-	useThemeMode,
-} from "@/components/ui/base/theme-mode-provider";
-import { MODE_KEY } from "@/components/ui/base/theme-script";
-import { ThemeToggle } from "@/components/ui/composite/theme-toggle";
+import { ThemeModeProvider, useThemeMode } from "@/ui/base/theme-mode-provider";
+import { MODE_KEY } from "@/ui/base/theme-script";
+import { ThemeToggle } from "@/ui/components/theme-toggle";
 
 /* What an app renders: the provider owns the mode, the toggle only asks for it. */
 function ModeControls() {

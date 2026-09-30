@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { applyMode } from "@/components/ui/base/theme-script";
+import { applyMode } from "@/ui/base/theme-script";
 
 const KEY = "theme-script-test";
 

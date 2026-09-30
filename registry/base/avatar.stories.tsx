@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { Avatar } from "@/components/ui/base/avatar";
+import { Avatar } from "@/ui/base/avatar";
 import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 /* Generated, not fetched: a remote portrait would make these stories depend on

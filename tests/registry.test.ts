@@ -129,7 +129,7 @@ describe("dependencies resolve", () => {
 				[...closure(item.id)].flatMap((id) => installs(byId.get(id))),
 			);
 			for (const [, imported] of source.matchAll(
-				/from "@\/(?:components\/ui\/(?:base|composite|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g,
+				/from "@\/(?:ui\/(?:base|components|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g,
 			)) {
 				if (installed.has(imported)) continue;
 				/* A file may import a sibling shipped by the same item. */
@@ -152,7 +152,7 @@ describe("dependencies resolve", () => {
 			const imported = new Set(
 				[
 					...source.matchAll(
-						/from "@\/(?:components\/ui\/(?:base|composite|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g,
+						/from "@\/(?:ui\/(?:base|components|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g,
 					),
 				].map(([, name]) => name),
 			);
@@ -386,15 +386,15 @@ describe("the two registries", () => {
 });
 
 describe("the two tiers", () => {
-	it("keep base free of composite imports", () => {
-		/* A base component is one element; the day it pulls in a composite, installing
+	it("keep base free of components-tier imports", () => {
+		/* A base component is one element; the day it pulls in a component from the tier above, installing
 		   a button starts fetching tables. */
 		const upward: string[] = [];
 		for (const file of readdirSync("registry/base")) {
 			if (!/\.tsx?$/.test(file) || file.endsWith(".stories.tsx")) continue;
 			const source = readFileSync(join("registry/base", file), "utf8");
 			for (const [, imported] of source.matchAll(
-				/from "@\/components\/ui\/composite\/([a-z0-9-]+)"/g,
+				/from "@\/ui\/components\/([a-z0-9-]+)"/g,
 			))
 				upward.push(`${file} imports ${imported}`);
 		}

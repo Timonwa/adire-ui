@@ -33,7 +33,7 @@ Language / framework standards (bucket A — enforced everywhere, detail in the 
 
 ```txt
 registry/base/        single-element components, each with a .stories.tsx beside it
-registry/composite/   composed components, the *-shared.tsx files they share, and the *-firebase twins
+registry/components/  composed components, the *-shared.tsx files they share, and the *-firebase twins
 registry/lib/         cn.ts and scales.ts (the shared prop vocabularies and ladders)
 registry/styles/      globals.css, base/typography/forms/prose/utilities CSS, and themes/
 registry/scripts/     the opt-in theme checks, shipped as @adire/theme-checks
@@ -51,9 +51,9 @@ _private/             gitignored working notes
 
 Conventions:
 
-- **Tiers** are `base/` (one element) and `composite/` (built from others). They stay separate everywhere: in the repo, at install (`components/ui/base/`, `components/ui/composite/`), in imports, in Storybook (Base, then Composite, each by group) and in the docs. `blocks` is kept for page sections and `templates` for whole pages, when they exist.
+- **Tiers** are `base/` (one element) and `components/` (built from others). They stay separate everywhere: in the repo, at install (`<ui alias>/base/`, `<ui alias>/components/` — `src/ui/…` with `"ui": "@/ui"`), in imports, in Storybook (Base, then Components, each by group) and in the docs. `blocks` is kept for page sections and `templates` for whole pages, when they exist.
 - **Files are kebab-case** and sit flat in their tier: `search-input.tsx` with `search-input.stories.tsx`, and a `.test.ts` only where there is logic to test.
-- **Install targets** are aliases the consuming app defines: `@ui/base/…`, `@ui/composite/…`, `@lib/…`, and `~/src/styles/…`. Inside the repo, `tsconfig.json` maps `@/lib/utils/cn` and `@/lib/utils/scales` to `registry/lib/`, and `@/components/ui/*` to `registry/`.
+- **Install targets** are aliases the consuming app defines: `@ui/base/…`, `@ui/components/…`, `@lib/…`, and `~/src/styles/…`. Inside the repo, `tsconfig.json` maps `@/lib/utils/cn` and `@/lib/utils/scales` to `registry/lib/`, and `@/ui/*` to `registry/`.
 - The `code-structure` / `scaffold-*` skills describe apps, not this registry; don't apply their app layout here.
 
 ## Setup & Commands
@@ -149,7 +149,7 @@ None — frontend-only.
 The library has no data store. It does carry a second, separate registry for Firebase apps, and that registry must stay in step with the library.
 
 - **What it is**: `@adire-firebase`, cursor-paged twins of `data-table`, `data-grid`, `pagination` and `paged-shared` (plus their `-story` items), for lists paged by Firestore cursor: Previous and Next, no page numbers.
-- **Where it lives**: the manifest is `registry-firebase/registry.json` (with its own `registry-firebase/README.md`). `pnpm build` builds it into `r/firebase/`. The sources sit in `registry/composite/` with a `-firebase` suffix: `data-table-firebase.tsx`, `data-grid-firebase.tsx`, `pagination-firebase.tsx`, `paged-firebase-shared.tsx`, and their `.stories.tsx`. Item names drop the suffix (`@adire-firebase/data-table`); the files keep it, in the repo and when installed (`data-table-firebase.tsx`), because they import each other by those names. Apps import them by those names too.
+- **Where it lives**: the manifest is `registry-firebase/registry.json` (with its own `registry-firebase/README.md`). `pnpm build` builds it into `r/firebase/`. The sources sit in `registry/components/` with a `-firebase` suffix: `data-table-firebase.tsx`, `data-grid-firebase.tsx`, `pagination-firebase.tsx`, `paged-firebase-shared.tsx`, and their `.stories.tsx`. Item names drop the suffix (`@adire-firebase/data-table`); the files keep it, in the repo and when installed (`data-table-firebase.tsx`), because they import each other by those names. Apps import them by those names too.
 - **Keep it in sync — every change, both ways.** Any change to `data-table`, `data-grid`, `pagination` or `paged-shared`, or to their stories, is made to the `-firebase` twin in the same commit, and vice versa. They are separate near-copies on purpose; nothing else keeps them aligned. `pagination-firebase` is a rewrite, not a copy, so mirror its behaviour, not its lines.
 - **Dependencies**: Firebase items take shared pieces from `@adire/…` (`cn`, `scales`, `checkbox`…), and never depend on the regular `data-table`, `data-grid`, `pagination` or `paged-shared` — an app would get two tables or two pagers. `tests/registry.test.ts` fails if either registry ships a file twice, if this dependency appears, or if any import (stories included) names a file nothing installs.
 - **Keep it out of the library**: don't mention Firebase in `README.md`, `CONTRIBUTING.md` or `docs/`. It is not part of Adire UI; only `registry-firebase/README.md` documents it. Update that README when the twins change in a way a user would notice.
@@ -178,7 +178,7 @@ None — components take their text as props; stories hold the only copy.
 ## Testing & Stories
 
 - **Tests** — `tests/` checks the registry contracts (every file shipped, dependencies resolve, no shipped file opens with a comment, `globals.css` imports only what installs beside it), stories, themes, tokens, and that every themed class exists in compiled CSS. Components with logic get a `.test.ts` beside them. Prove behaviour with negative checks too, so a broken component can't pass.
-- **Storybook** — CSF3 + TS (`satisfies Meta<…>`, `type Story = StoryObj<typeof meta>`), with `component` and `argTypes`. Titles are `Base/<Group>/<Name>` or `Composite/<Group>/<Name>` (Disclosure, Display, Feedback, Forms, Navigation, Overlay). The first story is `Default`; every story has a doc comment. Variation stories go above the `Accessibility` divider, `play`-only behaviour stories below. Use the `scales.ts` ladders (`SIZES`, `TONES`, `RADIUS_STEPS`) instead of writing steps out. A component's story and its `-story` registry item ship in the same change. See `storybook-setup` / `storybook-story-writing`.
+- **Storybook** — CSF3 + TS (`satisfies Meta<…>`, `type Story = StoryObj<typeof meta>`), with `component` and `argTypes`. Titles are `Base/<Group>/<Name>` or `Components/<Group>/<Name>` (Disclosure, Display, Feedback, Forms, Navigation, Overlay). The first story is `Default`; every story has a doc comment. Variation stories go above the `Accessibility` divider, `play`-only behaviour stories below. Use the `scales.ts` ladders (`SIZES`, `TONES`, `RADIUS_STEPS`) instead of writing steps out. A component's story and its `-story` registry item ship in the same change. See `storybook-setup` / `storybook-story-writing`.
 
 ## Commit Messages
 

@@ -15,7 +15,7 @@ const config: StorybookConfig = {
 	],
 	viteFinal: (viteConfig) => {
 		viteConfig.plugins = [...(viteConfig.plugins ?? []), tailwindcss()];
-		// Registry source imports consumer paths (@/components/ui/...); mirror
+		// Registry source imports consumer paths (@/ui/...); mirror
 		// them locally so components, stories, and tests resolve unchanged.
 		viteConfig.resolve = {
 			...viteConfig.resolve,
@@ -27,9 +27,7 @@ const config: StorybookConfig = {
 				"@/lib/utils/scales": fileURLToPath(
 					new URL("../registry/lib/scales.ts", import.meta.url),
 				),
-				"@/components/ui": fileURLToPath(
-					new URL("../registry", import.meta.url),
-				),
+				"@/ui": fileURLToPath(new URL("../registry", import.meta.url)),
 			},
 		};
 		return viteConfig;

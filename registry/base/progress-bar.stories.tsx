@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { ProgressBar } from "@/components/ui/base/progress-bar";
+import { ProgressBar } from "@/ui/base/progress-bar";
 import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {

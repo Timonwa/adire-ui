@@ -15,8 +15,8 @@ import {
 	type Size,
 	type Tone,
 } from "@/lib/utils/scales";
-import { Link } from "@/components/ui/base/link";
-import { Spinner } from "@/components/ui/base/spinner";
+import { Link } from "@/ui/base/link";
+import { Spinner } from "@/ui/base/spinner";
 
 /** How an interactive control is painted, loudest first. */
 export const INTERACTIVE_VARIANTS = [

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Chip } from "@/components/ui/base/chip";
+import { Chip } from "@/ui/base/chip";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {

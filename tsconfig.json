@@ -14,7 +14,7 @@
 		"paths": {
 			"@/lib/utils/cn": ["./registry/lib/cn.ts"],
 			"@/lib/utils/scales": ["./registry/lib/scales.ts"],
-			"@/components/ui/*": ["./registry/*"]
+			"@/ui/*": ["./registry/*"]
 		}
 	},
 	"include": [

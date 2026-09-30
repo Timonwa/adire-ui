@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { ExternalLink } from "@/components/ui/base/external-link";
+import { ExternalLink } from "@/ui/base/external-link";
 
 const meta = {
 	title: "Base/Navigation/ExternalLink",

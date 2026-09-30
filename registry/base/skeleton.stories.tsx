@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-import { Skeleton } from "@/components/ui/base/skeleton";
+import { Skeleton } from "@/ui/base/skeleton";
 
 const meta = {
 	title: "Base/Feedback/Skeleton",

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Button, INTERACTIVE_VARIANTS } from "@/components/ui/base/button";
+import { Button, INTERACTIVE_VARIANTS } from "@/ui/base/button";
 import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {

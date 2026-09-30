@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Checkbox } from "@/components/ui/base/checkbox";
+import { Checkbox } from "@/ui/base/checkbox";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {

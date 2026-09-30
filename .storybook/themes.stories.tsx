@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { Badge } from "@/components/ui/base/badge";
-import { Button } from "@/components/ui/base/button";
-import { Input } from "@/components/ui/base/input";
-import { Switch } from "@/components/ui/base/switch";
+import { Badge } from "@/ui/base/badge";
+import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
+import { Switch } from "@/ui/base/switch";
 import {
 	Card,
 	CardDescription,
 	CardHeader,
 	CardTitle,
-} from "@/components/ui/composite/card";
+} from "@/ui/components/card";
 
 /* Storybook-only: consumers install one theme and never have [data-theme], but the
    generated preview stylesheet rescopes every theme under that attribute — which is

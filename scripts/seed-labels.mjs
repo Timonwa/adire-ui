@@ -10,7 +10,7 @@ const LABELS = [
 	{
 		name: "area: components",
 		color: "1D76DB",
-		description: "Base and composite components",
+		description: "The base and components tiers",
 	},
 	{
 		name: "area: themes",

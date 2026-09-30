@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Overlay } from "@/components/ui/base/overlay";
+import { Overlay } from "@/ui/base/overlay";
 
 const meta = {
 	title: "Base/Overlay/Overlay",
