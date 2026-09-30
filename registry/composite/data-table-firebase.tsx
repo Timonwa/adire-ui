@@ -419,7 +419,7 @@ export function DataTable<Row>({
 							/* One declaration per column, ahead of the rows. A width on the header
 					   cell alone is advice the browser can overrule; a col is not. */
 							<colgroup>
-								{selectable && <col className="w-0" />}
+								{selectable && <col className="w-12" />}
 								{columns.map((column) => (
 									<col
 										key={column.id}
