@@ -111,7 +111,8 @@ export function Popover({
 		const first =
 			contentRef.current?.querySelector<HTMLElement>(focusable) ??
 			panel.querySelector<HTMLElement>(focusable);
-		(first ?? panel).focus();
+		// preventScroll: the panel is positioned a tick later, and would pull the page to where it waits.
+		(first ?? panel).focus({ preventScroll: true });
 	}, [open]);
 
 	const close = () => {

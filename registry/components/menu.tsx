@@ -142,9 +142,10 @@ export function Menu({
 	}
 
 	/* Focus moves onto the item itself, unlike a dropdown: a menu item is a control,
-	   and the pattern expects focus to be where the action is. */
+	   and the pattern expects focus to be where the action is. preventScroll, because
+	   the panel is positioned a tick later and would pull the page to where it waits. */
 	useEffect(() => {
-		if (open) itemsRef.current[firstEnabled]?.focus();
+		if (open) itemsRef.current[firstEnabled]?.focus({ preventScroll: true });
 	}, [open, firstEnabled]);
 
 	function close(restoreFocus = true) {

@@ -252,7 +252,9 @@ export function ModalPanel({
 				/* `hidden open:flex`, not plain `flex`: a display utility would override the
 				   browser's own `display: none` for a closed dialog, and the panel would
 				   never go away. */
-				"relative hidden flex-col overflow-auto open:flex",
+				/* fixed, never relative: a top-layer element that is not fixed is laid out against
+				   the document, and focusing into it scrolls the page to its top. */
+				"fixed hidden flex-col overflow-auto open:flex",
 				/* text-start: the top layer lifts it out of the layout, not out of
 				   inheritance, so a centred parent would centre every line inside. */
 				"bg-surface-raised text-start text-text",
