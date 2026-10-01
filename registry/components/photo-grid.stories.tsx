@@ -196,6 +196,20 @@ export const SinglePhoto: Story = {
 /** Bones in the same justified rows, so nothing shifts when the photos arrive. */
 export const Loading: Story = { args: { loading: true } };
 
+/**
+ * Refetching, where `loading` is a first load. The photos stay where they are,
+ * dimmed and inert — swapping a measured grid for bones and back is what makes
+ * an album jump on every filter.
+ */
+export const Busy: Story = {
+	args: { busy: true, busyLabel: "Updating the album" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		/* Still rendered, unlike `loading` — that is the whole difference. */
+		await expect(canvas.getAllByRole("img").length).toBeGreaterThan(0);
+	},
+};
+
 /** Nothing to show: your own empty state stands in for the rows. */
 export const Empty: Story = {
 	args: {

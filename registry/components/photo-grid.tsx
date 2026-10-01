@@ -4,6 +4,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { RowsPhotoAlbum } from "react-photo-album";
 import "react-photo-album/rows.css";
 import { Skeleton } from "@/ui/base/skeleton";
+import { BusyWrap, type BusyProps } from "@/ui/components/busy-shared";
 import { cn } from "@/lib/utils/cn";
 import {
 	FOCUS_RING,
@@ -51,10 +52,8 @@ export interface Photo {
 	overlayVisible?: boolean;
 }
 
-export interface PhotoGridProps extends Omit<
-	HTMLAttributes<HTMLDivElement>,
-	"children"
-> {
+export interface PhotoGridProps
+	extends Omit<HTMLAttributes<HTMLDivElement>, "children">, BusyProps {
 	photos: Photo[];
 	/** Accessible name for the gallery region — say what the pictures are. */
 	label: string;
@@ -125,6 +124,8 @@ export function PhotoGrid({
 	onPhotoClick,
 	renderOverlay,
 	loading = false,
+	busy = false,
+	busyLabel,
 	empty,
 	defaultContainerWidth = 1024,
 	className,
@@ -149,99 +150,104 @@ export function PhotoGrid({
 		);
 	}
 
+	/* `busy` keeps the photos and dims them, where `loading` replaces them with
+	   bones: a refetch that swaps a measured grid for a skeleton and back is
+	   what makes an album jump on every filter. */
 	return (
-		<section aria-label={label} className={className} {...props}>
-			<RowsPhotoAlbum
-				photos={photos.map((photo) => ({
-					...photo,
-					/* The library names this field `alt`, and treats "" as decorative
+		<BusyWrap busy={busy} busyLabel={busyLabel}>
+			<section aria-label={label} className={className} {...props}>
+				<RowsPhotoAlbum
+					photos={photos.map((photo) => ({
+						...photo,
+						/* The library names this field `alt`, and treats "" as decorative
 					   exactly as HTML does. */
-					alt: photo.alt,
-				}))}
-				targetRowHeight={rowHeight}
-				spacing={GAP_PX[gap]}
-				defaultContainerWidth={defaultContainerWidth}
-				/* One row is never made of a single stretched photo just to fill the
+						alt: photo.alt,
+					}))}
+					targetRowHeight={rowHeight}
+					spacing={GAP_PX[gap]}
+					defaultContainerWidth={defaultContainerWidth}
+					/* One row is never made of a single stretched photo just to fill the
 				   width; a short last row is better than a distorted one. */
-				rowConstraints={{ singleRowMaxHeight: rowHeight * 1.5 }}
-				render={{
-					/* A picture with a caption and controls over it is a figure — and it has
+					rowConstraints={{ singleRowMaxHeight: rowHeight * 1.5 }}
+					render={{
+						/* A picture with a caption and controls over it is a figure — and it has
 					   to be a flow element either way, since a span may hold no div. */
-					image: ({ alt, ...rest }, { photo, index }) => (
-						<figure
-							className={cn(
-								"group relative m-0 size-full overflow-hidden",
-								RADII[radius],
-							)}
-						>
-							<img
-								{...rest}
-								alt={alt}
-								loading="lazy"
-								decoding="async"
+						image: ({ alt, ...rest }, { photo, index }) => (
+							<figure
 								className={cn(
-									"size-full object-cover",
-									photo.disabled && "opacity-50",
+									"group relative m-0 size-full overflow-hidden",
+									RADII[radius],
 								)}
-							/>
-							{photo.caption && (
-								<figcaption
+							>
+								<img
+									{...rest}
+									alt={alt}
+									loading="lazy"
+									decoding="async"
 									className={cn(
-										"pointer-events-none absolute inset-x-0 bottom-0 bg-media-scrim p-2 text-on-media text-xs",
-										"transition-opacity duration-fast",
-										overlayReveal(photo),
-									)}
-								>
-									{photo.caption}
-								</figcaption>
-							)}
-							{onPhotoClick && !photo.disabled && (
-								/* A real button over the tile, so the gallery is walkable by Tab
-								   and openable by Enter. A pointer, not a zoom cursor: what `onPhotoClick`
-								   does is the caller's, and a route change is as valid an answer as
-								   a viewer. The image carries the name. */
-								<button
-									type="button"
-									onClick={() => onPhotoClick(index)}
-									aria-label={alt || undefined}
-									className={cn(
-										"absolute inset-0 cursor-pointer",
-										FOCUS_RING,
-										RADII[radius],
+										"size-full object-cover",
+										photo.disabled && "opacity-50",
 									)}
 								/>
-							)}
-							{renderOverlay && (
-								<>
-									{/* The controls sit over a picture of unknown colour, so they
-									    get their own scrim rather than trusting it to be dark. */}
-									<div
-										aria-hidden="true"
+								{photo.caption && (
+									<figcaption
 										className={cn(
-											"pointer-events-none absolute inset-0 bg-gradient-to-t from-media-scrim to-transparent",
-											"transition-opacity duration-fast",
-											overlayReveal(photo),
-										)}
-									/>
-									{/* A sibling of the open button, never its parent: a control
-									    nested inside it would be a button within a button, which no
-									    browser exposes to the keyboard. */}
-									<div
-										className={cn(
-											"pointer-events-none absolute inset-0 z-10",
+											"pointer-events-none absolute inset-x-0 bottom-0 bg-media-scrim p-2 text-on-media text-xs",
 											"transition-opacity duration-fast",
 											overlayReveal(photo),
 										)}
 									>
-										{renderOverlay(photo, index)}
-									</div>
-								</>
-							)}
-						</figure>
-					),
-				}}
-			/>
-		</section>
+										{photo.caption}
+									</figcaption>
+								)}
+								{onPhotoClick && !photo.disabled && (
+									/* A real button over the tile, so the gallery is walkable by Tab
+								   and openable by Enter. A pointer, not a zoom cursor: what `onPhotoClick`
+								   does is the caller's, and a route change is as valid an answer as
+								   a viewer. The image carries the name. */
+									<button
+										type="button"
+										onClick={() => onPhotoClick(index)}
+										aria-label={alt || undefined}
+										className={cn(
+											"absolute inset-0 cursor-pointer",
+											FOCUS_RING,
+											RADII[radius],
+										)}
+									/>
+								)}
+								{renderOverlay && (
+									<>
+										{/* The controls sit over a picture of unknown colour, so they
+									    get their own scrim rather than trusting it to be dark. */}
+										<div
+											aria-hidden="true"
+											className={cn(
+												"pointer-events-none absolute inset-0 bg-gradient-to-t from-media-scrim to-transparent",
+												"transition-opacity duration-fast",
+												overlayReveal(photo),
+											)}
+										/>
+										{/* A sibling of the open button, never its parent: a control
+									    nested inside it would be a button within a button, which no
+									    browser exposes to the keyboard. */}
+										<div
+											className={cn(
+												"pointer-events-none absolute inset-0 z-10",
+												"transition-opacity duration-fast",
+												overlayReveal(photo),
+											)}
+										>
+											{renderOverlay(photo, index)}
+										</div>
+									</>
+								)}
+							</figure>
+						),
+					}}
+				/>
+			</section>
+		</BusyWrap>
 	);
 }
 
