@@ -733,6 +733,36 @@ export const FixedColumnWidths: Story = {
 };
 
 /**
+ * Every column declares a width and the viewport is narrower than their sum. A
+ * fixed layout would otherwise read those widths as proportions and scale all of
+ * them down until the cells overlapped, so the table floors at their sum and
+ * scrolls instead.
+ */
+export const NarrowerThanItsColumns: Story = {
+	decorators: [
+		(Story) => (
+			<div className="w-96">
+				<Story />
+			</div>
+		),
+	],
+	args: {
+		rowsPerPage: 3,
+		borders: "all",
+		columns: COLUMNS.map((column) => ({ ...column, width: "12rem" })),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		for (const name of ["Palette", "Status"]) {
+			await expect(
+				canvas.getByRole("columnheader", { name }).getBoundingClientRect()
+					.width,
+			).toBeCloseTo(192, 0);
+		}
+	},
+};
+
+/**
  * Every row opens a page. The header cell's link stretches across its row and no
  * further: a click anywhere on the row reaches it, a click beside the table does
  * not, and the page never gains a sideways scroll from a misplaced overlay.

@@ -165,7 +165,8 @@ export interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
 	/**
 	 * How the browser sizes the columns. "auto" measures the contents of the page on
 	 * screen, so widths shift from page to page; "fixed" honours the column widths
-	 * and splits what is left evenly, and holds still. Implied by any column width.
+	 * and splits what is left evenly, and holds still — once every column declares
+	 * one the table will not shrink below their sum. Implied by any column width.
 	 */
 	layout?: DataTableLayout;
 	/** Tints the header row, a shade deeper than a stripe. */
@@ -288,8 +289,15 @@ export function DataTable<Row>({
 	...props
 }: DataTableProps<Row>) {
 	const sizes = SIZES[size];
-	const widths = columns.some((column) => column.width);
-	const fixed = layout === "fixed" || widths;
+	const declaredWidths = columns.flatMap((column) => column.width ?? []);
+	const fixed = layout === "fixed" || declaredWidths.length > 0;
+	/* A fixed layout treats a declared width as a proportion, not a size: where
+	   they add up to more than the table box the browser scales every column down
+	   and the cells overlap. This floor is what makes the table scroll instead. */
+	const minWidth =
+		declaredWidths.length === columns.length
+			? `calc(${declaredWidths.join(" + ")})`
+			: undefined;
 	const paging = usePaging(rows, {
 		page,
 		totalRows,
@@ -393,6 +401,7 @@ export function DataTable<Row>({
 					)}
 
 					<table
+						style={{ minWidth }}
 						className={cn(
 							"w-full border-collapse",
 							fixed && "table-fixed",
