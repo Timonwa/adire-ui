@@ -58,6 +58,32 @@ const meta = {
 	},
 } satisfies Meta<typeof Button>;
 
+/* Plain inline SVGs rather than an icon dependency: the rule under test is how
+   the button sizes and places a glyph, not which library drew it. */
+const PlusIcon = () => (
+	<svg
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth="2"
+		aria-hidden="true"
+	>
+		<path d="M12 5v14M5 12h14" />
+	</svg>
+);
+
+const ChevronIcon = () => (
+	<svg
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth="2"
+		aria-hidden="true"
+	>
+		<path d="m9 18 6-6-6-6" />
+	</svg>
+);
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -105,6 +131,61 @@ export const Sizes: Story = {
 			))}
 		</div>
 	),
+};
+
+/**
+ * `start` and `end` take the icon, and the size decides how big it is — as
+ * icon-button does. A caller passing its own width is what put a 16px glyph in
+ * a button whose label was 20px.
+ */
+export const StartAndEndIcons: Story = {
+	render: (args) => (
+		<div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+			<Button {...args} start={<PlusIcon />}>
+				New event
+			</Button>
+			<Button {...args} variant="outline" tone="neutral" end={<ChevronIcon />}>
+				Continue
+			</Button>
+		</div>
+	),
+};
+
+/** The glyph grows with the label, rather than holding one hard-coded size. */
+export const IconSizesWithTheButton: Story = {
+	render: (args) => (
+		<div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+			{SIZES.map((size) => (
+				<Button {...args} key={size} size={size} start={<PlusIcon />}>
+					{size}
+				</Button>
+			))}
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const glyphOf = (name: string) =>
+			canvas
+				.getByRole("button", { name })
+				.querySelector("svg")!
+				.getBoundingClientRect().width;
+		await expect(glyphOf("xs")).toBeLessThan(glyphOf("3xl"));
+	},
+};
+
+/**
+ * Loading puts the spinner where the start icon was, so the button keeps its
+ * width and the label does not jump when a click starts work.
+ */
+export const LoadingReplacesTheStartIcon: Story = {
+	args: { loading: true, start: <PlusIcon />, children: "Saving" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		/* One glyph, not two: the spinner stands in for the icon. */
+		await expect(
+			canvas.getByRole("button").querySelectorAll("svg"),
+		).toHaveLength(1);
+	},
 };
 
 /** Every corner the radius axis can take. */

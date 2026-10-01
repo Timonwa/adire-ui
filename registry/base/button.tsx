@@ -84,14 +84,17 @@ const VARIANTS: Record<ButtonVariant, Record<ButtonTone, string>> = {
 	},
 };
 
+/* Each size carries its own icon size, as icon-button does: a leading icon is
+   part of the control, not content a caller has to measure. Scaled against the
+   label rather than the button's height, so the glyph sits with the text. */
 const SIZES: Record<ButtonSize, string> = {
-	xs: "h-7 gap-1 px-2.5 text-xs",
-	sm: "h-8 gap-1.5 px-3 text-sm",
-	md: "h-10 gap-2 px-4 text-sm",
-	lg: "h-11 gap-2 px-5 text-base",
-	xl: "h-12 gap-2.5 px-6 text-base",
-	"2xl": "h-14 gap-3 px-8 text-lg",
-	"3xl": "h-16 gap-3 px-10 text-xl",
+	xs: "h-7 gap-1 px-2.5 text-xs [&_svg]:size-3.5",
+	sm: "h-8 gap-1.5 px-3 text-sm [&_svg]:size-4",
+	md: "h-10 gap-2 px-4 text-sm [&_svg]:size-4",
+	lg: "h-11 gap-2 px-5 text-base [&_svg]:size-5",
+	xl: "h-12 gap-2.5 px-6 text-base [&_svg]:size-5",
+	"2xl": "h-14 gap-3 px-8 text-lg [&_svg]:size-5",
+	"3xl": "h-16 gap-3 px-10 text-xl [&_svg]:size-6",
 };
 
 const BASE = `inline-flex items-center justify-center whitespace-nowrap font-semibold transition-colors ${FOCUS_RING} ${DISABLED}`;
@@ -127,6 +130,14 @@ export function buttonClasses({
 
 export interface ButtonCommonProps extends ButtonStyleProps {
 	loading?: boolean;
+	/**
+	 * Icon at the reading start — decorative, so it carries no name of its own
+	 * and the label beside it names the button. Replaced by the spinner while
+	 * loading, rather than pushed along by it.
+	 */
+	start?: ReactNode;
+	/** Icon at the reading end — a chevron, an external-link mark. */
+	end?: ReactNode;
 	/** Required: a button with no content has no accessible name. */
 	children: ReactNode;
 }
@@ -150,6 +161,8 @@ export function Button(props: ButtonProps) {
 		radius = "md",
 		fullWidth = false,
 		loading = false,
+		start,
+		end,
 		className,
 		children,
 		...rest
@@ -162,11 +175,14 @@ export function Button(props: ButtonProps) {
 		fullWidth,
 		className,
 	});
+	/* The spinner takes the start icon's place rather than sitting beside it, so
+	   the button keeps its width and nothing shifts when a click starts work.
+	   Both are sized by the size's own icon rule, as icon-button does. */
 	const content = (
 		<>
-			{/* size-[1em] — the spinner scales with the button's text size. */}
-			{loading && <Spinner className="size-[1em]" />}
+			{loading ? <Spinner /> : start}
 			{children}
+			{end}
 		</>
 	);
 
