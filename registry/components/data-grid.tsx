@@ -65,6 +65,11 @@ export interface DataGridProps<Row>
 	empty?: ReactNode;
 	/** Replaces the empty state's title. Pass `empty` to replace the panel. */
 	emptyLabel?: string;
+	/**
+	 * Off for a list the host grows in place — a "load more" or an infinite
+	 * scroll: every item shows, and there is no page bar.
+	 */
+	paged?: boolean;
 }
 
 /**
@@ -87,6 +92,7 @@ export function DataGrid<Row>({
 	loadingLabel = "Loading items…",
 	empty,
 	emptyLabel = "No items to show",
+	paged = true,
 	rowsPerPage = 12,
 	rowsPerPageOptions,
 	rowsPerPageLabel = "Items per page",
@@ -169,24 +175,26 @@ export function DataGrid<Row>({
 								<li key={`skeleton-${index}`}>{renderSkeleton()}</li>
 							))
 						: null
-					: paging.visible.map((item) => (
+					: (paged ? paging.visible : items).map((item) => (
 							<li key={itemKey(item)} className="min-w-0">
 								{renderItem(item)}
 							</li>
 						))}
 			</ul>
 
-			<PageBar
-				paging={paging}
-				label={`${label} pages`}
-				rowsPerPageOptions={rowsPerPageOptions}
-				rowsPerPageLabel={rowsPerPageLabel}
-				rowCount={rowCount}
-				paginationVariant={paginationVariant}
-				pageHref={pageHref}
-				linkAs={linkAs}
-				className={cn("mt-4 border-t border-border pt-3 text-sm", GAP[gap])}
-			/>
+			{paged && (
+				<PageBar
+					paging={paging}
+					label={`${label} pages`}
+					rowsPerPageOptions={rowsPerPageOptions}
+					rowsPerPageLabel={rowsPerPageLabel}
+					rowCount={rowCount}
+					paginationVariant={paginationVariant}
+					pageHref={pageHref}
+					linkAs={linkAs}
+					className={cn("mt-4 border-t border-border pt-3 text-sm", GAP[gap])}
+				/>
+			)}
 		</BusyWrap>
 	);
 }

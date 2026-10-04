@@ -95,6 +95,11 @@ const meta = {
 	},
 	argTypes: {
 		items: { control: "object" },
+		paged: {
+			control: "boolean",
+			description:
+				"Off for a list the host grows in place: every item, no page bar",
+		},
 		itemKey: { control: false, description: "Stable identity per row" },
 		renderItem: { control: false, description: "Your card, given the row" },
 		label: { control: "text", description: "Accessible name for the list" },
@@ -262,6 +267,19 @@ export const Paginated: Story = {
 		await userEvent.click(next);
 		await userEvent.click(next);
 		await expect(canvas.getByText("5\u20135 of 5")).toBeVisible();
+	},
+};
+
+/**
+ * A list the host grows in place — a "load more" or an infinite scroll. Every item
+ * shows, whatever the page size, and there is no page bar to step through.
+ */
+export const Unpaged: Story = {
+	args: { paged: false, rowsPerPage: 2 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getAllByRole("listitem")).toHaveLength(5);
+		await expect(canvas.queryByRole("navigation")).toBeNull();
 	},
 };
 
