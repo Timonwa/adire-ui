@@ -3,7 +3,7 @@ import type { StorybookConfig } from "@storybook/react-vite";
 import tailwindcss from "@tailwindcss/vite";
 
 const UMAMI_URL = "https://analytics.timonwa.com";
-const UMAMI_WEBSITE_ID = "";
+const UMAMI_WEBSITE_ID = "85cfdc99-8c84-4040-8efd-a8c1175e40b0";
 
 const config: StorybookConfig = {
 	// Pageviews only, in the manager (the outer page) so each visit counts once
