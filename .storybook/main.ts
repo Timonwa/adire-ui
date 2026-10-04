@@ -2,7 +2,16 @@ import { fileURLToPath } from "node:url";
 import type { StorybookConfig } from "@storybook/react-vite";
 import tailwindcss from "@tailwindcss/vite";
 
+const UMAMI_URL = "https://analytics.timonwa.com";
+const UMAMI_WEBSITE_ID = "";
+
 const config: StorybookConfig = {
+	// Pageviews only, in the manager (the outer page) so each visit counts once
+	// and every story opened shows as its own ?path= page. Live deploy only.
+	managerHead: (head) =>
+		process.env.VERCEL_ENV === "production" && UMAMI_WEBSITE_ID
+			? `${head}<script defer src="${UMAMI_URL}/script.js" data-website-id="${UMAMI_WEBSITE_ID}"></script>`
+			: head,
 	framework: "@storybook/react-vite",
 	// Stories are colocated beside each component; the sidebar comes from titles.
 	// The second entry documents the library rather than a component: it leans on
