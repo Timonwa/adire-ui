@@ -4,10 +4,13 @@ import { cloneElement, isValidElement, useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { IconButton } from "@/ui/base/icon-button";
 import {
+	getComposedTriggerClick,
 	useAnchoredPanel,
 	useDismiss,
+	useReturnFocus,
 	type AnchorAlign,
 	type AnchorSide,
+	type OverlayTriggerProps,
 } from "@/ui/components/overlay-shared";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -97,6 +100,7 @@ export function Popover({
 
 	useAnchoredPanel(anchorRef, panelRef, { open, side, align });
 	useDismiss(open, () => onOpenChange(false), [anchorRef, panelRef]);
+	useReturnFocus(open, { containerRef: panelRef });
 
 	/* Focus goes in, because the panel holds controls — unlike a dropdown, where the
 	   trigger keeps focus and points at the active option instead. The content is
@@ -107,36 +111,35 @@ export function Popover({
 		const panel = panelRef.current;
 		if (!panel) return;
 		const focusable =
-			'[autofocus], a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-		const first =
-			contentRef.current?.querySelector<HTMLElement>(focusable) ??
-			panel.querySelector<HTMLElement>(focusable);
+			'[autofocus], a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+		/* Visible ones only: inside [hidden], display: none or a closed <details>, an
+		   element matches the selector but can't take focus. */
+		const isVisible = (element: HTMLElement) =>
+			"checkVisibility" in element ? element.checkVisibility() : true;
+		const findFirst = (root: HTMLElement | null) =>
+			[...(root?.querySelectorAll<HTMLElement>(focusable) ?? [])].find(
+				isVisible,
+			);
+		const first = findFirst(contentRef.current) ?? findFirst(panel);
 		// preventScroll: the panel is positioned a tick later, and would pull the page to where it waits.
 		(first ?? panel).focus({ preventScroll: true });
 	}, [open]);
 
-	const close = () => {
-		onOpenChange(false);
-		anchorRef.current?.querySelector<HTMLElement>("button, a")?.focus();
-	};
+	const close = () => onOpenChange(false);
 
 	return (
 		<>
-			<span
-				ref={anchorRef}
-				/* Only hears the trigger's click as it bubbles: the trigger is the control,
-				   and its own Enter and Space click it too. */
-				role="presentation"
-				className="inline-flex"
-				onClick={() => onOpenChange(!open)}
-			>
-				{/* The popup state goes on the trigger itself: assistive tech reads it from the
-				    button, not from a wrapper it never lands on. */}
-				{isValidElement<Record<string, unknown>>(trigger)
+			<span ref={anchorRef} className="inline-flex">
+				{/* The popup state and the click go on the trigger itself: assistive tech reads
+				    the state from the button, and its own Enter and Space click it. No
+				    aria-haspopup: the panel is a group, not a dialog, menu or listbox. */}
+				{isValidElement<OverlayTriggerProps>(trigger)
 					? cloneElement(trigger, {
 							"aria-expanded": open,
 							"aria-controls": panelId,
-							"aria-haspopup": "dialog",
+							onClick: getComposedTriggerClick(trigger.props.onClick, () =>
+								onOpenChange(!open),
+							),
 						})
 					: trigger}
 			</span>

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Input } from "@/ui/base/input";
 import { Popover, POPOVER_RADII } from "@/ui/components/popover";
@@ -305,6 +305,76 @@ export const KeyboardEscapeCloses: Story = {
 				canvas.queryByRole("group", { name: "Filter palettes" }),
 			).toBeNull(),
 		);
+		await waitFor(() => expect(trigger).toHaveFocus());
+	},
+};
+
+/**
+ * Tabbing out closes it, so it never stays open behind the reader's focus. Focus
+ * stays where they moved it rather than jumping back to the trigger.
+ */
+export const TabbingOutCloses: Story = {
+	render: function Render(args) {
+		const [open, setOpen] = useState(false);
+		return (
+			<div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
+				<Popover {...args} open={open} onOpenChange={setOpen}>
+					<Input label="Author" placeholder="Ada Lovelace" size="sm" />
+				</Popover>
+				<Button variant="ghost" tone="neutral">
+					Next on the page
+				</Button>
+			</div>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+		await expect(canvas.getByRole("textbox", { name: "Author" })).toHaveFocus();
+		const next = canvas.getByRole("button", { name: "Next on the page" });
+		next.focus();
+		await waitFor(() =>
+			expect(
+				canvas.queryByRole("group", { name: "Filter palettes" }),
+			).toBeNull(),
+		);
+		await expect(next).toHaveFocus();
+	},
+};
+
+/**
+ * Escape closes one layer at a time: a tooltip inside the panel goes first, and only
+ * the next press closes the panel.
+ */
+export const EscapeClosesOneLayerAtATime: Story = {
+	render: function Render(args) {
+		const [open, setOpen] = useState(false);
+		return (
+			<Popover {...args} open={open} onOpenChange={setOpen}>
+				<Tooltip content="Keeps every filter you set">
+					<Button size="sm">Save view</Button>
+				</Tooltip>
+			</Popover>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+		/* Focus lands on the button inside, which shows its tooltip at once. */
+		await waitFor(async () =>
+			expect(await canvas.findByRole("tooltip")).toBeVisible(),
+		);
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(canvas.queryByRole("tooltip")).toBeNull());
+		await expect(
+			canvas.getByRole("group", { name: "Filter palettes" }),
+		).toBeVisible();
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() =>
+			expect(
+				canvas.queryByRole("group", { name: "Filter palettes" }),
+			).toBeNull(),
+		);
 	},
 };
 
@@ -330,7 +400,8 @@ export const TriggerAnnouncesState: Story = {
 		const canvas = within(canvasElement);
 		const trigger = canvas.getByRole("button", { name: "Filter" });
 		await expect(trigger).toHaveAttribute("aria-expanded", "false");
-		await expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
+		/* A group is not a dialog, menu or listbox, so claiming a popup type would mislead. */
+		await expect(trigger).not.toHaveAttribute("aria-haspopup");
 		await userEvent.click(trigger);
 		await expect(trigger).toHaveAttribute("aria-expanded", "true");
 		const panel = canvas.getByRole("group", { name: "Filter palettes" });
@@ -355,5 +426,32 @@ export const TriggerInsideATooltip: Story = {
 		await expect(trigger).toHaveAttribute("aria-expanded", "false");
 		await userEvent.click(trigger);
 		await expect(trigger).toHaveAttribute("aria-expanded", "true");
+	},
+};
+
+/* Module-level so the story can check the very spy it handed the trigger. */
+const onTriggerClick = fn();
+
+/**
+ * The trigger keeps its own click handler: the panel's toggle runs beside it, even
+ * through a tooltip wrapped around the trigger.
+ */
+export const TriggerKeepsItsOwnClick: Story = {
+	args: {
+		trigger: (
+			<Tooltip content="Narrow the list">
+				<Button variant="outline" tone="neutral" onClick={onTriggerClick}>
+					Filter
+				</Button>
+			</Tooltip>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		onTriggerClick.mockClear();
+		const trigger = canvas.getByRole("button", { name: "Filter" });
+		await userEvent.click(trigger);
+		await expect(trigger).toHaveAttribute("aria-expanded", "true");
+		await expect(onTriggerClick).toHaveBeenCalledOnce();
 	},
 };
