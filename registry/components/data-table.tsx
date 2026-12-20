@@ -489,13 +489,10 @@ export function DataTable<Row>({
 										<th
 											key={column.id}
 											scope="col"
-											/* Only the sorted column claims a direction; the rest say none. */
+											/* Only the sorted column carries aria-sort: "none" on every other one makes
+											   some screen readers announce "not sorted" on each. The button says it sorts. */
 											aria-sort={
-												column.sortable
-													? isSorted
-														? ARIA_SORT[sort.direction]
-														: "none"
-													: undefined
+												isSorted ? ARIA_SORT[sort.direction] : undefined
 											}
 											className={cn(
 												"font-semibold whitespace-nowrap text-text",
@@ -574,7 +571,7 @@ export function DataTable<Row>({
 										key={id}
 										className={cn(
 											rowHref &&
-												"relative has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-accent",
+												"relative has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-border-focus",
 											borders !== "none" && "border-b border-border",
 											borders === "all" &&
 												"[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
