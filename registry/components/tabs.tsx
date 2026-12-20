@@ -85,7 +85,7 @@ export function Tabs({
 		onChange?.(next);
 	};
 
-	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+	const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
 		const keys = vertical
 			? { prev: "ArrowUp", next: "ArrowDown" }
 			: { prev: "ArrowLeft", next: "ArrowRight" };
@@ -127,7 +127,6 @@ export function Tabs({
 				role="tablist"
 				aria-label={label}
 				aria-orientation={orientation}
-				onKeyDown={onKeyDown}
 				className={cn(tabListClasses(axes), listClassName)}
 			>
 				{items.map((item) => {
@@ -145,6 +144,7 @@ export function Tabs({
 							tabIndex={isSelected ? 0 : -1}
 							disabled={item.disabled}
 							onClick={() => select(item.value)}
+							onKeyDown={onKeyDown}
 							className={cn(
 								tabClasses({ ...axes, selected: isSelected }),
 								"disabled:cursor-not-allowed disabled:opacity-50",
