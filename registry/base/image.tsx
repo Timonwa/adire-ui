@@ -40,28 +40,29 @@ export interface ImageProps extends Omit<
 	radius?: ImageRadius;
 	/** Shown when the URL is missing or fails; defaults to a token-toned frame. */
 	fallback?: ReactNode;
+	/** Classes for the frame the fallback sits in — its fill and color. */
+	fallbackClassName?: string;
 	/** Skeleton shimmer while the image loads. */
 	shimmer?: boolean;
 	/** Class for the sized wrapper (dimensions belong here). */
 	wrapperClassName?: string;
 }
 
+/* Just the glyph: the frame around it is the fallback wrapper's, so it isn't drawn twice. */
 function FallbackFrame() {
 	return (
-		<span className="flex size-full items-center justify-center bg-bg-subtle text-subtle">
-			<svg
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				strokeWidth="1.5"
-				aria-hidden="true"
-				className="size-[30%] min-h-6 min-w-6"
-			>
-				<rect x="3" y="3" width="18" height="18" rx="2" />
-				<circle cx="9" cy="9" r="2" />
-				<path d="m21 15-3.5-3.5a2 2 0 0 0-2.8 0L6 20" />
-			</svg>
-		</span>
+		<svg
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="1.5"
+			aria-hidden="true"
+			className="size-[30%] min-h-6 min-w-6 text-subtle"
+		>
+			<rect x="3" y="3" width="18" height="18" rx="2" />
+			<circle cx="9" cy="9" r="2" />
+			<path d="m21 15-3.5-3.5a2 2 0 0 0-2.8 0L6 20" />
+		</svg>
 	);
 }
 
@@ -77,6 +78,7 @@ export function Image({
 	fit = "cover",
 	radius = "lg",
 	fallback,
+	fallbackClassName,
 	shimmer = true,
 	wrapperClassName,
 	className,
@@ -108,7 +110,10 @@ export function Image({
 				/* Keep the alt when the image fails — otherwise a meaningful image
 				   degrades to silence for assistive tech. */
 				<span
-					className="flex size-full items-center justify-center bg-bg-subtle text-muted"
+					className={cn(
+						"flex size-full items-center justify-center bg-bg-subtle text-muted",
+						fallbackClassName,
+					)}
 					{...(alt
 						? { role: "img", "aria-label": alt }
 						: { "aria-hidden": true })}
