@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { ElementType, ReactNode } from "react";
 import { Dropdown } from "@/ui/components/dropdown";
 import { cn } from "@/lib/utils/cn";
+import { clampNumber } from "@/lib/utils/number";
 import {
 	Pagination,
 	type CursorDirection,
@@ -123,7 +124,7 @@ export function usePaging<Item>(
 	const pageCount = Math.max(1, Math.ceil(total / Math.max(perPage, 1)));
 	/* A filter that shrinks the list can leave the page past the end, and an empty
      table with "page 7 of 3" under it is a bug the reader cannot fix. */
-	const current = Math.min(Math.max(ownPage, 1), pageCount);
+	const current = clampNumber(ownPage, { min: 1, max: pageCount });
 
 	const targets: Record<CursorDirection, number> = {
 		first: 1,
@@ -214,7 +215,7 @@ export function PageBar<Item>({
 						/>
 					</span>
 				)}
-				{countLine && <p>{countLine}</p>}
+				{countLine && <p className="tabular-nums">{countLine}</p>}
 			</div>
 
 			<Pagination

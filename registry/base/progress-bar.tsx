@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
+import { clampNumber } from "@/lib/utils/number";
 import { RADII, type Radius, type Size, type Tone } from "@/lib/utils/scales";
 
 export type ProgressBarTone = Tone;
@@ -53,7 +54,7 @@ export function ProgressBar({
 	...props
 }: ProgressBarProps) {
 	const indeterminate = value === undefined;
-	const clamped = indeterminate ? 0 : Math.min(Math.max(value, 0), max);
+	const clamped = indeterminate ? 0 : clampNumber(value, { min: 0, max });
 	const percent = indeterminate ? 0 : Math.round((clamped / max) * 100);
 	const tones = TONES[tone];
 

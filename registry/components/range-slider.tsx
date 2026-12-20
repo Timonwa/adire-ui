@@ -9,6 +9,7 @@ import type {
 import { Input } from "@/ui/base/input";
 import { FieldGroup, type FieldGroupProps } from "@/ui/components/field-group";
 import { cn } from "@/lib/utils/cn";
+import { clampNumber, formatNumberWithLocale } from "@/lib/utils/number";
 import {
 	FILL_TONES,
 	FOCUS_RING,
@@ -47,9 +48,6 @@ const THUMB_TONES: Record<Tone, string> = {
 
 type Handle = "low" | "high";
 
-const clamp = (value: number, min: number, max: number) =>
-	Math.min(max, Math.max(min, value));
-
 /** The step when none is given: about a hundred stops across the span, never below one. */
 export function resolveRangeStep(
 	min: number,
@@ -66,7 +64,10 @@ export function snapRangeValue(
 	min: number,
 	max: number,
 ): number {
-	return clamp(min + Math.round((amount - min) / step) * step, min, max);
+	return clampNumber(min + Math.round((amount - min) / step) * step, {
+		min,
+		max,
+	});
 }
 
 /**
@@ -91,7 +92,9 @@ export function resolveRangeKeyDelta(
 /** The writing direction the element actually renders in — a dir on any ancestor counts. */
 const isRightToLeft = (element: Element) => element.matches(":dir(rtl)");
 
-const defaultFormatValue = (value: number) => value.toLocaleString();
+/* A fixed locale, so server and browser render the same digits; pass formatValue for another. */
+const defaultFormatValue = (value: number) =>
+	formatNumberWithLocale(value, { locale: "en-US" });
 const defaultFormatFieldValue = (value: number) => String(value);
 
 /**
@@ -182,7 +185,14 @@ export function RangeSlider({
 		if (!track) return min;
 		const rect = track.getBoundingClientRect();
 		const ratio = (clientX - rect.left) / rect.width;
-		return min + clamp(isRightToLeft(track) ? 1 - ratio : ratio, 0, 1) * span;
+		return (
+			min +
+			clampNumber(isRightToLeft(track) ? 1 - ratio : ratio, {
+				min: 0,
+				max: 1,
+			}) *
+				span
+		);
 	};
 
 	/* One handler per event, not one per thumb: the thumb names itself through
@@ -406,7 +416,7 @@ function RangeSliderField({
 		setDraft(text);
 		const parsed = parseFieldValue(text);
 		if (parsed === null) return;
-		const next = clamp(parsed, min, max);
+		const next = clampNumber(parsed, { min, max });
 		setCommitted(formatFieldValue(next));
 		onCommit(next);
 	};
