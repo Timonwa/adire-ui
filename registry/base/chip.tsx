@@ -25,14 +25,15 @@ const SELECTED_TONES: Record<ChipTone, string> = {
 	info: "border-info bg-info-soft text-info-text",
 };
 
+/* Icons follow the text size, as Button's do. */
 const SIZES: Record<ChipSize, string> = {
-	xs: "h-6 gap-1 px-2 text-xs",
-	sm: "h-7 gap-1.5 px-2.5 text-xs",
-	md: "h-8 gap-1.5 px-3 text-sm",
-	lg: "h-9 gap-2 px-3.5 text-sm",
-	xl: "h-10 gap-2 px-4 text-base",
-	"2xl": "h-11 gap-2.5 px-5 text-base",
-	"3xl": "h-12 gap-3 px-6 text-lg",
+	xs: "h-6 gap-1 px-2 text-xs [&_svg]:size-3",
+	sm: "h-7 gap-1.5 px-2.5 text-xs [&_svg]:size-3",
+	md: "h-8 gap-1.5 px-3 text-sm [&_svg]:size-3.5",
+	lg: "h-9 gap-2 px-3.5 text-sm [&_svg]:size-3.5",
+	xl: "h-10 gap-2 px-4 text-base [&_svg]:size-4",
+	"2xl": "h-11 gap-2.5 px-5 text-base [&_svg]:size-4",
+	"3xl": "h-12 gap-3 px-6 text-lg [&_svg]:size-4.5",
 };
 
 export interface ChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
