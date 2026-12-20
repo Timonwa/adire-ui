@@ -282,13 +282,28 @@ export function Pagination({
 			disabled ? ITEM_DISABLED : ITEM_IDLE,
 		);
 
-		/* A dead end is not a link. In link mode the disabled edge becomes a span,
-		   which is what aria-disabled is for; a hrefless <a> is not focusable. */
+		/* A dead end is not a link. In link mode the disabled edge becomes a span with
+		   the link role, which is what aria-disabled is for; a hrefless <a> is not
+		   focusable. The role also makes aria-label valid: a bare span may not carry it. */
 		if (disabled) {
-			return (
-				<span aria-disabled="true" aria-label={ariaLabel} className={classes}>
+			return href ? (
+				<span
+					role="link"
+					aria-disabled="true"
+					aria-label={ariaLabel}
+					className={classes}
+				>
 					{content}
 				</span>
+			) : (
+				<button
+					type="button"
+					disabled
+					aria-label={ariaLabel}
+					className={classes}
+				>
+					{content}
+				</button>
 			);
 		}
 		return href ? (
