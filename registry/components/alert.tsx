@@ -12,6 +12,7 @@ import {
 	type Size,
 	type Tone,
 } from "@/lib/utils/scales";
+import { ButtonToneContext } from "@/ui/base/button";
 import { IconButton, type IconButtonSize } from "@/ui/base/icon-button";
 
 export type AlertVariant = "solid" | "soft" | "outline";
@@ -128,17 +129,29 @@ export interface AlertProps extends Omit<
 	/**
 	 * Announcement behaviour. Keep "off" for an alert that is already on the page
 	 * at load — a live region there announces nothing useful. Use "polite" for
-	 * results and confirmations, "assertive" only for errors that interrupt.
+	 * results and confirmations, "assertive" only for errors that interrupt. Defaults
+	 * to "assertive" for a danger alert that reveals itself, "off" otherwise.
 	 */
 	live?: AlertLive;
+	/**
+	 * Scrolls the alert into view when it appears, so an error that lands below the
+	 * fold is seen. On by default for `tone="danger"`.
+	 */
+	reveal?: boolean;
 	/** Icon slot — a tone-appropriate default for the semantic tones, or false for none. */
 	icon?: ReactNode | false;
-	/** Buttons or links, rendered under the message. */
+	/** Buttons or links, rendered under the message. Buttons take the alert's tone unless they set their own. */
 	actions?: ReactNode;
 	/** Shows a dismiss button. Removing the alert is the caller's to do. */
 	onClose?: () => void;
 	/** Accessible name for the dismiss button. */
 	closeLabel?: string;
+}
+
+/* Instant, not smooth, so there is no motion to reduce. Checked, since jsdom has no scrollIntoView. */
+function scrollIntoViewOnMount(node: HTMLDivElement | null) {
+	if (node && "scrollIntoView" in node)
+		node.scrollIntoView({ block: "nearest" });
 }
 
 /**
@@ -153,7 +166,8 @@ export function Alert({
 	tone = "info",
 	size = "md",
 	radius = "lg",
-	live = "off",
+	reveal = tone === "danger",
+	live = tone === "danger" && reveal ? "assertive" : "off",
 	icon,
 	actions,
 	onClose,
@@ -169,6 +183,7 @@ export function Alert({
 
 	return (
 		<div
+			ref={reveal ? scrollIntoViewOnMount : undefined}
 			role={LIVE_ROLES[live]}
 			className={cn(
 				"flex",
@@ -218,7 +233,9 @@ export function Alert({
 					</div>
 				)}
 				{actions && (
-					<div className="flex flex-wrap items-center gap-2">{actions}</div>
+					<div className="flex flex-wrap items-center gap-2">
+						<ButtonToneContext value={tone}>{actions}</ButtonToneContext>
+					</div>
 				)}
 			</div>
 

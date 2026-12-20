@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, within } from "storybook/test";
 import { Alert } from "@/ui/components/alert";
 import { Button } from "@/ui/base/button";
 import {
@@ -19,7 +19,6 @@ const meta = {
 		tone: "info",
 		size: "md",
 		radius: "lg",
-		live: "off",
 	},
 	argTypes: {
 		title: { control: "text", description: "Short lead line" },
@@ -219,6 +218,27 @@ export const Radii: Story = {
 	),
 };
 
+/**
+ * Buttons in the actions take the alert's tone unless they set their own, so the
+ * actions read as part of the alert without repeating its tone on each.
+ */
+export const ActionsTakeTheTone: Story = {
+	args: {
+		tone: "danger",
+		title: "Payment failed",
+		children: "The card was declined by the bank.",
+		reveal: false,
+		actions: (
+			<>
+				<Button size="sm">Try again</Button>
+				<Button size="sm" variant="ghost">
+					Use another card
+				</Button>
+			</>
+		),
+	},
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behaviour, setting only what that behaviour needs in order to happen
@@ -245,5 +265,80 @@ export const KeyboardDismisses: Story = {
 		await expect(dismiss).toHaveFocus();
 		await userEvent.keyboard("{Enter}");
 		await expect(args.onClose).toHaveBeenCalled();
+	},
+};
+
+/* Stands in for the browser's scroll, so a story can see whether the alert asked for one. */
+const stubScrollIntoView = () => {
+	const scroll = spyOn(Element.prototype, "scrollIntoView").mockImplementation(
+		() => {},
+	);
+	return () => scroll.mockRestore();
+};
+
+/** A danger alert scrolls itself into view when it appears, so an error below the fold is seen. */
+export const DangerScrollsIntoView: Story = {
+	args: { tone: "danger", children: "The palette could not be saved." },
+	beforeEach: stubScrollIntoView,
+	play: async () => {
+		await expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({
+			block: "nearest",
+		});
+	},
+};
+
+/** Other tones stay where they are unless they ask to be revealed. */
+export const OnlyRevealedAlertsScroll: Story = {
+	render: (args) => (
+		<div className="flex flex-col gap-3">
+			<Alert {...args} tone="info">
+				Nightly backup finished.
+			</Alert>
+			<Alert {...args} tone="info" reveal>
+				Two swatches were renamed.
+			</Alert>
+		</div>
+	),
+	beforeEach: stubScrollIntoView,
+	play: async () => {
+		await expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
+	},
+};
+
+/** A button that sets its own tone keeps it; one that doesn't takes the alert's. */
+export const ButtonsOwnToneWins: Story = {
+	args: {
+		tone: "danger",
+		reveal: false,
+		children: "The card was declined by the bank.",
+		actions: (
+			<>
+				<Button size="sm">Try again</Button>
+				<Button size="sm" tone="neutral">
+					Cancel order
+				</Button>
+			</>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("button", { name: "Try again" })).toHaveClass(
+			"bg-danger",
+		);
+		await expect(
+			canvas.getByRole("button", { name: "Cancel order" }),
+		).not.toHaveClass("bg-danger");
+	},
+};
+
+/** A danger alert with no `live` set interrupts, as an error should. */
+export const DangerAnnouncesAssertively: Story = {
+	args: { tone: "danger", children: "The palette could not be saved." },
+	beforeEach: stubScrollIntoView,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("alert")).toHaveTextContent(
+			"The palette could not be saved.",
+		);
 	},
 };
