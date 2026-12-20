@@ -10,7 +10,7 @@ import {
 	   silent one — the prop shadows the middleware and it stops being callable. */
 	size as fitInView,
 } from "@floating-ui/dom";
-import { useEffect, useId, useRef, useState } from "react";
+import { isValidElement, useEffect, useId, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -141,6 +141,16 @@ const CHECK = (
 	</svg>
 );
 
+/* A label may be an element, so typeahead matches its text rather than "[object Object]". */
+function getNodeText(node: ReactNode): string {
+	if (typeof node === "string" || typeof node === "number") return String(node);
+	if (isValidElement<{ children?: ReactNode }>(node))
+		return getNodeText(node.props.children);
+	if (typeof node === "object" && node !== null && Symbol.iterator in node)
+		return Array.from(node, getNodeText).join("");
+	return "";
+}
+
 /**
  * Choose one value from a list, in a panel this library draws rather than the
  * browser. Use it outside forms — a table's rows-per-page, a sort order, a view
@@ -193,9 +203,10 @@ export function Dropdown({
 		const panel = panelRef.current;
 		if (!open || !trigger || !panel) return;
 
-		panel.showPopover?.();
-		const place = () =>
-			computePosition(trigger, panel, {
+		/* Feature-checked: without the Popover API the panel still shows, just not in the top layer. */
+		if ("showPopover" in panel) panel.showPopover();
+		const place = () => {
+			void computePosition(trigger, panel, {
 				placement: align === "end" ? "bottom-end" : "bottom-start",
 				middleware: [
 					offset(4),
@@ -215,6 +226,7 @@ export function Dropdown({
 				panel.style.left = `${x}px`;
 				panel.style.top = `${y}px`;
 			});
+		};
 
 		place();
 		return autoUpdate(trigger, panel, place);
@@ -228,9 +240,14 @@ export function Dropdown({
 			?.scrollIntoView({ block: "nearest" });
 	}, [open, activeIndex]);
 
+	const hidePanel = () => {
+		const panel = panelRef.current;
+		if (panel && "hidePopover" in panel) panel.hidePopover();
+	};
+
 	const close = (restoreFocus = true) => {
 		setOpen(false);
-		panelRef.current?.hidePopover?.();
+		hidePanel();
 		if (restoreFocus) triggerRef.current?.focus();
 	};
 
@@ -255,7 +272,7 @@ export function Dropdown({
 		return 0;
 	};
 
-	const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+	const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
 		const openKeys = ["ArrowDown", "ArrowUp", "Enter", " ", "Home", "End"];
 		if (!open && openKeys.includes(event.key)) {
 			event.preventDefault();
@@ -308,7 +325,9 @@ export function Dropdown({
 				const match = items.findIndex(
 					(item) =>
 						!item.disabled &&
-						String(item.label).toLowerCase().startsWith(typed.current.query),
+						getNodeText(item.label)
+							.toLowerCase()
+							.startsWith(typed.current.query),
 				);
 				if (match !== -1) setActiveIndex(match);
 			}
@@ -346,9 +365,9 @@ export function Dropdown({
 				onKeyDown={onKeyDown}
 				onBlur={(event) => {
 					/* Clicking inside the panel must not close it; anything else does. */
-					if (!panelRef.current?.contains(event.relatedTarget as Node)) {
+					if (!panelRef.current?.contains(event.relatedTarget)) {
 						setOpen(false);
-						panelRef.current?.hidePopover?.();
+						hidePanel();
 					}
 				}}
 				className={cn(
@@ -400,7 +419,10 @@ export function Dropdown({
 							aria-selected={isSelected}
 							aria-disabled={item.disabled || undefined}
 							/* Pointer only: focus never leaves the trigger, so the panel needs
-							   no tab stops of its own. */
+							   no tab stops of its own. Focusable by script alone, and the
+							   trigger's keys still work if assistive tech moves focus here. */
+							tabIndex={-1}
+							onKeyDown={onKeyDown}
 							onMouseDown={(event) => event.preventDefault()}
 							onClick={() => choose(index)}
 							onMouseEnter={() => !item.disabled && setActiveIndex(index)}
