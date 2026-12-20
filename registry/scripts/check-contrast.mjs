@@ -7,15 +7,23 @@
 //
 //   node scripts/adire/check-contrast.mjs                     every theme in src/styles/themes
 //   node scripts/adire/check-contrast.mjs path/to/mine.css    one theme
+//
+// A theme may sit beside an optional <theme>.contrast.json:
+//   { "layers": ["../overrides.css"],                                    CSS read on top of the theme
+//     "pairs":  [["--fg", "--bg", 4.5, "label"]],                       extra pairs to measure
+//     "accept": [{ "fg": "--fg", "bg": "--bg", "reason": "why" }] }      pairs failed on purpose
+// An accepted pair is still measured and printed with its reason, never silently skipped.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 const norm = (value) => value.replace(/\s+/g, " ").trim();
 
 function parse(path) {
 	/* Comments first, so prose naming a selector or variable is not read as one. */
 	const css = readFileSync(path, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-	const darkAt = css.indexOf('[data-mode="dark"]');
+	const darkFound = css.indexOf('[data-mode="dark"]');
+	/* A file with no dark block (an overrides layer, say) is light only. */
+	const darkAt = darkFound === -1 ? css.length : darkFound;
 	let endAt = css.lastIndexOf("@theme inline");
 	/* Dark is written twice; the prefers-color-scheme copy holds the same values. */
 	const mediaAt = css.indexOf("@media (prefers-color-scheme");
@@ -208,13 +216,39 @@ if (targets.length === 0) {
 	process.exit(1);
 }
 
+function readOptions(themePath) {
+	const optionsPath = themePath.replace(/\.css$/, ".contrast.json");
+	if (!existsSync(optionsPath)) return { layers: [], pairs: [], accept: [] };
+	const options = JSON.parse(readFileSync(optionsPath, "utf8"));
+	const accept = options.accept ?? [];
+	// An exception without a reason is a hidden failure, so it fails the run instead.
+	const unexplained = accept.filter((entry) => !entry.reason?.trim());
+	if (unexplained.length) {
+		console.error(
+			`FAIL ${optionsPath}: every accepted pair needs a reason (${unexplained
+				.map((entry) => `${entry.fg} on ${entry.bg}`)
+				.join(", ")})`,
+		);
+		process.exit(1);
+	}
+	const layers = (options.layers ?? []).map((layer) =>
+		join(dirname(optionsPath), layer),
+	);
+	return { layers, pairs: options.pairs ?? [], accept };
+}
+
 let failed = false;
 for (const path of targets) {
 	const name = path
 		.split("/")
 		.pop()
 		.replace(/\.css$/, "");
-	const theme = parse(path);
+	const options = readOptions(path);
+	/* Layers win over the theme in the order given, as the app's own imports do. */
+	const theme = [path, ...options.layers].map(parse).reduce((under, over) => ({
+		light: { ...under.light, ...over.light },
+		dark: { ...under.dark, ...over.dark },
+	}));
 	let themeFailed = false;
 	for (const scope of ["light", "dark"]) {
 		const base = resolve("--bg", scope, theme);
@@ -225,7 +259,7 @@ for (const path of targets) {
 			failed = themeFailed = true;
 			continue;
 		}
-		for (const [fg, bg, need, label] of PAIRS) {
+		for (const [fg, bg, need, label] of [...PAIRS, ...options.pairs]) {
 			const f = resolve(fg, scope, theme);
 			const b = resolve(bg, scope, theme);
 			if (!f || !b) {
@@ -236,7 +270,14 @@ for (const path of targets) {
 				continue;
 			}
 			const measured = ratio(f, b, base);
-			if (measured < need) {
+			const accepted = options.accept.find(
+				(entry) => entry.fg === fg && entry.bg === bg,
+			);
+			if (measured < need && accepted) {
+				console.info(
+					`ACCEPTED ${name}/${scope} ${label}: ${measured.toFixed(2)} < ${need} (${accepted.reason})`,
+				);
+			} else if (measured < need) {
 				console.error(
 					`FAIL ${name}/${scope} ${label}: ${measured.toFixed(2)} < ${need}`,
 				);

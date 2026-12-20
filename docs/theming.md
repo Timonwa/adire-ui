@@ -96,6 +96,24 @@ node scripts/adire/check-contrast.mjs  # a text or UI colour pair below WCAG AA,
 
 With no arguments, each checks every theme in `src/styles/themes/` (or `styles/themes/`). To check one file, pass its path: `node scripts/adire/check-theme.mjs src/styles/themes/mine.css`. Both exit with an error when something fails, so you can add them to your own `package.json` scripts or CI.
 
+To read your own overrides with the theme, measure pairs of your own, or keep a pair your design fails on purpose, put a `<theme>.contrast.json` beside the theme (`mine.contrast.json` for `mine.css`):
+
+```json
+{
+  "layers": ["../overrides.css"],
+  "pairs": [["--my-text", "--my-surface", 4.5, "text on my surface"]],
+  "accept": [
+    {
+      "fg": "--border-strong",
+      "bg": "--bg",
+      "reason": "subtle field borders; every field has a visible label and a 3:1 focus ring"
+    }
+  ]
+}
+```
+
+`layers` are CSS files your app imports after the theme, read on top of it in that order, so variables you add there can be measured. An accepted pair is still measured, and printed with its reason instead of failing. Every accepted pair needs a reason, or the check fails: an exception nobody can explain is a hidden failure.
+
 They need Node only. Adire isn't an npm package, so they can't be run remotely with `npx` — installing them is the opt-in. Reinstall the item after updating Adire, so the variable list matches the version you're on.
 
 ## Fonts
