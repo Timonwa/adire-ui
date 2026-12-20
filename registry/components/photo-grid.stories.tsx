@@ -117,10 +117,7 @@ const meta = {
 		renderOverlay: { control: false, description: "Your controls, per tile" },
 		loading: { control: "boolean" },
 		empty: { control: false, description: "Shown when there are no photos" },
-		defaultContainerWidth: {
-			control: "number",
-			description: "Width to lay out at before the container is measured",
-		},
+		breakpoints: { control: false },
 	},
 	parameters: { layout: "padded" },
 	/* Text, not a viewer: the grid ships none, and a story implying otherwise would
