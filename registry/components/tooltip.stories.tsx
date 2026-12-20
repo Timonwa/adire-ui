@@ -245,3 +245,23 @@ export const KeyboardEscapeDismisses: Story = {
 		await waitFor(() => expect(canvas.queryByRole("tooltip")).toBeNull());
 	},
 };
+
+/**
+ * The pointer can move from the trigger onto the tip without it closing, so a reader
+ * can hover the text to read it. WCAG 1.4.13 asks for hoverable content.
+ */
+export const HoveringTheTipKeepsItOpen: Story = {
+	args: { delay: 0 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const trigger = canvas.getByRole("button", { name: "Pending" });
+		await userEvent.hover(trigger);
+		const tip = await canvas.findByRole("tooltip");
+		await waitFor(() => expect(tip).toBeVisible());
+		await userEvent.unhover(trigger);
+		await userEvent.hover(tip);
+		/* Past the grace period: the tip is still there because the pointer is on it. */
+		await new Promise((resolve) => setTimeout(resolve, 300));
+		await expect(canvas.getByRole("tooltip")).toBeVisible();
+	},
+};

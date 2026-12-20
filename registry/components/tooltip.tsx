@@ -1,16 +1,27 @@
 "use client";
 
 import { cloneElement, isValidElement, useId, useRef, useState } from "react";
-import type { AriaAttributes, ReactElement, ReactNode } from "react";
+import type {
+	AriaAttributes,
+	MouseEvent,
+	MouseEventHandler,
+	ReactElement,
+	ReactNode,
+} from "react";
 import {
 	useAnchoredPanel,
+	useEscapeKey,
 	type AnchorAlign,
 	type AnchorSide,
+	type OverlayTriggerProps,
 } from "@/ui/components/overlay-shared";
 import { cn } from "@/lib/utils/cn";
 import type { Size } from "@/lib/utils/scales";
 
 export type TooltipSize = Size;
+
+/* Long enough to move the pointer from the trigger onto the tip without it closing. */
+const HIDE_GRACE_MS = 150;
 
 const SIZES: Record<TooltipSize, string> = {
 	xs: "px-1.5 py-0.5 text-2xs",
@@ -26,7 +37,9 @@ const SIZES: Record<TooltipSize, string> = {
    the trigger still reaches the button when a Tooltip sits between them. */
 export interface TooltipProps extends AriaAttributes {
 	/** The element it describes. Must be focusable, or the tip is mouse-only. */
-	children: ReactElement<Record<string, unknown>>;
+	children: ReactElement<OverlayTriggerProps>;
+	/** Passed on to the child alongside its own `onClick`, for an overlay that wraps the tooltip. */
+	onClick?: MouseEventHandler<HTMLElement>;
 	/** The tip itself — a phrase, never controls. */
 	content: ReactNode;
 	side?: AnchorSide;
@@ -70,6 +83,7 @@ export function Tooltip({
 	delay = 400,
 	asLabel = false,
 	className,
+	onClick,
 	...aria
 }: TooltipProps) {
 	const id = useId();
@@ -95,6 +109,15 @@ export function Tooltip({
 		const tip = tipRef.current;
 		if (tip && "hidePopover" in tip) tip.hidePopover();
 	};
+	const hideSoon = () => {
+		clearTimeout(timer.current);
+		timer.current = setTimeout(hide, HIDE_GRACE_MS);
+	};
+	const keepOpen = () => clearTimeout(timer.current);
+
+	/* Escape dismisses it without moving the pointer (WCAG 1.4.13), and claims the key so
+	   a dialog around the trigger stays open. */
+	useEscapeKey(open, hide);
 
 	/* Only the ARIA is cloned onto the child. The ref goes on a wrapper instead: the
 	   child may be any component, and most do not pass a ref through to their DOM
@@ -104,6 +127,12 @@ export function Tooltip({
 		? cloneElement(children, {
 				...aria,
 				[tipAttribute]: open ? tipId : aria[tipAttribute],
+				...(onClick && {
+					onClick: (event: MouseEvent<HTMLElement>) => {
+						children.props.onClick?.(event);
+						onClick(event);
+					},
+				}),
 			})
 		: children;
 
@@ -112,16 +141,12 @@ export function Tooltip({
 			<span
 				ref={anchorRef}
 				className={cn("inline-flex", className)}
-				onPointerEnter={() => show(false)}
-				onPointerLeave={hide}
+				onPointerEnter={() => (open ? keepOpen() : show(false))}
+				onPointerLeave={hideSoon}
 				/* Capture, so these fire for whatever the child renders. Focus shows the
-				   tip at once, and Escape takes it away without moving the pointer — WCAG
-				   1.4.13 asks for exactly that. */
+				   tip at once. */
 				onFocusCapture={() => show(true)}
 				onBlurCapture={hide}
-				onKeyDownCapture={(event) => {
-					if (event.key === "Escape") hide();
-				}}
 			>
 				{described}
 			</span>
@@ -131,11 +156,11 @@ export function Tooltip({
 				popover="manual"
 				id={tipId}
 				role="tooltip"
+				/* Hoverable, so the pointer can move onto the tip to read it (WCAG 1.4.13). */
+				onPointerEnter={keepOpen}
+				onPointerLeave={hideSoon}
 				className={cn(
 					"absolute m-0 max-w-64 rounded-md bg-neutral-strong text-on-neutral shadow-2",
-					/* Never a hover target: moving the pointer onto a tooltip is not a
-					   gesture it should react to, and it must not block what is under it. */
-					"pointer-events-none",
 					SIZES[size],
 					!open && "hidden",
 				)}
