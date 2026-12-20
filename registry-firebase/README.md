@@ -56,13 +56,22 @@ import { useListControls } from "@/ui/components/list-controls-shared";
 const list = useListControls({
   paging: "cursor",
   search: { label: "Search orders" },
-  filters: [{ key: "status", label: "Status", options: STATUSES, multiple: true }],
+  filters: [
+    { key: "status", label: "Status", options: STATUSES, multiple: true },
+  ],
   sortOptions: SORTS,
   pageSize: 20,
   cursors: { next: page.nextCursor, previous: page.previousCursor },
 });
 
-<DataTable list={list} title="Orders" caption="Orders" columns={COLUMNS} rows={page.rows} rowKey={(order) => order.id} />;
+<DataTable
+  list={list}
+  title="Orders"
+  caption="Orders"
+  columns={COLUMNS}
+  rows={page.rows}
+  rowKey={(order) => order.id}
+/>;
 ```
 
 Without a `list`, the table works as before: you pass `hasPreviousPage`, `hasNextPage` and `onNavigate` yourself. To keep the list state in the URL instead, pass your own `{ params, actions }` as the second argument of `useListControls`.
