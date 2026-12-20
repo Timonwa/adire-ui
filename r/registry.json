@@ -1047,8 +1047,10 @@
 				"@adire/busy-shared",
 				"@adire/checkbox",
 				"@adire/cn",
+				"@adire/data-table-shared",
 				"@adire/empty-state",
 				"@adire/link",
+				"@adire/list-controls-shared",
 				"@adire/loading-state",
 				"@adire/paged-shared",
 				"@adire/scales",
@@ -1093,6 +1095,29 @@
 					"path": "registry/components/list-controls-shared.tsx",
 					"type": "registry:ui",
 					"target": "@ui/components/list-controls-shared.tsx"
+				}
+			]
+		},
+		{
+			"name": "data-table-shared",
+			"type": "registry:ui",
+			"title": "Data table parts (shared)",
+			"description": "The parts a table with a list state draws around itself: the toolbar (title, search form, one button for filters and sort), removable filter chips, the \"nothing matches\" state and a polite announcement of the result count. Installed with DataTable; not meant to be used directly.",
+			"registryDependencies": [
+				"@adire/button",
+				"@adire/cn",
+				"@adire/empty-state",
+				"@adire/list-controls-shared",
+				"@adire/list-filter-menu",
+				"@adire/number",
+				"@adire/search-input",
+				"@adire/tag"
+			],
+			"files": [
+				{
+					"path": "registry/components/data-table-shared.tsx",
+					"type": "registry:ui",
+					"target": "@ui/components/data-table-shared.tsx"
 				}
 			]
 		},
@@ -2017,7 +2042,8 @@
 			"registryDependencies": [
 				"@adire/badge",
 				"@adire/button",
-				"@adire/data-table"
+				"@adire/data-table",
+				"@adire/list-controls-shared"
 			],
 			"files": [
 				{
