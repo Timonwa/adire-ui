@@ -5,6 +5,7 @@ import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
 	TAB_SIZES,
+	TabBadge,
 	TabLabel,
 	getTabClasses,
 	getTabListClasses,
@@ -24,6 +25,8 @@ export interface TabsItem {
 	value: string;
 	label: ReactNode;
 	icon?: ReactNode;
+	/** After the label, and read as part of the tab's name ("Inbox 3"). */
+	badge?: ReactNode;
 	disabled?: boolean;
 	content: ReactNode;
 }
@@ -44,6 +47,8 @@ export interface TabsProps
 	activation?: TabsActivation;
 	/** For pinning the list when the panels scroll, or spacing it from its panels. */
 	listClassName?: string;
+	/** Controls at the end of the tab row, outside the tablist. Horizontal tabs only. */
+	actions?: ReactNode;
 }
 
 /**
@@ -68,6 +73,7 @@ export function Tabs({
 	fullWidth = false,
 	className,
 	listClassName,
+	actions,
 	...props
 }: TabsProps) {
 	const baseId = useId();
@@ -117,45 +123,69 @@ export function Tabs({
 		}
 	};
 
+	const hasActions = actions != null && actions !== false && !vertical;
+	const tabList = (
+		<div
+			ref={listRef}
+			role="tablist"
+			aria-label={label}
+			aria-orientation={orientation}
+			/* With actions, the row carries the rule and the list's own rule overlaps it. */
+			className={cn(
+				getTabListClasses(axes),
+				hasActions ? "-mb-px" : listClassName,
+			)}
+		>
+			{items.map((item) => {
+				const isSelected = item.value === selected;
+				return (
+					<button
+						key={item.value}
+						type="button"
+						role="tab"
+						id={`${baseId}-tab-${item.value}`}
+						data-value={item.value}
+						aria-selected={isSelected}
+						aria-controls={`${baseId}-panel-${item.value}`}
+						/* Roving tabindex: one stop for the whole list, then arrows. */
+						tabIndex={isSelected ? 0 : -1}
+						disabled={item.disabled}
+						onClick={() => select(item.value)}
+						onKeyDown={onKeyDown}
+						className={cn(
+							getTabClasses({ ...axes, selected: isSelected }),
+							"disabled:cursor-not-allowed disabled:opacity-50",
+						)}
+					>
+						{item.icon}
+						<TabLabel>{item.label}</TabLabel>
+						<TabBadge>{item.badge}</TabBadge>
+					</button>
+				);
+			})}
+		</div>
+	);
+
 	return (
 		<div
 			className={cn(vertical && "flex items-start gap-4", className)}
 			{...props}
 		>
-			<div
-				ref={listRef}
-				role="tablist"
-				aria-label={label}
-				aria-orientation={orientation}
-				className={cn(getTabListClasses(axes), listClassName)}
-			>
-				{items.map((item) => {
-					const isSelected = item.value === selected;
-					return (
-						<button
-							key={item.value}
-							type="button"
-							role="tab"
-							id={`${baseId}-tab-${item.value}`}
-							data-value={item.value}
-							aria-selected={isSelected}
-							aria-controls={`${baseId}-panel-${item.value}`}
-							/* Roving tabindex: one stop for the whole list, then arrows. */
-							tabIndex={isSelected ? 0 : -1}
-							disabled={item.disabled}
-							onClick={() => select(item.value)}
-							onKeyDown={onKeyDown}
-							className={cn(
-								getTabClasses({ ...axes, selected: isSelected }),
-								"disabled:cursor-not-allowed disabled:opacity-50",
-							)}
-						>
-							{item.icon}
-							<TabLabel>{item.label}</TabLabel>
-						</button>
-					);
-				})}
-			</div>
+			{hasActions ? (
+				<div
+					className={cn(
+						"flex items-end gap-3 border-b border-border",
+						listClassName,
+					)}
+				>
+					{tabList}
+					<div className="ms-auto my-1.5 flex shrink-0 items-center gap-2 self-center border-s border-border ps-3">
+						{actions}
+					</div>
+				</div>
+			) : (
+				tabList
+			)}
 
 			{items.map((item) => (
 				<div

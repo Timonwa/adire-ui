@@ -1857,7 +1857,7 @@
 			"type": "registry:item",
 			"title": "Tabs \u2014 Storybook story",
 			"description": "Optional: the Tabs story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@adire/tabs"],
+			"registryDependencies": ["@adire/tabs", "@adire/badge", "@adire/button"],
 			"files": [
 				{
 					"path": "registry/components/tabs.stories.tsx",
@@ -1871,7 +1871,7 @@
 			"type": "registry:item",
 			"title": "Tabs navigation \u2014 Storybook story",
 			"description": "Optional: the TabsNav story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@adire/tabs-nav"],
+			"registryDependencies": ["@adire/tabs-nav", "@adire/badge"],
 			"files": [
 				{
 					"path": "registry/components/tabs-nav.stories.tsx",

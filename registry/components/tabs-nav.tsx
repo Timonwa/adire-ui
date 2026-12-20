@@ -2,6 +2,7 @@ import type { ElementType, HTMLAttributes, ReactNode } from "react";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import {
+	TabBadge,
 	TabLabel,
 	getTabClasses,
 	getTabListClasses,
@@ -20,6 +21,8 @@ export interface TabsNavItem {
 	label: ReactNode;
 	href: string;
 	icon?: ReactNode;
+	/** After the label, and read as part of the link's name ("Inbox 3"). */
+	badge?: ReactNode;
 	disabled?: boolean;
 }
 
@@ -74,6 +77,7 @@ export function TabsNav({
 								<span aria-disabled="true" className={cn(styles, "opacity-50")}>
 									{item.icon}
 									<TabLabel>{item.label}</TabLabel>
+									<TabBadge>{item.badge}</TabBadge>
 								</span>
 							) : (
 								<Link
@@ -84,6 +88,7 @@ export function TabsNav({
 								>
 									{item.icon}
 									<TabLabel>{item.label}</TabLabel>
+									<TabBadge>{item.badge}</TabBadge>
 								</Link>
 							)}
 						</li>
