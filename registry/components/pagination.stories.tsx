@@ -97,28 +97,27 @@ export const Default: Story = {
 	},
 };
 
-/** The edges are dead ends, so previous and next stop being controls there. */
+/** The edges are dead ends, so previous and next are disabled there. */
 export const FirstPage: Story = {
 	args: { page: 1 },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const previous = canvas.getByLabelText("Previous page");
-		await expect(previous).toHaveAttribute("aria-disabled", "true");
+		const previous = canvas.getByRole("button", { name: "Previous page" });
+		await expect(previous).toBeDisabled();
 		await expect(
 			canvas.getByRole("button", { name: "Next page" }),
 		).toBeEnabled();
 	},
 };
 
-/** At the end, next stops being a control — a dead end that still reports itself. */
+/** At the end, next is disabled — a dead end that still reports itself. */
 export const LastPage: Story = {
 	args: { page: 20 },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByLabelText("Next page")).toHaveAttribute(
-			"aria-disabled",
-			"true",
-		);
+		await expect(
+			canvas.getByRole("button", { name: "Next page" }),
+		).toBeDisabled();
 	},
 };
 
@@ -175,7 +174,11 @@ export const Sizes: Story = {
 			{SIZES.map((size) => (
 				<div key={size} style={{ display: "grid", gap: "0.375rem" }}>
 					<p className="font-semibold text-muted">size={size}</p>
-					<Pagination {...(args as ButtonMode)} size={size} />
+					<Pagination
+						{...(args as ButtonMode)}
+						size={size}
+						label={`Pagination ${size}`}
+					/>
 				</div>
 			))}
 		</div>
@@ -189,7 +192,11 @@ export const Radii: Story = {
 			{RADIUS_STEPS.map((radius) => (
 				<div key={radius} style={{ display: "grid", gap: "0.375rem" }}>
 					<p className="font-semibold text-muted">radius={radius}</p>
-					<Pagination {...(args as ButtonMode)} radius={radius} />
+					<Pagination
+						{...(args as ButtonMode)}
+						radius={radius}
+						label={`Pagination ${radius}`}
+					/>
 				</div>
 			))}
 		</div>
@@ -224,7 +231,11 @@ export const Shapes: Story = {
 			{PAGINATION_VARIANTS.map((variant) => (
 				<div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
 					<p className="font-semibold text-muted">variant={variant}</p>
-					<Pagination {...(args as ButtonMode)} variant={variant} />
+					<Pagination
+						{...(args as ButtonMode)}
+						variant={variant}
+						label={`Pagination ${variant}`}
+					/>
 				</div>
 			))}
 		</div>
@@ -289,11 +300,11 @@ export const EdgesAtTheStart: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
-			canvas.queryByRole("button", { name: "First page" }),
-		).toBeNull();
+			canvas.getByRole("button", { name: "First page" }),
+		).toBeDisabled();
 		await expect(
-			canvas.queryByRole("button", { name: "Previous page" }),
-		).toBeNull();
+			canvas.getByRole("button", { name: "Previous page" }),
+		).toBeDisabled();
 		await expect(
 			canvas.getByRole("button", { name: "Last page" }),
 		).toBeVisible();
@@ -309,7 +320,7 @@ export const EdgesAtTheStart: Story = {
 
 /**
  * Every page control is reachable by Tab in reading order, and fires on Enter. The
- * dead edge is skipped, because a disabled end is not a control at all.
+ * dead edge is skipped, because a disabled end takes no focus.
  */
 export const KeyboardNavigates: Story = {
 	args: { page: 1, onPageChange: fn() },

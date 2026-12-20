@@ -107,7 +107,7 @@ export type PaginationProps =
 
 /**
  * Page navigation for a cursor-paged list: a `nav` landmark around the steps, with
- * dead ends that stop being controls. Pass `href` for real links — a direction is an
+ * dead ends that are disabled, not removed. Pass `href` for real links — a direction is an
  * address when the cursor is in the URL — or `onNavigate` for buttons when the list
  * lives in component state. Never both: the type will not allow it.
  *
@@ -183,12 +183,28 @@ export function Pagination({
 			enabled ? ITEM_IDLE : ITEM_DISABLED,
 		);
 
-		/* A dead end is not a control: it stays in the row, says so, and takes no focus. */
+		/* A dead end stays in the row, says it is unavailable, and takes no focus. In link
+		   mode it is a span with the link role, since a hrefless <a> is not focusable; the
+		   role also makes aria-label valid, which a bare span may not carry. */
 		if (!enabled) {
-			return (
-				<span aria-disabled="true" aria-label={ariaLabel} className={classes}>
+			return href ? (
+				<span
+					role="link"
+					aria-disabled="true"
+					aria-label={ariaLabel}
+					className={classes}
+				>
 					{content}
 				</span>
+			) : (
+				<button
+					type="button"
+					disabled
+					aria-label={ariaLabel}
+					className={classes}
+				>
+					{content}
+				</button>
 			);
 		}
 		return href ? (

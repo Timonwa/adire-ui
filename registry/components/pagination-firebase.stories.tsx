@@ -89,23 +89,19 @@ export const FirstPage: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
-			canvas.queryByRole("button", { name: "Previous page" }),
-		).toBeNull();
-		await expect(canvas.getByLabelText("Previous page")).toHaveAttribute(
-			"aria-disabled",
-			"true",
-		);
+			canvas.getByRole("button", { name: "Previous page" }),
+		).toBeDisabled();
 	},
 };
 
-/** At the end, next stops being a control. */
+/** At the end, next is disabled. */
 export const LastPage: Story = {
 	args: { hasNext: false, summary: "Page 62" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
-			canvas.queryByRole("button", { name: "Next page" }),
-		).toBeNull();
+			canvas.getByRole("button", { name: "Next page" }),
+		).toBeDisabled();
 		await expect(
 			canvas.getByRole("button", { name: "Previous page" }),
 		).toBeVisible();
@@ -170,8 +166,8 @@ export const DrivenByState: Story = {
 		await userEvent.click(canvas.getByRole("button", { name: "Last page" }));
 		await expect(canvas.getByText("41–47 of 47")).toBeVisible();
 		await expect(
-			canvas.queryByRole("button", { name: "Next page" }),
-		).toBeNull();
+			canvas.getByRole("button", { name: "Next page" }),
+		).toBeDisabled();
 	},
 };
 
