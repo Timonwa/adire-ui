@@ -2,8 +2,10 @@
 
 import { useId, useState } from "react";
 import { Button } from "@/ui/base/button";
+import { Checkbox } from "@/ui/base/checkbox";
 import { IconButton } from "@/ui/base/icon-button";
 import { Dropdown } from "@/ui/components/dropdown";
+import { FieldGroup } from "@/ui/components/field-group";
 import { Popover } from "@/ui/components/popover";
 import { SegmentedControl } from "@/ui/components/segmented-control";
 import { Tooltip } from "@/ui/components/tooltip";
@@ -38,24 +40,43 @@ export interface ListFilterOption {
 	label: string;
 }
 
-export interface ListFilterGroup {
+/** One value at a time, from a dropdown. */
+export interface ListFilterSingleGroup {
 	/** Stable key, so a caller can tell which one changed. */
 	key: string;
 	label: string;
+	multiple?: false;
 	/** Every value the list can be narrowed to, the "all" sentinel included. */
 	options: readonly ListFilterOption[];
 	value: string;
 	onChange: (value: string) => void;
 }
 
+/** Several values at once, from checkboxes; none checked means all. */
+export interface ListFilterMultiGroup {
+	key: string;
+	label: string;
+	multiple: true;
+	options: readonly ListFilterOption[];
+	values: readonly string[];
+	onChange: (values: string[]) => void;
+}
+
+export type ListFilterGroup = ListFilterSingleGroup | ListFilterMultiGroup;
+
+export interface ListFilterSort {
+	options: readonly ListFilterOption[];
+	sortBy: string;
+	sortOrder: ListFilterSortOrder;
+	onChange: (sortBy: string, sortOrder: ListFilterSortOrder) => void;
+}
+
 export interface ListFilterMenuProps {
 	/** Every filter the list offers. A list with one passes one. */
 	filters: readonly ListFilterGroup[];
-	sortOptions: readonly ListFilterOption[];
-	sortBy: string;
-	sortOrder: ListFilterSortOrder;
-	onSortChange: (sortBy: string, sortOrder: ListFilterSortOrder) => void;
-	/** Whether anything is narrowed or re-sorted, so clearing is worth offering. */
+	/** Leave it out for a list that has one fixed order. */
+	sort?: ListFilterSort;
+	/** Whether anything is narrowed or re-sorted, so clearing is worth doing. */
 	isDirty: boolean;
 	onReset: () => void;
 	busy?: boolean;
@@ -76,14 +97,11 @@ export interface ListFilterMenuProps {
  */
 export function ListFilterMenu({
 	filters,
-	sortOptions,
-	sortBy,
-	sortOrder,
-	onSortChange,
+	sort,
 	isDirty,
 	onReset,
 	busy = false,
-	label = "Filter and sort",
+	label = sort ? "Filter and sort" : "Filter",
 	appliedLabel = "filters applied",
 	sortByLabel = "Sort by",
 	orderLabel = "Order",
@@ -127,54 +145,84 @@ export function ListFilterMenu({
 		>
 			{isOpen && (
 				<div className="flex flex-col gap-4">
-					{filters.map((filter) => (
-						<Dropdown
-							key={filter.key}
-							label={filter.label}
-							size="sm"
-							matchTriggerWidth
-							items={[...filter.options]}
-							value={filter.value}
-							disabled={busy}
-							onChange={filter.onChange}
-						/>
-					))}
-					<Dropdown
-						label={sortByLabel}
-						size="sm"
-						matchTriggerWidth
-						items={[...sortOptions]}
-						value={sortBy}
-						disabled={busy}
-						onChange={(value) => onSortChange(value, sortOrder)}
-					/>
-					<SegmentedControl
-						label={orderLabel}
-						name={`${controlName}-order`}
-						size="sm"
-						fullWidth
-						options={[
-							{ value: "asc", label: ascendingLabel },
-							{ value: "desc", label: descendingLabel },
-						]}
-						value={sortOrder}
-						disabled={busy}
-						onChange={(value) =>
-							onSortChange(sortBy, value as ListFilterSortOrder)
-						}
-					/>
-					{isDirty && (
-						<Button
-							size="sm"
-							variant="ghost"
-							tone="neutral"
-							disabled={busy}
-							onClick={onReset}
-							className="self-start"
-						>
-							{resetLabel}
-						</Button>
+					{filters.map((filter) =>
+						filter.multiple ? (
+							/* A fieldset, so each checkbox is announced with the filter it belongs to. */
+							<FieldGroup key={filter.key} legend={filter.label} size="sm">
+								{filter.options.map((option) => (
+									<Checkbox
+										key={option.value}
+										label={option.label}
+										size="sm"
+										checked={filter.values.includes(option.value)}
+										disabled={busy}
+										onChange={(event) =>
+											filter.onChange(
+												event.target.checked
+													? [...filter.values, option.value]
+													: filter.values.filter(
+															(value) => value !== option.value,
+														),
+											)
+										}
+									/>
+								))}
+							</FieldGroup>
+						) : (
+							<Dropdown
+								key={filter.key}
+								label={filter.label}
+								size="sm"
+								matchTriggerWidth
+								items={[...filter.options]}
+								value={filter.value}
+								disabled={busy}
+								onChange={filter.onChange}
+							/>
+						),
 					)}
+					{sort && (
+						<>
+							{/* A choice of one is no choice: only the order control remains. */}
+							{sort.options.length > 1 && (
+								<Dropdown
+									label={sortByLabel}
+									size="sm"
+									matchTriggerWidth
+									items={[...sort.options]}
+									value={sort.sortBy}
+									disabled={busy}
+									onChange={(value) => sort.onChange(value, sort.sortOrder)}
+								/>
+							)}
+							<SegmentedControl
+								label={orderLabel}
+								name={`${controlName}-order`}
+								size="sm"
+								fullWidth
+								options={[
+									{ value: "asc", label: ascendingLabel },
+									{ value: "desc", label: descendingLabel },
+								]}
+								value={sort.sortOrder}
+								disabled={busy}
+								onChange={(value) =>
+									sort.onChange(sort.sortBy, value === "desc" ? "desc" : "asc")
+								}
+							/>
+						</>
+					)}
+					{/* Always here, disabled while nothing is applied, so it's found in the same place. */}
+					<Button
+						size="sm"
+						variant="ghost"
+						tone="neutral"
+						disabled={busy || !isDirty}
+						onClick={onReset}
+						className="self-start"
+					>
+						{resetLabel}
+					</Button>
 				</div>
 			)}
 		</Popover>

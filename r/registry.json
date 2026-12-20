@@ -791,7 +791,9 @@
 			"description": "A list's filters, sort field and sort order in one panel behind a single button. Takes any number of filter groups rather than a fixed one, so a list narrows by as many fields as it has, and the trigger carries a dot when anything is applied because the filters are out of sight inside it. Clearing shows only when there is something to clear. Every word it shows can be replaced.",
 			"registryDependencies": [
 				"@adire/button",
+				"@adire/checkbox",
 				"@adire/dropdown",
+				"@adire/field-group",
 				"@adire/icon-button",
 				"@adire/popover",
 				"@adire/segmented-control",

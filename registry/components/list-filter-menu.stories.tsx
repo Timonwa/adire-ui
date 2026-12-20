@@ -47,12 +47,9 @@ const meta = {
 	component: ListFilterMenu,
 	args: {
 		filters: FILTERS,
-		sortOptions: SORTS,
-		sortBy: "name",
-		sortOrder: "asc",
+		sort: { options: SORTS, sortBy: "name", sortOrder: "asc", onChange: fn() },
 		isDirty: false,
 		busy: false,
-		onSortChange: fn(),
 		onReset: fn(),
 	},
 	argTypes: {
@@ -60,12 +57,15 @@ const meta = {
 			control: false,
 			description: "One group per field the list narrows by",
 		},
-		sortOptions: { control: false, description: "Fields the list can sort on" },
-		sortBy: { control: "text" },
-		sortOrder: { control: "inline-radio", options: ["asc", "desc"] },
+		sort: {
+			control: false,
+			description:
+				"Fields to sort on and the order; leave out for a fixed order",
+		},
 		isDirty: {
 			control: "boolean",
-			description: "Anything narrowed or re-sorted — shows the dot and Clear",
+			description:
+				"Anything narrowed or re-sorted — shows the dot and enables Clear",
 		},
 		busy: { control: "boolean", description: "Disables every control inside" },
 		label: { control: "text", description: "Names the button and the panel" },
@@ -90,7 +90,7 @@ export const Default: Story = {};
 
 /**
  * Applied filters are out of sight inside the panel, so the trigger carries a dot
- * and says so in its name, and Clear appears.
+ * and says so in its name, and Clear turns on.
  */
 export const Filtered: Story = {
 	args: { isDirty: true },
@@ -107,7 +107,54 @@ export const OneFilter: Story = {
 	args: { filters: FILTERS.slice(0, 1) },
 };
 
-/** Clearing is offered only when there is something to clear. */
+const DYES = [
+	{ value: "indigo", label: "Indigo" },
+	{ value: "kola", label: "Kola" },
+	{ value: "camwood", label: "Camwood" },
+];
+
+/** A filter that takes several values at once — checkboxes under the filter's name. */
+function MultiChoiceMenu(args: Parameters<typeof ListFilterMenu>[0]) {
+	const [dyes, setDyes] = useState<string[]>([]);
+	return (
+		<ListFilterMenu
+			{...args}
+			isDirty={dyes.length > 0}
+			filters={[
+				...FILTERS.slice(0, 1),
+				{
+					key: "dye",
+					label: "Dye",
+					multiple: true,
+					options: DYES,
+					values: dyes,
+					onChange: setDyes,
+				},
+			]}
+		/>
+	);
+}
+
+/** A filter can take several values at once: none checked means all of them. */
+export const WithAMultiChoiceFilter: Story = {
+	render: (args) => <MultiChoiceMenu {...args} />,
+};
+
+/** A list with one fixed order passes no sort: the panel holds only its filters. */
+export const WithoutSort: Story = {
+	args: { sort: undefined },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+		const panel = await canvas.findByRole("group", { name: "Filter" });
+		await expect(
+			within(panel).queryByRole("combobox", { name: "Sort by" }),
+		).toBeNull();
+		await expect(within(panel).queryByRole("radiogroup")).toBeNull();
+	},
+};
+
+/** Clear works once there is something to clear. */
 export const Clearing: Story = {
 	args: { isDirty: true, onReset: fn() },
 	play: async ({ args, canvasElement }) => {
@@ -135,8 +182,12 @@ export const Busy: Story = {
 		return (
 			<ListFilterMenu
 				{...args}
-				sortOrder={order}
-				onSortChange={(_, next) => setOrder(next)}
+				sort={{
+					options: SORTS,
+					sortBy: "name",
+					sortOrder: order,
+					onChange: (_, next) => setOrder(next),
+				}}
 			/>
 		);
 	},
@@ -220,5 +271,54 @@ export const TriggerNameIsReadOnce: Story = {
 		await waitFor(() => expect(trigger).toHaveAttribute("aria-labelledby"));
 		await expect(trigger).not.toHaveAttribute("aria-describedby");
 		await expect(trigger).toHaveAccessibleName("Filter and sort");
+	},
+};
+
+/**
+ * Clear is always in the panel, disabled while nothing is applied, so it is found in
+ * the same place every time.
+ */
+export const ClearStaysInPlace: Story = {
+	args: { isDirty: false },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			canvas.getByRole("button", { name: /filter and sort/i }),
+		);
+		await expect(
+			await canvas.findByRole("button", { name: "Clear filters" }),
+		).toBeDisabled();
+	},
+};
+
+/**
+ * A multi-choice filter's checkboxes sit in a group named by the filter, so each is
+ * announced as "Dye, Indigo", and checking two keeps both.
+ */
+export const MultiChoiceKeepsEveryValue: Story = {
+	render: (args) => <MultiChoiceMenu {...args} />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			canvas.getByRole("button", { name: /filter and sort/i }),
+		);
+		const dye = await canvas.findByRole("group", { name: "Dye" });
+		await userEvent.click(
+			within(dye).getByRole("checkbox", { name: "Indigo" }),
+		);
+		await userEvent.click(within(dye).getByRole("checkbox", { name: "Kola" }));
+		await expect(
+			within(dye).getByRole("checkbox", { name: "Indigo" }),
+		).toBeChecked();
+		await expect(
+			within(dye).getByRole("checkbox", { name: "Kola" }),
+		).toBeChecked();
+		await expect(
+			within(dye).getByRole("checkbox", { name: "Camwood" }),
+		).not.toBeChecked();
+		/* Something is applied now, so the trigger says so. */
+		await expect(
+			canvas.getByRole("button", { name: /filters applied/i }),
+		).toBeVisible();
 	},
 };
