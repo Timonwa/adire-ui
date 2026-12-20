@@ -1,9 +1,14 @@
 "use client";
 
 import { Children, cloneElement, isValidElement, useId } from "react";
-import type { HTMLAttributes, ReactElement, ReactNode } from "react";
+import type {
+	HTMLAttributes,
+	InputHTMLAttributes,
+	ReactElement,
+	ReactNode,
+} from "react";
 import { cn } from "@/lib/utils/cn";
-import { type Size } from "@/lib/utils/scales";
+import type { Size } from "@/lib/utils/scales";
 
 export type FieldSize = Size;
 
@@ -71,7 +76,13 @@ export function Field({
 	   neither survives being put on a div around it. Anything the caller set
 	   explicitly wins, since they know their control better than this does. */
 	const only = Children.toArray(children).find(isValidElement) as
-		ReactElement<Record<string, unknown>> | undefined;
+		| ReactElement<
+				Pick<
+					InputHTMLAttributes<HTMLElement>,
+					"id" | "aria-describedby" | "aria-invalid" | "aria-required"
+				>
+		  >
+		| undefined;
 	const control = only
 		? cloneElement(only, {
 				id: only.props.id ?? controlId,
@@ -94,7 +105,7 @@ export function Field({
 		<div className={cn("flex flex-col", className)} {...props}>
 			{label && (
 				<label
-					htmlFor={only?.props.id ? String(only.props.id) : controlId}
+					htmlFor={only?.props.id ? only.props.id : controlId}
 					className={cn("mb-1.5 font-medium text-text", sizes.label)}
 				>
 					{label}

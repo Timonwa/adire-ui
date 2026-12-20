@@ -1,6 +1,6 @@
 import type { SVGAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
-import { type Size } from "@/lib/utils/scales";
+import type { Size } from "@/lib/utils/scales";
 
 export type SpinnerTone =
 	| "auto"

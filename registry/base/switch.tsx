@@ -3,7 +3,7 @@
 import { useId } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { type Size, type Tone } from "@/lib/utils/scales";
+import type { Size, Tone } from "@/lib/utils/scales";
 
 export type SwitchTone = Tone;
 export type SwitchSize = Size;

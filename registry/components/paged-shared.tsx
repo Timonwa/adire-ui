@@ -104,7 +104,7 @@ export function usePaging<Item>(
 		? Math.max(1, Math.ceil(total / Math.max(perPage, 1)))
 		: /* Unknown: one page past here if the server says there is one, which is
 		     all Previous/Next needs to know. */
-			(page ?? 1) + (hasNextPage ? 1 : 0);
+			page + (hasNextPage ? 1 : 0);
 	/* A filter that shrinks the list can leave the page past the end, and an empty
 	   table with "page 7 of 3" under it is a bug the reader cannot fix. */
 	const current = Math.min(Math.max(controlled ? page : ownPage, 1), pageCount);

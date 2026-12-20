@@ -8,7 +8,7 @@ import {
 	type AnchorSide,
 } from "@/ui/components/overlay-shared";
 import { cn } from "@/lib/utils/cn";
-import { type Size } from "@/lib/utils/scales";
+import type { Size } from "@/lib/utils/scales";
 
 export type TooltipSize = Size;
 
@@ -83,13 +83,17 @@ export function Tooltip({
 
 	const show = (immediate: boolean) => {
 		clearTimeout(timer.current);
-		if (immediate) return setOpen(true);
+		if (immediate) {
+			setOpen(true);
+			return;
+		}
 		timer.current = setTimeout(() => setOpen(true), delay);
 	};
 	const hide = () => {
 		clearTimeout(timer.current);
 		setOpen(false);
-		tipRef.current?.hidePopover?.();
+		const tip = tipRef.current;
+		if (tip && "hidePopover" in tip) tip.hidePopover();
 	};
 
 	/* Only the ARIA is cloned onto the child. The ref goes on a wrapper instead: the
