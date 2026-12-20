@@ -104,7 +104,8 @@ export function AnnouncementBanner({
 	);
 
 	const content = (
-		<div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+		/* Links take the bar's own text color, so they meet its contrast too. */
+		<div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 [&_a]:text-current [&_a]:decoration-current">
 			{icon && (
 				<span
 					aria-hidden="true"
