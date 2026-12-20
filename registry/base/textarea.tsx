@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import type { ReactNode, TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { Size } from "@/lib/utils/scales";
@@ -18,7 +18,7 @@ const SIZES: Record<
 		helper: "text-2xs",
 	},
 	sm: { field: "px-3 py-1.5 text-sm", label: "text-xs", helper: "text-xs" },
-	md: { field: "px-3.5 py-2 text-sm", label: "text-sm", helper: "text-xs" },
+	md: { field: "px-3.5 py-2 text-field", label: "text-sm", helper: "text-xs" },
 	lg: { field: "px-4 py-2.5 text-base", label: "text-sm", helper: "text-sm" },
 	xl: { field: "px-4 py-3 text-base", label: "text-base", helper: "text-sm" },
 	"2xl": {
@@ -94,7 +94,7 @@ export function Textarea({
 	/* Controlled, the count follows `value`: the app may change it without a keystroke. */
 	const length = value === undefined ? typedLength : String(value).length;
 
-	const resize = useCallback(() => {
+	const resize = () => {
 		const element = ref.current;
 		if (!element || !autoGrow) return;
 		element.style.height = "auto";
@@ -105,10 +105,11 @@ export function Textarea({
 			: Infinity;
 		element.style.height = `${Math.min(element.scrollHeight, max)}px`;
 		element.style.overflowY = element.scrollHeight > max ? "auto" : "hidden";
-	}, [autoGrow, maxRows]);
+	};
+	const resizeOnChange = useEffectEvent(resize);
 
 	/* Resize on mount and whenever a controlled value changes from outside. */
-	useEffect(resize, [resize, value]);
+	useEffect(() => resizeOnChange(), [value, autoGrow, maxRows]);
 
 	/* Merge, never replace: a form library may pass its own describedby. */
 	const describedBy =
@@ -157,7 +158,7 @@ export function Textarea({
 					"block w-full",
 					sizes.field,
 					autoGrow && "resize-none",
-					"aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-[0_0_0_3px_var(--color-danger-soft)]",
+					"aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
 					className,
 				)}
 				{...props}

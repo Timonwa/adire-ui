@@ -149,7 +149,7 @@ export function Input({
 					end && "pe-9",
 					/* aria-invalid styling, not error-prop styling — form libraries that
 					   only set the attribute get the same treatment. */
-					"aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-[0_0_0_3px_var(--color-danger-soft)]",
+					"aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
 					className,
 				)}
 				{...props}

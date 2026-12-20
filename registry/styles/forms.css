@@ -6,6 +6,14 @@
    browser auto-contrasts the checkmark per theme and keeps indeterminate,
    forced-colors, and print behavior — appearance:none would forfeit all that. */
 
+/* Shared by every theme: inline, so it reads each theme's own danger-soft in light and dark. */
+@theme inline {
+	--shadow-focus-danger: 0 0 0 3px var(--color-danger-soft);
+	/* Never under 16px: iOS Safari zooms into any field set smaller when it takes focus. */
+	--text-field: max(1rem, var(--text-base));
+	--text-field--line-height: var(--text-base--line-height);
+}
+
 @layer base {
 	/* Any unavailable control dims the same way; the cursor comes from base.css.
 	   aria-disabled is here too, for a field that stays focusable mid-request. */
@@ -48,10 +56,28 @@
 
 	input:where(
 			:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])
-		):hover:not(:disabled, :focus),
+		):hover:not(:disabled, :focus, :read-only),
 	select:hover:not(:disabled, :focus),
-	textarea:hover:not(:disabled, :focus) {
+	textarea:hover:not(:disabled, :focus, :read-only) {
 		border-color: var(--color-accent);
+	}
+
+	/* Read-only is set, not off: still focusable and selectable, but filled so it
+	   doesn't pass for a field waiting for input, and no hover invites typing. */
+	input:where(
+			:not(
+				[type="checkbox"],
+				[type="radio"],
+				[type="range"],
+				[type="file"],
+				[type="button"],
+				[type="submit"],
+				[type="reset"],
+				[type="color"]
+			)
+		):read-only:not(:disabled),
+	textarea:read-only:not(:disabled) {
+		background: var(--color-bg-subtle);
 	}
 
 	input:where(

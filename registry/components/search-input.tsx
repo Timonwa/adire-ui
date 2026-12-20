@@ -115,7 +115,7 @@ function SearchControl({
 					(showClear || loading) && "pe-10",
 					/* One clear control, ours — the browser's cancel button would be a second. */
 					"[&::-webkit-search-cancel-button]:hidden",
-					"aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-[0_0_0_3px_var(--color-danger-soft)]",
+					"aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
 					className,
 				)}
 				{...props}
