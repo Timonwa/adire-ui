@@ -90,6 +90,18 @@ export function Lightbox({
 				icon: { color: "var(--color-on-media)" },
 				slide: { color: "var(--color-on-media)" },
 			}}
+			/* The counter is text over a see-through overlay, so whatever page sits behind
+			   decides its contrast; a scrim of its own keeps it readable on any page. */
+			counter={{
+				container: {
+					style: {
+						color: "var(--color-on-media)",
+						backgroundColor: "var(--color-media-scrim)",
+						borderRadius: "var(--radius-md)",
+						filter: "none",
+					},
+				},
+			}}
 			animation={{ fade: 200, swipe: 250 }}
 			controller={{ closeOnBackdropClick: true }}
 		/>
