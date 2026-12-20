@@ -1,40 +1,58 @@
 import { describe, expect, it } from "vitest";
-import { initialsFromName, toneFromName } from "@/ui/base/avatar";
+import { getInitialsFromName, getAvatarToneFromName } from "@/ui/base/avatar";
 
-describe("initialsFromName", () => {
+describe("getInitialsFromName", () => {
 	it("takes the first and last word", () => {
-		expect(initialsFromName("Ada Lovelace")).toBe("AL");
-		expect(initialsFromName("Ada Byron Lovelace")).toBe("AL");
+		expect(getInitialsFromName("Ada Lovelace")).toBe("AL");
+		expect(getInitialsFromName("Ada Byron Lovelace")).toBe("AL");
 	});
 
 	it("takes one letter from a single word", () => {
-		expect(initialsFromName("Ada")).toBe("A");
+		expect(getInitialsFromName("Ada")).toBe("A");
 	});
 
 	it("has nothing to abbreviate for an empty name", () => {
-		expect(initialsFromName("")).toBe("");
-		expect(initialsFromName("   ")).toBe("");
+		expect(getInitialsFromName("")).toBe("");
+		expect(getInitialsFromName("   ")).toBe("");
+	});
+
+	it("skips leading punctuation to reach the first letter", () => {
+		expect(getInitialsFromName("(Ada) Lovelace")).toBe("AL");
+	});
+
+	it("keeps a character made of several code points whole", () => {
+		expect(getInitialsFromName("Émile Zola")).toBe("ÉZ");
+		/* A surrogate pair, which [0] would split in half. */
+		expect(getInitialsFromName("𝒜da Lovelace")).toBe("𝒜L");
+	});
+
+	it("takes only the first letter of a two-letter capital", () => {
+		expect(getInitialsFromName("ßeta")).toBe("S");
+	});
+
+	it("applies a locale's casing when asked", () => {
+		expect(getInitialsFromName("ışıl ince", { locale: "tr" })).toBe("Iİ");
 	});
 
 	it("ignores the spacing around and between the words", () => {
-		expect(initialsFromName("  Ada   Lovelace  ")).toBe("AL");
-		expect(initialsFromName("Ada\tLovelace")).toBe("AL");
+		expect(getInitialsFromName("  Ada   Lovelace  ")).toBe("AL");
+		expect(getInitialsFromName("Ada\tLovelace")).toBe("AL");
 	});
 
 	it("keeps letters outside the Latin alphabet", () => {
-		expect(initialsFromName("Ọlábísí Adéyẹmí")).toBe("ỌA");
-		expect(initialsFromName("Ада Лавлейс")).toBe("АЛ");
+		expect(getInitialsFromName("Ọlábísí Adéyẹmí")).toBe("ỌA");
+		expect(getInitialsFromName("Ада Лавлейс")).toBe("АЛ");
 		/* No uppercase form, so the letter stands as it is rather than vanishing. */
-		expect(initialsFromName("陈 伟")).toBe("陈伟");
+		expect(getInitialsFromName("陈 伟")).toBe("陈伟");
 	});
 });
 
-describe("toneFromName", () => {
+describe("getAvatarToneFromName", () => {
 	it("gives the same name the same tone every time", () => {
 		/* The documented promise: one person keeps one colour everywhere, with nothing
 		   stored to make it so. */
 		for (const name of ["Ada Lovelace", "Grace Hopper", "陈伟", ""]) {
-			expect(toneFromName(name)).toBe(toneFromName(name));
+			expect(getAvatarToneFromName(name)).toBe(getAvatarToneFromName(name));
 		}
 	});
 
@@ -49,14 +67,14 @@ describe("toneFromName", () => {
 			"Annie Easley",
 			"Mary Jackson",
 		];
-		const tones = new Set(names.map(toneFromName));
+		const tones = new Set(names.map(getAvatarToneFromName));
 		expect(tones.size).toBeGreaterThan(1);
 	});
 
 	it("answers with a real tone for any name", () => {
 		for (const name of ["", " ", "x", "Ada Lovelace", "🙂", "a".repeat(500)]) {
-			expect(typeof toneFromName(name)).toBe("string");
-			expect(toneFromName(name).length).toBeGreaterThan(0);
+			expect(typeof getAvatarToneFromName(name)).toBe("string");
+			expect(getAvatarToneFromName(name).length).toBeGreaterThan(0);
 		}
 	});
 });
