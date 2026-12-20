@@ -233,12 +233,26 @@ describe("the stylesheet structure", () => {
 				.map((file) => (file.target ?? file.path).split("/").pop()),
 		);
 		const imports = [
-			...readFileSync("registry/styles/globals.css", "utf8")
+			...readFileSync("registry/styles/adire.css", "utf8")
 				/* The header shows an example import; only real ones count. */
 				.replace(/\/\*[\s\S]*?\*\//g, "")
 				.matchAll(/@import "\.\/([^"]+)"/g),
 		].map((match) => match[1]);
 		expect(imports.filter((file) => !ships.has(file))).toEqual([]);
+	});
+
+	it("never installs the app's own stylesheet", () => {
+		/* The app's stylesheet imports adire.css and holds the app's own CSS; an item
+		   writing it would wipe whatever the app added, on every theme install. */
+		const writers = items
+			.flatMap((item) =>
+				(item.files ?? []).map((file) => ({ item: item.name, file })),
+			)
+			.filter(({ file }) =>
+				(file.target ?? file.path).split("/").pop()?.startsWith("globals."),
+			)
+			.map(({ item }) => item);
+		expect(writers).toEqual([]);
 	});
 });
 

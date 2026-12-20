@@ -23,7 +23,7 @@
 
    To build your own look, start from themes/template.css rather than this file — it
    is a neutral with the same tokens and nothing to unpick. Single-value changes go
-   in your own overrides.css, imported in globals.css right after themes.css.
+   in your own overrides.css, imported in your app's stylesheet after adire.css.
 
    Structure: layer 1 registers the brand on top of Tailwind (additive, except the
    font wiring), layer 2 maps it onto semantic roles, and @theme inline at the end

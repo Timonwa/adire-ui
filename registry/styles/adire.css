@@ -1,0 +1,20 @@
+/* Adire's stylesheet. The registry installs and owns it, and a reinstall may
+   replace it, so put nothing of yours here. Import it from your app's own
+   stylesheet, after Tailwind, then everything of yours after it:
+     @import "tailwindcss";
+     @import "./adire.css";
+     @import "./overrides.css";
+   Tailwind comes first because its @layer declaration sets the precedence every
+   `@layer base` block below relies on. Your app owns that import, so Tailwind
+   loads once. No install writes to your stylesheet. */
+@import "./themes.css";
+@import "./base.css";
+@import "./typography.css";
+@import "./prose.css";
+@import "./forms.css";
+@import "./animations.css";
+@import "./utilities.css";
+@import "./components.css";
+
+/* Attribute-based dark mode — a theme toggle sets [data-mode="dark"] on <html>. */
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));

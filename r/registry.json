@@ -7,12 +7,12 @@
 			"name": "styles",
 			"type": "registry:item",
 			"title": "Styles",
-			"description": "The house stylesheet structure \u2014 globals.css importing themes.css (which theme is active), base, typography, prose (a `prose` class for markdown and CMS content, emitted only where used), forms (native controls on brand), animations, utilities, and components. Installed by whichever theme you add. Project tweaks go in an overrides.css of your own, imported by globals.css after the theme \u2014 the registry never ships that file, so no install can wipe it.",
+			"description": "The house stylesheet structure \u2014 adire.css importing themes.css (which theme is active), base, typography, prose (a `prose` class for markdown and CMS content, emitted only where used), forms (native controls on brand), animations, utilities, and components. Installed by whichever theme you add. Your app imports adire.css from its own stylesheet, which no item installs, so no install can rewrite your CSS; put your overrides after that import.",
 			"files": [
 				{
-					"path": "registry/styles/globals.css",
+					"path": "registry/styles/adire.css",
 					"type": "registry:file",
-					"target": "~/src/styles/globals.css"
+					"target": "~/src/styles/adire.css"
 				},
 				{
 					"path": "registry/styles/base.css",
@@ -57,7 +57,7 @@
 			"title": "Theme: Template",
 			"description": "A working neutral to build your own theme from \u2014 grey ramps, mid-scale seeds, every token a theme must declare. Rename it, point themes.css at it, change values.",
 			"registryDependencies": ["@adire/styles"],
-			"docs": "Stylesheets landed in `src/styles/` \u2014 the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThen import it once, in your root layout or entry file:\n\n    import \"@/styles/globals.css\";",
+			"docs": "Stylesheets landed in `src/styles/` \u2014 the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThen import Adire's stylesheet once, from your app's own stylesheet (the one your root layout or entry file loads), right after Tailwind, and put your own CSS after it:\n\n    @import \"tailwindcss\";\n    @import \"./adire.css\";\n\nNo install writes to your stylesheet, so nothing you add there is lost.",
 			"files": [
 				{
 					"path": "registry/styles/themes/template.css",
@@ -107,7 +107,7 @@
 				}
 			],
 			"registryDependencies": ["@adire/styles"],
-			"docs": "Stylesheets landed in `src/styles/` \u2014 the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThen import it once, in your root layout or entry file:\n\n    import \"@/styles/globals.css\";"
+			"docs": "Stylesheets landed in `src/styles/` \u2014 the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThen import Adire's stylesheet once, from your app's own stylesheet (the one your root layout or entry file loads), right after Tailwind, and put your own CSS after it:\n\n    @import \"tailwindcss\";\n    @import \"./adire.css\";\n\nNo install writes to your stylesheet, so nothing you add there is lost."
 		},
 		{
 			"name": "theme-ocean",
@@ -127,7 +127,7 @@
 				}
 			],
 			"registryDependencies": ["@adire/styles"],
-			"docs": "Stylesheets landed in `src/styles/` \u2014 the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThen import it once, in your root layout or entry file:\n\n    import \"@/styles/globals.css\";"
+			"docs": "Stylesheets landed in `src/styles/` \u2014 the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThen import Adire's stylesheet once, from your app's own stylesheet (the one your root layout or entry file loads), right after Tailwind, and put your own CSS after it:\n\n    @import \"tailwindcss\";\n    @import \"./adire.css\";\n\nNo install writes to your stylesheet, so nothing you add there is lost."
 		},
 		{
 			"name": "theme-ember",
@@ -147,7 +147,7 @@
 				}
 			],
 			"registryDependencies": ["@adire/styles"],
-			"docs": "Stylesheets landed in `src/styles/` \u2014 the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThen import it once, in your root layout or entry file:\n\n    import \"@/styles/globals.css\";"
+			"docs": "Stylesheets landed in `src/styles/` \u2014 the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThen import Adire's stylesheet once, from your app's own stylesheet (the one your root layout or entry file loads), right after Tailwind, and put your own CSS after it:\n\n    @import \"tailwindcss\";\n    @import \"./adire.css\";\n\nNo install writes to your stylesheet, so nothing you add there is lost."
 		},
 		{
 			"name": "theme-slate",
@@ -167,7 +167,7 @@
 				}
 			],
 			"registryDependencies": ["@adire/styles"],
-			"docs": "Stylesheets landed in `src/styles/` \u2014 the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThen import it once, in your root layout or entry file:\n\n    import \"@/styles/globals.css\";"
+			"docs": "Stylesheets landed in `src/styles/` \u2014 the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThen import Adire's stylesheet once, from your app's own stylesheet (the one your root layout or entry file loads), right after Tailwind, and put your own CSS after it:\n\n    @import \"tailwindcss\";\n    @import \"./adire.css\";\n\nNo install writes to your stylesheet, so nothing you add there is lost."
 		},
 		{
 			"name": "cn",

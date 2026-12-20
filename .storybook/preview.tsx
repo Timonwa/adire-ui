@@ -1,5 +1,5 @@
 import type { Decorator, Preview } from "@storybook/react-vite";
-import "../registry/styles/globals.css";
+import "./app.css";
 import "./preview-themes.css";
 
 /* Dark mode is attribute-driven ([data-mode="dark"] on <html>), so the
