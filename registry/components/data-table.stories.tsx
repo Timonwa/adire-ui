@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
 	DataTable,
 	DataTableSkeleton,
@@ -12,6 +12,10 @@ import {
 import { Badge } from "@/ui/base/badge";
 import { Button } from "@/ui/base/button";
 import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
+import {
+	getFilterValues,
+	useListControls,
+} from "@/ui/components/list-controls-shared";
 import { PAGINATION_VARIANTS } from "@/ui/components/pagination";
 
 /* The ladder minus the step the table refuses, derived rather than typed out. */
@@ -100,6 +104,77 @@ const COLUMNS: DataColumn<Palette>[] = [
 const PaletteTable = (props: DataTableProps<Palette>) => (
 	<DataTable {...props} />
 );
+
+/* Four copies of the set, so the list has pages to move through. */
+const MANY_PALETTES: Palette[] = [1, 2, 3, 4].flatMap((round) =>
+	PALETTES.map((palette) => ({
+		...palette,
+		id: `${round}-${palette.id}`,
+		name: round === 1 ? palette.name : `${palette.name} ${round}`,
+	})),
+);
+
+const STATUS_OPTIONS = [
+	{ value: "published", label: "Published" },
+	{ value: "draft", label: "Draft" },
+	{ value: "archived", label: "Archived" },
+];
+
+/**
+ * A table driven by one list state. The filtering, sorting and paging below stand in
+ * for the app's own fetch: the table never does them itself.
+ */
+function ListTable({ loading = false }: { loading?: boolean }) {
+	const list = useListControls({
+		search: {
+			label: "Search palettes",
+			placeholder: "Search by name",
+			mode: "submit",
+		},
+		filters: [
+			{
+				key: "status",
+				label: "Status",
+				options: STATUS_OPTIONS,
+				multiple: true,
+			},
+		],
+		sortOptions: [
+			{ value: "name", label: "Name" },
+			{ value: "installs", label: "Installs" },
+		],
+		defaultSortBy: "name",
+		pageSize: 5,
+		pageSizeOptions: [5, 10],
+	});
+	const { search, filters, sortBy, sortOrder, page, limit } = list.params;
+	const statuses = getFilterValues(filters, "status");
+	const matched = MANY_PALETTES.filter(
+		(palette) =>
+			palette.name.toLowerCase().includes(search.toLowerCase()) &&
+			(statuses.length === 0 || statuses.includes(palette.status)),
+	);
+	const factor = sortOrder === "asc" ? 1 : -1;
+	const sorted = [...matched].sort((a, b) =>
+		sortBy === "installs"
+			? (a.installs - b.installs) * factor
+			: sortBy === "author"
+				? a.author.localeCompare(b.author) * factor
+				: a.name.localeCompare(b.name) * factor,
+	);
+	return (
+		<DataTable
+			list={list}
+			title="Palettes"
+			caption="Palettes"
+			columns={COLUMNS}
+			rows={loading ? [] : sorted.slice((page - 1) * limit, page * limit)}
+			totalRows={matched.length}
+			loading={loading}
+			rowKey={(palette) => palette.id}
+		/>
+	);
+}
 
 const meta = {
 	title: "Components/Display/DataTable",
@@ -788,6 +863,14 @@ export const NarrowerThanItsColumns: Story = {
 	},
 };
 
+/**
+ * With `list`, the table brings its own toolbar — a title, a search form, one button
+ * for filters and sort — removable filter chips, and paging, all from one state.
+ */
+export const WithAListToolbar: Story = {
+	render: () => <ListTable />,
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behaviour, setting only what that behaviour needs in order to happen
@@ -880,5 +963,104 @@ export const KeyboardOperatesTheTable: Story = {
 		box.focus();
 		await userEvent.keyboard(" ");
 		await expect(args.onSelectionChange).toHaveBeenCalledWith(["1"]);
+	},
+};
+
+/** Searching narrows the rows, and a polite status says how many there are now. */
+export const SearchNarrowsAndAnnounces: Story = {
+	render: () => <ListTable />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const expected = MANY_PALETTES.filter((palette) =>
+			palette.name.toLowerCase().includes("indigo"),
+		).length;
+		await userEvent.type(
+			canvas.getByRole("searchbox", { name: "Search palettes" }),
+			"Indigo{Enter}",
+		);
+		await waitFor(() =>
+			expect(canvas.getByText(`${expected} results`)).toBeInTheDocument(),
+		);
+		const rows = within(canvas.getByRole("table")).getAllByRole("row");
+		/* The header row, then only matching rows. */
+		await expect(rows).toHaveLength(expected + 1);
+	},
+};
+
+/** Each applied filter shows as a removable chip, and Clear all removes them together. */
+export const FiltersShowAsChips: Story = {
+	render: () => <ListTable />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			canvas.getByRole("button", { name: /filter and sort/i }),
+		);
+		const status = await canvas.findByRole("group", { name: "Status" });
+		await userEvent.click(
+			within(status).getByRole("checkbox", { name: "Draft" }),
+		);
+		await userEvent.keyboard("{Escape}");
+		await expect(
+			await canvas.findByRole("button", { name: /Remove Status: Draft/ }),
+		).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: "Clear all" }));
+		await waitFor(() =>
+			expect(
+				canvas.queryByRole("button", { name: /Remove Status: Draft/ }),
+			).toBeNull(),
+		);
+	},
+};
+
+/** A search that matches nothing says so, with the way back beside it. */
+export const NoMatchesOffersAWayBack: Story = {
+	render: () => <ListTable />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.type(
+			canvas.getByRole("searchbox", { name: "Search palettes" }),
+			"zzz{Enter}",
+		);
+		await expect(
+			await canvas.findByRole("button", { name: "Clear search and filters" }),
+		).toBeVisible();
+		/* The search box is still there to fix the search. */
+		await expect(
+			canvas.getByRole("searchbox", { name: "Search palettes" }),
+		).toBeVisible();
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Clear search and filters" }),
+		);
+		await expect(await canvas.findByRole("table")).toBeVisible();
+	},
+};
+
+/** While rows load, only the body changes: the toolbar stays, so a search can go on. */
+export const ToolbarStaysWhileLoading: Story = {
+	render: () => <ListTable loading />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("searchbox", { name: "Search palettes" }),
+		).toBeVisible();
+		await expect(canvas.queryByRole("table")).toBeNull();
+	},
+};
+
+/** Sorting and paging go through the list's state, so the app fetches what was asked for. */
+export const SortAndPagingGoThroughTheList: Story = {
+	render: () => <ListTable />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
+		await expect(
+			canvas.getByRole("columnheader", { name: /Installs/ }),
+		).toHaveAttribute("aria-sort", "ascending");
+		await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+		await waitFor(() =>
+			expect(
+				canvas.getByText(`6\u201310 of ${MANY_PALETTES.length}`),
+			).toBeInTheDocument(),
+		);
 	},
 };

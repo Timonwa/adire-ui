@@ -379,7 +379,13 @@ describe("the two registries", () => {
 		const pulled: string[] = [];
 		for (const item of items.filter((i) => i.id.startsWith("@adire-firebase/")))
 			for (const id of closure(item.id))
-				if (twins.some((twin) => id.startsWith(`@adire/${twin}`)))
+				/* The twins and their stories exactly: a prefix would also catch shared parts
+				   such as data-table-shared, which both tables install. */
+				if (
+					twins.some(
+						(twin) => id === `@adire/${twin}` || id === `@adire/${twin}-story`,
+					)
+				)
 					pulled.push(`${item.id} -> ${id}`);
 		expect(pulled).toEqual([]);
 	});
