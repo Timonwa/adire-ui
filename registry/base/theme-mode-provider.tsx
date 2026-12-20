@@ -2,13 +2,19 @@
 
 import {
 	createContext,
-	useCallback,
 	useContext,
 	useEffect,
 	useSyncExternalStore,
 	type ReactNode,
 } from "react";
-import { MODE_KEY, applyMode, type ThemeMode } from "@/ui/base/theme-script";
+import {
+	MODE_KEY,
+	applyMode,
+	readStoredMode,
+	readSystemMode,
+	reflectMode,
+	type ThemeMode,
+} from "@/ui/base/theme-script";
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
@@ -28,20 +34,6 @@ const ThemeModeContext = createContext<ThemeModeContextValue | null>(null);
    directly; another tab's write arrives through the event. */
 const modeListeners = new Set<() => void>();
 
-function isThemeMode(value: string | null): value is ThemeMode {
-	return value === "light" || value === "dark" || value === "system";
-}
-
-function readStoredMode(storageKey: string, fallback: ThemeMode): ThemeMode {
-	try {
-		const stored = window.localStorage.getItem(storageKey);
-		return isThemeMode(stored) ? stored : fallback;
-	} catch {
-		/* Private browsing or blocked storage — fall back to the default. */
-		return fallback;
-	}
-}
-
 function subscribeToMode(onChange: () => void) {
 	modeListeners.add(onChange);
 	window.addEventListener("storage", onChange);
@@ -52,13 +44,11 @@ function subscribeToMode(onChange: () => void) {
 }
 
 function subscribeToSystem(onChange: () => void) {
+	/* No matchMedia (old webviews, jsdom): nothing will change, so nothing to hear. */
+	if (typeof window.matchMedia !== "function") return () => {};
 	const query = window.matchMedia(DARK_QUERY);
 	query.addEventListener("change", onChange);
 	return () => query.removeEventListener("change", onChange);
-}
-
-function readSystemMode(): ResolvedThemeMode {
-	return window.matchMedia(DARK_QUERY).matches ? "dark" : "light";
 }
 
 export interface ThemeModeProviderProps {
@@ -101,22 +91,18 @@ export function ThemeModeProvider({
 	   ThemeScript's — so the stores are read here directly. Only setMode persists. */
 	useEffect(() => {
 		const stored = readStoredMode(storageKey, defaultMode);
-		const actual = stored === "system" ? readSystemMode() : stored;
-		document.documentElement.setAttribute("data-mode", actual);
+		reflectMode(stored === "system" ? readSystemMode() : stored);
 	}, [resolvedMode, storageKey, defaultMode]);
 
-	const setMode = useCallback(
-		(next: ThemeMode) => {
-			applyMode(next, storageKey);
-			for (const notify of modeListeners) notify();
-		},
-		[storageKey],
-	);
+	const setMode = (next: ThemeMode) => {
+		applyMode(next, storageKey);
+		for (const notify of modeListeners) notify();
+	};
 
 	return (
-		<ThemeModeContext.Provider value={{ mode, resolvedMode, setMode }}>
+		<ThemeModeContext value={{ mode, resolvedMode, setMode }}>
 			{children}
-		</ThemeModeContext.Provider>
+		</ThemeModeContext>
 	);
 }
 
