@@ -45,6 +45,28 @@ Each one installs under its own name, beside Adire's components — `data-table-
 
 Each has an optional story too, named with `-story`, such as `@adire-firebase/data-table-story`.
 
+### A table with search, filters and sort
+
+Give the table a `list` from `useListControls` with cursor paging, and it draws its own toolbar (a title, a search form, one button for filters and sort), removable filter chips, a "nothing matches" state and Previous and Next — all from that one state. Your query reads `list.params` (search, filters, sort, page size, and the cursor and direction to move by), and you pass back the page of rows and the cursors from the latest response:
+
+```tsx
+import { DataTable } from "@/ui/components/data-table-firebase";
+import { useListControls } from "@/ui/components/list-controls-shared";
+
+const list = useListControls({
+  paging: "cursor",
+  search: { label: "Search orders" },
+  filters: [{ key: "status", label: "Status", options: STATUSES, multiple: true }],
+  sortOptions: SORTS,
+  pageSize: 20,
+  cursors: { next: page.nextCursor, previous: page.previousCursor },
+});
+
+<DataTable list={list} title="Orders" caption="Orders" columns={COLUMNS} rows={page.rows} rowKey={(order) => order.id} />;
+```
+
+Without a `list`, the table works as before: you pass `hasPreviousPage`, `hasNextPage` and `onNavigate` yourself. To keep the list state in the URL instead, pass your own `{ params, actions }` as the second argument of `useListControls`.
+
 ## Keep it in step with Adire
 
 The source files live beside Adire's, in `registry/components/`, with a `-firebase` suffix: `data-table-firebase.tsx`, `data-grid-firebase.tsx`, `pagination-firebase.tsx` and `paged-firebase-shared.tsx`. Their stories sit beside them.
@@ -53,3 +75,4 @@ The source files live beside Adire's, in `registry/components/`, with a `-fireba
 - **The manifest is [`registry.json`](registry.json)** in this folder. `pnpm build` builds it into `r/firebase/`, beside Adire's own `r/`.
 - **Keep the `-firebase` file names.** The files import each other by them, and each installs under the same name, so every import still resolves in an app. The registry tests fail if an import, in a component or a story, names a file nothing installs.
 - **Depend on `@adire/…` for anything shared, and never on Adire's own `data-table`, `data-grid`, `pagination` or `paged-shared`.** An app would get two tables or two pagers, with nothing to say which one it uses. The registry tests fail if that happens.
+- **The list parts are shared, not twinned.** `@adire/list-controls-shared` (the list state) and `@adire/data-table-shared` (the toolbar, chips and empty states) serve both tables, so they have no `-firebase` copy. Only the pager differs: the Firebase table maps the list's cursor paging onto its own Previous and Next.
