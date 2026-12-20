@@ -14,12 +14,24 @@ import { Link } from "@/ui/base/link";
 import { Skeleton } from "@/ui/base/skeleton";
 import { BusyWrap, type BusyProps } from "@/ui/components/busy-shared";
 import { EmptyState } from "@/ui/components/empty-state";
-import type { PaginationSize } from "@/ui/components/pagination-firebase";
+import type {
+	CursorDirection,
+	PaginationSize,
+} from "@/ui/components/pagination-firebase";
 import {
 	PageBar,
 	usePaging,
 	type PagingProps,
 } from "@/ui/components/paged-firebase-shared";
+import {
+	ListAnnouncer,
+	ListChips,
+	ListNoMatches,
+	ListToolbar,
+	type DataTableListLabels,
+	type DataTableTitleLevel,
+} from "@/ui/components/data-table-shared";
+import type { UseListControlsResult } from "@/ui/components/list-controls-shared";
 import { LoadingState } from "@/ui/components/loading-state";
 import { Tooltip } from "@/ui/components/tooltip";
 
@@ -199,6 +211,16 @@ export interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
 	 * there covers both, which is almost always what a caller means.
 	 */
 	tableClassName?: string;
+	/**
+	 * The list's state from `useListControls` with cursor paging. Draws the toolbar,
+	 * the filter chips and a "nothing matches" state around the table, and drives its
+	 * sort and its Previous and Next.
+	 */
+	list?: UseListControlsResult<string, "cursor">;
+	/** A visible title at the start of the toolbar, with `list`. */
+	title?: string;
+	titleAs?: DataTableTitleLevel;
+	labels?: Partial<DataTableListLabels>;
 }
 
 export type DataTableSelection<Row> =
@@ -250,9 +272,9 @@ export function DataTable<Row>({
 	striped = false,
 	borders = "rows",
 	radius = "lg",
-	sort,
+	sort: sortProp,
 	defaultSort,
-	onSortChange,
+	onSortChange: onSortChangeProp,
 	loading = false,
 	loadingLabel = "Loading rows…",
 	empty,
@@ -262,19 +284,19 @@ export function DataTable<Row>({
 	layout = "auto",
 	headerFilled = false,
 	footerFilled = false,
-	rowsPerPage = 10,
-	rowsPerPageOptions,
+	rowsPerPage: rowsPerPageProp = 10,
+	rowsPerPageOptions: rowsPerPageOptionsProp,
 	rowsPerPageLabel,
-	hasPreviousPage,
-	hasNextPage,
-	onNavigate,
-	onRowsPerPageChange,
-	page,
+	hasPreviousPage: hasPreviousPageProp,
+	hasNextPage: hasNextPageProp,
+	onNavigate: onNavigateProp,
+	onRowsPerPageChange: onRowsPerPageChangeProp,
+	page: pageProp,
 	totalRows,
 	paginationVariant,
 	pageHref,
 	rowCount,
-	busy = false,
+	busy: busyProp = false,
 	busyLabel,
 	rowActions,
 	rowActionsLabel = "Actions",
@@ -285,11 +307,62 @@ export function DataTable<Row>({
 	rowLabel,
 	selectAllLabel = "Select all rows",
 	disableSelection,
+	list,
+	title,
+	titleAs,
+	labels,
 	className,
 	tableClassName,
 	...props
 }: DataTableProps<Row>) {
 	const sizes = SIZES[size];
+	/* With a list, its state drives sort and paging; the props remain for a table used
+	   without one. */
+	const controls = list?.resolve({
+		pageRowCount: rows.length,
+		totalRows,
+		hasNext: hasNextPageProp,
+		isLoading: loading,
+	});
+	const listSort = controls?.sort;
+	const sort: DataTableSort | undefined = listSort
+		? listSort.sortBy
+			? { columnId: listSort.sortBy, direction: listSort.sortOrder }
+			: undefined
+		: sortProp;
+	const onSortChange = listSort
+		? (next: DataTableSort | undefined) => {
+				/* Cleared on the third click: the list's own toggle knows its default order. */
+				if (!next) {
+					if (sort) listSort.getColumnSort(sort.columnId).toggle();
+					return;
+				}
+				listSort.onChange(next.columnId, next.direction);
+			}
+		: onSortChangeProp;
+	const listPaging = controls?.pagination;
+	const page = listPaging ? listPaging.page : pageProp;
+	const hasPreviousPage = listPaging
+		? listPaging.hasPrevious
+		: hasPreviousPageProp;
+	const hasNextPage = listPaging ? listPaging.hasNext : hasNextPageProp;
+	const onNavigate = listPaging
+		? (direction: CursorDirection) => {
+				if (direction === "first") listPaging.goToFirst();
+				else if (direction === "previous") listPaging.goToPrevious();
+				else if (direction === "next") listPaging.goToNext();
+				else listPaging.goToLast();
+			}
+		: onNavigateProp;
+	const rowsPerPage = listPaging ? listPaging.pageSize : rowsPerPageProp;
+	const onRowsPerPageChange = listPaging
+		? listPaging.onPageSizeChange
+		: onRowsPerPageChangeProp;
+	const rowsPerPageOptions =
+		listPaging && listPaging.pageSizeOptions.length > 0
+			? [...listPaging.pageSizeOptions]
+			: rowsPerPageOptionsProp;
+	const busy = busyProp || (controls?.isPending ?? false);
 	const declaredWidths = columns.flatMap((column) => column.width ?? []);
 	const fixed = layout === "fixed" || declaredWidths.length > 0;
 	/* A fixed layout treats a declared width as a proportion, not a size: where
@@ -319,24 +392,40 @@ export function DataTable<Row>({
 		pageRows.length > 0 && allIds.every((id) => selected.has(id));
 	const someSelected = allIds.some((id) => selected.has(id));
 
+	/* With a list, loading and empty swap only the body: the toolbar and chips stay, so
+	   a search box never vanishes mid-typing. */
+	const frame = (body: ReactNode) =>
+		controls ? (
+			<section aria-label={title ?? caption} className="flex flex-col gap-3">
+				<ListToolbar list={controls} title={title} titleAs={titleAs} />
+				<ListChips list={controls} labels={labels} />
+				<ListAnnouncer list={controls} labels={labels} />
+				{body}
+			</section>
+		) : (
+			body
+		);
+
 	if (loading) {
 		/* delay={0}: the caller already decided rows are on the way by setting
 		   `loading`, so the wait is theirs to debounce, not a second one hidden here. */
-		return <LoadingState delay={0} label={loadingLabel} />;
+		return frame(<LoadingState delay={0} label={loadingLabel} />);
 	}
 
 	if (rows.length === 0) {
-		return (
-			<>
-				{empty ?? (
+		return frame(
+			controls?.status === "no-matches" ? (
+				<ListNoMatches onClear={controls.clearFilters} labels={labels} />
+			) : (
+				(empty ?? (
 					<EmptyState
 						icon={EMPTY_ICON}
 						title={emptyLabel}
 						description="Rows appear here once there is data."
 						live="polite"
 					/>
-				)}
-			</>
+				))
+			),
 		);
 	}
 
@@ -371,7 +460,7 @@ export function DataTable<Row>({
 		/>
 	);
 
-	return (
+	return frame(
 		<BusyWrap busy={busy} busyLabel={busyLabel} className="max-w-full">
 			{/* The rounded edge lives here rather than on the table: collapsed borders
 			    ignore border-radius, and the corners have to clip the header fill and the
@@ -690,7 +779,7 @@ export function DataTable<Row>({
 				</div>
 				{pageBar}
 			</div>
-		</BusyWrap>
+		</BusyWrap>,
 	);
 }
 
