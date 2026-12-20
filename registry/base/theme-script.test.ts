@@ -1,17 +1,43 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
-import { applyMode } from "@/ui/base/theme-script";
+import { ThemeScript, applyMode, readStoredMode } from "@/ui/base/theme-script";
 
 const KEY = "theme-script-test";
 
+function blockStorage() {
+	const { getItem, setItem } = Storage.prototype;
+	Storage.prototype.getItem = () => {
+		throw new Error("blocked");
+	};
+	Storage.prototype.setItem = () => {
+		throw new Error("blocked");
+	};
+	return () => {
+		Storage.prototype.getItem = getItem;
+		Storage.prototype.setItem = setItem;
+	};
+}
+
+/* The markup's inline script, run the way the parser would run it. */
+function runThemeScript(props: Parameters<typeof ThemeScript>[0]) {
+	const markup = renderToStaticMarkup(createElement(ThemeScript, props));
+	const code = markup.replace(/^<script[^>]*>|<\/script>$/g, "");
+	new Function(code)();
+	return markup;
+}
+
 afterEach(() => {
 	document.documentElement.removeAttribute("data-mode");
+	document.documentElement.style.colorScheme = "";
 	localStorage.removeItem(KEY);
 });
 
 describe("applyMode", () => {
-	it("applies an explicit mode and persists the choice", () => {
+	it("applies an explicit mode, its color-scheme, and persists the choice", () => {
 		expect(applyMode("dark", KEY)).toBe("dark");
 		expect(document.documentElement.dataset.mode).toBe("dark");
+		expect(document.documentElement.style.colorScheme).toBe("dark");
 		expect(localStorage.getItem(KEY)).toBe("dark");
 	});
 
@@ -23,16 +49,54 @@ describe("applyMode", () => {
 		expect(localStorage.getItem(KEY)).toBe("system");
 	});
 
-	it("still applies the attribute when storage throws", () => {
-		const setItem = Storage.prototype.setItem;
-		Storage.prototype.setItem = () => {
-			throw new Error("blocked");
-		};
+	it("still applies the mode, and remembers the choice, when storage throws", () => {
+		/* Its own key: the remembered choice outlives the test, by design. */
+		const blockedKey = `${KEY}-blocked`;
+		const restore = blockStorage();
 		try {
-			expect(applyMode("dark", KEY)).toBe("dark");
+			expect(applyMode("dark", blockedKey)).toBe("dark");
 			expect(document.documentElement.dataset.mode).toBe("dark");
+			/* Read back from memory, so a toggle still shows what was picked. */
+			expect(readStoredMode(blockedKey, "light")).toBe("dark");
 		} finally {
-			Storage.prototype.setItem = setItem;
+			restore();
 		}
+	});
+});
+
+describe("readStoredMode", () => {
+	it("ignores a stored value that is not a mode", () => {
+		localStorage.setItem(KEY, "blue");
+		expect(readStoredMode(KEY, "light")).toBe("light");
+	});
+});
+
+describe("ThemeScript", () => {
+	it("falls back to the default for a stored value that is not a mode", () => {
+		localStorage.setItem(KEY, "blue");
+		runThemeScript({ storageKey: KEY, defaultMode: "dark" });
+		expect(document.documentElement.dataset.mode).toBe("dark");
+		expect(document.documentElement.style.colorScheme).toBe("dark");
+	});
+
+	it("uses a valid stored choice over the default", () => {
+		localStorage.setItem(KEY, "light");
+		runThemeScript({ storageKey: KEY, defaultMode: "dark" });
+		expect(document.documentElement.dataset.mode).toBe("light");
+	});
+
+	it("escapes a storage key that would close the script tag", () => {
+		const markup = renderToStaticMarkup(
+			createElement(ThemeScript, { storageKey: "</script><b>x" }),
+		);
+		expect(markup.match(/<\/script>/g)).toHaveLength(1);
+		expect(markup).toContain("\\u003c/script>");
+	});
+
+	it("carries the nonce a strict Content-Security-Policy needs", () => {
+		const markup = renderToStaticMarkup(
+			createElement(ThemeScript, { nonce: "r4nd0m" }),
+		);
+		expect(markup).toContain('nonce="r4nd0m"');
 	});
 });

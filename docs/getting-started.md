@@ -164,7 +164,7 @@ import { ThemeModeToggle } from "@/ui/components/theme-mode-toggle";
 <ThemeModeToggle variant="button" />;
 ```
 
-Both `ThemeScript` and `ThemeModeProvider` take `defaultMode` (`"system"` unless you say otherwise) and `storageKey`. If you change either, give both the same value. An app with only one mode needs none of this.
+Both `ThemeScript` and `ThemeModeProvider` take `defaultMode` (`"system"` unless you say otherwise) and `storageKey`. If you change either, give both the same value. `ThemeScript` also takes `nonce`, for a Content Security Policy that only runs inline scripts carrying one. An app with only one mode needs none of this.
 
 **In a client-only app** — for example, a Vite app — React renders after the page has already painted, so `ThemeScript` as a component can't prevent the first light frame. Copy the one-line script it contains, in `theme-script.tsx`, into a `<script>` in `index.html`'s `<head>` instead, and keep `ThemeModeProvider` in your app as above.
 

@@ -9,25 +9,80 @@ export interface ThemeScriptProps {
 	/** Used when nothing is stored yet — "system" follows the OS setting. */
 	defaultMode?: ThemeMode;
 	storageKey?: string;
+	/** For a strict Content-Security-Policy that only runs inline scripts carrying it. */
+	nonce?: string;
+}
+
+const DARK_QUERY = "(prefers-color-scheme: dark)";
+
+/* JSON inside a <script>: `<` could close the tag early ("</script>"), and U+2028/2029
+   end a line in older JavaScript parsers. */
+function toInlineScriptJson(value: unknown) {
+	return JSON.stringify(value)
+		.replace(/</g, "\\u003c")
+		.replace(/\u2028/g, "\\u2028")
+		.replace(/\u2029/g, "\\u2029");
 }
 
 /**
- * Sets [data-mode] on <html> BEFORE first paint, so a dark-mode visitor never
- * sees a white flash. Render it in <head> — anything that runs after hydration
- * is already too late. In a client-only app, React renders after the first paint,
- * so inline this script in index.html's <head> instead.
+ * Sets [data-mode] and color-scheme on <html> BEFORE first paint, so a dark-mode
+ * visitor never sees a white flash, and native scrollbars and form controls match.
+ * Render it in <head> — anything that runs after hydration is already too late. In a
+ * client-only app, React renders after the first paint, so inline this script in
+ * index.html's <head> instead.
  *
  * The toggle itself is app state; this only resolves the initial value.
  */
 export function ThemeScript({
 	defaultMode = "system",
 	storageKey = MODE_KEY,
+	nonce,
 }: ThemeScriptProps) {
-	/* Inlined and self-invoking: it must run synchronously during parse. */
-	const script = `(function(){var e=document.documentElement;try{var s=localStorage.getItem(${JSON.stringify(storageKey)});var d=${JSON.stringify(defaultMode)};var m=s||d;if(m==="system"){m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}e.setAttribute("data-mode",m)}catch(x){e.setAttribute("data-mode","light")}})()`;
+	/* Inlined and self-invoking: it must run synchronously during parse. A stored value
+	   that isn't a mode falls back to the default rather than landing in the attribute. */
+	const script = `(function(){var e=document.documentElement,d=${toInlineScriptJson(defaultMode)},m=d;try{var s=localStorage.getItem(${toInlineScriptJson(storageKey)});if(s==="light"||s==="dark"||s==="system")m=s}catch(x){}if(m==="system")m=window.matchMedia&&matchMedia(${toInlineScriptJson(DARK_QUERY)}).matches?"dark":"light";e.setAttribute("data-mode",m);e.style.colorScheme=m})()`;
 
-	// biome-ignore lint/security/noDangerouslySetInnerHtml: inline script by design
-	return <script dangerouslySetInnerHTML={{ __html: script }} />;
+	return (
+		// biome-ignore lint/security/noDangerouslySetInnerHtml: inline script by design
+		<script nonce={nonce} dangerouslySetInnerHTML={{ __html: script }} />
+	);
+}
+
+/* With storage blocked, a choice lives here for the page's life, so the toggle still
+   shows what the reader picked. */
+const unsavedModes = new Map<string, ThemeMode>();
+
+function isThemeMode(value: string | null): value is ThemeMode {
+	return value === "light" || value === "dark" || value === "system";
+}
+
+/** The stored choice, or `fallback` when nothing valid is stored. */
+export function readStoredMode(
+	storageKey = MODE_KEY,
+	fallback: ThemeMode = "system",
+): ThemeMode {
+	try {
+		const stored = window.localStorage.getItem(storageKey);
+		if (isThemeMode(stored)) return stored;
+	} catch {
+		/* Blocked storage: fall through to a choice made this visit, if any. */
+	}
+	return unsavedModes.get(storageKey) ?? fallback;
+}
+
+/** The OS preference, or light where the browser can't say (old webviews, jsdom). */
+export function readSystemMode(): "light" | "dark" {
+	return typeof window.matchMedia === "function" &&
+		window.matchMedia(DARK_QUERY).matches
+		? "dark"
+		: "light";
+}
+
+/** Sets the resolved mode on <html>: the attribute the stylesheets read, and color-scheme. */
+export function reflectMode(resolved: "light" | "dark") {
+	const root = document.documentElement;
+	root.setAttribute("data-mode", resolved);
+	root.style.colorScheme = resolved;
 }
 
 /**
@@ -38,17 +93,13 @@ export function applyMode(
 	mode: ThemeMode,
 	storageKey = MODE_KEY,
 ): "light" | "dark" {
-	const resolved =
-		mode === "system"
-			? window.matchMedia("(prefers-color-scheme: dark)").matches
-				? "dark"
-				: "light"
-			: mode;
-	document.documentElement.setAttribute("data-mode", resolved);
+	const resolved = mode === "system" ? readSystemMode() : mode;
+	reflectMode(resolved);
 	try {
 		localStorage.setItem(storageKey, mode);
+		unsavedModes.delete(storageKey);
 	} catch {
-		/* Private browsing or blocked storage — the attribute still applied. */
+		unsavedModes.set(storageKey, mode);
 	}
 	return resolved;
 }
