@@ -104,7 +104,7 @@ Import order: React first, then external packages, then internal aliases (`@/lib
 - Class names must be written out in full: `"rounded-md"` compiles, `` `rounded-${size}` `` does not. Put per-size or per-variant class maps in `registry/lib/scales.ts` when more than one component uses them.
 - Themes live in `registry/styles/themes/`; `template.css` is the grayscale starting point for a new one. Every theme declares every variable in `registry/scripts/theme-variables.json`.
 - Dark mode is class-based, set by `ThemeScript` before first paint.
-- Consumers never edit Adire's CSS. Their own stylesheet (no item installs it) imports `adire.css`, then their `overrides.css`. Don't ship an `overrides.css`, and never target the app's stylesheet.
+- Consumers never edit Adire's CSS. Their own stylesheet (no item installs it) imports Tailwind, then `adire.css` — the `styles` item adds that one import through its `css` field, once — then their `overrides.css`. Don't ship an `overrides.css`, and never target the app's stylesheet with a file.
 
 ## Routing
 

@@ -32,7 +32,7 @@ npx shadcn@latest add @adire/theme-lilac
 npx shadcn@latest add @adire/button
 ```
 
-Import `src/styles/adire.css` once from your app's stylesheet, load that where your app starts, and the component is ready to use. [Getting started](docs/getting-started.md) walks through the rest: your router, dark mode, and where files land.
+The theme adds `@import "./adire.css";` to your app's stylesheet; load that stylesheet where your app starts, and the component is ready to use. [Getting started](docs/getting-started.md) walks through the rest: your router, dark mode, and where files land.
 
 ## Docs
 

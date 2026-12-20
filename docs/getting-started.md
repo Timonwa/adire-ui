@@ -58,13 +58,15 @@ There are four finished themes — `theme-lilac`, `theme-ocean`, `theme-ember` a
 
 ## Load the stylesheet
 
-The theme puts Adire's stylesheets in `src/styles/`, with `adire.css` as the one to import. Import it from your app's own stylesheet, right after Tailwind — the file `tailwind.css` names in `components.json`, such as `src/styles/globals.css` — and load that file once, in your root layout or your app's entry file. Nothing is styled until you do:
+The theme puts Adire's stylesheets in `src/styles/`, and adds one line to your own stylesheet — the file `tailwind.css` names in `components.json`, such as `src/styles/globals.css` — after its other imports, only if it isn't there already. Nothing else in your stylesheet is changed:
 
 ```css
-/* src/styles/globals.css — yours; no install writes to it */
+/* src/styles/globals.css — yours */
 @import "tailwindcss";
-@import "./adire.css";
+@import "./adire.css"; /* added by the install */
 ```
+
+Keep that line right after Tailwind, and put your own CSS after it. If your stylesheet already imports other files, check the line landed straight after `@import "tailwindcss";` and move it there if not. Then load your stylesheet once, in your root layout or your app's entry file — nothing is styled until you do:
 
 ```tsx
 // your root layout or entry file, for example src/main.tsx

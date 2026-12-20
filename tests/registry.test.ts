@@ -19,6 +19,8 @@ interface Item {
 	registryDependencies?: string[];
 	dependencies?: string[];
 	files?: { path: string; type: string; target?: string }[];
+	/** CSS the CLI adds to the app's own stylesheet, keyed by rule. */
+	css?: Record<string, unknown>;
 }
 
 /* Two registries: the Firebase twins live under their own namespace, and install
@@ -253,6 +255,16 @@ describe("the stylesheet structure", () => {
 			)
 			.map(({ item }) => item);
 		expect(writers).toEqual([]);
+	});
+
+	it("adds the adire.css import to the app's stylesheet instead", () => {
+		/* Through the css field, which the CLI adds once and never duplicates, so the
+		   app gets Adire's styles without anyone editing its stylesheet by hand. */
+		const styles = items.find((item) => item.name === "styles");
+		expect(styles?.css).toHaveProperty(['@import "./adire.css"']);
+		expect(
+			styles?.files?.some((file) => file.target?.endsWith("/adire.css")),
+		).toBe(true);
 	});
 });
 

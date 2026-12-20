@@ -6,7 +6,7 @@
   "files": [
     {
       "path": "registry/styles/adire.css",
-      "content": "/* Adire's stylesheet. The registry installs and owns it, and a reinstall may\n   replace it, so put nothing of yours here. Import it from your app's own\n   stylesheet, after Tailwind, then everything of yours after it:\n     @import \"tailwindcss\";\n     @import \"./adire.css\";\n     @import \"./overrides.css\";\n   Tailwind comes first because its @layer declaration sets the precedence every\n   `@layer base` block below relies on. Your app owns that import, so Tailwind\n   loads once. No install writes to your stylesheet. */\n@import \"./themes.css\";\n@import \"./base.css\";\n@import \"./typography.css\";\n@import \"./prose.css\";\n@import \"./forms.css\";\n@import \"./animations.css\";\n@import \"./utilities.css\";\n@import \"./components.css\";\n\n/* Attribute-based dark mode — a theme toggle sets [data-mode=\"dark\"] on <html>. */\n@custom-variant dark (&:where([data-mode=\"dark\"], [data-mode=\"dark\"] *));\n",
+      "content": "/* Adire's stylesheet. The registry installs and owns it, and a reinstall may\n   replace it, so put nothing of yours here. A theme install adds its import to\n   your app's own stylesheet, once; keep it right after Tailwind, with everything\n   of yours after it:\n     @import \"tailwindcss\";\n     @import \"./adire.css\";\n     @import \"./overrides.css\";\n   Tailwind comes first because its @layer declaration sets the precedence every\n   `@layer base` block below relies on. Your app owns that import, so Tailwind\n   loads once. Nothing else in your stylesheet is ever changed. */\n@import \"./themes.css\";\n@import \"./base.css\";\n@import \"./typography.css\";\n@import \"./prose.css\";\n@import \"./forms.css\";\n@import \"./animations.css\";\n@import \"./utilities.css\";\n@import \"./components.css\";\n\n/* Attribute-based dark mode — a theme toggle sets [data-mode=\"dark\"] on <html>. */\n@custom-variant dark (&:where([data-mode=\"dark\"], [data-mode=\"dark\"] *));\n",
       "type": "registry:file",
       "target": "~/src/styles/adire.css"
     },
@@ -53,5 +53,8 @@
       "target": "~/src/styles/components.css"
     }
   ],
+  "css": {
+    "@import \"./adire.css\"": {}
+  },
   "type": "registry:item"
 }

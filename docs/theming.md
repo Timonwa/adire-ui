@@ -20,7 +20,7 @@ Put your project's changes in an `overrides.css` of your own, imported from your
    }
    ```
 
-2. **Import it in your app's stylesheet, after `adire.css`**, so it wins over the theme's values:
+2. **Import it in your app's stylesheet, after the `adire.css` line the install added**, so it wins over the theme's values:
 
    ```css
    /* src/styles/globals.css — yours */
