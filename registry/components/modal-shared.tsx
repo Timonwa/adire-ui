@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { ReactNode, RefObject } from "react";
 import { IconButton } from "@/ui/base/icon-button";
 import { cn } from "@/lib/utils/cn";
@@ -33,13 +33,17 @@ export function useModalDialog(
 	initialFocus?: RefObject<HTMLElement | null>,
 ) {
 	const opener = useRef<HTMLElement | null>(null);
+	const isOpenRequested = useRef(open);
 
 	useEffect(() => {
 		const dialog = dialogRef.current;
 		if (!dialog) return;
+		isOpenRequested.current = open;
 
 		if (open && !dialog.open) {
-			opener.current = document.activeElement as HTMLElement | null;
+			const { activeElement } = document;
+			opener.current =
+				activeElement instanceof HTMLElement ? activeElement : null;
 			dialog.showModal();
 			const marked = dialog.querySelector<HTMLElement>("[data-initial-focus]");
 			(initialFocus?.current ?? marked)?.focus();
@@ -56,12 +60,24 @@ export function useModalDialog(
 		   drives it has to hear about both — otherwise `open` says true forever and the
 		   dialog can never be reopened. */
 		const onNativeClose = () => {
-			onClose();
-			opener.current?.focus();
+			/* A late close from the cleanup below, arriving after the dialog reopened. */
+			if (dialog.open) return;
+			/* Only when the app still thinks it's open: a close the app asked for is not news. */
+			if (isOpenRequested.current) onClose();
+			if (opener.current?.isConnected) opener.current.focus();
 		};
 		dialog.addEventListener("close", onNativeClose);
 		return () => dialog.removeEventListener("close", onNativeClose);
 	}, [dialogRef, onClose]);
+
+	/* Hidden but still mounted (React's <Activity>, a cached route), the effects clean up
+	   while the <dialog> stays in the page, modal, leaving everything behind it inert. */
+	useLayoutEffect(() => {
+		const dialog = dialogRef.current;
+		return () => {
+			if (dialog?.open) dialog.close();
+		};
+	}, [dialogRef]);
 }
 
 /**
@@ -282,9 +298,10 @@ export function ModalPanel({
 				/* fixed, never relative: a top-layer element that is not fixed is laid out against
 				   the document, and focusing into it scrolls the page to its top. */
 				"fixed hidden flex-col overflow-auto open:flex",
-				/* text-start: the top layer lifts it out of the layout, not out of
-				   inheritance, so a centred parent would centre every line inside. */
-				"bg-surface-raised text-start text-text",
+				/* text-start and whitespace-normal: the top layer lifts it out of the layout,
+				   not out of inheritance, so a centred parent would centre every line inside
+				   and a no-wrap table cell that opened it would stop its text wrapping. */
+				"bg-surface-raised text-start whitespace-normal text-text",
 				/* A centred box unless the composition says otherwise. Its own geometry and
 				   its width come together: a caller that replaces one replaces both. */
 				layout ??

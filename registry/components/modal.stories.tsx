@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
-import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
+import { Activity, useState } from "react";
+import {
+	expect,
+	fireEvent,
+	fn,
+	userEvent,
+	waitFor,
+	within,
+} from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Input } from "@/ui/base/input";
 import {
@@ -266,28 +273,6 @@ export const WithoutACloseButton: Story = {
 };
 
 /**
- * Selecting text inside and letting go past the panel's edge is not a backdrop click,
- * though the browser fires the click on the dialog itself: copying an error message
- * must not throw the panel away.
- */
-export const SelectingTextKeepsItOpen: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-		const modal = await canvas.findByRole("dialog");
-		const content = modal.firstElementChild;
-		if (!content) throw new Error("The panel rendered no content");
-		await fireEvent.pointerDown(content);
-		await fireEvent.click(modal);
-		await waitFor(() => expect(modal).toBeVisible());
-		await expect(modal).toHaveAttribute("open");
-		/* A press that starts on the backdrop still closes it. */
-		await userEvent.click(modal);
-		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
-	},
-};
-
-/**
  * A stray click on the backdrop no longer discards the work inside. The close button and
  * Escape still work — this prop guards against the accident, not against leaving. For a
  * modal that must not be left at all, use `dismissible`.
@@ -462,5 +447,97 @@ export const IgnoresACentredParent: Story = {
 		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
 		const dialog = await canvas.findByRole("dialog");
 		await expect(getComputedStyle(dialog).textAlign).toBe("start");
+	},
+};
+
+/**
+ * Hidden while open — React's `<Activity>`, or a route kept mounted — the modal closes
+ * with it, so the page behind never stays inert. Shown again, it opens again.
+ */
+export const HiddenWhileOpenFreesThePage: Story = {
+	render: function Render(args) {
+		const [isShown, setIsShown] = useState(true);
+		const [open, setOpen] = useState(false);
+		return (
+			<>
+				<Button onClick={() => setOpen(true)}>Open modal</Button>
+				<Button
+					variant="outline"
+					tone="neutral"
+					onClick={() => setIsShown(true)}
+				>
+					Show again
+				</Button>
+				<Activity mode={isShown ? "visible" : "hidden"}>
+					<Modal {...args} open={open} onClose={() => setOpen(false)}>
+						<Button onClick={() => setIsShown(false)}>Hide this view</Button>
+					</Modal>
+				</Activity>
+			</>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Hide this view" }),
+		);
+		await waitFor(() => expect(document.querySelector(":modal")).toBeNull());
+		/* The page behind answers again. */
+		await userEvent.click(canvas.getByRole("button", { name: "Show again" }));
+		await waitFor(() =>
+			expect(document.querySelector("dialog:modal")).not.toBeNull(),
+		);
+	},
+};
+
+/* Module-level so the story can check the very spy it handed the modal. */
+const onCloseSpy = fn();
+
+/**
+ * Closing it from the app, through `open`, is not reported back through `onClose`:
+ * the app already knows, and a second close would run its close logic twice.
+ */
+export const ClosingFromTheAppIsNotReportedBack: Story = {
+	render: function Render(args) {
+		const [open, setOpen] = useState(false);
+		return (
+			<>
+				<Button onClick={() => setOpen(true)}>Open modal</Button>
+				<Modal {...args} open={open} onClose={onCloseSpy}>
+					<Button onClick={() => setOpen(false)}>Done</Button>
+				</Modal>
+			</>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		onCloseSpy.mockClear();
+		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+		await userEvent.click(await canvas.findByRole("button", { name: "Done" }));
+		await waitFor(() => expect(document.querySelector(":modal")).toBeNull());
+		await expect(onCloseSpy).not.toHaveBeenCalled();
+	},
+};
+
+/**
+ * Selecting text inside and letting go past the panel's edge is not a backdrop click,
+ * though the browser fires the click on the dialog itself: copying an error message
+ * must not throw the panel away.
+ */
+export const SelectingTextKeepsItOpen: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+		const modal = await canvas.findByRole("dialog");
+		const content = modal.firstElementChild;
+		if (!content) throw new Error("The panel rendered no content");
+		await fireEvent.pointerDown(content);
+		await fireEvent.click(modal);
+		await waitFor(() => expect(modal).toBeVisible());
+		await expect(modal).toHaveAttribute("open");
+		/* A press that starts on the backdrop still closes it. */
+		await userEvent.click(modal);
+		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
 	},
 };
