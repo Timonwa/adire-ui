@@ -173,6 +173,7 @@ export const Tones: Story = {
 					{...args}
 					key={tone}
 					tone={tone}
+					label={`Breadcrumb ${tone}`}
 					items={[
 						{ label: tone, href: "/" },
 						{ label: "Section", href: "/section" },
@@ -196,6 +197,7 @@ export const Sizes: Story = {
 					{...args}
 					key={size}
 					size={size}
+					label={`Breadcrumb ${size}`}
 					items={[
 						{ label: "Home", href: "/", icon: <HomeIcon /> },
 						{ label: size, href: "/size" },

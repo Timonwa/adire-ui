@@ -19,6 +19,13 @@ const ACTIONS = (
 	</>
 );
 
+/* Actions over a solid fill switch to neutral to stay legible. */
+const SOLID_ACTIONS = (
+	<Button size="sm" variant="solid" tone="neutral">
+		Start a project
+	</Button>
+);
+
 const meta = {
 	title: "Components/Display/CtaBanner",
 	component: CtaBanner,
@@ -182,6 +189,8 @@ export const Variants: Story = {
 					{...args}
 					key={variant}
 					variant={variant}
+					/* A solid fill takes the actions neutral, as the Solid story shows. */
+					actions={variant === "solid" ? SOLID_ACTIONS : args.actions}
 					title={`${variant} banner`}
 				/>
 			))}
