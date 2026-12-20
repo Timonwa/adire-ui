@@ -295,7 +295,10 @@ export const ClickableBar: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const link = canvas.getByRole("link");
+		/* Named by what it shows, so a speech-input user can say the words they see. */
+		const link = canvas.getByRole("link", {
+			name: "Adire UI 1.0 is out — read the notes",
+		});
 		await expect(link).toHaveAttribute("href", "/launch");
 		/* One stop for the strip, and no control nested inside it. */
 		await expect(canvas.queryAllByRole("button")).toHaveLength(0);
