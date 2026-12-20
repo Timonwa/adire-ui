@@ -1,0 +1,29 @@
+{
+	"name": "adire",
+	"version": "0.0.0",
+	"description": "Install Adire UI's themeable React components into any React app: npx adire init, then npx adire add.",
+	"type": "module",
+	"bin": {
+		"adire": "./dist/index.js"
+	},
+	"files": [
+		"dist"
+	],
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json",
+		"typecheck": "tsc -p tsconfig.json --noEmit"
+	},
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/Timonwa/adire-ui.git",
+		"directory": "cli"
+	},
+	"devDependencies": {
+		"@types/node": "^26.2.0",
+		"typescript": "^5.9.3"
+	}
+}

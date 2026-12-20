@@ -1,3 +1,6 @@
+packages:
+  - cli
+
 allowBuilds:
   "@parcel/watcher": false
   esbuild: true
