@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
+import { Button } from "@/ui/base/button";
 import { Textarea } from "@/ui/base/textarea";
 import { SIZES } from "@/lib/utils/scales";
 
@@ -183,5 +185,35 @@ export const KeyboardReaches: Story = {
 		await expect(field).toHaveFocus();
 		await userEvent.keyboard("typed");
 		await expect(field).toHaveValue("typed");
+	},
+};
+
+/**
+ * Controlled, the count follows `value`, so text the app puts in without a keystroke
+ * (a template, a reset) is counted too.
+ */
+export const CountFollowsAControlledValue: Story = {
+	args: { showCount: true, maxLength: 40 },
+	render: function Render(args) {
+		const [notes, setNotes] = useState("");
+		return (
+			<div style={{ display: "grid", gap: "0.75rem" }}>
+				<Textarea
+					{...args}
+					value={notes}
+					onChange={(event) => setNotes(event.target.value)}
+				/>
+				<Button size="sm" onClick={() => setNotes("Indigo cloth")}>
+					Use a template
+				</Button>
+			</div>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Use a template" }),
+		);
+		await expect(canvas.getByText("12/40")).toBeVisible();
 	},
 };

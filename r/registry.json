@@ -1762,7 +1762,7 @@
 			"type": "registry:item",
 			"title": "Textarea \u2014 Storybook story",
 			"description": "Optional: the Textarea story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@adire/textarea"],
+			"registryDependencies": ["@adire/button", "@adire/textarea"],
 			"files": [
 				{
 					"path": "registry/base/textarea.stories.tsx",
