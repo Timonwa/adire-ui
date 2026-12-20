@@ -63,13 +63,15 @@
 			"title": "Data table (Firebase)",
 			"description": "The data-table for a Firestore-backed list: identical in every way but its paging, which reports direction and two flags rather than a page number and a total, because a cursor query has no count.",
 			"registryDependencies": [
+				"@adire-firebase/paged-shared",
 				"@adire/busy-shared",
 				"@adire/checkbox",
 				"@adire/cn",
+				"@adire/data-table-shared",
 				"@adire/empty-state",
 				"@adire/link",
+				"@adire/list-controls-shared",
 				"@adire/loading-state",
-				"@adire-firebase/paged-shared",
 				"@adire/scales",
 				"@adire/skeleton",
 				"@adire/tooltip"
@@ -88,9 +90,10 @@
 			"title": "Data table (Firebase) — Storybook story",
 			"description": "Optional: the DataTable story with interaction tests, for projects that run Storybook.",
 			"registryDependencies": [
+				"@adire-firebase/data-table",
 				"@adire/badge",
 				"@adire/button",
-				"@adire-firebase/data-table"
+				"@adire/list-controls-shared"
 			],
 			"files": [
 				{

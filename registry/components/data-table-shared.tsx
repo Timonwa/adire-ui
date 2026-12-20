@@ -28,11 +28,11 @@ export const DEFAULT_LIST_LABELS: DataTableListLabels = {
 	results: (count) => `${count} results`,
 };
 
-/* The list result with any data already handed over; parts only read from it. */
-type ListControls = UseListControlsResult<string>;
+/** The list result the parts read, with the page's data already handed over. */
+export type DataTableListControls = UseListControlsResult<string>;
 
 export interface ListToolbarProps {
-	list: ListControls;
+	list: DataTableListControls;
 	title?: string;
 	titleAs?: DataTableTitleLevel;
 	className?: string;
@@ -106,7 +106,7 @@ export function ListToolbar({
 }
 
 export interface ListChipsProps {
-	list: ListControls;
+	list: DataTableListControls;
 	labels?: Partial<DataTableListLabels>;
 	className?: string;
 }
@@ -165,7 +165,7 @@ export function ListNoMatches({ onClear, labels }: ListNoMatchesProps) {
 }
 
 export interface ListAnnouncerProps {
-	list: ListControls;
+	list: DataTableListControls;
 	labels?: Partial<DataTableListLabels>;
 }
 
