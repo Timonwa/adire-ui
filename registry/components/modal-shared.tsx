@@ -57,7 +57,7 @@ export function useModalDialog(
 		   dialog can never be reopened. */
 		const onNativeClose = () => {
 			onClose();
-			opener.current?.focus?.();
+			opener.current?.focus();
 		};
 		dialog.addEventListener("close", onNativeClose);
 		return () => dialog.removeEventListener("close", onNativeClose);
@@ -65,15 +65,33 @@ export function useModalDialog(
 }
 
 /**
- * Closes when the backdrop is clicked. The backdrop is not an element, so there is
- * nothing to put a handler on: a click that lands on the dialog itself, rather than on
- * anything inside it, is the backdrop being clicked.
+ * The backdrop is not an element, so a press on it lands on the dialog — and so does
+ * one on the panel's own padding and gaps. Only a point outside the panel's box is the
+ * backdrop.
+ */
+export function isOnBackdrop(
+	event: React.MouseEvent<HTMLDialogElement>,
+): boolean {
+	if (event.target !== event.currentTarget) return false;
+	const box = event.currentTarget.getBoundingClientRect();
+	return (
+		event.clientX < box.left ||
+		event.clientX > box.right ||
+		event.clientY < box.top ||
+		event.clientY > box.bottom
+	);
+}
+
+/**
+ * Closes when the backdrop is clicked — but only when the press began there too, since
+ * a text selection released past the panel's edge clicks the dialog.
  */
 export function backdropClose(
 	event: React.MouseEvent<HTMLDialogElement>,
+	pressedOnBackdrop: boolean,
 	onClose: () => void,
 ) {
-	if (event.target === event.currentTarget) onClose();
+	if (pressedOnBackdrop && isOnBackdrop(event)) onClose();
 }
 
 /* ── The panel ──────────────────────────────────────────────────────────────────
@@ -228,6 +246,7 @@ export function ModalPanel({
 	children,
 }: ModalPanelProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
+	const pressedOnBackdropRef = useRef(false);
 	const sizes = PANEL_SIZE[size];
 	const closable = dismissible && showClose;
 
@@ -239,9 +258,17 @@ export function ModalPanel({
 			aria-label={labelledBy ? undefined : label}
 			aria-labelledby={labelledBy}
 			aria-describedby={describedBy}
-			onClick={(event) =>
-				dismissible && !busy && closeOnBackdrop && backdropClose(event, onClose)
-			}
+			onPointerDown={(event) => {
+				pressedOnBackdropRef.current = isOnBackdrop(event);
+			}}
+			/* Pointer-only: the backdrop has no keyboard form, and Escape (the cancel below)
+			   is its keyboard equivalent. Capture, since it only acts on a press that landed
+			   on the dialog itself, where capture and bubble are the same moment. */
+			onClickCapture={(event) => {
+				if (dismissible && !busy && closeOnBackdrop) {
+					backdropClose(event, pressedOnBackdropRef.current, onClose);
+				}
+			}}
 			/* The platform fires cancel for Escape; preventing it is what holds a panel
 			   that must be finished, or one whose work is already under way. */
 			onCancel={(event) => {

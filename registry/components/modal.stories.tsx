@@ -266,6 +266,28 @@ export const WithoutACloseButton: Story = {
 };
 
 /**
+ * Selecting text inside and letting go past the panel's edge is not a backdrop click,
+ * though the browser fires the click on the dialog itself: copying an error message
+ * must not throw the panel away.
+ */
+export const SelectingTextKeepsItOpen: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+		const modal = await canvas.findByRole("dialog");
+		const content = modal.firstElementChild;
+		if (!content) throw new Error("The panel rendered no content");
+		await fireEvent.pointerDown(content);
+		await fireEvent.click(modal);
+		await waitFor(() => expect(modal).toBeVisible());
+		await expect(modal).toHaveAttribute("open");
+		/* A press that starts on the backdrop still closes it. */
+		await userEvent.click(modal);
+		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+	},
+};
+
+/**
  * A stray click on the backdrop no longer discards the work inside. The close button and
  * Escape still work — this prop guards against the accident, not against leaving. For a
  * modal that must not be left at all, use `dismissible`.
@@ -390,7 +412,7 @@ export const ClosingSyncsStateAndReturnsFocus: Story = {
 		await userEvent.click(trigger);
 		const dialog = await canvas.findByRole("dialog");
 		(dialog as HTMLDialogElement).close();
-		fireEvent(dialog, new Event("close"));
+		await fireEvent(dialog, new Event("close"));
 		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
 		await expect(trigger).toHaveFocus();
 	},
@@ -417,7 +439,7 @@ export const PageBehindHoldsStill: Story = {
 		const dialog = await canvas.findByRole("dialog");
 		await expect(getComputedStyle(page).overflow).toBe("hidden");
 		(dialog as HTMLDialogElement).close();
-		fireEvent(dialog, new Event("close"));
+		await fireEvent(dialog, new Event("close"));
 		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
 		await expect(getComputedStyle(page).overflow).not.toBe("hidden");
 	},
