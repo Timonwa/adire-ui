@@ -34,6 +34,12 @@ Your app's `components.json` tells the shadcn CLI where to fetch Adire from and 
 - **`aliases`** decide where files land. Components install under your `ui` alias, in one folder per tier, and helpers under your `lib` alias. With `"ui": "@/ui"` they land in `src/ui/base/` and `src/ui/components/`; the shadcn default, `@/components/ui`, puts them in `src/components/ui/base/` and `src/components/ui/components/` instead, so pick the one that suits your project.
 - **`tailwind.css`** is your main stylesheet, the file the CLI adds CSS to.
 
+### In a monorepo
+
+Give the shared UI package its own `components.json`, and point the app's `ui` and `lib` aliases at that package, for example `"ui": "@workspace/ui"` and `"lib": "@workspace/ui/lib"`. Set both: with `lib` left on the app, the helpers (`cn`, `scales`) land in the app while the components in the package import them from the package, and nothing compiles.
+
+Install themes from the shared package — run the command in its folder — because stylesheets land in `src/styles/` of whichever workspace runs it. Components can be installed from either; they always land in the package.
+
 ## Install a theme and a component
 
 Install a theme first. It brings the whole stylesheet structure with it, so you do this once per app:
@@ -52,12 +58,20 @@ There are four finished themes — `theme-lilac`, `theme-ocean`, `theme-ember` a
 
 ## Load the stylesheet
 
-Import Adire's `globals.css` once, in your root layout or your app's entry file. Nothing is styled until you do:
+The theme puts Adire's stylesheets in `src/styles/`, with `adire.css` as the one to import. Import it from your app's own stylesheet, right after Tailwind — the file `tailwind.css` names in `components.json`, such as `src/styles/globals.css` — and load that file once, in your root layout or your app's entry file. Nothing is styled until you do:
+
+```css
+/* src/styles/globals.css — yours; no install writes to it */
+@import "tailwindcss";
+@import "./adire.css";
+```
 
 ```tsx
-// src/app/layout.tsx
+// your root layout or entry file, for example src/main.tsx
 import "@/styles/globals.css";
 ```
+
+If your entry file already imports a stylesheet — Vite's starter imports `index.css` — import yours there instead, or Adire's styles never load.
 
 The stylesheets always land in `src/styles/`, because the CLI can't read where a project keeps its CSS. If your code lives at the root rather than in `src/`, move the folder to `styles/` and point `tailwind.css` in `components.json` at it.
 

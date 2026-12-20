@@ -6,7 +6,7 @@ Every component reads its colours, corners, spacing, type, shadows and motion fr
 
 ## Your own overrides
 
-Put your project's changes in an `overrides.css` of your own, imported into `globals.css`. The registry never ships that file, so no install can overwrite it: reinstalling Adire puts its own stylesheets back, and your changes stay in one place instead of being redone by hand.
+Put your project's changes in an `overrides.css` of your own, imported from your app's stylesheet after Adire's. No item installs either file, so no install can overwrite them: reinstalling Adire replaces its own stylesheets, and your changes stay where they are.
 
 1. **Create `src/styles/overrides.css`** beside Adire's stylesheets, with your changes:
 
@@ -20,18 +20,16 @@ Put your project's changes in an `overrides.css` of your own, imported into `glo
    }
    ```
 
-2. **Import it in `globals.css`, straight after the theme**, so it wins over the theme's values:
+2. **Import it in your app's stylesheet, after `adire.css`**, so it wins over the theme's values:
 
    ```css
+   /* src/styles/globals.css — yours */
    @import "tailwindcss";
-   @import "./themes.css";
-   @import "./overrides.css"; /* ← add this line */
-   @import "./base.css";
+   @import "./adire.css";
+   @import "./overrides.css";
    ```
 
-Import it from `globals.css`, not from your layout. Tailwind only reads `@theme` inside the stylesheet that imports it, so an overrides file imported on its own loses every `@theme` change without any error.
-
-**After a reinstall with `--overwrite`**, `globals.css` is Adire's again, so add the one import line back. Your `overrides.css` is untouched.
+Import it from that stylesheet, not from your layout. Tailwind only reads `@theme` inside the stylesheet tree it builds, so an overrides file imported on its own loses every `@theme` change without any error.
 
 ## What a theme controls
 

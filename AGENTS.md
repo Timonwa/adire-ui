@@ -35,7 +35,7 @@ Language / framework standards (bucket A — enforced everywhere, detail in the 
 registry/base/        single-element components, each with a .stories.tsx beside it
 registry/components/  composed components, the *-shared.tsx files they share, and the *-firebase twins
 registry/lib/         cn.ts and scales.ts (the shared prop vocabularies and ladders)
-registry/styles/      globals.css, base/typography/forms/prose/utilities CSS, and themes/
+registry/styles/      adire.css, base/typography/forms/prose/utilities CSS, and themes/
 registry/scripts/     the opt-in theme checks, shipped as @adire/theme-checks
 registry.json         the @adire manifest: every installable item, its files and dependencies
 registry-firebase/    the @adire-firebase manifest (registry.json) and its own README
@@ -104,7 +104,7 @@ Import order: React first, then external packages, then internal aliases (`@/lib
 - Class names must be written out in full: `"rounded-md"` compiles, `` `rounded-${size}` `` does not. Put per-size or per-variant class maps in `registry/lib/scales.ts` when more than one component uses them.
 - Themes live in `registry/styles/themes/`; `template.css` is the grayscale starting point for a new one. Every theme declares every variable in `registry/scripts/theme-variables.json`.
 - Dark mode is class-based, set by `ThemeScript` before first paint.
-- Consumers never edit Adire's CSS; they add their own `overrides.css`, imported in `globals.css` after `themes.css`. Don't ship an `overrides.css`.
+- Consumers never edit Adire's CSS. Their own stylesheet (no item installs it) imports `adire.css`, then their `overrides.css`. Don't ship an `overrides.css`, and never target the app's stylesheet.
 
 ## Routing
 
@@ -177,7 +177,7 @@ None — components take their text as props; stories hold the only copy.
 
 ## Testing & Stories
 
-- **Tests** — `tests/` checks the registry contracts (every file shipped, dependencies resolve, no shipped file opens with a comment, `globals.css` imports only what installs beside it), stories, themes, tokens, and that every themed class exists in compiled CSS. Components with logic get a `.test.ts` beside them. Prove behaviour with negative checks too, so a broken component can't pass.
+- **Tests** — `tests/` checks the registry contracts (every file shipped, dependencies resolve, no shipped file opens with a comment, `adire.css` imports only what installs beside it, no item installs the app's stylesheet), stories, themes, tokens, and that every themed class exists in compiled CSS. Components with logic get a `.test.ts` beside them. Prove behaviour with negative checks too, so a broken component can't pass.
 - **Storybook** — CSF3 + TS (`satisfies Meta<…>`, `type Story = StoryObj<typeof meta>`), with `component` and `argTypes`. Titles are `Base/<Group>/<Name>` or `Components/<Group>/<Name>` (Disclosure, Display, Feedback, Forms, Navigation, Overlay). The first story is `Default`; every story has a doc comment. Variation stories go above the `Accessibility` divider, `play`-only behaviour stories below. Use the `scales.ts` ladders (`SIZES`, `TONES`, `RADIUS_STEPS`) instead of writing steps out. A component's story and its `-story` registry item ship in the same change. See `storybook-setup` / `storybook-story-writing`.
 
 ## Commit Messages

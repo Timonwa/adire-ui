@@ -26,7 +26,7 @@ Each install brings the component, plus only what its code imports — `@adire/b
 Installed files are yours to edit. Know how a reinstall treats them:
 
 - **Without `--overwrite`**, the CLI asks before replacing each file that already exists. Answer no to keep your version.
-- **With `--overwrite`**, every file the install touches goes back to Adire's version — including shared files like `link.tsx`, `scales.ts` and `globals.css` that many components depend on.
+- **With `--overwrite`**, every file the install touches goes back to Adire's version — including shared files like `link.tsx`, `scales.ts` and `adire.css` that many components depend on. Your own stylesheet is never touched.
 
 So put anything you'll want to keep where no install reaches it. Style changes go in [your own `overrides.css`](theming.md#your-own-overrides); your router goes in [`LinkProvider`](getting-started.md#set-your-router). Edit a component's file only for a change you're prepared to redo.
 
