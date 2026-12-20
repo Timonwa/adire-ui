@@ -464,7 +464,7 @@ export function DataTable<Row>({
 											checked={allSelected}
 											indeterminate={!allSelected && someSelected}
 											onChange={() =>
-												onSelectionChange?.(allSelected ? [] : allIds)
+												onSelectionChange(allSelected ? [] : allIds)
 											}
 										/>
 									</th>
@@ -479,7 +479,7 @@ export function DataTable<Row>({
 									const isFallbackColumn = defaultSort?.columnId === column.id;
 									const next: DataTableSort | undefined = !isSorted
 										? { columnId: column.id, direction: "asc" }
-										: sort?.direction === "asc"
+										: sort.direction === "asc"
 											? { columnId: column.id, direction: "desc" }
 											: isFallbackColumn
 												? { columnId: column.id, direction: "asc" }
@@ -605,7 +605,7 @@ export function DataTable<Row>({
 													className={cn(
 														"font-medium text-text",
 														sizes.cell,
-														column.wrap ? "text-pretty" : "whitespace-nowrap",
+														column.wrap ? undefined : "whitespace-nowrap",
 														column.align === "end" ? "text-end" : "text-start",
 													)}
 												>
@@ -626,7 +626,7 @@ export function DataTable<Row>({
 													key={column.id}
 													className={cn(
 														sizes.cell,
-														column.wrap ? "text-pretty" : "whitespace-nowrap",
+														column.wrap ? undefined : "whitespace-nowrap",
 														column.align === "end" ? "text-end" : "text-start",
 													)}
 												>

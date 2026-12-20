@@ -88,9 +88,7 @@ export function SectionHeader({
 				)}
 				<Heading className={cn("font-semibold", sizes.title)}>{title}</Heading>
 				{description && (
-					<p className={cn("text-pretty text-muted", sizes.description)}>
-						{description}
-					</p>
+					<p className={cn("text-muted", sizes.description)}>{description}</p>
 				)}
 			</div>
 
