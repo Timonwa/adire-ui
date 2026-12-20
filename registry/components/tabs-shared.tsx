@@ -41,7 +41,7 @@ export interface TabsAxes {
 }
 
 /** Styles the strip itself. Horizontal keeps a baseline rule; vertical has none. */
-export function tabListClasses({
+export function getTabListClasses({
 	orientation = "horizontal",
 	fullWidth = false,
 }: TabsAxes) {
@@ -62,7 +62,7 @@ export function tabListClasses({
  * The indicator is a border on the edge the strip runs along, so it follows the
  * writing direction with no ltr/rtl pairs.
  */
-export function tabClasses({
+export function getTabClasses({
 	selected,
 	tone = "primary",
 	size = "md",

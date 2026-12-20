@@ -110,7 +110,7 @@ export interface ButtonStyleProps {
 }
 
 /** The button styling alone — for anything that must look like a button without being one. */
-export function buttonClasses({
+export function getButtonClasses({
 	variant = "solid",
 	tone = "primary",
 	size = "md",
@@ -167,7 +167,7 @@ export function Button(props: ButtonProps) {
 		children,
 		...rest
 	} = props;
-	const classes = buttonClasses({
+	const classes = getButtonClasses({
 		variant,
 		tone,
 		size,

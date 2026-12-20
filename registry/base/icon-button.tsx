@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils/cn";
 import { Link } from "@/ui/base/link";
 import { Spinner } from "@/ui/base/spinner";
 import {
-	buttonClasses,
+	getButtonClasses,
 	type ButtonRadius,
 	type ButtonSize,
 	type ButtonTone,
@@ -72,7 +72,7 @@ export function IconButton(props: IconButtonProps) {
 		...rest
 	} = props;
 	const classes = cn(
-		buttonClasses({ variant, tone, radius }),
+		getButtonClasses({ variant, tone, radius }),
 		/* Square sizing replaces Button's text-driven padding. */
 		"p-0",
 		SIZES[size],

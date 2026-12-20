@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils/cn";
 import {
 	TAB_SIZES,
 	TabLabel,
-	tabClasses,
-	tabListClasses,
+	getTabClasses,
+	getTabListClasses,
 	type TabsAxes,
 } from "@/ui/components/tabs-shared";
 
@@ -127,7 +127,7 @@ export function Tabs({
 				role="tablist"
 				aria-label={label}
 				aria-orientation={orientation}
-				className={cn(tabListClasses(axes), listClassName)}
+				className={cn(getTabListClasses(axes), listClassName)}
 			>
 				{items.map((item) => {
 					const isSelected = item.value === selected;
@@ -146,7 +146,7 @@ export function Tabs({
 							onClick={() => select(item.value)}
 							onKeyDown={onKeyDown}
 							className={cn(
-								tabClasses({ ...axes, selected: isSelected }),
+								getTabClasses({ ...axes, selected: isSelected }),
 								"disabled:cursor-not-allowed disabled:opacity-50",
 							)}
 						>

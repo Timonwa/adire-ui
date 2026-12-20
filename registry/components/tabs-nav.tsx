@@ -3,8 +3,8 @@ import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import {
 	TabLabel,
-	tabClasses,
-	tabListClasses,
+	getTabClasses,
+	getTabListClasses,
 	type TabsAxes,
 } from "@/ui/components/tabs-shared";
 
@@ -57,10 +57,10 @@ export function TabsNav({
 	return (
 		<nav aria-label={label} className={className} {...props}>
 			{/* role="list" survives list-none — Safari drops list semantics without it. */}
-			<ul role="list" className={cn(tabListClasses(axes), "list-none")}>
+			<ul role="list" className={cn(getTabListClasses(axes), "list-none")}>
 				{items.map((item) => {
 					const isCurrent = item.value === current;
-					const styles = tabClasses({ ...axes, selected: isCurrent });
+					const styles = getTabClasses({ ...axes, selected: isCurrent });
 
 					return (
 						<li
