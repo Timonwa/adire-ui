@@ -266,18 +266,18 @@ export const Sorting: Story = {
 	},
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
-		/* The sorted column says which way; the rest say "none". */
+		/* Only the sorted column says which way; the rest carry no aria-sort at all. */
 		const total = canvas.getByRole("columnheader", { name: /Installs/ });
 		await expect(total).toHaveAttribute("aria-sort", "descending");
 		await expect(
 			canvas.getByRole("columnheader", { name: /Author/ }),
-		).toHaveAttribute("aria-sort", "none");
+		).not.toHaveAttribute("aria-sort");
 
 		/* desc → unsorted → asc: the third state is the way back to the original
 		   order, which a two-way toggle never offers. */
 		await userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
 		await expect(args.onSortChange).toHaveBeenCalledWith(undefined);
-		await expect(total).toHaveAttribute("aria-sort", "none");
+		await expect(total).not.toHaveAttribute("aria-sort");
 
 		await userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
 		await expect(args.onSortChange).toHaveBeenCalledWith({
