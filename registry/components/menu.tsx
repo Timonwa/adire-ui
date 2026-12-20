@@ -11,10 +11,13 @@ import {
 import type { ReactNode } from "react";
 import { Link } from "@/ui/base/link";
 import {
+	getComposedTriggerClick,
 	useAnchoredPanel,
 	useDismiss,
+	useReturnFocus,
 	type AnchorAlign,
 	type AnchorSide,
+	type OverlayTriggerProps,
 } from "@/ui/components/overlay-shared";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -136,6 +139,7 @@ export function Menu({
 
 	useAnchoredPanel(anchorRef, panelRef, { open, side, align });
 	useDismiss(open, () => close(), [anchorRef, panelRef]);
+	useReturnFocus(open, { containerRef: panelRef });
 
 	const enabled = actions
 		.map((action, index) => (action.disabled ? -1 : index))
@@ -158,13 +162,10 @@ export function Menu({
 		if (open) itemsRef.current[firstEnabled]?.focus({ preventScroll: true });
 	}, [open, firstEnabled]);
 
-	function close(restoreFocus = true) {
+	function close() {
 		onOpenChange(false);
 		const panel = panelRef.current;
 		if (panel && "hidePopover" in panel) panel.hidePopover();
-		if (restoreFocus) {
-			anchorRef.current?.querySelector<HTMLElement>("button, a")?.focus();
-		}
 	}
 
 	const move = (to: number) => {
@@ -208,7 +209,7 @@ export function Menu({
 				close();
 				break;
 			case "Tab":
-				close(false);
+				close();
 				break;
 			default: {
 				if (event.key.length !== 1 || event.metaKey || event.ctrlKey) return;
@@ -232,21 +233,17 @@ export function Menu({
 
 	return (
 		<>
-			{/* The popup state goes on the trigger itself: assistive tech reads it from the
-			    button, not from a wrapper it never lands on. */}
-			<span
-				ref={anchorRef}
-				/* Only hears the trigger's click as it bubbles: the trigger is the control,
-				   and its own Enter and Space click it too. */
-				role="presentation"
-				className="inline-flex"
-				onClick={() => (open ? close(false) : onOpenChange(true))}
-			>
-				{isValidElement<Record<string, unknown>>(trigger)
+			{/* The popup state and the click go on the trigger itself: assistive tech reads
+			    the state from the button, and its own Enter and Space click it. */}
+			<span ref={anchorRef} className="inline-flex">
+				{isValidElement<OverlayTriggerProps>(trigger)
 					? cloneElement(trigger, {
 							"aria-haspopup": "menu",
 							"aria-expanded": open,
 							"aria-controls": menuId,
+							onClick: getComposedTriggerClick(trigger.props.onClick, () =>
+								open ? close() : onOpenChange(true),
+							),
 						})
 					: trigger}
 			</span>
@@ -307,11 +304,7 @@ export function Menu({
 								<div role="separator" className="my-1 h-px bg-border" />
 							)}
 							{action.href ? (
-								<Link
-									{...shared}
-									href={action.href}
-									onClick={() => close(false)}
-								>
+								<Link {...shared} href={action.href} onClick={() => close()}>
 									{body}
 								</Link>
 							) : (

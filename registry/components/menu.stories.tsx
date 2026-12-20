@@ -411,3 +411,25 @@ export const KeyboardRunsAnAction: Story = {
 		await expect(args.actions[0]?.onSelect).toHaveBeenCalled();
 	},
 };
+
+/* Module-level so the story can check the very spy it handed the trigger. */
+const onTriggerClick = fn();
+
+/** The trigger keeps its own click handler: opening the menu runs beside it. */
+export const TriggerKeepsItsOwnClick: Story = {
+	args: {
+		trigger: (
+			<Button variant="outline" tone="neutral" onClick={onTriggerClick}>
+				Actions
+			</Button>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		onTriggerClick.mockClear();
+		const trigger = canvas.getByRole("button", { name: "Actions" });
+		await userEvent.click(trigger);
+		await expect(trigger).toHaveAttribute("aria-expanded", "true");
+		await expect(onTriggerClick).toHaveBeenCalledOnce();
+	},
+};
