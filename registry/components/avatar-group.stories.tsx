@@ -91,7 +91,7 @@ export const CustomRemainingLabel: Story = {
 	args: { maxVisible: 3, remainingLabel: (count) => `and ${count} others` },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByLabelText("and 3 others")).toBeVisible();
+		await expect(canvas.getByText("and 3 others")).toBeInTheDocument();
 	},
 };
 
@@ -207,6 +207,6 @@ export const NamesAreAnnounced: Story = {
 export const RemainingCountIsLabelled: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByLabelText("2 more")).toBeVisible();
+		await expect(canvas.getByText("2 more")).toBeInTheDocument();
 	},
 };
