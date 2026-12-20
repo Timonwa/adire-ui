@@ -143,10 +143,11 @@ export function InputSelect({
 			.join(" ") || undefined;
 
 	/* The frame owns the chrome, so the controls drop the forms-layer border, ring and
-     background and take only the ladder's height and padding. */
+     background and take only the ladder's height and padding. outline-hidden, not
+     outline-none: it still shows in forced-colors mode. */
 	const bareControl = cn(
 		FIELD_HEIGHT[size],
-		"rounded-none border-0 bg-transparent shadow-none hover:border-0 focus:border-0 focus:shadow-none focus:ring-0 focus:outline-none",
+		"rounded-none border-0 bg-transparent shadow-none hover:border-0 focus:border-0 focus:shadow-none focus:ring-0 focus:outline-hidden",
 	);
 
 	const select = (
