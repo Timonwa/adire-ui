@@ -211,7 +211,12 @@ export function Alert({
 						{title}
 					</Title>
 				)}
-				{children && <div className="min-w-0">{children}</div>}
+				{children && (
+					/* Links take the alert's own text color, so they meet its contrast too. */
+					<div className="min-w-0 [&_a]:text-current [&_a]:decoration-current">
+						{children}
+					</div>
+				)}
 				{actions && (
 					<div className="flex flex-wrap items-center gap-2">{actions}</div>
 				)}
