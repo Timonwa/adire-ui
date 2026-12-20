@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { ReactNode, TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
-import { type Size } from "@/lib/utils/scales";
+import type { Size } from "@/lib/utils/scales";
 
 export type TextareaSize = Size;
 
@@ -155,7 +155,7 @@ export function Textarea({
 					"block w-full",
 					sizes.field,
 					autoGrow && "resize-none",
-					"aria-invalid:border-danger aria-invalid:focus:border-danger",
+					"aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-[0_0_0_3px_var(--color-danger-soft)]",
 					className,
 				)}
 				{...props}

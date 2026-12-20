@@ -90,8 +90,7 @@ function SearchControl({
 	className,
 	...props
 }: SearchControlProps) {
-	const hasValue =
-		value !== undefined && value !== null && String(value).length > 0;
+	const hasValue = value !== undefined && String(value).length > 0;
 	const showClear = Boolean(onClear) && hasValue && !loading;
 	const inputRef = useRef<HTMLInputElement>(null);
 
@@ -116,7 +115,7 @@ function SearchControl({
 					(showClear || loading) && "pe-10",
 					/* One clear control, ours — the browser's cancel button would be a second. */
 					"[&::-webkit-search-cancel-button]:hidden",
-					"aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-none aria-invalid:focus:ring-3",
+					"aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-[0_0_0_3px_var(--color-danger-soft)]",
 					className,
 				)}
 				{...props}
