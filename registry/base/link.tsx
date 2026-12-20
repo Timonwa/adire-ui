@@ -31,9 +31,7 @@ export interface LinkProviderProps {
 
 export function LinkProvider({ component, children }: LinkProviderProps) {
 	return (
-		<LinkComponentContext.Provider value={component}>
-			{children}
-		</LinkComponentContext.Provider>
+		<LinkComponentContext value={component}>{children}</LinkComponentContext>
 	);
 }
 

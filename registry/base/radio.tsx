@@ -102,7 +102,7 @@ export function RadioGroup({
 					)}
 				</legend>
 			)}
-			<RadioGroupContext.Provider
+			<RadioGroupContext
 				value={{
 					name: name ?? autoName,
 					tone,
@@ -123,7 +123,7 @@ export function RadioGroup({
 				>
 					{children}
 				</div>
-			</RadioGroupContext.Provider>
+			</RadioGroupContext>
 		</fieldset>
 	);
 }

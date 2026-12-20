@@ -57,7 +57,7 @@ export function BulletList({
 	...props
 }: BulletListProps) {
 	return (
-		<BulletListContext.Provider value={{ tone, size }}>
+		<BulletListContext value={{ tone, size }}>
 			<ul
 				/* Safari/VoiceOver drop list semantics when list-style is none. */
 				role="list"
@@ -66,7 +66,7 @@ export function BulletList({
 			>
 				{children}
 			</ul>
-		</BulletListContext.Provider>
+		</BulletListContext>
 	);
 }
 
