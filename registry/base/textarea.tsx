@@ -88,9 +88,11 @@ export function Textarea({
 	const sizes = SIZES[size];
 	const hasHelper = Boolean(error || description);
 	const ref = useRef<HTMLTextAreaElement>(null);
-	const [length, setLength] = useState(
+	const [typedLength, setLength] = useState(
 		String(value ?? defaultValue ?? "").length,
 	);
+	/* Controlled, the count follows `value`: the app may change it without a keystroke. */
+	const length = value === undefined ? typedLength : String(value).length;
 
 	const resize = useCallback(() => {
 		const element = ref.current;
