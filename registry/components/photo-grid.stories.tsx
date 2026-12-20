@@ -415,3 +415,20 @@ export const KeyboardActivatesATile: Story = {
 		await expect(args.onPhotoClick).toHaveBeenCalledWith(0);
 	},
 };
+
+/**
+ * A photo with no alt text still opens from a named button: its place in the gallery
+ * names it, so a screen reader never meets a button called nothing.
+ */
+export const UntitledPhotosStillHaveNames: Story = {
+	args: {
+		onPhotoClick: fn(),
+		photos: PHOTOS.slice(0, 3).map((photo) => ({ ...photo, alt: "" })),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("button", { name: "Open photo 2 of 3" }),
+		).toBeVisible();
+	},
+};

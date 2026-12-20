@@ -52,6 +52,15 @@ export interface Photo {
 	overlayVisible?: boolean;
 }
 
+export interface PhotoGridLabels {
+	/** Names a photo's button when the photo has no alt text. Positions count from 1. */
+	openPhoto: (position: number, total: number) => string;
+}
+
+const DEFAULT_LABELS: PhotoGridLabels = {
+	openPhoto: (position, total) => `Open photo ${position} of ${total}`,
+};
+
 export interface PhotoGridProps
 	extends Omit<HTMLAttributes<HTMLDivElement>, "children">, BusyProps {
 	photos: Photo[];
@@ -82,6 +91,7 @@ export interface PhotoGridProps
 	 * since the real width is only knowable in a browser.
 	 */
 	defaultContainerWidth?: number;
+	labels?: Partial<PhotoGridLabels>;
 }
 
 /* Keyboard focus as well as hover, so a control the Tab key reaches is one the reader
@@ -128,9 +138,12 @@ export function PhotoGrid({
 	busyLabel,
 	empty,
 	defaultContainerWidth = 1024,
+	labels,
 	className,
 	...props
 }: PhotoGridProps) {
+	const text = { ...DEFAULT_LABELS, ...labels };
+
 	if (loading) {
 		return (
 			<PhotoGridSkeleton
@@ -204,11 +217,11 @@ export function PhotoGrid({
 									/* A real button over the tile, so the gallery is walkable by Tab
 								   and openable by Enter. A pointer, not a zoom cursor: what `onPhotoClick`
 								   does is the caller's, and a route change is as valid an answer as
-								   a viewer. The image carries the name. */
+								   a viewer. The image's alt carries the name; without one, its place does. */
 									<button
 										type="button"
 										onClick={() => onPhotoClick(index)}
-										aria-label={alt || undefined}
+										aria-label={alt || text.openPhoto(index + 1, photos.length)}
 										className={cn(
 											"absolute inset-0 cursor-pointer",
 											FOCUS_RING,
