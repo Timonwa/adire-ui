@@ -1,6 +1,7 @@
 import type { ElementType, HTMLAttributes } from "react";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
+import { clampNumber } from "@/lib/utils/number";
 import {
 	DISABLED,
 	FOCUS_RING,
@@ -230,7 +231,7 @@ export function Pagination({
 	} & HTMLAttributes<HTMLElement>;
 
 	const sizes = SIZES[size];
-	const clamped = Math.min(Math.max(page, 1), Math.max(pageCount, 1));
+	const clamped = clampNumber(page, { min: 1, max: Math.max(pageCount, 1) });
 	const items =
 		variant === "numbers"
 			? pageItems(clamped, pageCount, siblingCount, boundaryCount)
@@ -330,7 +331,8 @@ export function Pagination({
 	return (
 		<nav
 			aria-label={label}
-			className={cn(TEXT_DENSE[size], className)}
+			/* Tabular digits, so the numbers don't shift width as the page changes. */
+			className={cn("tabular-nums", TEXT_DENSE[size], className)}
 			{...rest}
 		>
 			{/* role="list" survives list-none — Safari drops list semantics without it. */}

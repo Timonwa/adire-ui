@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { ElementType, ReactNode } from "react";
 import { Dropdown } from "@/ui/components/dropdown";
 import { cn } from "@/lib/utils/cn";
+import { clampNumber, formatNumberWithLocale } from "@/lib/utils/number";
 import {
 	Pagination,
 	type PaginationSize,
@@ -80,6 +81,11 @@ export interface Paging<Item> {
  * drawn, not in how a page is found. Uncontrolled by default: pass `page` and the
  * caller owns it instead, which is what a server-paged list needs.
  */
+
+/* Grouped digits in a fixed locale ("1,001–1,010 of 12,500"), the same on server and browser. */
+const formatCount = (count: number) =>
+	formatNumberWithLocale(count, { locale: "en-US" });
+
 export function usePaging<Item>(
 	items: Item[],
 	{
@@ -107,7 +113,10 @@ export function usePaging<Item>(
 			page + (hasNextPage ? 1 : 0);
 	/* A filter that shrinks the list can leave the page past the end, and an empty
 	   table with "page 7 of 3" under it is a bug the reader cannot fix. */
-	const current = Math.min(Math.max(controlled ? page : ownPage, 1), pageCount);
+	const current = clampNumber(controlled ? page : ownPage, {
+		min: 1,
+		max: pageCount,
+	});
 
 	const visible = controlled
 		? items
@@ -203,11 +212,11 @@ export function PageBar<Item>({
 					</span>
 				)}
 				{rowCount === false ? null : (
-					<p>
+					<p className="tabular-nums">
 						{rowCount ??
 							(paging.totalKnown
-								? `${paging.from}\u2013${paging.to} of ${paging.total}`
-								: `${paging.from}\u2013${paging.to}`)}
+								? `${formatCount(paging.from)}\u2013${formatCount(paging.to)} of ${formatCount(paging.total)}`
+								: `${formatCount(paging.from)}\u2013${formatCount(paging.to)}`)}
 					</p>
 				)}
 			</div>

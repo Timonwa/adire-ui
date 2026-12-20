@@ -197,6 +197,19 @@
 			]
 		},
 		{
+			"name": "number",
+			"type": "registry:lib",
+			"title": "number",
+			"description": "Number helpers the components share: clamping into a range, and formatting with an explicit locale so server and browser render the same text.",
+			"files": [
+				{
+					"path": "registry/lib/number.ts",
+					"type": "registry:lib",
+					"target": "@lib/utils/number.ts"
+				}
+			]
+		},
+		{
 			"name": "avatar",
 			"type": "registry:ui",
 			"title": "Avatar",
@@ -402,7 +415,7 @@
 			"type": "registry:ui",
 			"title": "Progress bar",
 			"description": "Determinate or indeterminate progress with real progressbar semantics \u2014 tone-matched track and fill, value clamping, optional percentage.",
-			"registryDependencies": ["@adire/cn", "@adire/scales"],
+			"registryDependencies": ["@adire/cn", "@adire/number", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/base/progress-bar.tsx",
@@ -895,6 +908,7 @@
 				"@adire/cn",
 				"@adire/field-group",
 				"@adire/input",
+				"@adire/number",
 				"@adire/scales"
 			],
 			"files": [
@@ -1055,6 +1069,7 @@
 			"registryDependencies": [
 				"@adire/cn",
 				"@adire/dropdown",
+				"@adire/number",
 				"@adire/pagination"
 			],
 			"files": [
@@ -1133,7 +1148,7 @@
 			"type": "registry:ui",
 			"title": "Usage meter",
 			"description": "How much of a quota is spent: a labelled bar with the numbers beside it, warming to amber and then red as it fills. A meter and not a progress bar \u2014 progress measures a task moving to completion, a meter a level in a range, and a full meter is bad news rather than done. Thresholds are configurable or off; over the limit is said in words, since a full bar cannot show by how much.",
-			"registryDependencies": ["@adire/cn", "@adire/scales"],
+			"registryDependencies": ["@adire/cn", "@adire/number", "@adire/scales"],
 			"files": [
 				{
 					"path": "registry/components/usage-meter.tsx",
@@ -1342,6 +1357,11 @@
 					"path": "registry/components/lightbox.tsx",
 					"type": "registry:ui",
 					"target": "@ui/components/lightbox.tsx"
+				},
+				{
+					"path": "registry/components/lightbox-shared.tsx",
+					"type": "registry:ui",
+					"target": "@ui/components/lightbox-shared.tsx"
 				}
 			]
 		},
@@ -1398,7 +1418,12 @@
 			"type": "registry:ui",
 			"title": "Pagination",
 			"description": "Page navigation: a nav landmark around a list of pages, the current one marked aria-current=\"page\". Owns the page window (boundaries, siblings and an ellipsis for each elided stretch), dead-end edges that stop being controls, four UI shapes \u2014 numbered pages, chevrons around a summary for narrow screens, worded Previous/Next for prose, and first/last as double chevrons outside the steps (edges), and RTL-aware chevrons. Real links via href \u2014 pages are addresses \u2014 or buttons via onPageChange, never both: the type forbids it. It paginates nothing itself.",
-			"registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
+			"registryDependencies": [
+				"@adire/cn",
+				"@adire/link",
+				"@adire/number",
+				"@adire/scales"
+			],
 			"files": [
 				{
 					"path": "registry/components/pagination.tsx",

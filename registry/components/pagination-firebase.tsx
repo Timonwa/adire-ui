@@ -231,7 +231,8 @@ export function Pagination({
 	return (
 		<nav
 			aria-label={label}
-			className={cn(TEXT_DENSE[size], className)}
+			/* Tabular digits, so the numbers don't shift width as the page changes. */
+			className={cn("tabular-nums", TEXT_DENSE[size], className)}
 			{...rest}
 		>
 			{/* role="list" survives list-none — Safari drops list semantics without it. */}

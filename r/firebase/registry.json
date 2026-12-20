@@ -23,9 +23,10 @@
 			"title": "Paging, Firebase (shared)",
 			"description": "The paging the Firebase data-table and data-grid both run on: usePaging with cursor flags instead of a row count, and the PageBar it renders. Installed with either; not meant to be used directly.",
 			"registryDependencies": [
+				"@adire-firebase/pagination",
 				"@adire/cn",
 				"@adire/dropdown",
-				"@adire-firebase/pagination"
+				"@adire/number"
 			],
 			"files": [
 				{

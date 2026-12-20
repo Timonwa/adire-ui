@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { clampNumber, formatNumberWithLocale } from "@/lib/utils/number";
 import { FILL_TONES, type Size, type Tone } from "@/lib/utils/scales";
 
 export type UsageMeterSize = Size;
@@ -71,7 +72,7 @@ export function UsageMeter({
 	value,
 	limit,
 	label,
-	format = (amount) => String(amount),
+	format = (amount) => formatNumberWithLocale(amount, { locale: "en-US" }),
 	thresholds = { warning: 0.8, danger: 0.95 },
 	tone = "primary",
 	size = "md",
@@ -83,7 +84,7 @@ export function UsageMeter({
 	const sizes = SIZES[size];
 	const safeLimit = limit > 0 ? limit : 0;
 	const fraction =
-		safeLimit === 0 ? 0 : Math.min(Math.max(value / safeLimit, 0), 1);
+		safeLimit === 0 ? 0 : clampNumber(value / safeLimit, { min: 0, max: 1 });
 	const over = safeLimit > 0 && value > safeLimit;
 
 	const level =
