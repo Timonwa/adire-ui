@@ -16,8 +16,8 @@ export type StateVariant = (typeof STATE_VARIANTS)[number];
 
 export type StateRadius = Radius;
 
-/** The heading levels a panel title may take; h1 belongs to the page. */
-export const STATE_HEADING_LEVELS = [2, 3, 4, 5, 6] as const;
+/** The heading levels a panel title may take; h1 only when the panel is the page, as an error page is. */
+export const STATE_HEADING_LEVELS = [1, 2, 3, 4, 5, 6] as const;
 export type StateHeadingLevel = (typeof STATE_HEADING_LEVELS)[number];
 /** How assertively a screen reader interrupts when the panel appears. */
 export type StateLive = Live;
