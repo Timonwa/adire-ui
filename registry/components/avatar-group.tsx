@@ -117,9 +117,6 @@ export function AvatarGroup({
 				{remaining > 0 && (
 					<li className={cn("shrink-0", OVERLAPS[size])}>
 						<span
-							/* A label, not just "+3": the count is information, and the plus
-							   sign alone reads as punctuation. */
-							aria-label={remainingLabel(remaining)}
 							className={cn(
 								"flex items-center justify-center bg-neutral-soft font-medium text-text ring-2",
 								ringClassName,
@@ -129,6 +126,10 @@ export function AvatarGroup({
 							)}
 						>
 							<span aria-hidden="true">+{remaining}</span>
+							{/* A label, not just "+3": the count is information, and the plus
+							    sign alone reads as punctuation. Hidden text, not aria-label,
+							    which a role-less span may not carry. */}
+							<span className="sr-only">{remainingLabel(remaining)}</span>
 						</span>
 					</li>
 				)}
