@@ -132,7 +132,7 @@ export function Select({
 				className={cn(
 					"w-full appearance-none pe-9",
 					sizes.field,
-					"aria-invalid:border-danger aria-invalid:focus:border-danger",
+					"aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-[0_0_0_3px_var(--color-danger-soft)]",
 					className,
 				)}
 				{...props}
