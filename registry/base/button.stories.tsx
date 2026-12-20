@@ -164,11 +164,12 @@ export const IconSizesWithTheButton: Story = {
 	),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
+		/* A missing glyph measures NaN, which fails the comparison below. */
 		const glyphOf = (name: string) =>
 			canvas
 				.getByRole("button", { name })
-				.querySelector("svg")!
-				.getBoundingClientRect().width;
+				.querySelector("svg")
+				?.getBoundingClientRect().width ?? Number.NaN;
 		await expect(glyphOf("xs")).toBeLessThan(glyphOf("3xl"));
 	},
 };

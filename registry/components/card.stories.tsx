@@ -281,7 +281,7 @@ export const ComposedAsLink: Story = {
 	),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const card = canvas.getAllByRole("link")[0]!;
+		const card = canvas.getByRole("link");
 		await expect(canvas.getAllByRole("link")).toHaveLength(1);
 		/* A display class in the link branch would win the class merge against the
 		   flex layout and silently collapse every section gap. */

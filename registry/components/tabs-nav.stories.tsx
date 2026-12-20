@@ -80,7 +80,9 @@ export const Default: Story = {
 /** A disabled entry is not a link at all — nothing to focus or activate. */
 export const WithDisabledItem: Story = {
 	args: {
-		items: [...ITEMS.slice(0, 3), { ...ITEMS[3]!, disabled: true }],
+		items: ITEMS.slice(0, 4).map((item, index) =>
+			index === 3 ? { ...item, disabled: true } : item,
+		),
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
