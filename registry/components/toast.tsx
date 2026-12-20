@@ -10,7 +10,7 @@ import {
 import type { ReactNode } from "react";
 import { IconButton } from "@/ui/base/icon-button";
 import { cn } from "@/lib/utils/cn";
-import { type Tone } from "@/lib/utils/scales";
+import type { Tone } from "@/lib/utils/scales";
 
 /* The tones a toast takes: one per kind of outcome. `satisfies` checks each one is a
    real tone. */

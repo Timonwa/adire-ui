@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { type Size, type Tone } from "@/lib/utils/scales";
+import type { Size, Tone } from "@/lib/utils/scales";
 
 export type TabsTone = Tone;
 export type TabsSize = Size;

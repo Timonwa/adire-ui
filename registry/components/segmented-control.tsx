@@ -1,6 +1,6 @@
 import type { FieldsetHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { type Radius, type Size, type Tone } from "@/lib/utils/scales";
+import type { Radius, Size, Tone } from "@/lib/utils/scales";
 
 export type SegmentedControlTone = Tone;
 export type SegmentedControlSize = Size;

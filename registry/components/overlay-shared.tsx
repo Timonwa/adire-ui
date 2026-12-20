@@ -72,9 +72,10 @@ export function useAnchoredPanel<
 		const panel = panelRef.current;
 		if (!open || !anchor || !panel) return;
 
-		panel.showPopover?.();
-		const place = () =>
-			computePosition(anchor, panel, {
+		/* Feature-checked: without the Popover API the panel still shows, just not in the top layer. */
+		if ("showPopover" in panel) panel.showPopover();
+		const place = () => {
+			void computePosition(anchor, panel, {
 				placement:
 					`${PLACEMENT[side]}${align === "center" ? "" : `-${align}`}` as
 						"bottom" | "bottom-start" | "bottom-end",
@@ -98,6 +99,7 @@ export function useAnchoredPanel<
 				panel.style.left = `${x}px`;
 				panel.style.top = `${y}px`;
 			});
+		};
 
 		place();
 		return autoUpdate(anchor, panel, place);
@@ -172,8 +174,8 @@ export function useReturnFocus(open: boolean) {
 		/* Only if focus is nowhere useful: if something in the page took it
 		   deliberately while the overlay closed, leave it be. */
 		const active = document.activeElement;
-		if (!active || active === document.body) opener.current?.focus?.();
+		if (!active || active === document.body) opener.current?.focus();
 	}, [open]);
 
-	return useCallback(() => opener.current?.focus?.(), []);
+	return useCallback(() => opener.current?.focus(), []);
 }

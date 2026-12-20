@@ -86,7 +86,9 @@ export function Image({
 	const [failed, setFailed] = useState(false);
 	const [loaded, setLoaded] = useState(false);
 	const showFallback = !src || failed;
-	const presetAspect = ASPECTS[aspect as ImageAspectPreset];
+	const presetAspect = Object.hasOwn(ASPECTS, aspect)
+		? ASPECTS[aspect as ImageAspectPreset]
+		: undefined;
 	/* Custom "w/h" ratios apply as an inline style; presets stay utilities. */
 	const customAspect =
 		presetAspect === undefined ? { aspectRatio: aspect } : undefined;
