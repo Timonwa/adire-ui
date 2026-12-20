@@ -120,9 +120,13 @@ export function Field({
 			{control}
 
 			{description && (
-				<p id={descriptionId} className={cn("mt-1.5 text-muted", sizes.helper)}>
+				/* A div, so a description may hold a list or paragraphs of its own. */
+				<div
+					id={descriptionId}
+					className={cn("mt-1.5 text-muted", sizes.helper)}
+				>
 					{description}
-				</p>
+				</div>
 			)}
 			{error && (
 				/* Both, when both are given: the hint states the rule, and the reader
