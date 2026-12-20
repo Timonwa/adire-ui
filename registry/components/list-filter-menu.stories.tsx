@@ -104,7 +104,7 @@ export const Filtered: Story = {
 
 /** Any number of filters: a list with one passes one, a list with four passes four. */
 export const OneFilter: Story = {
-	args: { filters: [FILTERS[0]!] },
+	args: { filters: FILTERS.slice(0, 1) },
 };
 
 /** Clearing is offered only when there is something to clear. */

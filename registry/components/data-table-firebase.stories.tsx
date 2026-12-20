@@ -248,7 +248,7 @@ export const Sorting: Story = {
 			if (sort.columnId === "installs")
 				return (a.installs - b.installs) * factor;
 			const key = sort.columnId as "name" | "author" | "status";
-			return String(a[key]).localeCompare(String(b[key])) * factor;
+			return a[key].localeCompare(b[key]) * factor;
 		});
 		return (
 			<PaletteTable

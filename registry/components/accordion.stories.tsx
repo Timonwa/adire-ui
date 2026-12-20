@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, type queries, userEvent, within } from "storybook/test";
 import {
 	Accordion,
 	AccordionItem,
@@ -99,15 +99,18 @@ const axes = ({
 	headingLevel,
 });
 
+/* Bound to the default queries, so the helpers below see typed results. */
+type Canvas = ReturnType<typeof within<typeof queries>>;
+
 /* The title's text node belongs to the heading, so match that and walk up to the
    summary — the element a user actually clicks. */
-const summaryOf = (canvas: ReturnType<typeof within>, title: string) => {
+const summaryOf = (canvas: Canvas, title: string) => {
 	const summary = canvas.getByText(title).closest("summary");
 	if (!summary) throw new Error(`No summary found for "${title}"`);
 	return summary;
 };
 
-const panelOf = (canvas: ReturnType<typeof within>, title: string) =>
+const panelOf = (canvas: Canvas, title: string) =>
 	summaryOf(canvas, title).closest("details");
 
 /**
