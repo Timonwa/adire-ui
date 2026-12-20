@@ -92,6 +92,16 @@ export interface MenuProps {
 	className?: string;
 }
 
+/* A label may be an element, so typeahead matches its text rather than "[object Object]". */
+function getNodeText(node: ReactNode): string {
+	if (typeof node === "string" || typeof node === "number") return String(node);
+	if (isValidElement<{ children?: ReactNode }>(node))
+		return getNodeText(node.props.children);
+	if (typeof node === "object" && node !== null && Symbol.iterator in node)
+		return Array.from(node, getNodeText).join("");
+	return "";
+}
+
 /**
  * A list of actions, anchored to what opened it. Implements the ARIA menu pattern:
  * focus moves onto each item as you arrow through it.
@@ -150,7 +160,8 @@ export function Menu({
 
 	function close(restoreFocus = true) {
 		onOpenChange(false);
-		panelRef.current?.hidePopover?.();
+		const panel = panelRef.current;
+		if (panel && "hidePopover" in panel) panel.hidePopover();
 		if (restoreFocus) {
 			anchorRef.current?.querySelector<HTMLElement>("button, a")?.focus();
 		}
@@ -174,7 +185,7 @@ export function Menu({
 		close();
 	};
 
-	const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+	const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
 		switch (event.key) {
 			case "ArrowDown":
 				event.preventDefault();
@@ -210,7 +221,9 @@ export function Menu({
 				const match = actions.findIndex(
 					(action) =>
 						!action.disabled &&
-						String(action.label).toLowerCase().startsWith(typed.current.query),
+						getNodeText(action.label)
+							.toLowerCase()
+							.startsWith(typed.current.query),
 				);
 				if (match !== -1) move(match);
 			}
@@ -223,6 +236,9 @@ export function Menu({
 			    button, not from a wrapper it never lands on. */}
 			<span
 				ref={anchorRef}
+				/* Only hears the trigger's click as it bubbles: the trigger is the control,
+				   and its own Enter and Space click it too. */
+				role="presentation"
 				className="inline-flex"
 				onClick={() => (open ? close(false) : onOpenChange(true))}
 			>
@@ -241,7 +257,6 @@ export function Menu({
 				id={menuId}
 				role="menu"
 				aria-label={label}
-				onKeyDown={onKeyDown}
 				className={cn(
 					cn("absolute m-0", PANEL),
 					sizes.panel,
@@ -257,6 +272,8 @@ export function Menu({
 						/* Roving tabindex: one stop for the menu, arrows for the rest. */
 						tabIndex: index === activeIndex ? 0 : -1,
 						"aria-disabled": action.disabled || undefined,
+						/* On each item, not the menu: focus only ever sits on an item. */
+						onKeyDown,
 						onMouseEnter: () => !action.disabled && move(index),
 						ref: (node: HTMLElement | null) => {
 							itemsRef.current[index] = node;
