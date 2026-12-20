@@ -508,7 +508,7 @@ export const ClosingSyncsStateAndReturnsFocus: Story = {
 		await userEvent.click(trigger);
 		const panel = await canvas.findByRole("dialog");
 		(panel as HTMLDialogElement).close();
-		fireEvent(panel, new Event("close"));
+		await fireEvent(panel, new Event("close"));
 		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
 		await expect(trigger).toHaveFocus();
 	},

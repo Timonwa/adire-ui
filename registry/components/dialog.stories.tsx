@@ -90,7 +90,7 @@ const meta = {
 					{...args}
 					open={open}
 					onClose={() => {
-						args.onClose?.();
+						args.onClose();
 						setOpen(false);
 					}}
 					/* Only when the story asked for one: passing a function unconditionally
@@ -367,6 +367,27 @@ export const Acknowledgement: Story = {
 };
 
 /**
+ * A press on the panel's own padding — starting to select the title, say — is not the
+ * backdrop, so the dialog stays open.
+ */
+export const PanelPaddingKeepsItOpen: Story = {
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+		const dialog = await canvas.findByRole("dialog");
+		await waitFor(() => expect(dialog).toBeVisible());
+		const box = dialog.getBoundingClientRect();
+		await userEvent.pointer({
+			keys: "[MouseLeft]",
+			target: dialog,
+			coords: { clientX: box.left + 4, clientY: box.top + 4 },
+		});
+		await expect(args.onClose).not.toHaveBeenCalled();
+		await expect(canvas.getByRole("dialog")).toBeVisible();
+	},
+};
+
+/**
  * No close button, but still dismissible by the backdrop and Escape — for a question whose
  * answers are the way out, so a third control in the corner only adds noise.
  */
@@ -520,7 +541,7 @@ export const ClosingSyncsStateAndReturnsFocus: Story = {
 		const dialog = await canvas.findByRole("dialog");
 
 		(dialog as HTMLDialogElement).close();
-		fireEvent(dialog, new Event("close"));
+		await fireEvent(dialog, new Event("close"));
 
 		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
 		await expect(trigger).toHaveFocus();
