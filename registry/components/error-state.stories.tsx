@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { ErrorState } from "@/ui/components/error-state";
 import { LIVE_LEVELS, RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
@@ -226,5 +226,33 @@ export const KeyboardRetries: Story = {
 		await expect(retry).toHaveFocus();
 		await userEvent.keyboard("{Enter}");
 		await expect(args.onRetry).toHaveBeenCalled();
+	},
+};
+
+/**
+ * Copying the details is announced through a polite status beside the button, since a
+ * focused button's changed label is not reliably read out.
+ */
+export const CopyingIsAnnounced: Story = {
+	args: {
+		details: "TypeError: dye vat 7 reported no indigo (batch 2024-03)",
+	},
+	beforeEach: () => {
+		const writeText = spyOn(navigator.clipboard, "writeText").mockResolvedValue(
+			undefined,
+		);
+		return () => writeText.mockRestore();
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByText("Error details"));
+		const copyButton = canvas.getByRole("button", { name: "Copy" });
+		/* The status beside the button, not the panel's own. */
+		const box = copyButton.parentElement;
+		if (!box) throw new Error("The copy button has no container");
+		const status = within(box).getByRole("status");
+		await expect(status).toHaveTextContent("");
+		await userEvent.click(copyButton);
+		await expect(status).toHaveTextContent("Copied");
 	},
 };
