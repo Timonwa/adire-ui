@@ -81,10 +81,10 @@ export interface DataColumn<Row> {
 	/** Footer cell for this column — a total, a count, a range. */
 	footer?: (rows: Row[]) => ReactNode;
 	/**
-	 * Lets this column's text wrap. Off everywhere by default: a table scrolls
-	 * sideways rather than squashing a value onto four lines.
+	 * Keeps this column's values on one line — dates, codes, amounts, actions. Text
+	 * wraps everywhere else, so a sentence never pushes the table sideways.
 	 */
-	wrap?: boolean;
+	nowrap?: boolean;
 }
 
 const SIZES: Record<DataTableSize, { cell: string }> = {
@@ -500,7 +500,9 @@ export function DataTable<Row>({
 											className={cn(
 												"font-semibold whitespace-nowrap text-text",
 												sizes.cell,
-												column.align === "end" ? "text-end" : "text-start",
+												column.align === "end"
+													? "text-end tabular-nums"
+													: "text-start",
 												stickyHeader && "sticky top-0 bg-bg",
 												headerFilled && "bg-bg-inset",
 											)}
@@ -605,8 +607,10 @@ export function DataTable<Row>({
 													className={cn(
 														"font-medium text-text",
 														sizes.cell,
-														column.wrap ? undefined : "whitespace-nowrap",
-														column.align === "end" ? "text-end" : "text-start",
+														column.nowrap ? "whitespace-nowrap" : undefined,
+														column.align === "end"
+															? "text-end tabular-nums"
+															: "text-start",
 													)}
 												>
 													{rowHref ? (
@@ -626,8 +630,10 @@ export function DataTable<Row>({
 													key={column.id}
 													className={cn(
 														sizes.cell,
-														column.wrap ? undefined : "whitespace-nowrap",
-														column.align === "end" ? "text-end" : "text-start",
+														column.nowrap ? "whitespace-nowrap" : undefined,
+														column.align === "end"
+															? "text-end tabular-nums"
+															: "text-start",
 													)}
 												>
 													{column.cell(row)}
@@ -668,7 +674,9 @@ export function DataTable<Row>({
 											className={cn(
 												"font-semibold whitespace-nowrap",
 												sizes.cell,
-												column.align === "end" ? "text-end" : "text-start",
+												column.align === "end"
+													? "text-end tabular-nums"
+													: "text-start",
 											)}
 										>
 											{column.footer?.(rows)}
