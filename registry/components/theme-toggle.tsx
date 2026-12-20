@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { isValidElement, useId } from "react";
 import type { ReactNode } from "react";
 import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
@@ -132,6 +132,16 @@ const DEFAULT_LABELS: ThemeToggleLabels = {
 	system: "System",
 };
 
+/* A label may be an element, so the accessible name takes its text rather than "[object Object]". */
+function getNodeText(node: ReactNode): string {
+	if (typeof node === "string" || typeof node === "number") return String(node);
+	if (isValidElement<{ children?: ReactNode }>(node))
+		return getNodeText(node.props.children);
+	if (typeof node === "object" && node !== null && Symbol.iterator in node)
+		return Array.from(node, getNodeText).join("");
+	return "";
+}
+
 /**
  * Light, dark or follow the system, as one radio group — so arrow keys move between
  * them and the choice is announced with its group. It owns no state: the app hands it
@@ -163,7 +173,7 @@ export function ThemeToggle({
 		const next = getNextMode(mode, modes);
 		/* The name says where it is and where a press goes, so a screen reader is not
 		   left to infer the cycle from an icon. */
-		const name = `${label}: ${String(text[mode])}. Switch to ${String(text[next])}`;
+		const name = `${label}: ${getNodeText(text[mode])}. Switch to ${getNodeText(text[next])}`;
 		const press = () => onModeChange(next);
 		return showLabel ? (
 			<Button
