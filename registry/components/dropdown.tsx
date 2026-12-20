@@ -178,6 +178,9 @@ export function Dropdown({
 	className,
 	id,
 	"aria-label": ariaLabel,
+	onClick: onTriggerClick,
+	onKeyDown: onTriggerKeyDown,
+	onBlur: onTriggerBlur,
 	...props
 }: DropdownProps) {
 	const autoId = useId();
@@ -232,12 +235,20 @@ export function Dropdown({
 		return autoUpdate(trigger, panel, place);
 	}, [open, align, maxHeight, matchTriggerWidth]);
 
-	/* The active option has to be in view for the keyboard to be any use. */
+	/* The active option has to be in view for the keyboard to be any use. The panel
+	   scrolls itself: scrollIntoView would scroll the page under it too. */
 	useEffect(() => {
-		if (!open) return;
-		panelRef.current
-			?.querySelector(`[data-index="${activeIndex}"]`)
-			?.scrollIntoView({ block: "nearest" });
+		const panel = panelRef.current;
+		const option = panel?.querySelector<HTMLElement>(
+			`[data-index="${activeIndex}"]`,
+		);
+		if (!open || !panel || !option) return;
+		const optionBottom = option.offsetTop + option.offsetHeight;
+		if (option.offsetTop < panel.scrollTop) {
+			panel.scrollTop = option.offsetTop;
+		} else if (optionBottom > panel.scrollTop + panel.clientHeight) {
+			panel.scrollTop = optionBottom - panel.clientHeight;
+		}
 	}, [open, activeIndex]);
 
 	const hidePanel = () => {
@@ -361,9 +372,20 @@ export function Dropdown({
 				aria-labelledby={label ? labelId : undefined}
 				aria-label={ariaLabel}
 				disabled={disabled}
-				onClick={() => (open ? close(false) : setOpen(true))}
-				onKeyDown={onKeyDown}
+				/* The caller's own handlers run first, then the panel's, so neither
+				   replaces the other. */
+				onClick={(event) => {
+					onTriggerClick?.(event);
+					if (event.defaultPrevented) return;
+					if (open) close(false);
+					else setOpen(true);
+				}}
+				onKeyDown={(event) => {
+					onTriggerKeyDown?.(event);
+					if (!event.defaultPrevented) onKeyDown(event);
+				}}
 				onBlur={(event) => {
+					onTriggerBlur?.(event);
 					/* Clicking inside the panel must not close it; anything else does. */
 					if (!panelRef.current?.contains(event.relatedTarget)) {
 						setOpen(false);

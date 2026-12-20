@@ -452,3 +452,48 @@ export const MatchesTheNativeSelect: Story = {
 		</div>
 	),
 };
+
+/**
+ * The trigger keeps the caller's own handlers: an `onClick` or `onKeyDown` passed in
+ * runs beside the ones that open, move and close the panel, not instead of them.
+ */
+export const TriggerKeepsCallerHandlers: Story = {
+	args: { onClick: fn(), onKeyDown: fn() },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		const trigger = canvas.getByRole("combobox", { name: "Sort by" });
+		await userEvent.click(trigger);
+		await expect(args.onClick).toHaveBeenCalledOnce();
+		await expect(trigger).toHaveAttribute("aria-expanded", "true");
+		await userEvent.keyboard("{ArrowDown}");
+		await expect(args.onKeyDown).toHaveBeenCalled();
+		await expect(trigger).toHaveAttribute(
+			"aria-activedescendant",
+			expect.stringMatching(/-1$/),
+		);
+	},
+};
+
+/** The keyboard keeps the active option in view by scrolling the panel itself. */
+export const KeyboardKeepsTheActiveOptionInView: Story = {
+	args: {
+		maxHeight: "10rem",
+		value: "row-1",
+		items: Array.from({ length: 20 }, (_, index) => ({
+			value: `row-${index + 1}`,
+			label: `Option ${index + 1}`,
+		})),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("combobox", { name: "Sort by" }));
+		await userEvent.keyboard("{End}");
+		const panel = canvas.getByRole("listbox");
+		const last = canvas.getByRole("option", { name: "Option 20" });
+		await waitFor(() =>
+			expect(last.offsetTop + last.offsetHeight).toBeLessThanOrEqual(
+				panel.scrollTop + panel.clientHeight + 1,
+			),
+		);
+	},
+};
