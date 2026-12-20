@@ -367,27 +367,6 @@ export const Acknowledgement: Story = {
 };
 
 /**
- * A press on the panel's own padding — starting to select the title, say — is not the
- * backdrop, so the dialog stays open.
- */
-export const PanelPaddingKeepsItOpen: Story = {
-	play: async ({ args, canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-		const dialog = await canvas.findByRole("dialog");
-		await waitFor(() => expect(dialog).toBeVisible());
-		const box = dialog.getBoundingClientRect();
-		await userEvent.pointer({
-			keys: "[MouseLeft]",
-			target: dialog,
-			coords: { clientX: box.left + 4, clientY: box.top + 4 },
-		});
-		await expect(args.onClose).not.toHaveBeenCalled();
-		await expect(canvas.getByRole("dialog")).toBeVisible();
-	},
-};
-
-/**
  * No close button, but still dismissible by the backdrop and Escape — for a question whose
  * answers are the way out, so a third control in the corner only adds noise.
  */
@@ -558,5 +537,26 @@ export const PageBehindIsInert: Story = {
 		/* Clicking the trigger behind the backdrop does nothing at all. */
 		await userEvent.click(trigger, { pointerEventsCheck: 0 });
 		await waitFor(() => expect(canvas.getByRole("dialog")).toBeVisible());
+	},
+};
+
+/**
+ * A press on the panel's own padding — starting to select the title, say — is not the
+ * backdrop, so the dialog stays open.
+ */
+export const PanelPaddingKeepsItOpen: Story = {
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+		const dialog = await canvas.findByRole("dialog");
+		await waitFor(() => expect(dialog).toBeVisible());
+		const box = dialog.getBoundingClientRect();
+		await userEvent.pointer({
+			keys: "[MouseLeft]",
+			target: dialog,
+			coords: { clientX: box.left + 4, clientY: box.top + 4 },
+		});
+		await expect(args.onClose).not.toHaveBeenCalled();
+		await expect(canvas.getByRole("dialog")).toBeVisible();
 	},
 };
