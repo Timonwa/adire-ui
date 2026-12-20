@@ -71,6 +71,15 @@ const meta = {
 		showClose: { control: "boolean" },
 		closeOnBackdrop: { control: "boolean" },
 		closeLabel: { control: "text" },
+		header: {
+			control: false,
+			description: "A row pinned above a scrolling body",
+		},
+		footer: {
+			control: false,
+			description: "A row pinned below a scrolling body",
+		},
+		bodyKey: { control: false, description: "Change it to reset the body" },
 	},
 	parameters: { layout: "centered" },
 	render: function Render(args) {
@@ -99,6 +108,56 @@ const meta = {
 		);
 	},
 } satisfies Meta<typeof Modal>;
+
+/* Long enough to scroll inside a modal of any height. */
+const LONG_NOTES = Array.from({ length: 24 }, (_, index) => (
+	<p key={index}>
+		Batch {index + 1}: the cloth went into the indigo vat at dawn and came out a
+		shade darker than the last.
+	</p>
+));
+
+/** Header and footer stay put while the notes between them scroll. */
+function SlottedModal({
+	busy = false,
+	onSave,
+}: {
+	busy?: boolean;
+	onSave?: () => void;
+}) {
+	const [open, setOpen] = useState(false);
+	const [batch, setBatch] = useState(1);
+	return (
+		<>
+			<Button onClick={() => setOpen(true)}>Open modal</Button>
+			<Modal
+				label="Dye log"
+				open={open}
+				busy={busy}
+				onClose={() => setOpen(false)}
+				bodyKey={batch}
+				header={<h2 className="font-semibold text-heading text-lg">Dye log</h2>}
+				footer={
+					<div className="flex justify-end gap-2">
+						<Button
+							variant="outline"
+							tone="neutral"
+							onClick={() => setBatch(batch + 1)}
+						>
+							Next batch
+						</Button>
+						<Button onClick={onSave}>Save</Button>
+					</div>
+				}
+			>
+				<div className="flex flex-col gap-3">
+					<Input label="Dyer" placeholder="Who dyed this batch?" />
+					{LONG_NOTES}
+				</div>
+			</Modal>
+		</>
+	);
+}
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -333,6 +392,14 @@ export const Busy: Story = {
 	},
 };
 
+/**
+ * A header and a footer pinned around a body that scrolls on its own, for content
+ * longer than the screen: the title and the actions never scroll out of reach.
+ */
+export const WithHeaderAndFooter: Story = {
+	render: () => <SlottedModal />,
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behaviour, setting only what that behaviour needs in order to happen
@@ -539,5 +606,57 @@ export const SelectingTextKeepsItOpen: Story = {
 		/* A press that starts on the backdrop still closes it. */
 		await userEvent.click(modal);
 		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+	},
+};
+
+/**
+ * The scrolling body is a named region that keyboard users can reach and scroll,
+ * since content past the fold is otherwise out of reach without a pointer.
+ */
+export const BodyIsANamedScrollableRegion: Story = {
+	render: () => <SlottedModal />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+		const body = await canvas.findByRole("region", { name: "Dye log" });
+		await expect(body).toHaveAttribute("tabindex", "0");
+		await waitFor(() =>
+			expect(body.scrollHeight).toBeGreaterThan(body.clientHeight),
+		);
+	},
+};
+
+/**
+ * While busy, the footer is inert: its buttons can't be reached or pressed mid-request.
+ * Focus is what the browser itself refuses, so that is what this checks.
+ */
+export const FooterIsInertWhileBusy: Story = {
+	render: () => <SlottedModal busy />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+		const save = await canvas.findByText("Save");
+		const button = save.closest("button");
+		if (!button) throw new Error("Save is not a button");
+		await expect(button.closest("[inert]")).not.toBeNull();
+		button.focus();
+		await expect(button).not.toHaveFocus();
+	},
+};
+
+/** Changing `bodyKey` resets the body: what was typed is cleared, and it scrolls back to the top. */
+export const BodyKeyResetsTheBody: Story = {
+	render: () => <SlottedModal />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+		await userEvent.type(
+			await canvas.findByRole("textbox", { name: "Dyer" }),
+			"Adunni",
+		);
+		await userEvent.click(canvas.getByRole("button", { name: "Next batch" }));
+		await waitFor(() =>
+			expect(canvas.getByRole("textbox", { name: "Dyer" })).toHaveValue(""),
+		);
 	},
 };

@@ -1315,6 +1315,7 @@
 			"description": "The top layer with nothing in it: a modal surface whose contents are entirely yours, for the cases that are not questions \u2014 a photo, an editor, a form too long to be a confirmation. Sizes up to full-viewport, optional padding, and a close button that sticks rather than scrolling away.",
 			"registryDependencies": [
 				"@adire/busy-shared",
+				"@adire/cn",
 				"@adire/modal-shared",
 				"@adire/scales"
 			],

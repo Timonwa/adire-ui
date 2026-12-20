@@ -1,16 +1,18 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { Key, ReactNode } from "react";
 import { BusyWrap } from "@/ui/components/busy-shared";
 import {
 	ModalPanel,
 	PANEL_RADII,
+	PANEL_SIZE,
 	PANEL_WIDTHS,
 	type PanelAxes,
 	type PanelRadius,
 	type PanelWidth,
 } from "@/ui/components/modal-shared";
-import type { Size } from "@/lib/utils/scales";
+import { cn } from "@/lib/utils/cn";
+import { FOCUS_RING_INSET, type Size } from "@/lib/utils/scales";
 
 /* The panel's own vocabularies, re-exported under this component's name so a consumer
    narrowing a prop has one place to look. They are the shared ones, not copies. */
@@ -38,6 +40,18 @@ export interface ModalProps extends PanelAxes {
 	padded?: boolean;
 	/** Announced while `busy`, and the title on the layer over the dimmed content. */
 	busyLabel?: string;
+	/**
+	 * A row pinned above the body, with the close button beside it. Giving this or
+	 * `footer` turns the body into its own scrolling region between them.
+	 */
+	header?: ReactNode;
+	/** A row pinned below the body, for the actions. Dimmed and inert while `busy`. */
+	footer?: ReactNode;
+	/**
+	 * Change it to remount the body, resetting its scroll position and the state inside —
+	 * for a modal that steps through records without closing.
+	 */
+	bodyKey?: Key;
 	children: ReactNode;
 }
 
@@ -55,9 +69,81 @@ export interface ModalProps extends PanelAxes {
 export function Modal({
 	padded = true,
 	busyLabel = "Working…",
+	header,
+	footer,
+	bodyKey,
 	children,
 	...panel
 }: ModalProps) {
+	if (header !== undefined || footer !== undefined) {
+		const pad = padded ? PANEL_SIZE[panel.size ?? "md"].pad : undefined;
+		return (
+			<ModalPanel
+				{...panel}
+				/* Each region carries its own padding, and only the body scrolls: the panel's
+				   own overflow would carry the header and footer away with long content. */
+				padding="p-0"
+				className={cn("overflow-hidden", panel.className)}
+			>
+				{(close) => (
+					<>
+						{header !== undefined && (
+							<div
+								className={cn(
+									"flex shrink-0 items-start justify-between gap-4 border-b border-border",
+									pad,
+								)}
+							>
+								<div className="min-w-0 flex-1">{header}</div>
+								{close && <span className="shrink-0">{close}</span>}
+							</div>
+						)}
+						{/* Focusable so a keyboard reader can scroll a body with nothing focusable
+						    in it, and named after the modal so it is not announced bare. */}
+						<div
+							key={bodyKey}
+							role="region"
+							aria-labelledby={panel.labelledBy}
+							aria-label={
+								panel.labelledBy ? undefined : (panel.label ?? "Content")
+							}
+							tabIndex={0}
+							className={cn(
+								"min-h-0 flex-1 overflow-y-auto",
+								FOCUS_RING_INSET,
+								pad,
+							)}
+						>
+							{close && header === undefined && (
+								<div className="sticky top-0 z-10 h-0 self-stretch">
+									<span className="absolute end-0 top-0 bg-surface-raised">
+										{close}
+									</span>
+								</div>
+							)}
+							<BusyWrap busy={panel.busy} busyLabel={busyLabel}>
+								{children}
+							</BusyWrap>
+						</div>
+						{footer !== undefined && (
+							<div
+								/* Inert like the body: an action pressed mid-flight would start the
+								   same work twice. */
+								inert={panel.busy || undefined}
+								className={cn(
+									"shrink-0 border-t border-border transition-opacity duration-fast",
+									panel.busy && "pointer-events-none opacity-50",
+									pad,
+								)}
+							>
+								{footer}
+							</div>
+						)}
+					</>
+				)}
+			</ModalPanel>
+		);
+	}
 	return (
 		<ModalPanel {...panel} padding={padded ? undefined : "p-0"}>
 			{(close) => (
