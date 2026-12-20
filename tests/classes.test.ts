@@ -14,7 +14,7 @@ const CSS = (() => {
 	const out = join(mkdtempSync(join(tmpdir(), "adire-classes-")), "out.css");
 	execFileSync(
 		"pnpm",
-		["exec", "tailwindcss", "-i", "registry/styles/globals.css", "-o", out],
+		["exec", "tailwindcss", "-i", ".storybook/app.css", "-o", out],
 		{ stdio: "pipe" },
 	);
 	return readFileSync(out, "utf8");

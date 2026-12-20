@@ -19,6 +19,8 @@ interface Item {
 	registryDependencies?: string[];
 	dependencies?: string[];
 	files?: { path: string; type: string; target?: string }[];
+	/** CSS the CLI adds to the app's own stylesheet, keyed by rule. */
+	css?: Record<string, unknown>;
 }
 
 /* Two registries: the Firebase twins live under their own namespace, and install
@@ -233,12 +235,36 @@ describe("the stylesheet structure", () => {
 				.map((file) => (file.target ?? file.path).split("/").pop()),
 		);
 		const imports = [
-			...readFileSync("registry/styles/globals.css", "utf8")
+			...readFileSync("registry/styles/adire.css", "utf8")
 				/* The header shows an example import; only real ones count. */
 				.replace(/\/\*[\s\S]*?\*\//g, "")
 				.matchAll(/@import "\.\/([^"]+)"/g),
 		].map((match) => match[1]);
 		expect(imports.filter((file) => !ships.has(file))).toEqual([]);
+	});
+
+	it("never installs the app's own stylesheet", () => {
+		/* The app's stylesheet imports adire.css and holds the app's own CSS; an item
+		   writing it would wipe whatever the app added, on every theme install. */
+		const writers = items
+			.flatMap((item) =>
+				(item.files ?? []).map((file) => ({ item: item.name, file })),
+			)
+			.filter(({ file }) =>
+				(file.target ?? file.path).split("/").pop()?.startsWith("globals."),
+			)
+			.map(({ item }) => item);
+		expect(writers).toEqual([]);
+	});
+
+	it("adds the adire.css import to the app's stylesheet instead", () => {
+		/* Through the css field, which the CLI adds once and never duplicates, so the
+		   app gets Adire's styles without anyone editing its stylesheet by hand. */
+		const styles = items.find((item) => item.name === "styles");
+		expect(styles?.css).toHaveProperty(['@import "./adire.css"']);
+		expect(
+			styles?.files?.some((file) => file.target?.endsWith("/adire.css")),
+		).toBe(true);
 	});
 });
 
