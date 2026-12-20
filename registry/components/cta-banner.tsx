@@ -93,9 +93,7 @@ export function CtaBanner({
 						{title}
 					</Heading>
 					{description && (
-						<p className={cn("text-pretty opacity-90", sizes.description)}>
-							{description}
-						</p>
+						<p className={cn("opacity-90", sizes.description)}>{description}</p>
 					)}
 				</div>
 

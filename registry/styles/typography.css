@@ -21,8 +21,6 @@
 		   gradient sections) override explicitly with color: inherit. */
 		color: var(--color-heading);
 		line-height: var(--heading-leading, 1.2);
-		/* Headings never orphan a single word onto the last line. */
-		text-wrap: balance;
 	}
 
 	/* Each theme's clamp() scales phone → desktop with no breakpoints. Utilities
@@ -53,8 +51,6 @@
 
 	p {
 		line-height: var(--prose-leading, 1.6);
-		/* Avoid awkward last lines where the browser supports it. */
-		text-wrap: pretty;
 	}
 
 	small {
