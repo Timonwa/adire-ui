@@ -1,12 +1,6 @@
 "use client";
 
-import {
-	useCallback,
-	useEffect,
-	useRef,
-	useState,
-	useSyncExternalStore,
-} from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { IconButton } from "@/ui/base/icon-button";
 import { cn } from "@/lib/utils/cn";
@@ -198,10 +192,7 @@ export function Toaster({
 	const shown = items.slice(-max);
 
 	const [paused, setPaused] = useState(false);
-	const close = useCallback(
-		(id: string) => (onDismiss ? onDismiss(id) : dismiss(id)),
-		[onDismiss],
-	);
+	const close = (id: string) => (onDismiss ? onDismiss(id) : dismiss(id));
 
 	/* An open modal sits in the browser's top layer, above every z-index. As a popover the
 	   region joins that layer, and re-raising it on each toast lands it above the modal. */
@@ -213,6 +204,19 @@ export function Toaster({
 		if (region.matches(":popover-open")) region.hidePopover();
 		region.showPopover();
 	}, [shown.length]);
+
+	/* Asked again whenever the stack changes, not left to events alone: a focused close
+	   button removed with its toast fires no blur, and an emptied stack drops its
+	   handlers, either of which held every later toast on screen. */
+	const shownIds = shown.map((item) => item.id).join(" ");
+	useEffect(() => {
+		const region = regionRef.current;
+		setPaused(
+			Boolean(
+				region?.matches(":hover") || region?.contains(document.activeElement),
+			),
+		);
+	}, [shownIds]);
 
 	if (shown.length === 0) {
 		/* The region stays mounted while empty: a live region announces changes to its

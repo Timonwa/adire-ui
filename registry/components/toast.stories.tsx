@@ -244,6 +244,58 @@ export const LeavesOnItsOwn: Story = {
 	},
 };
 
+/** Closing one toast by keyboard leaves the rest on their timers. */
+export const OthersLeaveAfterOneIsClosed: Story = {
+	args: { toasts: undefined, onDismiss: undefined, duration: 600 },
+	render: function Render(args) {
+		useEffect(() => {
+			toast({ id: "first", title: "Draft saved" });
+			toast({ id: "second", title: "Swatch updated" });
+			return () => toast.dismiss();
+		}, []);
+		return <Toaster {...args} />;
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() =>
+			expect(canvas.getByText("Swatch updated")).toBeVisible(),
+		);
+		const [firstClose] = canvas.getAllByRole("button", { name: "Close" });
+		if (!firstClose) throw new Error("No close button rendered");
+		firstClose.focus();
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(canvas.getAllByRole("status")).toHaveLength(1));
+		/* The focused button went with its toast, so nothing holds the other's timer now. */
+		await waitFor(() => expect(canvas.queryByRole("status")).toBeNull(), {
+			timeout: 3000,
+		});
+	},
+};
+
+/** A toast shown after the last one was closed with the pointer still leaves. */
+export const NextLeavesAfterTheLastIsClosed: Story = {
+	args: { toasts: undefined, onDismiss: undefined, duration: 600 },
+	render: (args) => (
+		<div style={{ padding: "1rem" }}>
+			<Button onClick={() => toast({ title: "Draft saved" })}>
+				Save draft
+			</Button>
+			<Toaster {...args} />
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Save draft" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Close" }));
+		await waitFor(() => expect(canvas.queryByRole("status")).toBeNull());
+		await userEvent.click(canvas.getByRole("button", { name: "Save draft" }));
+		await waitFor(() => expect(canvas.getByText("Draft saved")).toBeVisible());
+		await waitFor(() => expect(canvas.queryByRole("status")).toBeNull(), {
+			timeout: 3000,
+		});
+	},
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behaviour, setting only what that behaviour needs in order to happen
