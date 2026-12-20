@@ -124,6 +124,9 @@ export function Popover({
 		<>
 			<span
 				ref={anchorRef}
+				/* Only hears the trigger's click as it bubbles: the trigger is the control,
+				   and its own Enter and Space click it too. */
+				role="presentation"
 				className="inline-flex"
 				onClick={() => onOpenChange(!open)}
 			>
