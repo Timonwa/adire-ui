@@ -180,7 +180,7 @@ export function AccordionItem({
 				"group details-reveal overflow-hidden",
 				/* Ring on the panel, not the summary: overflow-hidden would crop a
 				   ring drawn inside it to a sliver. */
-				"has-[>summary:focus-visible]:outline-2 has-[>summary:focus-visible]:outline-offset-2 has-[>summary:focus-visible]:outline-accent",
+				"has-[>summary:focus-visible]:outline-2 has-[>summary:focus-visible]:outline-offset-2 has-[>summary:focus-visible]:outline-border-focus",
 				styles.panel,
 				RADII[radius],
 				/* forced-colors strips backgrounds; the edge keeps the panel legible. */
