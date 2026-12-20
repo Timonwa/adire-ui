@@ -24,7 +24,7 @@ const SIZES: Record<
 		helper: "text-xs",
 	},
 	md: {
-		field: `${FIELD_HEIGHT["md"]} ps-3.5 text-sm`,
+		field: `${FIELD_HEIGHT["md"]} ps-3.5 text-field`,
 		label: "text-sm",
 		helper: "text-xs",
 	},
@@ -132,7 +132,7 @@ export function Select({
 				className={cn(
 					"w-full appearance-none pe-9",
 					sizes.field,
-					"aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-[0_0_0_3px_var(--color-danger-soft)]",
+					"aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
 					className,
 				)}
 				{...props}

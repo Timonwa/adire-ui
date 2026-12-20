@@ -102,7 +102,7 @@ function PasswordControl({
 					"w-full pe-10",
 					FIELD_HEIGHT[size],
 					FIELD_TEXT[size],
-					"aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-[0_0_0_3px_var(--color-danger-soft)]",
+					"aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
 					className,
 				)}
 				{...props}
