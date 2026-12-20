@@ -178,15 +178,22 @@ export function ErrorState({
 						{/* Only text can be put on the clipboard; a `details` of nodes
 						    is left to be selected by hand. */}
 						{typeof details === "string" && (
-							<IconButton
-								label={isCopied ? copiedLabel : copyLabel}
-								size="xs"
-								variant="ghost"
-								className="absolute end-1.5 top-1.5"
-								onClick={() => void copy(details)}
-							>
-								{isCopied ? COPIED_ICON : COPY_ICON}
-							</IconButton>
+							<>
+								<IconButton
+									label={isCopied ? copiedLabel : copyLabel}
+									size="xs"
+									variant="ghost"
+									className="absolute end-1.5 top-1.5"
+									onClick={() => void copy(details)}
+								>
+									{isCopied ? COPIED_ICON : COPY_ICON}
+								</IconButton>
+								{/* Announced here, not by the button: a focused button's changed
+								    label is not reliably read out. */}
+								<span role="status" className="sr-only">
+									{isCopied ? copiedLabel : ""}
+								</span>
+							</>
 						)}
 					</div>
 				</details>
