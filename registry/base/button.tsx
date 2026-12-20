@@ -1,10 +1,12 @@
 "use client";
 
-import type {
-	AnchorHTMLAttributes,
-	ElementType,
-	ButtonHTMLAttributes,
-	ReactNode,
+import {
+	createContext,
+	use,
+	type AnchorHTMLAttributes,
+	type ElementType,
+	type ButtonHTMLAttributes,
+	type ReactNode,
 } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -30,6 +32,11 @@ export type ButtonVariant = (typeof INTERACTIVE_VARIANTS)[number];
 export type ButtonTone = Tone;
 export type ButtonSize = Size;
 export type ButtonRadius = Radius;
+
+/** The tone a container hands its buttons, as an Alert does its actions; a button's own `tone` still wins. */
+export const ButtonToneContext = createContext<ButtonTone | undefined>(
+	undefined,
+);
 
 /* Local, and interactive: five variants each carrying hover and active states,
    which the passive matrices in scales have no business describing. */
@@ -154,9 +161,10 @@ export type ButtonProps =
 			});
 
 export function Button(props: ButtonProps) {
+	const containerTone = use(ButtonToneContext);
 	const {
 		variant = "solid",
-		tone = "primary",
+		tone = containerTone ?? "primary",
 		size = "md",
 		radius = "md",
 		fullWidth = false,
