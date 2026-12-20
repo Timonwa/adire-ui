@@ -534,10 +534,10 @@ export const Radii: Story = {
 };
 
 /**
- * Cells hold one line by default, so the table scrolls rather than squashing a
- * value onto four lines. A column opts into wrapping when its text is prose.
+ * Text wraps by default, so a sentence never pushes the table sideways. A column of
+ * codes, dates or amounts opts out with `nowrap` and stays on one line.
  */
-export const WrappingColumn: Story = {
+export const NowrapColumn: Story = {
 	args: {
 		columns: [
 			...COLUMNS,
@@ -546,8 +546,14 @@ export const WrappingColumn: Story = {
 				header: "Note",
 				cell: (p: Palette) =>
 					`Left at the gate for ${p.author}, signature not required.`,
-				wrap: true,
 				width: "16rem",
+			},
+			{
+				id: "code",
+				header: "Code",
+				cell: (p: Palette) =>
+					`ADR-${p.name.toUpperCase().replace(/\s+/g, "-")}`,
+				nowrap: true,
 			},
 		],
 	},
