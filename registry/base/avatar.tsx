@@ -40,17 +40,53 @@ const TONES: Record<Exclude<AvatarTone, "auto">, string> = {
 
 const TONE_ORDER = Object.keys(TONES) as Array<Exclude<AvatarTone, "auto">>;
 
+/* The first user-perceived character: an emoji or an accented letter stays whole. */
+function getFirstGrapheme(value: string): string {
+	if (typeof Intl.Segmenter !== "function") return [...value][0] ?? "";
+	for (const { segment } of new Intl.Segmenter(undefined, {
+		granularity: "grapheme",
+	}).segment(value)) {
+		return segment;
+	}
+	return "";
+}
+
+function getWordInitial(word: string, locale: string | undefined): string {
+	const match = /[\p{L}\p{N}]/u.exec(word);
+	if (!match) return "";
+	const letter = getFirstGrapheme(word.slice(match.index));
+	let upper = letter.toUpperCase();
+	if (locale) {
+		try {
+			upper = letter.toLocaleUpperCase(locale);
+		} catch {
+			/* An invalid tag throws; plain casing is a fine answer. */
+		}
+	}
+	/* Only the capital's first letter, so "ß" gives "S", not "SS". */
+	return getFirstGrapheme(upper);
+}
+
 /** First letter of the first and last words — "Ada Byron Lovelace" → "AL". */
-export function initialsFromName(name: string): string {
-	const words = name.trim().split(/\s+/).filter(Boolean);
-	if (words.length === 0) return "";
-	const first = words[0]?.[0] ?? "";
-	const last = words.length > 1 ? (words[words.length - 1]?.[0] ?? "") : "";
-	return (first + last).toUpperCase();
+export function getInitialsFromName(
+	name: string,
+	{ locale }: { locale?: string } = {},
+): string {
+	const initials = name
+		.normalize("NFC")
+		.trim()
+		.split(/\s+/)
+		.map((word) => getWordInitial(word, locale))
+		.filter(Boolean);
+	const first = initials[0] ?? "";
+	const last = initials.length > 1 ? (initials.at(-1) ?? "") : "";
+	return first + last;
 }
 
 /** Deterministic tone from the name, so the same person is always the same color. */
-export function toneFromName(name: string): Exclude<AvatarTone, "auto"> {
+export function getAvatarToneFromName(
+	name: string,
+): Exclude<AvatarTone, "auto"> {
 	let hash = 0;
 	for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) % 997;
 	return TONE_ORDER[hash % TONE_ORDER.length] ?? "neutral";
@@ -85,9 +121,9 @@ export function Avatar({
 }: AvatarProps) {
 	const [imageFailed, setImageFailed] = useState(false);
 	const showImage = Boolean(src) && !imageFailed;
-	const initials = name ? initialsFromName(name) : "";
+	const initials = name ? getInitialsFromName(name) : "";
 	const resolvedTone =
-		tone === "auto" ? (name ? toneFromName(name) : "neutral") : tone;
+		tone === "auto" ? (name ? getAvatarToneFromName(name) : "neutral") : tone;
 
 	return (
 		<span
