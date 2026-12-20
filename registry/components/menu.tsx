@@ -55,12 +55,13 @@ const SIZES: Record<MenuSize, { item: string; panel: string }> = {
 	"3xl": { item: "px-6 py-4 gap-4", panel: "min-w-72 p-2.5" },
 };
 
-/* Two by default. To add one, name it here and give it a class below. */
-export type MenuActionTone = "neutral" | "danger";
+/* Three by default. To add one, name it here and give it a class below. */
+export type MenuActionTone = "neutral" | "danger" | "success";
 
 const ACTION_TONES: Record<MenuActionTone, string> = {
 	neutral: "text-text",
 	danger: "text-danger-text",
+	success: "text-success-text",
 };
 
 export interface MenuAction {
@@ -71,7 +72,7 @@ export interface MenuAction {
 	/** Keyboard shortcut to show at the end — display only; you still bind it. */
 	shortcut?: string;
 	disabled?: boolean;
-	/** Colours the item for what it does: `neutral` unless set, `danger` for a destructive action, and any tone the app has added to `MenuActionTone`. */
+	/** Colors the item for what it does: `neutral` unless set, `danger` for a destructive action, `success` for a confirming one, and any tone the app has added to `MenuActionTone`. The tone reinforces the label, never replaces it, so the label must say what the action does. */
 	tone?: MenuActionTone;
 	/** A rule above this item, for grouping without a heading. */
 	separatorBefore?: boolean;

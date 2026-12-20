@@ -101,6 +101,29 @@ export const WithADangerousAction: Story = {
 	},
 };
 
+/** A confirming item takes success text, and its label still says what it does. */
+export const WithASuccessAction: Story = {
+	args: {
+		actions: [
+			{ id: "edit", label: "Edit palette", onSelect: fn() },
+			{
+				id: "approve",
+				label: "Approve palette",
+				tone: "success",
+				onSelect: fn(),
+			},
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+		const menu = await canvas.findByRole("menu");
+		await expect(
+			within(menu).getByRole("menuitem", { name: "Approve palette" }),
+		).toHaveClass("text-success-text");
+	},
+};
+
 /** Icons and shortcuts ride along; the shortcut is shown, never bound for you. */
 export const WithIconsAndShortcuts: Story = {
 	args: {
