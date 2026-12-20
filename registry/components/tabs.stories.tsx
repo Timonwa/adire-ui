@@ -158,7 +158,9 @@ export const Vertical: Story = {
 /** A tab that cannot be opened stays visible and is skipped by the arrow keys. */
 export const WithDisabledTab: Story = {
 	args: {
-		items: [ITEMS[0]!, { ...ITEMS[1]!, disabled: true }, ITEMS[2]!],
+		items: ITEMS.slice(0, 3).map((item, index) =>
+			index === 1 ? { ...item, disabled: true } : item,
+		),
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
