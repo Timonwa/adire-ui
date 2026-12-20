@@ -3,10 +3,14 @@
 // Adire repository beside it.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const THEMES = new URL("../registry/styles/themes", import.meta.url).pathname;
-const OUT = new URL("../registry/scripts/theme-variables.json", import.meta.url)
-	.pathname;
+const THEMES = fileURLToPath(
+	new URL("../registry/styles/themes", import.meta.url),
+);
+const OUT = fileURLToPath(
+	new URL("../registry/scripts/theme-variables.json", import.meta.url),
+);
 
 const declared = new Set();
 for (const file of readdirSync(THEMES)
