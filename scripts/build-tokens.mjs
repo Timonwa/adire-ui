@@ -8,9 +8,12 @@
 // calc() is worked out, because DTCG has no arithmetic and a tool cannot use one.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const THEMES = new URL("../registry/styles/themes", import.meta.url).pathname;
-const OUT = new URL("../tokens", import.meta.url).pathname;
+const THEMES = fileURLToPath(
+	new URL("../registry/styles/themes", import.meta.url),
+);
+const OUT = fileURLToPath(new URL("../tokens", import.meta.url));
 
 const COLOUR =
 	/^--(color|bg|text$|accent|secondary|on-|heading$|muted|subtle|link|nav-item|disabled|overlay|glass-bg|glass-border|media-scrim|surface|field$|card-|neutral|success|warning|danger|info|primary|tint|border|shadow-hue)/;

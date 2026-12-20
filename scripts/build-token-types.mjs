@@ -6,9 +6,12 @@
 // and a stale copy of a contract is worse than none.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const THEMES = new URL("../registry/styles/themes", import.meta.url).pathname;
-const OUT = new URL("../tokens", import.meta.url).pathname;
+const THEMES = fileURLToPath(
+	new URL("../registry/styles/themes", import.meta.url),
+);
+const OUT = fileURLToPath(new URL("../tokens", import.meta.url));
 
 const themes = readdirSync(THEMES).filter((file) => file.endsWith(".css"));
 const source = readFileSync(join(THEMES, themes[0]), "utf8").replace(

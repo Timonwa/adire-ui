@@ -3,11 +3,14 @@
 // never see this file — they pick one theme at install time.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const THEMES_DIR = new URL("../registry/styles/themes", import.meta.url)
-	.pathname;
-const OUT = new URL("../.storybook/preview-themes.css", import.meta.url)
-	.pathname;
+const THEMES_DIR = fileURLToPath(
+	new URL("../registry/styles/themes", import.meta.url),
+);
+const OUT = fileURLToPath(
+	new URL("../.storybook/preview-themes.css", import.meta.url),
+);
 
 function declarations(block) {
 	return [...block.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map(
