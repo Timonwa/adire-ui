@@ -25,7 +25,7 @@ export interface AnnouncementBannerOwnProps extends CardAxes {
 	/** Shows the dismiss button. Remembering the choice is the app's job. */
 	onClose?: () => void;
 	closeLabel?: string;
-	/** Accessible name for the region — translate it. */
+	/** Accessible name for the region — translate it. A linking bar is named by its text. */
 	label?: string;
 	icon?: ReactNode;
 	/**
@@ -168,14 +168,14 @@ export function AnnouncementBanner({
 		: regionProps.style;
 
 	/* A linking bar is an anchor, so the whole strip is one tab stop; otherwise it
-	   is an aside and only the action inside is focusable. */
+	   is an aside and only the action inside is focusable. The link is named by its
+	   visible text, not `label`, so speech input can say what it shows. */
 	if (href !== undefined) {
 		return (
 			<Card
 				{...axes}
 				href={href}
 				linkAs={linkAs}
-				aria-label={label}
 				className={shell}
 				{...regionProps}
 				style={style}
