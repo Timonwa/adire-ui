@@ -93,7 +93,9 @@ export function CtaBanner({
 						{title}
 					</Heading>
 					{description && (
-						<p className={cn("opacity-90", sizes.description)}>{description}</p>
+						/* Full color: faded to 90% it dropped below 4.5:1 on a tint, and the contrast
+						   check reads tokens, so it can't see opacity. */
+						<p className={sizes.description}>{description}</p>
 					)}
 				</div>
 
