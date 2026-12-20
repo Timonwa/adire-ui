@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
+import { Badge } from "@/ui/base/badge";
 import { TabsNav, type TabsNavItem } from "@/ui/components/tabs-nav";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
@@ -21,6 +22,19 @@ const ITEMS: TabsNavItem[] = [
 		href: "/palettes/indigo-wax/settings",
 	},
 ];
+
+const BADGED_ITEMS: TabsNavItem[] = ITEMS.map((item) =>
+	item.value === "reviewers"
+		? {
+				...item,
+				badge: (
+					<Badge size="xs" tone="primary">
+						2
+					</Badge>
+				),
+			}
+		: item,
+);
 
 const meta = {
 	title: "Components/Navigation/TabsNav",
@@ -134,6 +148,11 @@ export const Sizes: Story = {
 	),
 };
 
+/** A count or status after a link's label, read as part of the link's name. */
+export const WithBadges: Story = {
+	args: { items: BADGED_ITEMS },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behaviour, setting only what that behaviour needs in order to happen
@@ -167,5 +186,16 @@ export const KeyboardWalksTheLinks: Story = {
 		await expect(links[0]).toHaveFocus();
 		await userEvent.tab();
 		await expect(links[1]).toHaveFocus();
+	},
+};
+
+/** The badge joins the link's name with a space, so a screen reader says "Reviewers 2". */
+export const BadgeIsReadWithTheName: Story = {
+	args: { items: BADGED_ITEMS },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("link", { name: "Reviewers 2" }),
+		).toHaveAttribute("href", "/palettes/indigo-wax/reviewers");
 	},
 };

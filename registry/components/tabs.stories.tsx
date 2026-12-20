@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
+import { Badge } from "@/ui/base/badge";
+import { Button } from "@/ui/base/button";
 import { Tabs, type TabsItem } from "@/ui/components/tabs";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
@@ -21,6 +23,25 @@ const ITEMS: TabsItem[] = [
 		content: "Rename the palette, manage reviewers, or archive it.",
 	},
 ];
+
+const BADGED_ITEMS: TabsItem[] = ITEMS.map((item) =>
+	item.value === "activity"
+		? {
+				...item,
+				badge: (
+					<Badge size="xs" tone="primary">
+						3
+					</Badge>
+				),
+			}
+		: item,
+);
+
+const ACTIONS = (
+	<Button size="sm" variant="outline">
+		New swatch
+	</Button>
+);
 
 const meta = {
 	title: "Components/Disclosure/Tabs",
@@ -67,6 +88,10 @@ const meta = {
 			control: "text",
 			description:
 				"Classes for the tab list — pin it, or space it from the panels",
+		},
+		actions: {
+			control: false,
+			description: "Controls at the end of the tab row (horizontal only)",
 		},
 	},
 	parameters: { layout: "padded" },
@@ -256,6 +281,29 @@ export const Sizes: Story = {
 	),
 };
 
+/** A count or status after a tab's label, read as part of the tab's name. */
+export const WithBadges: Story = {
+	args: { items: BADGED_ITEMS },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("tab", { name: "Activity 3" })).toBeVisible();
+	},
+};
+
+/**
+ * Controls at the end of the tab row, sharing its rule behind a divider. Vertical
+ * tabs ignore them.
+ */
+export const WithActions: Story = {
+	args: { actions: ACTIONS },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("button", { name: "New swatch" }),
+		).toBeVisible();
+	},
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behaviour, setting only what that behaviour needs in order to happen
@@ -296,5 +344,57 @@ export const KeyboardNavigation: Story = {
 		await expect(third).toHaveFocus();
 		await userEvent.keyboard("{ArrowRight}");
 		await expect(first).toHaveFocus();
+	},
+};
+
+/** A tablist may only own tabs, so the actions sit beside it, not inside it. */
+export const ActionsSitOutsideTheTablist: Story = {
+	args: { actions: ACTIONS },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const action = canvas.getByRole("button", { name: "New swatch" });
+		const list = canvas.getByRole("tablist");
+		await expect(list).not.toContainElement(action);
+		await expect(within(list).queryAllByRole("button")).toHaveLength(0);
+		await expect(within(list).getAllByRole("tab")).toHaveLength(3);
+	},
+};
+
+/** Arrows wrap within the tabs and never land on an action; Tab reaches it next. */
+export const ArrowsSkipTheActions: Story = {
+	args: { actions: ACTIONS },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const action = canvas.getByRole("button", { name: "New swatch" });
+		const [first, , third] = canvas.getAllByRole("tab");
+
+		/* Arrows move from the selected tab, so start at the first and jump to the end. */
+		first?.focus();
+		await userEvent.keyboard("{End}");
+		await expect(third).toHaveFocus();
+		await userEvent.keyboard("{ArrowRight}");
+		await expect(first).toHaveFocus();
+		await userEvent.keyboard("{ArrowLeft}");
+		await expect(third).toHaveFocus();
+		await expect(action).not.toHaveFocus();
+
+		/* One tab stop for the list, then the actions. */
+		await userEvent.tab();
+		await expect(action).toHaveFocus();
+	},
+};
+
+/** The badge joins the tab's name with a space, so a screen reader says "Activity 3". */
+export const BadgeIsReadWithTheName: Story = {
+	args: { items: BADGED_ITEMS },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const tab = canvas.getByRole("tab", { name: "Activity 3" });
+		await expect(tab).toHaveAccessibleName("Activity 3");
+		/* The panel takes its name from the tab, badge included. */
+		await userEvent.click(tab);
+		await expect(canvas.getByRole("tabpanel")).toHaveAccessibleName(
+			"Activity 3",
+		);
 	},
 };

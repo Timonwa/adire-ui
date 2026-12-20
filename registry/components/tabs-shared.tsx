@@ -115,3 +115,10 @@ export function TabLabel({ children }: { children: ReactNode }) {
 		</span>
 	);
 }
+
+/** Renders nothing for an empty badge, so a `count > 0 && …` badge leaves no gap. */
+export function TabBadge({ children }: { children?: ReactNode }) {
+	if (children == null || children === false) return null;
+	/* Not inline, so the accessible name gets a space: "Inbox 3", not "Inbox3". */
+	return <span className="flex shrink-0">{children}</span>;
+}
