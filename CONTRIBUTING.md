@@ -95,7 +95,17 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `fe
 - Rebuilt files in `r/` go in the commit that caused them, or in a `build: regenerate the registry` commit of their own.
 - Run `pnpm verify` before every commit. CI runs it again on every pull request, and fails if `r/` or `tokens/` was not rebuilt.
 
-Releases are cut from these commit messages: `feat` bumps the minor version and `fix` the patch while Adire is below 1.0, and both land in `CHANGELOG.md`. A pull request's title becomes its commit message when it is squash-merged, so it has to follow the same format.
+A pull request's title becomes its commit message when it is squash-merged, so it has to follow the same format.
+
+## Add a changeset
+
+A change that reaches users — anything in `registry/`, `registry.json` or `cli/src/` — needs a release note. Run `pnpm changeset`, pick the package (`adire-ui` for components, styles and themes, `adire` for the CLI) and the bump, and commit the file it writes to `.changeset/`. CI's `changeset` check fails without one.
+
+- Pick the bump: patch for a fix, minor for a new component, prop or command. While Adire is below 1.0, a breaking change is a minor bump too.
+- Write it from the user's side: what they can now do, or what behaves differently, and what they must change.
+- A change users won't notice, such as a refactor or a test, needs no changeset. If CI asks for one anyway, run `pnpm changeset --empty`.
+
+When pull requests with changesets merge, the Release workflow opens a "chore(release): version packages" pull request that collects them. Merging it bumps the versions, writes `CHANGELOG.md`, tags the release and publishes the CLI to npm.
 
 ## Report a problem or suggest a change
 

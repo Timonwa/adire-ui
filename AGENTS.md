@@ -25,7 +25,7 @@ Language / framework standards (bucket A — enforced everywhere, detail in the 
 - **Firebase** — the library itself has no Firebase code. A separate registry holds cursor-paged twins of the data components for Firebase apps; see Data Store below.
 - **Backend / API** — not applicable.
 - **Redis** — not applicable.
-- **DevOps** — GitHub Actions run `pnpm verify` on every PR and push, and release-please cuts releases (see CI/CD below; `devops` for anything added later).
+- **DevOps** — GitHub Actions run `pnpm verify` on every PR and push, and Changesets cuts releases (see CI/CD below; `devops` for anything added later).
 - **Security** — client-side rules via `frontend-security`; no server side.
 - **Audits** (manually invoked, on request) — the audits bundles carry one red-team audit per domain (`accessibility-audit`, `storybook-audit`, `conventions-audit`, `dependency-audit`, `frontend-audit`, `performance-audit`, `codebase-audit`, `security-audit`), each writing a scored report to `_reports/`; run them all via `audit-all`. Audit phase: `development`.
 
@@ -157,13 +157,13 @@ The library has no data store. It does carry a second, separate registry for Fir
 
 ## Monorepo / Workspace
 
-A pnpm workspace of two: the registry at the root and the CLI in `cli/` (`pnpm --filter adire build`). The root `typecheck` covers both; Vitest runs the CLI tests as the `cli` project.
+A pnpm workspace of two: the registry at the root (listed as `"."` in `pnpm-workspace.yaml` so Changesets versions it) and the CLI in `cli/` (`pnpm --filter adire build`). The root `typecheck` covers both; Vitest runs the CLI tests as the `cli` project.
 
 ## CI/CD & Deploy
 
 - **`.github/workflows/ci.yml`** — on every PR and push to `main`: `pnpm verify` (with Playwright's Chromium for the story tests), then fails if `r/` or `tokens/` differ from the build.
 - **`.github/workflows/pr-title.yml`** — a PR title must be a Conventional Commit, because a squash merge makes it the commit message.
-- **`.github/workflows/release.yml`** — run by hand from the Actions tab (not on push, until the first release): release-please opens a release PR from the Conventional Commits on `main`, starting at `0.1.0`; merging it bumps `package.json`, updates `CHANGELOG.md`, tags `vX.Y.Z` and publishes a GitHub Release. Config in `release-please-config.json` and `.release-please-manifest.json`.
+- **`.github/workflows/release.yml`** — on every push to `main`, Changesets opens a "chore(release): version packages" PR from the pending `.changeset/*.md` notes; merging it bumps each package's version and `CHANGELOG.md` and tags it. Two packages, versioned separately from `0.1.0`: the components (`adire-ui`, private, tagged `adire-ui@x.y.z`) and the CLI (`adire`, also published to npm through Trusted Publishing). A PR that changes `registry/`, `registry.json`, `registry-firebase/` or `cli/src/` needs a changeset (`pnpm changeset`), which CI's `changeset` job checks. Config in `.changeset/config.json`.
 - No deploy yet. Until launch the registry is served from this machine: `pnpm serve:registry` serves `r/` at `http://127.0.0.1:8765/r`, and installs point at it with `ADIRE_REGISTRY=http://127.0.0.1:8765/r` or `--registry` (`adire init` records the address in `adire.json`). The CLI's default address, `raw.githubusercontent.com/Timonwa/adire-ui/main/r`, works once the repo is public, until Adire's site serves releases. `r/` must be rebuilt and committed with every change that affects it. `vercel.json` exists for a Storybook deploy.
 
 ## Env Vars & Config

@@ -4,6 +4,8 @@ on:
   pull_request: {}
   push:
     branches: [main]
+  # The Release workflow dispatches this on its version PR.
+  workflow_dispatch:
 
 # Deny-all at the workflow level; each job grants only what it needs.
 permissions: {}
@@ -34,4 +36,50 @@ jobs:
             git status --short -- r tokens
             echo "::error::r/ or tokens/ is out of date. Run pnpm build and commit the result."
             exit 1
+          fi
+
+  # The CLI edits files and runs package managers in users' projects, so paths and
+  # process spawning get checked on Windows too.
+  cli-windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter adire build
+      - run: pnpm exec vitest run --project cli
+      - name: The CLI runs
+        run: node cli/dist/index.js --version
+
+  # A reminder: a PR that changes what ships needs a release note.
+  changeset:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history, so the PR can be diffed against the base branch it merges into.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # Changesets counts any changed file, so gate on what ships first: the registry
+      # sources and the CLI's source; tests never ship.
+      # An internal-only change passes with `pnpm changeset --empty`.
+      - name: Require a changeset when shipped source changes
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if git diff --quiet "origin/${BASE_REF}...HEAD" -- registry registry.json registry-firebase cli/src \
+            ':(exclude)**/*.test.ts'; then
+            echo "No shipped source changed, so no changeset is needed."
+          else
+            pnpm changeset status --since="origin/${BASE_REF}"
           fi

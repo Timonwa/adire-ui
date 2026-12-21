@@ -1,7 +1,25 @@
 {
 	"name": "adire",
 	"version": "0.0.0",
-	"description": "Install Adire UI's themeable React components into any React app: npx adire init, then npx adire add.",
+	"description": "Set up Adire UI's themeable React components in any React app and install them as source you own: npx adire init, then npx adire add.",
+	"keywords": [
+		"adire",
+		"react",
+		"tailwindcss",
+		"components",
+		"design-system",
+		"cli"
+	],
+	"homepage": "https://github.com/Timonwa/adire-ui/tree/main/cli#readme",
+	"bugs": {
+		"url": "https://github.com/Timonwa/adire-ui/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/Timonwa/adire-ui.git",
+		"directory": "cli"
+	},
+	"license": "MIT",
 	"type": "module",
 	"bin": {
 		"adire": "./dist/index.js"
@@ -9,18 +27,16 @@
 	"files": [
 		"dist"
 	],
+	"publishConfig": {
+		"access": "public",
+		"provenance": true
+	},
 	"engines": {
 		"node": ">=22"
 	},
 	"scripts": {
-		"build": "tsc -p tsconfig.build.json",
+		"build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
 		"typecheck": "tsc -p tsconfig.json --noEmit"
-	},
-	"license": "MIT",
-	"repository": {
-		"type": "git",
-		"url": "https://github.com/Timonwa/adire-ui.git",
-		"directory": "cli"
 	},
 	"devDependencies": {
 		"@types/node": "^26.2.0",
