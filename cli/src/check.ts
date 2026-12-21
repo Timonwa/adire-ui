@@ -84,7 +84,15 @@ type Rgba = [number, number, number, number];
 interface Scopes {
 	light: Record<string, string>;
 	dark: Record<string, string>;
+	/* What the OS's "increase contrast" setting changes, over light and over dark. */
+	contrastLight: Record<string, string>;
+	contrastDark: Record<string, string>;
+	hasHighContrast: boolean;
 }
+
+type Scope = "light" | "dark" | "high-contrast-light" | "high-contrast-dark";
+
+const HIGH_CONTRAST = "@media (prefers-contrast: more)";
 
 const norm = (value: string) => value.replace(/\s+/g, " ").trim();
 
@@ -97,6 +105,19 @@ export function parseScopes(source: string): Scopes {
 	/* Dark is written twice; the prefers-color-scheme copy holds the same values. */
 	const mediaAt = css.indexOf("@media (prefers-color-scheme");
 	if (mediaAt > darkAt) endAt = mediaAt;
+	/* High contrast follows dark, in the same order: light then dark, then the OS-dark copy. */
+	const contrastAt = css.indexOf(HIGH_CONTRAST);
+	if (contrastAt !== -1 && contrastAt < endAt) endAt = contrastAt;
+	const contrastEnd =
+		contrastAt === -1
+			? -1
+			: (() => {
+					const copy = css.indexOf(`${HIGH_CONTRAST} and`, contrastAt + 1);
+					const inline = css.lastIndexOf("@theme inline");
+					return copy !== -1 ? copy : inline > contrastAt ? inline : css.length;
+				})();
+	const contrast = contrastAt === -1 ? "" : css.slice(contrastAt, contrastEnd);
+	const contrastDarkAt = contrast.indexOf('[data-mode="dark"]');
 	const read = (text: string) =>
 		Object.fromEntries(
 			[...text.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map(
@@ -106,25 +127,44 @@ export function parseScopes(source: string): Scopes {
 	return {
 		light: read(css.slice(0, darkAt)),
 		dark: read(css.slice(darkAt, endAt)),
+		contrastLight: read(
+			contrastDarkAt === -1 ? contrast : contrast.slice(0, contrastDarkAt),
+		),
+		contrastDark: read(
+			contrastDarkAt === -1 ? "" : contrast.slice(contrastDarkAt),
+		),
+		hasHighContrast: contrastAt !== -1,
 	};
+}
+
+/* Each scope's declarations win over the ones it builds on, as the cascade does. */
+function valuesFor(scope: Scope, theme: Scopes): Record<string, string> {
+	switch (scope) {
+		case "light":
+			return theme.light;
+		case "dark":
+			return { ...theme.light, ...theme.dark };
+		case "high-contrast-light":
+			return { ...theme.light, ...theme.contrastLight };
+		case "high-contrast-dark":
+			return { ...theme.light, ...theme.dark, ...theme.contrastDark };
+	}
 }
 
 function resolveColor(
 	variable: string,
-	scope: keyof Scopes,
+	scope: Scope,
 	theme: Scopes,
 	depth = 0,
 ): Rgba | null {
-	const source =
-		scope === "dark" ? { ...theme.light, ...theme.dark } : theme.light;
-	const value = source[variable];
+	const value = valuesFor(scope, theme)[variable];
 	return value === undefined ? null : toRgba(value, scope, theme, depth);
 }
 
 /** Channels 0–255 and alpha, from hex, rgb() or color-mix(in srgb, …); null when unreadable. */
 function toRgba(
 	raw: string,
-	scope: keyof Scopes,
+	scope: Scope,
 	theme: Scopes,
 	depth: number,
 ): Rgba | null {
@@ -332,6 +372,7 @@ export function checkContrast(
 ): {
 	failures: string[];
 	notes: string[];
+	measuredHighContrast: boolean;
 } {
 	const name = basename(themePath, ".css");
 	const options = readContrastOptions(themePath);
@@ -341,16 +382,30 @@ export function checkContrast(
 		.reduce((under, top) => ({
 			light: { ...under.light, ...top.light },
 			dark: { ...under.dark, ...top.dark },
+			contrastLight: { ...under.contrastLight, ...top.contrastLight },
+			contrastDark: { ...under.contrastDark, ...top.contrastDark },
+			hasHighContrast: under.hasHighContrast || top.hasHighContrast,
 		}));
+	/* Only a theme that answers "increase contrast" is measured for it. */
+	const { hasHighContrast } = theme;
+	const scopes: Scope[] = hasHighContrast
+		? ["light", "dark", "high-contrast-light", "high-contrast-dark"]
+		: ["light", "dark"];
 	const failures: string[] = [];
 	const notes: string[] = [];
-	for (const scope of ["light", "dark"] as const) {
+	for (const scope of scopes) {
 		const base = resolveColor("--bg", scope, theme);
 		if (!base || base[3] < 1) {
 			failures.push(`${name}/${scope}: --bg must resolve to an opaque color`);
 			continue;
 		}
-		for (const [fg, bg, minimum, label] of [...PAIRS, ...options.pairs]) {
+		for (const [fg, bg, normalMinimum, label] of [...PAIRS, ...options.pairs]) {
+			/* With more contrast asked for, text goes to AAA (7:1) and UI to 4.5:1. */
+			const minimum = scope.startsWith("high-contrast")
+				? normalMinimum >= 4.5
+					? 7
+					: 4.5
+				: normalMinimum;
 			const fgColor = resolveColor(fg, scope, theme);
 			const bgColor = resolveColor(bg, scope, theme);
 			if (!fgColor || !bgColor) {
@@ -369,7 +424,7 @@ export function checkContrast(
 			else failures.push(line);
 		}
 	}
-	return { failures, notes };
+	return { failures, notes, measuredHighContrast: hasHighContrast };
 }
 
 /** The app's stylesheet and the files it imports beside it (Adire's own excepted), in the order they load. */
@@ -438,11 +493,17 @@ export async function runCheck(options: CheckOptions, io: Io): Promise<number> {
 				else io.log(`${name}: every variable declared`);
 			}
 			if (options.kind !== "theme") {
-				const { failures, notes } = checkContrast(path, appLayers);
+				const { failures, notes, measuredHighContrast } = checkContrast(
+					path,
+					appLayers,
+				);
 				for (const note of notes) io.log(note);
 				for (const failure of failures) io.log(`FAIL ${failure}`);
 				if (failures.length > 0) failed = true;
-				else io.log(`${name}: contrast passes WCAG AA, light and dark`);
+				else
+					io.log(
+						`${name}: contrast passes WCAG AA, light and dark${measuredHighContrast ? ", and high contrast (7:1 text, 4.5:1 controls)" : ""}`,
+					);
 			}
 		}
 		if (failed) {

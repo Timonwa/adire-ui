@@ -173,7 +173,24 @@ describe("checkContrast", () => {
 		expect(checkContrast(join(dir, "themes/good.css"))).toEqual({
 			failures: [],
 			notes: [],
+			measuredHighContrast: false,
 		});
+	});
+
+	it("measures a high-contrast block at 7:1 for text, where AA's 4.5:1 is not enough", () => {
+		/* #767676 on white is 4.54:1: AA in light and dark, short of 7:1 with more contrast asked for. */
+		const muted = "#767676";
+		const dir = write({
+			"themes/hc.css": `${theme({ "--muted": muted })}@media (prefers-contrast: more) {\n\t:root {\n\t\t--subtle: #000000;\n\t}\n}\n`,
+		});
+		const result = checkContrast(join(dir, "themes/hc.css"));
+		expect(result.measuredHighContrast).toBe(true);
+		expect(result.failures).toContain(
+			"hc/high-contrast-light muted text: 4.54 < 7",
+		);
+		expect(result.failures.some((line) => line.startsWith("hc/light"))).toBe(
+			false,
+		);
 	});
 
 	it("fails a low pair and an unresolved one, and reports an accepted pair with its reason", () => {

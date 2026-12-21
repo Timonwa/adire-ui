@@ -84,7 +84,7 @@ A theme with a missing variable doesn't error anywhere: the class still compiles
 ```bash
 npx adire check            # both checks
 npx adire check theme      # a variable a theme left out, or one it reads that nothing declares
-npx adire check contrast   # a text or UI colour pair below WCAG AA, in light and dark
+npx adire check contrast   # a text or UI colour pair below WCAG AA in light and dark, or below 7:1 / 4.5:1 with more contrast asked for
 ```
 
 To check particular files, pass their paths: `npx adire check src/app/adire/themes/indigo.css`. The check exits with an error when something fails, so you can add it to your own `package.json` scripts or CI.
@@ -148,13 +148,15 @@ A theme's dark mode only re-colours: its corners, spacing, type and shadows stay
 <section data-mode="dark">…</section>
 ```
 
+Every theme also answers the system's "increase contrast" setting (`prefers-contrast: more`), with no setup: in light and in dark, the roles that carry text, borders and solid labels move to stronger steps of the theme's own ramps, so text reaches 7:1 and controls 4.5:1 while the theme keeps its look. A theme of your own does the same with a `@media (prefers-contrast: more)` block after its dark ones — the template shows where — and `npx adire check` measures it.
+
 A mode is yours to extend. Add a block in your overrides, and set the attribute to match:
 
 ```css
 /* src/app/overrides.css */
-[data-mode="high-contrast"] {
-  --text: #000;
-  --border: #000;
+[data-mode="sepia"] {
+  --bg: #f4ecd8;
+  --text: #3b2f1e;
 }
 ```
 

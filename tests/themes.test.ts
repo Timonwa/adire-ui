@@ -176,3 +176,49 @@ describe("dark twice", () => {
 		});
 	}
 });
+
+describe("high contrast", () => {
+	/* The OS's "increase contrast" setting, answered the way dark is: a light block, a
+	   dark one, and the dark again for a visitor with no attribute. The light block comes
+	   later in the file than the plain dark one, so in dark mode it wins for any role the
+	   dark high-contrast block leaves out — hence the same roles in both. */
+	const HIGH_CONTRAST = "@media (prefers-contrast: more) {";
+	const COPY =
+		"@media (prefers-contrast: more) and (prefers-color-scheme: dark)";
+	const blockAfter = (css: string, marker: string) => {
+		const at = css.indexOf(marker);
+		const open = css.indexOf(
+			"{",
+			at + (marker.endsWith("{") ? marker.length - 1 : 0),
+		);
+		let depth = 0;
+		for (let i = open; i < css.length; i++) {
+			if (css[i] === "{") depth++;
+			else if (css[i] === "}" && --depth === 0) return css.slice(open + 1, i);
+		}
+		return "";
+	};
+	const declarations = (block: string) =>
+		[...block.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map(
+			([, name, value = ""]) => `${name}:${value.replace(/\s+/g, "")}`,
+		);
+	const names = (block: string) =>
+		declarations(block).map((entry) => entry.slice(0, entry.indexOf(":")));
+
+	for (const theme of THEMES) {
+		it(`${theme} raises the same roles in light and dark, and writes dark twice`, () => {
+			const css = stripComments(read(theme));
+			expect(css).toContain(HIGH_CONTRAST);
+			const block = blockAfter(css, HIGH_CONTRAST);
+			const light = blockAfter(block, ":root {");
+			const dark = blockAfter(block, '[data-mode="dark"] {');
+			const copy = blockAfter(
+				blockAfter(css, COPY),
+				':root:not([data-mode="light"])',
+			);
+			expect(names(light).length).toBeGreaterThan(10);
+			expect(names(dark).sort()).toEqual(names(light).sort());
+			expect(declarations(copy)).toEqual(declarations(dark));
+		});
+	}
+});
