@@ -5,7 +5,7 @@ Adire UI is a themeable React component library for Tailwind CSS v4. Apps instal
 ## Tech Stack
 
 - **Project type / tooling**: a small pnpm workspace — the root is the registry (private package `adire-ui`), `cli/` is the `adire` CLI (package `adire`) — pnpm 11.1.1, Node 22+.
-- **Framework**: none — a component registry built with the shadcn CLI (`shadcn build`, which `adire build` will replace), installed with Adire's own CLI (`npx adire`) or the shadcn CLI as a fallback. It must work in any React setup: Next.js, React Router, Vite, TanStack Router or a custom one.
+- **Framework**: none — a component registry built with Adire's own CLI (`adire build`) and installed with it (`npx adire`). It must work in any React setup: Next.js, React Router, Vite, TanStack Router or a custom one.
 - **Language**: TypeScript 5.9 strict plus `noUncheckedIndexedAccess` (so the code passes the strictest setting an app might use), React 19.
 - **Rendering**: components are server-safe by default; `"use client"` only where a component needs the browser (see Boundaries).
 - **Styling**: Tailwind CSS v4, themed through CSS variables; DTCG tokens in `tokens/`.
@@ -64,7 +64,7 @@ Package manager: **pnpm** (lockfile: `pnpm-lock.yaml`), pinned through Corepack.
 ```bash
 pnpm install          # install deps
 pnpm storybook        # run locally — every component and story on localhost:6006
-pnpm build            # tokens, theme variables, then shadcn build into r/ and r/firebase/
+pnpm build            # tokens, theme variables, the CLI, then adire build into r/ and r/firebase/
 pnpm typecheck        # type check   — used by pr-review to verify fixes
 pnpm check:css        # CSS check (no linter beyond this and Prettier)
 pnpm format           # format (check:format to check only)
@@ -93,7 +93,7 @@ Before committing: `pnpm verify`.
 | Shared internals               | `-shared` suffix            | `paged-shared.tsx`, `modal-shared.tsx`         |
 | Registry items                 | file name; stories `-story` | `search-input`, `search-input-story`           |
 
-This registry deviates from the house PascalCase file rule on purpose: shadcn installs files under their registry names, and kebab-case matches what consumers expect.
+This registry deviates from the house PascalCase file rule on purpose: the CLI installs files under their registry names, and kebab-case matches what consumers expect.
 
 **Identifiers** — names say what they do and what they own: functions are verb-first; hooks are `use*`; booleans read as assertions (`is`/`has`/`can`/`should`); `on*` for callback props. Full standard: the `naming` skill.
 

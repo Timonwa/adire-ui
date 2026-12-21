@@ -1,6 +1,6 @@
 {
-  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "theme-mode-toggle",
+  "type": "registry:ui",
   "title": "Theme mode toggle",
   "description": "The toggle already wired to ThemeModeProvider — the one an app renders. ThemeToggle is deliberately prop-driven and knows nothing about where the mode lives; this binds the two so no app writes that line for itself. Every other prop passes through, so a navbar asks for variant=\"button\" and a settings page takes the default segmented control.",
   "registryDependencies": [
@@ -10,10 +10,9 @@
   "files": [
     {
       "path": "registry/components/theme-mode-toggle.tsx",
-      "content": "\"use client\";\n\nimport { useThemeMode } from \"@/ui/base/theme-mode-provider\";\nimport {\n\tThemeToggle,\n\ttype ThemeToggleProps,\n} from \"@/ui/components/theme-toggle\";\n\nexport type ThemeModeToggleProps = Omit<\n\tThemeToggleProps,\n\t\"mode\" | \"onModeChange\"\n>;\n\n/**\n * The toggle already wired to `ThemeModeProvider` — the one an app renders.\n * `ThemeToggle` is deliberately prop-driven and knows nothing about where the\n * mode lives; this binds the two so no app writes that line for itself.\n *\n * Every other prop passes through, so a navbar asks for `variant=\"button\"` and\n * a settings page takes the default segmented control.\n */\nexport function ThemeModeToggle(props: ThemeModeToggleProps) {\n\tconst { mode, resolvedMode, setMode } = useThemeMode();\n\n\t/* An app that offers light and dark only still has readers whose stored\n\t   choice is \"system\" — the default. Showing what it resolved to keeps the\n\t   control honest about what is on screen, and the first press moves on from\n\t   there; with \"system\" on offer the choice itself is shown. */\n\tconst isOffered = !props.modes || props.modes.includes(mode);\n\n\treturn (\n\t\t<ThemeToggle\n\t\t\tmode={isOffered ? mode : resolvedMode}\n\t\t\tonModeChange={setMode}\n\t\t\t{...props}\n\t\t/>\n\t);\n}\n",
       "type": "registry:ui",
-      "target": "@ui/components/theme-mode-toggle.tsx"
+      "target": "@ui/components/theme-mode-toggle.tsx",
+      "content": "\"use client\";\n\nimport { useThemeMode } from \"@/ui/base/theme-mode-provider\";\nimport {\n\tThemeToggle,\n\ttype ThemeToggleProps,\n} from \"@/ui/components/theme-toggle\";\n\nexport type ThemeModeToggleProps = Omit<\n\tThemeToggleProps,\n\t\"mode\" | \"onModeChange\"\n>;\n\n/**\n * The toggle already wired to `ThemeModeProvider` — the one an app renders.\n * `ThemeToggle` is deliberately prop-driven and knows nothing about where the\n * mode lives; this binds the two so no app writes that line for itself.\n *\n * Every other prop passes through, so a navbar asks for `variant=\"button\"` and\n * a settings page takes the default segmented control.\n */\nexport function ThemeModeToggle(props: ThemeModeToggleProps) {\n\tconst { mode, resolvedMode, setMode } = useThemeMode();\n\n\t/* An app that offers light and dark only still has readers whose stored\n\t   choice is \"system\" — the default. Showing what it resolved to keeps the\n\t   control honest about what is on screen, and the first press moves on from\n\t   there; with \"system\" on offer the choice itself is shown. */\n\tconst isOffered = !props.modes || props.modes.includes(mode);\n\n\treturn (\n\t\t<ThemeToggle\n\t\t\tmode={isOffered ? mode : resolvedMode}\n\t\t\tonModeChange={setMode}\n\t\t\t{...props}\n\t\t/>\n\t);\n}\n"
     }
-  ],
-  "type": "registry:ui"
+  ]
 }

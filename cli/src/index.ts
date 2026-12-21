@@ -2,6 +2,7 @@
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { BuildError, buildRegistry } from "./build.js";
 import { version } from "./version.js";
 
 export const HELP = `adire ${version}
@@ -11,6 +12,10 @@ Install Adire UI's components into your React app.
 Usage:
   npx adire init            set up Adire in this project and install a theme
   npx adire add <items...>  install components, for example: npx adire add button data-table
+
+For maintainers:
+  npx adire build [manifest] [--output r] [--release <version>]
+                            build the registry files from a manifest (default registry.json)
 
 Options:
   -h, --help     show this help
@@ -31,6 +36,8 @@ export async function runCli(argv: string[]): Promise<CliResult> {
 		options: {
 			help: { type: "boolean", short: "h" },
 			version: { type: "boolean", short: "v" },
+			output: { type: "string", short: "o" },
+			release: { type: "string" },
 		},
 	});
 	const [command] = positionals;
@@ -39,6 +46,9 @@ export async function runCli(argv: string[]): Promise<CliResult> {
 	if (values.help || command === undefined || command === "help") {
 		return { code: 0, output: HELP };
 	}
+	if (command === "build") {
+		return runBuild(positionals[1], values.output, values.release);
+	}
 	if (command === "init" || command === "add") {
 		return { code: 1, output: `adire ${command} isn't available yet.\n` };
 	}
@@ -46,6 +56,29 @@ export async function runCli(argv: string[]): Promise<CliResult> {
 		code: 1,
 		output: `Unknown command "${command}".\n\n${HELP}`,
 	};
+}
+
+function runBuild(
+	manifest: unknown,
+	output: unknown,
+	release: unknown,
+): CliResult {
+	try {
+		const result = buildRegistry({
+			root: process.cwd(),
+			manifest: typeof manifest === "string" ? manifest : "registry.json",
+			output: typeof output === "string" ? output : "r",
+			...(typeof release === "string" ? { release } : {}),
+		});
+		return {
+			code: 0,
+			output: `Built ${result.items} items into ${result.outputDir}/.\n`,
+		};
+	} catch (error) {
+		if (error instanceof BuildError)
+			return { code: 1, output: `${error.message}\n` };
+		throw error;
+	}
 }
 
 /* Runs only when executed as the bin, not when a test imports it. Compared by real path,

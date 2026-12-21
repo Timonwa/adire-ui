@@ -8,7 +8,7 @@
 		"node": ">=22"
 	},
 	"scripts": {
-		"build": "node scripts/build-tokens.mjs && node scripts/build-token-types.mjs && node scripts/build-theme-variables.mjs && node scripts/clean-registry-output.mjs && shadcn build --output r && shadcn build registry-firebase/registry.json --output r/firebase",
+		"build": "node scripts/build-tokens.mjs && node scripts/build-token-types.mjs && node scripts/build-theme-variables.mjs && pnpm --filter adire build && node cli/dist/index.js build && node cli/dist/index.js build registry-firebase/registry.json --output r/firebase",
 		"check:css": "bash scripts/check-css.sh",
 		"verify": "pnpm typecheck && pnpm check:format && pnpm check:css && pnpm check:theme && pnpm check:contrast && pnpm build && pnpm test",
 		"check:contrast": "node registry/scripts/check-contrast.mjs registry/styles/themes/*.css",
@@ -42,7 +42,6 @@
 		"react": "^19.2.8",
 		"react-dom": "^19.2.8",
 		"react-photo-album": "^3.6.1",
-		"shadcn": "^4.21.0",
 		"storybook": "^10.5.8",
 		"tailwind-merge": "^3.6.0",
 		"tailwindcss": "^4.3.3",
