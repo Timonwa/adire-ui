@@ -57,9 +57,8 @@ pnpm storybook   # every component and its stories, on localhost:6006
 
 - Every type an exported component, prop type or function uses is exported too, so a consumer can build on it rather than re-declare it.
 - A prop that takes a set of words, such as `"start" | "end"`, uses a named, exported type.
-- No shipped `.ts` or `.tsx` file starts with a comment: the shadcn CLI deletes every comment above a file's first line of code.
 - Every file under `registry/` is shipped by an item in the manifest, and every item's dependencies resolve.
-- `adire.css` only imports files an install puts beside it, and no item installs the app's own stylesheet.
+- `styles.css` only imports files an install puts beside it, each theme ships only its own file, and no item installs the app's own stylesheet.
 - Nothing in `base/` imports from `components/`.
 
 **Themes and classes**

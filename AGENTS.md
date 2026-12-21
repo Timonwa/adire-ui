@@ -35,7 +35,7 @@ Language / framework standards (bucket A — enforced everywhere, detail in the 
 registry/base/        single-element components, each with a .stories.tsx beside it
 registry/components/  composed components, the *-shared.tsx files they share, and the *-firebase twins
 registry/lib/         cn.ts and scales.ts (the shared prop vocabularies and ladders)
-registry/styles/      adire.css, base/typography/forms/prose/utilities CSS, and themes/
+registry/styles/      styles.css (the entry), themes.css, base/typography/forms/prose/utilities CSS, and themes/
 registry/scripts/     the opt-in theme checks, shipped as @adire/theme-checks
 registry.json         the @adire manifest: every installable item, its files and dependencies
 cli/                  the adire CLI (npx adire init/add): its own package, TypeScript, no runtime dependencies
@@ -54,7 +54,7 @@ Conventions:
 
 - **Tiers** are `base/` (one element) and `components/` (built from others). They stay separate everywhere: in the repo, at install (`<ui alias>/base/`, `<ui alias>/components/` — `src/ui/…` with `"ui": "@/ui"`), in imports, in Storybook (Base, then Components, each by group) and in the docs. `blocks` is kept for page sections and `templates` for whole pages, when they exist.
 - **Files are kebab-case** and sit flat in their tier: `search-input.tsx` with `search-input.stories.tsx`, and a `.test.ts` only where there is logic to test.
-- **Install targets** are aliases the consuming app defines: `@ui/base/…`, `@ui/components/…`, `@lib/…`, and `~/src/styles/…`. Inside the repo, `tsconfig.json` maps `@/lib/utils/cn` and `@/lib/utils/scales` to `registry/lib/`, and `@/ui/*` to `registry/`.
+- **Install locations** come from the file's path, not the manifest: `registry/base/` → the app's `ui/base/`, `registry/components/` → `ui/components/`, `registry/lib/` → `lib/utils/`, `registry/styles/` → an `adire/` folder beside the app's stylesheet. The app's folders and import aliases are in its `adire.json`. Inside the repo, `tsconfig.json` maps `@/lib/utils/cn` and `@/lib/utils/scales` to `registry/lib/`, and `@/ui/*` to `registry/`.
 - The `code-structure` / `scaffold-*` skills describe apps, not this registry; don't apply their app layout here.
 
 ## Setup & Commands
@@ -105,7 +105,7 @@ Import order: React first, then external packages, then internal aliases (`@/lib
 - Class names must be written out in full: `"rounded-md"` compiles, `` `rounded-${size}` `` does not. Put per-size or per-variant class maps in `registry/lib/scales.ts` when more than one component uses them.
 - Themes live in `registry/styles/themes/`; `template.css` is the grayscale starting point for a new one. Every theme declares every variable in `registry/scripts/theme-variables.json`.
 - Dark mode is class-based, set by `ThemeScript` before first paint.
-- Consumers never edit Adire's CSS. Their own stylesheet (no item installs it) imports Tailwind, then `adire.css` — the `styles` item adds that one import through its `css` field, once — then their `overrides.css`. Don't ship an `overrides.css`, and never target the app's stylesheet with a file.
+- Consumers never edit Adire's CSS. Their own stylesheet (no item installs it) imports Tailwind, then `adire/styles.css` — `adire init` adds that one line, once, right after Tailwind — then their `overrides.css`. Each theme item ships only its theme file; `themes.css` (in `styles`) names the active one. Don't ship an `overrides.css`, and never target the app's stylesheet with a file.
 
 ## Routing
 
@@ -178,7 +178,7 @@ None — components take their text as props; stories hold the only copy.
 
 ## Testing & Stories
 
-- **Tests** — `tests/` checks the registry contracts (every file shipped, dependencies resolve, no shipped file opens with a comment, `adire.css` imports only what installs beside it, no item installs the app's stylesheet), stories, themes, tokens, and that every themed class exists in compiled CSS. Components with logic get a `.test.ts` beside them. Prove behaviour with negative checks too, so a broken component can't pass.
+- **Tests** — `tests/` checks the registry contracts (every file shipped, dependencies resolve, `styles.css` imports only what installs beside it, each theme ships only its own file, no item installs the app's stylesheet), stories, themes, tokens, and that every themed class exists in compiled CSS. Components with logic get a `.test.ts` beside them. Prove behaviour with negative checks too, so a broken component can't pass.
 - **Storybook** — CSF3 + TS (`satisfies Meta<…>`, `type Story = StoryObj<typeof meta>`), with `component` and `argTypes`. Titles are `Base/<Group>/<Name>` or `Components/<Group>/<Name>` (Disclosure, Display, Feedback, Forms, Navigation, Overlay). The first story is `Default`; every story has a doc comment. Variation stories go above the `Accessibility` divider, `play`-only behaviour stories below. Use the `scales.ts` ladders (`SIZES`, `TONES`, `RADIUS_STEPS`) instead of writing steps out. A component's story and its `-story` registry item ship in the same change. See `storybook-setup` / `storybook-story-writing`.
 
 ## Commit Messages
@@ -214,7 +214,6 @@ type(scope): subject
 - Disable TypeScript strict mode or linter rules
 - Remove existing comments unless factually wrong
 - Hand-edit `r/` or `tokens/` — run `pnpm build`
-- Start a shipped `.ts` / `.tsx` file with a comment — the shadcn CLI strips everything above the first line of code
 - Assume Next.js (or any framework) in code, comments, registry descriptions or docs — give the general case, with a framework only as an example
 - Mention Firebase in the library's README, CONTRIBUTING or docs
 
@@ -234,7 +233,6 @@ User guides live in `docs/`, starting at [docs/index.md](docs/index.md): getting
 ## Troubleshooting
 
 - A themed class renders nothing → it was built from a template string; write the class out in full, or add a map to `scales.ts`.
-- A component's opening comment vanished after install → the CLI strips comments above the first line of code; move it below the imports.
 - A `hover:` check passes in a story but the component is broken → synthetic hover doesn't trigger CSS `:hover`; assert on computed styles or class names instead.
 - Escape doesn't close a native `<dialog>` in a test → a simulated Escape doesn't fire the native cancel; call the close path directly.
 - `pnpm test` fails on themes after editing CSS → run `pnpm build` first so the theme variables and Storybook themes regenerate.

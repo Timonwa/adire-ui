@@ -6,50 +6,43 @@
 			"name": "styles",
 			"type": "registry:item",
 			"title": "Styles",
-			"description": "The house stylesheet structure \u2014 adire.css importing themes.css (which theme is active), base, typography, prose (a `prose` class for markdown and CMS content, emitted only where used), forms (native controls on brand), animations, utilities, and components. Installed by whichever theme you add. Your app imports adire.css from its own stylesheet, which no item installs, so no install can rewrite your CSS; put your overrides after that import.",
-			"css": {
-				"@import \"./adire.css\"": {}
-			},
+			"description": "The house stylesheet structure \u2014 styles.css importing themes.css (which theme is active), base, typography, prose (a `prose` class for markdown and CMS content, emitted only where used), forms (native controls on brand), animations, utilities, and components. Installed with every theme. Your app's own stylesheet imports styles.css (adire init adds the line, right after Tailwind); no item installs your stylesheet, so no install can rewrite your CSS. Put your overrides after that import.",
 			"files": [
 				{
-					"path": "registry/styles/adire.css",
-					"type": "registry:file",
-					"target": "~/src/styles/adire.css"
+					"path": "registry/styles/styles.css",
+					"type": "registry:file"
+				},
+				{
+					"path": "registry/styles/themes.css",
+					"type": "registry:file"
 				},
 				{
 					"path": "registry/styles/base.css",
-					"type": "registry:file",
-					"target": "~/src/styles/base.css"
+					"type": "registry:file"
 				},
 				{
 					"path": "registry/styles/typography.css",
-					"type": "registry:file",
-					"target": "~/src/styles/typography.css"
+					"type": "registry:file"
 				},
 				{
 					"path": "registry/styles/prose.css",
-					"type": "registry:file",
-					"target": "~/src/styles/prose.css"
+					"type": "registry:file"
 				},
 				{
 					"path": "registry/styles/forms.css",
-					"type": "registry:file",
-					"target": "~/src/styles/forms.css"
+					"type": "registry:file"
 				},
 				{
 					"path": "registry/styles/animations.css",
-					"type": "registry:file",
-					"target": "~/src/styles/animations.css"
+					"type": "registry:file"
 				},
 				{
 					"path": "registry/styles/utilities.css",
-					"type": "registry:file",
-					"target": "~/src/styles/utilities.css"
+					"type": "registry:file"
 				},
 				{
 					"path": "registry/styles/components.css",
-					"type": "registry:file",
-					"target": "~/src/styles/components.css"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -59,12 +52,10 @@
 			"title": "Theme: Template",
 			"description": "A working neutral to build your own theme from \u2014 grey ramps, mid-scale seeds, every token a theme must declare. Rename it, point themes.css at it, change values.",
 			"registryDependencies": ["@adire/styles"],
-			"docs": "Stylesheets landed in `src/styles/` \u2014 the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThe install added one line to your stylesheet (the file `tailwind.css` names in components.json), after your other imports, and only if it wasn't there already:\n\n    @import \"./adire.css\";\n\nKeep it right after `@import \"tailwindcss\";` and put your own CSS after it. Nothing else of yours is ever changed. Load your stylesheet once, in your root layout or entry file.",
 			"files": [
 				{
 					"path": "registry/styles/themes/template.css",
-					"type": "registry:file",
-					"target": "~/src/styles/themes/template.css"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -76,18 +67,15 @@
 			"files": [
 				{
 					"path": "registry/scripts/check-theme.mjs",
-					"type": "registry:file",
-					"target": "~/scripts/adire/check-theme.mjs"
+					"type": "registry:file"
 				},
 				{
 					"path": "registry/scripts/check-contrast.mjs",
-					"type": "registry:file",
-					"target": "~/scripts/adire/check-contrast.mjs"
+					"type": "registry:file"
 				},
 				{
 					"path": "registry/scripts/theme-variables.json",
-					"type": "registry:file",
-					"target": "~/scripts/adire/theme-variables.json"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -99,17 +87,10 @@
 			"files": [
 				{
 					"path": "registry/styles/themes/lilac.css",
-					"type": "registry:file",
-					"target": "~/src/styles/themes/lilac.css"
-				},
-				{
-					"path": "registry/styles/themes.css",
-					"type": "registry:file",
-					"target": "~/src/styles/themes.css"
+					"type": "registry:file"
 				}
 			],
-			"registryDependencies": ["@adire/styles"],
-			"docs": "Stylesheets landed in `src/styles/` \u2014 the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThe install added one line to your stylesheet (the file `tailwind.css` names in components.json), after your other imports, and only if it wasn't there already:\n\n    @import \"./adire.css\";\n\nKeep it right after `@import \"tailwindcss\";` and put your own CSS after it. Nothing else of yours is ever changed. Load your stylesheet once, in your root layout or entry file."
+			"registryDependencies": ["@adire/styles"]
 		},
 		{
 			"name": "theme-ocean",
@@ -119,17 +100,10 @@
 			"files": [
 				{
 					"path": "registry/styles/themes/ocean.css",
-					"type": "registry:file",
-					"target": "~/src/styles/themes/ocean.css"
-				},
-				{
-					"path": "registry/styles/active/ocean.css",
-					"type": "registry:file",
-					"target": "~/src/styles/themes.css"
+					"type": "registry:file"
 				}
 			],
-			"registryDependencies": ["@adire/styles"],
-			"docs": "Stylesheets landed in `src/styles/` \u2014 the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThe install added one line to your stylesheet (the file `tailwind.css` names in components.json), after your other imports, and only if it wasn't there already:\n\n    @import \"./adire.css\";\n\nKeep it right after `@import \"tailwindcss\";` and put your own CSS after it. Nothing else of yours is ever changed. Load your stylesheet once, in your root layout or entry file."
+			"registryDependencies": ["@adire/styles"]
 		},
 		{
 			"name": "theme-ember",
@@ -139,17 +113,10 @@
 			"files": [
 				{
 					"path": "registry/styles/themes/ember.css",
-					"type": "registry:file",
-					"target": "~/src/styles/themes/ember.css"
-				},
-				{
-					"path": "registry/styles/active/ember.css",
-					"type": "registry:file",
-					"target": "~/src/styles/themes.css"
+					"type": "registry:file"
 				}
 			],
-			"registryDependencies": ["@adire/styles"],
-			"docs": "Stylesheets landed in `src/styles/` \u2014 the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThe install added one line to your stylesheet (the file `tailwind.css` names in components.json), after your other imports, and only if it wasn't there already:\n\n    @import \"./adire.css\";\n\nKeep it right after `@import \"tailwindcss\";` and put your own CSS after it. Nothing else of yours is ever changed. Load your stylesheet once, in your root layout or entry file."
+			"registryDependencies": ["@adire/styles"]
 		},
 		{
 			"name": "theme-slate",
@@ -159,17 +126,10 @@
 			"files": [
 				{
 					"path": "registry/styles/themes/slate.css",
-					"type": "registry:file",
-					"target": "~/src/styles/themes/slate.css"
-				},
-				{
-					"path": "registry/styles/active/slate.css",
-					"type": "registry:file",
-					"target": "~/src/styles/themes.css"
+					"type": "registry:file"
 				}
 			],
-			"registryDependencies": ["@adire/styles"],
-			"docs": "Stylesheets landed in `src/styles/` \u2014 the CLI cannot read where your project keeps its CSS, so that path is fixed. If your code lives at the root instead, move the folder to `styles/` and point `tailwind.css` in components.json at it, or imports will not resolve.\n\nThe install added one line to your stylesheet (the file `tailwind.css` names in components.json), after your other imports, and only if it wasn't there already:\n\n    @import \"./adire.css\";\n\nKeep it right after `@import \"tailwindcss\";` and put your own CSS after it. Nothing else of yours is ever changed. Load your stylesheet once, in your root layout or entry file."
+			"registryDependencies": ["@adire/styles"]
 		},
 		{
 			"name": "cn",
@@ -180,8 +140,7 @@
 			"files": [
 				{
 					"path": "registry/lib/cn.ts",
-					"type": "registry:lib",
-					"target": "@lib/utils/cn.ts"
+					"type": "registry:lib"
 				}
 			]
 		},
@@ -193,8 +152,7 @@
 			"files": [
 				{
 					"path": "registry/lib/scales.ts",
-					"type": "registry:lib",
-					"target": "@lib/utils/scales.ts"
+					"type": "registry:lib"
 				}
 			]
 		},
@@ -206,8 +164,7 @@
 			"files": [
 				{
 					"path": "registry/lib/number.ts",
-					"type": "registry:lib",
-					"target": "@lib/utils/number.ts"
+					"type": "registry:lib"
 				}
 			]
 		},
@@ -220,8 +177,7 @@
 			"files": [
 				{
 					"path": "registry/base/avatar.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/avatar.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -234,8 +190,7 @@
 			"files": [
 				{
 					"path": "registry/base/badge.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/badge.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -248,8 +203,7 @@
 			"files": [
 				{
 					"path": "registry/base/bullet-list.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/bullet-list.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -262,8 +216,7 @@
 			"files": [
 				{
 					"path": "registry/base/checkbox.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/checkbox.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -276,8 +229,7 @@
 			"files": [
 				{
 					"path": "registry/base/chip.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/chip.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -290,8 +242,7 @@
 			"files": [
 				{
 					"path": "registry/base/dual-toggle.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/dual-toggle.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -304,8 +255,7 @@
 			"files": [
 				{
 					"path": "registry/base/external-link.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/external-link.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -318,8 +268,7 @@
 			"files": [
 				{
 					"path": "registry/base/gradient.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/gradient.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -332,8 +281,7 @@
 			"files": [
 				{
 					"path": "registry/base/icon-badge.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/icon-badge.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -351,8 +299,7 @@
 			"files": [
 				{
 					"path": "registry/base/icon-button.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/icon-button.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -365,8 +312,7 @@
 			"files": [
 				{
 					"path": "registry/base/image.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/image.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -379,8 +325,7 @@
 			"files": [
 				{
 					"path": "registry/base/input.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/input.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -393,8 +338,7 @@
 			"files": [
 				{
 					"path": "registry/base/label.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/label.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -407,8 +351,7 @@
 			"files": [
 				{
 					"path": "registry/base/overlay.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/overlay.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -421,8 +364,7 @@
 			"files": [
 				{
 					"path": "registry/base/progress-bar.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/progress-bar.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -435,8 +377,7 @@
 			"files": [
 				{
 					"path": "registry/base/radio.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/radio.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -449,8 +390,7 @@
 			"files": [
 				{
 					"path": "registry/base/select.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/select.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -463,8 +403,7 @@
 			"files": [
 				{
 					"path": "registry/base/separator.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/separator.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -477,8 +416,7 @@
 			"files": [
 				{
 					"path": "registry/base/skeleton.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/skeleton.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -491,8 +429,7 @@
 			"files": [
 				{
 					"path": "registry/base/spinner.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/spinner.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -505,8 +442,7 @@
 			"files": [
 				{
 					"path": "registry/base/swatch-picker.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/swatch-picker.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -519,8 +455,7 @@
 			"files": [
 				{
 					"path": "registry/base/switch.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/switch.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -533,8 +468,7 @@
 			"files": [
 				{
 					"path": "registry/base/tag.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/tag.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -547,8 +481,7 @@
 			"files": [
 				{
 					"path": "registry/base/textarea.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/textarea.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -560,8 +493,7 @@
 			"files": [
 				{
 					"path": "registry/base/theme-script.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/theme-script.tsx"
+					"type": "registry:ui"
 				}
 			],
 			"registryDependencies": []
@@ -580,8 +512,7 @@
 			"files": [
 				{
 					"path": "registry/base/button.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/button.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -594,8 +525,7 @@
 			"files": [
 				{
 					"path": "registry/components/accordion.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/accordion.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -612,8 +542,7 @@
 			"files": [
 				{
 					"path": "registry/components/alert.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/alert.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -626,8 +555,7 @@
 			"files": [
 				{
 					"path": "registry/components/breadcrumbs.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/breadcrumbs.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -640,8 +568,7 @@
 			"files": [
 				{
 					"path": "registry/components/segmented-control.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/segmented-control.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -654,8 +581,7 @@
 			"files": [
 				{
 					"path": "registry/components/tabs.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/tabs.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -668,8 +594,7 @@
 			"files": [
 				{
 					"path": "registry/components/tabs-shared.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/tabs-shared.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -686,8 +611,7 @@
 			"files": [
 				{
 					"path": "registry/components/tabs-nav.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/tabs-nav.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -700,8 +624,7 @@
 			"files": [
 				{
 					"path": "registry/components/card.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/card.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -714,8 +637,7 @@
 			"files": [
 				{
 					"path": "registry/base/link.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/link.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -728,8 +650,7 @@
 			"files": [
 				{
 					"path": "registry/components/cta-banner.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/cta-banner.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -746,8 +667,7 @@
 			"files": [
 				{
 					"path": "registry/components/announcement-banner.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/announcement-banner.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -767,8 +687,7 @@
 			"files": [
 				{
 					"path": "registry/components/data-grid.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/data-grid.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -781,8 +700,7 @@
 			"files": [
 				{
 					"path": "registry/components/avatar-group.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/avatar-group.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -804,8 +722,7 @@
 			"files": [
 				{
 					"path": "registry/components/list-filter-menu.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/list-filter-menu.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -818,8 +735,7 @@
 			"files": [
 				{
 					"path": "registry/base/theme-mode-provider.tsx",
-					"type": "registry:ui",
-					"target": "@ui/base/theme-mode-provider.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -836,8 +752,7 @@
 			"files": [
 				{
 					"path": "registry/base/theme-mode-provider.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/theme-mode-provider.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -850,8 +765,7 @@
 			"files": [
 				{
 					"path": "registry/components/input-select.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/input-select.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -864,8 +778,7 @@
 			"files": [
 				{
 					"path": "registry/components/input-select.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/input-select.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -884,8 +797,7 @@
 			"files": [
 				{
 					"path": "registry/components/password-input.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/password-input.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -898,8 +810,7 @@
 			"files": [
 				{
 					"path": "registry/components/password-input.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/password-input.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -918,8 +829,7 @@
 			"files": [
 				{
 					"path": "registry/components/range-slider.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/range-slider.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -932,8 +842,7 @@
 			"files": [
 				{
 					"path": "registry/components/range-slider.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/range-slider.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -952,8 +861,7 @@
 			"files": [
 				{
 					"path": "registry/components/search-input.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/search-input.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -966,8 +874,7 @@
 			"files": [
 				{
 					"path": "registry/components/search-input.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/search-input.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -985,8 +892,7 @@
 			"files": [
 				{
 					"path": "registry/components/theme-toggle.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/theme-toggle.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -999,8 +905,7 @@
 			"files": [
 				{
 					"path": "registry/components/theme-toggle.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/theme-toggle.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1016,8 +921,7 @@
 			"files": [
 				{
 					"path": "registry/components/theme-mode-toggle.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/theme-mode-toggle.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1035,8 +939,7 @@
 			"files": [
 				{
 					"path": "registry/components/theme-mode-toggle.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/theme-mode-toggle.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1062,8 +965,7 @@
 			"files": [
 				{
 					"path": "registry/components/data-table.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/data-table.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1081,8 +983,7 @@
 			"files": [
 				{
 					"path": "registry/components/paged-shared.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/paged-shared.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1095,8 +996,7 @@
 			"files": [
 				{
 					"path": "registry/components/list-controls-shared.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/list-controls-shared.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1118,8 +1018,7 @@
 			"files": [
 				{
 					"path": "registry/components/data-table-shared.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/data-table-shared.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1132,8 +1031,7 @@
 			"files": [
 				{
 					"path": "registry/components/busy-shared.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/busy-shared.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1146,8 +1044,7 @@
 			"files": [
 				{
 					"path": "registry/components/state-shared.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/state-shared.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1161,8 +1058,7 @@
 			"files": [
 				{
 					"path": "registry/components/dropdown.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/dropdown.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1181,8 +1077,7 @@
 			"files": [
 				{
 					"path": "registry/components/photo-grid.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/photo-grid.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1195,8 +1090,7 @@
 			"files": [
 				{
 					"path": "registry/components/usage-meter.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/usage-meter.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1209,8 +1103,7 @@
 			"files": [
 				{
 					"path": "registry/components/toast.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/toast.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1223,8 +1116,7 @@
 			"files": [
 				{
 					"path": "registry/components/field.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/field.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1237,8 +1129,7 @@
 			"files": [
 				{
 					"path": "registry/components/field-group.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/field-group.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1252,8 +1143,7 @@
 			"files": [
 				{
 					"path": "registry/components/overlay-shared.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/overlay-shared.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1270,8 +1160,7 @@
 			"files": [
 				{
 					"path": "registry/components/modal-shared.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/modal-shared.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1289,8 +1178,7 @@
 			"files": [
 				{
 					"path": "registry/components/popover.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/popover.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1307,8 +1195,7 @@
 			"files": [
 				{
 					"path": "registry/components/tooltip.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/tooltip.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1326,8 +1213,7 @@
 			"files": [
 				{
 					"path": "registry/components/menu.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/menu.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1346,8 +1232,7 @@
 			"files": [
 				{
 					"path": "registry/components/dialog.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/dialog.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1365,8 +1250,7 @@
 			"files": [
 				{
 					"path": "registry/components/modal.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/modal.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1384,8 +1268,7 @@
 			"files": [
 				{
 					"path": "registry/components/drawer.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/drawer.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1399,13 +1282,11 @@
 			"files": [
 				{
 					"path": "registry/components/lightbox.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/lightbox.tsx"
+					"type": "registry:ui"
 				},
 				{
 					"path": "registry/components/lightbox-shared.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/lightbox-shared.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1418,8 +1299,7 @@
 			"files": [
 				{
 					"path": "registry/components/empty-state.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/empty-state.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1432,8 +1312,7 @@
 			"files": [
 				{
 					"path": "registry/components/loading-state.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/loading-state.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1452,8 +1331,7 @@
 			"files": [
 				{
 					"path": "registry/components/error-state.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/error-state.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1471,8 +1349,7 @@
 			"files": [
 				{
 					"path": "registry/components/pagination.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/pagination.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1485,8 +1362,7 @@
 			"files": [
 				{
 					"path": "registry/components/stepper.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/stepper.tsx"
+					"type": "registry:ui"
 				}
 			]
 		},
@@ -1499,8 +1375,7 @@
 			"files": [
 				{
 					"path": "registry/base/button.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/button.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1513,8 +1388,7 @@
 			"files": [
 				{
 					"path": "registry/base/avatar.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/avatar.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1527,8 +1401,7 @@
 			"files": [
 				{
 					"path": "registry/base/badge.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/badge.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1541,8 +1414,7 @@
 			"files": [
 				{
 					"path": "registry/base/bullet-list.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/bullet-list.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1555,8 +1427,7 @@
 			"files": [
 				{
 					"path": "registry/base/checkbox.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/checkbox.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1569,8 +1440,7 @@
 			"files": [
 				{
 					"path": "registry/base/chip.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/chip.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1583,8 +1453,7 @@
 			"files": [
 				{
 					"path": "registry/base/external-link.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/external-link.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1597,8 +1466,7 @@
 			"files": [
 				{
 					"path": "registry/base/gradient.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/gradient.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1611,8 +1479,7 @@
 			"files": [
 				{
 					"path": "registry/base/icon-badge.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/icon-badge.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1625,8 +1492,7 @@
 			"files": [
 				{
 					"path": "registry/base/icon-button.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/icon-button.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1639,8 +1505,7 @@
 			"files": [
 				{
 					"path": "registry/base/image.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/image.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1653,8 +1518,7 @@
 			"files": [
 				{
 					"path": "registry/base/input.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/input.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1667,8 +1531,7 @@
 			"files": [
 				{
 					"path": "registry/base/label.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/label.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1681,8 +1544,7 @@
 			"files": [
 				{
 					"path": "registry/base/overlay.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/overlay.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1695,8 +1557,7 @@
 			"files": [
 				{
 					"path": "registry/base/progress-bar.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/progress-bar.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1709,8 +1570,7 @@
 			"files": [
 				{
 					"path": "registry/base/radio.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/radio.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1723,8 +1583,7 @@
 			"files": [
 				{
 					"path": "registry/base/select.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/select.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1737,8 +1596,7 @@
 			"files": [
 				{
 					"path": "registry/base/separator.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/separator.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1751,8 +1609,7 @@
 			"files": [
 				{
 					"path": "registry/base/skeleton.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/skeleton.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1765,8 +1622,7 @@
 			"files": [
 				{
 					"path": "registry/base/spinner.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/spinner.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1779,8 +1635,7 @@
 			"files": [
 				{
 					"path": "registry/base/swatch-picker.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/swatch-picker.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1793,8 +1648,7 @@
 			"files": [
 				{
 					"path": "registry/base/switch.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/switch.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1807,8 +1661,7 @@
 			"files": [
 				{
 					"path": "registry/base/dual-toggle.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/dual-toggle.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1821,8 +1674,7 @@
 			"files": [
 				{
 					"path": "registry/base/tag.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/tag.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1835,8 +1687,7 @@
 			"files": [
 				{
 					"path": "registry/base/textarea.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/textarea.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1849,8 +1700,7 @@
 			"files": [
 				{
 					"path": "registry/components/accordion.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/accordion.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1863,8 +1713,7 @@
 			"files": [
 				{
 					"path": "registry/components/alert.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/alert.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1877,8 +1726,7 @@
 			"files": [
 				{
 					"path": "registry/components/breadcrumbs.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/breadcrumbs.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1891,8 +1739,7 @@
 			"files": [
 				{
 					"path": "registry/components/segmented-control.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/segmented-control.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1905,8 +1752,7 @@
 			"files": [
 				{
 					"path": "registry/components/tabs.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/tabs.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1919,8 +1765,7 @@
 			"files": [
 				{
 					"path": "registry/components/tabs-nav.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/tabs-nav.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1938,8 +1783,7 @@
 			"files": [
 				{
 					"path": "registry/components/card.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/card.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1952,8 +1796,7 @@
 			"files": [
 				{
 					"path": "registry/base/link.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/base/link.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1966,8 +1809,7 @@
 			"files": [
 				{
 					"path": "registry/components/cta-banner.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/cta-banner.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -1984,8 +1826,7 @@
 			"files": [
 				{
 					"path": "registry/components/announcement-banner.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/announcement-banner.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2003,8 +1844,7 @@
 			"files": [
 				{
 					"path": "registry/components/data-grid.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/data-grid.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2017,8 +1857,7 @@
 			"files": [
 				{
 					"path": "registry/components/avatar-group.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/avatar-group.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2031,8 +1870,7 @@
 			"files": [
 				{
 					"path": "registry/components/list-filter-menu.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/list-filter-menu.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2050,8 +1888,7 @@
 			"files": [
 				{
 					"path": "registry/components/data-table.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/data-table.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2064,8 +1901,7 @@
 			"files": [
 				{
 					"path": "registry/components/empty-state.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/empty-state.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2078,8 +1914,7 @@
 			"files": [
 				{
 					"path": "registry/components/loading-state.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/loading-state.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2092,8 +1927,7 @@
 			"files": [
 				{
 					"path": "registry/components/error-state.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/error-state.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2106,8 +1940,7 @@
 			"files": [
 				{
 					"path": "registry/components/pagination.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/pagination.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2120,8 +1953,7 @@
 			"files": [
 				{
 					"path": "registry/components/stepper.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/stepper.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2134,8 +1966,7 @@
 			"files": [
 				{
 					"path": "registry/components/dropdown.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/dropdown.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2152,8 +1983,7 @@
 			"files": [
 				{
 					"path": "registry/components/photo-grid.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/photo-grid.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2166,8 +1996,7 @@
 			"files": [
 				{
 					"path": "registry/components/usage-meter.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/usage-meter.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2180,8 +2009,7 @@
 			"files": [
 				{
 					"path": "registry/components/toast.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/toast.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2194,8 +2022,7 @@
 			"files": [
 				{
 					"path": "registry/components/field.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/field.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2212,8 +2039,7 @@
 			"files": [
 				{
 					"path": "registry/components/field-group.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/field-group.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2231,8 +2057,7 @@
 			"files": [
 				{
 					"path": "registry/components/popover.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/popover.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2249,8 +2074,7 @@
 			"files": [
 				{
 					"path": "registry/components/tooltip.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/tooltip.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2263,8 +2087,7 @@
 			"files": [
 				{
 					"path": "registry/components/menu.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/menu.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2277,8 +2100,7 @@
 			"files": [
 				{
 					"path": "registry/components/dialog.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/dialog.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2291,8 +2113,7 @@
 			"files": [
 				{
 					"path": "registry/components/modal.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/modal.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2310,8 +2131,7 @@
 			"files": [
 				{
 					"path": "registry/components/drawer.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/drawer.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		},
@@ -2324,8 +2144,7 @@
 			"files": [
 				{
 					"path": "registry/components/lightbox.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/lightbox.stories.tsx"
+					"type": "registry:file"
 				}
 			]
 		}

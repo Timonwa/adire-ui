@@ -15,8 +15,7 @@
       "files": [
         {
           "path": "registry/components/pagination-firebase.tsx",
-          "type": "registry:ui",
-          "target": "@ui/components/pagination-firebase.tsx"
+          "type": "registry:ui"
         }
       ]
     },
@@ -34,8 +33,7 @@
       "files": [
         {
           "path": "registry/components/paged-firebase-shared.tsx",
-          "type": "registry:ui",
-          "target": "@ui/components/paged-firebase-shared.tsx"
+          "type": "registry:ui"
         }
       ]
     },
@@ -55,8 +53,7 @@
       "files": [
         {
           "path": "registry/components/data-grid-firebase.tsx",
-          "type": "registry:ui",
-          "target": "@ui/components/data-grid-firebase.tsx"
+          "type": "registry:ui"
         }
       ]
     },
@@ -82,8 +79,7 @@
       "files": [
         {
           "path": "registry/components/data-table-firebase.tsx",
-          "type": "registry:ui",
-          "target": "@ui/components/data-table-firebase.tsx"
+          "type": "registry:ui"
         }
       ]
     },
@@ -101,8 +97,7 @@
       "files": [
         {
           "path": "registry/components/data-table-firebase.stories.tsx",
-          "type": "registry:file",
-          "target": "@ui/components/data-table-firebase.stories.tsx"
+          "type": "registry:file"
         }
       ]
     },
@@ -120,8 +115,7 @@
       "files": [
         {
           "path": "registry/components/data-grid-firebase.stories.tsx",
-          "type": "registry:file",
-          "target": "@ui/components/data-grid-firebase.stories.tsx"
+          "type": "registry:file"
         }
       ]
     },
@@ -136,8 +130,7 @@
       "files": [
         {
           "path": "registry/components/pagination-firebase.stories.tsx",
-          "type": "registry:file",
-          "target": "@ui/components/pagination-firebase.stories.tsx"
+          "type": "registry:file"
         }
       ]
     }

@@ -10,7 +10,6 @@
     {
       "path": "registry/base/overlay.tsx",
       "type": "registry:ui",
-      "target": "@ui/base/overlay.tsx",
       "content": "import type { HTMLAttributes } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\n\nexport type OverlayOpacity = \"light\" | \"medium\" | \"dark\";\n\n/* Layered over the theme's --overlay scrim color, so themes tint the dim. */\nconst OPACITIES: Record<OverlayOpacity, string> = {\n\tlight: \"opacity-60\",\n\tmedium: \"opacity-100\",\n\tdark: \"opacity-100 brightness-50\",\n};\n\nexport interface OverlayProps extends HTMLAttributes<HTMLDivElement> {\n\t/** Controls render — returns null when false. */\n\tvisible: boolean;\n\t/** Backdrop blur behind the scrim. */\n\tblur?: boolean;\n\topacity?: OverlayOpacity;\n}\n\n/**\n * Fixed full-viewport scrim behind modals, dialogs, and drawers. Presentation\n * only — the overlay never carries semantics or focus; the dialog on top owns\n * both. Sits on the z-overlay rung so it can never fight other layers.\n */\nexport function Overlay({\n\tvisible,\n\tblur = true,\n\topacity = \"medium\",\n\tclassName,\n\t...props\n}: OverlayProps) {\n\tif (!visible) return null;\n\n\treturn (\n\t\t<div\n\t\t\trole=\"presentation\"\n\t\t\tclassName={cn(\n\t\t\t\t\"fixed inset-0 z-(--z-overlay) bg-overlay motion-safe:animate-fade-in\",\n\t\t\t\tblur && \"backdrop-blur-sm\",\n\t\t\t\tOPACITIES[opacity],\n\t\t\t\tclassName,\n\t\t\t)}\n\t\t\t{...props}\n\t\t/>\n\t);\n}\n"
     }
   ]
