@@ -36,7 +36,6 @@ registry/base/        single-element components, each with a .stories.tsx beside
 registry/components/  composed components, the *-shared.tsx files they share, and the *-firebase twins
 registry/lib/         cn.ts and scales.ts (the shared prop vocabularies and ladders)
 registry/styles/      styles.css (the entry, naming the active theme), base/typography/forms/prose/utilities CSS, and themes/
-registry/scripts/     the opt-in theme checks, shipped as @adire/theme-checks
 registry.json         the @adire manifest: every installable item, its files and dependencies
 cli/                  the adire CLI (npx adire init/add): its own package, TypeScript, no runtime dependencies
 registry-firebase/    the @adire-firebase manifest (registry.json) and its own README
@@ -71,7 +70,7 @@ pnpm format           # format (check:format to check only)
 pnpm test             # Vitest: unit tests and every story in the browser, with Axe
 ```
 
-Also `pnpm check:theme` and `pnpm check:contrast` (every theme declares every variable and passes WCAG AA), and `pnpm verify`, which runs all of the above in order.
+Also `pnpm check:theme` and `pnpm check:contrast` (every theme declares every variable and passes WCAG AA, run through the CLI's `adire check`, the same check apps run), and `pnpm verify`, which runs all of the above in order.
 
 Before committing: `pnpm verify`.
 
@@ -103,7 +102,7 @@ Import order: React first, then external packages, then internal aliases (`@/lib
 
 - Tailwind CSS v4. Style with tokens only — colours, radii, spacing, shadows and durations come from the theme through utilities like `bg-accent` and `rounded-md`, never raw values.
 - Class names must be written out in full: `"rounded-md"` compiles, `` `rounded-${size}` `` does not. Put per-size or per-variant class maps in `registry/lib/scales.ts` when more than one component uses them.
-- Themes live in `registry/styles/themes/`; `template.css` is the grayscale starting point for a new one. Every theme declares every variable in `registry/scripts/theme-variables.json`.
+- Themes live in `registry/styles/themes/`; `template.css` is the grayscale starting point for a new one. Every theme declares every variable in `registry/styles/theme-variables.json`, which `pnpm build` generates from the themes and the styles install, so `adire check` matches the installed version.
 - Dark mode is class-based, set by `ThemeScript` before first paint.
 - Consumers never edit Adire's CSS. Their own stylesheet (no item installs it) imports Tailwind, then `adire/styles.css` — `adire init` adds that one line, once, right after Tailwind — then their `overrides.css`. Each theme item ships only its theme file; one line in `styles.css` names the active theme, and the CLI sets it from `adire.json` whenever it writes that file. Don't ship an `overrides.css`, and never target the app's stylesheet with a file.
 

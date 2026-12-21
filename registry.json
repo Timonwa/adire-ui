@@ -39,6 +39,10 @@
 				{
 					"path": "registry/styles/components.css",
 					"type": "registry:file"
+				},
+				{
+					"path": "registry/styles/theme-variables.json",
+					"type": "registry:file"
 				}
 			]
 		},
@@ -51,26 +55,6 @@
 			"files": [
 				{
 					"path": "registry/styles/themes/template.css",
-					"type": "registry:file"
-				}
-			]
-		},
-		{
-			"name": "theme-checks",
-			"type": "registry:item",
-			"title": "Theme checks",
-			"description": "Opt-in: two Node scripts for a theme of your own. check-theme finds a variable the theme left out \u2014 which fails silently, rendering as nothing \u2014 and check-contrast measures every text and UI pair against WCAG AA in light and dark. Nothing depends on this item, so it installs only when asked for. Run them with node scripts/adire/check-theme.mjs and node scripts/adire/check-contrast.mjs; each checks src/styles/themes by default, or the paths you pass.",
-			"files": [
-				{
-					"path": "registry/scripts/check-theme.mjs",
-					"type": "registry:file"
-				},
-				{
-					"path": "registry/scripts/check-contrast.mjs",
-					"type": "registry:file"
-				},
-				{
-					"path": "registry/scripts/theme-variables.json",
 					"type": "registry:file"
 				}
 			]

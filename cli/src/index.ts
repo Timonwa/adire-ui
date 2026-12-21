@@ -5,6 +5,7 @@ import { parseArgs } from "node:util";
 import { BuildError, buildRegistry } from "./build.js";
 import { runAdd } from "./add.js";
 import { runInit } from "./init.js";
+import { runCheck } from "./check.js";
 import { runDiff, runList } from "./status.js";
 import { runTheme } from "./theme.js";
 import { createTerminalIo, type Io } from "./prompt.js";
@@ -20,6 +21,8 @@ Usage:
   npx adire theme [name]    switch the active theme, or list the themes
   npx adire list            what's installed, and what differs from Adire's current version
   npx adire diff [items...] how your installed files differ from Adire's current version
+  npx adire check [theme|contrast] [files...]
+                            check your themes: every variable declared, contrast at WCAG AA
 
 For maintainers:
   npx adire build [manifest] [--output r] [--release <version>]
@@ -83,6 +86,19 @@ export async function runCli(
 				yes: values.yes === true,
 				dryRun: values["dry-run"] === true,
 				overwrite: values.overwrite === true,
+			},
+			io,
+		);
+		return { code, output: "" };
+	}
+	if (command === "check") {
+		const [kind, ...paths] = positionals.slice(1);
+		const isKind = kind === "theme" || kind === "contrast";
+		const code = await runCheck(
+			{
+				cwd: process.cwd(),
+				...(isKind ? { kind } : {}),
+				paths: isKind ? paths : positionals.slice(1),
 			},
 			io,
 		);

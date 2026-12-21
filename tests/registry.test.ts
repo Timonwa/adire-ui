@@ -378,7 +378,7 @@ describe("the opt-in theme checks", () => {
 				declared.add(match[1] as string);
 		}
 		const shippedList = JSON.parse(
-			readFileSync("registry/scripts/theme-variables.json", "utf8"),
+			readFileSync("registry/styles/theme-variables.json", "utf8"),
 		) as string[];
 		expect(shippedList).toEqual([...declared].sort());
 	});
