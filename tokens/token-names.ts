@@ -276,6 +276,7 @@ export type ThemeToken =
   | "--danger-soft-hover"
   | "--danger-strong"
   | "--danger-text"
+  | "--density"
   | "--depth-alpha"
   | "--depth-blur"
   | "--depth-y"
@@ -367,7 +368,6 @@ export type ThemeToken =
   | "--shadow-glass"
   | "--shadow-hover"
   | "--shadow-hue"
-  | "--spacing"
   | "--subtle"
   | "--success"
   | "--success-bg"
@@ -684,6 +684,7 @@ export const THEME_TOKENS: readonly ThemeToken[] = [
   "--danger-soft-hover",
   "--danger-strong",
   "--danger-text",
+  "--density",
   "--depth-alpha",
   "--depth-blur",
   "--depth-y",
@@ -775,7 +776,6 @@ export const THEME_TOKENS: readonly ThemeToken[] = [
   "--shadow-glass",
   "--shadow-hover",
   "--shadow-hue",
-  "--spacing",
   "--subtle",
   "--success",
   "--success-bg",

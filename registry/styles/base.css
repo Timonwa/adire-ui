@@ -4,6 +4,12 @@
    only adds what preflight doesn't. */
 
 @layer base {
+  /* Adire's components space by the theme's --density; the app's own classes, outside
+     them, keep Tailwind's --spacing. Every component names its root with data-slot. */
+  [data-slot] {
+    --spacing: var(--density);
+  }
+
   html {
     /* Stop iOS Safari inflating text in landscape. */
     -webkit-text-size-adjust: 100%;

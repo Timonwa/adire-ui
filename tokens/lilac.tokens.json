@@ -436,7 +436,7 @@
         "$value": "2.002rem"
       }
     },
-    "spacing": {
+    "density": {
       "$type": "dimension",
       "$value": "0.25rem"
     },
@@ -1461,7 +1461,7 @@
         "$value": "2.002rem"
       }
     },
-    "spacing": {
+    "density": {
       "$type": "dimension",
       "$value": "0.25rem"
     },
