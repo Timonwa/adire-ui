@@ -11,8 +11,9 @@ import {
 	size as fitInView,
 } from "@floating-ui/dom";
 import { isValidElement, useEffect, useId, useRef, useState } from "react";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { useMergedRefs } from "@/lib/utils/refs";
 import {
 	DISABLED,
 	FIELD_HEIGHT,
@@ -82,7 +83,7 @@ export interface DropdownItem {
 }
 
 export interface DropdownBaseProps extends Omit<
-	ButtonHTMLAttributes<HTMLButtonElement>,
+	ComponentProps<"button">,
 	"value" | "onChange" | "children"
 > {
 	items: DropdownItem[];
@@ -181,6 +182,7 @@ export function Dropdown({
 	onClick: onTriggerClick,
 	onKeyDown: onTriggerKeyDown,
 	onBlur: onTriggerBlur,
+	ref,
 	...props
 }: DropdownProps) {
 	const autoId = useId();
@@ -190,6 +192,7 @@ export function Dropdown({
 	const sizes = SIZES[size];
 
 	const triggerRef = useRef<HTMLButtonElement>(null);
+	const mergedTriggerRef = useMergedRefs(triggerRef, ref);
 	const panelRef = useRef<HTMLDivElement>(null);
 	const typed = useRef({ query: "", at: 0 });
 
@@ -359,7 +362,7 @@ export function Dropdown({
 			)}
 
 			<button
-				ref={triggerRef}
+				ref={mergedTriggerRef}
 				type="button"
 				id={triggerId}
 				role="combobox"

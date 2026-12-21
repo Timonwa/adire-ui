@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Input } from "@/ui/base/input";
@@ -263,5 +263,16 @@ export const CountFollowsAControlledValue: Story = {
 		await expect(canvas.getByText("10/20")).toBeVisible();
 		await userEvent.click(canvas.getByRole("button", { name: "Reset" }));
 		await expect(canvas.getByText("0/20")).toBeVisible();
+	},
+};
+
+const inputRef = createRef<HTMLInputElement>();
+
+/** A ref reaches the input itself, so an app can focus the field after a failed submit. */
+export const RefReachesTheInput: Story = {
+	render: (args) => <Input {...args} ref={inputRef} />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(inputRef.current).toBe(canvas.getByRole("textbox"));
 	},
 };

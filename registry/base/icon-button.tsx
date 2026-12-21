@@ -1,10 +1,6 @@
 "use client";
 
-import type {
-	AnchorHTMLAttributes,
-	ButtonHTMLAttributes,
-	ElementType,
-} from "react";
+import type { ComponentProps, ElementType } from "react";
 import { cn } from "@/lib/utils/cn";
 import { Link } from "@/ui/base/link";
 import { Spinner } from "@/ui/base/spinner";
@@ -48,11 +44,11 @@ export interface IconButtonCommonProps {
 /** With `href` it renders as an anchor, same as Button. */
 export type IconButtonProps =
 	| (IconButtonCommonProps &
-			Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-label"> & {
+			Omit<ComponentProps<"button">, "aria-label"> & {
 				href?: undefined;
 			})
 	| (IconButtonCommonProps &
-			Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "aria-label"> & {
+			Omit<ComponentProps<"a">, "aria-label"> & {
 				/** Router link for this instance; the default lives in link.tsx. */
 				linkAs?: ElementType;
 				href: string;
@@ -81,11 +77,10 @@ export function IconButton(props: IconButtonProps) {
 	const content = loading ? <Spinner /> : children;
 
 	if (rest.href !== undefined) {
-		const { href, linkAs, ...anchorProps } =
-			rest as AnchorHTMLAttributes<HTMLAnchorElement> & {
-				href: string;
-				linkAs?: ElementType;
-			};
+		const { href, linkAs, ...anchorProps } = rest as ComponentProps<"a"> & {
+			href: string;
+			linkAs?: ElementType;
+		};
 		return (
 			<Link
 				as={linkAs}
@@ -104,7 +99,7 @@ export function IconButton(props: IconButtonProps) {
 		type = "button",
 		disabled,
 		...buttonProps
-	} = rest as ButtonHTMLAttributes<HTMLButtonElement>;
+	} = rest as ComponentProps<"button">;
 	return (
 		<button
 			type={type}

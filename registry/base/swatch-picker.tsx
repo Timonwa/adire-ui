@@ -1,6 +1,6 @@
 "use client";
 
-import type { HTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
 	FOCUS_RING,
@@ -31,7 +31,7 @@ const SIZES: Record<SwatchSize, string> = {
 };
 
 export interface SwatchPickerProps extends Omit<
-	HTMLAttributes<HTMLDivElement>,
+	ComponentProps<"div">,
 	"onChange"
 > {
 	/** Group name for assistive tech ("Label color"). */

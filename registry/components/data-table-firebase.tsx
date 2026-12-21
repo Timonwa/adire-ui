@@ -1,6 +1,6 @@
 "use client";
 
-import type { ElementType, ReactNode, TableHTMLAttributes } from "react";
+import type { ComponentProps, ElementType, ReactNode, Ref } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
 	FOCUS_RING,
@@ -266,7 +266,7 @@ export type DataTableSelection<Row> =
 
 export type DataTableProps<Row> = DataTableBaseProps<Row> &
 	DataTableSelection<Row> &
-	Omit<TableHTMLAttributes<HTMLTableElement>, "children">;
+	Omit<ComponentProps<"table">, "children">;
 
 /**
  * Tabular data in a real `<table>`: a caption that names it, column headers
@@ -864,6 +864,7 @@ export interface DataTableSkeletonProps {
 	/** Reserves the paging bar, so the list does not grow a row on arrival. */
 	pageBar?: boolean;
 	className?: string;
+	ref?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -878,12 +879,17 @@ export function DataTableSkeleton({
 	rowActions = false,
 	pageBar = true,
 	className,
+	ref,
 }: DataTableSkeletonProps) {
 	const sizes = SIZES[size];
 	const fixed = columns.some((column) => column.width);
 
 	return (
-		<div aria-hidden="true" className={cn("overflow-clip", className)}>
+		<div
+			ref={ref}
+			aria-hidden="true"
+			className={cn("overflow-clip", className)}
+		>
 			<div className="max-w-full overflow-x-auto">
 				<table
 					className={cn(

@@ -39,6 +39,9 @@ const config: StorybookConfig = {
 				"@/lib/utils/number": fileURLToPath(
 					new URL("../registry/lib/number.ts", import.meta.url),
 				),
+				"@/lib/utils/refs": fileURLToPath(
+					new URL("../registry/lib/refs.ts", import.meta.url),
+				),
 				"@/ui": fileURLToPath(new URL("../registry", import.meta.url)),
 			},
 		};

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { InputHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { FIELD_HEIGHT, FIELD_TEXT, type Size } from "@/lib/utils/scales";
 
@@ -50,7 +50,7 @@ const SIZES: Record<
 };
 
 export interface InputBaseProps extends Omit<
-	InputHTMLAttributes<HTMLInputElement>,
+	ComponentProps<"input">,
 	"size" | "aria-label"
 > {
 	/** Muted helper line, wired via aria-describedby. */

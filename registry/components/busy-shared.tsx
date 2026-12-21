@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Spinner } from "@/ui/base/spinner";
 import { cn } from "@/lib/utils/cn";
 import type { Size } from "@/lib/utils/scales";
@@ -23,8 +23,7 @@ export interface BusyProps {
 	spinnerSize?: Size;
 }
 
-export interface BusyWrapProps
-	extends BusyProps, HTMLAttributes<HTMLDivElement> {
+export interface BusyWrapProps extends BusyProps, ComponentProps<"div"> {
 	children: ReactNode;
 }
 

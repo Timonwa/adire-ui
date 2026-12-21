@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
+import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
 	TAB_SIZES,
@@ -32,9 +32,7 @@ export interface TabsItem {
 }
 
 export interface TabsProps
-	extends
-		Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue">,
-		TabsAxes {
+	extends Omit<ComponentProps<"div">, "onChange" | "defaultValue">, TabsAxes {
 	items: TabsItem[];
 	/** Accessible name for the tab list — say what the tabs switch between. */
 	label: string;

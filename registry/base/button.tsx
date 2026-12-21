@@ -3,9 +3,8 @@
 import {
 	createContext,
 	use,
-	type AnchorHTMLAttributes,
+	type ComponentProps,
 	type ElementType,
-	type ButtonHTMLAttributes,
 	type ReactNode,
 } from "react";
 import { cn } from "@/lib/utils/cn";
@@ -151,10 +150,9 @@ export interface ButtonCommonProps extends ButtonStyleProps {
 
 /** With `href` the button renders as an anchor, so links never nest a button inside an `<a>`. */
 export type ButtonProps =
+	| (ButtonCommonProps & ComponentProps<"button"> & { href?: undefined })
 	| (ButtonCommonProps &
-			ButtonHTMLAttributes<HTMLButtonElement> & { href?: undefined })
-	| (ButtonCommonProps &
-			AnchorHTMLAttributes<HTMLAnchorElement> & {
+			ComponentProps<"a"> & {
 				href: string;
 				/** Router link for this instance; the default lives in link.tsx. */
 				linkAs?: ElementType;
@@ -195,11 +193,10 @@ export function Button(props: ButtonProps) {
 	);
 
 	if (rest.href !== undefined) {
-		const { href, linkAs, ...anchorProps } =
-			rest as AnchorHTMLAttributes<HTMLAnchorElement> & {
-				href: string;
-				linkAs?: ElementType;
-			};
+		const { href, linkAs, ...anchorProps } = rest as ComponentProps<"a"> & {
+			href: string;
+			linkAs?: ElementType;
+		};
 		return (
 			<Link
 				as={linkAs}
@@ -217,7 +214,7 @@ export function Button(props: ButtonProps) {
 		type = "button",
 		disabled,
 		...buttonProps
-	} = rest as ButtonHTMLAttributes<HTMLButtonElement>;
+	} = rest as ComponentProps<"button">;
 	return (
 		<button
 			type={type}

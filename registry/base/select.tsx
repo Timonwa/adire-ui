@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import type { ReactNode, SelectHTMLAttributes } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { FIELD_HEIGHT, type Size } from "@/lib/utils/scales";
 import { Spinner } from "@/ui/base/spinner";
@@ -51,7 +51,7 @@ const SIZES: Record<
 };
 
 export interface SelectBaseProps extends Omit<
-	SelectHTMLAttributes<HTMLSelectElement>,
+	ComponentProps<"select">,
 	"size" | "aria-label"
 > {
 	/** Muted helper line, wired via aria-describedby. */

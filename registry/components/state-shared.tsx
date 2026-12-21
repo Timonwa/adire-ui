@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
 	LIVE_ROLES,
@@ -85,10 +85,7 @@ const VARIANTS: Record<StateVariant, string> = {
 	dashed: "border border-dashed border-border",
 };
 
-export interface StatePanelProps extends Omit<
-	HTMLAttributes<HTMLDivElement>,
-	"title"
-> {
+export interface StatePanelProps extends Omit<ComponentProps<"div">, "title"> {
 	/** Icon, spinner or illustration above the title. Size it to the panel's size. */
 	media?: ReactNode;
 	title?: ReactNode;

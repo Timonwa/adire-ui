@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 import { clampNumber } from "@/lib/utils/number";
 import { RADII, type Radius, type Size, type Tone } from "@/lib/utils/scales";
@@ -28,7 +28,7 @@ const SIZES: Record<ProgressBarSize, string> = {
 	"3xl": "h-5",
 };
 
-export interface ProgressBarProps extends HTMLAttributes<HTMLDivElement> {
+export interface ProgressBarProps extends ComponentProps<"div"> {
 	/** 0–max; omit for indeterminate (unknown duration). */
 	value?: number;
 	max?: number;

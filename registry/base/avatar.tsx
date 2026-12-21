@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { HTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 import { RADII, type Radius, type Size } from "@/lib/utils/scales";
 
@@ -92,7 +92,7 @@ export function getAvatarToneFromName(
 	return TONE_ORDER[hash % TONE_ORDER.length] ?? "neutral";
 }
 
-export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
+export interface AvatarProps extends ComponentProps<"span"> {
 	/** Image URL — wins over initials while it loads successfully. */
 	src?: string | null;
 	/** Person's name — drives initials, the auto tone, and the default alt text. */

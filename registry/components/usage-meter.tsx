@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { clampNumber, formatNumberWithLocale } from "@/lib/utils/number";
 import { FILL_TONES, type Size, type Tone } from "@/lib/utils/scales";
@@ -29,7 +29,7 @@ const SIZES: Record<
 };
 
 export interface UsageMeterProps extends Omit<
-	HTMLAttributes<HTMLDivElement>,
+	ComponentProps<"div">,
 	"children"
 > {
 	/** How much is used, in the same unit as `limit`. */

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import type { InputHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { Size, Tone } from "@/lib/utils/scales";
 
@@ -85,7 +85,7 @@ const SIZES: Record<
 export type SwitchLabelPlacement = "start" | "end";
 
 export interface SwitchBaseProps extends Omit<
-	InputHTMLAttributes<HTMLInputElement>,
+	ComponentProps<"input">,
 	"size" | "type" | "role" | "aria-label"
 > {
 	/** Muted helper line under the label, wired via aria-describedby. */

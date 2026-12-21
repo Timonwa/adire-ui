@@ -1,4 +1,4 @@
-import type { SVGAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { Size } from "@/lib/utils/scales";
 
@@ -36,7 +36,7 @@ const SIZES: Record<SpinnerSize, string> = {
 	"3xl": "size-12",
 };
 
-export interface SpinnerProps extends SVGAttributes<SVGSVGElement> {
+export interface SpinnerProps extends ComponentProps<"svg"> {
 	tone?: SpinnerTone;
 	size?: SpinnerSize;
 	/**

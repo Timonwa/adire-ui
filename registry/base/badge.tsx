@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
 	LABEL_TONES,
@@ -24,7 +24,7 @@ const SIZES: Record<BadgeSize, string> = {
 	"3xl": "px-5 py-2 text-xl [&_svg]:size-5",
 };
 
-export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
+export interface BadgeProps extends ComponentProps<"span"> {
 	variant?: BadgeVariant;
 	tone?: BadgeTone;
 	size?: BadgeSize;

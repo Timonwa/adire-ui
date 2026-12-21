@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState, type ReactNode } from "react";
+import { createRef, useState, type ReactNode } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Select } from "@/ui/base/select";
 import { Dropdown, type DropdownItem } from "@/ui/components/dropdown";
@@ -495,5 +495,19 @@ export const KeyboardKeepsTheActiveOptionInView: Story = {
 				panel.scrollTop + panel.clientHeight + 1,
 			),
 		);
+	},
+};
+
+const dropdownRef = createRef<HTMLButtonElement>();
+
+/** A ref reaches the trigger, and Escape still hands focus back to it. */
+export const RefReachesTheTrigger: Story = {
+	render: (args) => <Dropdown {...args} ref={dropdownRef} />,
+	play: async ({ canvasElement }) => {
+		const trigger = within(canvasElement).getByRole("combobox");
+		await expect(dropdownRef.current).toBe(trigger);
+		trigger.focus();
+		await userEvent.keyboard("{ArrowDown}{Escape}");
+		await expect(trigger).toHaveFocus();
 	},
 };

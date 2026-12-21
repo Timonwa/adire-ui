@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { createRef } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button, INTERACTIVE_VARIANTS } from "@/ui/base/button";
 import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
@@ -290,5 +291,16 @@ export const KeyboardActivates: Story = {
 		await userEvent.keyboard("{Enter}");
 		await userEvent.keyboard(" ");
 		await expect(args.onClick).toHaveBeenCalledTimes(2);
+	},
+};
+
+const buttonRef = createRef<HTMLButtonElement>();
+
+/** A ref reaches the button element. */
+export const RefReachesTheButton: Story = {
+	render: (args) => <Button ref={buttonRef}>{args.children}</Button>,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(buttonRef.current).toBe(canvas.getByRole("button"));
 	},
 };

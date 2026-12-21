@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { createRef, useState } from "react";
 import {
 	expect,
 	fireEvent,
@@ -558,5 +558,16 @@ export const PanelPaddingKeepsItOpen: Story = {
 		});
 		await expect(args.onClose).not.toHaveBeenCalled();
 		await expect(canvas.getByRole("dialog")).toBeVisible();
+	},
+};
+
+const dialogRef = createRef<HTMLDialogElement>();
+
+/** A ref reaches the `<dialog>` element, and the panel's own ref still opens it. */
+export const RefReachesTheDialog: Story = {
+	render: (args) => <Dialog {...args} open ref={dialogRef} />,
+	play: async () => {
+		await waitFor(() => expect(dialogRef.current?.open).toBe(true));
+		await expect(dialogRef.current?.tagName).toBe("DIALOG");
 	},
 };

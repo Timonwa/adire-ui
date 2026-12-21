@@ -1,4 +1,4 @@
-import type { FieldsetHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { Radius, Size, Tone } from "@/lib/utils/scales";
 
@@ -93,7 +93,7 @@ export interface SegmentedControlOption {
 }
 
 export interface SegmentedControlProps extends Omit<
-	FieldsetHTMLAttributes<HTMLFieldSetElement>,
+	ComponentProps<"fieldset">,
 	"onChange" | "defaultValue"
 > {
 	/** Group name for the legend — say what is being chosen ("Sort by"). */

@@ -1,11 +1,7 @@
 "use client";
 
 import { createContext, useContext, useId } from "react";
-import type {
-	FieldsetHTMLAttributes,
-	InputHTMLAttributes,
-	ReactNode,
-} from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { ACCENT_TONES, type Size, type Tone } from "@/lib/utils/scales";
 
@@ -43,7 +39,7 @@ const RadioGroupContext = createContext<RadioGroupContextValue>({
 export type RadioGroupOrientation = "vertical" | "horizontal";
 
 export interface RadioGroupProps extends Omit<
-	FieldsetHTMLAttributes<HTMLFieldSetElement>,
+	ComponentProps<"fieldset">,
 	"onChange"
 > {
 	/**
@@ -129,7 +125,7 @@ export function RadioGroup({
 }
 
 export interface RadioBaseProps extends Omit<
-	InputHTMLAttributes<HTMLInputElement>,
+	ComponentProps<"input">,
 	"size" | "type" | "aria-label"
 > {
 	/** Muted helper line under the label, wired via aria-describedby. */

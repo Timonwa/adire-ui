@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { ImgHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { RADII, type Radius } from "@/lib/utils/scales";
 
@@ -28,10 +28,7 @@ const FITS: Record<ImageFit, string> = {
 	"scale-down": "object-scale-down",
 };
 
-export interface ImageProps extends Omit<
-	ImgHTMLAttributes<HTMLImageElement>,
-	"alt"
-> {
+export interface ImageProps extends Omit<ComponentProps<"img">, "alt"> {
 	src: string;
 	/** Required — use "" only for purely decorative images. */
 	alt: string;

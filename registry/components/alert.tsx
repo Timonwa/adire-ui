@@ -1,7 +1,8 @@
 "use client";
 
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { useMergedRefs } from "@/lib/utils/refs";
 import {
 	LIVE_ROLES,
 	MESSAGE_TONES,
@@ -110,10 +111,7 @@ const ICON_PATHS: Partial<Record<AlertTone, ReactNode>> = {
 	),
 };
 
-export interface AlertProps extends Omit<
-	HTMLAttributes<HTMLDivElement>,
-	"title"
-> {
+export interface AlertProps extends Omit<ComponentProps<"div">, "title"> {
 	/** Short lead line. Plain text by default — pass headingLevel to make it a heading. */
 	title?: ReactNode;
 	/**
@@ -174,8 +172,13 @@ export function Alert({
 	closeLabel = "Close",
 	className,
 	children,
+	ref,
 	...props
 }: AlertProps) {
+	const mergedRef = useMergedRefs(
+		reveal ? scrollIntoViewOnMount : undefined,
+		ref,
+	);
 	const sizes = SIZES[size];
 	const defaultIcon = ICON_PATHS[tone];
 	const showIcon = icon !== false && (icon || defaultIcon);
@@ -183,7 +186,7 @@ export function Alert({
 
 	return (
 		<div
-			ref={reveal ? scrollIntoViewOnMount : undefined}
+			ref={mergedRef}
 			role={LIVE_ROLES[live]}
 			className={cn(
 				"flex",

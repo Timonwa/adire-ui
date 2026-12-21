@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 import { RADII } from "@/lib/utils/scales";
 import {
@@ -47,7 +47,7 @@ export interface AvatarGroupPerson {
 	alt?: string;
 }
 
-export interface AvatarGroupProps extends HTMLAttributes<HTMLDivElement> {
+export interface AvatarGroupProps extends ComponentProps<"div"> {
 	people: AvatarGroupPerson[];
 	/** Accessible name for the list — "Attendees", "Reviewers". */
 	label: string;

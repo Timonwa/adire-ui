@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { InputHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { IconButton } from "@/ui/base/icon-button";
 import { Spinner } from "@/ui/base/spinner";
 import { Field } from "@/ui/components/field";
@@ -50,7 +50,7 @@ const EYE_OFF_ICON = (
 );
 
 export interface PasswordInputBaseProps extends Omit<
-	InputHTMLAttributes<HTMLInputElement>,
+	ComponentProps<"input">,
 	"type" | "size" | "aria-label"
 > {
 	/** Muted helper line, wired via aria-describedby. */

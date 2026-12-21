@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { createRef } from "react";
 import { expect, fn, spyOn, userEvent, within } from "storybook/test";
 import { Alert } from "@/ui/components/alert";
 import { Button } from "@/ui/base/button";
@@ -340,5 +341,18 @@ export const DangerAnnouncesAssertively: Story = {
 		await expect(canvas.getByRole("alert")).toHaveTextContent(
 			"The palette could not be saved.",
 		);
+	},
+};
+
+const alertRef = createRef<HTMLDivElement>();
+
+/** A ref reaches the alert, and a danger alert still scrolls itself into view. */
+export const RefReachesTheAlert: Story = {
+	args: { tone: "danger", children: "The palette could not be saved." },
+	render: (args) => <Alert {...args} ref={alertRef} />,
+	beforeEach: stubScrollIntoView,
+	play: async ({ canvasElement }) => {
+		await expect(alertRef.current).toBe(canvasElement.firstElementChild);
+		await expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
 	},
 };

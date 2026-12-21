@@ -1,8 +1,9 @@
 import type {
-	AnchorHTMLAttributes,
+	ComponentProps,
 	ElementType,
 	HTMLAttributes,
 	ReactNode,
+	Ref,
 } from "react";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
@@ -63,13 +64,13 @@ export type CardProps = CardOwnProps &
 				href: string;
 				/** Swap in a router link (Next's `Link`) for client-side navigation. */
 				linkAs?: ElementType;
-		  } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">)
+		  } & Omit<ComponentProps<"a">, "href">)
 		| ({
 				href?: undefined;
 				linkAs?: never;
 				/** Semantic element — `article` for standalone content, `li` inside a list. */
 				as?: ElementType;
-		  } & HTMLAttributes<HTMLElement>)
+		  } & HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> })
 	);
 
 /**
@@ -133,7 +134,7 @@ export function Card({
 	);
 }
 
-export interface CardSectionProps extends HTMLAttributes<HTMLDivElement> {
+export interface CardSectionProps extends ComponentProps<"div"> {
 	children?: ReactNode;
 }
 
@@ -180,7 +181,7 @@ export function CardHeader({
 /** h1 is the page title — a card heading never outranks it. */
 export type CardHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
-export interface CardTitleProps extends HTMLAttributes<HTMLHeadingElement> {
+export interface CardTitleProps extends ComponentProps<"h3"> {
 	/** Match the page outline; cards in a list usually sit at the same level. */
 	headingLevel?: CardHeadingLevel;
 	children?: ReactNode;

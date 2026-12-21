@@ -1,11 +1,12 @@
 "use client";
 
 import { useRef } from "react";
-import type { InputHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { IconButton } from "@/ui/base/icon-button";
 import { Spinner } from "@/ui/base/spinner";
 import { Field } from "@/ui/components/field";
 import { cn } from "@/lib/utils/cn";
+import { useMergedRefs } from "@/lib/utils/refs";
 import {
 	FIELD_BUTTON_SIZES,
 	FIELD_HEIGHT,
@@ -47,7 +48,7 @@ const CLEAR_ICON = (
 );
 
 export interface SearchInputBaseProps extends Omit<
-	InputHTMLAttributes<HTMLInputElement>,
+	ComponentProps<"input">,
 	"type" | "size" | "aria-label"
 > {
 	/** Muted helper line, wired via aria-describedby. */
@@ -88,11 +89,13 @@ function SearchControl({
 	value,
 	disabled,
 	className,
+	ref,
 	...props
 }: SearchControlProps) {
 	const hasValue = value !== undefined && String(value).length > 0;
 	const showClear = Boolean(onClear) && hasValue && !loading;
 	const inputRef = useRef<HTMLInputElement>(null);
+	const mergedRef = useMergedRefs(inputRef, ref);
 
 	return (
 		<span className="relative block">
@@ -103,7 +106,7 @@ function SearchControl({
 				{SEARCH_ICON}
 			</span>
 			<input
-				ref={inputRef}
+				ref={mergedRef}
 				type="search"
 				value={value}
 				disabled={disabled}

@@ -1,4 +1,4 @@
-import type { ElementType, HTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ElementType, ReactNode } from "react";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -27,7 +27,7 @@ export interface TabsNavItem {
 }
 
 export interface TabsNavProps
-	extends Omit<HTMLAttributes<HTMLElement>, "children">, TabsAxes {
+	extends Omit<ComponentProps<"nav">, "children">, TabsAxes {
 	items: TabsNavItem[];
 	/** Accessible name for the nav landmark — translate it. */
 	label: string;

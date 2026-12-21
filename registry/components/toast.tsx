@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { IconButton } from "@/ui/base/icon-button";
 import { cn } from "@/lib/utils/cn";
+import { useMergedRefs } from "@/lib/utils/refs";
 import type { Tone } from "@/lib/utils/scales";
 
 /* The tones a toast takes: one per kind of outcome. `satisfies` checks each one is a
@@ -164,6 +165,8 @@ export interface ToasterProps {
 	onDismiss?: (id: string) => void;
 	closeLabel?: string;
 	className?: string;
+	/** Lands on the notifications region. */
+	ref?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -186,6 +189,7 @@ export function Toaster({
 	onDismiss,
 	closeLabel = "Close",
 	className,
+	ref,
 }: ToasterProps) {
 	const fromStore = useSyncExternalStore(subscribe, snapshot, snapshot);
 	const items = controlled ?? fromStore;
@@ -197,6 +201,7 @@ export function Toaster({
 	/* An open modal sits in the browser's top layer, above every z-index. As a popover the
 	   region joins that layer, and re-raising it on each toast lands it above the modal. */
 	const regionRef = useRef<HTMLDivElement>(null);
+	const mergedRef = useMergedRefs(regionRef, ref);
 	useEffect(() => {
 		const region = regionRef.current;
 		if (!region || shown.length === 0) return;
@@ -223,6 +228,7 @@ export function Toaster({
 		   contents, so it has to exist before the first toast arrives. */
 		return (
 			<div
+				ref={ref}
 				role="region"
 				aria-label={label}
 				aria-live="polite"
@@ -233,7 +239,7 @@ export function Toaster({
 
 	return (
 		<div
-			ref={regionRef}
+			ref={mergedRef}
 			popover="manual"
 			role="region"
 			aria-label={label}

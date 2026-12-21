@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 
 export type OverlayOpacity = "light" | "medium" | "dark";
@@ -10,7 +10,7 @@ const OPACITIES: Record<OverlayOpacity, string> = {
 	dark: "opacity-100 brightness-50",
 };
 
-export interface OverlayProps extends HTMLAttributes<HTMLDivElement> {
+export interface OverlayProps extends ComponentProps<"div"> {
 	/** Controls render — returns null when false. */
 	visible: boolean;
 	/** Backdrop blur behind the scrim. */

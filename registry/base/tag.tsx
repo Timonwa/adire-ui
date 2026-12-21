@@ -1,6 +1,6 @@
 "use client";
 
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
 	LABEL_TONES,
@@ -25,7 +25,7 @@ const SIZES: Record<TagSize, { tag: string; close: string }> = {
 	"3xl": { tag: "h-12 gap-2.5 px-5 text-xl", close: "size-6" },
 };
 
-export interface TagProps extends HTMLAttributes<HTMLSpanElement> {
+export interface TagProps extends ComponentProps<"span"> {
 	/** Required: a tag with no content has no accessible name. */
 	children: ReactNode;
 	variant?: TagVariant;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { ElementType, HTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ElementType, ReactNode } from "react";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -90,7 +90,7 @@ export interface BreadcrumbEntry {
 }
 
 export interface BreadcrumbsProps extends Omit<
-	HTMLAttributes<HTMLElement>,
+	ComponentProps<"nav">,
 	"children"
 > {
 	items: BreadcrumbEntry[];

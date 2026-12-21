@@ -1,4 +1,4 @@
-import type { LabelHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { Size } from "@/lib/utils/scales";
 
@@ -14,7 +14,7 @@ const SIZES: Record<LabelSize, string> = {
 	"3xl": "text-xl",
 };
 
-export interface LabelProps extends LabelHTMLAttributes<HTMLLabelElement> {
+export interface LabelProps extends ComponentProps<"label"> {
 	size?: LabelSize;
 	/** Adds the danger * marker (visual only — set required on the control itself). */
 	required?: boolean;

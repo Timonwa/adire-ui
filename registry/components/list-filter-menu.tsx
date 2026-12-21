@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import type { Ref } from "react";
 import { Button } from "@/ui/base/button";
 import { Checkbox } from "@/ui/base/checkbox";
 import { IconButton } from "@/ui/base/icon-button";
@@ -92,6 +93,8 @@ export interface ListFilterMenuProps {
 	ascendingLabel?: string;
 	descendingLabel?: string;
 	resetLabel?: string;
+	/** Lands on the trigger button. */
+	ref?: Ref<HTMLButtonElement>;
 }
 
 /**
@@ -114,6 +117,7 @@ export function ListFilterMenu({
 	ascendingLabel = "Ascending",
 	descendingLabel = "Descending",
 	resetLabel = "Clear filters",
+	ref,
 }: ListFilterMenuProps) {
 	const controlName = useId();
 	const [isOpen, setIsOpen] = useState(false);
@@ -133,6 +137,7 @@ export function ListFilterMenu({
 				trigger === "text" ? (
 					/* The visible text starts the name, so a voice command can say it. */
 					<Button
+						ref={ref}
 						variant="outline"
 						tone="neutral"
 						size="sm"
@@ -151,6 +156,7 @@ export function ListFilterMenu({
 					/* asLabel: the tip is the button's name, so it is not read out twice. */
 					<Tooltip content={triggerName} asLabel>
 						<IconButton
+							ref={ref}
 							label={triggerName}
 							variant="outline"
 							tone="neutral"

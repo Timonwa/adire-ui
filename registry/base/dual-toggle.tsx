@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { FILL_TONES, type Size, type Tone } from "@/lib/utils/scales";
 
@@ -63,7 +63,7 @@ export interface DualToggleOption {
 }
 
 export interface DualToggleProps extends Omit<
-	HTMLAttributes<HTMLDivElement>,
+	ComponentProps<"div">,
 	"onChange"
 > {
 	/** Group name for assistive tech ("Billing period"). */
