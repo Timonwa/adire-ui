@@ -78,6 +78,7 @@ export function FieldGroup({
 
 	return (
 		<fieldset
+			data-slot="field-group"
 			aria-describedby={describedBy}
 			aria-invalid={error ? true : undefined}
 			/* min-w-0 defeats the browser's own `min-inline-size: min-content` on a
@@ -86,13 +87,18 @@ export function FieldGroup({
 			{...props}
 		>
 			<legend
+				data-slot="field-group-label"
 				className={cn("mb-1.5 p-0 font-semibold text-text", sizes.legend)}
 			>
 				{legend}
 			</legend>
 
 			{description && (
-				<p id={descriptionId} className={cn("mb-2 text-muted", sizes.helper)}>
+				<p
+					id={descriptionId}
+					data-slot="field-group-description"
+					className={cn("mb-2 text-muted", sizes.helper)}
+				>
 					{description}
 				</p>
 			)}
@@ -100,6 +106,7 @@ export function FieldGroup({
 			{error && (
 				<p
 					id={errorId}
+					data-slot="field-group-error"
 					/* An error arriving after submit announces itself; the description above
 					   stays where it is. */
 					role="alert"
@@ -110,6 +117,7 @@ export function FieldGroup({
 			)}
 
 			<div
+				data-slot="field-group-content"
 				style={
 					layout === "columns"
 						? {

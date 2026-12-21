@@ -38,6 +38,7 @@ export function ExternalLink({
 }: ExternalLinkProps) {
 	return (
 		<a
+			data-slot="external-link"
 			href={href}
 			target="_blank"
 			rel="noopener noreferrer"
@@ -50,6 +51,7 @@ export function ExternalLink({
 			{announceNewTab && <span className="sr-only"> (opens in new tab)</span>}
 			{!hideIcon && (
 				<svg
+					data-slot="external-link-icon"
 					viewBox="0 0 24 24"
 					fill="none"
 					stroke="currentColor"

@@ -191,6 +191,7 @@ export function PageBar<Item>({
        almost any width, and a bar that stacks the moment it is narrow wastes a row
        for nothing. Whatever wraps keeps its side — the steps stay at the end. */
 		<div
+			data-slot="page-bar"
 			className={cn(
 				"flex flex-wrap items-center justify-between gap-x-4 gap-y-2",
 				className,
@@ -198,7 +199,7 @@ export function PageBar<Item>({
 		>
 			<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
 				{rowsPerPageOptions.length > 0 && (
-					<span className="flex items-center gap-1.5">
+					<span data-slot="page-bar-rows" className="flex items-center gap-1.5">
 						{rowsPerPageLabel}
 						{/* The blocks-tier Dropdown, not a native select: this sits in a bar
                 rather than a form, and the panel needs the top layer to escape
@@ -216,7 +217,11 @@ export function PageBar<Item>({
 						/>
 					</span>
 				)}
-				{rangeText && <p className="tabular-nums">{rangeText}</p>}
+				{rangeText && (
+					<p data-slot="page-bar-count" className="tabular-nums">
+						{rangeText}
+					</p>
+				)}
 			</div>
 
 			<Pagination

@@ -262,6 +262,7 @@ export function RangeSlider({
 		return (
 			<span
 				role="slider"
+				data-slot="range-slider-thumb"
 				tabIndex={disabled ? -1 : 0}
 				aria-label={`${label} ${handle === "low" ? "minimum" : "maximum"}`}
 				aria-orientation="horizontal"
@@ -298,6 +299,7 @@ export function RangeSlider({
 	return (
 		<FieldGroup
 			legend={label}
+			data-slot="range-slider"
 			size={size}
 			disabled={disabled}
 			className={cn("w-full", className)}
@@ -307,6 +309,7 @@ export function RangeSlider({
 				/* Numbers are weak in bidi: without a direction of its own, an RTL page reads
            the pair back to front. */
 				dir="auto"
+				data-slot="range-slider-value"
 				aria-live="off"
 				className={cn("block text-end tabular-nums text-muted", sizes.summary)}
 			>
@@ -319,12 +322,14 @@ export function RangeSlider({
 				className="relative flex h-6 select-none items-center"
 			>
 				<div
+					data-slot="range-slider-track"
 					className={cn(
 						"absolute inset-x-0 rounded-full bg-neutral-soft",
 						sizes.track,
 					)}
 				/>
 				<div
+					data-slot="range-slider-fill"
 					className={cn("absolute rounded-full", sizes.track, FILL_TONES[tone])}
 					style={{
 						insetInlineStart: `${toPercent(low)}%`,

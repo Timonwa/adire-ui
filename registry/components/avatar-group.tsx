@@ -90,15 +90,17 @@ export function AvatarGroup({
 	const remaining = people.length - shown.length;
 
 	return (
-		<div className={className} {...props}>
+		<div data-slot="avatar-group" className={className} {...props}>
 			{/* role="list" survives list-none — Safari drops list semantics without it. */}
 			<ul
+				data-slot="avatar-group-list"
 				role="list"
 				aria-label={label}
 				className="flex list-none items-center"
 			>
 				{shown.map((person, index) => (
 					<li
+						data-slot="avatar-group-item"
 						key={`${person.name}-${index}`}
 						className={cn("shrink-0", index > 0 && OVERLAPS[size])}
 					>
@@ -115,8 +117,12 @@ export function AvatarGroup({
 				))}
 
 				{remaining > 0 && (
-					<li className={cn("shrink-0", OVERLAPS[size])}>
+					<li
+						data-slot="avatar-group-item"
+						className={cn("shrink-0", OVERLAPS[size])}
+					>
 						<span
+							data-slot="avatar-group-count"
 							className={cn(
 								"flex items-center justify-center bg-neutral-soft font-medium text-text ring-2",
 								ringClassName,

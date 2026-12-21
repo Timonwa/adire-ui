@@ -110,6 +110,7 @@ export function Card({
 		const { href, linkAs, ...anchorProps } = rest;
 		return (
 			<Link
+				data-slot="card"
 				as={linkAs}
 				href={href}
 				className={cn(
@@ -128,7 +129,7 @@ export function Card({
 
 	const { as: Element = "div", ...elementProps } = rest;
 	return (
-		<Element className={surface} {...elementProps}>
+		<Element data-slot="card" className={surface} {...elementProps}>
 			{children}
 		</Element>
 	);
@@ -145,6 +146,7 @@ export interface CardSectionProps extends ComponentProps<"div"> {
 export function CardImage({ className, children, ...props }: CardSectionProps) {
 	return (
 		<div
+			data-slot="card-image"
 			className={cn(
 				"-mx-(--card-pad) -mt-(--card-pad) overflow-hidden",
 				className,
@@ -169,11 +171,16 @@ export function CardHeader({
 }: CardHeaderProps) {
 	return (
 		<div
+			data-slot="card-header"
 			className={cn("flex items-start justify-between gap-3", className)}
 			{...props}
 		>
 			<div className="flex min-w-0 flex-col gap-1">{children}</div>
-			{action && <div className="shrink-0">{action}</div>}
+			{action && (
+				<div data-slot="card-actions" className="shrink-0">
+					{action}
+				</div>
+			)}
 		</div>
 	);
 }
@@ -196,6 +203,7 @@ export function CardTitle({
 	const Heading = `h${headingLevel}` as const;
 	return (
 		<Heading
+			data-slot="card-title"
 			/* Inherits size and color so the card's own scale and tone win over the
 			   global heading styles. */
 			className={cn(
@@ -215,7 +223,11 @@ export function CardDescription({
 	...props
 }: CardSectionProps) {
 	return (
-		<p className={cn("text-muted", className)} {...props}>
+		<p
+			data-slot="card-description"
+			className={cn("text-muted", className)}
+			{...props}
+		>
 			{children}
 		</p>
 	);
@@ -223,7 +235,11 @@ export function CardDescription({
 
 export function CardBody({ className, children, ...props }: CardSectionProps) {
 	return (
-		<div className={cn("min-w-0 flex-1", className)} {...props}>
+		<div
+			data-slot="card-body"
+			className={cn("min-w-0 flex-1", className)}
+			{...props}
+		>
 			{children}
 		</div>
 	);
@@ -242,6 +258,7 @@ export function CardFooter({
 }: CardFooterProps) {
 	return (
 		<div
+			data-slot="card-footer"
 			className={cn(
 				"flex flex-wrap items-center gap-2",
 				divided &&

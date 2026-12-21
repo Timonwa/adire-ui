@@ -59,6 +59,7 @@ export function Chip({
 }: ChipProps) {
 	return (
 		<button
+			data-slot="chip"
 			type={type}
 			aria-pressed={selected}
 			className={cn(

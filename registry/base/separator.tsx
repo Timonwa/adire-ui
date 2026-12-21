@@ -38,12 +38,18 @@ export function Separator({
 	if (label && orientation === "horizontal") {
 		return (
 			<div
+				data-slot="separator"
 				className={cn("flex items-center gap-3", className)}
 				{...a11y}
 				{...props}
 			>
 				<span className="h-px flex-1 bg-border" />
-				<span className="shrink-0 text-sm text-subtle">{label}</span>
+				<span
+					data-slot="separator-label"
+					className="shrink-0 text-sm text-subtle"
+				>
+					{label}
+				</span>
 				<span className="h-px flex-1 bg-border" />
 			</div>
 		);
@@ -51,6 +57,7 @@ export function Separator({
 
 	return (
 		<div
+			data-slot="separator"
 			className={cn(
 				"shrink-0 bg-border",
 				orientation === "horizontal"

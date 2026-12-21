@@ -30,7 +30,12 @@ export function Skeleton({
 }: SkeletonProps) {
 	if (shape === "text" && lines && lines > 1) {
 		return (
-			<div aria-hidden="true" className={cn("space-y-2", className)} {...props}>
+			<div
+				data-slot="skeleton"
+				aria-hidden="true"
+				className={cn("space-y-2", className)}
+				{...props}
+			>
 				{Array.from({ length: lines }, (_, i) => (
 					<div
 						key={i}
@@ -43,6 +48,7 @@ export function Skeleton({
 
 	return (
 		<div
+			data-slot="skeleton"
 			aria-hidden="true"
 			className={cn("skeleton", SHAPES[shape], className)}
 			{...props}

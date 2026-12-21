@@ -193,6 +193,7 @@ export function PanelClose({
 }) {
 	return (
 		<IconButton
+			data-slot="panel-close"
 			label={label}
 			variant="ghost"
 			tone="neutral"
@@ -295,6 +296,7 @@ export function ModalPanel({
 			onCancel={(event) => {
 				if (!dismissible || busy) event.preventDefault();
 			}}
+			data-slot="modal-panel"
 			{...dialogProps}
 			className={cn(
 				/* `hidden open:flex`, not plain `flex`: a display utility would override the

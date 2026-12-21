@@ -83,6 +83,7 @@ export function IconButton(props: IconButtonProps) {
 		};
 		return (
 			<Link
+				data-slot="icon-button"
 				as={linkAs}
 				href={href}
 				aria-label={label}
@@ -102,6 +103,7 @@ export function IconButton(props: IconButtonProps) {
 	} = rest as ComponentProps<"button">;
 	return (
 		<button
+			data-slot="icon-button"
 			type={type}
 			aria-label={label}
 			className={classes}

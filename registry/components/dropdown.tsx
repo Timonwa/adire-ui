@@ -119,6 +119,7 @@ const CHEVRON = (
 		strokeLinecap="round"
 		strokeLinejoin="round"
 		aria-hidden="true"
+		data-slot="dropdown-indicator"
 		/* Positioned like Select's, at the logical end so it mirrors in RTL. It
 		   rotates, which a native select cannot do — the one liberty taken here. */
 		className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle transition-transform duration-fast group-aria-expanded:-translate-y-1/2 group-aria-expanded:rotate-180"
@@ -355,6 +356,7 @@ export function Dropdown({
 			{label && (
 				<span
 					id={labelId}
+					data-slot="dropdown-label"
 					className={cn("mb-1.5 block font-medium text-text", sizes.label)}
 				>
 					{label}
@@ -364,6 +366,7 @@ export function Dropdown({
 			<button
 				ref={mergedTriggerRef}
 				type="button"
+				data-slot="dropdown"
 				id={triggerId}
 				role="combobox"
 				aria-haspopup="listbox"
@@ -410,7 +413,10 @@ export function Dropdown({
 				)}
 				{...props}
 			>
-				<span className={cn("truncate", !selected && "text-muted")}>
+				<span
+					data-slot="dropdown-value"
+					className={cn("truncate", !selected && "text-muted")}
+				>
 					{selected ? selected.label : placeholder}
 				</span>
 				{CHEVRON}
@@ -422,6 +428,7 @@ export function Dropdown({
 				ref={panelRef}
 				popover="manual"
 				id={panelId}
+				data-slot="dropdown-panel"
 				role="listbox"
 				aria-labelledby={label ? labelId : undefined}
 				aria-label={label ? undefined : ariaLabel}
@@ -441,6 +448,7 @@ export function Dropdown({
 							id={`${panelId}-${index}`}
 							data-index={index}
 							role="option"
+							data-slot="dropdown-item"
 							aria-selected={isSelected}
 							aria-disabled={item.disabled || undefined}
 							/* Pointer only: focus never leaves the trigger, so the panel needs
@@ -462,14 +470,22 @@ export function Dropdown({
 						>
 							{item.icon}
 							<span className="flex min-w-0 flex-col">
-								<span className="truncate">{item.label}</span>
+								<span data-slot="dropdown-item-label" className="truncate">
+									{item.label}
+								</span>
 								{item.description && (
-									<span className="truncate text-muted text-xs">
+									<span
+										data-slot="dropdown-item-description"
+										className="truncate text-muted text-xs"
+									>
 										{item.description}
 									</span>
 								)}
 							</span>
-							<span className="ms-auto ps-2 text-accent-text">
+							<span
+								data-slot="dropdown-item-indicator"
+								className="ms-auto ps-2 text-accent-text"
+							>
 								{isSelected ? CHECK : null}
 							</span>
 						</div>

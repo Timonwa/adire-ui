@@ -115,7 +115,7 @@ export function DualToggle({
 		/* Each pair is wrapped: peer-* is a sibling selector, so a flat layout
 		   would light up BOTH labels when either radio takes focus. */
 		return (
-			<span className="inline-flex">
+			<span data-slot="dual-toggle-item" className="inline-flex">
 				<input
 					type="radio"
 					id={optionId}
@@ -127,6 +127,7 @@ export function DualToggle({
 					className="peer sr-only"
 				/>
 				<label
+					data-slot="dual-toggle-label"
 					htmlFor={optionId}
 					className={cn(
 						"rounded-sm font-medium transition-colors duration-fast",
@@ -144,6 +145,7 @@ export function DualToggle({
 
 	return (
 		<div
+			data-slot="dual-toggle"
 			role="radiogroup"
 			aria-label={label}
 			className={cn(
@@ -158,6 +160,7 @@ export function DualToggle({
 			    A <span>, not a <button>: tabIndex={-1} still allows CLICK focus, which
 			    would put focus inside an aria-hidden subtree. */}
 			<span
+				data-slot="dual-toggle-track"
 				aria-hidden="true"
 				onClick={
 					disabled
@@ -172,6 +175,7 @@ export function DualToggle({
 				)}
 			>
 				<span
+					data-slot="dual-toggle-thumb"
 					className={cn(
 						"absolute start-0.5 top-0.5 rounded-full bg-surface-raised shadow-1 transition-transform duration-base ease-out-expo",
 						sizes.thumb,

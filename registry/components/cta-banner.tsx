@@ -61,6 +61,7 @@ export function CtaBanner({
 
 	return (
 		<Card
+			data-slot="cta-banner"
 			as="section"
 			variant={variant}
 			tone={tone}
@@ -87,6 +88,7 @@ export function CtaBanner({
 					)}
 				>
 					<Heading
+						data-slot="cta-banner-title"
 						/* Inherits the tone's color; the size axis owns the scale. */
 						className={cn("font-semibold text-inherit", sizes.title)}
 					>
@@ -95,14 +97,21 @@ export function CtaBanner({
 					{description && (
 						/* Full color: faded to 90% it dropped below 4.5:1 on a tint, and the contrast
 						   check reads tokens, so it can't see opacity. */
-						<p className={sizes.description}>{description}</p>
+						<p data-slot="cta-banner-description" className={sizes.description}>
+							{description}
+						</p>
 					)}
 				</div>
 
-				{media && <div className="shrink-0">{media}</div>}
+				{media && (
+					<div data-slot="cta-banner-media" className="shrink-0">
+						{media}
+					</div>
+				)}
 
 				{actions && (
 					<div
+						data-slot="cta-banner-actions"
 						className={cn(
 							"flex flex-wrap items-center gap-2",
 							centered ? "justify-center" : "shrink-0",

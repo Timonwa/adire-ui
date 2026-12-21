@@ -64,6 +64,23 @@ const emailRef = useRef<HTMLInputElement>(null);
 <Input label="Email" ref={emailRef} />;
 ```
 
+## Styling a part from outside
+
+Every component names its parts with a `data-slot` attribute: the component itself (`card`, `dialog`, `search-input`), and its parts as `<component>-<part>` (`card-header`, `dialog-footer`, `input-label`). The slot sits on the element that takes the component's `className` and props. To change one part without a prop for it, select the slot:
+
+```css
+/* overrides.css: tighter card headers inside the sidebar */
+.sidebar [data-slot="card-header"] {
+  padding-block: 0.5rem;
+}
+```
+
+```tsx
+<aside className="*:data-[slot=card]:shadow-none">…</aside>
+```
+
+A component that renders another one inside it keeps that one's own slot: the close button in a `Dialog` is an `icon-button` inside `dialog-header`. Your browser's developer tools show every slot on the page.
+
 ## Types you can build on
 
 Every component exports its props type, and every type those props are built from, so your own code can use them rather than re-declaring a copy that drifts when the component changes:

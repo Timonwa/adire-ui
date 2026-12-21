@@ -102,10 +102,15 @@ export function Field({
 		: children;
 
 	return (
-		<div className={cn("flex flex-col", className)} {...props}>
+		<div
+			data-slot="field"
+			className={cn("flex flex-col", className)}
+			{...props}
+		>
 			{label && (
 				<label
 					htmlFor={only?.props.id ? only.props.id : controlId}
+					data-slot="field-label"
 					className={cn("mb-1.5 font-medium text-text", sizes.label)}
 				>
 					{label}
@@ -123,6 +128,7 @@ export function Field({
 				/* A div, so a description may hold a list or paragraphs of its own. */
 				<div
 					id={descriptionId}
+					data-slot="field-description"
 					className={cn("mt-1.5 text-muted", sizes.helper)}
 				>
 					{description}
@@ -133,6 +139,7 @@ export function Field({
 				   needs that rule most while fixing the error it broke. */
 				<p
 					id={errorId}
+					data-slot="field-error"
 					role="alert"
 					className={cn("mt-1.5 text-danger-text", sizes.helper)}
 				>

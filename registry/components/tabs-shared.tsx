@@ -104,7 +104,7 @@ export function getTabClasses({
  */
 export function TabLabel({ children }: { children: ReactNode }) {
 	return (
-		<span className="grid">
+		<span data-slot="tab-label" className="grid">
 			<span
 				aria-hidden="true"
 				className="invisible col-start-1 row-start-1 font-semibold"
@@ -120,5 +120,9 @@ export function TabLabel({ children }: { children: ReactNode }) {
 export function TabBadge({ children }: { children?: ReactNode }) {
 	if (children == null || children === false) return null;
 	/* Not inline, so the accessible name gets a space: "Inbox 3", not "Inbox3". */
-	return <span className="flex shrink-0">{children}</span>;
+	return (
+		<span data-slot="tab-badge" className="flex shrink-0">
+			{children}
+		</span>
+	);
 }

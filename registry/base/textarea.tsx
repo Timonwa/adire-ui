@@ -129,6 +129,7 @@ export function Textarea({
 		<span className={cn("block", disabled && "opacity-70")}>
 			{label && (
 				<label
+					data-slot="textarea-label"
 					htmlFor={fieldId}
 					className={cn("mb-1.5 block font-medium text-text", sizes.label)}
 				>
@@ -142,6 +143,7 @@ export function Textarea({
 				</label>
 			)}
 			<textarea
+				data-slot="textarea"
 				ref={mergedRef}
 				id={fieldId}
 				rows={rows}
@@ -175,7 +177,11 @@ export function Textarea({
 				>
 					<span className="flex flex-col gap-1">
 						{description && (
-							<span id={descriptionId} className="text-muted">
+							<span
+								data-slot="textarea-description"
+								id={descriptionId}
+								className="text-muted"
+							>
 								{description}
 							</span>
 						)}
@@ -183,13 +189,19 @@ export function Textarea({
 							/* An error that appears after submit must announce itself. The
 							   hint stays put: the rule it states is what the reader needs
 							   most while fixing the error. */
-							<span id={errorId} role="alert" className="text-danger-text">
+							<span
+								data-slot="textarea-error"
+								id={errorId}
+								role="alert"
+								className="text-danger-text"
+							>
 								{error}
 							</span>
 						)}
 					</span>
 					{showCount && (
 						<span
+							data-slot="textarea-count"
 							id={countId}
 							className={cn(
 								"shrink-0 tabular-nums",

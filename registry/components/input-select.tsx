@@ -153,6 +153,7 @@ export function InputSelect({
 	const select = (
 		<span className="relative flex shrink-0">
 			<select
+				data-slot="input-select-select"
 				value={selectValue}
 				defaultValue={
 					selectDefaultValue ??
@@ -212,6 +213,7 @@ export function InputSelect({
 					strokeLinecap="round"
 					strokeLinejoin="round"
 					aria-hidden="true"
+					data-slot="input-select-indicator"
 					className="pointer-events-none absolute end-2 top-1/2 size-[1em] -translate-y-1/2 text-subtle"
 				>
 					<path d="m6 9 6 6 6-6" />
@@ -222,6 +224,7 @@ export function InputSelect({
 
 	const field = (
 		<span
+			data-slot="input-select-field"
 			className={cn(
 				"flex w-full items-stretch overflow-hidden rounded-md border border-border-strong bg-field transition-colors",
 				"focus-within:border-border-focus focus-within:ring-3 focus-within:ring-accent-soft",
@@ -231,6 +234,7 @@ export function InputSelect({
 		>
 			{selectAtStart && select}
 			<input
+				data-slot="input-select"
 				id={inputId}
 				disabled={disabled}
 				required={required}
@@ -250,6 +254,7 @@ export function InputSelect({
 			{label && (
 				<label
 					htmlFor={inputId}
+					data-slot="input-select-label"
 					className={cn("mb-1.5 block font-medium text-text", sizes.label)}
 				>
 					{label}
@@ -265,6 +270,7 @@ export function InputSelect({
 			{description && (
 				<span
 					id={descriptionId}
+					data-slot="input-select-description"
 					className={cn("mt-1.5 block text-muted", sizes.helper)}
 				>
 					{description}
@@ -273,6 +279,7 @@ export function InputSelect({
 			{error && (
 				<span
 					id={errorId}
+					data-slot="input-select-error"
 					/* An error that appears after submit must announce itself. */
 					role="alert"
 					className={cn("mt-1.5 block text-danger-text", sizes.helper)}

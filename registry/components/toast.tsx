@@ -229,6 +229,7 @@ export function Toaster({
 		return (
 			<div
 				ref={ref}
+				data-slot="toaster"
 				role="region"
 				aria-label={label}
 				aria-live="polite"
@@ -240,6 +241,7 @@ export function Toaster({
 	return (
 		<div
 			ref={mergedRef}
+			data-slot="toaster"
 			popover="manual"
 			role="region"
 			aria-label={label}
@@ -309,6 +311,7 @@ function ToastItem({
 	return (
 		<div
 			role="status"
+			data-slot="toast"
 			/* The enter animation ends too, so the flag decides whether this is the exit. */
 			onAnimationEnd={() => {
 				if (leaving) onDismiss(item.id);
@@ -333,6 +336,7 @@ function ToastItem({
 				strokeLinecap="round"
 				strokeLinejoin="round"
 				aria-hidden="true"
+				data-slot="toast-icon"
 				className={cn(
 					"size-5 shrink-0",
 					!isTitleOnly && "mt-0.5",
@@ -343,11 +347,19 @@ function ToastItem({
 			</svg>
 
 			<div className="flex min-w-0 flex-1 flex-col gap-1">
-				<p className="font-semibold text-sm text-text">{item.title}</p>
+				<p data-slot="toast-title" className="font-semibold text-sm text-text">
+					{item.title}
+				</p>
 				{item.description && (
-					<p className="text-muted text-sm">{item.description}</p>
+					<p data-slot="toast-description" className="text-muted text-sm">
+						{item.description}
+					</p>
 				)}
-				{item.action && <div className="mt-1 flex gap-2">{item.action}</div>}
+				{item.action && (
+					<div data-slot="toast-actions" className="mt-1 flex gap-2">
+						{item.action}
+					</div>
+				)}
 			</div>
 
 			<IconButton

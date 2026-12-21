@@ -82,12 +82,16 @@ export function RadioGroup({
 
 	return (
 		<fieldset
+			data-slot="radio-group"
 			disabled={disabled}
 			className={cn("min-w-0", className)}
 			{...props}
 		>
 			{label && (
-				<legend className={cn("mb-2 font-medium text-text", SIZES[size].label)}>
+				<legend
+					data-slot="radio-group-label"
+					className={cn("mb-2 font-medium text-text", SIZES[size].label)}
+				>
 					{label}
 					{/* Visual echo only; `required` on the inputs is what gets announced. */}
 					{required && (
@@ -174,6 +178,7 @@ export function Radio({
 
 	const input = (
 		<input
+			data-slot="radio"
 			type="radio"
 			id={inputId}
 			name={name ?? group.name}
@@ -214,6 +219,7 @@ export function Radio({
 			{input}
 			<span className="min-w-0">
 				<label
+					data-slot="radio-label"
 					htmlFor={inputId}
 					className={cn(
 						"block font-medium text-text",
@@ -225,6 +231,7 @@ export function Radio({
 				</label>
 				{description && (
 					<span
+						data-slot="radio-description"
 						id={descriptionId}
 						className={cn("block text-muted", sizes.description)}
 					>

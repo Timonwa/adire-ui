@@ -127,6 +127,7 @@ export function Gradient({
 
 	return (
 		<Tag
+			data-slot="gradient"
 			className={cn(
 				/* forced-colors drops background images, so transparent text would
 				   vanish — fall back to the system text color there. */

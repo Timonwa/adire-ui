@@ -101,12 +101,14 @@ function SearchControl({
 		<span className="relative block">
 			<span
 				aria-hidden="true"
+				data-slot="search-input-icon"
 				className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-subtle [&_svg]:size-[1.1em]"
 			>
 				{SEARCH_ICON}
 			</span>
 			<input
 				ref={mergedRef}
+				data-slot="search-input"
 				type="search"
 				value={value}
 				disabled={disabled}

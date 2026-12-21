@@ -34,6 +34,7 @@ export function Overlay({
 
 	return (
 		<div
+			data-slot="overlay"
 			role="presentation"
 			className={cn(
 				"fixed inset-0 z-(--z-overlay) bg-overlay motion-safe:animate-fade-in",

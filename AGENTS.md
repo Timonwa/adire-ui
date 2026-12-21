@@ -103,7 +103,7 @@ This registry deviates from the house PascalCase file rule on purpose: the CLI i
 - **Values that answer a question**, in returned state rather than props, use `is` / `has` / `can`: `isDirty`, `isPending`, `hasNextPage`.
 - **Visible text and accessible names** end in `Label` (`resetLabel`, `rangeLabel`); a group of them is a `labels` object.
 - **CSS variables**: ramps are `--color-<family>-<step>` (`--color-primary-500`, `--color-base-500`); roles are plain words (`--accent`, `--bg`, `--text`, `--border`), text on a filled role is `--on-<role>`, tones run `--<tone>`, `-strong` (a darker fill, as on hover), `-soft` (a tint) and `-text` (text on the tint or the page, never `-strong`); theme seeds are plain words (`--radius`, `--type-ratio`, and `--density`, which replaces the themes' `--spacing` when #20 lands).
-- **`data-*` attributes**: `data-slot="<part>"` names a component's parts and `data-state` describes their state (#20, not yet built).
+- **`data-*` attributes**: every component names its root `data-slot="<component>"` (kebab-case export name) and its parts `<component>-<part>` (`card-header`, `input-label`), on the element that takes its `className` and props; a nested Adire component keeps its own slot. `tests/slots.test.ts` checks every exported component. `data-state` for part state is not used yet.
 
 Import order: React first, then external packages, then internal aliases (`@/lib/…`, `@ui/…`), then relative.
 

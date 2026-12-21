@@ -78,6 +78,7 @@ export function Checkbox({
 
 	const input = (
 		<input
+			data-slot="checkbox"
 			ref={mergedRef}
 			type="checkbox"
 			id={inputId}
@@ -110,6 +111,7 @@ export function Checkbox({
 			{input}
 			<span className="min-w-0">
 				<label
+					data-slot="checkbox-label"
 					htmlFor={inputId}
 					className={cn(
 						"block font-medium text-text",
@@ -128,6 +130,7 @@ export function Checkbox({
 				</label>
 				{description && (
 					<span
+						data-slot="checkbox-description"
 						id={descriptionId}
 						className={cn("block text-muted", SIZES[size].description)}
 					>

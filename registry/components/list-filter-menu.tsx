@@ -148,6 +148,7 @@ export function ListFilterMenu({
 						{isDirty && (
 							<span
 								aria-hidden="true"
+								data-slot="list-filter-menu-indicator"
 								className="size-1.5 rounded-full bg-accent"
 							/>
 						)}
@@ -167,6 +168,7 @@ export function ListFilterMenu({
 							{isDirty && (
 								<span
 									aria-hidden="true"
+									data-slot="list-filter-menu-indicator"
 									className="absolute end-1 top-1 size-1.5 rounded-full bg-accent"
 								/>
 							)}
@@ -176,7 +178,10 @@ export function ListFilterMenu({
 			}
 		>
 			{isOpen && (
-				<div className="flex flex-col gap-4">
+				<div
+					data-slot="list-filter-menu-content"
+					className="flex flex-col gap-4"
+				>
 					{filters.map((filter) =>
 						filter.multiple ? (
 							/* A fieldset, so each checkbox is announced with the filter it belongs to. */

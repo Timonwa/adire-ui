@@ -59,8 +59,13 @@ export function ProgressBar({
 	const tones = TONES[tone];
 
 	return (
-		<div className={cn("flex items-center gap-3", className)} {...props}>
+		<div
+			data-slot="progress-bar"
+			className={cn("flex items-center gap-3", className)}
+			{...props}
+		>
 			<div
+				data-slot="progress-bar-track"
 				role="progressbar"
 				aria-label={label}
 				aria-valuemin={indeterminate ? undefined : 0}
@@ -78,6 +83,7 @@ export function ProgressBar({
 			>
 				{indeterminate ? (
 					<span
+						data-slot="progress-bar-fill"
 						className={cn(
 							"absolute inset-y-0 w-2/5",
 							/* Sweeps with the reading direction in both writing modes. */
@@ -88,6 +94,7 @@ export function ProgressBar({
 					/>
 				) : (
 					<span
+						data-slot="progress-bar-fill"
 						className={cn(
 							"block h-full transition-[width] duration-slow ease-out-expo",
 							tones.fill,
@@ -98,7 +105,10 @@ export function ProgressBar({
 				)}
 			</div>
 			{showValue && !indeterminate && (
-				<span className="shrink-0 text-sm text-muted tabular-nums">
+				<span
+					data-slot="progress-bar-value"
+					className="shrink-0 text-sm text-muted tabular-nums"
+				>
 					{percent}%
 				</span>
 			)}

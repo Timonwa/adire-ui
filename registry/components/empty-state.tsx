@@ -42,6 +42,7 @@ export function EmptyState({
 }: EmptyStateProps) {
 	return (
 		<StatePanel
+			data-slot="empty-state"
 			size={size}
 			title={title}
 			description={description}

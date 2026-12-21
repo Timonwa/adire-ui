@@ -69,6 +69,7 @@ export function DataTableToolbar({
 
 	return (
 		<div
+			data-slot="data-table-toolbar"
 			className={cn("@container flex flex-wrap items-center gap-2", className)}
 		>
 			{title && (
@@ -92,6 +93,7 @@ export function DataTableSearch({ list, className }: DataTablePartProps) {
 	if (!search) return null;
 	return (
 		<form
+			data-slot="data-table-search"
 			role="search"
 			className={cn("w-full @lg:w-80", className)}
 			onSubmit={(event) => {
@@ -192,7 +194,10 @@ export function DataTableChips({
 	if (list.activeFilters.length === 0) return null;
 
 	return (
-		<div className={cn("flex flex-wrap items-center gap-2", className)}>
+		<div
+			data-slot="data-table-chips"
+			className={cn("flex flex-wrap items-center gap-2", className)}
+		>
 			{/* role="list" survives list-none — Safari drops list semantics without it. */}
 			<ul role="list" className="m-0 flex list-none flex-wrap gap-2 p-0">
 				{list.activeFilters.map((chip) => {
@@ -231,6 +236,7 @@ export function DataTableNoMatches({
 	const text = { ...DEFAULT_LIST_LABELS, ...labels };
 	return (
 		<EmptyState
+			data-slot="data-table-no-matches"
 			title={text.noMatchesTitle}
 			description={text.noMatchesDescription}
 			actions={

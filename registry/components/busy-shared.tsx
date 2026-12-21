@@ -44,7 +44,7 @@ export function BusyWrap({
 	...props
 }: BusyWrapProps) {
 	return (
-		<div className={cn("relative", className)} {...props}>
+		<div data-slot="busy-wrap" className={cn("relative", className)} {...props}>
 			<div
 				/* React passes inert straight through; it is what aria-disabled cannot
 				   do — remove the subtree from the tab order and swallow its clicks. */

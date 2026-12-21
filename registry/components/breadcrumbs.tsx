@@ -156,13 +156,18 @@ export function Breadcrumbs({
 
 	const Separator = () =>
 		separator ? (
-			<span aria-hidden="true" className="shrink-0 text-subtle">
+			<span
+				data-slot="breadcrumbs-separator"
+				aria-hidden="true"
+				className="shrink-0 text-subtle"
+			>
 				{separator}
 			</span>
 		) : (
 			/* A sideways chevron points the wrong way in RTL, so it flips — unlike
 			   the accordion's vertical one. */
 			<svg
+				data-slot="breadcrumbs-separator"
 				viewBox="0 0 24 24"
 				fill="none"
 				stroke="currentColor"
@@ -178,12 +183,14 @@ export function Breadcrumbs({
 
 	return (
 		<nav
+			data-slot="breadcrumbs"
 			aria-label={label}
 			className={cn(TEXT_DENSE[size], className)}
 			{...props}
 		>
 			{/* role="list" survives list-none — Safari drops list semantics without it. */}
 			<ol
+				data-slot="breadcrumbs-list"
 				role="list"
 				className={cn(
 					"flex list-none items-center",
@@ -197,11 +204,13 @@ export function Breadcrumbs({
 					if (item === null) {
 						return (
 							<li
+								data-slot="breadcrumbs-item"
 								key="collapsed"
 								className={cn("flex items-center", sizes.gap)}
 							>
 								<Separator />
 								<button
+									data-slot="breadcrumbs-expand"
 									type="button"
 									onClick={() => setExpanded(true)}
 									aria-expanded={false}
@@ -232,6 +241,7 @@ export function Breadcrumbs({
 
 					return (
 						<li
+							data-slot="breadcrumbs-item"
 							key={`${index}-${item.href ?? ""}`}
 							className={cn("flex items-center", sizes.gap)}
 						>
@@ -239,6 +249,7 @@ export function Breadcrumbs({
 
 							{isLast || !item.href ? (
 								<span
+									data-slot="breadcrumbs-text"
 									aria-current={isLast ? "page" : undefined}
 									className={cn(
 										"flex items-center gap-1.5 whitespace-nowrap font-medium",

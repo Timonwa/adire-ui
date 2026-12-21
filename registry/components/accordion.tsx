@@ -174,6 +174,7 @@ export function AccordionItem({
 
 	return (
 		<details
+			data-slot="accordion-item"
 			name={name}
 			open={defaultOpen}
 			className={cn(
@@ -192,6 +193,7 @@ export function AccordionItem({
 			{/* summary must be the FIRST child or the browser invents its own
 			    "Details" toggle; the heading goes inside it, for the heading list. */}
 			<summary
+				data-slot="accordion-trigger"
 				className={cn(
 					"flex cursor-pointer list-none items-center justify-between",
 					/* Suppressed only because the panel above draws the ring instead. */
@@ -203,12 +205,16 @@ export function AccordionItem({
 				)}
 			>
 				{/* Inherits both — an h3's scale and --color-heading fight the axes. */}
-				<Heading className="[font-size:inherit] font-medium text-inherit">
+				<Heading
+					data-slot="accordion-title"
+					className="[font-size:inherit] font-medium text-inherit"
+				>
 					{title}
 				</Heading>
 				{/* A down chevron rotating to up is direction-neutral, so it needs no
 				    RTL mirroring — unlike the sideways chevron accordions often use. */}
 				<svg
+					data-slot="accordion-icon"
 					viewBox="0 0 24 24"
 					fill="none"
 					stroke="currentColor"
@@ -221,7 +227,9 @@ export function AccordionItem({
 					<path d="m6 9 6 6 6-6" />
 				</svg>
 			</summary>
-			<div className={cn(SIZES[size].content)}>{children}</div>
+			<div data-slot="accordion-content" className={cn(SIZES[size].content)}>
+				{children}
+			</div>
 		</details>
 	);
 }
@@ -262,7 +270,11 @@ export function Accordion({
 	...props
 }: AccordionProps) {
 	return (
-		<div className={cn("flex flex-col gap-2", className)} {...props}>
+		<div
+			data-slot="accordion"
+			className={cn("flex flex-col gap-2", className)}
+			{...props}
+		>
 			{items.map(({ id, title, content, defaultOpen, ...itemAxes }) => (
 				<AccordionItem
 					key={id}

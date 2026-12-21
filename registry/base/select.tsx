@@ -116,6 +116,7 @@ export function Select({
 	const field = (
 		<span className="relative block">
 			<select
+				data-slot="select"
 				id={selectId}
 				/* Stays focusable while loading: a disabled field vanishes from the
 				   tab order and aria-busy on it is never announced. */
@@ -149,6 +150,7 @@ export function Select({
 				<Spinner className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle" />
 			) : (
 				<svg
+					data-slot="select-icon"
 					viewBox="0 0 24 24"
 					fill="none"
 					stroke="currentColor"
@@ -170,6 +172,7 @@ export function Select({
 		<span className={cn("block", (disabled || loading) && "opacity-70")}>
 			{label && (
 				<label
+					data-slot="select-label"
 					htmlFor={selectId}
 					className={cn("mb-1.5 block font-medium text-text", sizes.label)}
 				>
@@ -185,6 +188,7 @@ export function Select({
 			{field}
 			{description && (
 				<span
+					data-slot="select-description"
 					id={descriptionId}
 					className={cn("mt-1.5 block text-muted", sizes.helper)}
 				>
@@ -193,6 +197,7 @@ export function Select({
 			)}
 			{error && (
 				<span
+					data-slot="select-error"
 					id={errorId}
 					/* An error that appears after submit must announce itself. The hint
 					   stays put: the rule it states is what the reader needs most while
