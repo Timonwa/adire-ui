@@ -3,6 +3,7 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { BuildError, buildRegistry } from "./build.js";
+import { runAdd } from "./add.js";
 import { runInit } from "./init.js";
 import { createTerminalIo, type Io } from "./prompt.js";
 import { version } from "./version.js";
@@ -19,8 +20,8 @@ For maintainers:
   npx adire build [manifest] [--output r] [--release <version>]
                             build the registry files from a manifest (default registry.json)
 
-Options for init:
-  --theme <name>       the theme to install (default lilac)
+Options for init and add:
+  --theme <name>       init: the theme to install (default lilac)
   -y, --yes            apply without asking
   --dry-run            only show what would change
   --overwrite          replace files that differ from Adire's
@@ -83,7 +84,20 @@ export async function runCli(
 		return { code, output: "" };
 	}
 	if (command === "add") {
-		return { code: 1, output: `adire ${command} isn't available yet.\n` };
+		const code = await runAdd(
+			{
+				cwd: process.cwd(),
+				items: positionals.slice(1),
+				...(typeof values.registry === "string"
+					? { registry: values.registry }
+					: {}),
+				yes: values.yes === true,
+				dryRun: values["dry-run"] === true,
+				overwrite: values.overwrite === true,
+			},
+			io,
+		);
+		return { code, output: "" };
 	}
 	return {
 		code: 1,

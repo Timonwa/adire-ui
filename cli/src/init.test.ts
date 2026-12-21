@@ -4,7 +4,9 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildRegistry } from "./build.js";
 import { readConfig } from "./config.js";
+import { runAdd } from "./add.js";
 import { runInit } from "./init.js";
+import type { InstallCommand } from "./package-manager.js";
 import { planInstall, rewriteImports, targetFor } from "./install.js";
 import type { Io } from "./prompt.js";
 import { resolveItems } from "./registry.js";
@@ -116,6 +118,7 @@ const nextApp = (extra: Record<string, string> = {}) =>
 	write(fresh("adire-app-"), {
 		"package.json": JSON.stringify({
 			dependencies: { next: "16", react: "19", tailwindcss: "^4" },
+			packageManager: "npm@11.0.0",
 		}),
 		"tsconfig.json": `{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }`,
 		"src/app/globals.css": `@import "tailwindcss";\n@import "./overrides.css";\n`,
@@ -327,5 +330,126 @@ describe("planInstall", () => {
 		const overwrite = planInstall(items, app, config, { overwrite: true });
 		expect(overwrite.writes).toHaveLength(2);
 		expect(overwrite.conflicts).toEqual([]);
+	});
+});
+
+describe("runAdd", () => {
+	const setUp = async () => {
+		const app = nextApp();
+		await runInit(
+			{ cwd: app, registry, yes: true, theme: "lilac" },
+			makeIo().io,
+		);
+		return app;
+	};
+	const recordInstalls = () => {
+		const commands: InstallCommand[] = [];
+		return {
+			commands,
+			/* Records the packages as a real install would, without installing anything. */
+			install: (command: InstallCommand) => {
+				commands.push(command);
+				const path = join(command.cwd, "package.json");
+				const manifest = JSON.parse(readFileSync(path, "utf8"));
+				for (const name of command.args.slice(1))
+					manifest.dependencies[name] = "*";
+				writeFileSync(path, JSON.stringify(manifest));
+				return true;
+			},
+		};
+	};
+
+	it("installs an item with what it needs, rewrites imports, installs npm packages once and records versions", async () => {
+		const app = await setUp();
+		const { commands, install } = recordInstalls();
+		const { io, logs } = makeIo();
+		expect(
+			await runAdd(
+				{ cwd: app, registry, items: ["button"], yes: true, install },
+				io,
+			),
+		).toBe(0);
+
+		expect(read(app, "src/ui/base/button.tsx")).toBe(
+			`/* kept */\nimport { cn } from "@/lib/utils/cn";\nexport const Button = () => null;\n`,
+		);
+		expect(read(app, "src/lib/utils/cn.ts")).toContain("export const cn");
+		expect(commands).toEqual([
+			{ command: "npm", args: ["install", "clsx"], cwd: app },
+		]);
+		expect(readConfig(app)?.installed).toMatchObject({
+			button: "0.3.0",
+			cn: "0.3.0",
+		});
+		expect(logs.at(-1)).toBe("Added button, with 1 item it needs.");
+	});
+
+	it("says so when everything is already installed, and keeps edited files unless overwriting", async () => {
+		const app = await setUp();
+		const { install } = recordInstalls();
+		await runAdd(
+			{
+				cwd: app,
+				registry,
+				items: ["button"],
+				yes: true,
+				install,
+			},
+			makeIo().io,
+		);
+		const again = makeIo();
+		expect(
+			await runAdd(
+				{ cwd: app, registry, items: ["button"], yes: true, install },
+				again.io,
+			),
+		).toBe(0);
+		expect(again.logs).toEqual(["Already installed: button."]);
+
+		writeFileSync(join(app, "src/ui/base/button.tsx"), "mine\n");
+		const kept = makeIo();
+		await runAdd(
+			{ cwd: app, registry, items: ["button"], yes: true, install },
+			kept.io,
+		);
+		expect(read(app, "src/ui/base/button.tsx")).toBe("mine\n");
+		expect(kept.logs.join("\n")).toContain(
+			"were kept (--overwrite replaces them)",
+		);
+
+		await runAdd(
+			{
+				cwd: app,
+				registry,
+				items: ["button"],
+				yes: true,
+				overwrite: true,
+				install,
+			},
+			makeIo().io,
+		);
+		expect(read(app, "src/ui/base/button.tsx")).toContain("/* kept */");
+	});
+
+	it("asks for init first, and names an item that doesn't exist", async () => {
+		const bare = makeIo();
+		expect(
+			await runAdd(
+				{ cwd: nextApp(), registry, items: ["button"], yes: true },
+				bare.io,
+			),
+		).toBe(1);
+		expect(bare.logs).toEqual([
+			"Adire isn't set up here yet. Run npx adire init first.",
+		]);
+
+		const missing = makeIo();
+		expect(
+			await runAdd(
+				{ cwd: await setUp(), registry, items: ["rug"], yes: true },
+				missing.io,
+			),
+		).toBe(1);
+		expect(missing.logs.join("\n")).toContain("rug.json");
 	});
 });

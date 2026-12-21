@@ -196,7 +196,7 @@ async function init(options: InitOptions, io: Io): Promise<number> {
 }
 
 /* A folder is stored absolute, so the config means the same from any directory. */
-function toRegistryLocation(location: string, cwd: string): string {
+export function toRegistryLocation(location: string, cwd: string): string {
 	return /^https?:\/\//.test(location) ? location : resolve(cwd, location);
 }
 
@@ -397,7 +397,7 @@ function planProjectEdits(
 	}
 }
 
-function configChange(root: string, config: AdireConfig): FileChange {
+export function configChange(root: string, config: AdireConfig): FileChange {
 	const path = join(root, CONFIG_FILE);
 	return {
 		path,
@@ -422,7 +422,7 @@ function installTarget(project: ProjectInfo, layout: Layout): InstallTarget {
 	};
 }
 
-function describePlan(plan: InstallPlan, root: string, io: Io): void {
+export function describePlan(plan: InstallPlan, root: string, io: Io): void {
 	const show = (path: string) => toPosix(relative(root, path)) || ".";
 	const created = plan.writes.filter((change) => change.before === null);
 	const changed = plan.writes.filter((change) => change.before !== null);
