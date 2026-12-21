@@ -73,7 +73,7 @@ export type AnnouncementBannerProps = AnnouncementBannerOwnProps &
  * down when it hides.
  *
  * For a message about the page's own content or a form, use alert. For a
- * promotional block inside the content, use cta-banner.
+ * promotional block inside the content, compose a Card.
  */
 export function AnnouncementBanner({
   open = true,
