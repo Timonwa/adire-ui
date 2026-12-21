@@ -86,6 +86,13 @@ describe("ThemeScript", () => {
 		expect(document.documentElement.dataset.mode).toBe("light");
 	});
 
+	it("uses a mode the server already knows over a stored one", () => {
+		localStorage.setItem(KEY, "dark");
+		const markup = runThemeScript({ storageKey: KEY, mode: "light" });
+		expect(document.documentElement.dataset.mode).toBe("light");
+		expect(markup).not.toContain("localStorage");
+	});
+
 	it("escapes a storage key that would close the script tag", () => {
 		const markup = renderToStaticMarkup(
 			createElement(ThemeScript, { storageKey: "</script><b>x" }),
