@@ -98,6 +98,8 @@ export interface DropdownBaseProps extends Omit<
   maxHeight?: string;
   /** Matches the panel's width to the trigger's, for a field-shaped dropdown. */
   matchTriggerWidth?: boolean;
+  /** Submits the selected value with a form, under this name, through a hidden input. */
+  name?: string;
 }
 
 /**
@@ -177,6 +179,7 @@ export function Dropdown({
   maxHeight = "16rem",
   matchTriggerWidth = false,
   disabled,
+  name,
   className,
   id,
   "aria-label": ariaLabel,
@@ -353,6 +356,14 @@ export function Dropdown({
 
   return (
     <div className={cn("inline-block", className)}>
+      {name !== undefined && (
+        <input
+          type="hidden"
+          name={name}
+          value={value ?? ""}
+          disabled={disabled}
+        />
+      )}
       {label && (
         <span
           id={labelId}
