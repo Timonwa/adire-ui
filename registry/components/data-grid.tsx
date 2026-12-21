@@ -104,7 +104,7 @@ export function DataGrid<Row>({
 	paginationVariant,
 	pageHref,
 	linkAs,
-	rowCount,
+	rangeLabel,
 	busy = false,
 	busyLabel,
 	className,
@@ -188,7 +188,7 @@ export function DataGrid<Row>({
 					label={`${label} pages`}
 					rowsPerPageOptions={rowsPerPageOptions}
 					rowsPerPageLabel={rowsPerPageLabel}
-					rowCount={rowCount}
+					rangeLabel={rangeLabel}
 					paginationVariant={paginationVariant}
 					pageHref={pageHref}
 					linkAs={linkAs}

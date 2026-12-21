@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Button } from "@/ui/base/button";
 import { Tag } from "@/ui/base/tag";
 import { EmptyState } from "@/ui/components/empty-state";
@@ -31,27 +32,40 @@ export const DEFAULT_LIST_LABELS: DataTableListLabels = {
 /** The list result the parts read, with the page's data already handed over. */
 export type DataTableListControls = UseListControlsResult<string>;
 
-export interface ListToolbarProps {
+export interface DataTableToolbarProps {
 	list: DataTableListControls;
 	title?: string;
 	titleAs?: DataTableTitleLevel;
+	/** The controls, in order. Leave it out for search and the filter menu. */
+	children?: ReactNode;
 	className?: string;
 }
 
 /**
- * The row above a list: its title, a search form and one button for filters and sort.
- * It sits outside the scrolling table and outside the busy layer, and stays while the
- * list is loading or empty, so a search box never vanishes mid-typing.
+ * The row above a list: its title, then its controls — by default a search form and one
+ * menu for filters and sort, or whichever parts are passed as children. It sits outside
+ * the scrolling table and outside the busy layer, and stays while the list is loading or
+ * empty, so a search box never vanishes mid-typing. Controls wrap when space runs out.
  */
-export function ListToolbar({
+export function DataTableToolbar({
 	list,
 	title,
 	titleAs: Title = "h2",
+	children,
 	className,
-}: ListToolbarProps) {
-	const { search, filters, sort } = list;
-	const hasMenu = filters.length > 0 || sort.options.length > 0;
-	if (!title && !search && !hasMenu) return null;
+}: DataTableToolbarProps) {
+	const controls = children ?? (
+		<>
+			<DataTableSearch list={list} />
+			<DataTableFilterMenu list={list} />
+		</>
+	);
+	const hasDefaults =
+		children !== undefined ||
+		Boolean(list.search) ||
+		list.filters.length > 0 ||
+		list.sort.options.length > 0;
+	if (!title && !hasDefaults) return null;
 
 	return (
 		<div
@@ -62,57 +76,118 @@ export function ListToolbar({
 					{title}
 				</Title>
 			)}
-			{search && (
-				/* role="search" names it as the page's search landmark; Enter submits. */
-				<form
-					role="search"
-					className="w-full @lg:w-80"
-					onSubmit={(event) => {
-						event.preventDefault();
-						search.submit();
-					}}
-				>
-					<SearchInput
-						aria-label={search.label}
-						placeholder={search.placeholder}
-						maxLength={search.maxLength}
-						size="sm"
-						value={search.draft}
-						onChange={(event) => search.onChange(event.target.value)}
-						onClear={search.clear}
-					/>
-				</form>
-			)}
-			{hasMenu && (
-				<ListFilterMenu
-					filters={filters}
-					sort={
-						sort.options.length > 0
-							? {
-									options: sort.options,
-									sortBy: sort.sortBy,
-									sortOrder: sort.sortOrder,
-									onChange: sort.onChange,
-								}
-							: undefined
-					}
-					isDirty={list.isDirty}
-					onReset={list.reset}
-					busy={list.isPending}
-				/>
-			)}
+			{controls}
 		</div>
 	);
 }
 
-export interface ListChipsProps {
+export interface DataTablePartProps {
+	list: DataTableListControls;
+	className?: string;
+}
+
+/** The list's search box, as a search landmark; Enter submits. Nothing when the list has no search. */
+export function DataTableSearch({ list, className }: DataTablePartProps) {
+	const { search } = list;
+	if (!search) return null;
+	return (
+		<form
+			role="search"
+			className={cn("w-full @lg:w-80", className)}
+			onSubmit={(event) => {
+				event.preventDefault();
+				search.submit();
+			}}
+		>
+			<SearchInput
+				aria-label={search.label}
+				placeholder={search.placeholder}
+				maxLength={search.maxLength}
+				size="sm"
+				value={search.draft}
+				onChange={(event) => search.onChange(event.target.value)}
+				onClear={search.clear}
+			/>
+		</form>
+	);
+}
+
+/** Every filter and the sort in one panel behind an icon button. Nothing when the list has neither. */
+export function DataTableFilterMenu({ list }: DataTablePartProps) {
+	const { filters, sort } = list;
+	if (filters.length === 0 && sort.options.length === 0) return null;
+	return (
+		<ListFilterMenu
+			filters={filters}
+			sort={sort.options.length > 0 ? toMenuSort(sort) : undefined}
+			isDirty={list.isDirty}
+			onReset={list.reset}
+			busy={list.isPending}
+		/>
+	);
+}
+
+export interface DataTableFilterProps extends DataTablePartProps {
+	/** The key of the filter to show, as configured in `useListControls`. */
+	filter: string;
+}
+
+/** One filter behind a button carrying its name, for a toolbar that shows each filter on its own. */
+export function DataTableFilter({ list, filter: key }: DataTableFilterProps) {
+	const filter = list.filters.find((entry) => entry.key === key);
+	if (!filter) return null;
+	const applied = list.activeFilters.filter((entry) => entry.key === key);
+	return (
+		<ListFilterMenu
+			trigger="text"
+			label={filter.label}
+			filters={[filter]}
+			isDirty={applied.length > 0}
+			/* A single-choice filter has one chip, whose removal restores its default. */
+			onReset={() =>
+				filter.multiple ? filter.onChange([]) : applied[0]?.remove()
+			}
+			busy={list.isPending}
+		/>
+	);
+}
+
+/** The sort alone, behind a "Sort" button. Nothing when the list has one fixed order. */
+export function DataTableSortMenu({
+	list,
+	label = "Sort",
+}: DataTablePartProps & { label?: string }) {
+	if (list.sort.options.length === 0) return null;
+	return (
+		<ListFilterMenu
+			trigger="text"
+			label={label}
+			filters={[]}
+			sort={toMenuSort(list.sort)}
+			busy={list.isPending}
+		/>
+	);
+}
+
+const toMenuSort = (sort: DataTableListControls["sort"]) => ({
+	options: sort.options,
+	sortBy: sort.sortBy,
+	sortOrder: sort.sortOrder,
+	onChange: sort.onChange,
+});
+
+export interface DataTableChipsProps {
 	list: DataTableListControls;
 	labels?: Partial<DataTableListLabels>;
 	className?: string;
 }
 
 /** One removable tag per applied filter value, and a way to clear them all. Nothing when none apply. */
-export function ListChips({ list, labels, className }: ListChipsProps) {
+export function DataTableChips({
+	list,
+	labels,
+	className,
+}: DataTableChipsProps) {
 	const text = { ...DEFAULT_LIST_LABELS, ...labels };
 	if (list.activeFilters.length === 0) return null;
 
@@ -143,13 +218,16 @@ export function ListChips({ list, labels, className }: ListChipsProps) {
 	);
 }
 
-export interface ListNoMatchesProps {
+export interface DataTableNoMatchesProps {
 	onClear: () => void;
 	labels?: Partial<DataTableListLabels>;
 }
 
 /** The body when a search or filter matches nothing — with the way out beside it. */
-export function ListNoMatches({ onClear, labels }: ListNoMatchesProps) {
+export function DataTableNoMatches({
+	onClear,
+	labels,
+}: DataTableNoMatchesProps) {
 	const text = { ...DEFAULT_LIST_LABELS, ...labels };
 	return (
 		<EmptyState
@@ -164,7 +242,7 @@ export function ListNoMatches({ onClear, labels }: ListNoMatchesProps) {
 	);
 }
 
-export interface ListAnnouncerProps {
+export interface DataTableAnnouncerProps {
 	list: DataTableListControls;
 	labels?: Partial<DataTableListLabels>;
 }
@@ -174,7 +252,7 @@ export interface ListAnnouncerProps {
  * search, filter or page change (WCAG 4.1.3), so the reader hears the outcome
  * without leaving the search box.
  */
-export function ListAnnouncer({ list, labels }: ListAnnouncerProps) {
+export function DataTableAnnouncer({ list, labels }: DataTableAnnouncerProps) {
 	const text = { ...DEFAULT_LIST_LABELS, ...labels };
 	const { range, status } = list;
 	const count =

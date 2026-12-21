@@ -48,15 +48,15 @@ export interface PagingProps {
 	onRowsPerPageChange?: (rowsPerPage: number) => void;
 	/**
 	 * Which shape the page control takes — see the Pagination block. The bar defaults
-	 * to `summary`, which next to the count line means two chevrons: the count
+	 * to `summary`, which next to the range line means two chevrons: the count
 	 * already says where you are, so the control only has to move you.
 	 */
 	paginationVariant?: PaginationVariant;
 	/** Real links instead of buttons — pages are addresses. */
 	pageHref?: (page: number) => string;
 	linkAs?: ElementType;
-	/** Replaces the row-count line, or false to drop it. */
-	rowCount?: ReactNode | false;
+	/** Replaces the line saying which rows show ("11–20 of 41"), or false to drop it. */
+	rangeLabel?: ReactNode | false;
 	/** Wording for the rows-per-page control. */
 	rowsPerPageLabel?: string;
 }
@@ -169,7 +169,7 @@ export function PageBar<Item>({
 	size = "sm",
 	paginationVariant = "summary",
 	rowsPerPageOptions = [],
-	rowCount,
+	rangeLabel,
 	rowsPerPageLabel = "Rows per page",
 	pageHref,
 	linkAs,
@@ -211,9 +211,9 @@ export function PageBar<Item>({
 						/>
 					</span>
 				)}
-				{rowCount === false ? null : (
+				{rangeLabel === false ? null : (
 					<p className="tabular-nums">
-						{rowCount ??
+						{rangeLabel ??
 							(paging.totalKnown
 								? `${formatCount(paging.from)}\u2013${formatCount(paging.to)} of ${formatCount(paging.total)}`
 								: `${formatCount(paging.from)}\u2013${formatCount(paging.to)}`)}

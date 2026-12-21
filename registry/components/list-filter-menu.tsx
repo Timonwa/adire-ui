@@ -71,14 +71,19 @@ export interface ListFilterSort {
 	onChange: (sortBy: string, sortOrder: ListFilterSortOrder) => void;
 }
 
+/** The button that opens the panel: an icon for the whole menu, or text naming what it holds. */
+export type ListFilterMenuTrigger = "icon" | "text";
+
 export interface ListFilterMenuProps {
 	/** Every filter the list offers. A list with one passes one. */
 	filters: readonly ListFilterGroup[];
 	/** Leave it out for a list that has one fixed order. */
 	sort?: ListFilterSort;
 	/** Whether anything is narrowed or re-sorted, so clearing is worth doing. */
-	isDirty: boolean;
-	onReset: () => void;
+	isDirty?: boolean;
+	/** Leave it out for a panel with nothing to clear, such as the sort alone. */
+	onReset?: () => void;
+	trigger?: ListFilterMenuTrigger;
 	busy?: boolean;
 	label?: string;
 	appliedLabel?: string;
@@ -98,8 +103,9 @@ export interface ListFilterMenuProps {
 export function ListFilterMenu({
 	filters,
 	sort,
-	isDirty,
+	isDirty = false,
 	onReset,
+	trigger = "icon",
 	busy = false,
 	label = sort ? "Filter and sort" : "Filter",
 	appliedLabel = "filters applied",
@@ -119,28 +125,48 @@ export function ListFilterMenu({
 			open={isOpen}
 			onOpenChange={setIsOpen}
 			label={label}
-			showLabel
+			/* A text trigger already shows the name; an icon trigger's panel needs it written. */
+			showLabel={trigger === "icon"}
 			align="end"
 			size="md"
 			trigger={
-				/* asLabel: the tip is the button's name, so it is not read out twice. */
-				<Tooltip content={triggerName} asLabel>
-					<IconButton
-						label={triggerName}
+				trigger === "text" ? (
+					/* The visible text starts the name, so a voice command can say it. */
+					<Button
 						variant="outline"
 						tone="neutral"
 						size="sm"
+						aria-label={triggerName}
 						className="relative"
 					>
-						{FILTER_ICON}
+						{label}
 						{isDirty && (
 							<span
 								aria-hidden="true"
-								className="absolute end-1 top-1 size-1.5 rounded-full bg-accent"
+								className="size-1.5 rounded-full bg-accent"
 							/>
 						)}
-					</IconButton>
-				</Tooltip>
+					</Button>
+				) : (
+					/* asLabel: the tip is the button's name, so it is not read out twice. */
+					<Tooltip content={triggerName} asLabel>
+						<IconButton
+							label={triggerName}
+							variant="outline"
+							tone="neutral"
+							size="sm"
+							className="relative"
+						>
+							{FILTER_ICON}
+							{isDirty && (
+								<span
+									aria-hidden="true"
+									className="absolute end-1 top-1 size-1.5 rounded-full bg-accent"
+								/>
+							)}
+						</IconButton>
+					</Tooltip>
+				)
 			}
 		>
 			{isOpen && (
@@ -213,16 +239,18 @@ export function ListFilterMenu({
 						</>
 					)}
 					{/* Always here, disabled while nothing is applied, so it's found in the same place. */}
-					<Button
-						size="sm"
-						variant="ghost"
-						tone="neutral"
-						disabled={busy || !isDirty}
-						onClick={onReset}
-						className="self-start"
-					>
-						{resetLabel}
-					</Button>
+					{onReset && (
+						<Button
+							size="sm"
+							variant="ghost"
+							tone="neutral"
+							disabled={busy || !isDirty}
+							onClick={onReset}
+							className="self-start"
+						>
+							{resetLabel}
+						</Button>
+					)}
 				</div>
 			)}
 		</Popover>

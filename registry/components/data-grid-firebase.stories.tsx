@@ -136,9 +136,9 @@ const meta = {
 		linkAs: { control: false },
 		page: { control: false, description: "Where the cursor landed, 1-based" },
 		totalRows: { control: false, description: "Rows in the whole list" },
-		rowCount: {
+		rangeLabel: {
 			control: false,
-			description: "Replaces the count line, or false",
+			description: "Replaces the line saying which rows show, or false",
 		},
 		busy: {
 			control: "boolean",

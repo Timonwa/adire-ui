@@ -15,7 +15,7 @@ Components come in two tiers. **Base** components are single elements; the **com
 | Overlay    | Overlay                                                                                                                               | Dialog, Drawer, Lightbox, ListFilterMenu, Menu, Modal, Popover, Tooltip                                         |
 | Disclosure | —                                                                                                                                     | Accordion, SegmentedControl, Tabs                                                                               |
 
-Install names are the component's name in kebab case: `@adire/data-table`, `@adire/icon-button`.
+Install names are the component's name in kebab case: `npx adire add data-table icon-button`.
 
 A few files come along as dependencies rather than on their own: `cn` (class merging), `scales` (the shared prop vocabularies, below), and the shared seams — `busy-shared`, `modal-shared`, `overlay-shared`, `paged-shared`, `state-shared`, `tabs-shared` — that two or more blocks run on.
 
@@ -83,6 +83,88 @@ interface StatusPillProps {
 ```
 
 Component-specific word sets have names too, such as `ListFilterSortOrder` and `SwitchLabelPlacement`, and data shapes such as `SwatchKey` (a stored swatch colour) and `DataColumn` (a table column).
+
+## Tables with search, filters and paging
+
+`DataTable` takes the list's state from `useListControls`, and draws the whole table from it: a toolbar with a title, search and a filter menu; a removable chip for each applied filter; the table, or "Nothing matches" with a way back; and, under it, the range line ("11–20 of 41") and the pager. One state drives all of them.
+
+```tsx
+import { DataTable } from "@/ui/components/data-table";
+import { useListControls } from "@/ui/components/list-controls-shared";
+
+const list = useListControls({
+  search: { label: "Search cloths" },
+  filters: [
+    { key: "dye", label: "Dye", options: DYES, multiple: true },
+    { key: "pattern", label: "Pattern", options: PATTERNS },
+  ],
+  sortOptions: [
+    { value: "name", label: "Name" },
+    { value: "made", label: "Date made" },
+  ],
+  pageSize: 10,
+});
+
+// Fetch the page for list.params, then:
+<DataTable
+  list={list}
+  title="Cloths"
+  caption="Cloths"
+  columns={COLUMNS}
+  rows={rows}
+  totalRows={total}
+  rowKey={(cloth) => cloth.id}
+/>;
+```
+
+The table never searches, filters, sorts or pages by itself. `list.params` holds what the user asked for — the search, the filters, the sort and the page — and your app fetches that page. Filter keys are typed, so a misspelled key fails the type check.
+
+**Who keeps the state.** Without a second argument, `useListControls` keeps the state itself. To keep it in the URL instead, through your router's search params, pass `useListControls(config, source)` with the current `params`, the `actions` that change them, and `isPending`; the table reads it the same way.
+
+**Defaults, then yours.** Each part of the table has a default, and each can be replaced or dropped:
+
+| Prop      | Default                                            | To replace it                                                  | To drop it        |
+| --------- | -------------------------------------------------- | -------------------------------------------------------------- | ----------------- |
+| `toolbar` | title, search, and one menu for filters and sort   | a `DataTableToolbar` holding the parts you want, in your order | `toolbar={false}` |
+| `chips`   | a removable chip per applied filter, and Clear all | your own row                                                   | `chips={false}`   |
+| `footer`  | the range line and the pager                       | your own, such as a `Pagination` placed elsewhere              | `footer={false}`  |
+
+The toolbar's parts, imported from the table:
+
+- **`DataTableSearch`** — the search box, as a search landmark.
+- **`DataTableFilterMenu`** — every filter and the sort in one panel behind an icon button.
+- **`DataTableFilter`** — one filter behind a button carrying its name, such as "Dye": `<DataTableFilter list={list} filter="dye" />`.
+- **`DataTableSortMenu`** — the sort alone, behind a "Sort" button.
+- **`DataTableChips`** — the chips row, if you place it yourself.
+
+```tsx
+import {
+  DataTable,
+  DataTableFilter,
+  DataTableSearch,
+  DataTableSortMenu,
+  DataTableToolbar,
+} from "@/ui/components/data-table";
+
+<DataTable
+  list={list}
+  toolbar={
+    <DataTableToolbar list={list} title="Cloths">
+      <DataTableSearch list={list} />
+      <DataTableFilter list={list} filter="dye" />
+      <DataTableFilter list={list} filter="pattern" />
+      <DataTableSortMenu list={list} />
+    </DataTableToolbar>
+  }
+  …
+/>;
+```
+
+Nothing in the toolbar changes with the screen's width: the parts wrap onto a new line when space runs out, and which ones to show is yours to decide. A table with many filters reads better with `DataTableFilterMenu`; one with two or three, with a `DataTableFilter` each.
+
+**The range line.** `rangeLabel` replaces its text, for wording of your own, or `false` drops it. The same prop works on `DataGrid`.
+
+**Words on screen.** `labels` changes the table's own wording — "Clear all", "Nothing matches" and the result count announced to screen readers — for another language or tone.
 
 ## Server and client components
 

@@ -68,6 +68,12 @@ const meta = {
 				"Anything narrowed or re-sorted — shows the dot and enables Clear",
 		},
 		busy: { control: "boolean", description: "Disables every control inside" },
+		trigger: {
+			control: "inline-radio",
+			options: ["icon", "text"],
+			description:
+				"An icon button for the whole menu, or a button naming what it holds",
+		},
 		label: { control: "text", description: "Names the button and the panel" },
 		appliedLabel: {
 			control: "text",
@@ -226,6 +232,20 @@ export const CustomWording: Story = {
 	},
 };
 
+/**
+ * A text trigger names what the panel holds, for a toolbar that shows each filter on
+ * its own — one menu per filter, and one for the sort. Leave out `onReset` where there
+ * is nothing to clear, as with the sort alone.
+ */
+export const WithATextTrigger: Story = {
+	args: {
+		trigger: "text",
+		label: "Status",
+		filters: FILTERS.slice(0, 1),
+		sort: undefined,
+	},
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behaviour, setting only what that behaviour needs in order to happen
@@ -320,5 +340,17 @@ export const MultiChoiceKeepsEveryValue: Story = {
 		await expect(
 			canvas.getByRole("button", { name: /filters applied/i }),
 		).toBeVisible();
+	},
+};
+
+/** A text trigger's name starts with its visible text, and says when filters apply. */
+export const TextTriggerSaysWhatItHolds: Story = {
+	args: { trigger: "text", label: "Status", isDirty: true, sort: undefined },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const trigger = canvas.getByRole("button", {
+			name: "Status, filters applied",
+		});
+		await expect(trigger).toHaveTextContent("Status");
 	},
 };
