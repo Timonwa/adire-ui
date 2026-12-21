@@ -135,6 +135,49 @@ import { ThemeModeToggle } from "@/ui/components/theme-mode-toggle";
 
 Both `ThemeScript` and `ThemeModeProvider` take `defaultMode` (`"system"` unless you say otherwise) and `storageKey`. If you change either, give both the same value. `ThemeScript` also takes `nonce`, for a Content Security Policy that only runs inline scripts carrying one.
 
+### Where the choice is kept
+
+By default the visitor's choice is kept in the browser's `localStorage`, and every open tab follows it. That works on static pages and needs no server, so most apps need nothing more. `ThemeScript` reads it before the first paint, so the page never flashes the wrong mode.
+
+Keep the choice yourself when your server has to know it, to render something that depends on the mode, or when it belongs with the reader's account. Read it on the server (from a cookie, or the account), pass it to `ThemeScript` as `mode`, and give `ThemeModeProvider` the same `mode` and an `onModeChange` that saves it. With `mode`, nothing is read from or written to `localStorage`:
+
+```tsx
+// In <head>, with the choice your server read
+<ThemeScript mode={savedMode} />
+```
+
+```tsx
+// A client component around your app
+"use client";
+import { useState, type ReactNode } from "react";
+import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
+import type { ThemeMode } from "@/ui/base/theme-script";
+
+export function ModeProvider({
+  savedMode,
+  children,
+}: {
+  savedMode: ThemeMode;
+  children: ReactNode;
+}) {
+  const [mode, setMode] = useState(savedMode);
+  return (
+    <ThemeModeProvider
+      mode={mode}
+      onModeChange={(next) => {
+        setMode(next);
+        // Or save it to the reader's account.
+        document.cookie = `adire-mode=${next}; path=/; max-age=31536000; samesite=lax`;
+      }}
+    >
+      {children}
+    </ThemeModeProvider>
+  );
+}
+```
+
+`ThemeScript` is still needed with a saved choice: a server can't tell whether a visitor's system is light or dark, so `"system"` is resolved in the browser.
+
 ## Next steps
 
 - [Components](components.md) — what else is in the library, and the props every component shares.
