@@ -200,7 +200,7 @@ type(scope): subject
 - **Types**: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`
 - **Scopes**: the component or area — `tabs`, `modal`, `data-table`, `registry`, `themes`, `stories`, `docs`
 - Subject: lowercase, imperative, no trailing period, ≤ 100 chars
-- One component — its file, story and registry entries — per commit. Never split one file's changes across commits; only the same change repeated across many files may share one.
+- A few commits per change, each one purpose (about three for a change across many files), never one per component. A component's file, story and registry entries stay together, and one file's changes never split across commits.
 - Rebuilt `r/` files go in the commit that caused them, or in a `build: regenerate the registry` commit.
 - Stage the group and show it for review before committing; commit only on an explicit yes for that group. Via the `stage-commit` skill.
 
