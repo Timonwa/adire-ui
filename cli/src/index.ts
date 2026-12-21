@@ -5,6 +5,8 @@ import { parseArgs } from "node:util";
 import { BuildError, buildRegistry } from "./build.js";
 import { runAdd } from "./add.js";
 import { runInit } from "./init.js";
+import { runDiff, runList } from "./status.js";
+import { runTheme } from "./theme.js";
 import { createTerminalIo, type Io } from "./prompt.js";
 import { version } from "./version.js";
 
@@ -15,6 +17,9 @@ Install Adire UI's components into your React app.
 Usage:
   npx adire init            set up Adire in this project and install a theme
   npx adire add <items...>  install components, for example: npx adire add button data-table
+  npx adire theme [name]    switch the active theme, or list the themes
+  npx adire list            what's installed, and what differs from Adire's current version
+  npx adire diff [items...] how your installed files differ from Adire's current version
 
 For maintainers:
   npx adire build [manifest] [--output r] [--release <version>]
@@ -78,6 +83,32 @@ export async function runCli(
 				yes: values.yes === true,
 				dryRun: values["dry-run"] === true,
 				overwrite: values.overwrite === true,
+			},
+			io,
+		);
+		return { code, output: "" };
+	}
+	if (command === "list" || command === "diff") {
+		const options = {
+			cwd: process.cwd(),
+			items: positionals.slice(1),
+			...(typeof values.registry === "string"
+				? { registry: values.registry }
+				: {}),
+		};
+		const code = await (command === "list" ? runList : runDiff)(options, io);
+		return { code, output: "" };
+	}
+	if (command === "theme") {
+		const code = await runTheme(
+			{
+				cwd: process.cwd(),
+				...(positionals[1] ? { name: positionals[1] } : {}),
+				...(typeof values.registry === "string"
+					? { registry: values.registry }
+					: {}),
+				yes: values.yes === true,
+				dryRun: values["dry-run"] === true,
 			},
 			io,
 		);

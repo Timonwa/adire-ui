@@ -6,6 +6,8 @@ import { buildRegistry } from "./build.js";
 import { readConfig } from "./config.js";
 import { runAdd } from "./add.js";
 import { runInit } from "./init.js";
+import { runDiff, runList, unifiedDiff } from "./status.js";
+import { runTheme } from "./theme.js";
 import type { InstallCommand } from "./package-manager.js";
 import { planInstall, rewriteImports, targetFor } from "./install.js";
 import type { Io } from "./prompt.js";
@@ -450,5 +452,147 @@ describe("runAdd", () => {
 			),
 		).toBe(1);
 		expect(missing.logs.join("\n")).toContain("rug.json");
+	});
+});
+
+describe("runTheme", () => {
+	const setUp = async () => {
+		const app = nextApp();
+		await runInit(
+			{ cwd: app, registry, yes: true, theme: "lilac" },
+			makeIo().io,
+		);
+		return app;
+	};
+	const themeLine = (app: string) =>
+		read(app, "src/app/adire/styles.css").match(/themes\/[a-z-]+\.css/)?.[0];
+
+	it("installs the theme's file, changes the one line in styles.css and records the choice", async () => {
+		const app = await setUp();
+		const { io, logs } = makeIo();
+		expect(
+			await runTheme({ cwd: app, registry, name: "ocean", yes: true }, io),
+		).toBe(0);
+		expect(themeLine(app)).toBe("themes/ocean.css");
+		expect(read(app, "src/app/adire/themes/ocean.css")).toContain("teal");
+		expect(readConfig(app)).toMatchObject({
+			theme: "ocean",
+			installed: { "theme-ocean": "0.3.0" },
+		});
+		expect(logs.at(-1)).toBe("The active theme is now ocean.");
+
+		const again = makeIo();
+		await runTheme({ cwd: app, registry, name: "ocean", yes: true }, again.io);
+		expect(again.logs).toEqual(["ocean is already the active theme."]);
+	});
+
+	it("switches to a theme the project made itself, and lists it", async () => {
+		const app = await setUp();
+		writeFileSync(join(app, "src/app/adire/themes/indigo.css"), ":root {}\n");
+		const list = makeIo();
+		await runTheme({ cwd: app, registry }, list.io);
+		expect(list.logs[0]).toBe(
+			"Themes: lilac (active), ocean, indigo\nSwitch with: npx adire theme <name>",
+		);
+		await runTheme(
+			{ cwd: app, registry, name: "indigo", yes: true },
+			makeIo().io,
+		);
+		expect(themeLine(app)).toBe("themes/indigo.css");
+	});
+
+	it("rejects a theme that doesn't exist, changing nothing", async () => {
+		const app = await setUp();
+		const { io, logs } = makeIo();
+		expect(
+			await runTheme({ cwd: app, registry, name: "rust", yes: true }, io),
+		).toBe(1);
+		expect(logs[0]).toContain(`no theme called "rust"`);
+		expect(themeLine(app)).toBe("themes/lilac.css");
+	});
+});
+
+describe("runList and runDiff", () => {
+	const setUp = async () => {
+		const app = nextApp();
+		await runInit(
+			{ cwd: app, registry, yes: true, theme: "lilac" },
+			makeIo().io,
+		);
+		await runAdd(
+			{ cwd: app, registry, items: ["button"], yes: true, install: () => true },
+			makeIo().io,
+		);
+		return app;
+	};
+
+	it("lists installed items, flags an edited one, and shows the difference line by line", async () => {
+		const app = await setUp();
+		const path = join(app, "src/ui/base/button.tsx");
+		writeFileSync(
+			path,
+			read(app, "src/ui/base/button.tsx").replace(
+				"Button = () => null",
+				"Button = () => 1",
+			),
+		);
+
+		const list = makeIo();
+		expect(await runList({ cwd: app, registry }, list.io)).toBe(0);
+		expect(list.logs[0]?.split("\n")).toEqual([
+			"button        0.3.0  differs from Adire's (adire diff button)",
+			"cn            0.3.0  up to date",
+			"styles        0.3.0  up to date",
+			"theme-lilac   0.3.0  up to date",
+			"theme-script  0.3.0  up to date",
+		]);
+
+		const diff = makeIo();
+		await runDiff({ cwd: app, registry, items: ["button"] }, diff.io);
+		expect(diff.logs).toEqual([
+			[
+				"--- src/ui/base/button.tsx (yours)",
+				"+++ src/ui/base/button.tsx (Adire's)",
+				"@@ -1,4 +1,4 @@",
+				" /* kept */",
+				' import { cn } from "@/lib/utils/cn";',
+				"-export const Button = () => 1;",
+				"+export const Button = () => null;",
+				" ",
+			].join("\n"),
+		]);
+		const clean = makeIo();
+		await runDiff({ cwd: app, registry, items: ["cn"] }, clean.io);
+		expect(clean.logs).toEqual(["No differences: your files match Adire's."]);
+	});
+
+	it("says when a newer release exists", async () => {
+		const app = await setUp();
+		const config = JSON.parse(read(app, "adire.json"));
+		config.installed.button = "0.2.0";
+		writeFileSync(join(app, "adire.json"), JSON.stringify(config));
+		const { io, logs } = makeIo();
+		await runList({ cwd: app, registry }, io);
+		expect(logs[0]).toContain("button        0.2.0  0.3.0 available");
+	});
+});
+
+describe("unifiedDiff", () => {
+	it("shows only the changed region, with three lines of context", () => {
+		const local = Array.from({ length: 20 }, (_, i) => `line ${i}`).join("\n");
+		const latest = local.replace("line 10", "line ten");
+		expect(unifiedDiff("a.ts", local, latest).split("\n")).toEqual([
+			"--- a.ts (yours)",
+			"+++ a.ts (Adire's)",
+			"@@ -8,7 +8,7 @@",
+			" line 7",
+			" line 8",
+			" line 9",
+			"-line 10",
+			"+line ten",
+			" line 11",
+			" line 12",
+			" line 13",
+		]);
 	});
 });
