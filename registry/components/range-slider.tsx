@@ -9,7 +9,12 @@ import type {
 import { Input } from "@/ui/base/input";
 import { FieldGroup, type FieldGroupProps } from "@/ui/components/field-group";
 import { cn } from "@/lib/utils/cn";
-import { clampNumber, formatNumberWithLocale } from "@/lib/utils/number";
+import {
+  addDecimals,
+  clampNumber,
+  formatNumberWithLocale,
+  roundNumberToNearest,
+} from "@/lib/utils/number";
 import {
   FILL_TONES,
   FOCUS_RING,
@@ -64,10 +69,9 @@ export function snapRangeValue(
   min: number,
   max: number,
 ): number {
-  return clampNumber(min + Math.round((amount - min) / step) * step, {
-    min,
-    max,
-  });
+  /* Decimal-safe, so 0.1 steps land on 0.3 rather than 0.30000000000000004. */
+  const steps = roundNumberToNearest(addDecimals(amount, -min), step);
+  return clampNumber(addDecimals(min, steps), { min, max });
 }
 
 /**

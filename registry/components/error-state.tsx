@@ -70,6 +70,18 @@ export interface ErrorStateProps extends StatePanelProps {
   copiedLabel?: string;
 }
 
+/* As @timonwa/app-utilities' copyTextToClipboard: false when unsupported, denied or not
+   in a browser. */
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator === "undefined" || !navigator.clipboard) return false;
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Stands in for content that failed to load. It is the fallback you render from
  * an error boundary, not the boundary itself: Next.js already generates one per
@@ -102,19 +114,24 @@ export function ErrorState({
 }: ErrorStateProps) {
   const [isCopied, setIsCopied] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const isMounted = useRef(false);
 
-  useEffect(() => () => clearTimeout(resetTimer.current), []);
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+      clearTimeout(resetTimer.current);
+    };
+  }, []);
 
+  /* As @timonwa/react-hooks' useCopyFeedback. A refused clipboard leaves the label
+     alone: the text is on screen and selectable, so nothing is lost. */
   const copy = async (text: string) => {
-    /* A refused clipboard leaves the label alone — the text is on screen and
-		   selectable, so there is nothing to report and nothing lost. */
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      return;
-    }
-    setIsCopied(true);
+    const isSaved = await copyTextToClipboard(text);
+    // A copy that resolves after unmount has nothing left to flag.
+    if (!isSaved || !isMounted.current) return;
     clearTimeout(resetTimer.current);
+    setIsCopied(true);
     resetTimer.current = setTimeout(() => setIsCopied(false), COPIED_RESET_MS);
   };
 

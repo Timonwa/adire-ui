@@ -279,6 +279,17 @@ describe("useListControls — live search", () => {
     act(() => hook.result.search?.onValueChange("camwood"));
     expect(hook.result.search?.draft).toBe("camw");
   });
+
+  it("reads a maxLength of 0 as no limit", () => {
+    const hook = renderHook(() =>
+      useListControls({
+        ...CONFIG,
+        search: { label: "Search palettes", maxLength: 0 },
+      }),
+    );
+    act(() => hook.result.search?.onValueChange("camwood"));
+    expect(hook.result.search?.draft).toBe("camwood");
+  });
 });
 
 describe("useListControls — controlled source", () => {

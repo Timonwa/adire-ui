@@ -70,13 +70,17 @@ export function readStoredMode(
   storageKey = MODE_KEY,
   fallback: ThemeMode = "system",
 ): ThemeMode {
+  /* A choice storage refused is newer than anything storage still holds (a full quota
+     refuses writes but still reads), so it wins, as in @timonwa/react-hooks. */
+  const unsaved = unsavedModes.get(storageKey);
+  if (unsaved) return unsaved;
   try {
     const stored = window.localStorage.getItem(storageKey);
     if (isThemeMode(stored)) return stored;
   } catch {
-    /* Blocked storage: fall through to a choice made this visit, if any. */
+    /* Blocked storage: nothing stored to read. */
   }
-  return unsavedModes.get(storageKey) ?? fallback;
+  return fallback;
 }
 
 /** The OS preference, or light where the browser can't say (old webviews, jsdom). */
