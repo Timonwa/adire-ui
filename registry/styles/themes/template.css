@@ -1,6 +1,7 @@
 /* Theme: template — a working neutral to start your own from.
 
-   Install it, rename the file, point themes.css at it, then change values. It runs
+   Install it, copy it to a name of your own, switch to it with npx adire theme <name>,
+   then change values. It runs
    as-is: a grey app with the library's full behaviour, so every edit shows up
    immediately instead of arriving all at once at the end.
 
@@ -16,13 +17,16 @@
                     right already; adjust where your palette needs it.
      4. DARK        the same roles again, remapped. Then the copy below it, which
                     is the same block for a visitor whose OS asks for dark.
+     5. CONTRAST    the roles that carry text, borders and solid labels, stronger,
+                    for a visitor whose OS asks for more contrast: light, dark, and
+                    the dark copy again. Text at 7:1, controls at 4.5:1.
 
    Two things not to touch. The @theme inline block at the end maps semantics onto
    utility names — editing it renames classes. And the DERIVED values are computed
    from the seeds; pinning one to a literal takes that step out of the arithmetic.
 
-   Run `pnpm check:theme` after editing: it fails on a token you left out and on a
-   colour pair that drops below WCAG AA. */
+   Run `npx adire check` after editing: it fails on a token you left out and on a
+   colour pair that drops below WCAG AA, or below the high-contrast targets. */
 
 /* ============================================================
    Layer 1 — The brand, registered on top of Tailwind. Everything here is
@@ -665,6 +669,90 @@
 /* Expose semantics as Tailwind utilities (bg-accent, text-muted, border-border,
    shadow-cta, rounded-lg, …). `inline` because the values reference vars that
    change with [data-mode]. */
+/* High contrast — the OS's "increase contrast" setting. Only the roles that carry
+   text, borders and solid labels change, each to a stronger step of its own ramp:
+   text reaches 7:1 and controls 4.5:1. The dark blocks set the same roles as the
+   light one, which comes later in the file and would otherwise win in dark mode. */
+@media (prefers-contrast: more) {
+	:root {
+		--accent: var(--color-primary-700);
+		--accent-text: var(--color-primary-950);
+		--border-strong: var(--color-base-600);
+		--danger: var(--color-danger-700);
+		--danger-text: var(--color-danger-950);
+		--glass-bg: rgba(250, 251, 252, 0.12);
+		--info: var(--color-info-700);
+		--info-text: var(--color-info-950);
+		--link: var(--color-primary-800);
+		--link-hover: var(--color-primary-800);
+		--link-secondary: var(--color-secondary-800);
+		--link-secondary-hover: var(--color-secondary-800);
+		--muted: var(--color-base-950);
+		--nav-item: var(--color-base-950);
+		--nav-item-current: var(--color-primary-800);
+		--secondary: var(--color-secondary-700);
+		--secondary-text: var(--color-secondary-950);
+		--subtle: var(--color-base-800);
+		--success: var(--color-success-700);
+		--success-text: var(--color-success-950);
+		--warning-strong: var(--color-warning-400);
+		--warning-text: var(--color-warning-950);
+	}
+	[data-mode="dark"] {
+		--accent: var(--color-primary-400);
+		--accent-text: var(--color-primary-300);
+		--border-strong: var(--color-base-500);
+		--danger: var(--color-danger-300);
+		--danger-text: var(--color-danger-200);
+		--glass-bg: rgba(16, 26, 37, 0.28);
+		--info: var(--color-info-300);
+		--info-text: var(--color-info-200);
+		--link: var(--accent);
+		--link-hover: var(--accent-strong);
+		--link-secondary: var(--secondary);
+		--link-secondary-hover: var(--secondary-strong);
+		--muted: var(--color-base-50);
+		--nav-item: var(--color-base-100);
+		--nav-item-current: var(--accent-strong);
+		--secondary: var(--color-secondary-400);
+		--secondary-text: var(--color-secondary-300);
+		--subtle: var(--color-base-400);
+		--success: var(--color-success-300);
+		--success-text: var(--color-success-200);
+		--warning-strong: var(--color-warning-200);
+		--warning-text: var(--color-warning-100);
+	}
+}
+
+/* No attribute set — follow the OS, as for dark. Same declarations as the dark block
+   above; the "high contrast twice" test fails the build if the two ever drift. */
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+	:root:not([data-mode="light"]) {
+		--accent: var(--color-primary-400);
+		--accent-text: var(--color-primary-300);
+		--border-strong: var(--color-base-500);
+		--danger: var(--color-danger-300);
+		--danger-text: var(--color-danger-200);
+		--glass-bg: rgba(16, 26, 37, 0.28);
+		--info: var(--color-info-300);
+		--info-text: var(--color-info-200);
+		--link: var(--accent);
+		--link-hover: var(--accent-strong);
+		--link-secondary: var(--secondary);
+		--link-secondary-hover: var(--secondary-strong);
+		--muted: var(--color-base-50);
+		--nav-item: var(--color-base-100);
+		--nav-item-current: var(--accent-strong);
+		--secondary: var(--color-secondary-400);
+		--secondary-text: var(--color-secondary-300);
+		--subtle: var(--color-base-400);
+		--success: var(--color-success-300);
+		--success-text: var(--color-success-200);
+		--warning-strong: var(--color-warning-200);
+		--warning-text: var(--color-warning-100);
+	}
+}
+
 @theme inline {
 	--color-bg: var(--bg);
 	--color-bg-subtle: var(--bg-subtle);
