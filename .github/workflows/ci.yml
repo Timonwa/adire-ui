@@ -58,7 +58,10 @@ jobs:
 
   # A reminder: a PR that changes what ships needs a release note.
   changeset:
-    if: github.event_name == 'pull_request'
+    # Off until launch: no changesets while Adire is being built. Restore the line below
+    # when preparing the first version.
+    # if: github.event_name == 'pull_request'
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
