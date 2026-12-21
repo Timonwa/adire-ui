@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { ThemeScript, applyMode, readStoredMode } from "@/ui/base/theme-script";
+import modeScriptFile from "../public/adire-mode.js?raw";
 
 const KEY = "theme-script-test";
 
@@ -98,5 +99,16 @@ describe("ThemeScript", () => {
 			createElement(ThemeScript, { nonce: "r4nd0m" }),
 		);
 		expect(markup).toContain('nonce="r4nd0m"');
+	});
+});
+
+describe("adire-mode.js", () => {
+	it("is ThemeScript's default script, for apps that load it from index.html", () => {
+		/* Two copies of one script: this fails the moment either changes alone. */
+		const markup = renderToStaticMarkup(createElement(ThemeScript, {}));
+		const inline = markup.replace(/^<script[^>]*>|<\/script>$/g, "");
+		const file = modeScriptFile.replace(/^\/\*[\s\S]*?\*\/\n/, "").trim();
+		expect(inline.length).toBeGreaterThan(100);
+		expect(file).toBe(inline);
 	});
 });

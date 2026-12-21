@@ -4,11 +4,11 @@
 		"font": {
 			"sans": {
 				"$type": "fontFamily",
-				"$value": "Inter, \"Helvetica Neue\", Helvetica, Arial, ui-sans-serif, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
+				"$value": "\"Helvetica Neue\", Helvetica, Arial, ui-sans-serif, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
 			},
 			"display": {
 				"$type": "fontFamily",
-				"$value": "Inter, \"Helvetica Neue\", Helvetica, Arial, ui-sans-serif, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
+				"$value": "\"Helvetica Neue\", Helvetica, Arial, ui-sans-serif, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
 			},
 			"mono": {
 				"$type": "fontFamily",
@@ -1023,11 +1023,11 @@
 		"font": {
 			"sans": {
 				"$type": "fontFamily",
-				"$value": "Inter, \"Helvetica Neue\", Helvetica, Arial, ui-sans-serif, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
+				"$value": "\"Helvetica Neue\", Helvetica, Arial, ui-sans-serif, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
 			},
 			"display": {
 				"$type": "fontFamily",
-				"$value": "Inter, \"Helvetica Neue\", Helvetica, Arial, ui-sans-serif, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
+				"$value": "\"Helvetica Neue\", Helvetica, Arial, ui-sans-serif, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
 			},
 			"mono": {
 				"$type": "fontFamily",

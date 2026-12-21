@@ -6,12 +6,12 @@ Every component reads its colours, corners, spacing, type, shadows and motion fr
 
 ## Your own overrides
 
-Put your project's changes in an `overrides.css` of your own, imported from your app's stylesheet after Adire's. No item installs either file, so no install can overwrite them: reinstalling Adire replaces its own stylesheets, and your changes stay where they are.
+Put your project's changes in an `overrides.css` of your own, imported from your app's stylesheet after Adire's. Adire never writes to either file: updating Adire replaces its own stylesheets in `adire/`, and your changes stay where they are.
 
-1. **Create `src/styles/overrides.css`** beside Adire's stylesheets, with your changes:
+1. **Create `overrides.css` beside your app's stylesheet**, with your changes:
 
    ```css
-   /* src/styles/overrides.css */
+   /* src/app/overrides.css */
    @theme {
      --color-primary-600: #0f766e;
    }
@@ -20,12 +20,12 @@ Put your project's changes in an `overrides.css` of your own, imported from your
    }
    ```
 
-2. **Import it in your app's stylesheet, after the `adire.css` line the install added**, so it wins over the theme's values:
+2. **Import it in your app's stylesheet, after the line `adire init` added**, so it wins over the theme's values:
 
    ```css
-   /* src/styles/globals.css — yours */
+   /* src/app/globals.css — yours */
    @import "tailwindcss";
-   @import "./adire.css";
+   @import "./adire/styles.css";
    @import "./overrides.css";
    ```
 
@@ -33,7 +33,7 @@ Import it from that stylesheet, not from your layout. Tailwind only reads `@them
 
 ## What a theme controls
 
-A theme is the whole look, not only the colours. One file, `src/styles/themes/<name>.css`, holds every value:
+A theme is the whole look, not only the colours. One file, `adire/themes/<name>.css`, holds every value:
 
 | Group     | Variables                                                                                                                                                                   | Changing one                                                 |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
@@ -50,7 +50,7 @@ A few things a theme can't change: border widths, which Tailwind fixes at 1px; b
 To keep one theme but borrow another's feel, set just those values in your overrides:
 
 ```css
-/* src/styles/overrides.css */
+/* src/app/overrides.css */
 :root {
   --spacing: 0.219rem; /* slate's density */
   --radius: 0.125rem; /* ember's corners */
@@ -59,46 +59,42 @@ To keep one theme but borrow another's feel, set just those values in your overr
 
 ## Switch themes
 
-Install a different theme:
-
 ```bash
-npx shadcn@latest add @adire/theme-ember
+npx adire theme ember
 ```
 
-It rewrites `themes.css` to point at the new theme and nothing else changes, because every component reads its values through `var()`. Your `overrides.css` still applies on top. The four finished themes are `lilac` (soft and crafted), `ocean` (crisp and technical), `ember` (bold and editorial) and `slate` (quiet and dense).
+It installs the theme's file if you don't have it yet and changes one line, the theme import at the top of `adire/styles.css`. Nothing else changes, because every component reads its values through `var()`, and your `overrides.css` still applies on top. Your choice is recorded in `adire.json`, so updating Adire's stylesheets keeps it.
+
+`npx adire theme` on its own lists the themes and marks the active one. The four finished themes are `lilac` (soft and crafted), `ocean` (crisp and technical), `ember` (bold and editorial) and `slate` (quiet and dense).
 
 ## Make your own theme
 
 Start from the template rather than from a finished theme, so there's nothing to undo:
 
 ```bash
-npx shadcn@latest add @adire/theme-template
+npx adire theme template
 ```
 
-It installs as a working neutral in three distinct greys, so your app runs from the first minute and each change shows up on its own. Rename the file, point `themes.css` at it, then change values in the order its header gives: the twelve seed values first — roundness, density, type, depth and speed, which are what make two themes read as different products — then the colour ramps, then the roles.
+It installs as a working neutral in three distinct greys, so your app runs from the first minute and each change shows up on its own. Copy `adire/themes/template.css` to a name of your own, such as `indigo.css`, and switch to it with `npx adire theme indigo`. Then change values in the order its header gives: the twelve seed values first — roundness, density, type, depth and speed, which are what make two themes read as different products — then the colour ramps, then the roles.
 
 ### Check your theme
 
-A theme with a missing variable doesn't error anywhere: the class still compiles and the value resolves to nothing, so it shows up as a broken component in your theme only. Adire has two checks for that, and for low contrast. They aren't installed with anything else — add them when you need them:
+A theme with a missing variable doesn't error anywhere: the class still compiles and the value resolves to nothing, so it shows up as a broken component in your theme only. A colour change can also leave text too faint to read. One command checks both, for every theme in `adire/themes/`:
 
 ```bash
-npx shadcn@latest add @adire/theme-checks
+npx adire check            # both checks
+npx adire check theme      # a variable a theme left out, or one it reads that nothing declares
+npx adire check contrast   # a text or UI colour pair below WCAG AA, in light and dark
 ```
 
-That puts two Node scripts, and the list of variables every theme must declare, in `scripts/adire/`. Run them from your project's root:
+To check particular files, pass their paths: `npx adire check src/app/adire/themes/indigo.css`. The check exits with an error when something fails, so you can add it to your own `package.json` scripts or CI.
 
-```bash
-node scripts/adire/check-theme.mjs     # a variable your theme left out
-node scripts/adire/check-contrast.mjs  # a text or UI colour pair below WCAG AA, in light and dark
-```
+It reads your app's stylesheet and the files it imports, such as `overrides.css`, the way your app does: variables you declare there count as declared, and contrast is measured with your overrides on top, since they win over the theme. The list of variables every theme must declare, `adire/theme-variables.json`, installs and updates with Adire's stylesheets, so it always matches the version you have.
 
-With no arguments, each checks every theme in `src/styles/themes/` (or `styles/themes/`). To check one file, pass its path: `node scripts/adire/check-theme.mjs src/styles/themes/mine.css`. Both exit with an error when something fails, so you can add them to your own `package.json` scripts or CI.
-
-To read your own overrides with the theme, measure pairs of your own, or keep a pair your design fails on purpose, put a `<theme>.contrast.json` beside the theme (`mine.contrast.json` for `mine.css`):
+To measure pairs of your own, or keep a pair your design fails on purpose, put a `<theme>.contrast.json` beside the theme (`indigo.contrast.json` for `indigo.css`):
 
 ```json
 {
-  "layers": ["../overrides.css"],
   "pairs": [["--my-text", "--my-surface", 4.5, "text on my surface"]],
   "accept": [
     {
@@ -110,9 +106,7 @@ To read your own overrides with the theme, measure pairs of your own, or keep a 
 }
 ```
 
-`layers` are CSS files your app imports after the theme, read on top of it in that order, so variables you add there can be measured. An accepted pair is still measured, and printed with its reason instead of failing. Every accepted pair needs a reason, or the check fails: an exception nobody can explain is a hidden failure.
-
-They need Node only. Adire isn't an npm package, so they can't be run remotely with `npx` — installing them is the opt-in. Reinstall the item after updating Adire, so the variable list matches the version you're on.
+An accepted pair is still measured, and printed with its reason instead of failing. Every accepted pair needs a reason, or the check fails: an exception nobody can explain is a hidden failure. A `layers` list of extra CSS files, read on top of the theme in order, is there for stylesheets your app loads some other way.
 
 ## Fonts
 
@@ -127,7 +121,7 @@ Themes don't load fonts. Each theme reads three variables, and falls back to sys
 Load the font however your app already does — a `@font-face` rule, a stylesheet link, a font package — then set the variable in your overrides:
 
 ```css
-/* src/styles/overrides.css */
+/* src/app/overrides.css */
 @font-face {
   font-family: "Inter";
   src: url("/fonts/Inter.woff2") format("woff2");
@@ -144,7 +138,7 @@ The theme adds its own fallbacks after your font, so you only name the font itse
 
 ## Light and dark
 
-The mode is the `data-mode` attribute. See [Turn on dark mode](getting-started.md#turn-on-dark-mode) for the setup.
+The mode is the `data-mode` attribute. `adire init` sets it up; see [Add a dark-mode toggle](getting-started.md#add-a-dark-mode-toggle) to let visitors switch it.
 
 A theme's dark mode only re-colours: its corners, spacing, type and shadows stay the same, so ember in dark is still ember.
 
@@ -157,7 +151,7 @@ A theme's dark mode only re-colours: its corners, spacing, type and shadows stay
 A mode is yours to extend. Add a block in your overrides, and set the attribute to match:
 
 ```css
-/* src/styles/overrides.css */
+/* src/app/overrides.css */
 [data-mode="high-contrast"] {
   --text: #000;
   --border: #000;

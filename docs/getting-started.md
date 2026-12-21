@@ -1,83 +1,54 @@
 # Getting started
 
-This guide takes a React and Tailwind CSS v4 app from nothing to a styled, routed component with dark mode, in about five minutes.
+This guide takes a React app from nothing to a styled, routed component with dark mode, in about five minutes.
 
-Adire works with any React framework. Most steps are the same everywhere; where one depends on your framework — where your root layout lives, how your router's link works, how the dark-mode script loads — the guide gives examples. The code examples use Next.js with a `src/` folder, and each framework-specific step also shows another setup, such as React Router or a Vite app, so you can adapt it to yours.
+Adire works with any React framework. Most steps are the same everywhere; where one depends on your framework — how your router's link works, for example — the guide gives examples. The code examples use Next.js with a `src/` folder, and each framework-specific step also shows another setup, such as React Router or a Vite app, so you can adapt it to yours.
 
 ## Before you start
 
-You need Tailwind CSS v4 and React, and the shadcn CLI, which you run with `npx` so there's nothing to install. Adire ships no runtime package: each component's own npm dependencies, such as `clsx`, are installed by the CLI when you add the component.
+You need a React app with TypeScript. Adire's CLI runs with `npx`, so there's nothing to install first, and it sets up whatever else is missing. Adire ships no runtime package: each component's own npm dependencies, such as `clsx`, are installed when you add the component.
 
-## Connect the registry
+## Set up Adire
 
-Your app's `components.json` tells the shadcn CLI where to fetch Adire from and where to put the files. These are the parts Adire relies on:
+Run this in your app's folder:
 
-```jsonc
-// components.json
-{
-  "tailwind": { "css": "src/styles/globals.css" },
-  "aliases": {
-    "ui": "@/ui",
-    "lib": "@/lib",
-    "utils": "@/lib/utils/cn",
-  },
-  "registries": {
-    "@adire": {
-      "url": "https://raw.githubusercontent.com/Timonwa/adire-ui/main/r/{name}.json",
-      "headers": { "Authorization": "Bearer ${GITHUB_TOKEN}" },
-    },
-  },
-}
+```bash
+npx adire init
 ```
 
-- **`registries`** adds Adire as the `@adire` namespace. The repository is private while the library is being built, so the request carries a token: put a fine-grained GitHub personal access token with read access to the repository in `.env.local` as `GITHUB_TOKEN`, and keep it out of version control. When the library goes public, the `headers` go away.
-- **`aliases`** decide where files land. Components install under your `ui` alias, in one folder per tier, and helpers under your `lib` alias. With `"ui": "@/ui"` they land in `src/ui/base/` and `src/ui/components/`; the shadcn default, `@/components/ui`, puts them in `src/components/ui/base/` and `src/components/ui/components/` instead, so pick the one that suits your project.
-- **`tailwind.css`** is your main stylesheet, the file the CLI adds CSS to.
+It asks which theme you want, with Lilac selected, then shows every change it will make and asks once before making them. It works out the rest from your project:
+
+- **Your stylesheet.** It finds the stylesheet that imports Tailwind and adds one line right after Tailwind's import. Nothing else in your stylesheet changes:
+
+  ```css
+  /* src/app/globals.css — yours */
+  @import "tailwindcss";
+  @import "./adire/styles.css"; /* added by init */
+  ```
+
+  Adire's stylesheets go in an `adire/` folder beside it. Put your own CSS after that line, so it wins over Adire's.
+
+- **What's missing.** A starter without Tailwind CSS v4, React or an `@/` import alias gets them, set up the way the framework's own guide does it: Vite's plugin in a Vite app, PostCSS in Next.js, an integration in Astro.
+- **Dark mode.** It puts `ThemeScript` in your root layout's `<head>`, so a dark-mode visitor never sees a white flash. In an app rendered only in the browser, such as a Vite app, it adds a small script to `index.html`'s `<head>` instead.
+- **Where components go.** Components install under `src/ui/`, in one folder per tier (`base/` and `components/`), and helpers under `src/lib/utils/`, imported through your alias as `@/ui/...` and `@/lib/...`.
+
+It records what it set up in `adire.json` at your app's root, which every other command reads. If it can't make a change safely, because a file isn't shaped the way a starter makes it, it lists that step at the end for you to do.
+
+Running `init` again is safe: it changes only what's missing. A project on Tailwind CSS v3 needs to move to v4 first.
 
 ### In a monorepo
 
-Give the shared UI package its own `components.json`, and point the app's `ui` and `lib` aliases at that package, for example `"ui": "@workspace/ui"` and `"lib": "@workspace/ui/lib"`. Set both: with `lib` left on the app, the helpers (`cn`, `scales`) land in the app while the components in the package import them from the package, and nothing compiles.
+Run `npx adire init` in the app. When the workspace has a shared UI package, such as `packages/ui`, Adire's components, helpers and stylesheets go there, and `adire.json` sits in that package. Apps import from it by the package's name, for example `@workspace/ui/base/button`, and `init` adds the `exports` the package needs for that. After that, `npx adire add` works from the app, the package or the workspace root.
 
-Install themes from the shared package — run the command in its folder — because stylesheets land in `src/styles/` of whichever workspace runs it. Components can be installed from either; they always land in the package.
-
-## Install a theme and a component
-
-Install a theme first. It brings the whole stylesheet structure with it, so you do this once per app:
+## Add components
 
 ```bash
-npx shadcn@latest add @adire/theme-lilac
+npx adire add button
 ```
 
-Then add components. Each one pulls in only what it imports — `button` brings `cn` and `scales` and nothing else:
+Each component brings only what it imports — `button` brings `cn`, `scales`, `link` and `spinner` and nothing else — and its npm dependencies are installed once, with your package manager. Name several at once with `npx adire add button data-table`.
 
-```bash
-npx shadcn@latest add @adire/button
-```
-
-There are four finished themes — `theme-lilac`, `theme-ocean`, `theme-ember` and `theme-slate` — plus `theme-template` for building your own. A theme is the whole look, not only the colours: it sets the corners, spacing, type and shadows too. See [Theming](theming.md) to compare them or make your own.
-
-## Load the stylesheet
-
-The theme puts Adire's stylesheets in `src/styles/`, and adds one line to your own stylesheet — the file `tailwind.css` names in `components.json`, such as `src/styles/globals.css` — after its other imports, only if it isn't there already. Nothing else in your stylesheet is changed:
-
-```css
-/* src/styles/globals.css — yours */
-@import "tailwindcss";
-@import "./adire.css"; /* added by the install */
-```
-
-Keep that line right after Tailwind, and put your own CSS after it. If your stylesheet already imports other files, check the line landed straight after `@import "tailwindcss";` and move it there if not. Then load your stylesheet once, in your root layout or your app's entry file — nothing is styled until you do:
-
-```tsx
-// your root layout or entry file, for example src/main.tsx
-import "@/styles/globals.css";
-```
-
-If your entry file already imports a stylesheet — Vite's starter imports `index.css` — import yours there instead, or Adire's styles never load.
-
-The stylesheets always land in `src/styles/`, because the CLI can't read where a project keeps its CSS. If your code lives at the root rather than in `src/`, move the folder to `styles/` and point `tailwind.css` in `components.json` at it.
-
-To change how anything looks, don't edit these stylesheets — see [Your own overrides](theming.md#your-own-overrides).
+Files you've changed are never overwritten: `add` keeps your copy and lists it. `npx adire add button --overwrite` replaces it with Adire's.
 
 ## Set your router
 
@@ -89,6 +60,7 @@ Every component that links somewhere inside your app — Button, IconButton, Car
 // src/app/layout.tsx
 import NextLink from "next/link";
 import { LinkProvider } from "@/ui/base/link";
+import { ThemeScript } from "@/ui/base/theme-script"; // added by init
 
 export default function RootLayout({
   children,
@@ -96,7 +68,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       <body>
         <LinkProvider component={NextLink}>{children}</LinkProvider>
       </body>
@@ -127,49 +102,27 @@ function Link({
 </BrowserRouter>;
 ```
 
-Set it here, not inside `link.tsx`: installing any component that renders Link reinstalls `link.tsx`, and a router set there would be lost. A single link can still use a different component with its `as` prop. Links to other sites use `ExternalLink`, which stays a plain anchor.
+Set it here, not inside `link.tsx`: reinstalling a component that renders Link with `--overwrite` restores `link.tsx`, and a router set there would be lost. A single link can still use a different component with its `as` prop. Links to other sites use `ExternalLink`, which stays a plain anchor.
 
-## Turn on dark mode
+## Add a dark-mode toggle
 
-The mode is one attribute, `data-mode`, on `<html>`. Two pieces keep it right:
-
-- **`ThemeScript`** sets the attribute before the page first paints, from the visitor's stored choice or their system setting, so a dark-mode visitor never sees a flash of light. It goes in `<head>`.
-- **`ThemeModeProvider`** keeps it current afterwards, and gives a toggle something to call.
-
-The toggle brings both as dependencies, so one command installs all three:
+`init` already sets the mode before the first paint, from the visitor's stored choice or their system setting. The mode is one attribute, `data-mode`, on `<html>`. To let visitors switch it, add the toggle:
 
 ```bash
-npx shadcn@latest add @adire/theme-mode-toggle
+npx adire add theme-mode-toggle
 ```
 
-Put both in your root layout, or your app's top-level component. The rest depends on how your framework renders. For example, an app rendered on the server, such as Next.js, adds `suppressHydrationWarning` to `<html>`: `ThemeScript` writes `data-mode` before React takes over, and React would otherwise report the attribute as a mismatch. A client-only app doesn't need it.
+Wrap your app in `ThemeModeProvider`, which keeps the mode current and gives the toggle something to call:
 
 ```tsx
 // src/app/layout.tsx
-import NextLink from "next/link";
-import { LinkProvider } from "@/ui/base/link";
 import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
-import { ThemeScript } from "@/ui/base/theme-script";
-import "@/styles/globals.css";
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <ThemeScript />
-      </head>
-      <body>
-        <ThemeModeProvider>
-          <LinkProvider component={NextLink}>{children}</LinkProvider>
-        </ThemeModeProvider>
-      </body>
-    </html>
-  );
-}
+<body>
+  <ThemeModeProvider>
+    <LinkProvider component={NextLink}>{children}</LinkProvider>
+  </ThemeModeProvider>
+</body>;
 ```
 
 Then render the toggle wherever it belongs — `variant="button"` for a navbar, the default segmented control for a settings page:
@@ -180,11 +133,9 @@ import { ThemeModeToggle } from "@/ui/components/theme-mode-toggle";
 <ThemeModeToggle variant="button" />;
 ```
 
-Both `ThemeScript` and `ThemeModeProvider` take `defaultMode` (`"system"` unless you say otherwise) and `storageKey`. If you change either, give both the same value. `ThemeScript` also takes `nonce`, for a Content Security Policy that only runs inline scripts carrying one. An app with only one mode needs none of this.
-
-**In a client-only app** — for example, a Vite app — React renders after the page has already painted, so `ThemeScript` as a component can't prevent the first light frame. Copy the one-line script it contains, in `theme-script.tsx`, into a `<script>` in `index.html`'s `<head>` instead, and keep `ThemeModeProvider` in your app as above.
+Both `ThemeScript` and `ThemeModeProvider` take `defaultMode` (`"system"` unless you say otherwise) and `storageKey`. If you change either, give both the same value. `ThemeScript` also takes `nonce`, for a Content Security Policy that only runs inline scripts carrying one.
 
 ## Next steps
 
 - [Components](components.md) — what else is in the library, and the props every component shares.
-- [Theming](theming.md) — change the look for your project without editing Adire's files.
+- [Theming](theming.md) — switch themes, make your own, and change the look without editing Adire's files.

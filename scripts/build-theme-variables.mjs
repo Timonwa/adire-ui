@@ -1,6 +1,6 @@
-// Writes the variables every theme must declare, for the opt-in theme checks. Generated
-// from the shipped themes, so an app's copy of the check knows the contract without the
-// Adire repository beside it.
+// Writes the variables every theme must declare, for adire check. Generated from the
+// shipped themes and installed with the styles, so an app's check always matches the
+// version of the styles it has.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,7 +9,7 @@ const THEMES = fileURLToPath(
 	new URL("../registry/styles/themes", import.meta.url),
 );
 const OUT = fileURLToPath(
-	new URL("../registry/scripts/theme-variables.json", import.meta.url),
+	new URL("../registry/styles/theme-variables.json", import.meta.url),
 );
 
 const declared = new Set();

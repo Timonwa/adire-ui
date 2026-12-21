@@ -1,8 +1,8 @@
 name: Release
 
-# Manual until the first release; to propose one on every merge, add `push: { branches: [main] }`.
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions: {}
 
@@ -11,17 +11,48 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release-please:
+  # Every commit on main passed `verify` on its pull request before it merged,
+  # so this job only versions and publishes.
+  release:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
-      contents: write
-      pull-requests: write
-      issues: write
+      contents: write # changesets commits the version bump and tags the release
+      pull-requests: write # and opens the "Version Packages" PR
+      actions: write # dispatches CI on the version PR
+      # Trusted Publishing: npm mints a short-lived credential from this OIDC token,
+      # so there is no NPM_TOKEN secret to leak or rotate. Also what signs provenance.
+      # ONE-TIME SETUP on npmjs.com → adire → Settings → Trusted Publisher:
+      # org `Timonwa`, repo `adire-ui`, workflow `release.yml`.
+      id-token: write
     steps:
-      # Keeps a release PR open that bumps the version and CHANGELOG.md from the
-      # Conventional Commits since the last tag; merging it tags and publishes the release.
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
+          # The changelog generator finds the commit that added each changeset in git history.
+          fetch-depth: 0
+          # changesets/action pushes the version commit and tags through the GitHub
+          # API with its github-token input, so git itself never needs a credential.
+          persist-credentials: false
+
+      # No cache: any run can write the pnpm store cache, and this job publishes.
+      - uses: ./.github/actions/setup
+        with:
+          cache: "false"
+
+      # Opens a version PR when changesets are pending; publishes when that PR is merged.
+      # Two packages, versioned separately: the components (adire-ui, private, so it is
+      # only tagged) and the CLI (adire, published to npm).
+      - id: changesets
+        uses: changesets/action@198f833dd7d863100ea6e28967bc9a9fdefadb0a # v2.1.0
+        with:
+          publish-script: pnpm release
+          version-script: pnpm changeset version
+          commit-message: "chore(release): version packages"
+          pr-title: "chore(release): version packages"
+
+      # GitHub starts no workflow from a PR the workflow token opened or updated,
+      # so dispatch CI on the version branch.
+      - if: steps.changesets.outputs.pr-number != ''
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref changeset-release/main
+        env:
+          GH_TOKEN: ${{ github.token }}

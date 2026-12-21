@@ -1,140 +1,138 @@
 {
-	"$schema": "https://ui.shadcn.com/schema/registry.json",
-	"name": "adire-firebase",
-	"homepage": "https://github.com/Timonwa/adire-ui",
-	"items": [
-		{
-			"name": "pagination",
-			"type": "registry:ui",
-			"title": "Pagination (Firebase)",
-			"description": "Cursor pagination for a Firestore-backed list: first/previous/next/last as directions rather than page numbers, because a cursor knows only where it is, not how far along. Same variants, sizes and link/callback modes as the offset one.",
-			"registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
-			"files": [
-				{
-					"path": "registry/components/pagination-firebase.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/pagination-firebase.tsx"
-				}
-			]
-		},
-		{
-			"name": "paged-shared",
-			"type": "registry:ui",
-			"title": "Paging, Firebase (shared)",
-			"description": "The paging the Firebase data-table and data-grid both run on: usePaging with cursor flags instead of a row count, and the PageBar it renders. Installed with either; not meant to be used directly.",
-			"registryDependencies": [
-				"@adire-firebase/pagination",
-				"@adire/cn",
-				"@adire/dropdown",
-				"@adire/number"
-			],
-			"files": [
-				{
-					"path": "registry/components/paged-firebase-shared.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/paged-firebase-shared.tsx"
-				}
-			]
-		},
-		{
-			"name": "data-grid",
-			"type": "registry:ui",
-			"title": "Data grid (Firebase)",
-			"description": "The data-grid for a Firestore-backed list: identical in every way but its paging, which reports direction and two flags rather than a page number and a total, because a cursor query has no count.",
-			"registryDependencies": [
-				"@adire/busy-shared",
-				"@adire/cn",
-				"@adire/empty-state",
-				"@adire/loading-state",
-				"@adire-firebase/paged-shared",
-				"@adire/scales"
-			],
-			"files": [
-				{
-					"path": "registry/components/data-grid-firebase.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/data-grid-firebase.tsx"
-				}
-			]
-		},
-		{
-			"name": "data-table",
-			"type": "registry:ui",
-			"title": "Data table (Firebase)",
-			"description": "The data-table for a Firestore-backed list: identical in every way but its paging, which reports direction and two flags rather than a page number and a total, because a cursor query has no count.",
-			"registryDependencies": [
-				"@adire-firebase/paged-shared",
-				"@adire/busy-shared",
-				"@adire/checkbox",
-				"@adire/cn",
-				"@adire/data-table-shared",
-				"@adire/empty-state",
-				"@adire/link",
-				"@adire/list-controls-shared",
-				"@adire/loading-state",
-				"@adire/scales",
-				"@adire/skeleton",
-				"@adire/tooltip"
-			],
-			"files": [
-				{
-					"path": "registry/components/data-table-firebase.tsx",
-					"type": "registry:ui",
-					"target": "@ui/components/data-table-firebase.tsx"
-				}
-			]
-		},
-		{
-			"name": "data-table-story",
-			"type": "registry:item",
-			"title": "Data table (Firebase) — Storybook story",
-			"description": "Optional: the DataTable story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": [
-				"@adire-firebase/data-table",
-				"@adire/badge",
-				"@adire/button",
-				"@adire/list-controls-shared"
-			],
-			"files": [
-				{
-					"path": "registry/components/data-table-firebase.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/data-table-firebase.stories.tsx"
-				}
-			]
-		},
-		{
-			"name": "data-grid-story",
-			"type": "registry:item",
-			"title": "Data grid (Firebase) — Storybook story",
-			"description": "Optional: the DataGrid story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": [
-				"@adire/badge",
-				"@adire/card",
-				"@adire-firebase/data-grid",
-				"@adire/skeleton"
-			],
-			"files": [
-				{
-					"path": "registry/components/data-grid-firebase.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/data-grid-firebase.stories.tsx"
-				}
-			]
-		},
-		{
-			"name": "pagination-story",
-			"type": "registry:item",
-			"title": "Pagination (Firebase) — Storybook story",
-			"description": "Optional: the Pagination story with interaction tests, for projects that run Storybook.",
-			"registryDependencies": ["@adire-firebase/pagination"],
-			"files": [
-				{
-					"path": "registry/components/pagination-firebase.stories.tsx",
-					"type": "registry:file",
-					"target": "@ui/components/pagination-firebase.stories.tsx"
-				}
-			]
-		}
-	]
+  "name": "adire-firebase",
+  "homepage": "https://github.com/Timonwa/adire-ui",
+  "items": [
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination (Firebase)",
+      "description": "Cursor pagination for a Firestore-backed list: first/previous/next/last as directions rather than page numbers, because a cursor knows only where it is, not how far along. Same variants, sizes and link/callback modes as the offset one.",
+      "registryDependencies": [
+        "@adire/cn",
+        "@adire/link",
+        "@adire/scales"
+      ],
+      "files": [
+        {
+          "path": "registry/components/pagination-firebase.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "paged-shared",
+      "type": "registry:ui",
+      "title": "Paging, Firebase (shared)",
+      "description": "The paging the Firebase data-table and data-grid both run on: usePaging with cursor flags instead of a row count, and the PageBar it renders. Installed with either; not meant to be used directly.",
+      "registryDependencies": [
+        "@adire-firebase/pagination",
+        "@adire/cn",
+        "@adire/dropdown",
+        "@adire/number"
+      ],
+      "files": [
+        {
+          "path": "registry/components/paged-firebase-shared.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "data-grid",
+      "type": "registry:ui",
+      "title": "Data grid (Firebase)",
+      "description": "The data-grid for a Firestore-backed list: identical in every way but its paging, which reports direction and two flags rather than a page number and a total, because a cursor query has no count.",
+      "registryDependencies": [
+        "@adire/busy-shared",
+        "@adire/cn",
+        "@adire/empty-state",
+        "@adire/loading-state",
+        "@adire-firebase/paged-shared",
+        "@adire/scales"
+      ],
+      "files": [
+        {
+          "path": "registry/components/data-grid-firebase.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:ui",
+      "title": "Data table (Firebase)",
+      "description": "The data-table for a Firestore-backed list: identical in every way but its paging, which reports direction and two flags rather than a page number and a total, because a cursor query has no count.",
+      "registryDependencies": [
+        "@adire-firebase/paged-shared",
+        "@adire/busy-shared",
+        "@adire/checkbox",
+        "@adire/cn",
+        "@adire/data-table-shared",
+        "@adire/empty-state",
+        "@adire/link",
+        "@adire/list-controls-shared",
+        "@adire/loading-state",
+        "@adire/scales",
+        "@adire/skeleton",
+        "@adire/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/components/data-table-firebase.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "data-table-story",
+      "type": "registry:item",
+      "title": "Data table (Firebase) — Storybook story",
+      "description": "Optional: the DataTable story with interaction tests, for projects that run Storybook.",
+      "registryDependencies": [
+        "@adire-firebase/data-table",
+        "@adire/badge",
+        "@adire/button",
+        "@adire/list-controls-shared"
+      ],
+      "files": [
+        {
+          "path": "registry/components/data-table-firebase.stories.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "data-grid-story",
+      "type": "registry:item",
+      "title": "Data grid (Firebase) — Storybook story",
+      "description": "Optional: the DataGrid story with interaction tests, for projects that run Storybook.",
+      "registryDependencies": [
+        "@adire/badge",
+        "@adire/card",
+        "@adire-firebase/data-grid",
+        "@adire/skeleton"
+      ],
+      "files": [
+        {
+          "path": "registry/components/data-grid-firebase.stories.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "pagination-story",
+      "type": "registry:item",
+      "title": "Pagination (Firebase) — Storybook story",
+      "description": "Optional: the Pagination story with interaction tests, for projects that run Storybook.",
+      "registryDependencies": [
+        "@adire-firebase/pagination"
+      ],
+      "files": [
+        {
+          "path": "registry/components/pagination-firebase.stories.tsx",
+          "type": "registry:file"
+        }
+      ]
+    }
+  ]
 }

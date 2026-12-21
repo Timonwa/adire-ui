@@ -1,14 +1,14 @@
-/* Adire's stylesheet. The registry installs and owns it, and a reinstall may
-   replace it, so put nothing of yours here. A theme install adds its import to
-   your app's own stylesheet, once; keep it right after Tailwind, with everything
-   of yours after it:
+/* Adire's stylesheet. Adire installs and owns it, and a reinstall may replace it,
+   so put nothing of yours here. `adire init` adds its import to your app's own
+   stylesheet, once, right after Tailwind, with everything of yours after it:
      @import "tailwindcss";
-     @import "./adire.css";
+     @import "./adire/styles.css";
      @import "./overrides.css";
    Tailwind comes first because its @layer declaration sets the precedence every
    `@layer base` block below relies on. Your app owns that import, so Tailwind
    loads once. Nothing else in your stylesheet is ever changed. */
-@import "./themes.css";
+/* The active theme. `npx adire theme ocean` changes this line. */
+@import "./themes/lilac.css";
 @import "./base.css";
 @import "./typography.css";
 @import "./prose.css";

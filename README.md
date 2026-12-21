@@ -2,7 +2,7 @@
 
 Themeable React components for Tailwind CSS v4, installed into your app as source you own.
 
-- **Yours to change.** The shadcn CLI writes each component into your project. There's no package to update and no styles to fight.
+- **Yours to change.** Adire's CLI writes each component into your project. There's no package to update and no styles to fight.
 - **One library, any look.** Every component reads its colours, corners, spacing and type from your theme, so switching themes restyles the whole app.
 - **Any React framework.** Next.js, React Router, Vite or your own setup.
 
@@ -10,29 +10,14 @@ See every component, in every theme, in the [live Storybook](https://adire-ui.ve
 
 ## Install
 
-Adire is fetched by the shadcn CLI from a registry. Add it to `components.json` in your app:
-
-```jsonc
-{
-  "registries": {
-    "@adire": {
-      "url": "https://raw.githubusercontent.com/Timonwa/adire-ui/main/r/{name}.json",
-      "headers": { "Authorization": "Bearer ${GITHUB_TOKEN}" },
-    },
-  },
-}
-```
-
-While the repository is private, set `GITHUB_TOKEN` to a GitHub token with read access to it.
-
-Add a theme, then any component:
+In your app's folder:
 
 ```bash
-npx shadcn@latest add @adire/theme-lilac
-npx shadcn@latest add @adire/button
+npx adire init
+npx adire add button
 ```
 
-The theme adds `@import "./adire.css";` to your app's stylesheet; load that stylesheet where your app starts, and the component is ready to use. [Getting started](docs/getting-started.md) walks through the rest: your router, dark mode, and where files land.
+`init` asks for a theme, sets up whatever your app is missing (Tailwind CSS v4, an `@/` alias, the dark-mode script) and adds one import to your stylesheet. `add` writes the component and everything it needs into your project. [Getting started](docs/getting-started.md) walks through the rest: your router, a dark-mode toggle, and monorepos.
 
 ## Docs
 

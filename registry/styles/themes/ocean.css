@@ -23,7 +23,7 @@
 
    To build your own look, start from themes/template.css rather than this file — it
    is a neutral with the same tokens and nothing to unpick. Single-value changes go
-   in your own overrides.css, imported in your app's stylesheet after adire.css.
+   in your own overrides.css, imported in your app's stylesheet after Adire's.
 
    Structure: layer 1 registers the brand on top of Tailwind (additive, except the
    font wiring), layer 2 maps it onto semantic roles, and @theme inline at the end
@@ -41,11 +41,11 @@
 	   --font-display exists so headings can take a display face; it falls back to
 	   the sans stack until an app sets one. */
 	--font-sans:
-		var(--font-family, Inter), Inter, "Helvetica Neue", Helvetica, Arial,
+		var(--font-family, "Helvetica Neue"), "Helvetica Neue", Helvetica, Arial,
 		ui-sans-serif, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
 		"Segoe UI Symbol", "Noto Color Emoji";
 	--font-display:
-		var(--font-family-display, var(--font-family, Inter)), Inter,
+		var(--font-family-display, var(--font-family, "Helvetica Neue")),
 		"Helvetica Neue", Helvetica, Arial, ui-sans-serif, sans-serif,
 		"Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	--font-mono:

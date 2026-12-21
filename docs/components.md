@@ -21,16 +21,21 @@ A few files come along as dependencies rather than on their own: `cn` (class mer
 
 ## Installing and reinstalling
 
-Each install brings the component, plus only what its code imports — `@adire/button` brings `button`, `cn` and `scales`. Installing again later updates everything it pulls in.
+`npx adire add <name>` brings the component plus only what its code imports — `button` brings `button`, `cn`, `scales`, `link` and `spinner` — and installs their npm dependencies once. Name several at once: `npx adire add button data-table`.
 
-Installed files are yours to edit. Know how a reinstall treats them:
+Installed files are yours to edit. Know how adding again treats them:
 
-- **Without `--overwrite`**, the CLI asks before replacing each file that already exists. Answer no to keep your version.
-- **With `--overwrite`**, every file the install touches goes back to Adire's version — including shared files like `link.tsx`, `scales.ts` and `adire.css` that many components depend on. Your own stylesheet is never touched.
+- **Without `--overwrite`**, files identical to Adire's are skipped, and files you've changed are kept and listed. Nothing of yours is replaced.
+- **With `--overwrite`**, every file the command touches goes back to Adire's version — including shared files like `link.tsx` and `scales.ts` that many components depend on. Your theme choice stays, because it comes from `adire.json`, and your own stylesheet is never touched.
 
-So put anything you'll want to keep where no install reaches it. Style changes go in [your own `overrides.css`](theming.md#your-own-overrides); your router goes in [`LinkProvider`](getting-started.md#set-your-router). Edit a component's file only for a change you're prepared to redo.
+So put anything you'll want to keep where no command reaches it. Style changes go in [your own `overrides.css`](theming.md#your-own-overrides); your router goes in [`LinkProvider`](getting-started.md#set-your-router). Edit a component's file only for a change you're prepared to redo.
 
-Each component also has an optional story you can install for your own Storybook, named with `-story`: `npx shadcn@latest add @adire/button-story`.
+Two commands show where you stand:
+
+- **`npx adire list`** shows each installed item, its version, and whether it's up to date, changed by you, or has a newer release.
+- **`npx adire diff button`** shows line by line how your copy differs from Adire's current version. Without a name, it compares everything installed.
+
+Each component also has an optional story you can install for your own Storybook, named with `-story`: `npx adire add button-story`.
 
 ## Props every component shares
 

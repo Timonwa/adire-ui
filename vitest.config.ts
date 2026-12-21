@@ -74,6 +74,14 @@ export default defineConfig({
 				},
 			},
 			{
+				/* The adire CLI: plain Node, no browser. */
+				test: {
+					name: "cli",
+					include: ["cli/src/**/*.test.ts"],
+					environment: "node",
+				},
+			},
+			{
 				/* Checks over the repo itself — theme files, the registry manifest, story
 				   conventions. They read files, so they run in node rather than a browser. */
 				resolve: {

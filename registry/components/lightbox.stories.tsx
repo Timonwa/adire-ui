@@ -25,6 +25,10 @@ const PHOTOS: LightboxPhoto[] = [
 	},
 ];
 
+/* The viewer loads lazily on first open, which under a busy test run can take longer than
+   waitFor's one-second default; later waits in a story don't need this. */
+const FIRST_OPEN = { timeout: 5000 };
+
 const meta = {
 	title: "Components/Overlay/Lightbox",
 	component: Lightbox,
@@ -92,8 +96,10 @@ export const Default: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Cloth drying" }));
-		await waitFor(() =>
-			expect(document.querySelector(".yarl__container")).toBeInTheDocument(),
+		await waitFor(
+			() =>
+				expect(document.querySelector(".yarl__container")).toBeInTheDocument(),
+			FIRST_OPEN,
 		);
 	},
 };
@@ -138,12 +144,14 @@ export const OpensOnThePhotoThatWasClicked: Story = {
 			canvas.getByRole("button", { name: "Folded wrapper" }),
 		);
 		/* The slide announced is the one that was chosen, not the first of the set. */
-		await waitFor(async () =>
-			expect(
-				document.querySelector(
-					'.yarl__slide_current img[alt="Folded wrapper"]',
-				),
-			).toBeInTheDocument(),
+		await waitFor(
+			async () =>
+				expect(
+					document.querySelector(
+						'.yarl__slide_current img[alt="Folded wrapper"]',
+					),
+				).toBeInTheDocument(),
+			FIRST_OPEN,
 		);
 	},
 };
@@ -153,8 +161,10 @@ export const KeyboardMovesThroughTheSet: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Indigo vat" }));
-		await waitFor(() =>
-			expect(document.querySelector(".yarl__container")).toBeInTheDocument(),
+		await waitFor(
+			() =>
+				expect(document.querySelector(".yarl__container")).toBeInTheDocument(),
+			FIRST_OPEN,
 		);
 		await userEvent.keyboard("{ArrowRight}");
 		await waitFor(async () =>

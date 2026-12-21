@@ -3,7 +3,7 @@ import { join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-/* What breaks a consumer's `shadcn add` is invisible locally: a file the manifest names
+/* What breaks a consumer's `adire add` is invisible locally: a file the manifest names
    but nobody wrote, a dependency that resolves to nothing, an import the manifest never
    declares. These read the manifest against the tree. */
 
@@ -18,9 +18,7 @@ interface Item {
 	description?: string;
 	registryDependencies?: string[];
 	dependencies?: string[];
-	files?: { path: string; type: string; target?: string }[];
-	/** CSS the CLI adds to the app's own stylesheet, keyed by rule. */
-	css?: Record<string, unknown>;
+	files?: { path: string; type: string }[];
 }
 
 /* Two registries: the Firebase twins live under their own namespace, and install
@@ -44,7 +42,7 @@ const OUR_NAMESPACE = /^@adire(-firebase)?\//;
 /** The file names an item installs, without extension — what an import resolves to. */
 const installs = (item: Item | undefined) =>
 	(item?.files ?? []).map((file) =>
-		(file.target ?? file.path)
+		file.path
 			.split("/")
 			.pop()
 			?.replace(/\.tsx?$/, ""),
@@ -210,61 +208,59 @@ describe("the built output is current", () => {
 	});
 });
 
-describe("files survive the install", () => {
-	it("opens every script with code, not a comment", () => {
-		/* The shadcn CLI drops every comment above a file's first line of code, so a
-		   header placed there never reaches the consumer (shadcn-ui/ui#9206). */
-		const openers = [...shipped.keys()]
-			.filter((path) => /\.tsx?$/.test(path))
-			.filter((path) => /^\s*(\/\*|\/\/)/.test(readFileSync(path, "utf8")));
-		expect(openers).toEqual([]);
-	});
-});
-
 describe("the stylesheet structure", () => {
 	it("imports only files an install puts beside it", () => {
 		/* A project's own changes live in the app's stylesheet, never here: an import
 		   of a file the registry does not ship breaks every install. */
-		/* By installed name: themes.css comes from whichever theme is added. */
 		const ships = new Set(
 			items
 				.filter(
 					(item) => item.name === "styles" || item.name.startsWith("theme-"),
 				)
 				.flatMap((item) => item.files ?? [])
-				.map((file) => (file.target ?? file.path).split("/").pop()),
+				.map((file) => file.path.replace("registry/styles/", "")),
 		);
 		const imports = [
-			...readFileSync("registry/styles/adire.css", "utf8")
+			...readFileSync("registry/styles/styles.css", "utf8")
 				/* The header shows an example import; only real ones count. */
 				.replace(/\/\*[\s\S]*?\*\//g, "")
 				.matchAll(/@import "\.\/([^"]+)"/g),
-		].map((match) => match[1]);
+		].map((match) => match[1] ?? "");
+		expect(imports).toContain("themes/lilac.css");
 		expect(imports.filter((file) => !ships.has(file))).toEqual([]);
 	});
 
 	it("never installs the app's own stylesheet", () => {
-		/* The app's stylesheet imports adire.css and holds the app's own CSS; an item
+		/* The app's stylesheet imports styles.css and holds the app's own CSS; an item
 		   writing it would wipe whatever the app added, on every theme install. */
 		const writers = items
 			.flatMap((item) =>
 				(item.files ?? []).map((file) => ({ item: item.name, file })),
 			)
-			.filter(({ file }) =>
-				(file.target ?? file.path).split("/").pop()?.startsWith("globals."),
-			)
+			.filter(({ file }) => file.path.split("/").pop()?.startsWith("globals."))
 			.map(({ item }) => item);
 		expect(writers).toEqual([]);
 	});
 
-	it("adds the adire.css import to the app's stylesheet instead", () => {
-		/* Through the css field, which the CLI adds once and never duplicates, so the
-		   app gets Adire's styles without anyone editing its stylesheet by hand. */
+	it("ships styles.css with the styles, and each theme only its own file", () => {
+		/* adire theme switches by changing the theme line in styles.css, so a theme
+		   ships nothing else: installing a second one never changes the choice. */
 		const styles = items.find((item) => item.name === "styles");
-		expect(styles?.css).toHaveProperty(['@import "./adire.css"']);
-		expect(
-			styles?.files?.some((file) => file.target?.endsWith("/adire.css")),
-		).toBe(true);
+		const paths = styles?.files?.map((file) => file.path) ?? [];
+		expect(paths).toContain("registry/styles/styles.css");
+		const themes = items.filter((item) =>
+			item.files?.some((file) =>
+				file.path.startsWith("registry/styles/themes/"),
+			),
+		);
+		expect(themes.length).toBeGreaterThan(0);
+		const extras = themes.filter(
+			(item) =>
+				item.files?.length !== 1 ||
+				item.files[0]?.path !==
+					`registry/styles/themes/${item.name.slice(6)}.css`,
+		);
+		expect(extras.map((item) => item.name)).toEqual([]);
 	});
 });
 
@@ -382,7 +378,7 @@ describe("the opt-in theme checks", () => {
 				declared.add(match[1] as string);
 		}
 		const shippedList = JSON.parse(
-			readFileSync("registry/scripts/theme-variables.json", "utf8"),
+			readFileSync("registry/styles/theme-variables.json", "utf8"),
 		) as string[];
 		expect(shippedList).toEqual([...declared].sort());
 	});

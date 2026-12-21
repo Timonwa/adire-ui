@@ -1,0 +1,133 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, sep } from "node:path";
+
+const toPosix = (path: string) => path.split(sep).join("/");
+import { describe, expect, it } from "vitest";
+import { addThemeScript, addToHead, planDarkMode } from "./dark-mode.js";
+
+const IMPORT = "@/ui/base/theme-script";
+
+describe("addThemeScript", () => {
+	it("adds a <head> with ThemeScript when the layout has none, and imports it after the last import", () => {
+		const layout = `import type { Metadata } from "next";
+import "./globals.css";
+
+export default function RootLayout({ children }) {
+  return (
+    <html
+      lang="en"
+      className={\`\${font.variable} h-full\`}
+    >
+      <body>{children}</body>
+    </html>
+  );
+}
+`;
+		expect(addThemeScript(layout, IMPORT))
+			.toBe(`import type { Metadata } from "next";
+import "./globals.css";
+import { ThemeScript } from "@/ui/base/theme-script";
+
+export default function RootLayout({ children }) {
+  return (
+    <html
+      suppressHydrationWarning
+      lang="en"
+      className={\`\${font.variable} h-full\`}
+    >
+      <head>
+        <ThemeScript />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+`);
+	});
+
+	it("puts ThemeScript first in an existing <head>, keeping the tabs the file uses", () => {
+		const layout = `import {\n\tLinks,\n\tMeta,\n} from "react-router";\n\nexport function Layout() {\n\treturn (\n\t\t<html lang="en">\n\t\t\t<head>\n\t\t\t\t<Meta />\n\t\t\t</head>\n\t\t</html>\n\t);\n}\n`;
+		expect(addThemeScript(layout, "~/ui/base/theme-script")).toBe(
+			`import {\n\tLinks,\n\tMeta,\n} from "react-router";\nimport { ThemeScript } from "~/ui/base/theme-script";\n\nexport function Layout() {\n\treturn (\n\t\t<html suppressHydrationWarning lang="en">\n\t\t\t<head>\n\t\t\t\t<ThemeScript />\n\t\t\t\t<Meta />\n\t\t\t</head>\n\t\t</html>\n\t);\n}\n`,
+		);
+	});
+
+	it("changes nothing when ThemeScript is there, and gives null without <html>", () => {
+		const done = `import { ThemeScript } from "x";\n<html><head><ThemeScript /></head></html>`;
+		expect(addThemeScript(done, IMPORT)).toBe(done);
+		expect(
+			addThemeScript(`export const App = () => <div />;`, IMPORT),
+		).toBeNull();
+	});
+
+	it("isn't fooled by > inside an attribute's expression", () => {
+		const layout = `<html className={a > b ? "x" : "y"}>\n  <body />\n</html>\n`;
+		expect(addThemeScript(layout, IMPORT)).toContain(
+			`<html suppressHydrationWarning className={a > b ? "x" : "y"}>\n  <head>\n    <ThemeScript />\n  </head>\n  <body />`,
+		);
+	});
+});
+
+describe("addToHead", () => {
+	it("adds the line first in <head>, once", () => {
+		const html = `<html>\n  <head>\n    <meta charset="UTF-8" />\n  </head>\n</html>\n`;
+		const once = addToHead(
+			html,
+			`<script src="/adire-mode.js"></script>`,
+			"adire-mode.js",
+		);
+		expect(once).toBe(
+			`<html>\n  <head>\n    <script src="/adire-mode.js"></script>\n    <meta charset="UTF-8" />\n  </head>\n</html>\n`,
+		);
+		expect(addToHead(once ?? "", "<script></script>", "adire-mode.js")).toBe(
+			once,
+		);
+		expect(addToHead("<div></div>", "x", "x")).toBeNull();
+	});
+});
+
+describe("planDarkMode", () => {
+	const app = (files: Record<string, string>) => {
+		const root = mkdtempSync(join(tmpdir(), "adire-dark-"));
+		for (const [path, content] of Object.entries(files)) {
+			mkdirSync(dirname(join(root, path)), { recursive: true });
+			writeFileSync(join(root, path), content);
+		}
+		return root;
+	};
+
+	it("gives a client-only app the script file in public/ and a tag in index.html", () => {
+		const root = app({
+			"index.html": `<html>\n  <head>\n    <title>x</title>\n  </head>\n</html>\n`,
+		});
+		const plan = planDarkMode(
+			root,
+			"vite",
+			IMPORT,
+			"/* mode */\n(function(){})()\n",
+		);
+		expect(plan.manual).toBeNull();
+		expect(
+			plan.writes.map((write) => toPosix(write.path.slice(root.length + 1))),
+		).toEqual(["public/adire-mode.js", "index.html"]);
+		expect(plan.writes[1]?.content).toContain(
+			`<head>\n    <script src="/adire-mode.js"></script>`,
+		);
+	});
+
+	it("falls back to a manual step for a layout it can't find or edit", () => {
+		expect(planDarkMode(app({}), "next", IMPORT, null).manual).toContain(
+			"<ThemeScript />",
+		);
+		expect(
+			planDarkMode(
+				app({ "app/root.tsx": "export {}" }),
+				"react-router",
+				IMPORT,
+				null,
+			).manual,
+		).toContain("<ThemeScript />");
+		expect(planDarkMode(app({}), "unknown", IMPORT, null).writes).toEqual([]);
+	});
+});
