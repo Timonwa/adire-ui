@@ -41,11 +41,11 @@
 	   --font-display exists so headings can take a display face; it falls back to
 	   the sans stack until an app sets one. */
 	--font-sans:
-		var(--font-family, Inter), Inter, "Helvetica Neue", Helvetica, Arial,
+		var(--font-family, "Helvetica Neue"), "Helvetica Neue", Helvetica, Arial,
 		ui-sans-serif, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
 		"Segoe UI Symbol", "Noto Color Emoji";
 	--font-display:
-		var(--font-family-display, var(--font-family, Inter)), Inter,
+		var(--font-family-display, var(--font-family, "Helvetica Neue")),
 		"Helvetica Neue", Helvetica, Arial, ui-sans-serif, sans-serif,
 		"Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	--font-mono:
