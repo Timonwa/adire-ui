@@ -13,6 +13,7 @@ import {
 	detectSourceAlias,
 } from "./detect.js";
 import { isClientOnly, planDarkMode } from "./dark-mode.js";
+import { PendingFiles, planSetup } from "./setup.js";
 import { type FileChange, type InstallPlan, planInstall } from "./install.js";
 import {
 	getInstallCommand,
@@ -70,7 +71,17 @@ export async function runInit(options: InitOptions, io: Io): Promise<number> {
 }
 
 async function init(options: InitOptions, io: Io): Promise<number> {
-	const project = detectProject(options.cwd);
+	const detected = detectProject(options.cwd);
+	/* Every edit to the project's own files collects here first, so later steps build on earlier ones. */
+	const pending = new PendingFiles();
+	const setup = planSetup(detected, pending);
+	const project: ProjectInfo = {
+		...detected,
+		hasReact: setup.hasReact,
+		tailwind: setup.tailwind,
+		sourceAlias: setup.sourceAlias,
+		stylesheets: setup.stylesheets,
+	};
 	checkRequirements(project);
 
 	const layout = await chooseLayout(project, io);
@@ -125,7 +136,7 @@ async function init(options: InitOptions, io: Io): Promise<number> {
 	const plan = planInstall(items, layout.root, config, {
 		overwrite: options.overwrite,
 	});
-	plan.writes.push(...planProjectEdits(layout, config, stylesheet));
+	planProjectEdits(layout, config, stylesheet, pending);
 	const darkMode = appDir
 		? planDarkMode(
 				appDir,
@@ -133,12 +144,20 @@ async function init(options: InitOptions, io: Io): Promise<number> {
 				`${config.ui.import}/base/theme-script`,
 				items.find((item) => item.name === "theme-mode-script")?.files[0]
 					?.content ?? null,
+				(path) => pending.read(path),
 			)
 		: {
 				writes: [],
 				manual: "Run adire init in your app to set up dark mode there.",
 			};
-	plan.writes.push(...darkMode.writes);
+	for (const change of darkMode.writes)
+		pending.write(change.path, change.content);
+	plan.writes.push(...pending.changes());
+	plan.dependencies.push(...setup.dependencies);
+	const manual = [
+		...setup.manual,
+		...(darkMode.manual ? [darkMode.manual] : []),
+	];
 	const configWrite = configChange(layout.root, config);
 	if (configWrite.content !== configWrite.before) plan.writes.push(configWrite);
 
@@ -171,7 +190,7 @@ async function init(options: InitOptions, io: Io): Promise<number> {
 		}
 	}
 	io.log(
-		`Adire is set up with the ${theme} theme. Add components with: npx adire add button${darkMode.manual ? `\n\nOne step left for dark mode: ${darkMode.manual}` : ""}`,
+		`Adire is set up with the ${theme} theme. Add components with: npx adire add button${manual.length > 0 ? `\n\nLeft for you to do:\n${manual.map((step) => `  - ${step}`).join("\n")}` : ""}`,
 	);
 	return 0;
 }
@@ -334,9 +353,9 @@ function planProjectEdits(
 	layout: Layout,
 	config: AdireConfig,
 	stylesheet: string,
-): FileChange[] {
-	const changes: FileChange[] = [];
-	const before = readFileSync(stylesheet, "utf8");
+	pending: PendingFiles,
+): void {
+	const before = pending.read(stylesheet) ?? "";
 	const importPath = toCssPath(
 		stylesheet,
 		join(layout.root, config.styles, "styles.css"),
@@ -353,7 +372,7 @@ function planProjectEdits(
 			importPath,
 			join(layout.root, config.ui.dir),
 		);
-	if (css !== before) changes.push({ path: stylesheet, content: css, before });
+	pending.write(stylesheet, css);
 
 	if (layout.uiPackage) {
 		const path = join(layout.root, "package.json");
@@ -373,14 +392,9 @@ function planProjectEdits(
 		if (missing.length > 0) {
 			manifest.exports = { ...exports, ...Object.fromEntries(missing) };
 			const indent = text.match(/^\{\n([ \t]+)/)?.[1] ?? "  ";
-			changes.push({
-				path,
-				content: `${JSON.stringify(manifest, null, indent)}\n`,
-				before: text,
-			});
+			pending.write(path, `${JSON.stringify(manifest, null, indent)}\n`);
 		}
 	}
-	return changes;
 }
 
 function configChange(root: string, config: AdireConfig): FileChange {

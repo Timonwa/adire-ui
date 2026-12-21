@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Framework } from "./detect.js";
 import type { FileChange } from "./install.js";
+import { ASTRO_HOSTS, addToFrontmatter } from "./setup.js";
 
 export const MODE_SCRIPT_FILE = "adire-mode.js";
 
@@ -39,10 +40,11 @@ export function planDarkMode(
 	framework: Framework,
 	themeScriptImport: string,
 	modeScript: string | null,
+	readFile: (path: string) => string | null = read,
 ): DarkModePlan {
 	if (isClientOnly(framework)) {
 		const htmlPath = join(appDir, "index.html");
-		const html = read(htmlPath);
+		const html = readFile(htmlPath);
 		const tag = `<script src="/${MODE_SCRIPT_FILE}"></script>`;
 		const edited =
 			html === null ? null : addToHead(html, tag, MODE_SCRIPT_FILE);
@@ -54,11 +56,11 @@ export function planDarkMode(
 		}
 		const scriptPath = join(appDir, "public", MODE_SCRIPT_FILE);
 		const writes: FileChange[] = [];
-		if (read(scriptPath) !== modeScript) {
+		if (readFile(scriptPath) !== modeScript) {
 			writes.push({
 				path: scriptPath,
 				content: modeScript,
-				before: read(scriptPath),
+				before: readFile(scriptPath),
 			});
 		}
 		if (edited !== html)
@@ -66,12 +68,15 @@ export function planDarkMode(
 		return { writes, manual: null };
 	}
 
+	if (framework === "astro")
+		return planAstroDarkMode(appDir, themeScriptImport, readFile);
+
 	const manual = `Render <ThemeScript /> (from "${themeScriptImport}") inside <head> in your root layout, so dark mode is set before the page paints.`;
 	const layout = (ROOT_LAYOUTS[framework] ?? [])
 		.map((path) => join(appDir, path))
-		.find(existsSync);
+		.find((path) => readFile(path) !== null);
 	if (!layout) return { writes: [], manual };
-	const source = readFileSync(layout, "utf8");
+	const source = readFile(layout) ?? "";
 	const edited = addThemeScript(source, themeScriptImport);
 	if (edited === null) return { writes: [], manual };
 	return {
@@ -169,4 +174,37 @@ export function addThemeScript(
 	if (!last) return `${importLine}\n${result}`;
 	const after = last.index + last[0].length;
 	return `${result.slice(0, after)}\n${importLine}${result.slice(after)}`;
+}
+
+/* In Astro, ThemeScript renders on the server like any React component without a client directive. */
+function planAstroDarkMode(
+	appDir: string,
+	themeScriptImport: string,
+	readFile: (path: string) => string | null,
+): DarkModePlan {
+	const host = ASTRO_HOSTS.map((path) => join(appDir, path)).find(
+		(path) => readFile(path) !== null,
+	);
+	const source = host ? readFile(host) : null;
+	const withScript =
+		source === null
+			? null
+			: addToHead(source, "<ThemeScript />", "<ThemeScript");
+	if (!host || source === null || withScript === null) {
+		return {
+			writes: [],
+			manual: `Render <ThemeScript /> (from "${themeScriptImport}") inside <head> in the layout or page that holds it.`,
+		};
+	}
+	const edited = addToFrontmatter(
+		withScript,
+		`import { ThemeScript } from "${themeScriptImport}";`,
+	);
+	return {
+		writes:
+			edited === source
+				? []
+				: [{ path: host, content: edited, before: source }],
+		manual: null,
+	};
 }
