@@ -39,4 +39,4 @@ pnpm verify      # types, formatting, themes, contrast, build and tests — all 
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The icons inside the components come from Lucide; its licence is in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

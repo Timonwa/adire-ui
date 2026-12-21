@@ -193,6 +193,18 @@ Accessibility is tested, not assumed:
 - No state is shown by colour alone, and every theme's colour pairs are checked for contrast.
 - Right-to-left layouts work throughout.
 
+## Icons
+
+The icons inside the components are [Lucide](https://lucide.dev) icons, written into each file as inline SVG, so a component needs no icon package. They appear in `DataGrid`, `DataTable`, `EmptyState`, `ErrorState`, `ListFilterMenu`, `PasswordInput`, `SearchInput` and `ThemeToggle`.
+
+Some of these let you use your own icon instead:
+
+- `EmptyState` and `ErrorState` take `icon` for the icon in their badge, or `icon={false}` for no badge.
+- `DataTable` and `DataGrid` take `empty` to replace their empty panel, icon included.
+- `ListFilterMenu` takes `trigger="text"` to show a text button instead of its icon.
+
+The icons in `PasswordInput`, `SearchInput`, `ThemeToggle` and the copy button in `ErrorState` are fixed. Lucide's licence ships with the repository in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
+
 ## See each component working
 
 Every component has stories covering its props and states, with a control and description for every prop, in the [live Storybook](https://adire-ui.vercel.app/). You can also run it from the Adire repository with `pnpm storybook`. Its **Foundations** pages show the active theme's colours, type, spacing, shadows and motion, token by token.
