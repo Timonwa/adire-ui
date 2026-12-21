@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Framework, ProjectInfo, SourceAlias } from "./detect.js";
 import type { FileChange } from "./install.js";
+import { toCssPath } from "./stylesheet.js";
 
 /** Files edited in memory before anything is written, so later steps see earlier ones. */
 export class PendingFiles {
@@ -413,10 +414,7 @@ function setUpAstro(
 			(path) => pending.read(path) !== null,
 		);
 		if (host) {
-			const relativePath =
-				host.endsWith("Layout.astro") || host.includes("/pages/")
-					? "../styles/global.css"
-					: "./styles/global.css";
+			const relativePath = toCssPath(host, stylesheet);
 			pending.write(
 				host,
 				addToFrontmatter(pending.read(host) ?? "", `import "${relativePath}";`),

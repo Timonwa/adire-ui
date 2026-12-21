@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { detectProject } from "./detect.js";
 import {
@@ -140,7 +140,13 @@ describe("planSetup", () => {
 			manual: [],
 		});
 		const changed = Object.fromEntries(
-			pending.changes().map((c) => [c.path.slice(dir.length + 1), c.content]),
+			pending.changes().map((c) => [
+				c.path
+					.slice(dir.length + 1)
+					.split(sep)
+					.join("/"),
+				c.content,
+			]),
 		);
 		expect(Object.keys(changed).sort()).toEqual([
 			"src/index.css",
@@ -166,7 +172,13 @@ describe("planSetup", () => {
 		const pending = new PendingFiles();
 		const result = planSetup(detectProject(dir), pending);
 		const changed = Object.fromEntries(
-			pending.changes().map((c) => [c.path.slice(dir.length + 1), c.content]),
+			pending.changes().map((c) => [
+				c.path
+					.slice(dir.length + 1)
+					.split(sep)
+					.join("/"),
+				c.content,
+			]),
 		);
 		expect(result.dependencies).toEqual([
 			"tailwindcss",
@@ -179,6 +191,28 @@ describe("planSetup", () => {
 		);
 		expect(changed["postcss.config.mjs"]).toContain(
 			`"@tailwindcss/postcss": {}`,
+		);
+	});
+
+	it("adds React and Tailwind to an Astro starter, importing the stylesheet from the page", () => {
+		const dir = makeProject({
+			"package.json": JSON.stringify({ dependencies: { astro: "7" } }),
+			"astro.config.mjs": `import { defineConfig } from 'astro/config';\n\nexport default defineConfig({});\n`,
+			"tsconfig.json": `{\n  "extends": "astro/tsconfigs/strict"\n}\n`,
+			"src/pages/index.astro": `---\n---\n\n<html lang="en">\n\t<head></head>\n</html>\n`,
+		});
+		const pending = new PendingFiles();
+		const result = planSetup(detectProject(dir), pending);
+		expect(result).toMatchObject({
+			hasReact: true,
+			tailwind: 4,
+			sourceAlias: { prefix: "@/", dir: "src" },
+		});
+		expect(pending.read(join(dir, "src/pages/index.astro"))).toBe(
+			`---\nimport "../styles/global.css";\n---\n\n<html lang="en">\n\t<head></head>\n</html>\n`,
+		);
+		expect(pending.read(join(dir, "src/styles/global.css"))).toBe(
+			`@import "tailwindcss";\n`,
 		);
 	});
 

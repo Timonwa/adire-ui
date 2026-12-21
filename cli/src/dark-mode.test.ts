@@ -1,6 +1,8 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, sep } from "node:path";
+
+const toPosix = (path: string) => path.split(sep).join("/");
 import { describe, expect, it } from "vitest";
 import { addThemeScript, addToHead, planDarkMode } from "./dark-mode.js";
 
@@ -107,7 +109,7 @@ describe("planDarkMode", () => {
 		);
 		expect(plan.manual).toBeNull();
 		expect(
-			plan.writes.map((write) => write.path.slice(root.length + 1)),
+			plan.writes.map((write) => toPosix(write.path.slice(root.length + 1))),
 		).toEqual(["public/adire-mode.js", "index.html"]);
 		expect(plan.writes[1]?.content).toContain(
 			`<head>\n    <script src="/adire-mode.js"></script>`,

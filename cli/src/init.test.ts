@@ -6,7 +6,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildRegistry } from "./build.js";
 import { readConfig } from "./config.js";
@@ -325,7 +325,11 @@ describe("planInstall", () => {
 		expect(items.map((item) => item.name)).toEqual(["cn", "button"]);
 
 		const plan = planInstall(items, app, config);
-		const relative = (path: string) => path.slice(app.length + 1);
+		const relative = (path: string) =>
+			path
+				.slice(app.length + 1)
+				.split(sep)
+				.join("/");
 		expect(plan.writes.map((w) => relative(w.path))).toEqual([
 			"src/lib/utils/cn.ts",
 		]);

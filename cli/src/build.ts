@@ -224,5 +224,8 @@ export function buildRegistry(options: BuildOptions): BuildResult {
 		items: items.map((item) => orderFields({ ...item })),
 	};
 	writeFileSync(join(outputDir, "registry.json"), toJson(index));
-	return { items: items.length, outputDir: relative(root, outputDir) || "." };
+	return {
+		items: items.length,
+		outputDir: relative(root, outputDir).split(sep).join("/") || ".",
+	};
 }
