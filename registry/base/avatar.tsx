@@ -127,6 +127,7 @@ export function Avatar({
 
 	return (
 		<span
+			data-slot="avatar"
 			className={cn(
 				"inline-flex shrink-0 select-none items-center justify-center overflow-hidden align-middle font-semibold",
 				SIZES[size],
@@ -145,6 +146,7 @@ export function Avatar({
 		>
 			{showImage ? (
 				<img
+					data-slot="avatar-image"
 					src={src ?? undefined}
 					alt={alt ?? name ?? ""}
 					className="size-full object-cover"
@@ -154,6 +156,7 @@ export function Avatar({
 				initials
 			) : (
 				<svg
+					data-slot="avatar-icon"
 					viewBox="0 0 24 24"
 					fill="none"
 					stroke="currentColor"

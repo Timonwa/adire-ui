@@ -111,14 +111,24 @@ export function AnnouncementBanner({
 		<div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 [&_a]:text-current [&_a]:decoration-current">
 			{icon && (
 				<span
+					data-slot="announcement-banner-icon"
 					aria-hidden="true"
 					className={cn("shrink-0 [&_svg]:size-full", sizes.icon)}
 				>
 					{icon}
 				</span>
 			)}
-			<p className="min-w-0 text-center">{children}</p>
-			{action && <span className="shrink-0">{action}</span>}
+			<p
+				data-slot="announcement-banner-content"
+				className="min-w-0 text-center"
+			>
+				{children}
+			</p>
+			{action && (
+				<span data-slot="announcement-banner-actions" className="shrink-0">
+					{action}
+				</span>
+			)}
 			{onClose && (
 				<IconButton
 					label={closeLabel}
@@ -151,6 +161,7 @@ export function AnnouncementBanner({
 		<>
 			{/* The scrim sits between photo and text, and is decoration. */}
 			<span
+				data-slot="announcement-banner-backdrop"
 				aria-hidden="true"
 				className="absolute inset-0 bg-media-scrim"
 				style={{ zIndex: 0 }}
@@ -177,6 +188,7 @@ export function AnnouncementBanner({
 	if (href !== undefined) {
 		return (
 			<Card
+				data-slot="announcement-banner"
 				{...axes}
 				href={href}
 				linkAs={linkAs}
@@ -193,6 +205,7 @@ export function AnnouncementBanner({
 
 	return (
 		<Card
+			data-slot="announcement-banner"
 			{...axes}
 			as="aside"
 			aria-label={label}

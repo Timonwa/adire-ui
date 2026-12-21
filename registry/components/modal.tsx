@@ -80,6 +80,7 @@ export function Modal({
 		return (
 			<ModalPanel
 				{...panel}
+				dialogProps={{ "data-slot": "modal" }}
 				/* Each region carries its own padding, and only the body scrolls: the panel's
 				   own overflow would carry the header and footer away with long content. */
 				padding="p-0"
@@ -89,6 +90,7 @@ export function Modal({
 					<>
 						{header !== undefined && (
 							<div
+								data-slot="modal-header"
 								className={cn(
 									"flex shrink-0 items-start justify-between gap-4 border-b border-border",
 									pad,
@@ -102,6 +104,7 @@ export function Modal({
 						    in it, and named after the modal so it is not announced bare. */}
 						<div
 							key={bodyKey}
+							data-slot="modal-body"
 							role="region"
 							aria-labelledby={panel.labelledBy}
 							aria-label={
@@ -130,6 +133,7 @@ export function Modal({
 								/* Inert like the body: an action pressed mid-flight would start the
 								   same work twice. */
 								inert={panel.busy || undefined}
+								data-slot="modal-footer"
 								className={cn(
 									"shrink-0 border-t border-border transition-opacity duration-fast",
 									panel.busy && "pointer-events-none opacity-50",
@@ -145,7 +149,11 @@ export function Modal({
 		);
 	}
 	return (
-		<ModalPanel {...panel} padding={padded ? undefined : "p-0"}>
+		<ModalPanel
+			{...panel}
+			dialogProps={{ "data-slot": "modal" }}
+			padding={padded ? undefined : "p-0"}
+		>
 			{(close) => (
 				<>
 					{close && (

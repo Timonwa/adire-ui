@@ -58,9 +58,18 @@ export function TabsNav({
 	const axes = { tone, size, orientation, fullWidth };
 
 	return (
-		<nav aria-label={label} className={className} {...props}>
+		<nav
+			data-slot="tabs-nav"
+			aria-label={label}
+			className={className}
+			{...props}
+		>
 			{/* role="list" survives list-none — Safari drops list semantics without it. */}
-			<ul role="list" className={cn(getTabListClasses(axes), "list-none")}>
+			<ul
+				role="list"
+				data-slot="tabs-nav-list"
+				className={cn(getTabListClasses(axes), "list-none")}
+			>
 				{items.map((item) => {
 					const isCurrent = item.value === current;
 					const styles = getTabClasses({ ...axes, selected: isCurrent });
@@ -74,7 +83,11 @@ export function TabsNav({
 							)}
 						>
 							{item.disabled ? (
-								<span aria-disabled="true" className={cn(styles, "opacity-50")}>
+								<span
+									aria-disabled="true"
+									data-slot="tabs-nav-item"
+									className={cn(styles, "opacity-50")}
+								>
 									{item.icon}
 									<TabLabel>{item.label}</TabLabel>
 									<TabBadge>{item.badge}</TabBadge>
@@ -82,6 +95,7 @@ export function TabsNav({
 							) : (
 								<Link
 									as={linkAs}
+									data-slot="tabs-nav-item"
 									href={item.href}
 									aria-current={isCurrent ? "page" : undefined}
 									className={cn(styles, "w-full")}

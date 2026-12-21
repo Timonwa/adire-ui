@@ -415,7 +415,11 @@ export function DataTable<Row>({
 	   a search box never vanishes mid-typing. */
 	const frame = (body: ReactNode) =>
 		controls ? (
-			<section aria-label={title ?? caption} className="flex flex-col gap-3">
+			<section
+				data-slot="data-table-container"
+				aria-label={title ?? caption}
+				className="flex flex-col gap-3"
+			>
 				{toolbar === undefined ? (
 					<DataTableToolbar list={controls} title={title} titleAs={titleAs} />
 				) : (
@@ -493,6 +497,7 @@ export function DataTable<Row>({
 			    ignore border-radius, and the corners have to clip the header fill and the
 			    pagination bar as well as the rules. */}
 			<div
+				data-slot="data-table-frame"
 				className={cn(
 					"overflow-clip",
 					RADII[radius],
@@ -520,6 +525,7 @@ export function DataTable<Row>({
 					)}
 
 					<table
+						data-slot="data-table"
 						style={{ minWidth }}
 						className={cn(
 							"w-full border-collapse",
@@ -553,6 +559,7 @@ export function DataTable<Row>({
 						)}
 
 						<caption
+							data-slot="data-table-caption"
 							className={cn(
 								showCaption ? "pb-2 text-start text-muted" : "sr-only",
 							)}
@@ -560,7 +567,7 @@ export function DataTable<Row>({
 							{caption}
 						</caption>
 
-						<thead>
+						<thead data-slot="data-table-header">
 							<tr
 								className={cn(
 									"border-b border-border-strong",
@@ -606,6 +613,7 @@ export function DataTable<Row>({
 
 									return (
 										<th
+											data-slot="data-table-head"
 											key={column.id}
 											scope="col"
 											/* Only the sorted column carries aria-sort: "none" on every other one makes
@@ -625,6 +633,7 @@ export function DataTable<Row>({
 										>
 											{column.sortable && onSortChange ? (
 												<button
+													data-slot="data-table-sort"
 													type="button"
 													onClick={() => onSortChange(next)}
 													className={cn(
@@ -682,13 +691,14 @@ export function DataTable<Row>({
 							</tr>
 						</thead>
 
-						<tbody>
+						<tbody data-slot="data-table-body">
 							{pageRows.map((row, index) => {
 								const id = rowKey(row);
 								const isSelected = selected.has(id);
 
 								return (
 									<tr
+										data-slot="data-table-row"
 										key={id}
 										className={cn(
 											rowHref &&
@@ -718,6 +728,7 @@ export function DataTable<Row>({
 										{columns.map((column) =>
 											column.rowHeader ? (
 												<th
+													data-slot="data-table-cell"
 													key={column.id}
 													scope="row"
 													className={cn(
@@ -743,6 +754,7 @@ export function DataTable<Row>({
 												</th>
 											) : (
 												<td
+													data-slot="data-table-cell"
 													key={column.id}
 													className={cn(
 														sizes.cell,
@@ -761,7 +773,10 @@ export function DataTable<Row>({
 											<td
 												className={cn("relative z-10 w-0 text-end", sizes.cell)}
 											>
-												<div className="flex items-center justify-end gap-1">
+												<div
+													data-slot="data-table-row-actions"
+													className="flex items-center justify-end gap-1"
+												>
 													{rowActions(row)}
 												</div>
 											</td>
@@ -774,7 +789,7 @@ export function DataTable<Row>({
 						{/* tfoot, not a last row: a total belongs to the table's structure, and
 				    a screen reader announces it as a footer rather than another record. */}
 						{columns.some((column) => column.footer) && (
-							<tfoot>
+							<tfoot data-slot="data-table-footer">
 								<tr
 									className={cn(
 										"border-t border-border-strong",
@@ -886,6 +901,7 @@ export function DataTableSkeleton({
 
 	return (
 		<div
+			data-slot="data-table-skeleton"
 			ref={ref}
 			aria-hidden="true"
 			className={cn("overflow-clip", className)}

@@ -67,6 +67,7 @@ export function Tag({
 
 	return (
 		<span
+			data-slot="tag"
 			className={cn(
 				"inline-flex max-w-full items-center whitespace-nowrap font-medium",
 				LABEL_TONES[variant][tone],
@@ -78,6 +79,7 @@ export function Tag({
 		>
 			{start && (
 				<span
+					data-slot="tag-icon"
 					aria-hidden="true"
 					className="flex shrink-0 items-center [&_svg]:size-[1.1em]"
 				>
@@ -87,6 +89,7 @@ export function Tag({
 			<span className="truncate">{children}</span>
 			{onRemove && (
 				<button
+					data-slot="tag-remove"
 					type="button"
 					onClick={onRemove}
 					/* The tag text joins the name, so a row of removes stays distinguishable. */

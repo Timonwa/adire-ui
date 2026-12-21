@@ -157,6 +157,7 @@ export function SegmentedControl({
 
 	return (
 		<fieldset
+			data-slot="segmented-control"
 			disabled={disabled}
 			/* min-w-0 defeats the UA's fieldset { min-inline-size: min-content },
 			   which would otherwise stop the track ever overflowing. */
@@ -168,6 +169,7 @@ export function SegmentedControl({
 			{...props}
 		>
 			<legend
+				data-slot="segmented-control-label"
 				className={cn(
 					hideLabel
 						? "sr-only"
@@ -178,6 +180,7 @@ export function SegmentedControl({
 			</legend>
 
 			<div
+				data-slot="segmented-control-track"
 				className={cn(
 					"inline-flex gap-0.5 bg-neutral-soft",
 					"ring-1 ring-border-strong ring-inset",
@@ -229,6 +232,7 @@ export function SegmentedControl({
 							/>
 							<label
 								htmlFor={id}
+								data-slot="segmented-control-item"
 								/* Tooltip only: the name comes from the text inside the label. */
 								title={
 									iconOnly && typeof option.label === "string"

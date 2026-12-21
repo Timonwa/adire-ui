@@ -94,6 +94,7 @@ export function Image({
 
 	return (
 		<span
+			data-slot="image-frame"
 			style={customAspect}
 			className={cn(
 				"block overflow-hidden",
@@ -107,6 +108,7 @@ export function Image({
 				/* Keep the alt when the image fails — otherwise a meaningful image
 				   degrades to silence for assistive tech. */
 				<span
+					data-slot="image-fallback"
 					className={cn(
 						"flex size-full items-center justify-center bg-bg-subtle text-muted",
 						fallbackClassName,
@@ -119,6 +121,7 @@ export function Image({
 				</span>
 			) : (
 				<img
+					data-slot="image"
 					src={src}
 					alt={alt}
 					loading={loading}

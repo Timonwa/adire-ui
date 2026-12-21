@@ -120,6 +120,7 @@ export function ErrorState({
 
 	return (
 		<StatePanel
+			data-slot="error-state"
 			size={size}
 			title={title}
 			description={description}
@@ -147,7 +148,10 @@ export function ErrorState({
 			{...props}
 		>
 			{details && (
-				<details className="group w-full max-w-[46ch] text-start">
+				<details
+					data-slot="error-state-details"
+					className="group w-full max-w-[46ch] text-start"
+				>
 					<summary
 						className={cn(
 							"flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-xs text-muted text-sm",

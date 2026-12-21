@@ -124,6 +124,7 @@ export function Drawer({
 
 	return (
 		<ModalPanel
+			data-slot="drawer-content"
 			{...panel}
 			open={open}
 			onClose={onClose}
@@ -132,7 +133,7 @@ export function Drawer({
 			labelledBy={headingId}
 			/* Read by the stylesheet, which slides the drawer in from the edge it is pinned
 			   to — so it goes back the way it came rather than fading on the spot. */
-			dialogProps={{ "data-edge": edge }}
+			dialogProps={{ "data-slot": "drawer", "data-edge": edge }}
 			/* The drawer's own geometry, in place of the panel's centred box: pinned to an
 			   edge rather than floated, and bounded on one axis by `depth`. */
 			layout={cn(
@@ -160,6 +161,7 @@ export function Drawer({
 			{(close) => (
 				<>
 					<div
+						data-slot="drawer-header"
 						className={cn(
 							"flex items-start justify-between gap-4 border-b border-border",
 							sizes.pad,
@@ -167,13 +169,17 @@ export function Drawer({
 					>
 						<div className="flex min-w-0 flex-col gap-1">
 							<h2
+								data-slot="drawer-title"
 								id={headingId}
 								className={cn("font-semibold text-heading", sizes.title)}
 							>
 								{title}
 							</h2>
 							{description && (
-								<p className={cn("text-muted", sizes.description)}>
+								<p
+									data-slot="drawer-description"
+									className={cn("text-muted", sizes.description)}
+								>
 									{description}
 								</p>
 							)}
@@ -181,7 +187,11 @@ export function Drawer({
 						{/* Focus starts on the way out, which is what a reader wants first in a
 						    panel they did not ask a question of. */}
 						{close && (
-							<span className="shrink-0" data-initial-focus="">
+							<span
+								data-slot="drawer-close"
+								className="shrink-0"
+								data-initial-focus=""
+							>
 								{close}
 							</span>
 						)}
@@ -194,6 +204,7 @@ export function Drawer({
 						contentClassName="flex min-h-0 flex-1 flex-col"
 					>
 						<div
+							data-slot="drawer-body"
 							className={cn(
 								"min-h-0 flex-1 overflow-auto",
 								padBody && sizes.pad,
@@ -204,6 +215,7 @@ export function Drawer({
 
 						{footer && (
 							<div
+								data-slot="drawer-footer"
 								className={cn(
 									"flex flex-wrap items-center justify-end gap-2 border-t border-border",
 									sizes.pad,

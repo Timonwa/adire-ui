@@ -123,7 +123,7 @@ export function DataGrid<Row>({
 
 	if (!loading && items.length === 0) {
 		return (
-			<div className={className} {...props}>
+			<div data-slot="data-grid" className={className} {...props}>
 				{empty ?? (
 					<EmptyState
 						icon={EMPTY_ICON}
@@ -141,7 +141,7 @@ export function DataGrid<Row>({
 	   match your card. */
 	if (loading && !renderSkeleton) {
 		return (
-			<div className={className} {...props}>
+			<div data-slot="data-grid" className={className} {...props}>
 				{/* delay={0}: the caller already decided items are on the way by setting
 					`loading`, so the wait is theirs to debounce. */}
 				<LoadingState delay={0} label={loadingLabel} />
@@ -151,6 +151,7 @@ export function DataGrid<Row>({
 
 	return (
 		<BusyWrap
+			data-slot="data-grid"
 			busy={busy}
 			busyLabel={busyLabel}
 			className={className}
@@ -158,6 +159,7 @@ export function DataGrid<Row>({
 		>
 			{/* role="list" survives list-none — Safari drops list semantics without it. */}
 			<ul
+				data-slot="data-grid-list"
 				role="list"
 				aria-label={label}
 				aria-busy={loading || undefined}
@@ -169,11 +171,17 @@ export function DataGrid<Row>({
 					     the list is loading, but nothing pretends to be your card. */
 						renderSkeleton
 						? Array.from({ length: loadingCount }, (_, index) => (
-								<li key={`skeleton-${index}`}>{renderSkeleton()}</li>
+								<li data-slot="data-grid-item" key={`skeleton-${index}`}>
+									{renderSkeleton()}
+								</li>
 							))
 						: null
 					: (paged ? paging.visible : items).map((item) => (
-							<li key={itemKey(item)} className="min-w-0">
+							<li
+								data-slot="data-grid-item"
+								key={itemKey(item)}
+								className="min-w-0"
+							>
 								{renderItem(item)}
 							</li>
 						))}

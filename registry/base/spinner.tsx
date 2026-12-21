@@ -56,6 +56,7 @@ export function Spinner({
 }: SpinnerProps) {
 	const circle = (
 		<svg
+			data-slot="spinner"
 			viewBox="0 0 24 24"
 			fill="none"
 			aria-hidden="true"

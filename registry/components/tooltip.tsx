@@ -140,6 +140,7 @@ export function Tooltip({
 		<>
 			<span
 				ref={anchorRef}
+				data-slot="tooltip"
 				className={cn("inline-flex", className)}
 				onPointerEnter={() => (open ? keepOpen() : show(false))}
 				onPointerLeave={hideSoon}
@@ -156,6 +157,7 @@ export function Tooltip({
 				popover="manual"
 				id={tipId}
 				role="tooltip"
+				data-slot="tooltip-content"
 				/* Hoverable, so the pointer can move onto the tip to read it (WCAG 1.4.13). */
 				onPointerEnter={keepOpen}
 				onPointerLeave={hideSoon}

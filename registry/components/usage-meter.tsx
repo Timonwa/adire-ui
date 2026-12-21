@@ -104,12 +104,20 @@ export function UsageMeter({
 				: FILL_TONES[tone];
 
 	return (
-		<div className={cn("flex flex-col", sizes.gap, className)} {...props}>
+		<div
+			data-slot="usage-meter"
+			className={cn("flex flex-col", sizes.gap, className)}
+			{...props}
+		>
 			<div className="flex flex-wrap items-baseline justify-between gap-x-3">
-				<span className={cn("font-medium text-text", sizes.label)}>
+				<span
+					data-slot="usage-meter-label"
+					className={cn("font-medium text-text", sizes.label)}
+				>
 					{label}
 				</span>
 				<span
+					data-slot="usage-meter-value"
 					className={cn(
 						"tabular-nums",
 						sizes.value,
@@ -126,6 +134,7 @@ export function UsageMeter({
 
 			<div
 				role="meter"
+				data-slot="usage-meter-track"
 				aria-valuenow={value}
 				aria-valuemin={0}
 				aria-valuemax={safeLimit}
@@ -139,6 +148,7 @@ export function UsageMeter({
 				)}
 			>
 				<div
+					data-slot="usage-meter-fill"
 					className={cn(
 						"h-full rounded-full transition-[width] duration-base",
 						bar,
@@ -149,6 +159,7 @@ export function UsageMeter({
 
 			{(description || over) && (
 				<p
+					data-slot="usage-meter-description"
 					className={cn(sizes.value, over ? "text-danger-text" : "text-muted")}
 				>
 					{/* Over the limit is a fact worth saying in words: the bar can only be

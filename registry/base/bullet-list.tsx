@@ -59,6 +59,7 @@ export function BulletList({
 	return (
 		<BulletListContext value={{ tone, size }}>
 			<ul
+				data-slot="bullet-list"
 				/* Safari/VoiceOver drop list semantics when list-style is none. */
 				role="list"
 				className={cn("flex list-none flex-col", SIZES[size].list, className)}
@@ -84,9 +85,14 @@ export function BulletListItem({
 	const list = useContext(BulletListContext);
 	const sizes = SIZES[list.size];
 	return (
-		<li className={cn("flex items-start", sizes.item, className)} {...props}>
+		<li
+			data-slot="bullet-list-item"
+			className={cn("flex items-start", sizes.item, className)}
+			{...props}
+		>
 			{/* The dot is decoration — the list semantics already announce items. */}
 			<span
+				data-slot="bullet-list-item-indicator"
 				aria-hidden="true"
 				className={cn(
 					"shrink-0 rounded-full",

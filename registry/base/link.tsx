@@ -47,6 +47,7 @@ export function Link({ as, variant = "none", className, ...props }: LinkProps) {
 	/* createElement, not JSX: the router comes from context and never changes identity,
 	   but the React Compiler's lint reads `<Component>` here as a component made in render. */
 	return createElement(as ?? routerLink, {
+		"data-slot": "link",
 		className: cn(LINK_VARIANTS[variant], className),
 		...props,
 	});

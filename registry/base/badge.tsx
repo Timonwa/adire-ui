@@ -46,6 +46,7 @@ export function Badge({
 }: BadgeProps) {
 	return (
 		<span
+			data-slot="badge"
 			className={cn(
 				"inline-flex items-center gap-1 whitespace-nowrap font-medium tabular-nums",
 				LABEL_TONES[variant][tone],
@@ -57,6 +58,7 @@ export function Badge({
 		>
 			{dot && (
 				<span
+					data-slot="badge-indicator"
 					aria-hidden="true"
 					className="size-1.5 shrink-0 rounded-full bg-current"
 				/>

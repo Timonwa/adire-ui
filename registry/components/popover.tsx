@@ -129,7 +129,7 @@ export function Popover({
 
 	return (
 		<>
-			<span ref={anchorRef} className="inline-flex">
+			<span ref={anchorRef} data-slot="popover-trigger" className="inline-flex">
 				{/* The popup state and the click go on the trigger itself: assistive tech reads
 				    the state from the button, and its own Enter and Space click it. No
 				    aria-haspopup: the panel is a group, not a dialog, menu or listbox. */}
@@ -148,6 +148,7 @@ export function Popover({
 				ref={panelRef}
 				popover="manual"
 				id={panelId}
+				data-slot="popover"
 				/* A named region, not a dialog: role="dialog" on a non-modal panel tells a
 				   screen reader the page behind is unavailable, which is untrue here. */
 				role="group"
@@ -164,8 +165,13 @@ export function Popover({
 				)}
 			>
 				{showLabel && (
-					<div className="mb-2 flex items-start justify-between gap-3">
-						<p className="font-semibold text-text">{label}</p>
+					<div
+						data-slot="popover-header"
+						className="mb-2 flex items-start justify-between gap-3"
+					>
+						<p data-slot="popover-title" className="font-semibold text-text">
+							{label}
+						</p>
 						<IconButton
 							label={closeLabel}
 							variant="ghost"
@@ -188,7 +194,9 @@ export function Popover({
 						</IconButton>
 					</div>
 				)}
-				<div ref={contentRef}>{children}</div>
+				<div ref={contentRef} data-slot="popover-body">
+					{children}
+				</div>
 			</div>
 		</>
 	);

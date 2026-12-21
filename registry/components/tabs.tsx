@@ -126,6 +126,7 @@ export function Tabs({
 		<div
 			ref={listRef}
 			role="tablist"
+			data-slot="tabs-list"
 			aria-label={label}
 			aria-orientation={orientation}
 			/* With actions, the row carries the rule and the list's own rule overlaps it. */
@@ -141,6 +142,7 @@ export function Tabs({
 						key={item.value}
 						type="button"
 						role="tab"
+						data-slot="tabs-trigger"
 						id={`${baseId}-tab-${item.value}`}
 						data-value={item.value}
 						aria-selected={isSelected}
@@ -166,6 +168,7 @@ export function Tabs({
 
 	return (
 		<div
+			data-slot="tabs"
 			className={cn(vertical && "flex items-start gap-4", className)}
 			{...props}
 		>
@@ -177,7 +180,10 @@ export function Tabs({
 					)}
 				>
 					{tabList}
-					<div className="ms-auto my-1.5 flex shrink-0 items-center gap-2 self-center border-s border-border ps-3">
+					<div
+						data-slot="tabs-actions"
+						className="ms-auto my-1.5 flex shrink-0 items-center gap-2 self-center border-s border-border ps-3"
+					>
 						{actions}
 					</div>
 				</div>
@@ -189,6 +195,7 @@ export function Tabs({
 				<div
 					key={item.value}
 					role="tabpanel"
+					data-slot="tabs-panel"
 					id={`${baseId}-panel-${item.value}`}
 					aria-labelledby={`${baseId}-tab-${item.value}`}
 					/* Kept in the DOM: aria-controls must resolve, and anything typed

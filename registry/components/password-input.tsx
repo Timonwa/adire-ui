@@ -95,6 +95,7 @@ function PasswordControl({
 	return (
 		<span className="relative block">
 			<input
+				data-slot="password-input"
 				type={isRevealed ? "text" : "password"}
 				disabled={disabled}
 				aria-busy={loading || undefined}

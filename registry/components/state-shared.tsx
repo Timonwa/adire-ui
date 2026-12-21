@@ -134,6 +134,7 @@ export function StatePanel({
 
 	return (
 		<div
+			data-slot="state-panel"
 			role={LIVE_ROLES[live]}
 			className={cn(
 				"flex flex-col",
@@ -152,14 +153,20 @@ export function StatePanel({
 			{(title || description) && (
 				<div className={cn("flex flex-col items-center", sizes.textGap)}>
 					{title && (
-						<Title className={cn("font-semibold text-heading", sizes.title)}>
+						<Title
+							data-slot="state-panel-title"
+							className={cn("font-semibold text-heading", sizes.title)}
+						>
 							{title}
 						</Title>
 					)}
 					{description && (
 						/* Capped for readability — a centered line running the full width
 						   of a table or grid is hard to track back to. */
-						<p className={cn("max-w-[46ch] text-muted", sizes.body)}>
+						<p
+							data-slot="state-panel-description"
+							className={cn("max-w-[46ch] text-muted", sizes.body)}
+						>
 							{description}
 						</p>
 					)}
@@ -167,7 +174,10 @@ export function StatePanel({
 			)}
 			{children}
 			{actions && (
-				<div className="flex flex-wrap items-center justify-center gap-2">
+				<div
+					data-slot="state-panel-actions"
+					className="flex flex-wrap items-center justify-center gap-2"
+				>
 					{actions}
 				</div>
 			)}

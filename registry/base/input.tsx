@@ -126,6 +126,7 @@ export function Input({
 		<span className="relative block">
 			{start && (
 				<span
+					data-slot="input-start"
 					aria-hidden="true"
 					className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-subtle [&_svg]:size-[1.1em]"
 				>
@@ -133,6 +134,7 @@ export function Input({
 				</span>
 			)}
 			<input
+				data-slot="input"
 				id={inputId}
 				disabled={disabled}
 				required={required}
@@ -156,6 +158,7 @@ export function Input({
 			/>
 			{end && (
 				<span
+					data-slot="input-end"
 					aria-hidden="true"
 					className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-subtle [&_svg]:size-[1.1em]"
 				>
@@ -171,6 +174,7 @@ export function Input({
 		<span className={cn("block", disabled && "opacity-70")}>
 			{label && (
 				<label
+					data-slot="input-label"
 					htmlFor={inputId}
 					className={cn("mb-1.5 block font-medium text-text", sizes.label)}
 				>
@@ -193,7 +197,11 @@ export function Input({
 				>
 					<span className="flex flex-col gap-1">
 						{description && (
-							<span id={descriptionId} className="text-muted">
+							<span
+								data-slot="input-description"
+								id={descriptionId}
+								className="text-muted"
+							>
 								{description}
 							</span>
 						)}
@@ -201,13 +209,19 @@ export function Input({
 							/* An error that appears after submit must announce itself. The
 							   hint stays put: the rule it states is what the reader needs
 							   most while fixing the error. */
-							<span id={errorId} role="alert" className="text-danger-text">
+							<span
+								data-slot="input-error"
+								id={errorId}
+								role="alert"
+								className="text-danger-text"
+							>
 								{error}
 							</span>
 						)}
 					</span>
 					{showCount && (
 						<span
+							data-slot="input-count"
 							id={countId}
 							className={cn(
 								"shrink-0 tabular-nums",

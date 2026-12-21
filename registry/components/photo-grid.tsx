@@ -160,7 +160,12 @@ export function PhotoGrid({
 
 	if (photos.length === 0 && empty) {
 		return (
-			<section aria-label={label} className={className} {...props}>
+			<section
+				data-slot="photo-grid"
+				aria-label={label}
+				className={className}
+				{...props}
+			>
 				{empty}
 			</section>
 		);
@@ -171,7 +176,12 @@ export function PhotoGrid({
 	   what makes an album jump on every filter. */
 	return (
 		<BusyWrap busy={busy} busyLabel={busyLabel}>
-			<section aria-label={label} className={className} {...props}>
+			<section
+				data-slot="photo-grid"
+				aria-label={label}
+				className={className}
+				{...props}
+			>
 				<SSR breakpoints={breakpoints}>
 					<RowsPhotoAlbum
 						photos={photos.map((photo) => ({
@@ -190,6 +200,7 @@ export function PhotoGrid({
 						   to be a flow element either way, since a span may hold no div. */
 							image: ({ alt, ...rest }, { photo, index }) => (
 								<figure
+									data-slot="photo-grid-item"
 									className={cn(
 										"group relative m-0 size-full overflow-hidden",
 										RADII[radius],
@@ -197,6 +208,7 @@ export function PhotoGrid({
 								>
 									<img
 										{...rest}
+										data-slot="photo-grid-image"
 										alt={alt}
 										loading="lazy"
 										decoding="async"
@@ -207,6 +219,7 @@ export function PhotoGrid({
 									/>
 									{photo.caption && (
 										<figcaption
+											data-slot="photo-grid-caption"
 											className={cn(
 												"pointer-events-none absolute inset-x-0 bottom-0 bg-media-scrim p-2 text-on-media text-xs",
 												"transition-opacity duration-fast",
@@ -223,6 +236,7 @@ export function PhotoGrid({
 									   a viewer. The image's alt carries the name; without one, its place does. */
 										<button
 											type="button"
+											data-slot="photo-grid-trigger"
 											onClick={() => onPhotoClick(index)}
 											aria-label={
 												alt || text.openPhoto(index + 1, photos.length)
@@ -240,6 +254,7 @@ export function PhotoGrid({
 										    get their own scrim rather than trusting it to be dark. */}
 											<div
 												aria-hidden="true"
+												data-slot="photo-grid-backdrop"
 												className={cn(
 													"pointer-events-none absolute inset-0 bg-gradient-to-t from-media-scrim to-transparent",
 													"transition-opacity duration-fast",
@@ -250,6 +265,7 @@ export function PhotoGrid({
 										    nested inside it would be a button within a button, which no
 										    browser exposes to the keyboard. */}
 											<div
+												data-slot="photo-grid-overlay"
 												className={cn(
 													"pointer-events-none absolute inset-0 z-10",
 													"transition-opacity duration-fast",
@@ -298,6 +314,7 @@ export function PhotoGridSkeleton({
 	return (
 		<div
 			ref={ref}
+			data-slot="photo-grid-skeleton"
 			aria-hidden="true"
 			className={cn("flex flex-col", className)}
 			style={{ gap: spacing }}

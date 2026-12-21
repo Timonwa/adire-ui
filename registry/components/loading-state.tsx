@@ -62,6 +62,7 @@ export function LoadingState({
 
 	return (
 		<StatePanel
+			data-slot="loading-state"
 			live="polite"
 			size={size}
 			media={<Spinner tone="primary" size={SPINNER_SIZES[size]} />}

@@ -50,6 +50,7 @@ export function IconBadge({
 }: IconBadgeProps) {
 	return (
 		<span
+			data-slot="icon-badge"
 			className={cn(
 				"inline-flex shrink-0 items-center justify-center",
 				LABEL_TONES[variant][tone],

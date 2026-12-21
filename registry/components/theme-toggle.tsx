@@ -182,6 +182,7 @@ export function ThemeToggle({
 			<Button
 				/* Sound: React only ever writes this button into the ref. */
 				ref={ref as Ref<HTMLButtonElement>}
+				data-slot="theme-toggle"
 				variant="ghost"
 				tone="neutral"
 				size={size}
@@ -193,6 +194,7 @@ export function ThemeToggle({
 			>
 				<span
 					aria-hidden="true"
+					data-slot="theme-toggle-icon"
 					className="inline-flex size-[1.15em] shrink-0 [&_svg]:size-full"
 				>
 					{ICONS[mode]}
@@ -202,6 +204,7 @@ export function ThemeToggle({
 		) : (
 			<IconButton
 				ref={ref as Ref<HTMLButtonElement>}
+				data-slot="theme-toggle"
 				label={name}
 				variant="ghost"
 				tone="neutral"
@@ -219,6 +222,7 @@ export function ThemeToggle({
 	return (
 		<SegmentedControl
 			ref={ref as Ref<HTMLFieldSetElement>}
+			data-slot="theme-toggle"
 			label={label}
 			hideLabel={!showGroupLabel}
 			name={name ?? autoName}

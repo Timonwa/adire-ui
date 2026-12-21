@@ -199,6 +199,7 @@ export function Button(props: ButtonProps) {
 		};
 		return (
 			<Link
+				data-slot="button"
 				as={linkAs}
 				href={href}
 				className={classes}
@@ -217,6 +218,7 @@ export function Button(props: ButtonProps) {
 	} = rest as ComponentProps<"button">;
 	return (
 		<button
+			data-slot="button"
 			type={type}
 			className={classes}
 			/* Stays focusable while loading: disabling drops focus to <body> and

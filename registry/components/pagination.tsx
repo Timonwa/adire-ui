@@ -255,6 +255,7 @@ export function Pagination({
 				strokeLinecap="round"
 				strokeLinejoin="round"
 				aria-hidden="true"
+				data-slot="pagination-icon"
 				/* Sideways chevrons point the wrong way in RTL, so they flip. */
 				className={cn("shrink-0 rtl:-scale-x-100", sizes.icon)}
 			>
@@ -292,6 +293,7 @@ export function Pagination({
 					role="link"
 					aria-disabled="true"
 					aria-label={ariaLabel}
+					data-slot="pagination-item"
 					className={classes}
 				>
 					{content}
@@ -301,6 +303,7 @@ export function Pagination({
 					type="button"
 					disabled
 					aria-label={ariaLabel}
+					data-slot="pagination-item"
 					className={classes}
 				>
 					{content}
@@ -312,6 +315,7 @@ export function Pagination({
 				as={linkAs}
 				href={href(target)}
 				aria-label={ariaLabel}
+				data-slot="pagination-item"
 				className={classes}
 			>
 				{content}
@@ -321,6 +325,7 @@ export function Pagination({
 				type="button"
 				onClick={() => onPageChange?.(target)}
 				aria-label={ariaLabel}
+				data-slot="pagination-item"
 				className={classes}
 			>
 				{content}
@@ -331,6 +336,7 @@ export function Pagination({
 	return (
 		<nav
 			aria-label={label}
+			data-slot="pagination"
 			/* Tabular digits, so the numbers don't shift width as the page changes. */
 			className={cn("tabular-nums", TEXT_DENSE[size], className)}
 			{...rest}
@@ -338,6 +344,7 @@ export function Pagination({
 			{/* role="list" survives list-none — Safari drops list semantics without it. */}
 			<ul
 				role="list"
+				data-slot="pagination-list"
 				className={cn(
 					"flex list-none items-center",
 					/* Spread only when there is something between the words to separate
@@ -359,6 +366,7 @@ export function Pagination({
 				{variant !== "numbers" && !hideSummary ? (
 					<li
 						aria-current="page"
+						data-slot="pagination-summary"
 						className={cn(
 							"flex items-center justify-center px-2 text-text",
 							variant === "worded" && "flex-1 text-center",
@@ -376,6 +384,7 @@ export function Pagination({
 									/* The pages either side already say a stretch was left out;
 									   an announced "…" adds nothing. */
 									aria-hidden="true"
+									data-slot="pagination-ellipsis"
 									className={cn(
 										"flex items-center justify-center text-subtle",
 										sizes.item,
@@ -410,6 +419,7 @@ export function Pagination({
 										as={linkAs}
 										href={href(item)}
 										aria-label={pageLabel(item)}
+										data-slot="pagination-item"
 										aria-current={isCurrent ? "page" : undefined}
 										className={classes}
 									>
@@ -420,6 +430,7 @@ export function Pagination({
 										type="button"
 										onClick={() => onPageChange?.(item)}
 										aria-label={pageLabel(item)}
+										data-slot="pagination-item"
 										aria-current={isCurrent ? "page" : undefined}
 										className={classes}
 									>

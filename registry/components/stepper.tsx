@@ -225,6 +225,7 @@ export function Stepper({
 	const list = (
 		<ol
 			role="list"
+			data-slot="stepper-list"
 			aria-label={interactive ? undefined : label}
 			className={cn("flex list-none flex-col", wide("@md:flex-row"), className)}
 		>
@@ -238,6 +239,7 @@ export function Stepper({
 				const marker = (
 					<span
 						aria-hidden="true"
+						data-slot="stepper-indicator"
 						className={cn(
 							"flex shrink-0 items-center justify-center rounded-full font-semibold leading-none",
 							sizes.marker,
@@ -261,6 +263,7 @@ export function Stepper({
 						)}
 					>
 						<span
+							data-slot="stepper-label"
 							className={cn(
 								"font-semibold",
 								sizes.label,
@@ -276,7 +279,10 @@ export function Stepper({
 							)}
 						</span>
 						{step.description && (
-							<span className={cn("text-muted", sizes.description)}>
+							<span
+								data-slot="stepper-description"
+								className={cn("text-muted", sizes.description)}
+							>
 								{step.description}
 							</span>
 						)}
@@ -302,6 +308,7 @@ export function Stepper({
 				return (
 					<li
 						key={step.id}
+						data-slot="stepper-item"
 						/* On the control when there is one — that is what a keyboard user
 						   focuses, and ARIA on a wrapper they never reach announces
 						   nothing. Static steps keep it here, where browse mode finds it. */
@@ -316,6 +323,7 @@ export function Stepper({
 							/* Down the marker column, to the next step. */
 							<span
 								aria-hidden="true"
+								data-slot="stepper-separator"
 								className={cn(
 									"absolute bottom-0 w-px",
 									sizes.vRuleTop,
@@ -332,6 +340,7 @@ export function Stepper({
 							<>
 								<span
 									aria-hidden="true"
+									data-slot="stepper-separator"
 									className={cn(
 										"absolute hidden h-px @md:block @md:start-0 @md:end-1/2",
 										sizes.railTopWide,
@@ -342,6 +351,7 @@ export function Stepper({
 								/>
 								<span
 									aria-hidden="true"
+									data-slot="stepper-separator"
 									className={cn(
 										"absolute hidden h-px @md:block @md:start-1/2 @md:end-0",
 										sizes.railTopWide,
@@ -357,6 +367,7 @@ export function Stepper({
 							href ? (
 								<Link
 									as={linkAs}
+									data-slot="stepper-trigger"
 									href={href(step, index)}
 									aria-current={isCurrent ? "step" : undefined}
 									/* flex, so the content sits at the top of a stretched control: a
@@ -370,6 +381,7 @@ export function Stepper({
 							) : (
 								<button
 									type="button"
+									data-slot="stepper-trigger"
 									onClick={() => onStepChange?.(index)}
 									aria-current={isCurrent ? "step" : undefined}
 									className={cn("flex", FOCUS_RING)}
@@ -389,13 +401,20 @@ export function Stepper({
 	/* The query container is the wrapper, never the list: an element cannot answer a
 	   container query it declares itself. */
 	return interactive ? (
-		<nav aria-label={label} className="@container" ref={ref} {...rest}>
+		<nav
+			data-slot="stepper"
+			aria-label={label}
+			className="@container"
+			ref={ref}
+			{...rest}
+		>
 			{list}
 		</nav>
 	) : (
 		<div
 			/* Sound: React only ever writes this div into the ref. */
 			ref={ref as Ref<HTMLDivElement>}
+			data-slot="stepper"
 			className="@container"
 			{...rest}
 		>

@@ -236,7 +236,7 @@ export function Menu({
 		<>
 			{/* The popup state and the click go on the trigger itself: assistive tech reads
 			    the state from the button, and its own Enter and Space click it. */}
-			<span ref={anchorRef} className="inline-flex">
+			<span ref={anchorRef} data-slot="menu-trigger" className="inline-flex">
 				{isValidElement<OverlayTriggerProps>(trigger)
 					? cloneElement(trigger, {
 							"aria-haspopup": "menu",
@@ -253,6 +253,7 @@ export function Menu({
 				ref={panelRef}
 				popover="manual"
 				id={menuId}
+				data-slot="menu"
 				role="menu"
 				aria-label={label}
 				className={cn(
@@ -266,6 +267,7 @@ export function Menu({
 			>
 				{actions.map((action, index) => {
 					const shared = {
+						"data-slot": "menu-item",
 						role: "menuitem",
 						/* Roving tabindex: one stop for the menu, arrows for the rest. */
 						tabIndex: index === activeIndex ? 0 : -1,
@@ -290,9 +292,15 @@ export function Menu({
 					const body = (
 						<>
 							{action.icon}
-							<span className="flex-1 truncate">{action.label}</span>
+							<span data-slot="menu-item-label" className="flex-1 truncate">
+								{action.label}
+							</span>
 							{action.shortcut && (
-								<span aria-hidden="true" className="ps-3 text-subtle text-xs">
+								<span
+									aria-hidden="true"
+									data-slot="menu-item-shortcut"
+									className="ps-3 text-subtle text-xs"
+								>
 									{action.shortcut}
 								</span>
 							)}
@@ -302,7 +310,11 @@ export function Menu({
 					return (
 						<div key={action.id}>
 							{action.separatorBefore && (
-								<div role="separator" className="my-1 h-px bg-border" />
+								<div
+									role="separator"
+									data-slot="menu-separator"
+									className="my-1 h-px bg-border"
+								/>
 							)}
 							{action.href ? (
 								<Link {...shared} href={action.href} onClick={() => close()}>

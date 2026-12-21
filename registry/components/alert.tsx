@@ -186,6 +186,7 @@ export function Alert({
 
 	return (
 		<div
+			data-slot="alert"
 			ref={mergedRef}
 			role={LIVE_ROLES[live]}
 			className={cn(
@@ -204,7 +205,11 @@ export function Alert({
 		>
 			{showIcon ? (
 				icon ? (
-					<span aria-hidden="true" className={cn("shrink-0", sizes.icon)}>
+					<span
+						data-slot="alert-icon"
+						aria-hidden="true"
+						className={cn("shrink-0", sizes.icon)}
+					>
 						{icon}
 					</span>
 				) : (
@@ -223,20 +228,32 @@ export function Alert({
 				)
 			) : null}
 
-			<div className={cn("flex min-w-0 flex-1 flex-col", sizes.gap)}>
+			<div
+				data-slot="alert-body"
+				className={cn("flex min-w-0 flex-1 flex-col", sizes.gap)}
+			>
 				{title && (
-					<Title className="font-semibold text-inherit [font-size:inherit]">
+					<Title
+						data-slot="alert-title"
+						className="font-semibold text-inherit [font-size:inherit]"
+					>
 						{title}
 					</Title>
 				)}
 				{children && (
 					/* Links take the alert's own text color, so they meet its contrast too. */
-					<div className="min-w-0 [&_a]:text-current [&_a]:decoration-current">
+					<div
+						data-slot="alert-description"
+						className="min-w-0 [&_a]:text-current [&_a]:decoration-current"
+					>
 						{children}
 					</div>
 				)}
 				{actions && (
-					<div className="flex flex-wrap items-center gap-2">
+					<div
+						data-slot="alert-actions"
+						className="flex flex-wrap items-center gap-2"
+					>
 						<ButtonToneContext value={tone}>{actions}</ButtonToneContext>
 					</div>
 				)}

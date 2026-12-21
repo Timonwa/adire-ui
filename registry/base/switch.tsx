@@ -137,6 +137,7 @@ export function Switch({
 	const control = (
 		<span className={cn("relative inline-flex shrink-0", sizes.track)}>
 			<input
+				data-slot="switch"
 				type="checkbox"
 				role="switch"
 				id={inputId}
@@ -149,6 +150,7 @@ export function Switch({
 			/>
 			{/* Track. */}
 			<span
+				data-slot="switch-track"
 				aria-hidden="true"
 				className={cn(
 					"pointer-events-none absolute inset-0 rounded-full bg-border-strong transition-colors duration-base",
@@ -162,6 +164,7 @@ export function Switch({
 			/>
 			{/* Thumb. */}
 			<span
+				data-slot="switch-thumb"
 				aria-hidden="true"
 				className={cn(
 					"pointer-events-none absolute start-0.5 top-0.5 rounded-full bg-surface-raised shadow-1 transition-transform duration-base ease-out-expo",
@@ -195,6 +198,7 @@ export function Switch({
 			{control}
 			<span className="min-w-0">
 				<label
+					data-slot="switch-label"
 					htmlFor={inputId}
 					className={cn(
 						"block font-medium text-text",
@@ -213,6 +217,7 @@ export function Switch({
 				</label>
 				{description && (
 					<span
+						data-slot="switch-description"
 						id={descriptionId}
 						className={cn("block text-muted", sizes.description)}
 					>

@@ -160,6 +160,7 @@ export function Dialog({
 
 	return (
 		<ModalPanel
+			dialogProps={{ "data-slot": "dialog" }}
 			{...panel}
 			open={open}
 			onClose={onClose}
@@ -172,10 +173,14 @@ export function Dialog({
 		>
 			{(close) => (
 				<>
-					<div className="flex items-start justify-between gap-4">
+					<div
+						data-slot="dialog-header"
+						className="flex items-start justify-between gap-4"
+					>
 						<div className="flex min-w-0 items-start gap-3">
 							{ICONS[tone] && (
 								<svg
+									data-slot="dialog-icon"
 									viewBox="0 0 24 24"
 									fill="none"
 									stroke="currentColor"
@@ -189,17 +194,26 @@ export function Dialog({
 								</svg>
 							)}
 							<h2
+								data-slot="dialog-title"
 								id={titleId}
 								className={cn("font-semibold text-heading", sizes.title)}
 							>
 								{title}
 							</h2>
 						</div>
-						{close && <span className="-me-1 -mt-1 shrink-0">{close}</span>}
+						{close && (
+							<span data-slot="dialog-close" className="-me-1 -mt-1 shrink-0">
+								{close}
+							</span>
+						)}
 					</div>
 
 					{description && (
-						<p id={descriptionId} className={cn("mt-2 text-muted", sizes.body)}>
+						<p
+							data-slot="dialog-description"
+							id={descriptionId}
+							className={cn("mt-2 text-muted", sizes.body)}
+						>
 							{description}
 						</p>
 					)}
@@ -208,6 +222,7 @@ export function Dialog({
 						/* Blocked and announced while the action runs, but with no spinner of its
 				   own: the confirm button is already saying so. */
 						<BusyWrap
+							data-slot="dialog-body"
 							busy={busy}
 							busyLabel={busyLabel}
 							spinner={false}
@@ -217,7 +232,10 @@ export function Dialog({
 						</BusyWrap>
 					)}
 
-					<div className="mt-6 flex flex-wrap items-center justify-end gap-2">
+					<div
+						data-slot="dialog-footer"
+						className="mt-6 flex flex-wrap items-center justify-end gap-2"
+					>
 						{/* The answers share a group so they wrap together: loose in the row, the
 				    confirm button drops to a line of its own and the pair stops reading as
 				    a pair. */}

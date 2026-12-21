@@ -61,6 +61,7 @@ export function SwatchPicker({
 }: SwatchPickerProps) {
 	return (
 		<div
+			data-slot="swatch-picker"
 			role="group"
 			aria-label={label}
 			className={cn("flex flex-wrap items-center gap-2", className)}
@@ -70,6 +71,7 @@ export function SwatchPicker({
 				const selected = value === swatch.key;
 				return (
 					<button
+						data-slot="swatch-picker-item"
 						key={swatch.key}
 						type="button"
 						aria-pressed={selected}

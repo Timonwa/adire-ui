@@ -50,7 +50,7 @@ export function Label({
 				className,
 			)}
 		>
-			<label className="font-medium text-text" {...props}>
+			<label data-slot="label" className="font-medium text-text" {...props}>
 				{children}
 				{required && (
 					<span aria-hidden="true" className="text-danger">
@@ -60,7 +60,11 @@ export function Label({
 				)}
 			</label>
 			{hint && (
-				<span id={hintId} className="font-normal text-subtle">
+				<span
+					data-slot="label-hint"
+					id={hintId}
+					className="font-normal text-subtle"
+				>
 					{hint}
 				</span>
 			)}
