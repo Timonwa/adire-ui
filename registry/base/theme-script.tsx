@@ -8,6 +8,11 @@ export const MODE_KEY = "adire-mode";
 export interface ThemeScriptProps {
 	/** Used when nothing is stored yet — "system" follows the OS setting. */
 	defaultMode?: ThemeMode;
+	/**
+	 * The choice, when the server already knows it (from a cookie or the reader's
+	 * account). Stored values are then ignored; "system" still resolves here.
+	 */
+	mode?: ThemeMode;
 	storageKey?: string;
 	/** For a strict Content-Security-Policy that only runs inline scripts carrying it. */
 	nonce?: string;
@@ -35,12 +40,16 @@ function toInlineScriptJson(value: unknown) {
  */
 export function ThemeScript({
 	defaultMode = "system",
+	mode,
 	storageKey = MODE_KEY,
 	nonce,
 }: ThemeScriptProps) {
 	/* Inlined and self-invoking: it must run synchronously during parse. A stored value
 	   that isn't a mode falls back to the default rather than landing in the attribute. */
-	const script = `(function(){var e=document.documentElement,d=${toInlineScriptJson(defaultMode)},m=d;try{var s=localStorage.getItem(${toInlineScriptJson(storageKey)});if(s==="light"||s==="dark"||s==="system")m=s}catch(x){}if(m==="system")m=window.matchMedia&&matchMedia(${toInlineScriptJson(DARK_QUERY)}).matches?"dark":"light";e.setAttribute("data-mode",m);e.style.colorScheme=m})()`;
+	const readStored = mode
+		? ""
+		: `try{var s=localStorage.getItem(${toInlineScriptJson(storageKey)});if(s==="light"||s==="dark"||s==="system")m=s}catch(x){}`;
+	const script = `(function(){var e=document.documentElement,d=${toInlineScriptJson(mode ?? defaultMode)},m=d;${readStored}if(m==="system")m=window.matchMedia&&matchMedia(${toInlineScriptJson(DARK_QUERY)}).matches?"dark":"light";e.setAttribute("data-mode",m);e.style.colorScheme=m})()`;
 
 	return (
 		// biome-ignore lint/security/noDangerouslySetInnerHtml: inline script by design

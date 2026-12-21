@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { useState } from "react";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { ThemeModeProvider, useThemeMode } from "@/ui/base/theme-mode-provider";
-import { MODE_KEY } from "@/ui/base/theme-script";
+import { MODE_KEY, type ThemeMode } from "@/ui/base/theme-script";
 import { ThemeToggle } from "@/ui/components/theme-toggle";
 
 /* What an app renders: the provider owns the mode, the toggle only asks for it. */
@@ -41,6 +42,11 @@ const meta = {
 			control: "text",
 			description: "localStorage key; defaults to the one ThemeScript reads",
 		},
+		mode: {
+			control: false,
+			description: "The choice, for an app that stores it itself",
+		},
+		onModeChange: { control: false },
 	},
 	beforeEach: () => {
 		localStorage.removeItem(MODE_KEY);
@@ -89,6 +95,47 @@ export const AppliesAndStoresAChoice: Story = {
  */
 export const StoresNothingUntilAsked: Story = {
 	play: async () => {
+		await expect(localStorage.getItem(MODE_KEY)).toBeNull();
+	},
+};
+
+/* The app keeps the choice itself — in a cookie or the reader's account. */
+function AppOwnedMode({
+	onModeChange,
+}: {
+	onModeChange: (mode: ThemeMode) => void;
+}) {
+	const [mode, setMode] = useState<ThemeMode>("light");
+	return (
+		<ThemeModeProvider
+			mode={mode}
+			onModeChange={(next) => {
+				setMode(next);
+				onModeChange(next);
+			}}
+		>
+			<ModeControls />
+		</ThemeModeProvider>
+	);
+}
+
+/**
+ * Given `mode`, the provider stores nothing: it applies the choice and reports it
+ * through `onModeChange`, for the app to save wherever it keeps it.
+ */
+export const KeptByTheApp: Story = {
+	args: { onModeChange: fn() },
+	render: (args) => (
+		<AppOwnedMode onModeChange={args.onModeChange ?? (() => {})} />
+	),
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(document.documentElement.dataset.mode).toBe("light");
+
+		await userEvent.click(canvas.getByRole("radio", { name: "Dark" }));
+
+		await expect(args.onModeChange).toHaveBeenCalledWith("dark");
+		await expect(document.documentElement.dataset.mode).toBe("dark");
 		await expect(localStorage.getItem(MODE_KEY)).toBeNull();
 	},
 };
