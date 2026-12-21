@@ -111,7 +111,7 @@ Import order: React first, then external packages, then internal aliases (`@/lib
 - Tailwind CSS v4. Style with tokens only — colours, radii, spacing, shadows and durations come from the theme through utilities like `bg-accent` and `rounded-md`, never raw values.
 - Class names must be written out in full: `"rounded-md"` compiles, `` `rounded-${size}` `` does not. Put per-size or per-variant class maps in `registry/lib/scales.ts` when more than one component uses them.
 - Themes live in `registry/styles/themes/`; `template.css` is the grayscale starting point for a new one. Every theme declares every variable in `registry/styles/theme-variables.json`, which `pnpm build` generates from the themes and the styles install, so `adire check` matches the installed version.
-- Dark mode is class-based, set by `ThemeScript` before first paint.
+- Dark mode is attribute-based (`data-mode`), set by `ThemeScript` before first paint, and written as selector blocks: a dark block, its system-dark copy, and the same for high contrast. Don't convert the themes to `light-dark()` — it was ruled out for browser support on 21 December 2026; the data and when to revisit are in #9.
 - Consumers never edit Adire's CSS. Their own stylesheet (no item installs it) imports Tailwind, then `adire/styles.css` — `adire init` adds that one line, once, right after Tailwind — then their `overrides.css`. Each theme item ships only its theme file; one line in `styles.css` names the active theme, and the CLI sets it from `adire.json` whenever it writes that file. Don't ship an `overrides.css`, and never target the app's stylesheet with a file.
 
 ## Routing
