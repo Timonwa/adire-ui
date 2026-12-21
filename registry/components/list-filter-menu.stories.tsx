@@ -31,14 +31,14 @@ const FILTERS: ListFilterGroup[] = [
 		label: "Status",
 		options: STATUSES,
 		value: "",
-		onChange: fn(),
+		onValueChange: fn(),
 	},
 	{
 		key: "author",
 		label: "Author",
 		options: AUTHORS,
 		value: "",
-		onChange: fn(),
+		onValueChange: fn(),
 	},
 ];
 
@@ -47,7 +47,12 @@ const meta = {
 	component: ListFilterMenu,
 	args: {
 		filters: FILTERS,
-		sort: { options: SORTS, sortBy: "name", sortOrder: "asc", onChange: fn() },
+		sort: {
+			options: SORTS,
+			sortBy: "name",
+			sortOrder: "asc",
+			onValueChange: fn(),
+		},
 		isDirty: false,
 		busy: false,
 		onReset: fn(),
@@ -134,7 +139,7 @@ function MultiChoiceMenu(args: Parameters<typeof ListFilterMenu>[0]) {
 					multiple: true,
 					options: DYES,
 					values: dyes,
-					onChange: setDyes,
+					onValueChange: setDyes,
 				},
 			]}
 		/>
@@ -192,7 +197,7 @@ export const Busy: Story = {
 					options: SORTS,
 					sortBy: "name",
 					sortOrder: order,
-					onChange: (_, next) => setOrder(next),
+					onValueChange: (_, next) => setOrder(next),
 				}}
 			/>
 		);

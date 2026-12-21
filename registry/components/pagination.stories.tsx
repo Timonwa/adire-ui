@@ -63,7 +63,7 @@ const meta = {
 		firstLabel: { control: "text", description: "Edges shape" },
 		lastLabel: { control: "text", description: "Edges shape" },
 		summary: { control: false, description: "Wording for the compact summary" },
-		showSummary: {
+		hideSummary: {
 			control: "boolean",
 			description:
 				"Drop it when something beside the control already says the page",
@@ -209,7 +209,7 @@ export const Radii: Story = {
  * grid use it.
  */
 export const WithoutSummary: Story = {
-	args: { showSummary: false },
+	args: { hideSummary: true },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.queryByText("Page 4 of 20")).toBeNull();

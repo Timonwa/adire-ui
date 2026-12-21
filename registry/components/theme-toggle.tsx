@@ -104,8 +104,8 @@ export interface ThemeToggleProps {
 	showLabel?: boolean;
 	/** Group name for assistive tech ("Theme"). */
 	label?: string;
-	/** Hides the legend visually while keeping it for assistive tech. */
-	hideLabel?: boolean;
+	/** Shows the group's name ("Theme") as a visible legend; assistive tech hears it either way. */
+	showGroupLabel?: boolean;
 	labels?: Partial<ThemeToggleLabels>;
 	/** Radio group name, for a form that submits the choice. */
 	name?: string;
@@ -155,7 +155,7 @@ export function ThemeToggle({
 	variant = "segmented",
 	showLabel = false,
 	label = "Theme",
-	hideLabel = true,
+	showGroupLabel = false,
 	labels,
 	name,
 	size = "sm",
@@ -213,10 +213,10 @@ export function ThemeToggle({
 	return (
 		<SegmentedControl
 			label={label}
-			hideLabel={hideLabel}
+			hideLabel={!showGroupLabel}
 			name={name ?? autoName}
 			value={mode}
-			onChange={(next) => onModeChange(next as ThemeMode)}
+			onValueChange={(next) => onModeChange(next as ThemeMode)}
 			options={modes.map((option) => ({
 				value: option,
 				label: text[option],

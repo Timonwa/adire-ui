@@ -350,7 +350,7 @@ export function DataTable<Row>({
 					if (sort) listSort.getColumnSort(sort.columnId).toggle();
 					return;
 				}
-				listSort.onChange(next.columnId, next.direction);
+				listSort.onValueChange(next.columnId, next.direction);
 			}
 		: onSortChangeProp;
 	const listPaging = controls?.pagination;

@@ -160,8 +160,8 @@ export interface PanelAxes {
 	 * and Escape — so the panel cannot be dismissed out from under work already started.
 	 */
 	busy?: boolean;
-	/** Defaults to `dismissible`, and is ignored when that is false. */
-	showClose?: boolean;
+	/** Takes the close button away; a panel that isn't dismissible has none anyway. */
+	hideClose?: boolean;
 	closeLabel?: string;
 	/** Off for a panel that should only be left through a control inside it. */
 	closeOnBackdrop?: boolean;
@@ -252,7 +252,7 @@ export function ModalPanel({
 	size = "md",
 	dismissible = true,
 	busy = false,
-	showClose = dismissible,
+	hideClose = false,
 	closeLabel = "Close",
 	closeOnBackdrop = true,
 	padding,
@@ -264,7 +264,7 @@ export function ModalPanel({
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const pressedOnBackdropRef = useRef(false);
 	const sizes = PANEL_SIZE[size];
-	const closable = dismissible && showClose;
+	const closable = dismissible && !hideClose;
 
 	useModalDialog(dialogRef, open, onClose, initialFocus);
 

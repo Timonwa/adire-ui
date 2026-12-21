@@ -118,7 +118,7 @@ export interface RangeSliderProps extends Omit<
 	min: number;
 	max: number;
 	value: RangeSliderValue;
-	onChange: (value: RangeSliderValue) => void;
+	onValueChange: (value: RangeSliderValue) => void;
 	/** Units per arrow key and snap point; about 1% of the span by default. */
 	step?: number;
 	size?: RangeSliderSize;
@@ -131,7 +131,7 @@ export interface RangeSliderProps extends Omit<
 	/** The value for the typed field's text; null while the text is not a number yet. */
 	parseFieldValue?: (text: string) => number | null;
 	/** The typed bounds under the track; off for a compact filter row. */
-	showFields?: boolean;
+	hideFields?: boolean;
 	fieldLabels?: { low: ReactNode; high: ReactNode };
 	/** Adornments inside each typed field — a currency sign, a unit. */
 	fieldStart?: ReactNode;
@@ -148,7 +148,7 @@ export function RangeSlider({
 	min,
 	max,
 	value,
-	onChange,
+	onValueChange,
 	step,
 	size = "md",
 	tone = "primary",
@@ -156,7 +156,7 @@ export function RangeSlider({
 	formatValue = defaultFormatValue,
 	formatFieldValue = defaultFormatFieldValue,
 	parseFieldValue = parseRangeFieldValue,
-	showFields = true,
+	hideFields = false,
 	fieldLabels = { low: "Minimum", high: "Maximum" },
 	fieldStart,
 	fieldEnd,
@@ -175,9 +175,9 @@ export function RangeSlider({
 	const snap = (amount: number) =>
 		snapRangeValue(amount, resolvedStep, min, max);
 	const setLow = (amount: number) =>
-		onChange([Math.min(snap(amount), high), high]);
+		onValueChange([Math.min(snap(amount), high), high]);
 	const setHigh = (amount: number) =>
-		onChange([low, Math.max(snap(amount), low)]);
+		onValueChange([low, Math.max(snap(amount), low)]);
 
 	/* A pointer position as an amount, reading the track right-to-left in RTL. */
 	const amountFromPointer = (clientX: number) => {
@@ -335,7 +335,7 @@ export function RangeSlider({
 				{thumb("high")}
 			</div>
 
-			{showFields && (
+			{!hideFields && (
 				<div className="grid grid-cols-2 gap-3">
 					<RangeSliderField
 						label={fieldLabels.low}

@@ -73,7 +73,7 @@ const meta = {
 			control: "select",
 			options: [...SIZES],
 		},
-		showClose: { control: "boolean" },
+		hideClose: { control: "boolean" },
 		closeLabel: { control: "text" },
 	},
 	parameters: { layout: "centered" },
@@ -371,13 +371,13 @@ export const Acknowledgement: Story = {
  * answers are the way out, so a third control in the corner only adds noise.
  */
 export const WithoutACloseButton: Story = {
-	args: { showClose: false },
+	args: { hideClose: true },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
 		const dialog = await canvas.findByRole("dialog");
 		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
-		/* Still leaveable: showClose takes the button away, not the ways out. */
+		/* Still leaveable: hideClose takes the button away, not the ways out. */
 		await userEvent.click(dialog);
 		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
 	},

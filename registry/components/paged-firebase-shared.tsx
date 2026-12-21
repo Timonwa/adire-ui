@@ -208,7 +208,7 @@ export function PageBar<Item>({
 							size="xs"
 							align="start"
 							value={String(paging.perPage)}
-							onChange={(next) => paging.setPerPage(Number(next))}
+							onValueChange={(next) => paging.setPerPage(Number(next))}
 							items={options.map((option) => ({
 								value: String(option),
 								label: String(option),

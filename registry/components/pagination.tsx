@@ -179,7 +179,7 @@ export interface PaginationBaseProps extends Omit<
 	/** Names one page's control — read as "Go to page 4" by default. */
 	pageLabel?: (page: number) => string;
 	/** Drops the middle summary, for a host that already shows the count. */
-	showSummary?: boolean;
+	hideSummary?: boolean;
 }
 
 export type PaginationProps =
@@ -220,7 +220,7 @@ export function Pagination({
 	previousWord = "Previous",
 	nextWord = "Next",
 	pageLabel = (target) => `Go to page ${target}`,
-	showSummary = true,
+	hideSummary = false,
 	className,
 	...props
 }: PaginationProps) {
@@ -342,7 +342,7 @@ export function Pagination({
 					"flex list-none items-center",
 					/* Spread only when there is something between the words to separate
 					   them; without the summary they read as a pair. */
-					variant === "worded" && showSummary && "w-full justify-between",
+					variant === "worded" && !hideSummary && "w-full justify-between",
 					sizes.gap,
 				)}
 			>
@@ -356,7 +356,7 @@ export function Pagination({
 					)}
 				</li>
 
-				{variant !== "numbers" && showSummary ? (
+				{variant !== "numbers" && !hideSummary ? (
 					<li
 						aria-current="page"
 						className={cn(

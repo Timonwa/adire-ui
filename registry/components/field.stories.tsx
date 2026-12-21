@@ -20,7 +20,7 @@ function RowsDropdown(props: { id?: string; size?: DropdownSize }) {
 			aria-label="Rows per page"
 			items={ROWS}
 			value={value}
-			onChange={setValue}
+			onValueChange={setValue}
 		/>
 	);
 }

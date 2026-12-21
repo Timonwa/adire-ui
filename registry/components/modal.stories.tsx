@@ -35,7 +35,7 @@ const meta = {
 		padded: true,
 		dismissible: true,
 		busy: false,
-		showClose: true,
+		hideClose: false,
 		closeOnBackdrop: true,
 		open: false,
 		onClose: () => {},
@@ -68,7 +68,7 @@ const meta = {
 			control: "boolean",
 			description: "Locks every way out while something inside is running",
 		},
-		showClose: { control: "boolean" },
+		hideClose: { control: "boolean" },
 		closeOnBackdrop: { control: "boolean" },
 		closeLabel: { control: "text" },
 		header: {
@@ -319,13 +319,13 @@ export const Unpadded: Story = {
  * provides its own way out, so a second one would be redundant.
  */
 export const WithoutACloseButton: Story = {
-	args: { showClose: false },
+	args: { hideClose: true },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
 		const modal = await canvas.findByRole("dialog");
 		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
-		/* Still leaveable: showClose takes the button away, not the ways out. */
+		/* Still leaveable: hideClose takes the button away, not the ways out. */
 		await userEvent.click(modal);
 		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
 	},
@@ -364,7 +364,7 @@ export const MustBeAnswered: Story = {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
 		const modal = await canvas.findByRole("dialog");
-		/* Even with showClose left true in the meta: dismissible wins, or a modal that
+		/* Even with hideClose left off in the meta: dismissible wins, or a modal that
 		   cannot be dismissed would ship with a button that dismisses it. */
 		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
 		await userEvent.keyboard("{Escape}");

@@ -39,7 +39,7 @@ export interface SwatchPickerProps extends Omit<
 	/** The selected swatch's key ("teal"); "" when none. */
 	value?: SwatchKey | "";
 	/** Picked key, or "" when the selected swatch is toggled off. */
-	onChange: (value: SwatchKey | "") => void;
+	onValueChange: (value: SwatchKey | "") => void;
 	size?: SwatchSize;
 	/** Override a swatch's accessible name (e.g. localized hue names). */
 	getSwatchLabel?: (label: string) => string;
@@ -53,7 +53,7 @@ export interface SwatchPickerProps extends Omit<
 export function SwatchPicker({
 	label,
 	value = "",
-	onChange,
+	onValueChange,
 	size = "md",
 	getSwatchLabel,
 	className,
@@ -74,7 +74,7 @@ export function SwatchPicker({
 						type="button"
 						aria-pressed={selected}
 						aria-label={getSwatchLabel?.(swatch.label) ?? swatch.label}
-						onClick={() => onChange(selected ? "" : swatch.key)}
+						onClick={() => onValueChange(selected ? "" : swatch.key)}
 						style={{ backgroundColor: swatch.token }}
 						className={cn(
 							/* ring-inset gives light swatches a detectable boundary —

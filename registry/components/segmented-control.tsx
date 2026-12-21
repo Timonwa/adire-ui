@@ -113,9 +113,9 @@ export interface SegmentedControlProps extends Omit<
 	name: string;
 	/** Uncontrolled starting value — works with no JavaScript at all. */
 	defaultValue?: string;
-	/** Controlled value. Pair with onChange. */
+	/** Controlled value. Pair with onValueChange. */
 	value?: string;
-	onChange?: (value: string) => void;
+	onValueChange?: (value: string) => void;
 	tone?: SegmentedControlTone;
 	size?: SegmentedControlSize;
 	radius?: SegmentedControlRadius;
@@ -142,7 +142,7 @@ export function SegmentedControl({
 	name,
 	defaultValue,
 	value,
-	onChange,
+	onValueChange,
 	tone = "primary",
 	size = "md",
 	radius = "md",
@@ -219,11 +219,11 @@ export function SegmentedControl({
 								disabled={option.disabled}
 								className="peer sr-only"
 								{...(controlled
-									? { checked, onChange: () => onChange?.(option.value) }
+									? { checked, onChange: () => onValueChange?.(option.value) }
 									: {
 											defaultChecked: defaultValue === option.value,
-											onChange: onChange
-												? () => onChange(option.value)
+											onChange: onValueChange
+												? () => onValueChange(option.value)
 												: undefined,
 										})}
 							/>

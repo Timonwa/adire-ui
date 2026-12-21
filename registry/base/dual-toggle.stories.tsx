@@ -20,7 +20,7 @@ const meta = {
 		options: BILLING,
 		tone: "primary",
 		size: "md",
-		onChange: fn(),
+		onValueChange: fn(),
 	},
 	argTypes: {
 		label: { control: "text", description: "Group name for assistive tech" },
@@ -49,7 +49,7 @@ function BillingDemo(props: Partial<React.ComponentProps<typeof DualToggle>>) {
 				label="View"
 				options={BILLING}
 				value={period}
-				onChange={setPeriod}
+				onValueChange={setPeriod}
 				{...props}
 			/>
 			<output>Selected: {period}</output>

@@ -203,7 +203,7 @@ export function PageBar<Item>({
 							size="xs"
 							align="start"
 							value={String(paging.perPage)}
-							onChange={(next) => paging.setPerPage(Number(next))}
+							onValueChange={(next) => paging.setPerPage(Number(next))}
 							items={options.map((option) => ({
 								value: String(option),
 								label: String(option),
@@ -229,7 +229,7 @@ export function PageBar<Item>({
 				size={size}
 				label={label}
 				/* The bar already carries the count, so the control keeps to the pages. */
-				showSummary={false}
+				hideSummary
 				className="ms-auto"
 				{...(pageHref
 					? { href: pageHref, linkAs }
