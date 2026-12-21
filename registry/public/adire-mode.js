@@ -1,0 +1,2 @@
+/* Adire: sets light or dark mode on <html> before the page paints. Loaded from <head> by apps rendered in the browser only; server-rendered apps use ThemeScript instead. */
+(function(){var e=document.documentElement,d="system",m=d;try{var s=localStorage.getItem("adire-mode");if(s==="light"||s==="dark"||s==="system")m=s}catch(x){}if(m==="system")m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";e.setAttribute("data-mode",m);e.style.colorScheme=m})()
