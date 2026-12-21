@@ -139,7 +139,11 @@ export function Menu({
   const sizes = SIZES[size];
 
   useAnchoredPanel(anchorRef, panelRef, { open, side, align });
-  useDismiss(open, () => close(), [anchorRef, panelRef]);
+  /* Declared before its first use: the React Compiler doesn't follow function hoisting.
+     useAnchoredPanel takes the panel out of the top layer once it closes. */
+  const close = () => onOpenChange(false);
+
+  useDismiss(open, close, [anchorRef, panelRef]);
   useReturnFocus(open, { containerRef: panelRef });
 
   const enabled = actions
@@ -162,12 +166,6 @@ export function Menu({
   useEffect(() => {
     if (open) itemsRef.current[firstEnabled]?.focus({ preventScroll: true });
   }, [open, firstEnabled]);
-
-  function close() {
-    onOpenChange(false);
-    const panel = panelRef.current;
-    if (panel && "hidePopover" in panel) panel.hidePopover();
-  }
 
   const move = (to: number) => {
     setActiveIndex(to);
@@ -243,7 +241,7 @@ export function Menu({
               "aria-expanded": open,
               "aria-controls": menuId,
               onClick: getComposedTriggerClick(trigger.props.onClick, () =>
-                open ? close() : onOpenChange(true),
+                onOpenChange(!open),
               ),
             })
           : trigger}

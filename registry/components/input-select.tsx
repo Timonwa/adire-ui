@@ -124,6 +124,9 @@ export function InputSelect({
   "aria-describedby": consumerDescribedBy,
   ...props
 }: InputSelectProps) {
+  /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
+  const showsPlaceholder =
+    Boolean(selectPlaceholder) && selectValue === undefined;
   const autoId = useId();
   const inputId = id ?? autoId;
   const descriptionId = `${inputId}-description`;
@@ -133,14 +136,15 @@ export function InputSelect({
   const selectAtStart = selectPosition === "start";
 
   /* Merge, never replace: a form library may pass its own describedby. */
-  const describedBy =
-    [
-      consumerDescribedBy,
-      description ? descriptionId : undefined,
-      error ? errorId : undefined,
-    ]
-      .filter(Boolean)
-      .join(" ") || undefined;
+  /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
+  const describedByIds = [
+    consumerDescribedBy,
+    description ? descriptionId : undefined,
+    error ? errorId : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const describedBy = describedByIds || undefined;
 
   /* The frame owns the chrome, so the controls drop the forms-layer border, ring and
      background and take only the ladder's height and padding. outline-hidden, not
@@ -155,10 +159,7 @@ export function InputSelect({
       <select
         data-slot="input-select-select"
         value={selectValue}
-        defaultValue={
-          selectDefaultValue ??
-          (selectPlaceholder && selectValue === undefined ? "" : undefined)
-        }
+        defaultValue={selectDefaultValue ?? (showsPlaceholder ? "" : undefined)}
         onChange={(event) => {
           if (!loading) onSelectChange?.(event.target.value);
         }}

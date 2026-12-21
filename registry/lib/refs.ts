@@ -6,11 +6,12 @@ import { useMemo, type Ref, type RefCallback } from "react";
  * it on every render.
  */
 export function useMergedRefs<T>(
-  ...refs: (Ref<T> | undefined)[]
+  own: Ref<T> | undefined,
+  caller: Ref<T> | undefined,
 ): RefCallback<T> {
-  // The refs are the dependencies; each caller passes a fixed number of them.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => mergeRefs(refs), refs);
+  /* Two named refs, not a rest list: fixed dependencies let the React Compiler and
+     the hooks lint check this, where a spread list has to be waved through. */
+  return useMemo(() => mergeRefs([own, caller]), [own, caller]);
 }
 
 function mergeRefs<T>(refs: (Ref<T> | undefined)[]): RefCallback<T> {

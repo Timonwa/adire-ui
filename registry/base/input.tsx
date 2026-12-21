@@ -111,16 +111,20 @@ export function Input({
   const length =
     props.value !== undefined ? String(props.value).length : typedLength;
 
+  /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
+  const isAtLimit = Boolean(props.maxLength && length >= props.maxLength);
+
   /* Merge, never replace: a form library may pass its own describedby. */
-  const describedBy =
-    [
-      consumerDescribedBy,
-      description ? descriptionId : undefined,
-      error ? errorId : undefined,
-      showCount ? countId : undefined,
-    ]
-      .filter(Boolean)
-      .join(" ") || undefined;
+  /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
+  const describedByIds = [
+    consumerDescribedBy,
+    description ? descriptionId : undefined,
+    error ? errorId : undefined,
+    showCount ? countId : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const describedBy = describedByIds || undefined;
 
   const field = (
     <span className="relative block">
@@ -225,9 +229,7 @@ export function Input({
               id={countId}
               className={cn(
                 "shrink-0 tabular-nums",
-                props.maxLength && length >= props.maxLength
-                  ? "text-danger-text"
-                  : "text-subtle",
+                isAtLimit ? "text-danger-text" : "text-subtle",
               )}
             >
               {props.maxLength ? `${length}/${props.maxLength}` : length}
