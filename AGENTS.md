@@ -1,11 +1,11 @@
 # AGENTS.md — Adire UI
 
-Adire UI is a themeable React component library for Tailwind CSS v4, distributed as a shadcn registry so apps install each component as source they own.
+Adire UI is a themeable React component library for Tailwind CSS v4. Apps install each component as source they own, with Adire's own CLI (`npx adire`). Adire is its own library — its own components, tokens, themes, CLI and project file (`adire.json`) — not built on shadcn/ui or designed to fit a shadcn project. Other libraries are context to learn from, never the model to follow.
 
 ## Tech Stack
 
-- **Project type / tooling**: single package (not a monorepo; `pnpm-workspace.yaml` holds pnpm settings only), pnpm 11.1.1, Node 22+.
-- **Framework**: none — a component registry built with the shadcn CLI (`shadcn build`). It must work in any React setup: Next.js, React Router, Vite, TanStack Router or a custom one.
+- **Project type / tooling**: a small pnpm workspace — the root is the registry (private package `adire-ui`), `cli/` is the `adire` CLI (package `adire`) — pnpm 11.1.1, Node 22+.
+- **Framework**: none — a component registry built with the shadcn CLI (`shadcn build`, which `adire build` will replace), installed with Adire's own CLI (`npx adire`) or the shadcn CLI as a fallback. It must work in any React setup: Next.js, React Router, Vite, TanStack Router or a custom one.
 - **Language**: TypeScript 5.9 strict plus `noUncheckedIndexedAccess` (so the code passes the strictest setting an app might use), React 19.
 - **Rendering**: components are server-safe by default; `"use client"` only where a component needs the browser (see Boundaries).
 - **Styling**: Tailwind CSS v4, themed through CSS variables; DTCG tokens in `tokens/`.
@@ -21,7 +21,7 @@ Language / framework standards (bucket A — enforced everywhere, detail in the 
 - **Next.js** — not used here. Next.js may appear only as one example beside the general case, never as the assumed framework.
 - **UI & design** — every component built from one design system, no one-offs; tokens/theming via `tailwind-css`, cohesion/governance via `design-system`, design quality via `frontend-design`, semantic markup via `html-best-practices`, a11y via `accessibility`; hand-authored vectors via `svg-generation`.
 - **Brand & copy** — voice and UI copy via `branding`; this project's specifics are under Brand & Voice below.
-- **Monorepo** — not applicable.
+- **Monorepo** — two packages only (root and `cli/`); no Turborepo.
 - **Firebase** — the library itself has no Firebase code. A separate registry holds cursor-paged twins of the data components for Firebase apps; see Data Store below.
 - **Backend / API** — not applicable.
 - **Redis** — not applicable.
@@ -38,6 +38,7 @@ registry/lib/         cn.ts and scales.ts (the shared prop vocabularies and ladd
 registry/styles/      adire.css, base/typography/forms/prose/utilities CSS, and themes/
 registry/scripts/     the opt-in theme checks, shipped as @adire/theme-checks
 registry.json         the @adire manifest: every installable item, its files and dependencies
+cli/                  the adire CLI (npx adire init/add): its own package, TypeScript, no runtime dependencies
 registry-firebase/    the @adire-firebase manifest (registry.json) and its own README
 r/                    generated registry output (r/firebase/ for @adire-firebase) — never hand-edit
 tokens/               generated DTCG tokens and types — never hand-edit
@@ -156,7 +157,7 @@ The library has no data store. It does carry a second, separate registry for Fir
 
 ## Monorepo / Workspace
 
-None — single package.
+A pnpm workspace of two: the registry at the root and the CLI in `cli/` (`pnpm --filter adire build`). The root `typecheck` covers both; Vitest runs the CLI tests as the `cli` project.
 
 ## CI/CD & Deploy
 
