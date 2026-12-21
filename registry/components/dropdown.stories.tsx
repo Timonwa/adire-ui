@@ -40,7 +40,7 @@ const meta = {
 		value: "newest",
 		size: "md",
 		align: "start",
-		onChange: fn(),
+		onValueChange: fn(),
 	},
 	argTypes: {
 		items: { control: false },
@@ -48,7 +48,7 @@ const meta = {
 			control: false,
 			description: "Selected value; unset shows the placeholder",
 		},
-		onChange: { control: false },
+		onValueChange: { control: false },
 		label: {
 			control: "text",
 			description: "Visible label, or pass aria-label instead",
@@ -96,9 +96,9 @@ export const Choosing: Story = {
 				<Dropdown
 					{...args}
 					value={value}
-					onChange={(next) => {
+					onValueChange={(next) => {
 						setValue(next);
-						args.onChange(next);
+						args.onValueChange(next);
 					}}
 				/>
 				<p className="text-muted text-sm">{`Sorting by ${value}`}</p>
@@ -111,7 +111,7 @@ export const Choosing: Story = {
 		await userEvent.click(
 			canvas.getByRole("option", { name: "Most installs" }),
 		);
-		await expect(args.onChange).toHaveBeenCalledWith("installs");
+		await expect(args.onValueChange).toHaveBeenCalledWith("installs");
 		await waitFor(() =>
 			expect(canvas.getByText("Sorting by installs")).toBeVisible(),
 		);
@@ -191,7 +191,7 @@ export const WithDisabledOption: Story = {
 			...SORTS.slice(0, 2),
 			{ value: "installs", label: "Most installs", disabled: true },
 		],
-		onChange: fn(),
+		onValueChange: fn(),
 	},
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -199,7 +199,7 @@ export const WithDisabledOption: Story = {
 		const disabled = canvas.getByRole("option", { name: "Most installs" });
 		await expect(disabled).toHaveAttribute("aria-disabled", "true");
 		await userEvent.click(disabled);
-		await expect(args.onChange).not.toHaveBeenCalled();
+		await expect(args.onValueChange).not.toHaveBeenCalled();
 	},
 };
 
@@ -376,20 +376,20 @@ export const KeyboardJumpsToEnds: Story = {
 
 /** Enter chooses the active option; so does Space. */
 export const KeyboardChooses: Story = {
-	args: { onChange: fn() },
+	args: { onValueChange: fn() },
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		const trigger = canvas.getByRole("combobox");
 		trigger.focus();
 		await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
-		await expect(args.onChange).toHaveBeenCalledWith("oldest");
+		await expect(args.onValueChange).toHaveBeenCalledWith("oldest");
 		await expect(trigger).toHaveAttribute("aria-expanded", "false");
 	},
 };
 
 /** Escape closes without choosing, and focus is still on the trigger. */
 export const KeyboardEscapeCloses: Story = {
-	args: { onChange: fn() },
+	args: { onValueChange: fn() },
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		const trigger = canvas.getByRole("combobox");
@@ -397,7 +397,7 @@ export const KeyboardEscapeCloses: Story = {
 		await userEvent.keyboard("{ArrowDown}{ArrowDown}{Escape}");
 		await expect(trigger).toHaveAttribute("aria-expanded", "false");
 		await expect(trigger).toHaveFocus();
-		await expect(args.onChange).not.toHaveBeenCalled();
+		await expect(args.onValueChange).not.toHaveBeenCalled();
 	},
 };
 

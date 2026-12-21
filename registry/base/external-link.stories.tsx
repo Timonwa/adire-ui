@@ -8,15 +8,15 @@ const meta = {
 	args: {
 		href: "https://example.com",
 		children: "Visit the docs",
-		showIcon: true,
+		hideIcon: false,
 		announceNewTab: true,
 	},
 	argTypes: {
 		href: { control: "text" },
 		children: { control: "text" },
-		showIcon: {
+		hideIcon: {
 			control: "boolean",
-			description: "Trailing ↗ arrow marking it external",
+			description: "Drops the trailing ↗ arrow that marks it external",
 		},
 		announceNewTab: {
 			control: "boolean",
@@ -54,7 +54,7 @@ export const Default: Story = {
  * marker into noise. The accessible name still says where the link goes.
  */
 export const WithoutIcon: Story = {
-	args: { showIcon: false },
+	args: { hideIcon: true },
 };
 
 /** Inside a sentence — inherits surrounding text size, underlines on hover. */

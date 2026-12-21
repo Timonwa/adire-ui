@@ -11,7 +11,7 @@ import { SIZES, TONES } from "@/lib/utils/scales";
 function ControlledRange(
 	props: Partial<RangeSliderProps> & { initial?: RangeSliderValue },
 ) {
-	const { initial = [20, 60], onChange, ...rest } = props;
+	const { initial = [20, 60], onValueChange, ...rest } = props;
 	const [range, setRange] = useState<RangeSliderValue>(initial);
 	return (
 		<div style={{ width: "24rem", maxWidth: "100%" }}>
@@ -21,9 +21,9 @@ function ControlledRange(
 				max={100}
 				{...rest}
 				value={range}
-				onChange={(next) => {
+				onValueChange={(next) => {
 					setRange(next);
-					onChange?.(next);
+					onValueChange?.(next);
 				}}
 			/>
 		</div>
@@ -39,10 +39,10 @@ const meta = {
 		max: 100,
 		step: 1,
 		value: [20, 60],
-		onChange: fn(),
+		onValueChange: fn(),
 		size: "md",
 		tone: "primary",
-		showFields: true,
+		hideFields: false,
 	},
 	argTypes: {
 		label: {
@@ -52,7 +52,7 @@ const meta = {
 		min: { control: "number", description: "Lower bound" },
 		max: { control: "number", description: "Upper bound" },
 		value: { control: "object", description: "[low, high]" },
-		onChange: { control: false, description: "Receives the new pair" },
+		onValueChange: { control: false, description: "Receives the new pair" },
 		step: {
 			control: "number",
 			description: "Units per arrow key; ~1% of the span by default",
@@ -80,9 +80,9 @@ const meta = {
 			control: false,
 			description: "The value for the typed field's text",
 		},
-		showFields: {
+		hideFields: {
 			control: "boolean",
-			description: "Typed bounds under the track",
+			description: "Drops the typed bounds under the track",
 		},
 		fieldLabels: {
 			control: "object",
@@ -121,7 +121,7 @@ export const Default: Story = {
 
 /** Without the typed bounds — the compact form for a filter rail. */
 export const TrackOnly: Story = {
-	args: { showFields: false },
+	args: { hideFields: true },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.queryByRole("textbox")).not.toBeInTheDocument();
@@ -183,7 +183,7 @@ export const WithUnit: Story = {
 
 /** Every tone the fill and thumbs can take. */
 export const Tones: Story = {
-	args: { showFields: false },
+	args: { hideFields: true },
 	render: (args) => (
 		<div style={{ display: "grid", gap: "1.5rem" }}>
 			{TONES.map((tone) => (
@@ -267,7 +267,7 @@ export const OperatesByKeyboard: Story = {
 		await expect(minimum).toHaveAttribute("aria-valuenow", "60");
 		await userEvent.keyboard("{Home}");
 		await expect(minimum).toHaveAttribute("aria-valuenow", "0");
-		await expect(args.onChange).toHaveBeenCalled();
+		await expect(args.onValueChange).toHaveBeenCalled();
 	},
 };
 

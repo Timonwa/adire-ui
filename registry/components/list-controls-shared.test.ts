@@ -92,12 +92,12 @@ describe("useListControls — paging", () => {
 		};
 
 		goToPage3();
-		act(() => hook.result.search?.onChange("kola"));
+		act(() => hook.result.search?.onValueChange("kola"));
 		act(() => hook.result.search?.submit());
 		expect(hook.result.params.page).toBe(1);
 
 		goToPage3();
-		act(() => getMulti(hook.result, "color").onChange(["indigo"]));
+		act(() => getMulti(hook.result, "color").onValueChange(["indigo"]));
 		expect(hook.result.params.page).toBe(1);
 
 		goToPage3();
@@ -107,7 +107,7 @@ describe("useListControls — paging", () => {
 
 	it("keeps the page when the same search is submitted again", () => {
 		const hook = renderHook(() => useListControls(CONFIG));
-		act(() => hook.result.search?.onChange("kola"));
+		act(() => hook.result.search?.onValueChange("kola"));
 		act(() => hook.result.search?.submit());
 		if (hook.result.pagination.kind !== "paged") throw new Error("paged");
 		const { onPageChange } = hook.result.pagination;
@@ -157,7 +157,7 @@ describe("useListControls — filters and chips", () => {
 		expect(hook.result.activeFilters).toEqual([]);
 		expect(hook.result.isFiltered).toBe(false);
 		const status = getSingle(hook.result, "status");
-		act(() => status.onChange("all"));
+		act(() => status.onValueChange("all"));
 		expect(hook.result.activeFilters).toEqual([]);
 		/* "All" leaves the value unset rather than storing the word. */
 		expect(hook.result.params.filters).not.toHaveProperty("status", "all");
@@ -166,7 +166,7 @@ describe("useListControls — filters and chips", () => {
 	it("makes a chip for a real narrowing, and its remove goes back to the default", () => {
 		const hook = renderHook(() => useListControls(CONFIG));
 		const status = getSingle(hook.result, "status");
-		act(() => status.onChange("paused"));
+		act(() => status.onValueChange("paused"));
 		expect(hook.result.activeFilters).toMatchObject([
 			{ key: "status", label: "Status", value: "paused", valueLabel: "Paused" },
 		]);
@@ -196,9 +196,9 @@ describe("useListControls — filters and chips", () => {
 
 	it("clears search and filters together, back to the defaults", () => {
 		const hook = renderHook(() => useListControls(CONFIG));
-		act(() => hook.result.search?.onChange("kola"));
+		act(() => hook.result.search?.onValueChange("kola"));
 		act(() => hook.result.search?.submit());
-		act(() => getMulti(hook.result, "color").onChange(["camwood"]));
+		act(() => getMulti(hook.result, "color").onValueChange(["camwood"]));
 		expect(hook.result.isFiltered).toBe(true);
 		act(() => hook.result.clearFilters());
 		expect(hook.result.isFiltered).toBe(false);
@@ -239,7 +239,7 @@ describe("useListControls — status", () => {
 		const filtered = renderHook(() =>
 			useListControls({ ...CONFIG, totalRows: 0 }),
 		);
-		act(() => getMulti(filtered.result, "color").onChange(["kola"]));
+		act(() => getMulti(filtered.result, "color").onValueChange(["kola"]));
 		expect(filtered.result.status).toBe("no-matches");
 	});
 
@@ -262,8 +262,8 @@ describe("useListControls — live search", () => {
 				search: { label: "Search palettes", mode: "live", debounceMs: 300 },
 			}),
 		);
-		act(() => hook.result.search?.onChange("ko"));
-		act(() => hook.result.search?.onChange("kola"));
+		act(() => hook.result.search?.onValueChange("ko"));
+		act(() => hook.result.search?.onValueChange("kola"));
 		expect(hook.result.params.search).toBe("");
 		act(() => vi.advanceTimersByTime(300));
 		expect(hook.result.params.search).toBe("kola");
@@ -276,7 +276,7 @@ describe("useListControls — live search", () => {
 				search: { label: "Search palettes", maxLength: 4 },
 			}),
 		);
-		act(() => hook.result.search?.onChange("camwood"));
+		act(() => hook.result.search?.onValueChange("camwood"));
 		expect(hook.result.search?.draft).toBe("camw");
 	});
 });
@@ -327,7 +327,7 @@ describe("useListControls — controlled source", () => {
 		);
 		const status = hook.result.filters[0];
 		if (!status || status.multiple) throw new Error("single");
-		act(() => status.onChange("paused"));
+		act(() => status.onValueChange("paused"));
 		expect(source.actions.setFilter).toHaveBeenCalledWith("status", "paused");
 		/* Nothing local changed: the app's params are the truth. */
 		expect(hook.result.params.filters).toEqual({});

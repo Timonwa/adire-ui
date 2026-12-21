@@ -95,7 +95,14 @@ Before committing: `pnpm verify`.
 
 This registry deviates from the house PascalCase file rule on purpose: the CLI installs files under their registry names, and kebab-case matches what consumers expect.
 
-**Identifiers** — names say what they do and what they own: functions are verb-first; hooks are `use*`; booleans read as assertions (`is`/`has`/`can`/`should`); `on*` for callback props. Full standard: the `naming` skill.
+**Identifiers** — names say what they do and what they own: functions and helpers are verb-first (`getButtonClasses`); hooks are `use*`. The agreed standard for props and tokens:
+
+- **Callbacks** are `on` + what happened: `onClose`, `onDismiss`, `onPageChange`, `onSortChange`. A callback that reports a new **value** is `onValueChange(value)`, on component props and on value objects alike (`filter.onValueChange`, `search.onValueChange`); `onChange` is kept only where a native element passes its event through (Input, Checkbox, Select, Switch, Textarea, Radio). Opening and closing reports `onOpenChange(open)`.
+- **Boolean props** use the bare word, as HTML does: `disabled`, `required`, `loading`, `busy`, `striped`, `fullWidth`, `dismissible`. Showing or hiding a part is named for the change from its default: `showLabel` when the label is hidden by default, `hideLabel` when it's shown. Uncontrolled starting values are `default…` (`defaultOpen`, `defaultValue`).
+- **Values that answer a question**, in returned state rather than props, use `is` / `has` / `can`: `isDirty`, `isPending`, `hasNextPage`.
+- **Visible text and accessible names** end in `Label` (`resetLabel`, `rangeLabel`); a group of them is a `labels` object.
+- **CSS variables**: ramps are `--color-<family>-<step>` (`--color-primary-500`, `--color-base-500`); roles are plain words (`--accent`, `--bg`, `--text`, `--border`), text on a filled role is `--on-<role>`, tones run `--<tone>`, `-strong`, `-soft`, `-text`; theme seeds are plain words (`--radius`, `--type-ratio`, and `--density`, which replaces the themes' `--spacing` when #20 lands).
+- **`data-*` attributes**: `data-slot="<part>"` names a component's parts and `data-state` describes their state (#20, not yet built).
 
 Import order: React first, then external packages, then internal aliases (`@/lib/…`, `@ui/…`), then relative.
 

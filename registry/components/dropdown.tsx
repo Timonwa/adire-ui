@@ -88,7 +88,7 @@ export interface DropdownBaseProps extends Omit<
 	items: DropdownItem[];
 	/** Selected value. Nothing selected shows the placeholder. */
 	value?: string;
-	onChange: (value: string) => void;
+	onValueChange: (value: string) => void;
 	/** Shown when nothing is selected. */
 	placeholder?: string;
 	size?: DropdownSize;
@@ -167,7 +167,7 @@ function getNodeText(node: ReactNode): string {
 export function Dropdown({
 	items,
 	value,
-	onChange,
+	onValueChange,
 	label,
 	placeholder = "Select…",
 	size = "md",
@@ -265,7 +265,7 @@ export function Dropdown({
 	const choose = (index: number) => {
 		const item = items[index];
 		if (!item || item.disabled) return;
-		onChange(item.value);
+		onValueChange(item.value);
 		close();
 	};
 

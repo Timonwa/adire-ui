@@ -105,7 +105,7 @@ export function DataTableSearch({ list, className }: DataTablePartProps) {
 				maxLength={search.maxLength}
 				size="sm"
 				value={search.draft}
-				onChange={(event) => search.onChange(event.target.value)}
+				onChange={(event) => search.onValueChange(event.target.value)}
 				onClear={search.clear}
 			/>
 		</form>
@@ -145,7 +145,7 @@ export function DataTableFilter({ list, filter: key }: DataTableFilterProps) {
 			isDirty={applied.length > 0}
 			/* A single-choice filter has one chip, whose removal restores its default. */
 			onReset={() =>
-				filter.multiple ? filter.onChange([]) : applied[0]?.remove()
+				filter.multiple ? filter.onValueChange([]) : applied[0]?.remove()
 			}
 			busy={list.isPending}
 		/>
@@ -173,7 +173,7 @@ const toMenuSort = (sort: DataTableListControls["sort"]) => ({
 	options: sort.options,
 	sortBy: sort.sortBy,
 	sortOrder: sort.sortOrder,
-	onChange: sort.onChange,
+	onValueChange: sort.onValueChange,
 });
 
 export interface DataTableChipsProps {

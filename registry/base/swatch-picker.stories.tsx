@@ -16,7 +16,7 @@ const meta = {
 		label: "Label color",
 		size: "md",
 		value: "",
-		onChange: () => {},
+		onValueChange: () => {},
 	},
 	argTypes: {
 		label: { control: "text", description: "Group name for assistive tech" },
@@ -51,7 +51,7 @@ function PickerDemo({
 			<SwatchPicker
 				label="Label color"
 				value={color}
-				onChange={setColor}
+				onValueChange={setColor}
 				size={size}
 			/>
 			<output>
@@ -158,13 +158,13 @@ export const EverySwatchIsNamed: Story = {
 
 /** Every swatch is a button, so the palette is walkable by Tab and pressed by Enter. */
 export const KeyboardPicks: Story = {
-	args: { onChange: fn() },
+	args: { onValueChange: fn() },
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.tab();
 		const first = canvas.getAllByRole("button")[0];
 		await expect(first).toHaveFocus();
 		await userEvent.keyboard("{Enter}");
-		await expect(args.onChange).toHaveBeenCalledWith("light-gray");
+		await expect(args.onValueChange).toHaveBeenCalledWith("light-gray");
 	},
 };

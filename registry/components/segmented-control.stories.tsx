@@ -82,7 +82,7 @@ const meta = {
 		},
 		value: {
 			control: false,
-			description: "Controlled value — pair with onChange",
+			description: "Controlled value — pair with onValueChange",
 		},
 		tone: {
 			control: "select",
@@ -131,16 +131,16 @@ export const Default: Story = {
  * a fetch.
  */
 export const Controlled: Story = {
-	args: { onChange: fn() },
+	args: { onValueChange: fn() },
 	render: function Render(args) {
 		const [value, setValue] = useState("popular");
 		return (
 			<SegmentedControl
 				{...args}
 				value={value}
-				onChange={(next) => {
+				onValueChange={(next) => {
 					setValue(next);
-					args.onChange?.(next);
+					args.onValueChange?.(next);
 				}}
 			/>
 		);
@@ -148,7 +148,7 @@ export const Controlled: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByText("Price"));
-		await expect(args.onChange).toHaveBeenCalledWith("price");
+		await expect(args.onValueChange).toHaveBeenCalledWith("price");
 		await expect(canvas.getByRole("radio", { name: "Price" })).toBeChecked();
 	},
 };

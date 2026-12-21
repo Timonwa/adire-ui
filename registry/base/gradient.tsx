@@ -21,8 +21,8 @@ export type GradientPreset =
 	| "primary-bold"
 	| "secondary"
 	| "secondary-bold"
-	| "foundation"
-	| "foundation-bold"
+	| "base"
+	| "base-bold"
 	| "primary-secondary"
 	| "ambient";
 
@@ -51,15 +51,15 @@ const PRESETS: Record<GradientPreset, string[]> = {
 		"var(--color-secondary-700)",
 		"var(--color-secondary-900)",
 	],
-	foundation: [
-		"var(--color-foundation-300)",
-		"var(--color-foundation-400)",
-		"var(--color-foundation-500)",
+	base: [
+		"var(--color-base-300)",
+		"var(--color-base-400)",
+		"var(--color-base-500)",
 	],
-	"foundation-bold": [
-		"var(--color-foundation-700)",
-		"var(--color-foundation-800)",
-		"var(--color-foundation-950)",
+	"base-bold": [
+		"var(--color-base-700)",
+		"var(--color-base-800)",
+		"var(--color-base-950)",
 	],
 	"primary-secondary": [
 		"var(--color-primary-500)",

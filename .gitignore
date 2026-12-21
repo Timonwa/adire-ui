@@ -11,3 +11,6 @@ __screenshots__/
 .vitest-attachments/
 # The CLI's build output; published to npm, never committed
 cli/dist/
+
+# Agent working copies (subagents run in their own checkout here)
+.claude/worktrees/

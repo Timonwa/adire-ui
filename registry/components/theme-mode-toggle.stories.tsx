@@ -24,7 +24,7 @@ const meta = {
 		variant: "segmented",
 		showLabel: false,
 		label: "Theme",
-		hideLabel: true,
+		showGroupLabel: false,
 		size: "sm",
 		tone: "primary",
 	},
@@ -44,9 +44,9 @@ const meta = {
 			description: "Button shape: the mode's name beside the icon",
 		},
 		label: { control: "text", description: "Group name for assistive tech" },
-		hideLabel: {
+		showGroupLabel: {
 			control: "boolean",
-			description: "Keeps the label to readers",
+			description: "Shows the group's name; readers hear it either way",
 		},
 		size: { control: "inline-radio", options: [...SIZES] },
 		tone: { control: "inline-radio", options: [...TONES] },

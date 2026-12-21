@@ -40,9 +40,9 @@ export interface TabsProps
 	label: string;
 	/** Uncontrolled starting tab; defaults to the first enabled one. */
 	defaultValue?: string;
-	/** Controlled selection. Pair with onChange. */
+	/** Controlled selection. Pair with onValueChange. */
 	value?: string;
-	onChange?: (value: string) => void;
+	onValueChange?: (value: string) => void;
 	/** Use "manual" when a panel is expensive — arrows then move focus only. */
 	activation?: TabsActivation;
 	/** For pinning the list when the panels scroll, or spacing it from its panels. */
@@ -65,7 +65,7 @@ export function Tabs({
 	label,
 	defaultValue,
 	value,
-	onChange,
+	onValueChange,
 	tone = "primary",
 	size = "md",
 	orientation = "horizontal",
@@ -88,7 +88,7 @@ export function Tabs({
 
 	const select = (next: string) => {
 		if (value === undefined) setUncontrolled(next);
-		onChange?.(next);
+		onValueChange?.(next);
 	};
 
 	const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {

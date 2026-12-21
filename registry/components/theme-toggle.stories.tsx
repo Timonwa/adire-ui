@@ -18,7 +18,7 @@ const meta = {
 		variant: "segmented",
 		showLabel: false,
 		label: "Theme",
-		hideLabel: true,
+		showGroupLabel: false,
 		size: "sm",
 		tone: "primary",
 	},
@@ -44,9 +44,9 @@ const meta = {
 			description: "Button shape: the mode's name beside the icon",
 		},
 		label: { control: "text", description: "Group name for assistive tech" },
-		hideLabel: {
+		showGroupLabel: {
 			control: "boolean",
-			description: "Legend kept for assistive tech only",
+			description: "Shows the legend; assistive tech hears it either way",
 		},
 		labels: { control: "object", description: "Wording of the three options" },
 		name: { control: "text", description: "Radio group name" },
@@ -74,7 +74,7 @@ export const Default: Story = {
 
 /** The legend shown, for a settings page where the row needs its name. */
 export const WithVisibleLabel: Story = {
-	args: { hideLabel: false },
+	args: { showGroupLabel: true },
 };
 
 /** Wording of your own. */

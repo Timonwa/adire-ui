@@ -62,7 +62,10 @@ const meta = {
 			description: "Accessible name for the tab list",
 		},
 		defaultValue: { control: "text", description: "Uncontrolled starting tab" },
-		value: { control: false, description: "Controlled — pair with onChange" },
+		value: {
+			control: false,
+			description: "Controlled — pair with onValueChange",
+		},
 		tone: {
 			control: "select",
 			options: [...TONES],
@@ -145,16 +148,16 @@ export const ManualActivation: Story = {
  * state above.
  */
 export const Controlled: Story = {
-	args: { onChange: fn() },
+	args: { onValueChange: fn() },
 	render: function Render(args) {
 		const [value, setValue] = useState("activity");
 		return (
 			<Tabs
 				{...args}
 				value={value}
-				onChange={(next) => {
+				onValueChange={(next) => {
 					setValue(next);
-					args.onChange?.(next);
+					args.onValueChange?.(next);
 				}}
 			/>
 		);
@@ -162,7 +165,7 @@ export const Controlled: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("tab", { name: "Settings" }));
-		await expect(args.onChange).toHaveBeenCalledWith("settings");
+		await expect(args.onValueChange).toHaveBeenCalledWith("settings");
 	},
 };
 

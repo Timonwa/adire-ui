@@ -10,7 +10,7 @@ export interface ExternalLinkProps extends Omit<
 	children: ReactNode;
 	/** Trailing ↗ arrow marking the link as external. Set false where a row of links
 	 * is all external and the repeated arrow becomes noise. */
-	showIcon?: boolean;
+	hideIcon?: boolean;
 	/** Set false only for trusted destinations that need the opener (rare). */
 	announceNewTab?: boolean;
 	/**
@@ -33,7 +33,7 @@ export interface ExternalLinkProps extends Omit<
 export function ExternalLink({
 	href,
 	children,
-	showIcon = true,
+	hideIcon = false,
 	announceNewTab = true,
 	variant = "primary",
 	className,
@@ -51,7 +51,7 @@ export function ExternalLink({
 		>
 			{children}
 			{announceNewTab && <span className="sr-only"> (opens in new tab)</span>}
-			{showIcon && (
+			{!hideIcon && (
 				<svg
 					viewBox="0 0 24 24"
 					fill="none"

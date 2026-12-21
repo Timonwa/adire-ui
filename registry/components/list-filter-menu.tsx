@@ -49,7 +49,7 @@ export interface ListFilterSingleGroup {
 	/** Every value the list can be narrowed to, the "all" sentinel included. */
 	options: readonly ListFilterOption[];
 	value: string;
-	onChange: (value: string) => void;
+	onValueChange: (value: string) => void;
 }
 
 /** Several values at once, from checkboxes; none checked means all. */
@@ -59,7 +59,7 @@ export interface ListFilterMultiGroup {
 	multiple: true;
 	options: readonly ListFilterOption[];
 	values: readonly string[];
-	onChange: (values: string[]) => void;
+	onValueChange: (values: string[]) => void;
 }
 
 export type ListFilterGroup = ListFilterSingleGroup | ListFilterMultiGroup;
@@ -68,7 +68,7 @@ export interface ListFilterSort {
 	options: readonly ListFilterOption[];
 	sortBy: string;
 	sortOrder: ListFilterSortOrder;
-	onChange: (sortBy: string, sortOrder: ListFilterSortOrder) => void;
+	onValueChange: (sortBy: string, sortOrder: ListFilterSortOrder) => void;
 }
 
 /** The button that opens the panel: an icon for the whole menu, or text naming what it holds. */
@@ -183,7 +183,7 @@ export function ListFilterMenu({
 										checked={filter.values.includes(option.value)}
 										disabled={busy}
 										onChange={(event) =>
-											filter.onChange(
+											filter.onValueChange(
 												event.target.checked
 													? [...filter.values, option.value]
 													: filter.values.filter(
@@ -203,7 +203,7 @@ export function ListFilterMenu({
 								items={[...filter.options]}
 								value={filter.value}
 								disabled={busy}
-								onChange={filter.onChange}
+								onValueChange={filter.onValueChange}
 							/>
 						),
 					)}
@@ -218,7 +218,9 @@ export function ListFilterMenu({
 									items={[...sort.options]}
 									value={sort.sortBy}
 									disabled={busy}
-									onChange={(value) => sort.onChange(value, sort.sortOrder)}
+									onValueChange={(value) =>
+										sort.onValueChange(value, sort.sortOrder)
+									}
 								/>
 							)}
 							<SegmentedControl
@@ -232,8 +234,11 @@ export function ListFilterMenu({
 								]}
 								value={sort.sortOrder}
 								disabled={busy}
-								onChange={(value) =>
-									sort.onChange(sort.sortBy, value === "desc" ? "desc" : "asc")
+								onValueChange={(value) =>
+									sort.onValueChange(
+										sort.sortBy,
+										value === "desc" ? "desc" : "asc",
+									)
 								}
 							/>
 						</>

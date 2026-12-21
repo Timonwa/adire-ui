@@ -101,7 +101,7 @@ const meta = {
 		dismissible: true,
 		busy: false,
 		padBody: true,
-		showClose: true,
+		hideClose: false,
 		closeOnBackdrop: true,
 		open: false,
 		onClose: () => {},
@@ -143,7 +143,7 @@ const meta = {
 			description: "Locks every way out, and blocks the body and footer",
 		},
 		busyLabel: { control: "text" },
-		showClose: { control: "boolean" },
+		hideClose: { control: "boolean" },
 		closeOnBackdrop: { control: "boolean" },
 		closeLabel: { control: "text" },
 	},
@@ -390,13 +390,13 @@ export const FullTakeover: Story = {
  * footer already offers the way out.
  */
 export const WithoutACloseButton: Story = {
-	args: { showClose: false },
+	args: { hideClose: true },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
 		const panel = await canvas.findByRole("dialog");
 		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
-		/* Still leaveable: showClose takes the button away, not the ways out. */
+		/* Still leaveable: hideClose takes the button away, not the ways out. */
 		await userEvent.click(panel);
 		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
 	},
@@ -432,7 +432,7 @@ export const MustBeAnswered: Story = {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
 		const panel = await canvas.findByRole("dialog");
-		/* dismissible wins over showClose, which the meta leaves true. */
+		/* dismissible wins: no close button, though the meta leaves hideClose off. */
 		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
 		await userEvent.keyboard("{Escape}");
 		await waitFor(() => expect(panel).toBeVisible());

@@ -73,7 +73,7 @@ export interface DualToggleProps extends Omit<
 	/** Selected value; defaults to the first option. */
 	value?: string;
 	/** Required — the control is always controlled, so without it nothing moves. */
-	onChange: (value: string) => void;
+	onValueChange: (value: string) => void;
 	/** Shared radio name; auto-generated when omitted. */
 	name?: string;
 	tone?: DualToggleTone;
@@ -92,7 +92,7 @@ export function DualToggle({
 	label,
 	options,
 	value,
-	onChange,
+	onValueChange,
 	name,
 	tone = "primary",
 	size = "md",
@@ -123,7 +123,7 @@ export function DualToggle({
 					value={item.value}
 					checked={isSelected}
 					disabled={disabled}
-					onChange={() => onChange(item.value)}
+					onChange={() => onValueChange(item.value)}
 					className="peer sr-only"
 				/>
 				<label
@@ -160,7 +160,9 @@ export function DualToggle({
 			<span
 				aria-hidden="true"
 				onClick={
-					disabled ? undefined : () => onChange(isEnd ? start.value : end.value)
+					disabled
+						? undefined
+						: () => onValueChange(isEnd ? start.value : end.value)
 				}
 				className={cn(
 					"relative shrink-0 rounded-full transition-colors duration-base",

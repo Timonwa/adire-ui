@@ -176,7 +176,7 @@ export type ListControlsSearch = {
 	value: string;
 	/** What's typed, which runs ahead of `value` while a live search waits. */
 	draft: string;
-	onChange: (value: string) => void;
+	onValueChange: (value: string) => void;
 	/** Runs the search now. */
 	submit: () => void;
 	clear: () => void;
@@ -193,7 +193,7 @@ export type ListControlsSingleFilter<TFilterKey extends string = string> = {
 	/** The "everything" choice first, then the configured options. */
 	options: ListControlsOption[];
 	value: string;
-	onChange: (value: string) => void;
+	onValueChange: (value: string) => void;
 };
 
 export type ListControlsMultiFilter<TFilterKey extends string = string> = {
@@ -203,7 +203,7 @@ export type ListControlsMultiFilter<TFilterKey extends string = string> = {
 	options: ListControlsOption[];
 	/** Empty means "all". */
 	values: string[];
-	onChange: (values: string[]) => void;
+	onValueChange: (values: string[]) => void;
 	toggle: (value: string) => void;
 };
 
@@ -232,7 +232,7 @@ export type ListControlsSort = {
 	options: readonly ListControlsOption[];
 	sortBy: string;
 	sortOrder: ListSortOrder;
-	onChange: (sortBy: string, sortOrder: ListSortOrder) => void;
+	onValueChange: (sortBy: string, sortOrder: ListSortOrder) => void;
 	getColumnSort: (columnId: string) => ListControlsColumnSort;
 };
 
@@ -594,7 +594,7 @@ export function useListControls<TFilterKey extends string = string>(
 	const search: ListControlsSearch | undefined = searchConfig && {
 		value: params.search,
 		draft,
-		onChange: (value) =>
+		onValueChange: (value) =>
 			setDraft(
 				searchMaxLength === undefined ? value : value.slice(0, searchMaxLength),
 			),
@@ -627,7 +627,7 @@ export function useListControls<TFilterKey extends string = string>(
 				multiple: true,
 				options: [...filter.options],
 				values,
-				onChange: changeValues,
+				onValueChange: changeValues,
 				toggle: (value) =>
 					changeValues(
 						values.includes(value)
@@ -657,7 +657,7 @@ export function useListControls<TFilterKey extends string = string>(
 				...filter.options,
 			],
 			value,
-			onChange: (nextValue) => actions.setFilter(filter.key, nextValue),
+			onValueChange: (nextValue) => actions.setFilter(filter.key, nextValue),
 		});
 		// A chip only for a real narrowing — not "all", and not the filter's own default.
 		if (value !== noFilterValue && value !== filterDefault) {
@@ -675,7 +675,7 @@ export function useListControls<TFilterKey extends string = string>(
 		options: sortOptions,
 		sortBy: params.sortBy,
 		sortOrder: params.sortOrder,
-		onChange: (sortBy, sortOrder) => actions.setSort(sortBy, sortOrder),
+		onValueChange: (sortBy, sortOrder) => actions.setSort(sortBy, sortOrder),
 		getColumnSort: (columnId) => {
 			const sortOrder = params.sortBy === columnId ? params.sortOrder : null;
 			return {
