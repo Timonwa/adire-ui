@@ -6,3 +6,4 @@ tokens/
 .storybook/preview-themes.css
 .check-css/
 registry/public/
+.claude/worktrees/
