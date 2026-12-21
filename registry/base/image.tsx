@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import type { ComponentProps, ReactNode } from "react";
+import { createContext, createElement, useContext, useState } from "react";
+import type { ComponentProps, ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { RADII, type Radius } from "@/lib/utils/scales";
 
@@ -28,6 +28,36 @@ const FITS: Record<ImageFit, string> = {
   "scale-down": "object-scale-down",
 };
 
+/**
+ * The seam Image and Avatar render their picture through. Set your framework's image
+ * component once, near the root of your app, and both follow:
+ *
+ *     <ImageProvider component={FrameworkImage}>{children}</ImageProvider>
+ *
+ * It receives the props an <img> would: src, alt, width, height, loading,
+ * className, onLoad and onError. A component that needs more — fixed dimensions,
+ * or a fill mode — gets a small wrapper in your app that supplies them.
+ * At your app's root, not in this file: reinstalling Image replaces this file.
+ */
+const ImageComponentContext = createContext<ElementType>("img");
+
+export interface ImageProviderProps {
+  /** Your framework's image component. It is given an <img>'s props. */
+  component: ElementType;
+  children: ReactNode;
+}
+
+export function ImageProvider({ component, children }: ImageProviderProps) {
+  return (
+    <ImageComponentContext value={component}>{children}</ImageComponentContext>
+  );
+}
+
+/** The image component set by the nearest ImageProvider, or "img". */
+export function useImageComponent(): ElementType {
+  return useContext(ImageComponentContext);
+}
+
 export interface ImageProps extends Omit<ComponentProps<"img">, "alt"> {
   src: string;
   /** Required — use "" only for purely decorative images. */
@@ -43,6 +73,8 @@ export interface ImageProps extends Omit<ComponentProps<"img">, "alt"> {
   shimmer?: boolean;
   /** Class for the sized wrapper (dimensions belong here). */
   wrapperClassName?: string;
+  /** Overrides the provider's image component for one instance. */
+  as?: ElementType;
 }
 
 /* Just the glyph: the frame around it is the fallback wrapper's, so it isn't drawn twice. */
@@ -80,8 +112,10 @@ export function Image({
   wrapperClassName,
   className,
   loading = "lazy",
+  as,
   ...props
 }: ImageProps) {
+  const imageComponent = useImageComponent();
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const showFallback = !src || failed;
@@ -97,7 +131,7 @@ export function Image({
       data-slot="image-frame"
       style={customAspect}
       className={cn(
-        "block overflow-hidden",
+        "relative block overflow-hidden",
         presetAspect,
         RADII[radius],
         shimmer && !loaded && !showFallback && "skeleton",
@@ -120,17 +154,18 @@ export function Image({
           {fallback ?? <FallbackFrame />}
         </span>
       ) : (
-        <img
-          data-slot="image"
-          src={src}
-          alt={alt}
-          loading={loading}
-          decoding="async"
-          onError={() => setFailed(true)}
-          onLoad={() => setLoaded(true)}
-          className={cn("size-full", FITS[fit], className)}
-          {...props}
-        />
+        /* createElement, not JSX: as in Link, the component comes from context. */
+        createElement(as ?? imageComponent, {
+          "data-slot": "image",
+          src,
+          alt,
+          loading,
+          decoding: "async",
+          onError: () => setFailed(true),
+          onLoad: () => setLoaded(true),
+          className: cn("size-full", FITS[fit], className),
+          ...props,
+        })
       )}
     </span>
   );

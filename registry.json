@@ -165,7 +165,7 @@
       "type": "registry:ui",
       "title": "Avatar",
       "description": "Identity fallback ladder: image \u2192 initials \u2192 silhouette. Auto tone derives a stable color per name; a failed image falls back to initials automatically.",
-      "registryDependencies": ["@adire/cn", "@adire/scales"],
+      "registryDependencies": ["@adire/cn", "@adire/image", "@adire/scales"],
       "files": [
         {
           "path": "registry/base/avatar.tsx",
@@ -1382,7 +1382,7 @@
       "type": "registry:item",
       "title": "Avatar \u2014 Storybook story",
       "description": "Optional: the Avatar story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": ["@adire/avatar"],
+      "registryDependencies": ["@adire/avatar", "@adire/image"],
       "files": [
         {
           "path": "registry/base/avatar.stories.tsx",

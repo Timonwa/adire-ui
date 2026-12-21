@@ -104,6 +104,18 @@ function Link({
 
 Set it here, not inside `link.tsx`: reinstalling a component that renders Link with `--overwrite` restores `link.tsx`, and a router set there would be lost. A single link can still use a different component with its `as` prop. Links to other sites use `ExternalLink`, which stays a plain anchor.
 
+## Set your image component
+
+`Image` and `Avatar` render a plain `<img>`. If your framework has an image component that resizes and lazy-loads (Next.js's `next/image` is one), give it to `ImageProvider` near the root of your app, the same way as the router:
+
+```tsx
+import { ImageProvider } from "@/ui/base/image";
+
+<ImageProvider component={AppImage}>{children}</ImageProvider>;
+```
+
+It receives the props an `<img>` would: `src`, `alt`, `width`, `height`, `loading`, `className`, `onLoad` and `onError`. If yours needs more, such as fixed dimensions or a fill mode, give it a small wrapper that supplies them, as with a router that takes `to`. One image can use a different component with `as` on `Image`, or `imageAs` on `Avatar`.
+
 ## Add a dark-mode toggle
 
 `init` already sets the mode before the first paint, from the visitor's stored choice or their system setting. The mode is one attribute, `data-mode`, on `<html>`. To let visitors switch it, add the toggle:

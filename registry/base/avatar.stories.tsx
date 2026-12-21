@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
+import type { ComponentProps } from "react";
 import { Avatar } from "@/ui/base/avatar";
+import { ImageProvider } from "@/ui/base/image";
 import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 /* Generated, not fetched: a remote portrait would make these stories depend on
@@ -171,5 +173,37 @@ export const Decorative: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("img")).not.toBeInTheDocument();
+  },
+};
+
+/* Stands in for a framework's image component: it marks what it renders. */
+function FrameworkImage(props: ComponentProps<"img">) {
+  return <img {...props} data-framework="" />;
+}
+
+/** Inside an ImageProvider, the portrait renders through the app's image component. */
+export const RendersThroughTheProvider: Story = {
+  args: { src: PORTRAIT, name: "Adunni Ige" },
+  render: (args) => (
+    <ImageProvider component={FrameworkImage}>
+      <Avatar {...args} />
+    </ImageProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const image = within(canvasElement).getByRole("img", {
+      name: "Adunni Ige",
+    });
+    await expect(image).toHaveAttribute("data-framework");
+    await expect(image).toHaveAttribute("src", PORTRAIT);
+  },
+};
+
+/** `imageAs` swaps the image component for one avatar. */
+export const OneAvatarOverrides: Story = {
+  args: { src: PORTRAIT, name: "Adunni Ige", imageAs: FrameworkImage },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("img", { name: "Adunni Ige" }),
+    ).toHaveAttribute("data-framework");
   },
 };

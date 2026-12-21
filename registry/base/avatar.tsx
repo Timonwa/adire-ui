@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import type { ComponentProps } from "react";
+import { createElement, useState } from "react";
+import type { ComponentProps, ElementType } from "react";
 import { cn } from "@/lib/utils/cn";
 import { RADII, type Radius, type Size } from "@/lib/utils/scales";
+import { useImageComponent } from "@/ui/base/image";
 
 export type AvatarSize = Size;
 export type AvatarRadius = Radius;
@@ -103,6 +104,8 @@ export interface AvatarProps extends ComponentProps<"span"> {
   radius?: AvatarRadius;
   /** Initials-chip color; "auto" derives a stable tone from the name. */
   tone?: AvatarTone;
+  /** Overrides the ImageProvider's image component for this avatar's picture. */
+  imageAs?: ElementType;
 }
 
 /**
@@ -116,9 +119,11 @@ export function Avatar({
   size = "md",
   radius = "full",
   tone = "auto",
+  imageAs,
   className,
   ...props
 }: AvatarProps) {
+  const imageComponent = useImageComponent();
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = Boolean(src) && !imageFailed;
   const initials = name ? getInitialsFromName(name) : "";
@@ -129,7 +134,7 @@ export function Avatar({
     <span
       data-slot="avatar"
       className={cn(
-        "inline-flex shrink-0 select-none items-center justify-center overflow-hidden align-middle font-semibold",
+        "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden align-middle font-semibold",
         SIZES[size],
         RADII[radius],
         /* The tone chip is always the backdrop, so transparent images (e.g.
@@ -145,13 +150,13 @@ export function Avatar({
       {...props}
     >
       {showImage ? (
-        <img
-          data-slot="avatar-image"
-          src={src ?? undefined}
-          alt={alt ?? name ?? ""}
-          className="size-full object-cover"
-          onError={() => setImageFailed(true)}
-        />
+        createElement(imageAs ?? imageComponent, {
+          "data-slot": "avatar-image",
+          src: src ?? undefined,
+          alt: alt ?? name ?? "",
+          className: "size-full object-cover",
+          onError: () => setImageFailed(true),
+        })
       ) : initials ? (
         initials
       ) : (
