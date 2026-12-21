@@ -11,6 +11,7 @@
 		"build": "node scripts/build-tokens.mjs && node scripts/build-token-types.mjs && node scripts/build-theme-variables.mjs && pnpm --filter adire build && node cli/dist/index.js build && node cli/dist/index.js build registry-firebase/registry.json --output r/firebase",
 		"check:css": "bash scripts/check-css.sh",
 		"verify": "pnpm typecheck && pnpm check:format && pnpm check:css && pnpm check:theme && pnpm check:contrast && pnpm build && pnpm test",
+		"serve:registry": "node scripts/serve-registry.mjs",
 		"check:contrast": "pnpm --filter adire build && node cli/dist/index.js check contrast registry/styles/themes/*.css",
 		"storybook": "node scripts/build-storybook-themes.mjs && storybook dev -p 6006",
 		"build-storybook": "node scripts/build-storybook-themes.mjs && storybook build",

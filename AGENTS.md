@@ -68,6 +68,7 @@ pnpm typecheck        # type check   — used by pr-review to verify fixes
 pnpm check:css        # CSS check (no linter beyond this and Prettier)
 pnpm format           # format (check:format to check only)
 pnpm test             # Vitest: unit tests and every story in the browser, with Axe
+pnpm serve:registry   # serve r/ on 127.0.0.1:8765 for local installs before launch
 ```
 
 Also `pnpm check:theme` and `pnpm check:contrast` (every theme declares every variable and passes WCAG AA, run through the CLI's `adire check`, the same check apps run), and `pnpm verify`, which runs all of the above in order.
@@ -138,7 +139,7 @@ None.
 
 ## Security
 
-Client-only library. No secrets, no network calls, no `dangerouslySetInnerHTML` outside `ThemeScript`'s fixed inline script. Registry installs read `GITHUB_TOKEN` from the consumer's environment while the repo is private.
+Client-only library. No secrets, no network calls, no `dangerouslySetInnerHTML` outside `ThemeScript`'s fixed inline script. The CLI makes network calls only to fetch registry files, from the registry address it was given.
 
 ## Backend / API
 
@@ -163,11 +164,11 @@ A pnpm workspace of two: the registry at the root and the CLI in `cli/` (`pnpm -
 - **`.github/workflows/ci.yml`** — on every PR and push to `main`: `pnpm verify` (with Playwright's Chromium for the story tests), then fails if `r/` or `tokens/` differ from the build.
 - **`.github/workflows/pr-title.yml`** — a PR title must be a Conventional Commit, because a squash merge makes it the commit message.
 - **`.github/workflows/release.yml`** — run by hand from the Actions tab (not on push, until the first release): release-please opens a release PR from the Conventional Commits on `main`, starting at `0.1.0`; merging it bumps `package.json`, updates `CHANGELOG.md`, tags `vX.Y.Z` and publishes a GitHub Release. Config in `release-please-config.json` and `.release-please-manifest.json`.
-- No deploy. Consumers install straight from `r/` on GitHub (`raw.githubusercontent.com/Timonwa/adire-ui/main/r/{name}.json`, or a tag in place of `main` for a fixed version), so `r/` must be rebuilt and committed with every change that affects it. `vercel.json` exists for a Storybook deploy.
+- No deploy yet. Until launch the registry is served from this machine: `pnpm serve:registry` serves `r/` at `http://127.0.0.1:8765/r`, and installs point at it with `ADIRE_REGISTRY=http://127.0.0.1:8765/r` or `--registry` (`adire init` records the address in `adire.json`). The CLI's default address, `raw.githubusercontent.com/Timonwa/adire-ui/main/r`, works once the repo is public, until Adire's site serves releases. `r/` must be rebuilt and committed with every change that affects it. `vercel.json` exists for a Storybook deploy.
 
 ## Env Vars & Config
 
-**Secrets** — None in this repo. Consumers set `GITHUB_TOKEN` for the registry headers while the repo is private.
+**Secrets** — None. `ADIRE_REGISTRY` points the CLI at another registry, such as the local one before launch.
 
 **Per-tier constants** — None.
 
