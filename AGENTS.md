@@ -87,7 +87,7 @@ Before committing: `pnpm verify`.
 | What                           | Convention                  | Example                                        |
 | ------------------------------ | --------------------------- | ---------------------------------------------- |
 | Component props                | `Props` suffix              | `ButtonProps`                                  |
-| Named word sets (prop unions)  | clean PascalCase, exported  | `CtaBannerAlign`, `Size`                       |
+| Named word sets (prop unions)  | clean PascalCase, exported  | `DropdownAlign`, `Size`                        |
 | Constants (incl. `as const`)   | `UPPER_SNAKE_CASE`          | `SIZES`, `FIELD_TEXT`, `SWATCH_TOKENS`         |
 | Components                     | PascalCase                  | `SearchInput`, `DataTable`                     |
 | Component / story / test files | kebab-case (registry style) | `search-input.tsx`, `search-input.stories.tsx` |

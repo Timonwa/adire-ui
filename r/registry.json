@@ -752,22 +752,6 @@
       ]
     },
     {
-      "name": "cta-banner",
-      "type": "registry:ui",
-      "title": "CTA banner",
-      "description": "Promotional band — heading, supporting line and the actions that follow from it. Built on card, so the surface, padding and radius vocabulary is the one every other panel uses. `align` puts the actions beside the text or stacks them centred; `gradient` adds the ambient glow; `headingLevel` keeps the page outline correct.",
-      "registryDependencies": [
-        "@adire/card",
-        "@adire/cn"
-      ],
-      "files": [
-        {
-          "path": "registry/components/cta-banner.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "announcement-banner",
       "type": "registry:ui",
       "title": "Announcement banner",
@@ -2046,22 +2030,6 @@
       "files": [
         {
           "path": "registry/base/link.stories.tsx",
-          "type": "registry:file"
-        }
-      ]
-    },
-    {
-      "name": "cta-banner-story",
-      "type": "registry:item",
-      "title": "CTA banner — Storybook story",
-      "description": "Optional: the CtaBanner story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": [
-        "@adire/button",
-        "@adire/cta-banner"
-      ],
-      "files": [
-        {
-          "path": "registry/components/cta-banner.stories.tsx",
           "type": "registry:file"
         }
       ]

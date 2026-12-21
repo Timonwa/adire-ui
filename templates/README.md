@@ -6,7 +6,8 @@ These are not part of the registry. They are arrangements — a flex row and a h
 
 They stay here until the component tiers are finished and the template model is decided. Nothing here is installable, tested, or documented yet.
 
-| File                 | What it was                                                                     |
-| -------------------- | ------------------------------------------------------------------------------- |
-| `section-header.tsx` | Heading, description, overline and actions for one section, with `headingLevel` |
-| `page-header.tsx`    | The same at page scale: breadcrumbs slot, `h1`, metadata, actions               |
+| File                 | What it was                                                                                                                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `section-header.tsx` | Heading, description, overline and actions for one section, with `headingLevel`                                                                                                                                    |
+| `page-header.tsx`    | The same at page scale: breadcrumbs slot, `h1`, metadata, actions                                                                                                                                                  |
+| `cta-banner.tsx`     | A Card section with a title, description, media and actions; keep its `basis-72` floor on the text column (without it the copy crushes to one word per line) and its size → type-scale map. Its story is beside it |
