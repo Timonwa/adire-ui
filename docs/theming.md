@@ -35,15 +35,15 @@ Import it from that stylesheet, not from your layout. Tailwind only reads `@them
 
 A theme is the whole look, not only the colours. One file, `adire/themes/<name>.css`, holds every value:
 
-| Group     | Variables                                                                                                                                                             | Changing one                                                 |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Colour    | the `primary`, `secondary` and `base` ramps, the status colours, the decorative tints, and the roles over them: `--accent`, `--bg`, `--text`, `--border`, `--field` … | `--accent` moves every accented thing in every component     |
-| Roundness | `--radius`, and the steps `--radius-xs` to `--radius-3xl` worked out from it                                                                                          | `--radius` rounds or squares every corner at once            |
-| Density   | `--spacing`                                                                                                                                                           | one number retunes every padding, gap and control height     |
-| Type      | the text sizes, the font stacks, the weights, and the heading scale `--heading-1` to `--heading-5`                                                                    | `--heading-1` changes every unstyled `h1`, markdown included |
-| Depth     | `--elevation-1` to `--elevation-4`, and the named shadows                                                                                                             | the whole shadow ramp                                        |
-| Motion    | `--duration-fast`, `-base` and `-slow`, and the easing curves                                                                                                         | how long movement takes, and how it feels                    |
-| Layering  | `--z-sticky` to `--z-toast`                                                                                                                                           | the order overlays stack in                                  |
+| Group     | Variables                                                                                                                                                             | Changing one                                                                                                                 |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Colour    | the `primary`, `secondary` and `base` ramps, the status colours, the decorative tints, and the roles over them: `--accent`, `--bg`, `--text`, `--border`, `--field` … | `--accent` moves every accented thing in every component                                                                     |
+| Roundness | `--radius`, and the steps `--radius-xs` to `--radius-3xl` worked out from it                                                                                          | `--radius` rounds or squares every corner at once                                                                            |
+| Density   | `--density`                                                                                                                                                           | one number retunes every padding, gap and control height inside Adire's components; your own classes keep Tailwind's spacing |
+| Type      | the text sizes, the font stacks, the weights, and the heading scale `--heading-1` to `--heading-5`                                                                    | `--heading-1` changes every unstyled `h1`, markdown included                                                                 |
+| Depth     | `--elevation-1` to `--elevation-4`, and the named shadows                                                                                                             | the whole shadow ramp                                                                                                        |
+| Motion    | `--duration-fast`, `-base` and `-slow`, and the easing curves                                                                                                         | how long movement takes, and how it feels                                                                                    |
+| Layering  | `--z-sticky` to `--z-toast`                                                                                                                                           | the order overlays stack in                                                                                                  |
 
 A few things a theme can't change: border widths, which Tailwind fixes at 1px; breakpoints, which stay shared so a layout behaves the same in every theme; and `rounded-full`, which is always fully round.
 
@@ -52,10 +52,20 @@ To keep one theme but borrow another's feel, set just those values in your overr
 ```css
 /* src/app/overrides.css */
 :root {
-  --spacing: 0.219rem; /* slate's density */
+  --density: 0.219rem; /* slate's density */
   --radius: 0.125rem; /* ember's corners */
 }
 ```
+
+`--density` works on any element too, so one region can be denser than the rest of the page, such as a table in an admin panel:
+
+```css
+.admin-table {
+  --density: 0.2rem;
+}
+```
+
+It applies inside every Adire component, including content you place in one: a `p-4` of yours inside a `Card` uses the theme's density, like the card around it.
 
 ## Switch themes
 
