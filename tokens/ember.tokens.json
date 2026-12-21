@@ -126,7 +126,7 @@
 					"$value": "#2a1d0e"
 				}
 			},
-			"foundation": {
+			"base": {
 				"50": {
 					"$type": "color",
 					"$value": "#faf7f5"
@@ -610,7 +610,7 @@
 				"$value": "rgba(252, 248, 244, 0.18)"
 			},
 			"raised": {
-				"$value": "{color.foundation.50}"
+				"$value": "{color.base.50}"
 			}
 		},
 		"field": {
@@ -683,7 +683,7 @@
 				"$value": "1.125rem"
 			},
 			"base": {
-				"$value": "{color.foundation.950}"
+				"$value": "{color.base.950}"
 			},
 			"weight": {
 				"$type": "fontWeight",
@@ -695,13 +695,13 @@
 			}
 		},
 		"muted": {
-			"$value": "{color.foundation.700}"
+			"$value": "{color.base.700}"
 		},
 		"subtle": {
-			"$value": "{color.foundation.600}"
+			"$value": "{color.base.600}"
 		},
 		"disabled": {
-			"$value": "{color.foundation.400}"
+			"$value": "{color.base.400}"
 		},
 		"link": {
 			"base": {
@@ -773,10 +773,10 @@
 		},
 		"border": {
 			"base": {
-				"$value": "{color.foundation.300}"
+				"$value": "{color.base.300}"
 			},
 			"strong": {
-				"$value": "{color.foundation.500}"
+				"$value": "{color.base.500}"
 			},
 			"focus": {
 				"$value": "{color.primary.600}"
@@ -820,15 +820,15 @@
 		},
 		"neutral": {
 			"base": {
-				"$value": "{color.foundation.700}"
+				"$value": "{color.base.700}"
 			},
 			"strong": {
-				"$value": "{color.foundation.800}"
+				"$value": "{color.base.800}"
 			},
 			"soft": {
 				"base": {
 					"$type": "color",
-					"$value": "color-mix( in srgb, #6c5a51 14%, transparent )"
+					"$value": "color-mix(in srgb, #6c5a51 14%, transparent)"
 				},
 				"hover": {
 					"$type": "color",
@@ -1145,7 +1145,7 @@
 					"$value": "#2a1d0e"
 				}
 			},
-			"foundation": {
+			"base": {
 				"50": {
 					"$type": "color",
 					"$value": "#faf7f5"
@@ -1618,10 +1618,10 @@
 				"$value": "#191010"
 			},
 			"subtle": {
-				"$value": "{color.foundation.950}"
+				"$value": "{color.base.950}"
 			},
 			"inset": {
-				"$value": "{color.foundation.900}"
+				"$value": "{color.base.900}"
 			}
 		},
 		"surface": {
@@ -1704,7 +1704,7 @@
 				"$value": "1.125rem"
 			},
 			"base": {
-				"$value": "{color.foundation.50}"
+				"$value": "{color.base.50}"
 			},
 			"weight": {
 				"$type": "fontWeight",
@@ -1720,10 +1720,10 @@
 			"$value": "#a4928a"
 		},
 		"subtle": {
-			"$value": "{color.foundation.400}"
+			"$value": "{color.base.400}"
 		},
 		"disabled": {
-			"$value": "{color.foundation.700}"
+			"$value": "{color.base.700}"
 		},
 		"link": {
 			"base": {
@@ -1773,7 +1773,7 @@
 				"$value": "{color.secondary.950}"
 			},
 			"neutral": {
-				"$value": "{color.foundation.950}"
+				"$value": "{color.base.950}"
 			},
 			"success": {
 				"$value": "{color.success.950}"
@@ -1791,10 +1791,10 @@
 		},
 		"border": {
 			"base": {
-				"$value": "{color.foundation.800}"
+				"$value": "{color.base.800}"
 			},
 			"strong": {
-				"$value": "{color.foundation.500}"
+				"$value": "{color.base.500}"
 			},
 			"focus": {
 				"$value": "{color.primary.400}"
@@ -1838,15 +1838,15 @@
 		},
 		"neutral": {
 			"base": {
-				"$value": "{color.foundation.300}"
+				"$value": "{color.base.300}"
 			},
 			"strong": {
-				"$value": "{color.foundation.200}"
+				"$value": "{color.base.200}"
 			},
 			"soft": {
 				"base": {
 					"$type": "color",
-					"$value": "color-mix( in srgb, #ab9285 16%, transparent )"
+					"$value": "color-mix(in srgb, #ab9285 16%, transparent)"
 				},
 				"hover": {
 					"$type": "color",
