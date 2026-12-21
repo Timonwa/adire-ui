@@ -8,30 +8,12 @@ A Firestore list can't know how many pages it has, only whether there's one befo
 
 ## Use it in a project
 
-Add the registry beside `@adire` in the project's `components.json`. Keep both: these components take their shared pieces, such as `cn`, `scales` and `checkbox`, from `@adire`.
-
-```jsonc
-// components.json
-{
-  "registries": {
-    "@adire": {
-      "url": "https://raw.githubusercontent.com/Timonwa/adire-ui/main/r/{name}.json",
-      "headers": { "Authorization": "Bearer ${GITHUB_TOKEN}" },
-    },
-    "@adire-firebase": {
-      "url": "https://raw.githubusercontent.com/Timonwa/adire-ui/main/r/firebase/{name}.json",
-      "headers": { "Authorization": "Bearer ${GITHUB_TOKEN}" },
-    },
-  },
-}
-```
-
-Then install what you need:
+Set Adire up first with `npx adire init`: these components take their shared pieces, such as `cn`, `scales` and `checkbox`, from Adire's own registry. Then install what you need by its full name, which tells the CLI to read the `@adire-firebase` registry:
 
 ```bash
-npx shadcn@latest add @adire-firebase/data-table
-npx shadcn@latest add @adire-firebase/data-grid
-npx shadcn@latest add @adire-firebase/pagination
+npx adire add @adire-firebase/data-table
+npx adire add @adire-firebase/data-grid
+npx adire add @adire-firebase/pagination
 ```
 
 Each one installs under its own name, beside Adire's components — `data-table-firebase.tsx`, `data-grid-firebase.tsx`, `pagination-firebase.tsx` — so import it by that name: `import { DataTable } from "@/ui/components/data-table-firebase"`.
