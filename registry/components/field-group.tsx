@@ -9,38 +9,38 @@ export type FieldGroupSize = Size;
 export type FieldGroupLayout = "stack" | "row" | "columns";
 
 const SIZES: Record<
-	FieldGroupSize,
-	{ legend: string; helper: string; gap: string }
+  FieldGroupSize,
+  { legend: string; helper: string; gap: string }
 > = {
-	xs: { legend: "text-xs", helper: "text-2xs", gap: "gap-2" },
-	sm: { legend: "text-sm", helper: "text-xs", gap: "gap-2.5" },
-	md: { legend: "text-sm", helper: "text-xs", gap: "gap-3" },
-	lg: { legend: "text-base", helper: "text-sm", gap: "gap-3.5" },
-	xl: { legend: "text-base", helper: "text-sm", gap: "gap-4" },
-	"2xl": { legend: "text-lg", helper: "text-base", gap: "gap-5" },
-	"3xl": { legend: "text-xl", helper: "text-lg", gap: "gap-6" },
+  xs: { legend: "text-xs", helper: "text-2xs", gap: "gap-2" },
+  sm: { legend: "text-sm", helper: "text-xs", gap: "gap-2.5" },
+  md: { legend: "text-sm", helper: "text-xs", gap: "gap-3" },
+  lg: { legend: "text-base", helper: "text-sm", gap: "gap-3.5" },
+  xl: { legend: "text-base", helper: "text-sm", gap: "gap-4" },
+  "2xl": { legend: "text-lg", helper: "text-base", gap: "gap-5" },
+  "3xl": { legend: "text-xl", helper: "text-lg", gap: "gap-6" },
 };
 
 export interface FieldGroupProps extends Omit<
-	ComponentProps<"fieldset">,
-	"children"
+  ComponentProps<"fieldset">,
+  "children"
 > {
-	/** Names the group — the question its controls answer together. */
-	legend: ReactNode;
-	/** Muted line under the legend, wired to the group through aria-describedby. */
-	description?: ReactNode;
-	/** Reads below the description, and marks the whole group invalid. */
-	error?: ReactNode;
-	size?: FieldGroupSize;
-	/**
-	 * "stack" runs down, "row" wraps along, "columns" fills a responsive grid — for
-	 * address lines and the like, where four short fields on one line read better
-	 * than four rows.
-	 */
-	layout?: FieldGroupLayout;
-	/** Narrowest a column may get in the "columns" layout before one drops. */
-	minColumnWidth?: string;
-	children: ReactNode;
+  /** Names the group — the question its controls answer together. */
+  legend: ReactNode;
+  /** Muted line under the legend, wired to the group through aria-describedby. */
+  description?: ReactNode;
+  /** Reads below the description, and marks the whole group invalid. */
+  error?: ReactNode;
+  size?: FieldGroupSize;
+  /**
+   * "stack" runs down, "row" wraps along, "columns" fills a responsive grid — for
+   * address lines and the like, where four short fields on one line read better
+   * than four rows.
+   */
+  layout?: FieldGroupLayout;
+  /** Narrowest a column may get in the "columns" layout before one drops. */
+  minColumnWidth?: string;
+  children: ReactNode;
 }
 
 /**
@@ -53,87 +53,87 @@ export interface FieldGroupProps extends Omit<
  * For a single control that needs a label wired to it, use `field`.
  */
 export function FieldGroup({
-	legend,
-	description,
-	error,
-	size = "md",
-	layout = "stack",
-	minColumnWidth = "12rem",
-	className,
-	children,
-	...props
+  legend,
+  description,
+  error,
+  size = "md",
+  layout = "stack",
+  minColumnWidth = "12rem",
+  className,
+  children,
+  ...props
 }: FieldGroupProps) {
-	const id = useId();
-	const descriptionId = `${id}-description`;
-	const errorId = `${id}-error`;
-	const sizes = SIZES[size];
+  const id = useId();
+  const descriptionId = `${id}-description`;
+  const errorId = `${id}-error`;
+  const sizes = SIZES[size];
 
-	/* Both, in order, never one instead of the other: the description carries the rule
+  /* Both, in order, never one instead of the other: the description carries the rule
 	   the group answers to, and an error appears exactly when a reader needs that rule
 	   in front of them. */
-	const describedBy =
-		[description ? descriptionId : undefined, error ? errorId : undefined]
-			.filter(Boolean)
-			.join(" ") || undefined;
+  const describedBy =
+    [description ? descriptionId : undefined, error ? errorId : undefined]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
-	return (
-		<fieldset
-			data-slot="field-group"
-			aria-describedby={describedBy}
-			aria-invalid={error ? true : undefined}
-			/* min-w-0 defeats the browser's own `min-inline-size: min-content` on a
+  return (
+    <fieldset
+      data-slot="field-group"
+      aria-describedby={describedBy}
+      aria-invalid={error ? true : undefined}
+      /* min-w-0 defeats the browser's own `min-inline-size: min-content` on a
 			   fieldset, which otherwise stops its contents ever scrolling or shrinking. */
-			className={cn("min-w-0 border-0 p-0", className)}
-			{...props}
-		>
-			<legend
-				data-slot="field-group-label"
-				className={cn("mb-1.5 p-0 font-semibold text-text", sizes.legend)}
-			>
-				{legend}
-			</legend>
+      className={cn("min-w-0 border-0 p-0", className)}
+      {...props}
+    >
+      <legend
+        data-slot="field-group-label"
+        className={cn("mb-1.5 p-0 font-semibold text-text", sizes.legend)}
+      >
+        {legend}
+      </legend>
 
-			{description && (
-				<p
-					id={descriptionId}
-					data-slot="field-group-description"
-					className={cn("mb-2 text-muted", sizes.helper)}
-				>
-					{description}
-				</p>
-			)}
+      {description && (
+        <p
+          id={descriptionId}
+          data-slot="field-group-description"
+          className={cn("mb-2 text-muted", sizes.helper)}
+        >
+          {description}
+        </p>
+      )}
 
-			{error && (
-				<p
-					id={errorId}
-					data-slot="field-group-error"
-					/* An error arriving after submit announces itself; the description above
+      {error && (
+        <p
+          id={errorId}
+          data-slot="field-group-error"
+          /* An error arriving after submit announces itself; the description above
 					   stays where it is. */
-					role="alert"
-					className={cn("mb-2 text-danger-text", sizes.helper)}
-				>
-					{error}
-				</p>
-			)}
+          role="alert"
+          className={cn("mb-2 text-danger-text", sizes.helper)}
+        >
+          {error}
+        </p>
+      )}
 
-			<div
-				data-slot="field-group-content"
-				style={
-					layout === "columns"
-						? {
-								gridTemplateColumns: `repeat(auto-fit, minmax(min(${minColumnWidth}, 100%), 1fr))`,
-							}
-						: undefined
-				}
-				className={cn(
-					sizes.gap,
-					layout === "stack" && "flex flex-col",
-					layout === "row" && "flex flex-wrap items-end",
-					layout === "columns" && "grid",
-				)}
-			>
-				{children}
-			</div>
-		</fieldset>
-	);
+      <div
+        data-slot="field-group-content"
+        style={
+          layout === "columns"
+            ? {
+                gridTemplateColumns: `repeat(auto-fit, minmax(min(${minColumnWidth}, 100%), 1fr))`,
+              }
+            : undefined
+        }
+        className={cn(
+          sizes.gap,
+          layout === "stack" && "flex flex-col",
+          layout === "row" && "flex flex-wrap items-end",
+          layout === "columns" && "grid",
+        )}
+      >
+        {children}
+      </div>
+    </fieldset>
+  );
 }

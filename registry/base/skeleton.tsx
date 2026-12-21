@@ -4,16 +4,16 @@ import { cn } from "@/lib/utils/cn";
 export type SkeletonShape = "text" | "circle" | "rect";
 
 const SHAPES: Record<SkeletonShape, string> = {
-	/* Slightly inset so stacked text lines read as lines, not a block. */
-	text: "h-[1em] w-full rounded-sm",
-	circle: "rounded-full",
-	rect: "rounded-md",
+  /* Slightly inset so stacked text lines read as lines, not a block. */
+  text: "h-[1em] w-full rounded-sm",
+  circle: "rounded-full",
+  rect: "rounded-md",
 };
 
 export interface SkeletonProps extends ComponentProps<"div"> {
-	shape?: SkeletonShape;
-	/** Text-shape only: renders n stacked lines, the last one shorter. */
-	lines?: number;
+  shape?: SkeletonShape;
+  /** Text-shape only: renders n stacked lines, the last one shorter. */
+  lines?: number;
 }
 
 /**
@@ -23,35 +23,35 @@ export interface SkeletonProps extends ComponentProps<"div"> {
  * not on every bone.
  */
 export function Skeleton({
-	shape = "rect",
-	lines,
-	className,
-	...props
+  shape = "rect",
+  lines,
+  className,
+  ...props
 }: SkeletonProps) {
-	if (shape === "text" && lines && lines > 1) {
-		return (
-			<div
-				data-slot="skeleton"
-				aria-hidden="true"
-				className={cn("space-y-2", className)}
-				{...props}
-			>
-				{Array.from({ length: lines }, (_, i) => (
-					<div
-						key={i}
-						className={cn("skeleton", SHAPES.text, i === lines - 1 && "w-4/5")}
-					/>
-				))}
-			</div>
-		);
-	}
+  if (shape === "text" && lines && lines > 1) {
+    return (
+      <div
+        data-slot="skeleton"
+        aria-hidden="true"
+        className={cn("space-y-2", className)}
+        {...props}
+      >
+        {Array.from({ length: lines }, (_, i) => (
+          <div
+            key={i}
+            className={cn("skeleton", SHAPES.text, i === lines - 1 && "w-4/5")}
+          />
+        ))}
+      </div>
+    );
+  }
 
-	return (
-		<div
-			data-slot="skeleton"
-			aria-hidden="true"
-			className={cn("skeleton", SHAPES[shape], className)}
-			{...props}
-		/>
-	);
+  return (
+    <div
+      data-slot="skeleton"
+      aria-hidden="true"
+      className={cn("skeleton", SHAPES[shape], className)}
+      {...props}
+    />
+  );
 }

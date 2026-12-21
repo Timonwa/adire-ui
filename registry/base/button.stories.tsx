@@ -5,84 +5,84 @@ import { Button, INTERACTIVE_VARIANTS } from "@/ui/base/button";
 import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
-	title: "Base/Forms/Button",
-	component: Button,
-	args: {
-		children: "Button",
-		variant: "solid",
-		tone: "primary",
-		size: "md",
-		radius: "md",
-		loading: false,
-		fullWidth: false,
-		onClick: fn(),
-	},
-	argTypes: {
-		variant: {
-			control: "select",
-			options: [...INTERACTIVE_VARIANTS],
-			description: "How the button is painted",
-		},
-		tone: {
-			control: "select",
-			options: [...TONES],
-			description: "Which color family it speaks",
-		},
-		size: {
-			control: "select",
-			options: [...SIZES],
-			description: "Height and padding preset",
-		},
-		radius: {
-			control: "select",
-			options: [...RADIUS_STEPS],
-			description: "Corner rounding",
-		},
-		loading: {
-			control: "boolean",
-			description: "Shows a spinner and blocks interaction",
-		},
-		fullWidth: {
-			control: "boolean",
-			description: "Stretches to the container width",
-		},
-		href: {
-			control: "text",
-			description: "Renders an anchor instead of a button",
-		},
-		linkAs: {
-			control: false,
-			description:
-				"Overrides the router component for this one link — see Base/Link",
-		},
-		children: { control: "text" },
-	},
+  title: "Base/Forms/Button",
+  component: Button,
+  args: {
+    children: "Button",
+    variant: "solid",
+    tone: "primary",
+    size: "md",
+    radius: "md",
+    loading: false,
+    fullWidth: false,
+    onClick: fn(),
+  },
+  argTypes: {
+    variant: {
+      control: "select",
+      options: [...INTERACTIVE_VARIANTS],
+      description: "How the button is painted",
+    },
+    tone: {
+      control: "select",
+      options: [...TONES],
+      description: "Which color family it speaks",
+    },
+    size: {
+      control: "select",
+      options: [...SIZES],
+      description: "Height and padding preset",
+    },
+    radius: {
+      control: "select",
+      options: [...RADIUS_STEPS],
+      description: "Corner rounding",
+    },
+    loading: {
+      control: "boolean",
+      description: "Shows a spinner and blocks interaction",
+    },
+    fullWidth: {
+      control: "boolean",
+      description: "Stretches to the container width",
+    },
+    href: {
+      control: "text",
+      description: "Renders an anchor instead of a button",
+    },
+    linkAs: {
+      control: false,
+      description:
+        "Overrides the router component for this one link — see Base/Link",
+    },
+    children: { control: "text" },
+  },
 } satisfies Meta<typeof Button>;
 
 /* Plain inline SVGs rather than an icon dependency: the rule under test is how
    the button sizes and places a glyph, not which library drew it. */
 const PlusIcon = () => (
-	<svg
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		strokeWidth="2"
-		aria-hidden="true"
-	>
-		<path d="M12 5v14M5 12h14" />
-	</svg>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    aria-hidden="true"
+  >
+    <path d="M12 5v14M5 12h14" />
+  </svg>
 );
 
 const ChevronIcon = () => (
-	<svg
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		strokeWidth="2"
-		aria-hidden="true"
-	>
-		<path d="m9 18 6-6-6-6" />
-	</svg>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    aria-hidden="true"
+  >
+    <path d="m9 18 6-6-6-6" />
+  </svg>
 );
 
 export default meta;
@@ -90,32 +90,32 @@ type Story = StoryObj<typeof meta>;
 
 /** The house default: a solid primary button at md. */
 export const Default: Story = {
-	play: async ({ args, canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Button" }));
-		await expect(args.onClick).toHaveBeenCalledOnce();
-	},
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Button" }));
+    await expect(args.onClick).toHaveBeenCalledOnce();
+  },
 };
 
 /** The full variant × tone matrix — every combination the API can express. */
 export const VariantsAndTones: Story = {
-	parameters: { layout: "padded" },
-	render: (args) => (
-		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{INTERACTIVE_VARIANTS.map((variant) => (
-				<div
-					key={variant}
-					style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}
-				>
-					{TONES.map((tone) => (
-						<Button {...args} key={tone} variant={variant} tone={tone}>
-							{`${variant} ${tone}`}
-						</Button>
-					))}
-				</div>
-			))}
-		</div>
-	),
+  parameters: { layout: "padded" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      {INTERACTIVE_VARIANTS.map((variant) => (
+        <div
+          key={variant}
+          style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}
+        >
+          {TONES.map((tone) => (
+            <Button {...args} key={tone} variant={variant} tone={tone}>
+              {`${variant} ${tone}`}
+            </Button>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
 };
 
 /**
@@ -123,15 +123,15 @@ export const VariantsAndTones: Story = {
  * one row, which is what makes forms sit straight.
  */
 export const Sizes: Story = {
-	render: (args) => (
-		<div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-			{SIZES.map((size) => (
-				<Button {...args} key={size} size={size}>
-					{size}
-				</Button>
-			))}
-		</div>
-	),
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+      {SIZES.map((size) => (
+        <Button {...args} key={size} size={size}>
+          {size}
+        </Button>
+      ))}
+    </div>
+  ),
 };
 
 /**
@@ -140,39 +140,39 @@ export const Sizes: Story = {
  * a button whose label was 20px.
  */
 export const StartAndEndIcons: Story = {
-	render: (args) => (
-		<div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-			<Button {...args} start={<PlusIcon />}>
-				New event
-			</Button>
-			<Button {...args} variant="outline" tone="neutral" end={<ChevronIcon />}>
-				Continue
-			</Button>
-		</div>
-	),
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+      <Button {...args} start={<PlusIcon />}>
+        New event
+      </Button>
+      <Button {...args} variant="outline" tone="neutral" end={<ChevronIcon />}>
+        Continue
+      </Button>
+    </div>
+  ),
 };
 
 /** The glyph grows with the label, rather than holding one hard-coded size. */
 export const IconSizesWithTheButton: Story = {
-	render: (args) => (
-		<div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-			{SIZES.map((size) => (
-				<Button {...args} key={size} size={size} start={<PlusIcon />}>
-					{size}
-				</Button>
-			))}
-		</div>
-	),
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		/* A missing glyph measures NaN, which fails the comparison below. */
-		const glyphOf = (name: string) =>
-			canvas
-				.getByRole("button", { name })
-				.querySelector("svg")
-				?.getBoundingClientRect().width ?? Number.NaN;
-		await expect(glyphOf("xs")).toBeLessThan(glyphOf("3xl"));
-	},
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+      {SIZES.map((size) => (
+        <Button {...args} key={size} size={size} start={<PlusIcon />}>
+          {size}
+        </Button>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* A missing glyph measures NaN, which fails the comparison below. */
+    const glyphOf = (name: string) =>
+      canvas
+        .getByRole("button", { name })
+        .querySelector("svg")
+        ?.getBoundingClientRect().width ?? Number.NaN;
+    await expect(glyphOf("xs")).toBeLessThan(glyphOf("3xl"));
+  },
 };
 
 /**
@@ -180,43 +180,43 @@ export const IconSizesWithTheButton: Story = {
  * width and the label does not jump when a click starts work.
  */
 export const LoadingReplacesTheStartIcon: Story = {
-	args: { loading: true, start: <PlusIcon />, children: "Saving" },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		/* One glyph, not two: the spinner stands in for the icon. */
-		await expect(
-			canvas.getByRole("button").querySelectorAll("svg"),
-		).toHaveLength(1);
-	},
+  args: { loading: true, start: <PlusIcon />, children: "Saving" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* One glyph, not two: the spinner stands in for the icon. */
+    await expect(
+      canvas.getByRole("button").querySelectorAll("svg"),
+    ).toHaveLength(1);
+  },
 };
 
 /** Every corner the radius axis can take. */
 export const Radii: Story = {
-	render: (args) => (
-		<div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-			{RADIUS_STEPS.map((radius) => (
-				<Button {...args} key={radius} radius={radius}>
-					{radius}
-				</Button>
-			))}
-		</div>
-	),
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <Button {...args} key={radius} radius={radius}>
+          {radius}
+        </Button>
+      ))}
+    </div>
+  ),
 };
 
 /** Announced as busy and inert to clicks while it works, without dropping focus. */
 export const Loading: Story = {
-	args: { loading: true },
-	play: async ({ args, canvasElement }) => {
-		const canvas = within(canvasElement);
-		const button = canvas.getByRole("button");
-		/* Stays focusable and announced while loading — a disabled button would
+  args: { loading: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button");
+    /* Stays focusable and announced while loading — a disabled button would
 		   drop focus to <body> and silence aria-busy — but activation is inert. */
-		await expect(button).not.toBeDisabled();
-		await expect(button).toHaveAttribute("aria-disabled", "true");
-		await expect(button).toHaveAttribute("aria-busy", "true");
-		await userEvent.click(button);
-		await expect(args.onClick).not.toHaveBeenCalled();
-	},
+    await expect(button).not.toBeDisabled();
+    await expect(button).toHaveAttribute("aria-disabled", "true");
+    await expect(button).toHaveAttribute("aria-busy", "true");
+    await userEvent.click(button);
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
 };
 
 /**
@@ -224,11 +224,11 @@ export const Loading: Story = {
  * still reported.
  */
 export const Disabled: Story = {
-	args: { disabled: true },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("button")).toBeDisabled();
-	},
+  args: { disabled: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button")).toBeDisabled();
+  },
 };
 
 /**
@@ -236,38 +236,38 @@ export const Disabled: Story = {
  * open-in-new-tab with it.
  */
 export const AsLink: Story = {
-	args: { href: "https://example.com", children: "Visit site" },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const link = canvas.getByRole("link", { name: "Visit site" });
-		await expect(link).toHaveAttribute("href", "https://example.com");
-	},
+  args: { href: "https://example.com", children: "Visit site" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Visit site" });
+    await expect(link).toHaveAttribute("href", "https://example.com");
+  },
 };
 
 /** Stretches to the container — a form's primary action, or a narrow column on a phone. */
 export const FullWidth: Story = {
-	args: { fullWidth: true },
-	parameters: { layout: "padded" },
+  args: { fullWidth: true },
+  parameters: { layout: "padded" },
 };
 
 /** Beside a text field it shares the field's corners, so a search box and its button read as one row. */
 export const BesideAField: Story = {
-	/* Unset, so the story checks the default rather than the meta's own `md`. */
-	args: { children: "Search", radius: undefined },
-	render: (args) => (
-		<div className="flex items-center gap-2">
-			<input type="search" aria-label="Search the dye works" />
-			<Button {...args} />
-		</div>
-	),
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const radius = (element: HTMLElement) =>
-			getComputedStyle(element).borderTopLeftRadius;
-		const field = canvas.getByRole("searchbox");
-		await expect(radius(field)).not.toBe("0px");
-		await expect(radius(canvas.getByRole("button"))).toBe(radius(field));
-	},
+  /* Unset, so the story checks the default rather than the meta's own `md`. */
+  args: { children: "Search", radius: undefined },
+  render: (args) => (
+    <div className="flex items-center gap-2">
+      <input type="search" aria-label="Search the dye works" />
+      <Button {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const radius = (element: HTMLElement) =>
+      getComputedStyle(element).borderTopLeftRadius;
+    const field = canvas.getByRole("searchbox");
+    await expect(radius(field)).not.toBe("0px");
+    await expect(radius(canvas.getByRole("button"))).toBe(radius(field));
+  },
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
@@ -282,25 +282,25 @@ export const BesideAField: Story = {
  * focus in document order and fires on both Enter and Space.
  */
 export const KeyboardActivates: Story = {
-	args: { onClick: fn() },
-	play: async ({ args, canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.tab();
-		const button = canvas.getByRole("button");
-		await expect(button).toHaveFocus();
-		await userEvent.keyboard("{Enter}");
-		await userEvent.keyboard(" ");
-		await expect(args.onClick).toHaveBeenCalledTimes(2);
-	},
+  args: { onClick: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    const button = canvas.getByRole("button");
+    await expect(button).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
+    await expect(args.onClick).toHaveBeenCalledTimes(2);
+  },
 };
 
 const buttonRef = createRef<HTMLButtonElement>();
 
 /** A ref reaches the button element. */
 export const RefReachesTheButton: Story = {
-	render: (args) => <Button ref={buttonRef}>{args.children}</Button>,
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(buttonRef.current).toBe(canvas.getByRole("button"));
-	},
+  render: (args) => <Button ref={buttonRef}>{args.children}</Button>,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(buttonRef.current).toBe(canvas.getByRole("button"));
+  },
 };

@@ -10,59 +10,59 @@ export type SelectSize = Size;
 
 /* Same height ladder as Input and Button — form rows sit flush. */
 const SIZES: Record<
-	SelectSize,
-	{ field: string; label: string; helper: string }
+  SelectSize,
+  { field: string; label: string; helper: string }
 > = {
-	xs: {
-		field: `${FIELD_HEIGHT["xs"]} ps-2.5 text-xs`,
-		label: "text-xs",
-		helper: "text-2xs",
-	},
-	sm: {
-		field: `${FIELD_HEIGHT["sm"]} ps-3 text-sm`,
-		label: "text-xs",
-		helper: "text-xs",
-	},
-	md: {
-		field: `${FIELD_HEIGHT["md"]} ps-3.5 text-field`,
-		label: "text-sm",
-		helper: "text-xs",
-	},
-	lg: {
-		field: `${FIELD_HEIGHT["lg"]} ps-4 text-base`,
-		label: "text-sm",
-		helper: "text-sm",
-	},
-	xl: {
-		field: `${FIELD_HEIGHT["xl"]} ps-4 text-base`,
-		label: "text-base",
-		helper: "text-sm",
-	},
-	"2xl": {
-		field: `${FIELD_HEIGHT["2xl"]} ps-5 text-lg`,
-		label: "text-lg",
-		helper: "text-base",
-	},
-	"3xl": {
-		field: `${FIELD_HEIGHT["3xl"]} ps-6 text-xl`,
-		label: "text-xl",
-		helper: "text-lg",
-	},
+  xs: {
+    field: `${FIELD_HEIGHT["xs"]} ps-2.5 text-xs`,
+    label: "text-xs",
+    helper: "text-2xs",
+  },
+  sm: {
+    field: `${FIELD_HEIGHT["sm"]} ps-3 text-sm`,
+    label: "text-xs",
+    helper: "text-xs",
+  },
+  md: {
+    field: `${FIELD_HEIGHT["md"]} ps-3.5 text-field`,
+    label: "text-sm",
+    helper: "text-xs",
+  },
+  lg: {
+    field: `${FIELD_HEIGHT["lg"]} ps-4 text-base`,
+    label: "text-sm",
+    helper: "text-sm",
+  },
+  xl: {
+    field: `${FIELD_HEIGHT["xl"]} ps-4 text-base`,
+    label: "text-base",
+    helper: "text-sm",
+  },
+  "2xl": {
+    field: `${FIELD_HEIGHT["2xl"]} ps-5 text-lg`,
+    label: "text-lg",
+    helper: "text-base",
+  },
+  "3xl": {
+    field: `${FIELD_HEIGHT["3xl"]} ps-6 text-xl`,
+    label: "text-xl",
+    helper: "text-lg",
+  },
 };
 
 export interface SelectBaseProps extends Omit<
-	ComponentProps<"select">,
-	"size" | "aria-label"
+  ComponentProps<"select">,
+  "size" | "aria-label"
 > {
-	/** Muted helper line, wired via aria-describedby. */
-	description?: ReactNode;
-	/** Error message — sets aria-invalid and danger styling, and reads below the description. */
-	error?: ReactNode;
-	/** Renders a disabled empty first option ("Choose a country…"). */
-	placeholder?: string;
-	/** Options still arriving — disables the field and swaps the chevron for a spinner. */
-	loading?: boolean;
-	size?: SelectSize;
+  /** Muted helper line, wired via aria-describedby. */
+  description?: ReactNode;
+  /** Error message — sets aria-invalid and danger styling, and reads below the description. */
+  error?: ReactNode;
+  /** Renders a disabled empty first option ("Choose a country…"). */
+  placeholder?: string;
+  /** Options still arriving — disables the field and swaps the chevron for a spinner. */
+  loading?: boolean;
+  size?: SelectSize;
 }
 
 /**
@@ -70,10 +70,10 @@ export interface SelectBaseProps extends Omit<
  * field with no accessible name.
  */
 export type SelectProps = SelectBaseProps &
-	(
-		| { label: ReactNode; "aria-label"?: string }
-		| { label?: ReactNode; "aria-label": string }
-	);
+  (
+    | { label: ReactNode; "aria-label"?: string }
+    | { label?: ReactNode; "aria-label": string }
+  );
 
 /**
  * Native select with Input's anatomy — label, helper/error wiring, the height
@@ -81,133 +81,133 @@ export type SelectProps = SelectBaseProps &
  * are native children; searchable/custom pickers are the blocks-tier Dropdown.
  */
 export function Select({
-	label,
-	description,
-	error,
-	placeholder,
-	loading = false,
-	size = "md",
-	className,
-	id,
-	disabled,
-	required,
-	defaultValue,
-	children,
-	"aria-describedby": consumerDescribedBy,
-	...props
+  label,
+  description,
+  error,
+  placeholder,
+  loading = false,
+  size = "md",
+  className,
+  id,
+  disabled,
+  required,
+  defaultValue,
+  children,
+  "aria-describedby": consumerDescribedBy,
+  ...props
 }: SelectProps) {
-	const autoId = useId();
-	const selectId = id ?? autoId;
-	const descriptionId = `${selectId}-description`;
-	const errorId = `${selectId}-error`;
-	const sizes = SIZES[size];
-	const hasHelper = Boolean(error || description);
+  const autoId = useId();
+  const selectId = id ?? autoId;
+  const descriptionId = `${selectId}-description`;
+  const errorId = `${selectId}-error`;
+  const sizes = SIZES[size];
+  const hasHelper = Boolean(error || description);
 
-	/* Merge, never replace: a form library may pass its own describedby. */
-	const describedBy =
-		[
-			consumerDescribedBy,
-			description ? descriptionId : undefined,
-			error ? errorId : undefined,
-		]
-			.filter(Boolean)
-			.join(" ") || undefined;
+  /* Merge, never replace: a form library may pass its own describedby. */
+  const describedBy =
+    [
+      consumerDescribedBy,
+      description ? descriptionId : undefined,
+      error ? errorId : undefined,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
-	const field = (
-		<span className="relative block">
-			<select
-				data-slot="select"
-				id={selectId}
-				/* Stays focusable while loading: a disabled field vanishes from the
+  const field = (
+    <span className="relative block">
+      <select
+        data-slot="select"
+        id={selectId}
+        /* Stays focusable while loading: a disabled field vanishes from the
 				   tab order and aria-busy on it is never announced. */
-				disabled={disabled}
-				aria-disabled={loading || undefined}
-				aria-busy={loading || undefined}
-				required={required}
-				aria-invalid={error ? true : undefined}
-				aria-describedby={describedBy}
-				defaultValue={
-					defaultValue ??
-					(placeholder && props.value === undefined ? "" : undefined)
-				}
-				className={cn(
-					"w-full appearance-none pe-9",
-					sizes.field,
-					"aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
-					className,
-				)}
-				{...props}
-			>
-				{placeholder && (
-					<option value="" disabled>
-						{placeholder}
-					</option>
-				)}
-				{children}
-			</select>
-			{/* Own chevron (spinner while loading) — logical end position, so it mirrors in RTL. */}
-			{loading ? (
-				<Spinner className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle" />
-			) : (
-				<svg
-					data-slot="select-icon"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					strokeWidth="2"
-					strokeLinecap="round"
-					strokeLinejoin="round"
-					aria-hidden="true"
-					className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle"
-				>
-					<path d="m6 9 6 6 6-6" />
-				</svg>
-			)}
-		</span>
-	);
+        disabled={disabled}
+        aria-disabled={loading || undefined}
+        aria-busy={loading || undefined}
+        required={required}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+        defaultValue={
+          defaultValue ??
+          (placeholder && props.value === undefined ? "" : undefined)
+        }
+        className={cn(
+          "w-full appearance-none pe-9",
+          sizes.field,
+          "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
+          className,
+        )}
+        {...props}
+      >
+        {placeholder && (
+          <option value="" disabled>
+            {placeholder}
+          </option>
+        )}
+        {children}
+      </select>
+      {/* Own chevron (spinner while loading) — logical end position, so it mirrors in RTL. */}
+      {loading ? (
+        <Spinner className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle" />
+      ) : (
+        <svg
+          data-slot="select-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      )}
+    </span>
+  );
 
-	if (!label && !hasHelper) return field;
+  if (!label && !hasHelper) return field;
 
-	return (
-		<span className={cn("block", (disabled || loading) && "opacity-70")}>
-			{label && (
-				<label
-					data-slot="select-label"
-					htmlFor={selectId}
-					className={cn("mb-1.5 block font-medium text-text", sizes.label)}
-				>
-					{label}
-					{required && (
-						<span aria-hidden="true" className="text-danger">
-							{" "}
-							*
-						</span>
-					)}
-				</label>
-			)}
-			{field}
-			{description && (
-				<span
-					data-slot="select-description"
-					id={descriptionId}
-					className={cn("mt-1.5 block text-muted", sizes.helper)}
-				>
-					{description}
-				</span>
-			)}
-			{error && (
-				<span
-					data-slot="select-error"
-					id={errorId}
-					/* An error that appears after submit must announce itself. The hint
+  return (
+    <span className={cn("block", (disabled || loading) && "opacity-70")}>
+      {label && (
+        <label
+          data-slot="select-label"
+          htmlFor={selectId}
+          className={cn("mb-1.5 block font-medium text-text", sizes.label)}
+        >
+          {label}
+          {required && (
+            <span aria-hidden="true" className="text-danger">
+              {" "}
+              *
+            </span>
+          )}
+        </label>
+      )}
+      {field}
+      {description && (
+        <span
+          data-slot="select-description"
+          id={descriptionId}
+          className={cn("mt-1.5 block text-muted", sizes.helper)}
+        >
+          {description}
+        </span>
+      )}
+      {error && (
+        <span
+          data-slot="select-error"
+          id={errorId}
+          /* An error that appears after submit must announce itself. The hint
 					   stays put: the rule it states is what the reader needs most while
 					   fixing the error. */
-					role="alert"
-					className={cn("mt-1.5 block text-danger-text", sizes.helper)}
-				>
-					{error}
-				</span>
-			)}
-		</span>
-	);
+          role="alert"
+          className={cn("mt-1.5 block text-danger-text", sizes.helper)}
+        >
+          {error}
+        </span>
+      )}
+    </span>
+  );
 }

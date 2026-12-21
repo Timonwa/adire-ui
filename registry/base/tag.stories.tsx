@@ -3,47 +3,47 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Tag } from "@/ui/base/tag";
 import {
-	PASSIVE_VARIANTS,
-	RADIUS_STEPS,
-	SIZES,
-	TONES,
+  PASSIVE_VARIANTS,
+  RADIUS_STEPS,
+  SIZES,
+  TONES,
 } from "@/lib/utils/scales";
 
 const meta = {
-	title: "Base/Display/Tag",
-	component: Tag,
-	args: {
-		children: "indigo",
-		variant: "soft",
-		tone: "neutral",
-		size: "md",
-		radius: "lg",
-	},
-	argTypes: {
-		variant: {
-			control: "select",
-			options: [...PASSIVE_VARIANTS],
-			description: "How the tag is painted",
-		},
-		tone: {
-			control: "select",
-			options: [...TONES],
-			description: "Which color family it speaks",
-		},
-		size: {
-			control: "select",
-			options: [...SIZES],
-			description: "Height and text size",
-		},
-		radius: {
-			control: "select",
-			options: [...RADIUS_STEPS],
-			description: "Corner rounding",
-		},
-		onRemove: { description: "Passing it renders the remove button" },
-		removeLabel: { control: "text", description: "Remove button name prefix" },
-		children: { control: "text" },
-	},
+  title: "Base/Display/Tag",
+  component: Tag,
+  args: {
+    children: "indigo",
+    variant: "soft",
+    tone: "neutral",
+    size: "md",
+    radius: "lg",
+  },
+  argTypes: {
+    variant: {
+      control: "select",
+      options: [...PASSIVE_VARIANTS],
+      description: "How the tag is painted",
+    },
+    tone: {
+      control: "select",
+      options: [...TONES],
+      description: "Which color family it speaks",
+    },
+    size: {
+      control: "select",
+      options: [...SIZES],
+      description: "Height and text size",
+    },
+    radius: {
+      control: "select",
+      options: [...RADIUS_STEPS],
+      description: "Corner rounding",
+    },
+    onRemove: { description: "Passing it renders the remove button" },
+    removeLabel: { control: "text", description: "Remove button name prefix" },
+    children: { control: "text" },
+  },
 } satisfies Meta<typeof Tag>;
 
 export default meta;
@@ -54,23 +54,23 @@ export const Default: Story = {};
 
 /** The full variant × tone matrix. */
 export const VariantsAndTones: Story = {
-	parameters: { layout: "padded" },
-	render: (args) => (
-		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{PASSIVE_VARIANTS.map((variant) => (
-				<div
-					key={variant}
-					style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}
-				>
-					{TONES.map((tone) => (
-						<Tag {...args} key={tone} variant={variant} tone={tone}>
-							{tone}
-						</Tag>
-					))}
-				</div>
-			))}
-		</div>
-	),
+  parameters: { layout: "padded" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      {PASSIVE_VARIANTS.map((variant) => (
+        <div
+          key={variant}
+          style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}
+        >
+          {TONES.map((tone) => (
+            <Tag {...args} key={tone} variant={variant} tone={tone}>
+              {tone}
+            </Tag>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
 };
 
 /**
@@ -78,104 +78,104 @@ export const VariantsAndTones: Story = {
  * the page.
  */
 export const Sizes: Story = {
-	render: (args) => (
-		<div
-			style={{
-				display: "flex",
-				gap: "0.5rem",
-				alignItems: "center",
-				flexWrap: "wrap",
-			}}
-		>
-			{SIZES.map((size) => (
-				<Tag {...args} key={size} size={size}>
-					{size}
-				</Tag>
-			))}
-		</div>
-	),
+  render: (args) => (
+    <div
+      style={{
+        display: "flex",
+        gap: "0.5rem",
+        alignItems: "center",
+        flexWrap: "wrap",
+      }}
+    >
+      {SIZES.map((size) => (
+        <Tag {...args} key={size} size={size}>
+          {size}
+        </Tag>
+      ))}
+    </div>
+  ),
 };
 
 /** Rounding; the theme moves every step except `full`, which is always a stadium. */
 export const Radii: Story = {
-	render: (args) => (
-		<div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-			{RADIUS_STEPS.map((radius) => (
-				<Tag {...args} key={radius} radius={radius}>
-					{radius}
-				</Tag>
-			))}
-		</div>
-	),
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <Tag {...args} key={radius} radius={radius}>
+          {radius}
+        </Tag>
+      ))}
+    </div>
+  ),
 };
 
 /** Removable — the remove button's name includes the tag text. */
 export const Removable: Story = {
-	args: { onRemove: fn() },
-	play: async ({ args, canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(
-			canvas.getByRole("button", { name: "Remove indigo" }),
-		);
-		await expect(args.onRemove).toHaveBeenCalledOnce();
-	},
+  args: { onRemove: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Remove indigo" }),
+    );
+    await expect(args.onRemove).toHaveBeenCalledOnce();
+  },
 };
 
 /** Leading icon or avatar. */
 export const WithStartContent: Story = {
-	args: {
-		children: "Ada Lovelace",
-		tone: "neutral",
-		start: (
-			<svg viewBox="0 0 24 24" fill="currentColor">
-				<path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2.25c-4.14 0-7.5 2.52-7.5 5.625 0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125 0-3.105-3.36-5.625-7.5-5.625Z" />
-			</svg>
-		),
-	},
+  args: {
+    children: "Ada Lovelace",
+    tone: "neutral",
+    start: (
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2.25c-4.14 0-7.5 2.52-7.5 5.625 0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125 0-3.105-3.36-5.625-7.5-5.625Z" />
+      </svg>
+    ),
+  },
 };
 
 /** Long text truncates instead of breaking the layout. */
 export const Truncated: Story = {
-	args: {
-		children: "a very long tag value that will not fit in its container",
-	},
-	render: (args) => (
-		<div style={{ width: "12rem" }}>
-			<Tag {...args} />
-		</div>
-	),
+  args: {
+    children: "a very long tag value that will not fit in its container",
+  },
+  render: (args) => (
+    <div style={{ width: "12rem" }}>
+      <Tag {...args} />
+    </div>
+  ),
 };
 
 function FilterListDemo() {
-	const [tags, setTags] = useState(["indigo", "resist", "starch"]);
-	return (
-		<div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-			{tags.map((tag) => (
-				<Tag
-					key={tag}
-					onRemove={() => setTags((all) => all.filter((t) => t !== tag))}
-				>
-					{tag}
-				</Tag>
-			))}
-			{tags.length === 0 && (
-				<span style={{ color: "var(--color-muted)" }}>No filters</span>
-			)}
-		</div>
-	);
+  const [tags, setTags] = useState(["indigo", "resist", "starch"]);
+  return (
+    <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+      {tags.map((tag) => (
+        <Tag
+          key={tag}
+          onRemove={() => setTags((all) => all.filter((t) => t !== tag))}
+        >
+          {tag}
+        </Tag>
+      ))}
+      {tags.length === 0 && (
+        <span style={{ color: "var(--color-muted)" }}>No filters</span>
+      )}
+    </div>
+  );
 }
 
 /** The real use: applied filters, each removable. */
 export const RemovingOneFromASet: Story = {
-	render: () => <FilterListDemo />,
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(
-			canvas.getByRole("button", { name: "Remove resist" }),
-		);
-		await expect(canvas.queryByText("resist")).not.toBeInTheDocument();
-		await expect(canvas.getByText("indigo")).toBeVisible();
-	},
+  render: () => <FilterListDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Remove resist" }),
+    );
+    await expect(canvas.queryByText("resist")).not.toBeInTheDocument();
+    await expect(canvas.getByText("indigo")).toBeVisible();
+  },
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
@@ -187,13 +187,13 @@ export const RemovingOneFromASet: Story = {
 
 /** The remove control is its own button, so a tag is dismissible without a mouse. */
 export const KeyboardRemoves: Story = {
-	args: { onRemove: fn(), children: "Design" },
-	play: async ({ args, canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.tab();
-		const remove = canvas.getByRole("button");
-		await expect(remove).toHaveFocus();
-		await userEvent.keyboard("{Enter}");
-		await expect(args.onRemove).toHaveBeenCalled();
-	},
+  args: { onRemove: fn(), children: "Design" },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    const remove = canvas.getByRole("button");
+    await expect(remove).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onRemove).toHaveBeenCalled();
+  },
 };

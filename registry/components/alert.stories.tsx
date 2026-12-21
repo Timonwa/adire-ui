@@ -4,59 +4,59 @@ import { expect, fn, spyOn, userEvent, within } from "storybook/test";
 import { Alert } from "@/ui/components/alert";
 import { Button } from "@/ui/base/button";
 import {
-	LIVE_LEVELS,
-	PASSIVE_VARIANTS,
-	RADIUS_STEPS,
-	SIZES,
-	TONES,
+  LIVE_LEVELS,
+  PASSIVE_VARIANTS,
+  RADIUS_STEPS,
+  SIZES,
+  TONES,
 } from "@/lib/utils/scales";
 
 const meta = {
-	title: "Components/Feedback/Alert",
-	component: Alert,
-	args: {
-		children: "Your changes were saved.",
-		variant: "soft",
-		tone: "info",
-		size: "md",
-		radius: "lg",
-	},
-	argTypes: {
-		title: { control: "text", description: "Short lead line" },
-		headingLevel: {
-			control: "select",
-			options: [undefined, 2, 3, 4, 5, 6],
-			description: "Promotes the title to a heading — leave unset for banners",
-		},
-		variant: {
-			control: "select",
-			options: [...PASSIVE_VARIANTS],
-			description: "How the banner is painted",
-		},
-		tone: {
-			control: "select",
-			options: [...TONES],
-			description: "Which color family it speaks",
-		},
-		size: {
-			control: "select",
-			options: [...SIZES],
-			description: "Padding, text and icon size",
-		},
-		radius: {
-			control: "select",
-			options: [...RADIUS_STEPS],
-			description: "Corner rounding",
-		},
-		live: {
-			control: "select",
-			options: [...LIVE_LEVELS],
-			description: "How assertively a screen reader announces it on appearing",
-		},
-		closeLabel: { control: "text" },
-		children: { control: "text" },
-	},
-	parameters: { layout: "padded" },
+  title: "Components/Feedback/Alert",
+  component: Alert,
+  args: {
+    children: "Your changes were saved.",
+    variant: "soft",
+    tone: "info",
+    size: "md",
+    radius: "lg",
+  },
+  argTypes: {
+    title: { control: "text", description: "Short lead line" },
+    headingLevel: {
+      control: "select",
+      options: [undefined, 2, 3, 4, 5, 6],
+      description: "Promotes the title to a heading — leave unset for banners",
+    },
+    variant: {
+      control: "select",
+      options: [...PASSIVE_VARIANTS],
+      description: "How the banner is painted",
+    },
+    tone: {
+      control: "select",
+      options: [...TONES],
+      description: "Which color family it speaks",
+    },
+    size: {
+      control: "select",
+      options: [...SIZES],
+      description: "Padding, text and icon size",
+    },
+    radius: {
+      control: "select",
+      options: [...RADIUS_STEPS],
+      description: "Corner rounding",
+    },
+    live: {
+      control: "select",
+      options: [...LIVE_LEVELS],
+      description: "How assertively a screen reader announces it on appearing",
+    },
+    closeLabel: { control: "text" },
+    children: { control: "text" },
+  },
+  parameters: { layout: "padded" },
 } satisfies Meta<typeof Alert>;
 
 export default meta;
@@ -67,19 +67,19 @@ type Story = StoryObj<typeof meta>;
  * alert from a banner.
  */
 export const Default: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByText("Your changes were saved.")).toBeVisible();
-	},
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Your changes were saved.")).toBeVisible();
+  },
 };
 
 /** A title carries the outcome and the body carries what to do about it. */
 export const WithTitle: Story = {
-	args: {
-		title: "Payment failed",
-		tone: "danger",
-		children: "The card was declined. Try another card or contact your bank.",
-	},
+  args: {
+    title: "Payment failed",
+    tone: "danger",
+    children: "The card was declined. Try another card or contact your bank.",
+  },
 };
 
 /**
@@ -87,37 +87,37 @@ export const WithTitle: Story = {
  * the page's heading outline alone.
  */
 export const TitleAsHeading: Story = {
-	args: { title: "Scheduled maintenance", headingLevel: 3, tone: "warning" },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(
-			canvas.getByRole("heading", { level: 3, name: "Scheduled maintenance" }),
-		).toBeVisible();
-	},
+  args: { title: "Scheduled maintenance", headingLevel: 3, tone: "warning" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("heading", { level: 3, name: "Scheduled maintenance" }),
+    ).toBeVisible();
+  },
 };
 
 /** Confirmations and results — announced without interrupting. */
 export const AnnouncedPolitely: Story = {
-	args: { live: "polite", tone: "success", children: "Profile updated." },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("status")).toHaveTextContent(
-			"Profile updated.",
-		);
-	},
+  args: { live: "polite", tone: "success", children: "Profile updated." },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "Profile updated.",
+    );
+  },
 };
 
 /** Errors that must interrupt — use sparingly. */
 export const AnnouncedAssertively: Story = {
-	args: {
-		live: "assertive",
-		tone: "danger",
-		children: "Session expired. Sign in again to continue.",
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("alert")).toBeVisible();
-	},
+  args: {
+    live: "assertive",
+    tone: "danger",
+    children: "Session expired. Sign in again to continue.",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("alert")).toBeVisible();
+  },
 };
 
 /**
@@ -125,13 +125,13 @@ export const AnnouncedAssertively: Story = {
  * on should be closable.
  */
 export const Dismissible: Story = {
-	args: { onClose: fn(), title: "Heads up", tone: "warning" },
-	play: async ({ args, canvasElement }) => {
-		const canvas = within(canvasElement);
-		const dismiss = canvas.getByRole("button", { name: "Close" });
-		await userEvent.click(dismiss);
-		await expect(args.onClose).toHaveBeenCalledOnce();
-	},
+  args: { onClose: fn(), title: "Heads up", tone: "warning" },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dismiss = canvas.getByRole("button", { name: "Close" });
+    await userEvent.click(dismiss);
+    await expect(args.onClose).toHaveBeenCalledOnce();
+  },
 };
 
 /**
@@ -139,30 +139,30 @@ export const Dismissible: Story = {
  * scannable.
  */
 export const WithActions: Story = {
-	args: {
-		tone: "warning",
-		title: "Registry almost full",
-		children: "92% of your palette slots are used.",
-		actions: (
-			<>
-				<Button size="sm" tone="warning">
-					Upgrade
-				</Button>
-				<Button size="sm" variant="ghost" tone="warning">
-					Manage palettes
-				</Button>
-			</>
-		),
-	},
+  args: {
+    tone: "warning",
+    title: "Registry almost full",
+    children: "92% of your palette slots are used.",
+    actions: (
+      <>
+        <Button size="sm" tone="warning">
+          Upgrade
+        </Button>
+        <Button size="sm" variant="ghost" tone="warning">
+          Manage palettes
+        </Button>
+      </>
+    ),
+  },
 };
 
 /** Any node can replace the icon; pass `icon={false}` to drop it entirely. */
 export const CustomIcon: Story = {
-	args: {
-		tone: "primary",
-		icon: <span className="text-lg leading-none">🎉</span>,
-		children: "You are on the early access list.",
-	},
+  args: {
+    tone: "primary",
+    icon: <span className="text-lg leading-none">🎉</span>,
+    children: "You are on the early access list.",
+  },
 };
 
 /**
@@ -170,7 +170,7 @@ export const CustomIcon: Story = {
  * understood.
  */
 export const WithoutIcon: Story = {
-	args: { icon: false, tone: "success", children: "Saved." },
+  args: { icon: false, tone: "success", children: "Saved." },
 };
 
 /**
@@ -178,45 +178,45 @@ export const WithoutIcon: Story = {
  * icon — primary, secondary and neutral have no inherent meaning to signal.
  */
 export const VariantsAndTones: Story = {
-	render: (args) => (
-		<div style={{ display: "grid", gap: "1.5rem" }}>
-			{PASSIVE_VARIANTS.map((variant) => (
-				<div key={variant} style={{ display: "grid", gap: "0.5rem" }}>
-					{TONES.map((tone) => (
-						<Alert {...args} key={tone} variant={variant} tone={tone}>
-							{`${variant} · ${tone}`}
-						</Alert>
-					))}
-				</div>
-			))}
-		</div>
-	),
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {PASSIVE_VARIANTS.map((variant) => (
+        <div key={variant} style={{ display: "grid", gap: "0.5rem" }}>
+          {TONES.map((tone) => (
+            <Alert {...args} key={tone} variant={variant} tone={tone}>
+              {`${variant} · ${tone}`}
+            </Alert>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
 };
 
 /** Padding, icon and text together. Match the density of what the alert sits inside. */
 export const Sizes: Story = {
-	render: (args) => (
-		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{SIZES.map((size) => (
-				<Alert {...args} key={size} size={size} onClose={fn()}>
-					{`Size ${size}`}
-				</Alert>
-			))}
-		</div>
-	),
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      {SIZES.map((size) => (
+        <Alert {...args} key={size} size={size} onClose={fn()}>
+          {`Size ${size}`}
+        </Alert>
+      ))}
+    </div>
+  ),
 };
 
 /** Rounding; none makes it sit flush inside a card or a table. */
 export const Radii: Story = {
-	render: (args) => (
-		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{RADIUS_STEPS.map((radius) => (
-				<Alert {...args} key={radius} radius={radius}>
-					{`Radius ${radius}`}
-				</Alert>
-			))}
-		</div>
-	),
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <Alert {...args} key={radius} radius={radius}>
+          {`Radius ${radius}`}
+        </Alert>
+      ))}
+    </div>
+  ),
 };
 
 /**
@@ -224,20 +224,20 @@ export const Radii: Story = {
  * actions read as part of the alert without repeating its tone on each.
  */
 export const ActionsTakeTheTone: Story = {
-	args: {
-		tone: "danger",
-		title: "Payment failed",
-		children: "The card was declined by the bank.",
-		reveal: false,
-		actions: (
-			<>
-				<Button size="sm">Try again</Button>
-				<Button size="sm" variant="ghost">
-					Use another card
-				</Button>
-			</>
-		),
-	},
+  args: {
+    tone: "danger",
+    title: "Payment failed",
+    children: "The card was declined by the bank.",
+    reveal: false,
+    actions: (
+      <>
+        <Button size="sm">Try again</Button>
+        <Button size="sm" variant="ghost">
+          Use another card
+        </Button>
+      </>
+    ),
+  },
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
@@ -249,110 +249,110 @@ export const ActionsTakeTheTone: Story = {
 
 /** "off" renders no live region, which is right for an alert already on the page. */
 export const NotAnnouncedByDefault: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.queryByRole("status")).toBeNull();
-		await expect(canvas.queryByRole("alert")).toBeNull();
-	},
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("status")).toBeNull();
+    await expect(canvas.queryByRole("alert")).toBeNull();
+  },
 };
 
 /** The dismiss control is reachable and fires from the keyboard, not just a click. */
 export const KeyboardDismisses: Story = {
-	args: { onClose: fn() },
-	play: async ({ args, canvasElement }) => {
-		const canvas = within(canvasElement);
-		const dismiss = canvas.getByRole("button", { name: "Close" });
-		dismiss.focus();
-		await expect(dismiss).toHaveFocus();
-		await userEvent.keyboard("{Enter}");
-		await expect(args.onClose).toHaveBeenCalled();
-	},
+  args: { onClose: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dismiss = canvas.getByRole("button", { name: "Close" });
+    dismiss.focus();
+    await expect(dismiss).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onClose).toHaveBeenCalled();
+  },
 };
 
 /* Stands in for the browser's scroll, so a story can see whether the alert asked for one. */
 const stubScrollIntoView = () => {
-	const scroll = spyOn(Element.prototype, "scrollIntoView").mockImplementation(
-		() => {},
-	);
-	return () => scroll.mockRestore();
+  const scroll = spyOn(Element.prototype, "scrollIntoView").mockImplementation(
+    () => {},
+  );
+  return () => scroll.mockRestore();
 };
 
 /** A danger alert scrolls itself into view when it appears, so an error below the fold is seen. */
 export const DangerScrollsIntoView: Story = {
-	args: { tone: "danger", children: "The palette could not be saved." },
-	beforeEach: stubScrollIntoView,
-	play: async () => {
-		await expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({
-			block: "nearest",
-		});
-	},
+  args: { tone: "danger", children: "The palette could not be saved." },
+  beforeEach: stubScrollIntoView,
+  play: async () => {
+    await expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({
+      block: "nearest",
+    });
+  },
 };
 
 /** Other tones stay where they are unless they ask to be revealed. */
 export const OnlyRevealedAlertsScroll: Story = {
-	render: (args) => (
-		<div className="flex flex-col gap-3">
-			<Alert {...args} tone="info">
-				Nightly backup finished.
-			</Alert>
-			<Alert {...args} tone="info" reveal>
-				Two swatches were renamed.
-			</Alert>
-		</div>
-	),
-	beforeEach: stubScrollIntoView,
-	play: async () => {
-		await expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
-	},
+  render: (args) => (
+    <div className="flex flex-col gap-3">
+      <Alert {...args} tone="info">
+        Nightly backup finished.
+      </Alert>
+      <Alert {...args} tone="info" reveal>
+        Two swatches were renamed.
+      </Alert>
+    </div>
+  ),
+  beforeEach: stubScrollIntoView,
+  play: async () => {
+    await expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
+  },
 };
 
 /** A button that sets its own tone keeps it; one that doesn't takes the alert's. */
 export const ButtonsOwnToneWins: Story = {
-	args: {
-		tone: "danger",
-		reveal: false,
-		children: "The card was declined by the bank.",
-		actions: (
-			<>
-				<Button size="sm">Try again</Button>
-				<Button size="sm" tone="neutral">
-					Cancel order
-				</Button>
-			</>
-		),
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("button", { name: "Try again" })).toHaveClass(
-			"bg-danger",
-		);
-		await expect(
-			canvas.getByRole("button", { name: "Cancel order" }),
-		).not.toHaveClass("bg-danger");
-	},
+  args: {
+    tone: "danger",
+    reveal: false,
+    children: "The card was declined by the bank.",
+    actions: (
+      <>
+        <Button size="sm">Try again</Button>
+        <Button size="sm" tone="neutral">
+          Cancel order
+        </Button>
+      </>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Try again" })).toHaveClass(
+      "bg-danger",
+    );
+    await expect(
+      canvas.getByRole("button", { name: "Cancel order" }),
+    ).not.toHaveClass("bg-danger");
+  },
 };
 
 /** A danger alert with no `live` set interrupts, as an error should. */
 export const DangerAnnouncesAssertively: Story = {
-	args: { tone: "danger", children: "The palette could not be saved." },
-	beforeEach: stubScrollIntoView,
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("alert")).toHaveTextContent(
-			"The palette could not be saved.",
-		);
-	},
+  args: { tone: "danger", children: "The palette could not be saved." },
+  beforeEach: stubScrollIntoView,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "The palette could not be saved.",
+    );
+  },
 };
 
 const alertRef = createRef<HTMLDivElement>();
 
 /** A ref reaches the alert, and a danger alert still scrolls itself into view. */
 export const RefReachesTheAlert: Story = {
-	args: { tone: "danger", children: "The palette could not be saved." },
-	render: (args) => <Alert {...args} ref={alertRef} />,
-	beforeEach: stubScrollIntoView,
-	play: async ({ canvasElement }) => {
-		await expect(alertRef.current).toBe(canvasElement.firstElementChild);
-		await expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
-	},
+  args: { tone: "danger", children: "The palette could not be saved." },
+  render: (args) => <Alert {...args} ref={alertRef} />,
+  beforeEach: stubScrollIntoView,
+  play: async ({ canvasElement }) => {
+    await expect(alertRef.current).toBe(canvasElement.firstElementChild);
+    await expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
+  },
 };

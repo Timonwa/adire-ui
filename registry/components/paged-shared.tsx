@@ -6,74 +6,74 @@ import { Dropdown } from "@/ui/components/dropdown";
 import { cn } from "@/lib/utils/cn";
 import { clampNumber, formatNumberWithLocale } from "@/lib/utils/number";
 import {
-	Pagination,
-	type PaginationSize,
-	type PaginationVariant,
+  Pagination,
+  type PaginationSize,
+  type PaginationVariant,
 } from "@/ui/components/pagination";
 
 export interface PagingProps {
-	/**
-	 * Items on one page. The component pages what it is given and holds the page
-	 * itself, so a list is never an unbounded scroll by accident.
-	 */
-	rowsPerPage?: number;
-	/**
-	 * Turns on the rows-per-page control, with these choices. Off by default: it is an
-	 * admin affordance, and every change re-runs the query at a size the reader picked —
-	 * worth it for a dense back-office table, noise on a public list.
-	 */
-	rowsPerPageOptions?: number[];
-	/**
-	 * Takes the page over, for a server that pages: pass the current page and only
-	 * that page's items, and the slicing stops. Needs `totalRows` for the count.
-	 */
-	page?: number;
-	/**
-	 * Total items across every page — the standard offset-paging answer, and what
-	 * page numbers need. Leave it out when the API does not return a count (a
-	 * `has_next` flag instead, as GitHub and Stripe do) and pass `hasNextPage`: the
-	 * control drops to Previous/Next, and the server is spared a COUNT over the
-	 * whole filtered set.
-	 */
-	totalRows?: number;
-	/** Whether another page exists, for an API that reports no total. */
-	hasNextPage?: boolean;
-	onPageChange?: (page: number) => void;
-	/**
-	 * A new page size also returns to page one — page four of a ten-a-page list is
-	 * off the end at fifty — and the host does both in one update. `onPageChange` is
-	 * not fired beside it, because a host that writes the size and the page to the
-	 * same place would apply the second over the first and lose it.
-	 */
-	onRowsPerPageChange?: (rowsPerPage: number) => void;
-	/**
-	 * Which shape the page control takes — see the Pagination block. The bar defaults
-	 * to `summary`, which next to the range line means two chevrons: the count
-	 * already says where you are, so the control only has to move you.
-	 */
-	paginationVariant?: PaginationVariant;
-	/** Real links instead of buttons — pages are addresses. */
-	pageHref?: (page: number) => string;
-	linkAs?: ElementType;
-	/** Replaces the line saying which rows show ("11–20 of 41"), or false to drop it. */
-	rangeLabel?: ReactNode | false;
-	/** Wording for the rows-per-page control. */
-	rowsPerPageLabel?: string;
+  /**
+   * Items on one page. The component pages what it is given and holds the page
+   * itself, so a list is never an unbounded scroll by accident.
+   */
+  rowsPerPage?: number;
+  /**
+   * Turns on the rows-per-page control, with these choices. Off by default: it is an
+   * admin affordance, and every change re-runs the query at a size the reader picked —
+   * worth it for a dense back-office table, noise on a public list.
+   */
+  rowsPerPageOptions?: number[];
+  /**
+   * Takes the page over, for a server that pages: pass the current page and only
+   * that page's items, and the slicing stops. Needs `totalRows` for the count.
+   */
+  page?: number;
+  /**
+   * Total items across every page — the standard offset-paging answer, and what
+   * page numbers need. Leave it out when the API does not return a count (a
+   * `has_next` flag instead, as GitHub and Stripe do) and pass `hasNextPage`: the
+   * control drops to Previous/Next, and the server is spared a COUNT over the
+   * whole filtered set.
+   */
+  totalRows?: number;
+  /** Whether another page exists, for an API that reports no total. */
+  hasNextPage?: boolean;
+  onPageChange?: (page: number) => void;
+  /**
+   * A new page size also returns to page one — page four of a ten-a-page list is
+   * off the end at fifty — and the host does both in one update. `onPageChange` is
+   * not fired beside it, because a host that writes the size and the page to the
+   * same place would apply the second over the first and lose it.
+   */
+  onRowsPerPageChange?: (rowsPerPage: number) => void;
+  /**
+   * Which shape the page control takes — see the Pagination block. The bar defaults
+   * to `summary`, which next to the range line means two chevrons: the count
+   * already says where you are, so the control only has to move you.
+   */
+  paginationVariant?: PaginationVariant;
+  /** Real links instead of buttons — pages are addresses. */
+  pageHref?: (page: number) => string;
+  linkAs?: ElementType;
+  /** Replaces the line saying which rows show ("11–20 of 41"), or false to drop it. */
+  rangeLabel?: ReactNode | false;
+  /** Wording for the rows-per-page control. */
+  rowsPerPageLabel?: string;
 }
 
 export interface Paging<Item> {
-	page: number;
-	/** False when the API reported no total, so page numbers cannot be drawn. */
-	totalKnown: boolean;
-	pageCount: number;
-	perPage: number;
-	/** The items for the current page — already sliced, or handed over untouched. */
-	visible: Item[];
-	total: number;
-	from: number;
-	to: number;
-	setPage: (page: number) => void;
-	setPerPage: (perPage: number) => void;
+  page: number;
+  /** False when the API reported no total, so page numbers cannot be drawn. */
+  totalKnown: boolean;
+  pageCount: number;
+  perPage: number;
+  /** The items for the current page — already sliced, or handed over untouched. */
+  visible: Item[];
+  total: number;
+  from: number;
+  to: number;
+  setPage: (page: number) => void;
+  setPerPage: (perPage: number) => void;
 }
 
 /**
@@ -84,158 +84,158 @@ export interface Paging<Item> {
 
 /* Grouped digits in a fixed locale ("1,001–1,010 of 12,500"), the same on server and browser. */
 const formatCount = (count: number) =>
-	formatNumberWithLocale(count, { locale: "en-US" });
+  formatNumberWithLocale(count, { locale: "en-US" });
 
 export function usePaging<Item>(
-	items: Item[],
-	{
-		page,
-		totalRows,
-		hasNextPage,
-		rowsPerPage = 10,
-		onPageChange,
-		onRowsPerPageChange,
-	}: PagingProps,
+  items: Item[],
+  {
+    page,
+    totalRows,
+    hasNextPage,
+    rowsPerPage = 10,
+    onPageChange,
+    onRowsPerPageChange,
+  }: PagingProps,
 ): Paging<Item> {
-	const [ownPage, setOwnPage] = useState(1);
-	const [ownPerPage, setOwnPerPage] = useState(rowsPerPage);
+  const [ownPage, setOwnPage] = useState(1);
+  const [ownPerPage, setOwnPerPage] = useState(rowsPerPage);
 
-	const controlled = page !== undefined;
-	const perPage = onRowsPerPageChange ? rowsPerPage : ownPerPage;
-	/* Uncontrolled, the whole list is here, so the count is free. Controlled, only
+  const controlled = page !== undefined;
+  const perPage = onRowsPerPageChange ? rowsPerPage : ownPerPage;
+  /* Uncontrolled, the whole list is here, so the count is free. Controlled, only
 	   the server can say — and it may not. */
-	const totalKnown = !controlled || totalRows !== undefined;
-	const total = totalRows ?? (controlled ? 0 : items.length);
-	const pageCount = totalKnown
-		? Math.max(1, Math.ceil(total / Math.max(perPage, 1)))
-		: /* Unknown: one page past here if the server says there is one, which is
+  const totalKnown = !controlled || totalRows !== undefined;
+  const total = totalRows ?? (controlled ? 0 : items.length);
+  const pageCount = totalKnown
+    ? Math.max(1, Math.ceil(total / Math.max(perPage, 1)))
+    : /* Unknown: one page past here if the server says there is one, which is
 		     all Previous/Next needs to know. */
-			page + (hasNextPage ? 1 : 0);
-	/* A filter that shrinks the list can leave the page past the end, and an empty
+      page + (hasNextPage ? 1 : 0);
+  /* A filter that shrinks the list can leave the page past the end, and an empty
 	   table with "page 7 of 3" under it is a bug the reader cannot fix. */
-	const current = clampNumber(controlled ? page : ownPage, {
-		min: 1,
-		max: pageCount,
-	});
+  const current = clampNumber(controlled ? page : ownPage, {
+    min: 1,
+    max: pageCount,
+  });
 
-	const visible = controlled
-		? items
-		: items.slice((current - 1) * perPage, current * perPage);
+  const visible = controlled
+    ? items
+    : items.slice((current - 1) * perPage, current * perPage);
 
-	return {
-		page: current,
-		totalKnown,
-		pageCount,
-		perPage,
-		visible,
-		total,
-		from: !totalKnown || total > 0 ? (current - 1) * perPage + 1 : 0,
-		to: controlled
-			? (current - 1) * perPage + items.length
-			: Math.min(current * perPage, total),
-		setPage: (next) => {
-			if (!controlled) setOwnPage(next);
-			onPageChange?.(next);
-		},
-		setPerPage: (next) => {
-			/* One event, one callback. A host that owns the size owns the page with it,
+  return {
+    page: current,
+    totalKnown,
+    pageCount,
+    perPage,
+    visible,
+    total,
+    from: !totalKnown || total > 0 ? (current - 1) * perPage + 1 : 0,
+    to: controlled
+      ? (current - 1) * perPage + items.length
+      : Math.min(current * perPage, total),
+    setPage: (next) => {
+      if (!controlled) setOwnPage(next);
+      onPageChange?.(next);
+    },
+    setPerPage: (next) => {
+      /* One event, one callback. A host that owns the size owns the page with it,
 			   and firing both would make a host that writes them to the same place
 			   apply the second over the first. */
-			if (onRowsPerPageChange) {
-				onRowsPerPageChange(next);
-				return;
-			}
-			setOwnPerPage(next);
-			/* Page four of a ten-a-page list is off the end at fifty a page. */
-			setOwnPage(1);
-			onPageChange?.(1);
-		},
-	};
+      if (onRowsPerPageChange) {
+        onRowsPerPageChange(next);
+        return;
+      }
+      setOwnPerPage(next);
+      /* Page four of a ten-a-page list is off the end at fifty a page. */
+      setOwnPage(1);
+      onPageChange?.(1);
+    },
+  };
 }
 
 export interface PageBarProps<Item> extends PagingProps {
-	paging: Paging<Item>;
-	/** Names the pagination landmark — say what is being paged. */
-	label: string;
-	size?: PaginationSize;
-	/** Density classes from the host, so the bar matches what it sits under. */
-	className?: string;
+  paging: Paging<Item>;
+  /** Names the pagination landmark — say what is being paged. */
+  label: string;
+  size?: PaginationSize;
+  /** Density classes from the host, so the bar matches what it sits under. */
+  className?: string;
 }
 
 /** The bar under a paged list: the count, the rows-per-page control, the pages. */
 export function PageBar<Item>({
-	paging,
-	label,
-	size = "sm",
-	paginationVariant = "summary",
-	rowsPerPageOptions = [],
-	rangeLabel,
-	rowsPerPageLabel = "Rows per page",
-	pageHref,
-	linkAs,
-	className,
+  paging,
+  label,
+  size = "sm",
+  paginationVariant = "summary",
+  rowsPerPageOptions = [],
+  rangeLabel,
+  rowsPerPageLabel = "Rows per page",
+  pageHref,
+  linkAs,
+  className,
 }: PageBarProps<Item>) {
-	/* A rowsPerPage the options do not list would leave the control showing a
+  /* A rowsPerPage the options do not list would leave the control showing a
 	   number the list is not using, so the current value always earns a slot. */
-	const options = rowsPerPageOptions.includes(paging.perPage)
-		? rowsPerPageOptions
-		: [...rowsPerPageOptions, paging.perPage].sort((a, b) => a - b);
+  const options = rowsPerPageOptions.includes(paging.perPage)
+    ? rowsPerPageOptions
+    : [...rowsPerPageOptions, paging.perPage].sort((a, b) => a - b);
 
-	return (
-		/* Wrap rather than stack: the count and a pair of chevrons fit on one line at
+  return (
+    /* Wrap rather than stack: the count and a pair of chevrons fit on one line at
 		   almost any width, and a bar that stacks the moment it is narrow wastes a row
 		   for nothing. Whatever wraps keeps its side — the pages stay at the end. */
-		<div
-			data-slot="page-bar"
-			className={cn(
-				"flex flex-wrap items-center justify-between gap-x-4 gap-y-2",
-				className,
-			)}
-		>
-			<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
-				{rowsPerPageOptions.length > 0 && (
-					<span data-slot="page-bar-rows" className="flex items-center gap-1.5">
-						{rowsPerPageLabel}
-						{/* The blocks-tier Dropdown, not a native select: this sits in a bar
+    <div
+      data-slot="page-bar"
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-x-4 gap-y-2",
+        className,
+      )}
+    >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
+        {rowsPerPageOptions.length > 0 && (
+          <span data-slot="page-bar-rows" className="flex items-center gap-1.5">
+            {rowsPerPageLabel}
+            {/* The blocks-tier Dropdown, not a native select: this sits in a bar
 						    rather than a form, and the panel needs the top layer to escape
 						    the table's own scroll box. */}
-						<Dropdown
-							aria-label={rowsPerPageLabel}
-							size="xs"
-							align="start"
-							value={String(paging.perPage)}
-							onValueChange={(next) => paging.setPerPage(Number(next))}
-							items={options.map((option) => ({
-								value: String(option),
-								label: String(option),
-							}))}
-						/>
-					</span>
-				)}
-				{rangeLabel === false ? null : (
-					<p data-slot="page-bar-count" className="tabular-nums">
-						{rangeLabel ??
-							(paging.totalKnown
-								? `${formatCount(paging.from)}\u2013${formatCount(paging.to)} of ${formatCount(paging.total)}`
-								: `${formatCount(paging.from)}\u2013${formatCount(paging.to)}`)}
-					</p>
-				)}
-			</div>
+            <Dropdown
+              aria-label={rowsPerPageLabel}
+              size="xs"
+              align="start"
+              value={String(paging.perPage)}
+              onValueChange={(next) => paging.setPerPage(Number(next))}
+              items={options.map((option) => ({
+                value: String(option),
+                label: String(option),
+              }))}
+            />
+          </span>
+        )}
+        {rangeLabel === false ? null : (
+          <p data-slot="page-bar-count" className="tabular-nums">
+            {rangeLabel ??
+              (paging.totalKnown
+                ? `${formatCount(paging.from)}\u2013${formatCount(paging.to)} of ${formatCount(paging.total)}`
+                : `${formatCount(paging.from)}\u2013${formatCount(paging.to)}`)}
+          </p>
+        )}
+      </div>
 
-			<Pagination
-				page={paging.page}
-				pageCount={paging.pageCount}
-				/* Numbers need a page count; without one they would be invented. */
-				variant={paging.totalKnown ? paginationVariant : "summary"}
-				size={size}
-				label={label}
-				/* The bar already carries the count, so the control keeps to the pages. */
-				hideSummary
-				className="ms-auto"
-				{...(pageHref
-					? { href: pageHref, linkAs }
-					: { onPageChange: paging.setPage })}
-			/>
-		</div>
-	);
+      <Pagination
+        page={paging.page}
+        pageCount={paging.pageCount}
+        /* Numbers need a page count; without one they would be invented. */
+        variant={paging.totalKnown ? paginationVariant : "summary"}
+        size={size}
+        label={label}
+        /* The bar already carries the count, so the control keeps to the pages. */
+        hideSummary
+        className="ms-auto"
+        {...(pageHref
+          ? { href: pageHref, linkAs }
+          : { onPageChange: paging.setPage })}
+      />
+    </div>
+  );
 }

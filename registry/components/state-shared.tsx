@@ -1,11 +1,11 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
-	LIVE_ROLES,
-	RADII,
-	type Live,
-	type Radius,
-	type Size,
+  LIVE_ROLES,
+  RADII,
+  type Live,
+  type Radius,
+  type Size,
 } from "@/lib/utils/scales";
 
 export type StateSize = Size;
@@ -25,89 +25,89 @@ export type StateLive = Live;
 /* Two gaps, not one: `gap` separates the media, the words and the actions, while
    `textGap` keeps the title and description reading as one paragraph. */
 export const STATE_SIZES: Record<
-	StateSize,
-	{ box: string; gap: string; textGap: string; title: string; body: string }
+  StateSize,
+  { box: string; gap: string; textGap: string; title: string; body: string }
 > = {
-	xs: {
-		box: "p-3",
-		gap: "gap-2",
-		textGap: "gap-1",
-		title: "text-sm",
-		body: "text-xs",
-	},
-	sm: {
-		box: "p-4",
-		gap: "gap-3",
-		textGap: "gap-1",
-		title: "text-base",
-		body: "text-sm",
-	},
-	md: {
-		box: "p-6",
-		gap: "gap-4",
-		textGap: "gap-1.5",
-		title: "text-lg",
-		body: "text-sm",
-	},
-	lg: {
-		box: "p-8",
-		gap: "gap-5",
-		textGap: "gap-2",
-		title: "text-xl",
-		body: "text-base",
-	},
-	xl: {
-		box: "p-10",
-		gap: "gap-6",
-		textGap: "gap-2",
-		title: "text-2xl",
-		body: "text-base",
-	},
-	"2xl": {
-		box: "p-12",
-		gap: "gap-7",
-		textGap: "gap-2.5",
-		title: "text-3xl",
-		body: "text-lg",
-	},
-	"3xl": {
-		box: "p-16",
-		gap: "gap-8",
-		textGap: "gap-3",
-		title: "text-4xl",
-		body: "text-lg",
-	},
+  xs: {
+    box: "p-3",
+    gap: "gap-2",
+    textGap: "gap-1",
+    title: "text-sm",
+    body: "text-xs",
+  },
+  sm: {
+    box: "p-4",
+    gap: "gap-3",
+    textGap: "gap-1",
+    title: "text-base",
+    body: "text-sm",
+  },
+  md: {
+    box: "p-6",
+    gap: "gap-4",
+    textGap: "gap-1.5",
+    title: "text-lg",
+    body: "text-sm",
+  },
+  lg: {
+    box: "p-8",
+    gap: "gap-5",
+    textGap: "gap-2",
+    title: "text-xl",
+    body: "text-base",
+  },
+  xl: {
+    box: "p-10",
+    gap: "gap-6",
+    textGap: "gap-2",
+    title: "text-2xl",
+    body: "text-base",
+  },
+  "2xl": {
+    box: "p-12",
+    gap: "gap-7",
+    textGap: "gap-2.5",
+    title: "text-3xl",
+    body: "text-lg",
+  },
+  "3xl": {
+    box: "p-16",
+    gap: "gap-8",
+    textGap: "gap-3",
+    title: "text-4xl",
+    body: "text-lg",
+  },
 };
 
 const VARIANTS: Record<StateVariant, string> = {
-	plain: "",
-	outline: "border border-border",
-	dashed: "border border-dashed border-border",
+  plain: "",
+  outline: "border border-border",
+  dashed: "border border-dashed border-border",
 };
 
 export interface StatePanelProps extends Omit<ComponentProps<"div">, "title"> {
-	/** Icon, spinner or illustration above the title. Size it to the panel's size. */
-	media?: ReactNode;
-	title?: ReactNode;
-	/**
-	 * Promotes the title into a real heading, putting it in the outline a screen
-	 * reader navigates by. Set it when the panel is the page or the section and
-	 * nothing else heads it; leave it unset inside a section that already has a
-	 * heading, or every empty list adds another entry to that outline.
-	 */
-	headingLevel?: StateHeadingLevel;
-	description?: ReactNode;
-	/** Buttons or links under the description. */
-	actions?: ReactNode;
-	size?: StateSize;
-	variant?: StateVariant;
-	radius?: StateRadius;
-	/**
-	 * Announcement behaviour. Keep "off" when the panel is already on the page at
-	 * load — a live region there announces nothing. Use "polite" when it replaces
-	 * content after a fetch, "assertive" only when it interrupts a task.
-	 */
-	live?: StateLive;
+  /** Icon, spinner or illustration above the title. Size it to the panel's size. */
+  media?: ReactNode;
+  title?: ReactNode;
+  /**
+   * Promotes the title into a real heading, putting it in the outline a screen
+   * reader navigates by. Set it when the panel is the page or the section and
+   * nothing else heads it; leave it unset inside a section that already has a
+   * heading, or every empty list adds another entry to that outline.
+   */
+  headingLevel?: StateHeadingLevel;
+  description?: ReactNode;
+  /** Buttons or links under the description. */
+  actions?: ReactNode;
+  size?: StateSize;
+  variant?: StateVariant;
+  radius?: StateRadius;
+  /**
+   * Announcement behaviour. Keep "off" when the panel is already on the page at
+   * load — a live region there announces nothing. Use "polite" when it replaces
+   * content after a fetch, "assertive" only when it interrupts a task.
+   */
+  live?: StateLive;
 }
 
 /**
@@ -116,71 +116,71 @@ export interface StatePanelProps extends Omit<ComponentProps<"div">, "title"> {
  * the seam that keeps the three from drifting apart.
  */
 export function StatePanel({
-	media,
-	title,
-	headingLevel,
-	description,
-	actions,
-	size = "md",
-	variant = "plain",
-	radius = "lg",
-	live = "off",
-	className,
-	children,
-	...props
+  media,
+  title,
+  headingLevel,
+  description,
+  actions,
+  size = "md",
+  variant = "plain",
+  radius = "lg",
+  live = "off",
+  className,
+  children,
+  ...props
 }: StatePanelProps) {
-	const sizes = STATE_SIZES[size];
-	const Title = headingLevel ? (`h${headingLevel}` as const) : "p";
+  const sizes = STATE_SIZES[size];
+  const Title = headingLevel ? (`h${headingLevel}` as const) : "p";
 
-	return (
-		<div
-			data-slot="state-panel"
-			role={LIVE_ROLES[live]}
-			className={cn(
-				"flex flex-col",
-				/* Always centered and full width: a panel standing in for content
+  return (
+    <div
+      data-slot="state-panel"
+      role={LIVE_ROLES[live]}
+      className={cn(
+        "flex flex-col",
+        /* Always centered and full width: a panel standing in for content
 				   fills the region it replaces, and every real one centers. */
-				"items-center text-center",
-				sizes.box,
-				sizes.gap,
-				VARIANTS[variant],
-				variant !== "plain" && RADII[radius],
-				className,
-			)}
-			{...props}
-		>
-			{media}
-			{(title || description) && (
-				<div className={cn("flex flex-col items-center", sizes.textGap)}>
-					{title && (
-						<Title
-							data-slot="state-panel-title"
-							className={cn("font-semibold text-heading", sizes.title)}
-						>
-							{title}
-						</Title>
-					)}
-					{description && (
-						/* Capped for readability — a centered line running the full width
+        "items-center text-center",
+        sizes.box,
+        sizes.gap,
+        VARIANTS[variant],
+        variant !== "plain" && RADII[radius],
+        className,
+      )}
+      {...props}
+    >
+      {media}
+      {(title || description) && (
+        <div className={cn("flex flex-col items-center", sizes.textGap)}>
+          {title && (
+            <Title
+              data-slot="state-panel-title"
+              className={cn("font-semibold text-heading", sizes.title)}
+            >
+              {title}
+            </Title>
+          )}
+          {description && (
+            /* Capped for readability — a centered line running the full width
 						   of a table or grid is hard to track back to. */
-						<p
-							data-slot="state-panel-description"
-							className={cn("max-w-[46ch] text-muted", sizes.body)}
-						>
-							{description}
-						</p>
-					)}
-				</div>
-			)}
-			{children}
-			{actions && (
-				<div
-					data-slot="state-panel-actions"
-					className="flex flex-wrap items-center justify-center gap-2"
-				>
-					{actions}
-				</div>
-			)}
-		</div>
-	);
+            <p
+              data-slot="state-panel-description"
+              className={cn("max-w-[46ch] text-muted", sizes.body)}
+            >
+              {description}
+            </p>
+          )}
+        </div>
+      )}
+      {children}
+      {actions && (
+        <div
+          data-slot="state-panel-actions"
+          className="flex flex-wrap items-center justify-center gap-2"
+        >
+          {actions}
+        </div>
+      )}
+    </div>
+  );
 }
