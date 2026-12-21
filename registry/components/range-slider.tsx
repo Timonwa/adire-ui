@@ -136,6 +136,8 @@ export interface RangeSliderProps extends Omit<
   /** Adornments inside each typed field — a currency sign, a unit. */
   fieldStart?: ReactNode;
   fieldEnd?: ReactNode;
+  /** Submits both bounds with a form under this name, low then high: `FormData.getAll(name)`. */
+  name?: string;
 }
 
 /**
@@ -160,6 +162,7 @@ export function RangeSlider({
   fieldLabels = { low: "Minimum", high: "Maximum" },
   fieldStart,
   fieldEnd,
+  name,
   className,
   ...props
 }: RangeSliderProps) {
@@ -315,6 +318,12 @@ export function RangeSlider({
       >
         {formatValue(low)} – {formatValue(high)}
       </output>
+      {name !== undefined && (
+        <>
+          <input type="hidden" name={name} value={low} />
+          <input type="hidden" name={name} value={high} />
+        </>
+      )}
 
       <div
         ref={trackRef}

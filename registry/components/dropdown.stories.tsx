@@ -511,3 +511,32 @@ export const RefReachesTheTrigger: Story = {
     await expect(trigger).toHaveFocus();
   },
 };
+
+/** Given a `name`, the selected value is submitted with the form, like a native select. */
+export const SubmitsWithAForm: Story = {
+  render: (args) => (
+    <form aria-label="Sort">
+      <Dropdown {...args} name="sort" />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const form = within(canvasElement).getByRole("form");
+    await expect(new FormData(form as HTMLFormElement).get("sort")).toBe(
+      "newest",
+    );
+  },
+};
+
+/** A disabled dropdown submits nothing, as a disabled native field doesn't. */
+export const DisabledSubmitsNothing: Story = {
+  args: { disabled: true },
+  render: (args) => (
+    <form aria-label="Sort">
+      <Dropdown {...args} name="sort" />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const form = within(canvasElement).getByRole("form");
+    await expect(new FormData(form as HTMLFormElement).get("sort")).toBeNull();
+  },
+};

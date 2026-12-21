@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
-import { expect, within } from "storybook/test";
+import { useRef, useState } from "react";
+import { expect, userEvent, within } from "storybook/test";
+import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
 import { Dropdown, type DropdownSize } from "@/ui/components/dropdown";
 import { Field } from "@/ui/components/field";
 import { SIZES } from "@/lib/utils/scales";
@@ -147,5 +149,88 @@ export const LabelIsTiedToTheControl: Story = {
     const control = canvas.getByRole("combobox");
     const label = canvasElement.querySelector("label");
     await expect(label).toHaveAttribute("for", control.id);
+  },
+};
+
+const PALETTES = [
+  { value: "indigo", label: "Indigo" },
+  { value: "kola", label: "Kola brown" },
+];
+
+/* A plain <form>, no form library: it reads FormData, sets errors, and focuses the
+   first invalid field through its ref — the same contract every form library uses. */
+function ValidatedForm() {
+  const [errors, setErrors] = useState<{ name?: string; palette?: string }>({});
+  const [palette, setPalette] = useState("");
+  const nameRef = useRef<HTMLInputElement>(null);
+  const paletteRef = useRef<HTMLButtonElement>(null);
+  return (
+    <form
+      aria-label="Publish a palette"
+      noValidate
+      className="flex w-80 flex-col gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const next = {
+          name: String(data.get("name") ?? "").trim()
+            ? undefined
+            : "Give the palette a name.",
+          palette: data.get("palette") ? undefined : "Choose a base palette.",
+        };
+        setErrors(next);
+        if (next.name) nameRef.current?.focus();
+        else if (next.palette) paletteRef.current?.focus();
+      }}
+    >
+      <Input
+        ref={nameRef}
+        name="name"
+        label="Palette name"
+        error={errors.name}
+        onChange={() =>
+          setErrors((current) => ({ ...current, name: undefined }))
+        }
+      />
+      <Field label="Base palette" error={errors.palette}>
+        <Dropdown
+          ref={paletteRef}
+          name="palette"
+          aria-label="Base palette"
+          items={PALETTES}
+          value={palette}
+          onValueChange={(next) => {
+            setPalette(next);
+            setErrors((current) => ({ ...current, palette: undefined }));
+          }}
+        />
+      </Field>
+      <Button type="submit">Publish</Button>
+    </form>
+  );
+}
+
+/**
+ * Submitting shows each error and focuses the first invalid field; fixing a field
+ * clears its error. Any form library builds on the same props: name, value, a
+ * change callback, ref and error.
+ */
+export const ValidatedWithAPlainForm: Story = {
+  render: () => <ValidatedForm />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const name = canvas.getByRole("textbox", { name: "Palette name" });
+
+    await userEvent.click(canvas.getByRole("button", { name: "Publish" }));
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await expect(canvas.getByText("Choose a base palette.")).toBeVisible();
+    await expect(name).toHaveFocus();
+
+    await userEvent.type(name, "Adire blue");
+    await expect(name).not.toHaveAttribute("aria-invalid");
+    await userEvent.click(canvas.getByRole("button", { name: "Publish" }));
+    await expect(
+      canvas.getByRole("combobox", { name: "Base palette" }),
+    ).toHaveFocus();
   },
 };

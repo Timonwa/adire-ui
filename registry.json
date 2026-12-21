@@ -2029,7 +2029,12 @@
       "type": "registry:item",
       "title": "Field \u2014 Storybook story",
       "description": "Optional: the Field story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": ["@adire/dropdown", "@adire/field"],
+      "registryDependencies": [
+        "@adire/button",
+        "@adire/dropdown",
+        "@adire/field",
+        "@adire/input"
+      ],
       "files": [
         {
           "path": "registry/components/field.stories.tsx",
