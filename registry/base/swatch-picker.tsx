@@ -3,12 +3,12 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
-	FOCUS_RING,
-	SWATCHES,
-	SWATCH_TOKENS,
-	type Size,
-	type SwatchKey,
-	type SwatchToken,
+  FOCUS_RING,
+  SWATCHES,
+  SWATCH_TOKENS,
+  type Size,
+  type SwatchKey,
+  type SwatchToken,
 } from "@/lib/utils/scales";
 
 export type SwatchSize = Size;
@@ -21,28 +21,28 @@ export type { SwatchKey, SwatchToken };
 /* Dot size plus padding, so every size clears the 24px target minimum
    (WCAG 2.5.8) even when the visible dot is smaller. */
 const SIZES: Record<SwatchSize, string> = {
-	xs: "size-4 p-1",
-	sm: "size-5 p-0.5",
-	md: "size-6 p-0.5",
-	lg: "size-7",
-	xl: "size-8",
-	"2xl": "size-10",
-	"3xl": "size-12",
+  xs: "size-4 p-1",
+  sm: "size-5 p-0.5",
+  md: "size-6 p-0.5",
+  lg: "size-7",
+  xl: "size-8",
+  "2xl": "size-10",
+  "3xl": "size-12",
 };
 
 export interface SwatchPickerProps extends Omit<
-	ComponentProps<"div">,
-	"onChange"
+  ComponentProps<"div">,
+  "onChange"
 > {
-	/** Group name for assistive tech ("Label color"). */
-	label: string;
-	/** The selected swatch's key ("teal"); "" when none. */
-	value?: SwatchKey | "";
-	/** Picked key, or "" when the selected swatch is toggled off. */
-	onValueChange: (value: SwatchKey | "") => void;
-	size?: SwatchSize;
-	/** Override a swatch's accessible name (e.g. localized hue names). */
-	getSwatchLabel?: (label: string) => string;
+  /** Group name for assistive tech ("Label color"). */
+  label: string;
+  /** The selected swatch's key ("teal"); "" when none. */
+  value?: SwatchKey | "";
+  /** Picked key, or "" when the selected swatch is toggled off. */
+  onValueChange: (value: SwatchKey | "") => void;
+  size?: SwatchSize;
+  /** Override a swatch's accessible name (e.g. localized hue names). */
+  getSwatchLabel?: (label: string) => string;
 }
 
 /**
@@ -51,46 +51,46 @@ export interface SwatchPickerProps extends Omit<
  * `SWATCH_TOKENS[key]`. Clicking the selected swatch again clears it.
  */
 export function SwatchPicker({
-	label,
-	value = "",
-	onValueChange,
-	size = "md",
-	getSwatchLabel,
-	className,
-	...props
+  label,
+  value = "",
+  onValueChange,
+  size = "md",
+  getSwatchLabel,
+  className,
+  ...props
 }: SwatchPickerProps) {
-	return (
-		<div
-			data-slot="swatch-picker"
-			role="group"
-			aria-label={label}
-			className={cn("flex flex-wrap items-center gap-2", className)}
-			{...props}
-		>
-			{SWATCHES.map((swatch) => {
-				const selected = value === swatch.key;
-				return (
-					<button
-						data-slot="swatch-picker-item"
-						key={swatch.key}
-						type="button"
-						aria-pressed={selected}
-						aria-label={getSwatchLabel?.(swatch.label) ?? swatch.label}
-						onClick={() => onValueChange(selected ? "" : swatch.key)}
-						style={{ backgroundColor: swatch.token }}
-						className={cn(
-							/* ring-inset gives light swatches a detectable boundary —
+  return (
+    <div
+      data-slot="swatch-picker"
+      role="group"
+      aria-label={label}
+      className={cn("flex flex-wrap items-center gap-2", className)}
+      {...props}
+    >
+      {SWATCHES.map((swatch) => {
+        const selected = value === swatch.key;
+        return (
+          <button
+            data-slot="swatch-picker-item"
+            key={swatch.key}
+            type="button"
+            aria-pressed={selected}
+            aria-label={getSwatchLabel?.(swatch.label) ?? swatch.label}
+            onClick={() => onValueChange(selected ? "" : swatch.key)}
+            style={{ backgroundColor: swatch.token }}
+            className={cn(
+              /* ring-inset gives light swatches a detectable boundary —
 							   the lightest tint alone is ~2.4:1 on a light background. */
-							"box-content rounded-full ring-1 ring-border-strong ring-inset transition-[box-shadow,transform] duration-fast",
-							SIZES[size],
-							FOCUS_RING,
-							selected
-								? "ring-2 ring-border-focus ring-offset-2 ring-offset-bg"
-								: "hover:scale-110",
-						)}
-					/>
-				);
-			})}
-		</div>
-	);
+              "box-content rounded-full ring-1 ring-border-strong ring-inset transition-[box-shadow,transform] duration-fast",
+              SIZES[size],
+              FOCUS_RING,
+              selected
+                ? "ring-2 ring-border-focus ring-offset-2 ring-offset-bg"
+                : "hover:scale-110",
+            )}
+          />
+        );
+      })}
+    </div>
+  );
 }

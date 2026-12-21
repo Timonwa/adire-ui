@@ -13,32 +13,32 @@ import { formatNumberWithLocale } from "@/lib/utils/number";
 export type DataTableTitleLevel = "h2" | "h3" | "h4";
 
 export interface DataTableListLabels {
-	clearAll: string;
-	noMatchesTitle: string;
-	noMatchesDescription: string;
-	clearSearchAndFilters: string;
-	/** Announced after the list changes, so a screen reader hears the outcome. */
-	results: (count: string) => string;
+  clearAll: string;
+  noMatchesTitle: string;
+  noMatchesDescription: string;
+  clearSearchAndFilters: string;
+  /** Announced after the list changes, so a screen reader hears the outcome. */
+  results: (count: string) => string;
 }
 
 export const DEFAULT_LIST_LABELS: DataTableListLabels = {
-	clearAll: "Clear all",
-	noMatchesTitle: "Nothing matches",
-	noMatchesDescription: "Try another search or filter, or clear them.",
-	clearSearchAndFilters: "Clear search and filters",
-	results: (count) => `${count} results`,
+  clearAll: "Clear all",
+  noMatchesTitle: "Nothing matches",
+  noMatchesDescription: "Try another search or filter, or clear them.",
+  clearSearchAndFilters: "Clear search and filters",
+  results: (count) => `${count} results`,
 };
 
 /** The list result the parts read, with the page's data already handed over. */
 export type DataTableListControls = UseListControlsResult<string>;
 
 export interface DataTableToolbarProps {
-	list: DataTableListControls;
-	title?: string;
-	titleAs?: DataTableTitleLevel;
-	/** The controls, in order. Leave it out for search and the filter menu. */
-	children?: ReactNode;
-	className?: string;
+  list: DataTableListControls;
+  title?: string;
+  titleAs?: DataTableTitleLevel;
+  /** The controls, in order. Leave it out for search and the filter menu. */
+  children?: ReactNode;
+  className?: string;
 }
 
 /**
@@ -48,209 +48,209 @@ export interface DataTableToolbarProps {
  * empty, so a search box never vanishes mid-typing. Controls wrap when space runs out.
  */
 export function DataTableToolbar({
-	list,
-	title,
-	titleAs: Title = "h2",
-	children,
-	className,
+  list,
+  title,
+  titleAs: Title = "h2",
+  children,
+  className,
 }: DataTableToolbarProps) {
-	const controls = children ?? (
-		<>
-			<DataTableSearch list={list} />
-			<DataTableFilterMenu list={list} />
-		</>
-	);
-	const hasDefaults =
-		children !== undefined ||
-		Boolean(list.search) ||
-		list.filters.length > 0 ||
-		list.sort.options.length > 0;
-	if (!title && !hasDefaults) return null;
+  const controls = children ?? (
+    <>
+      <DataTableSearch list={list} />
+      <DataTableFilterMenu list={list} />
+    </>
+  );
+  const hasDefaults =
+    children !== undefined ||
+    Boolean(list.search) ||
+    list.filters.length > 0 ||
+    list.sort.options.length > 0;
+  if (!title && !hasDefaults) return null;
 
-	return (
-		<div
-			data-slot="data-table-toolbar"
-			className={cn("@container flex flex-wrap items-center gap-2", className)}
-		>
-			{title && (
-				<Title className="me-auto font-semibold text-heading text-lg">
-					{title}
-				</Title>
-			)}
-			{controls}
-		</div>
-	);
+  return (
+    <div
+      data-slot="data-table-toolbar"
+      className={cn("@container flex flex-wrap items-center gap-2", className)}
+    >
+      {title && (
+        <Title className="me-auto font-semibold text-heading text-lg">
+          {title}
+        </Title>
+      )}
+      {controls}
+    </div>
+  );
 }
 
 export interface DataTablePartProps {
-	list: DataTableListControls;
-	className?: string;
+  list: DataTableListControls;
+  className?: string;
 }
 
 /** The list's search box, as a search landmark; Enter submits. Nothing when the list has no search. */
 export function DataTableSearch({ list, className }: DataTablePartProps) {
-	const { search } = list;
-	if (!search) return null;
-	return (
-		<form
-			data-slot="data-table-search"
-			role="search"
-			className={cn("w-full @lg:w-80", className)}
-			onSubmit={(event) => {
-				event.preventDefault();
-				search.submit();
-			}}
-		>
-			<SearchInput
-				aria-label={search.label}
-				placeholder={search.placeholder}
-				maxLength={search.maxLength}
-				size="sm"
-				value={search.draft}
-				onChange={(event) => search.onValueChange(event.target.value)}
-				onClear={search.clear}
-			/>
-		</form>
-	);
+  const { search } = list;
+  if (!search) return null;
+  return (
+    <form
+      data-slot="data-table-search"
+      role="search"
+      className={cn("w-full @lg:w-80", className)}
+      onSubmit={(event) => {
+        event.preventDefault();
+        search.submit();
+      }}
+    >
+      <SearchInput
+        aria-label={search.label}
+        placeholder={search.placeholder}
+        maxLength={search.maxLength}
+        size="sm"
+        value={search.draft}
+        onChange={(event) => search.onValueChange(event.target.value)}
+        onClear={search.clear}
+      />
+    </form>
+  );
 }
 
 /** Every filter and the sort in one panel behind an icon button. Nothing when the list has neither. */
 export function DataTableFilterMenu({ list }: DataTablePartProps) {
-	const { filters, sort } = list;
-	if (filters.length === 0 && sort.options.length === 0) return null;
-	return (
-		<ListFilterMenu
-			filters={filters}
-			sort={sort.options.length > 0 ? toMenuSort(sort) : undefined}
-			isDirty={list.isDirty}
-			onReset={list.reset}
-			busy={list.isPending}
-		/>
-	);
+  const { filters, sort } = list;
+  if (filters.length === 0 && sort.options.length === 0) return null;
+  return (
+    <ListFilterMenu
+      filters={filters}
+      sort={sort.options.length > 0 ? toMenuSort(sort) : undefined}
+      isDirty={list.isDirty}
+      onReset={list.reset}
+      busy={list.isPending}
+    />
+  );
 }
 
 export interface DataTableFilterProps extends DataTablePartProps {
-	/** The key of the filter to show, as configured in `useListControls`. */
-	filter: string;
+  /** The key of the filter to show, as configured in `useListControls`. */
+  filter: string;
 }
 
 /** One filter behind a button carrying its name, for a toolbar that shows each filter on its own. */
 export function DataTableFilter({ list, filter: key }: DataTableFilterProps) {
-	const filter = list.filters.find((entry) => entry.key === key);
-	if (!filter) return null;
-	const applied = list.activeFilters.filter((entry) => entry.key === key);
-	return (
-		<ListFilterMenu
-			trigger="text"
-			label={filter.label}
-			filters={[filter]}
-			isDirty={applied.length > 0}
-			/* A single-choice filter has one chip, whose removal restores its default. */
-			onReset={() =>
-				filter.multiple ? filter.onValueChange([]) : applied[0]?.remove()
-			}
-			busy={list.isPending}
-		/>
-	);
+  const filter = list.filters.find((entry) => entry.key === key);
+  if (!filter) return null;
+  const applied = list.activeFilters.filter((entry) => entry.key === key);
+  return (
+    <ListFilterMenu
+      trigger="text"
+      label={filter.label}
+      filters={[filter]}
+      isDirty={applied.length > 0}
+      /* A single-choice filter has one chip, whose removal restores its default. */
+      onReset={() =>
+        filter.multiple ? filter.onValueChange([]) : applied[0]?.remove()
+      }
+      busy={list.isPending}
+    />
+  );
 }
 
 /** The sort alone, behind a "Sort" button. Nothing when the list has one fixed order. */
 export function DataTableSortMenu({
-	list,
-	label = "Sort",
+  list,
+  label = "Sort",
 }: DataTablePartProps & { label?: string }) {
-	if (list.sort.options.length === 0) return null;
-	return (
-		<ListFilterMenu
-			trigger="text"
-			label={label}
-			filters={[]}
-			sort={toMenuSort(list.sort)}
-			busy={list.isPending}
-		/>
-	);
+  if (list.sort.options.length === 0) return null;
+  return (
+    <ListFilterMenu
+      trigger="text"
+      label={label}
+      filters={[]}
+      sort={toMenuSort(list.sort)}
+      busy={list.isPending}
+    />
+  );
 }
 
 const toMenuSort = (sort: DataTableListControls["sort"]) => ({
-	options: sort.options,
-	sortBy: sort.sortBy,
-	sortOrder: sort.sortOrder,
-	onValueChange: sort.onValueChange,
+  options: sort.options,
+  sortBy: sort.sortBy,
+  sortOrder: sort.sortOrder,
+  onValueChange: sort.onValueChange,
 });
 
 export interface DataTableChipsProps {
-	list: DataTableListControls;
-	labels?: Partial<DataTableListLabels>;
-	className?: string;
+  list: DataTableListControls;
+  labels?: Partial<DataTableListLabels>;
+  className?: string;
 }
 
 /** One removable tag per applied filter value, and a way to clear them all. Nothing when none apply. */
 export function DataTableChips({
-	list,
-	labels,
-	className,
+  list,
+  labels,
+  className,
 }: DataTableChipsProps) {
-	const text = { ...DEFAULT_LIST_LABELS, ...labels };
-	if (list.activeFilters.length === 0) return null;
+  const text = { ...DEFAULT_LIST_LABELS, ...labels };
+  if (list.activeFilters.length === 0) return null;
 
-	return (
-		<div
-			data-slot="data-table-chips"
-			className={cn("flex flex-wrap items-center gap-2", className)}
-		>
-			{/* role="list" survives list-none — Safari drops list semantics without it. */}
-			<ul role="list" className="m-0 flex list-none flex-wrap gap-2 p-0">
-				{list.activeFilters.map((chip) => {
-					const name = `${chip.label}: ${chip.valueLabel}`;
-					return (
-						<li key={`${chip.key}-${chip.value}`}>
-							<Tag size="sm" name={name} onRemove={chip.remove}>
-								{name}
-							</Tag>
-						</li>
-					);
-				})}
-			</ul>
-			<Button
-				size="sm"
-				variant="ghost"
-				tone="neutral"
-				onClick={list.clearFilters}
-			>
-				{text.clearAll}
-			</Button>
-		</div>
-	);
+  return (
+    <div
+      data-slot="data-table-chips"
+      className={cn("flex flex-wrap items-center gap-2", className)}
+    >
+      {/* role="list" survives list-none — Safari drops list semantics without it. */}
+      <ul role="list" className="m-0 flex list-none flex-wrap gap-2 p-0">
+        {list.activeFilters.map((chip) => {
+          const name = `${chip.label}: ${chip.valueLabel}`;
+          return (
+            <li key={`${chip.key}-${chip.value}`}>
+              <Tag size="sm" name={name} onRemove={chip.remove}>
+                {name}
+              </Tag>
+            </li>
+          );
+        })}
+      </ul>
+      <Button
+        size="sm"
+        variant="ghost"
+        tone="neutral"
+        onClick={list.clearFilters}
+      >
+        {text.clearAll}
+      </Button>
+    </div>
+  );
 }
 
 export interface DataTableNoMatchesProps {
-	onClear: () => void;
-	labels?: Partial<DataTableListLabels>;
+  onClear: () => void;
+  labels?: Partial<DataTableListLabels>;
 }
 
 /** The body when a search or filter matches nothing — with the way out beside it. */
 export function DataTableNoMatches({
-	onClear,
-	labels,
+  onClear,
+  labels,
 }: DataTableNoMatchesProps) {
-	const text = { ...DEFAULT_LIST_LABELS, ...labels };
-	return (
-		<EmptyState
-			data-slot="data-table-no-matches"
-			title={text.noMatchesTitle}
-			description={text.noMatchesDescription}
-			actions={
-				<Button size="sm" variant="outline" tone="neutral" onClick={onClear}>
-					{text.clearSearchAndFilters}
-				</Button>
-			}
-		/>
-	);
+  const text = { ...DEFAULT_LIST_LABELS, ...labels };
+  return (
+    <EmptyState
+      data-slot="data-table-no-matches"
+      title={text.noMatchesTitle}
+      description={text.noMatchesDescription}
+      actions={
+        <Button size="sm" variant="outline" tone="neutral" onClick={onClear}>
+          {text.clearSearchAndFilters}
+        </Button>
+      }
+    />
+  );
 }
 
 export interface DataTableAnnouncerProps {
-	list: DataTableListControls;
-	labels?: Partial<DataTableListLabels>;
+  list: DataTableListControls;
+  labels?: Partial<DataTableListLabels>;
 }
 
 /**
@@ -259,21 +259,21 @@ export interface DataTableAnnouncerProps {
  * without leaving the search box.
  */
 export function DataTableAnnouncer({ list, labels }: DataTableAnnouncerProps) {
-	const text = { ...DEFAULT_LIST_LABELS, ...labels };
-	const { range, status } = list;
-	const count =
-		status === "results" && range
-			? (range.totalRows ?? range.to - range.from + 1)
-			: status === "no-matches"
-				? 0
-				: undefined;
-	return (
-		<p role="status" className="sr-only">
-			{count === undefined
-				? ""
-				: count === 0
-					? text.noMatchesTitle
-					: text.results(formatNumberWithLocale(count, { locale: "en-US" }))}
-		</p>
-	);
+  const text = { ...DEFAULT_LIST_LABELS, ...labels };
+  const { range, status } = list;
+  const count =
+    status === "results" && range
+      ? (range.totalRows ?? range.to - range.from + 1)
+      : status === "no-matches"
+        ? 0
+        : undefined;
+  return (
+    <p role="status" className="sr-only">
+      {count === undefined
+        ? ""
+        : count === 0
+          ? text.noMatchesTitle
+          : text.results(formatNumberWithLocale(count, { locale: "en-US" }))}
+    </p>
+  );
 }

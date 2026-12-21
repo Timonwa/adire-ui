@@ -1,162 +1,162 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Activity, useState } from "react";
 import {
-	expect,
-	fireEvent,
-	fn,
-	userEvent,
-	waitFor,
-	within,
+  expect,
+  fireEvent,
+  fn,
+  userEvent,
+  waitFor,
+  within,
 } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Input } from "@/ui/base/input";
 import {
-	MODAL_RADII,
-	MODAL_WIDTHS,
-	Modal,
-	type ModalWidth,
+  MODAL_RADII,
+  MODAL_WIDTHS,
+  Modal,
+  type ModalWidth,
 } from "@/ui/components/modal";
 import { SIZES } from "@/lib/utils/scales";
 
 /* A plain SVG as a data URI: the story needs a picture, not a file to ship. */
 const swatch = (w: number, h: number) =>
-	`data:image/svg+xml,${encodeURIComponent(
-		`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="hsl(250 45% 55%)"/></svg>`,
-	)}`;
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="hsl(250 45% 55%)"/></svg>`,
+  )}`;
 
 const meta = {
-	title: "Components/Overlay/Modal",
-	component: Modal,
-	args: {
-		label: "Edit palette",
-		width: "lg",
-		radius: "lg",
-		size: "md",
-		padded: true,
-		dismissible: true,
-		busy: false,
-		hideClose: false,
-		closeOnBackdrop: true,
-		open: false,
-		onClose: () => {},
-		children: null,
-	},
-	argTypes: {
-		open: { control: false },
-		onClose: { control: false },
-		children: { control: false },
-		label: { control: "text", description: "Names it for assistive tech" },
-		width: {
-			control: "select",
-			options: [...MODAL_WIDTHS],
-		},
-		radius: {
-			control: "select",
-			options: [...MODAL_RADII],
-		},
-		size: {
-			control: "select",
-			options: [...SIZES],
-			description: "Padding, and the close button that goes with it",
-		},
-		padded: { control: "boolean" },
-		dismissible: {
-			control: "boolean",
-			description: "False takes away the close button, the backdrop and Escape",
-		},
-		busy: {
-			control: "boolean",
-			description: "Locks every way out while something inside is running",
-		},
-		hideClose: { control: "boolean" },
-		closeOnBackdrop: { control: "boolean" },
-		closeLabel: { control: "text" },
-		header: {
-			control: false,
-			description: "A row pinned above a scrolling body",
-		},
-		footer: {
-			control: false,
-			description: "A row pinned below a scrolling body",
-		},
-		bodyKey: { control: false, description: "Change it to reset the body" },
-	},
-	parameters: { layout: "centered" },
-	render: function Render(args) {
-		const [open, setOpen] = useState(false);
-		return (
-			<>
-				<Button onClick={() => setOpen(true)}>Open modal</Button>
-				<Modal {...args} open={open} onClose={() => setOpen(false)}>
-					<div className="flex flex-col gap-3">
-						<h2 className="font-semibold text-heading text-lg">Edit palette</h2>
-						<Input label="Author" defaultValue="Ada Lovelace" />
-						<Input label="Installs" defaultValue="24,000" />
-						<div className="flex justify-end gap-2">
-							<Button
-								variant="outline"
-								tone="neutral"
-								onClick={() => setOpen(false)}
-							>
-								Cancel
-							</Button>
-							<Button onClick={() => setOpen(false)}>Save</Button>
-						</div>
-					</div>
-				</Modal>
-			</>
-		);
-	},
+  title: "Components/Overlay/Modal",
+  component: Modal,
+  args: {
+    label: "Edit palette",
+    width: "lg",
+    radius: "lg",
+    size: "md",
+    padded: true,
+    dismissible: true,
+    busy: false,
+    hideClose: false,
+    closeOnBackdrop: true,
+    open: false,
+    onClose: () => {},
+    children: null,
+  },
+  argTypes: {
+    open: { control: false },
+    onClose: { control: false },
+    children: { control: false },
+    label: { control: "text", description: "Names it for assistive tech" },
+    width: {
+      control: "select",
+      options: [...MODAL_WIDTHS],
+    },
+    radius: {
+      control: "select",
+      options: [...MODAL_RADII],
+    },
+    size: {
+      control: "select",
+      options: [...SIZES],
+      description: "Padding, and the close button that goes with it",
+    },
+    padded: { control: "boolean" },
+    dismissible: {
+      control: "boolean",
+      description: "False takes away the close button, the backdrop and Escape",
+    },
+    busy: {
+      control: "boolean",
+      description: "Locks every way out while something inside is running",
+    },
+    hideClose: { control: "boolean" },
+    closeOnBackdrop: { control: "boolean" },
+    closeLabel: { control: "text" },
+    header: {
+      control: false,
+      description: "A row pinned above a scrolling body",
+    },
+    footer: {
+      control: false,
+      description: "A row pinned below a scrolling body",
+    },
+    bodyKey: { control: false, description: "Change it to reset the body" },
+  },
+  parameters: { layout: "centered" },
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open modal</Button>
+        <Modal {...args} open={open} onClose={() => setOpen(false)}>
+          <div className="flex flex-col gap-3">
+            <h2 className="font-semibold text-heading text-lg">Edit palette</h2>
+            <Input label="Author" defaultValue="Ada Lovelace" />
+            <Input label="Installs" defaultValue="24,000" />
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="outline"
+                tone="neutral"
+                onClick={() => setOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button onClick={() => setOpen(false)}>Save</Button>
+            </div>
+          </div>
+        </Modal>
+      </>
+    );
+  },
 } satisfies Meta<typeof Modal>;
 
 /* Long enough to scroll inside a modal of any height. */
 const LONG_NOTES = Array.from({ length: 24 }, (_, index) => (
-	<p key={index}>
-		Batch {index + 1}: the cloth went into the indigo vat at dawn and came out a
-		shade darker than the last.
-	</p>
+  <p key={index}>
+    Batch {index + 1}: the cloth went into the indigo vat at dawn and came out a
+    shade darker than the last.
+  </p>
 ));
 
 /** Header and footer stay put while the notes between them scroll. */
 function SlottedModal({
-	busy = false,
-	onSave,
+  busy = false,
+  onSave,
 }: {
-	busy?: boolean;
-	onSave?: () => void;
+  busy?: boolean;
+  onSave?: () => void;
 }) {
-	const [open, setOpen] = useState(false);
-	const [batch, setBatch] = useState(1);
-	return (
-		<>
-			<Button onClick={() => setOpen(true)}>Open modal</Button>
-			<Modal
-				label="Dye log"
-				open={open}
-				busy={busy}
-				onClose={() => setOpen(false)}
-				bodyKey={batch}
-				header={<h2 className="font-semibold text-heading text-lg">Dye log</h2>}
-				footer={
-					<div className="flex justify-end gap-2">
-						<Button
-							variant="outline"
-							tone="neutral"
-							onClick={() => setBatch(batch + 1)}
-						>
-							Next batch
-						</Button>
-						<Button onClick={onSave}>Save</Button>
-					</div>
-				}
-			>
-				<div className="flex flex-col gap-3">
-					<Input label="Dyer" placeholder="Who dyed this batch?" />
-					{LONG_NOTES}
-				</div>
-			</Modal>
-		</>
-	);
+  const [open, setOpen] = useState(false);
+  const [batch, setBatch] = useState(1);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open modal</Button>
+      <Modal
+        label="Dye log"
+        open={open}
+        busy={busy}
+        onClose={() => setOpen(false)}
+        bodyKey={batch}
+        header={<h2 className="font-semibold text-heading text-lg">Dye log</h2>}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              tone="neutral"
+              onClick={() => setBatch(batch + 1)}
+            >
+              Next batch
+            </Button>
+            <Button onClick={onSave}>Save</Button>
+          </div>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <Input label="Dyer" placeholder="Who dyed this batch?" />
+          {LONG_NOTES}
+        </div>
+      </Modal>
+    </>
+  );
 }
 
 export default meta;
@@ -164,15 +164,15 @@ type Story = StoryObj<typeof meta>;
 
 /** Nothing is fixed but the surface: the heading and the buttons are the caller's. */
 export const Default: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-		await waitFor(async () =>
-			expect(
-				await canvas.findByRole("dialog", { name: "Edit palette" }),
-			).toBeVisible(),
-		);
-	},
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    await waitFor(async () =>
+      expect(
+        await canvas.findByRole("dialog", { name: "Edit palette" }),
+      ).toBeVisible(),
+    );
+  },
 };
 
 /**
@@ -181,110 +181,110 @@ export const Default: Story = {
  * ladder can. A panel that takes the whole screen is a side panel at `full`, not this.
  */
 export const Widths: Story = {
-	render: function Render(args) {
-		const [openWidth, setOpenWidth] = useState<ModalWidth | null>(null);
-		return (
-			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-				{MODAL_WIDTHS.map((width) => (
-					<Button
-						key={width}
-						variant="outline"
-						tone="neutral"
-						onClick={() => setOpenWidth(width)}
-					>
-						{width}
-					</Button>
-				))}
-				{openWidth && (
-					<Modal
-						{...args}
-						open
-						width={openWidth}
-						label={`Modal at ${openWidth}`}
-						onClose={() => setOpenWidth(null)}
-					>
-						<div className="flex flex-col gap-3">
-							<h2 className="font-semibold text-heading text-lg">
-								width={openWidth}
-							</h2>
-							<Input label="Author" defaultValue="Ada Lovelace" />
-							<div className="flex justify-end">
-								<Button onClick={() => setOpenWidth(null)}>Done</Button>
-							</div>
-						</div>
-					</Modal>
-				)}
-			</div>
-		);
-	},
+  render: function Render(args) {
+    const [openWidth, setOpenWidth] = useState<ModalWidth | null>(null);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+        {MODAL_WIDTHS.map((width) => (
+          <Button
+            key={width}
+            variant="outline"
+            tone="neutral"
+            onClick={() => setOpenWidth(width)}
+          >
+            {width}
+          </Button>
+        ))}
+        {openWidth && (
+          <Modal
+            {...args}
+            open
+            width={openWidth}
+            label={`Modal at ${openWidth}`}
+            onClose={() => setOpenWidth(null)}
+          >
+            <div className="flex flex-col gap-3">
+              <h2 className="font-semibold text-heading text-lg">
+                width={openWidth}
+              </h2>
+              <Input label="Author" defaultValue="Ada Lovelace" />
+              <div className="flex justify-end">
+                <Button onClick={() => setOpenWidth(null)}>Done</Button>
+              </div>
+            </div>
+          </Modal>
+        )}
+      </div>
+    );
+  },
 };
 
 /** Padding, and the close button sized to match it, at every step. */
 export const Sizes: Story = {
-	render: function Render(args) {
-		const [openSize, setOpenSize] = useState<(typeof SIZES)[number] | null>(
-			null,
-		);
-		return (
-			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-				{SIZES.map((size) => (
-					<Button
-						key={size}
-						variant="outline"
-						tone="neutral"
-						onClick={() => setOpenSize(size)}
-					>
-						{size}
-					</Button>
-				))}
-				{openSize && (
-					<Modal
-						{...args}
-						open
-						size={openSize}
-						label={`Modal at ${openSize}`}
-						onClose={() => setOpenSize(null)}
-					>
-						<p className="text-muted">Padding, and the close button with it.</p>
-					</Modal>
-				)}
-			</div>
-		);
-	},
+  render: function Render(args) {
+    const [openSize, setOpenSize] = useState<(typeof SIZES)[number] | null>(
+      null,
+    );
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+        {SIZES.map((size) => (
+          <Button
+            key={size}
+            variant="outline"
+            tone="neutral"
+            onClick={() => setOpenSize(size)}
+          >
+            {size}
+          </Button>
+        ))}
+        {openSize && (
+          <Modal
+            {...args}
+            open
+            size={openSize}
+            label={`Modal at ${openSize}`}
+            onClose={() => setOpenSize(null)}
+          >
+            <p className="text-muted">Padding, and the close button with it.</p>
+          </Modal>
+        )}
+      </div>
+    );
+  },
 };
 
 /** The rounding the panel accepts — a modal never goes fully round. */
 export const Radii: Story = {
-	render: function Render(args) {
-		const [openRadius, setOpenRadius] = useState<
-			(typeof MODAL_RADII)[number] | null
-		>(null);
-		return (
-			<div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-				{MODAL_RADII.map((radius) => (
-					<Button
-						key={radius}
-						variant="outline"
-						tone="neutral"
-						onClick={() => setOpenRadius(radius)}
-					>
-						{radius}
-					</Button>
-				))}
-				{openRadius && (
-					<Modal
-						{...args}
-						open
-						radius={openRadius}
-						label={`Modal at ${openRadius}`}
-						onClose={() => setOpenRadius(null)}
-					>
-						<p className="text-muted">{`radius=${openRadius}`}</p>
-					</Modal>
-				)}
-			</div>
-		);
-	},
+  render: function Render(args) {
+    const [openRadius, setOpenRadius] = useState<
+      (typeof MODAL_RADII)[number] | null
+    >(null);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+        {MODAL_RADII.map((radius) => (
+          <Button
+            key={radius}
+            variant="outline"
+            tone="neutral"
+            onClick={() => setOpenRadius(radius)}
+          >
+            {radius}
+          </Button>
+        ))}
+        {openRadius && (
+          <Modal
+            {...args}
+            open
+            radius={openRadius}
+            label={`Modal at ${openRadius}`}
+            onClose={() => setOpenRadius(null)}
+          >
+            <p className="text-muted">{`radius=${openRadius}`}</p>
+          </Modal>
+        )}
+      </div>
+    );
+  },
 };
 
 /**
@@ -293,25 +293,25 @@ export const Radii: Story = {
  * rather than beside it — which is why it is placed by the composition and not the panel.
  */
 export const Unpadded: Story = {
-	args: { padded: false, radius: "xl", width: "xl" },
-	render: function Render(args) {
-		const [open, setOpen] = useState(false);
-		return (
-			<>
-				<Button onClick={() => setOpen(true)}>Open modal</Button>
-				<Modal {...args} open={open} onClose={() => setOpen(false)}>
-					<img
-						src={swatch(1200, 800)}
-						alt="Indigo cloth drying on a line"
-						className="block h-auto w-full"
-					/>
-					<p className="bg-media-scrim p-4 text-on-media text-sm">
-						Indigo Wax — twelve swatches, dipped four times.
-					</p>
-				</Modal>
-			</>
-		);
-	},
+  args: { padded: false, radius: "xl", width: "xl" },
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open modal</Button>
+        <Modal {...args} open={open} onClose={() => setOpen(false)}>
+          <img
+            src={swatch(1200, 800)}
+            alt="Indigo cloth drying on a line"
+            className="block h-auto w-full"
+          />
+          <p className="bg-media-scrim p-4 text-on-media text-sm">
+            Indigo Wax — twelve swatches, dipped four times.
+          </p>
+        </Modal>
+      </>
+    );
+  },
 };
 
 /**
@@ -319,16 +319,16 @@ export const Unpadded: Story = {
  * provides its own way out, so a second one would be redundant.
  */
 export const WithoutACloseButton: Story = {
-	args: { hideClose: true },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-		const modal = await canvas.findByRole("dialog");
-		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
-		/* Still leaveable: hideClose takes the button away, not the ways out. */
-		await userEvent.click(modal);
-		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
-	},
+  args: { hideClose: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const modal = await canvas.findByRole("dialog");
+    await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+    /* Still leaveable: hideClose takes the button away, not the ways out. */
+    await userEvent.click(modal);
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+  },
 };
 
 /**
@@ -337,20 +337,20 @@ export const WithoutACloseButton: Story = {
  * modal that must not be left at all, use `dismissible`.
  */
 export const BackdropIgnoresStrayClicks: Story = {
-	args: { closeOnBackdrop: false },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-		const modal = await canvas.findByRole("dialog");
-		/* The backdrop is the dialog element itself — a click that lands on it and not on
+  args: { closeOnBackdrop: false },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const modal = await canvas.findByRole("dialog");
+    /* The backdrop is the dialog element itself — a click that lands on it and not on
 		   anything inside it. */
-		await userEvent.click(modal);
-		await waitFor(() => expect(modal).toBeVisible());
-		/* Escape still works: this prop is about the backdrop alone. */
-		await waitFor(() =>
-			expect(canvas.getByRole("button", { name: "Close" })).toBeVisible(),
-		);
-	},
+    await userEvent.click(modal);
+    await waitFor(() => expect(modal).toBeVisible());
+    /* Escape still works: this prop is about the backdrop alone. */
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Close" })).toBeVisible(),
+    );
+  },
 };
 
 /**
@@ -359,19 +359,19 @@ export const BackdropIgnoresStrayClicks: Story = {
  * must offer one.
  */
 export const MustBeAnswered: Story = {
-	args: { dismissible: false },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-		const modal = await canvas.findByRole("dialog");
-		/* Even with hideClose left off in the meta: dismissible wins, or a modal that
+  args: { dismissible: false },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const modal = await canvas.findByRole("dialog");
+    /* Even with hideClose left off in the meta: dismissible wins, or a modal that
 		   cannot be dismissed would ship with a button that dismisses it. */
-		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
-		await userEvent.keyboard("{Escape}");
-		await waitFor(() => expect(modal).toBeVisible());
-		await userEvent.click(modal);
-		await waitFor(() => expect(modal).toBeVisible());
-	},
+    await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(modal).toBeVisible());
+    await userEvent.click(modal);
+    await waitFor(() => expect(modal).toBeVisible());
+  },
 };
 
 /**
@@ -379,17 +379,17 @@ export const MustBeAnswered: Story = {
  * work already started, with nothing left on screen to say it is still going.
  */
 export const Busy: Story = {
-	args: { busy: true },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-		const modal = await canvas.findByRole("dialog");
-		await expect(canvas.getByRole("button", { name: "Close" })).toBeDisabled();
-		await userEvent.keyboard("{Escape}");
-		await waitFor(() => expect(modal).toBeVisible());
-		await userEvent.click(modal);
-		await waitFor(() => expect(modal).toBeVisible());
-	},
+  args: { busy: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const modal = await canvas.findByRole("dialog");
+    await expect(canvas.getByRole("button", { name: "Close" })).toBeDisabled();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(modal).toBeVisible());
+    await userEvent.click(modal);
+    await waitFor(() => expect(modal).toBeVisible());
+  },
 };
 
 /**
@@ -397,7 +397,7 @@ export const Busy: Story = {
  * longer than the screen: the title and the actions never scroll out of reach.
  */
 export const WithHeaderAndFooter: Story = {
-	render: () => <SlottedModal />,
+  render: () => <SlottedModal />,
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
@@ -414,42 +414,42 @@ export const WithHeaderAndFooter: Story = {
  * Without it the platform focuses the first focusable thing inside, which is usually right.
  */
 export const FocusStartsWhereMarked: Story = {
-	render: function Render(args) {
-		const [open, setOpen] = useState(false);
-		return (
-			<>
-				<Button onClick={() => setOpen(true)}>Open modal</Button>
-				<Modal {...args} open={open} onClose={() => setOpen(false)}>
-					<div className="flex flex-col gap-3">
-						<Input label="Author" defaultValue="Ada Lovelace" />
-						<Input
-							label="Installs"
-							defaultValue="24,000"
-							data-initial-focus=""
-						/>
-					</div>
-				</Modal>
-			</>
-		);
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-		await canvas.findByRole("dialog");
-		/* The second field, not the first: the mark decides, not the order. */
-		await expect(canvas.getByLabelText("Installs")).toHaveFocus();
-	},
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open modal</Button>
+        <Modal {...args} open={open} onClose={() => setOpen(false)}>
+          <div className="flex flex-col gap-3">
+            <Input label="Author" defaultValue="Ada Lovelace" />
+            <Input
+              label="Installs"
+              defaultValue="24,000"
+              data-initial-focus=""
+            />
+          </div>
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    await canvas.findByRole("dialog");
+    /* The second field, not the first: the mark decides, not the order. */
+    await expect(canvas.getByLabelText("Installs")).toHaveFocus();
+  },
 };
 
 /** Named, so it is not announced as an anonymous "dialog". */
 export const NamedForAssistiveTech: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-		await expect(
-			await canvas.findByRole("dialog", { name: "Edit palette" }),
-		).toBeInTheDocument();
-	},
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    await expect(
+      await canvas.findByRole("dialog", { name: "Edit palette" }),
+    ).toBeInTheDocument();
+  },
 };
 
 /**
@@ -458,43 +458,43 @@ export const NamedForAssistiveTech: Story = {
  * would fire.
  */
 export const ClosingSyncsStateAndReturnsFocus: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole("button", { name: "Open modal" });
-		await userEvent.click(trigger);
-		const dialog = await canvas.findByRole("dialog");
-		(dialog as HTMLDialogElement).close();
-		await fireEvent(dialog, new Event("close"));
-		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
-		await expect(trigger).toHaveFocus();
-	},
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Open modal" });
+    await userEvent.click(trigger);
+    const dialog = await canvas.findByRole("dialog");
+    (dialog as HTMLDialogElement).close();
+    await fireEvent(dialog, new Event("close"));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+    await expect(trigger).toHaveFocus();
+  },
 };
 
 /** The page behind is inert while it is open — the platform's doing, not ours. */
 export const PageBehindIsInert: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole("button", { name: "Open modal" });
-		await userEvent.click(trigger);
-		await canvas.findByRole("dialog");
-		await userEvent.click(trigger, { pointerEventsCheck: 0 });
-		await waitFor(() => expect(canvas.getByRole("dialog")).toBeVisible());
-	},
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Open modal" });
+    await userEvent.click(trigger);
+    await canvas.findByRole("dialog");
+    await userEvent.click(trigger, { pointerEventsCheck: 0 });
+    await waitFor(() => expect(canvas.getByRole("dialog")).toBeVisible());
+  },
 };
 
 /** The page behind stops scrolling while it is open, and scrolls again once it closes. */
 export const PageBehindHoldsStill: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const page = document.documentElement;
-		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-		const dialog = await canvas.findByRole("dialog");
-		await expect(getComputedStyle(page).overflow).toBe("hidden");
-		(dialog as HTMLDialogElement).close();
-		await fireEvent(dialog, new Event("close"));
-		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
-		await expect(getComputedStyle(page).overflow).not.toBe("hidden");
-	},
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = document.documentElement;
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const dialog = await canvas.findByRole("dialog");
+    await expect(getComputedStyle(page).overflow).toBe("hidden");
+    (dialog as HTMLDialogElement).close();
+    await fireEvent(dialog, new Event("close"));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+    await expect(getComputedStyle(page).overflow).not.toBe("hidden");
+  },
 };
 
 /**
@@ -502,19 +502,19 @@ export const PageBehindHoldsStill: Story = {
  * edge. The top layer lifts it out of the layout, not out of CSS inheritance.
  */
 export const IgnoresACentredParent: Story = {
-	decorators: [
-		(Story) => (
-			<div className="text-center">
-				<Story />
-			</div>
-		),
-	],
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-		const dialog = await canvas.findByRole("dialog");
-		await expect(getComputedStyle(dialog).textAlign).toBe("start");
-	},
+  decorators: [
+    (Story) => (
+      <div className="text-center">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const dialog = await canvas.findByRole("dialog");
+    await expect(getComputedStyle(dialog).textAlign).toBe("start");
+  },
 };
 
 /**
@@ -522,40 +522,40 @@ export const IgnoresACentredParent: Story = {
  * with it, so the page behind never stays inert. Shown again, it opens again.
  */
 export const HiddenWhileOpenFreesThePage: Story = {
-	render: function Render(args) {
-		const [isShown, setIsShown] = useState(true);
-		const [open, setOpen] = useState(false);
-		return (
-			<>
-				<Button onClick={() => setOpen(true)}>Open modal</Button>
-				<Button
-					variant="outline"
-					tone="neutral"
-					onClick={() => setIsShown(true)}
-				>
-					Show again
-				</Button>
-				<Activity mode={isShown ? "visible" : "hidden"}>
-					<Modal {...args} open={open} onClose={() => setOpen(false)}>
-						<Button onClick={() => setIsShown(false)}>Hide this view</Button>
-					</Modal>
-				</Activity>
-			</>
-		);
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-		await userEvent.click(
-			await canvas.findByRole("button", { name: "Hide this view" }),
-		);
-		await waitFor(() => expect(document.querySelector(":modal")).toBeNull());
-		/* The page behind answers again. */
-		await userEvent.click(canvas.getByRole("button", { name: "Show again" }));
-		await waitFor(() =>
-			expect(document.querySelector("dialog:modal")).not.toBeNull(),
-		);
-	},
+  render: function Render(args) {
+    const [isShown, setIsShown] = useState(true);
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open modal</Button>
+        <Button
+          variant="outline"
+          tone="neutral"
+          onClick={() => setIsShown(true)}
+        >
+          Show again
+        </Button>
+        <Activity mode={isShown ? "visible" : "hidden"}>
+          <Modal {...args} open={open} onClose={() => setOpen(false)}>
+            <Button onClick={() => setIsShown(false)}>Hide this view</Button>
+          </Modal>
+        </Activity>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Hide this view" }),
+    );
+    await waitFor(() => expect(document.querySelector(":modal")).toBeNull());
+    /* The page behind answers again. */
+    await userEvent.click(canvas.getByRole("button", { name: "Show again" }));
+    await waitFor(() =>
+      expect(document.querySelector("dialog:modal")).not.toBeNull(),
+    );
+  },
 };
 
 /* Module-level so the story can check the very spy it handed the modal. */
@@ -566,25 +566,25 @@ const onCloseSpy = fn();
  * the app already knows, and a second close would run its close logic twice.
  */
 export const ClosingFromTheAppIsNotReportedBack: Story = {
-	render: function Render(args) {
-		const [open, setOpen] = useState(false);
-		return (
-			<>
-				<Button onClick={() => setOpen(true)}>Open modal</Button>
-				<Modal {...args} open={open} onClose={onCloseSpy}>
-					<Button onClick={() => setOpen(false)}>Done</Button>
-				</Modal>
-			</>
-		);
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		onCloseSpy.mockClear();
-		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-		await userEvent.click(await canvas.findByRole("button", { name: "Done" }));
-		await waitFor(() => expect(document.querySelector(":modal")).toBeNull());
-		await expect(onCloseSpy).not.toHaveBeenCalled();
-	},
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open modal</Button>
+        <Modal {...args} open={open} onClose={onCloseSpy}>
+          <Button onClick={() => setOpen(false)}>Done</Button>
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    onCloseSpy.mockClear();
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Done" }));
+    await waitFor(() => expect(document.querySelector(":modal")).toBeNull());
+    await expect(onCloseSpy).not.toHaveBeenCalled();
+  },
 };
 
 /**
@@ -593,20 +593,20 @@ export const ClosingFromTheAppIsNotReportedBack: Story = {
  * must not throw the panel away.
  */
 export const SelectingTextKeepsItOpen: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-		const modal = await canvas.findByRole("dialog");
-		const content = modal.firstElementChild;
-		if (!content) throw new Error("The panel rendered no content");
-		await fireEvent.pointerDown(content);
-		await fireEvent.click(modal);
-		await waitFor(() => expect(modal).toBeVisible());
-		await expect(modal).toHaveAttribute("open");
-		/* A press that starts on the backdrop still closes it. */
-		await userEvent.click(modal);
-		await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
-	},
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const modal = await canvas.findByRole("dialog");
+    const content = modal.firstElementChild;
+    if (!content) throw new Error("The panel rendered no content");
+    await fireEvent.pointerDown(content);
+    await fireEvent.click(modal);
+    await waitFor(() => expect(modal).toBeVisible());
+    await expect(modal).toHaveAttribute("open");
+    /* A press that starts on the backdrop still closes it. */
+    await userEvent.click(modal);
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+  },
 };
 
 /**
@@ -614,16 +614,16 @@ export const SelectingTextKeepsItOpen: Story = {
  * since content past the fold is otherwise out of reach without a pointer.
  */
 export const BodyIsANamedScrollableRegion: Story = {
-	render: () => <SlottedModal />,
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-		const body = await canvas.findByRole("region", { name: "Dye log" });
-		await expect(body).toHaveAttribute("tabindex", "0");
-		await waitFor(() =>
-			expect(body.scrollHeight).toBeGreaterThan(body.clientHeight),
-		);
-	},
+  render: () => <SlottedModal />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const body = await canvas.findByRole("region", { name: "Dye log" });
+    await expect(body).toHaveAttribute("tabindex", "0");
+    await waitFor(() =>
+      expect(body.scrollHeight).toBeGreaterThan(body.clientHeight),
+    );
+  },
 };
 
 /**
@@ -631,32 +631,32 @@ export const BodyIsANamedScrollableRegion: Story = {
  * Focus is what the browser itself refuses, so that is what this checks.
  */
 export const FooterIsInertWhileBusy: Story = {
-	render: () => <SlottedModal busy />,
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-		const save = await canvas.findByText("Save");
-		const button = save.closest("button");
-		if (!button) throw new Error("Save is not a button");
-		await expect(button.closest("[inert]")).not.toBeNull();
-		button.focus();
-		await expect(button).not.toHaveFocus();
-	},
+  render: () => <SlottedModal busy />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const save = await canvas.findByText("Save");
+    const button = save.closest("button");
+    if (!button) throw new Error("Save is not a button");
+    await expect(button.closest("[inert]")).not.toBeNull();
+    button.focus();
+    await expect(button).not.toHaveFocus();
+  },
 };
 
 /** Changing `bodyKey` resets the body: what was typed is cleared, and it scrolls back to the top. */
 export const BodyKeyResetsTheBody: Story = {
-	render: () => <SlottedModal />,
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-		await userEvent.type(
-			await canvas.findByRole("textbox", { name: "Dyer" }),
-			"Adunni",
-		);
-		await userEvent.click(canvas.getByRole("button", { name: "Next batch" }));
-		await waitFor(() =>
-			expect(canvas.getByRole("textbox", { name: "Dyer" })).toHaveValue(""),
-		);
-	},
+  render: () => <SlottedModal />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    await userEvent.type(
+      await canvas.findByRole("textbox", { name: "Dyer" }),
+      "Adunni",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Next batch" }));
+    await waitFor(() =>
+      expect(canvas.getByRole("textbox", { name: "Dyer" })).toHaveValue(""),
+    );
+  },
 };

@@ -6,16 +6,16 @@ export type ThemeMode = "light" | "dark" | "system";
 export const MODE_KEY = "adire-mode";
 
 export interface ThemeScriptProps {
-	/** Used when nothing is stored yet — "system" follows the OS setting. */
-	defaultMode?: ThemeMode;
-	/**
-	 * The choice, when the server already knows it (from a cookie or the reader's
-	 * account). Stored values are then ignored; "system" still resolves here.
-	 */
-	mode?: ThemeMode;
-	storageKey?: string;
-	/** For a strict Content-Security-Policy that only runs inline scripts carrying it. */
-	nonce?: string;
+  /** Used when nothing is stored yet — "system" follows the OS setting. */
+  defaultMode?: ThemeMode;
+  /**
+   * The choice, when the server already knows it (from a cookie or the reader's
+   * account). Stored values are then ignored; "system" still resolves here.
+   */
+  mode?: ThemeMode;
+  storageKey?: string;
+  /** For a strict Content-Security-Policy that only runs inline scripts carrying it. */
+  nonce?: string;
 }
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
@@ -23,10 +23,10 @@ const DARK_QUERY = "(prefers-color-scheme: dark)";
 /* JSON inside a <script>: `<` could close the tag early ("</script>"), and U+2028/2029
    end a line in older JavaScript parsers. */
 function toInlineScriptJson(value: unknown) {
-	return JSON.stringify(value)
-		.replace(/</g, "\\u003c")
-		.replace(/\u2028/g, "\\u2028")
-		.replace(/\u2029/g, "\\u2029");
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
 }
 
 /**
@@ -39,22 +39,22 @@ function toInlineScriptJson(value: unknown) {
  * The toggle itself is app state; this only resolves the initial value.
  */
 export function ThemeScript({
-	defaultMode = "system",
-	mode,
-	storageKey = MODE_KEY,
-	nonce,
+  defaultMode = "system",
+  mode,
+  storageKey = MODE_KEY,
+  nonce,
 }: ThemeScriptProps) {
-	/* Inlined and self-invoking: it must run synchronously during parse. A stored value
+  /* Inlined and self-invoking: it must run synchronously during parse. A stored value
 	   that isn't a mode falls back to the default rather than landing in the attribute. */
-	const readStored = mode
-		? ""
-		: `try{var s=localStorage.getItem(${toInlineScriptJson(storageKey)});if(s==="light"||s==="dark"||s==="system")m=s}catch(x){}`;
-	const script = `(function(){var e=document.documentElement,d=${toInlineScriptJson(mode ?? defaultMode)},m=d;${readStored}if(m==="system")m=window.matchMedia&&matchMedia(${toInlineScriptJson(DARK_QUERY)}).matches?"dark":"light";e.setAttribute("data-mode",m);e.style.colorScheme=m})()`;
+  const readStored = mode
+    ? ""
+    : `try{var s=localStorage.getItem(${toInlineScriptJson(storageKey)});if(s==="light"||s==="dark"||s==="system")m=s}catch(x){}`;
+  const script = `(function(){var e=document.documentElement,d=${toInlineScriptJson(mode ?? defaultMode)},m=d;${readStored}if(m==="system")m=window.matchMedia&&matchMedia(${toInlineScriptJson(DARK_QUERY)}).matches?"dark":"light";e.setAttribute("data-mode",m);e.style.colorScheme=m})()`;
 
-	return (
-		// biome-ignore lint/security/noDangerouslySetInnerHtml: inline script by design
-		<script nonce={nonce} dangerouslySetInnerHTML={{ __html: script }} />
-	);
+  return (
+    // biome-ignore lint/security/noDangerouslySetInnerHtml: inline script by design
+    <script nonce={nonce} dangerouslySetInnerHTML={{ __html: script }} />
+  );
 }
 
 /* With storage blocked, a choice lives here for the page's life, so the toggle still
@@ -62,36 +62,36 @@ export function ThemeScript({
 const unsavedModes = new Map<string, ThemeMode>();
 
 function isThemeMode(value: string | null): value is ThemeMode {
-	return value === "light" || value === "dark" || value === "system";
+  return value === "light" || value === "dark" || value === "system";
 }
 
 /** The stored choice, or `fallback` when nothing valid is stored. */
 export function readStoredMode(
-	storageKey = MODE_KEY,
-	fallback: ThemeMode = "system",
+  storageKey = MODE_KEY,
+  fallback: ThemeMode = "system",
 ): ThemeMode {
-	try {
-		const stored = window.localStorage.getItem(storageKey);
-		if (isThemeMode(stored)) return stored;
-	} catch {
-		/* Blocked storage: fall through to a choice made this visit, if any. */
-	}
-	return unsavedModes.get(storageKey) ?? fallback;
+  try {
+    const stored = window.localStorage.getItem(storageKey);
+    if (isThemeMode(stored)) return stored;
+  } catch {
+    /* Blocked storage: fall through to a choice made this visit, if any. */
+  }
+  return unsavedModes.get(storageKey) ?? fallback;
 }
 
 /** The OS preference, or light where the browser can't say (old webviews, jsdom). */
 export function readSystemMode(): "light" | "dark" {
-	return typeof window.matchMedia === "function" &&
-		window.matchMedia(DARK_QUERY).matches
-		? "dark"
-		: "light";
+  return typeof window.matchMedia === "function" &&
+    window.matchMedia(DARK_QUERY).matches
+    ? "dark"
+    : "light";
 }
 
 /** Sets the resolved mode on <html>: the attribute the stylesheets read, and color-scheme. */
 export function reflectMode(resolved: "light" | "dark") {
-	const root = document.documentElement;
-	root.setAttribute("data-mode", resolved);
-	root.style.colorScheme = resolved;
+  const root = document.documentElement;
+  root.setAttribute("data-mode", resolved);
+  root.style.colorScheme = resolved;
 }
 
 /**
@@ -99,16 +99,16 @@ export function reflectMode(resolved: "light" | "dark") {
  * Returns the resolved mode ("system" becomes light or dark).
  */
 export function applyMode(
-	mode: ThemeMode,
-	storageKey = MODE_KEY,
+  mode: ThemeMode,
+  storageKey = MODE_KEY,
 ): "light" | "dark" {
-	const resolved = mode === "system" ? readSystemMode() : mode;
-	reflectMode(resolved);
-	try {
-		localStorage.setItem(storageKey, mode);
-		unsavedModes.delete(storageKey);
-	} catch {
-		unsavedModes.set(storageKey, mode);
-	}
-	return resolved;
+  const resolved = mode === "system" ? readSystemMode() : mode;
+  reflectMode(resolved);
+  try {
+    localStorage.setItem(storageKey, mode);
+    unsavedModes.delete(storageKey);
+  } catch {
+    unsavedModes.set(storageKey, mode);
+  }
+  return resolved;
 }

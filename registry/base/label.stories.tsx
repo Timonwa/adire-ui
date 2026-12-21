@@ -4,25 +4,25 @@ import { Label } from "@/ui/base/label";
 import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
-	title: "Base/Forms/Label",
-	component: Label,
-	args: {
-		children: "Display name",
-		size: "md",
-		required: false,
-		htmlFor: "demo-field",
-	},
-	argTypes: {
-		children: { control: "text" },
-		size: {
-			control: "select",
-			options: [...SIZES],
-			description: "Caption text size",
-		},
-		required: { control: "boolean", description: "Visual * marker" },
-		hint: { control: "text", description: "Muted note at the reading end" },
-		htmlFor: { control: "text", description: "Always pair with a control id" },
-	},
+  title: "Base/Forms/Label",
+  component: Label,
+  args: {
+    children: "Display name",
+    size: "md",
+    required: false,
+    htmlFor: "demo-field",
+  },
+  argTypes: {
+    children: { control: "text" },
+    size: {
+      control: "select",
+      options: [...SIZES],
+      description: "Caption text size",
+    },
+    required: { control: "boolean", description: "Visual * marker" },
+    hint: { control: "text", description: "Muted note at the reading end" },
+    htmlFor: { control: "text", description: "Always pair with a control id" },
+  },
 } satisfies Meta<typeof Label>;
 
 export default meta;
@@ -30,17 +30,17 @@ type Story = StoryObj<typeof meta>;
 
 /** Composed by hand with a bare input — clicking the label focuses the field. */
 export const Default: Story = {
-	render: (args) => (
-		<div style={{ display: "grid", gap: "0.375rem", maxWidth: "20rem" }}>
-			<Label {...args} />
-			<input id="demo-field" aria-label="Display name" />
-		</div>
-	),
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByText("Display name"));
-		await expect(canvas.getByRole("textbox")).toHaveFocus();
-	},
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.375rem", maxWidth: "20rem" }}>
+      <Label {...args} />
+      <input id="demo-field" aria-label="Display name" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("Display name"));
+    await expect(canvas.getByRole("textbox")).toHaveFocus();
+  },
 };
 
 /**
@@ -48,7 +48,7 @@ export const Default: Story = {
  * users learn it.
  */
 export const Required: Story = {
-	args: { required: true },
+  args: { required: true },
 };
 
 /**
@@ -56,33 +56,33 @@ export const Required: Story = {
  * part of the field's name.
  */
 export const WithHint: Story = {
-	args: { hint: "Optional", hintId: "demo-hint" },
-	render: (args) => (
-		<div style={{ display: "grid", gap: "0.375rem", maxWidth: "20rem" }}>
-			<Label {...args} />
-			<input id="demo-field" aria-describedby="demo-hint" />
-		</div>
-	),
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const field = canvas.getByRole("textbox");
-		/* The hint must NOT join the name — it is a description. */
-		await expect(field).toHaveAccessibleName("Display name");
-		await expect(field).toHaveAccessibleDescription("Optional");
-	},
+  args: { hint: "Optional", hintId: "demo-hint" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.375rem", maxWidth: "20rem" }}>
+      <Label {...args} />
+      <input id="demo-field" aria-describedby="demo-hint" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox");
+    /* The hint must NOT join the name — it is a description. */
+    await expect(field).toHaveAccessibleName("Display name");
+    await expect(field).toHaveAccessibleDescription("Optional");
+  },
 };
 
 /** The caption's own text size. Pair it with a control at the same step. */
 export const Sizes: Story = {
-	render: (args) => (
-		<div style={{ display: "grid", gap: "0.75rem" }}>
-			{SIZES.map((size) => (
-				<Label {...args} key={size} size={size} htmlFor={`f-${size}`}>
-					Size {size}
-				</Label>
-			))}
-		</div>
-	),
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      {SIZES.map((size) => (
+        <Label {...args} key={size} size={size} htmlFor={`f-${size}`}>
+          Size {size}
+        </Label>
+      ))}
+    </div>
+  ),
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
@@ -98,17 +98,17 @@ export const Sizes: Story = {
  * `required` on the control itself, which is why the marker alone is not enough.
  */
 export const RequiredMarkerIsNotAnnounced: Story = {
-	args: { required: true },
-	render: (args) => (
-		<div style={{ display: "grid", gap: "0.375rem", maxWidth: "20rem" }}>
-			<Label {...args} />
-			<input id="demo-field" required />
-		</div>
-	),
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const field = canvas.getByRole("textbox");
-		await expect(field).toHaveAccessibleName("Display name");
-		await expect(field).toBeRequired();
-	},
+  args: { required: true },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.375rem", maxWidth: "20rem" }}>
+      <Label {...args} />
+      <input id="demo-field" required />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox");
+    await expect(field).toHaveAccessibleName("Display name");
+    await expect(field).toBeRequired();
+  },
 };

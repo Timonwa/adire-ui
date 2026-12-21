@@ -5,59 +5,59 @@ import { Button } from "@/ui/base/button";
 import { Toaster, toast, type Toast } from "@/ui/components/toast";
 
 const SAMPLE: Toast[] = [
-	{
-		id: "1",
-		tone: "success",
-		title: "Palette published",
-		description: "Indigo Wax is live in the registry.",
-	},
-	{
-		id: "2",
-		tone: "warning",
-		title: "Registry almost full",
-		description: "48 of 50 palette slots used.",
-	},
+  {
+    id: "1",
+    tone: "success",
+    title: "Palette published",
+    description: "Indigo Wax is live in the registry.",
+  },
+  {
+    id: "2",
+    tone: "warning",
+    title: "Registry almost full",
+    description: "48 of 50 palette slots used.",
+  },
 ];
 
 const meta = {
-	title: "Components/Feedback/Toast",
-	component: Toaster,
-	args: {
-		toasts: SAMPLE,
-		position: "bottom-end",
-		max: 4,
-		duration: 5000,
-		onDismiss: fn(),
-	},
-	argTypes: {
-		toasts: {
-			control: false,
-			description: "Drives the list from outside the store",
-		},
-		onDismiss: { control: false },
-		position: {
-			control: "select",
-			options: [
-				"top-start",
-				"top-center",
-				"top-end",
-				"bottom-start",
-				"bottom-center",
-				"bottom-end",
-			],
-		},
-		max: {
-			control: "number",
-			description: "Oldest are dropped past this many",
-		},
-		duration: {
-			control: "number",
-			description: "Default milliseconds on screen",
-		},
-		label: { control: "text" },
-		closeLabel: { control: "text" },
-	},
-	parameters: { layout: "fullscreen" },
+  title: "Components/Feedback/Toast",
+  component: Toaster,
+  args: {
+    toasts: SAMPLE,
+    position: "bottom-end",
+    max: 4,
+    duration: 5000,
+    onDismiss: fn(),
+  },
+  argTypes: {
+    toasts: {
+      control: false,
+      description: "Drives the list from outside the store",
+    },
+    onDismiss: { control: false },
+    position: {
+      control: "select",
+      options: [
+        "top-start",
+        "top-center",
+        "top-end",
+        "bottom-start",
+        "bottom-center",
+        "bottom-end",
+      ],
+    },
+    max: {
+      control: "number",
+      description: "Oldest are dropped past this many",
+    },
+    duration: {
+      control: "number",
+      description: "Default milliseconds on screen",
+    },
+    label: { control: "text" },
+    closeLabel: { control: "text" },
+  },
+  parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof Toaster>;
 
 export default meta;
@@ -65,7 +65,7 @@ type Story = StoryObj<typeof meta>;
 
 /** The controlled shape: pass the list, handle dismissal. No timers run here. */
 export const Default: Story = {
-	args: { duration: 0 },
+  args: { duration: 0 },
 };
 
 /**
@@ -73,88 +73,88 @@ export const Default: Story = {
  * happened, and "primary" is not an outcome.
  */
 export const Tones: Story = {
-	args: {
-		duration: 0,
-		toasts: [
-			{ id: "n", title: "Draft saved" },
-			{ id: "s", tone: "success", title: "Palette published" },
-			{ id: "i", tone: "info", title: "New version available" },
-			{ id: "w", tone: "warning", title: "Registry almost full" },
-			{ id: "d", tone: "danger", title: "Publish failed" },
-		],
-	},
+  args: {
+    duration: 0,
+    toasts: [
+      { id: "n", title: "Draft saved" },
+      { id: "s", tone: "success", title: "Palette published" },
+      { id: "i", tone: "info", title: "New version available" },
+      { id: "w", tone: "warning", title: "Registry almost full" },
+      { id: "d", tone: "danger", title: "Publish failed" },
+    ],
+  },
 };
 
 /** A toast with an action has no timer by default, so the action stays reachable. */
 export const WithAnAction: Story = {
-	args: {
-		toasts: [
-			{
-				id: "undo",
-				title: "Palette archived",
-				description: "Indigo Wax moved out of the registry.",
-				action: (
-					<Button size="xs" variant="outline" tone="neutral">
-						Undo
-					</Button>
-				),
-			},
-		],
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		/* The toast scales in, so it is briefly transparent — wait for it to arrive. */
-		await waitFor(() =>
-			expect(canvas.getByRole("button", { name: "Undo" })).toBeVisible(),
-		);
-	},
+  args: {
+    toasts: [
+      {
+        id: "undo",
+        title: "Palette archived",
+        description: "Indigo Wax moved out of the registry.",
+        action: (
+          <Button size="xs" variant="outline" tone="neutral">
+            Undo
+          </Button>
+        ),
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* The toast scales in, so it is briefly transparent — wait for it to arrive. */
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Undo" })).toBeVisible(),
+    );
+  },
 };
 
 /** Dismissing is reported; removing it from the list is the caller's. */
 export const Dismissing: Story = {
-	args: { duration: 0, toasts: SAMPLE.slice(0, 1) },
-	play: async ({ args, canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Close" }));
-		await expect(args.onDismiss).toHaveBeenCalledWith("1");
-	},
+  args: { duration: 0, toasts: SAMPLE.slice(0, 1) },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Close" }));
+    await expect(args.onDismiss).toHaveBeenCalledWith("1");
+  },
 };
 
 /** Past `max` the oldest stop being drawn, so a burst cannot bury the page. */
 export const CappedStack: Story = {
-	args: {
-		duration: 0,
-		max: 2,
-		toasts: Array.from({ length: 5 }, (_, index) => ({
-			id: String(index),
-			title: `Message ${index + 1}`,
-		})),
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getAllByRole("status")).toHaveLength(2);
-		/* The newest survive. */
-		await waitFor(() => expect(canvas.getByText("Message 5")).toBeVisible());
-	},
+  args: {
+    duration: 0,
+    max: 2,
+    toasts: Array.from({ length: 5 }, (_, index) => ({
+      id: String(index),
+      title: `Message ${index + 1}`,
+    })),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByRole("status")).toHaveLength(2);
+    /* The newest survive. */
+    await waitFor(() => expect(canvas.getByText("Message 5")).toBeVisible());
+  },
 };
 
 /** Top centre, for an app whose important controls sit at the bottom of the screen. */
 export const TopCenter: Story = {
-	args: { duration: 0, position: "top-center" },
-	play: async ({ canvasElement }) => {
-		/* Measured, not eyeballed: the stack has a max-width, so pinning both inline
+  args: { duration: 0, position: "top-center" },
+  play: async ({ canvasElement }) => {
+    /* Measured, not eyeballed: the stack has a max-width, so pinning both inline
 		   edges without auto margins over-constrains the box and CSS parks it against
 		   the start edge — which renders as top-start and looks like nothing is wrong. */
-		const doc = canvasElement.ownerDocument;
-		const region = within(doc.body).getByRole("region", {
-			name: "Notifications",
-		});
-		const box = region.getBoundingClientRect();
-		const viewport = doc.documentElement.clientWidth;
-		await expect(Math.abs(box.left - (viewport - box.right))).toBeLessThan(2);
-		/* And genuinely narrower than the viewport, or "centred" means nothing. */
-		await expect(box.width).toBeLessThan(viewport);
-	},
+    const doc = canvasElement.ownerDocument;
+    const region = within(doc.body).getByRole("region", {
+      name: "Notifications",
+    });
+    const box = region.getBoundingClientRect();
+    const viewport = doc.documentElement.clientWidth;
+    await expect(Math.abs(box.left - (viewport - box.right))).toBeLessThan(2);
+    /* And genuinely narrower than the viewport, or "centred" means nothing. */
+    await expect(box.width).toBeLessThan(viewport);
+  },
 };
 
 /**
@@ -164,28 +164,28 @@ export const TopCenter: Story = {
  * never the movement.
  */
 export const StacksOverTime: Story = {
-	args: { toasts: undefined, onDismiss: undefined },
-	render: function Render(args) {
-		useEffect(() => {
-			const arrivals: [string, string, Toast["tone"]][] = [
-				["Palette published", "Indigo Wax is live in the registry.", "success"],
-				["Swatches saved", "Twelve colours, ready to publish.", "neutral"],
-				["Contrast is close", "One pairing sits just under 4.5:1.", "warning"],
-				["Publish failed", "The registry rejected the manifest.", "danger"],
-			];
-			const timers = arrivals.map(([title, description, tone], index) =>
-				setTimeout(
-					() => toast({ id: title, title, description, tone }),
-					index * 1500,
-				),
-			);
-			return () => {
-				for (const timer of timers) clearTimeout(timer);
-				toast.dismiss();
-			};
-		}, []);
-		return <Toaster {...args} />;
-	},
+  args: { toasts: undefined, onDismiss: undefined },
+  render: function Render(args) {
+    useEffect(() => {
+      const arrivals: [string, string, Toast["tone"]][] = [
+        ["Palette published", "Indigo Wax is live in the registry.", "success"],
+        ["Swatches saved", "Twelve colours, ready to publish.", "neutral"],
+        ["Contrast is close", "One pairing sits just under 4.5:1.", "warning"],
+        ["Publish failed", "The registry rejected the manifest.", "danger"],
+      ];
+      const timers = arrivals.map(([title, description, tone], index) =>
+        setTimeout(
+          () => toast({ id: title, title, description, tone }),
+          index * 1500,
+        ),
+      );
+      return () => {
+        for (const timer of timers) clearTimeout(timer);
+        toast.dismiss();
+      };
+    }, []);
+    return <Toaster {...args} />;
+  },
 };
 
 /**
@@ -194,106 +194,106 @@ export const StacksOverTime: Story = {
  * no provider to mount and no hook to thread.
  */
 export const CalledFromAnywhere: Story = {
-	args: { toasts: undefined, onDismiss: undefined },
-	render: (args) => (
-		<div style={{ padding: "1rem", display: "flex", gap: "0.5rem" }}>
-			<Button onClick={() => toast.success({ title: "Palette published" })}>
-				Publish palette
-			</Button>
-			<Button
-				variant="outline"
-				tone="neutral"
-				onClick={() => toast.danger({ title: "Publish failed" })}
-			>
-				Fail the publish
-			</Button>
-			<Toaster {...args} />
-		</div>
-	),
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(
-			canvas.getByRole("button", { name: "Publish palette" }),
-		);
-		await waitFor(() =>
-			expect(canvas.getByText("Palette published")).toBeVisible(),
-		);
-		await userEvent.click(canvas.getByRole("button", { name: "Close" }));
-		await waitFor(() =>
-			expect(canvas.queryByText("Palette published")).toBeNull(),
-		);
-	},
+  args: { toasts: undefined, onDismiss: undefined },
+  render: (args) => (
+    <div style={{ padding: "1rem", display: "flex", gap: "0.5rem" }}>
+      <Button onClick={() => toast.success({ title: "Palette published" })}>
+        Publish palette
+      </Button>
+      <Button
+        variant="outline"
+        tone="neutral"
+        onClick={() => toast.danger({ title: "Publish failed" })}
+      >
+        Fail the publish
+      </Button>
+      <Toaster {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Publish palette" }),
+    );
+    await waitFor(() =>
+      expect(canvas.getByText("Palette published")).toBeVisible(),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Close" }));
+    await waitFor(() =>
+      expect(canvas.queryByText("Palette published")).toBeNull(),
+    );
+  },
 };
 
 /** A toast with no action leaves on its own once its time is up. */
 export const LeavesOnItsOwn: Story = {
-	args: { toasts: undefined, onDismiss: undefined, duration: 600 },
-	render: function Render(args) {
-		useEffect(() => {
-			toast({ id: "brief", title: "Draft saved" });
-			return () => toast.dismiss();
-		}, []);
-		return <Toaster {...args} />;
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await waitFor(() => expect(canvas.getByText("Draft saved")).toBeVisible());
-		await waitFor(() => expect(canvas.queryByText("Draft saved")).toBeNull(), {
-			timeout: 3000,
-		});
-	},
+  args: { toasts: undefined, onDismiss: undefined, duration: 600 },
+  render: function Render(args) {
+    useEffect(() => {
+      toast({ id: "brief", title: "Draft saved" });
+      return () => toast.dismiss();
+    }, []);
+    return <Toaster {...args} />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => expect(canvas.getByText("Draft saved")).toBeVisible());
+    await waitFor(() => expect(canvas.queryByText("Draft saved")).toBeNull(), {
+      timeout: 3000,
+    });
+  },
 };
 
 /** Closing one toast by keyboard leaves the rest on their timers. */
 export const OthersLeaveAfterOneIsClosed: Story = {
-	args: { toasts: undefined, onDismiss: undefined, duration: 600 },
-	render: function Render(args) {
-		useEffect(() => {
-			toast({ id: "first", title: "Draft saved" });
-			toast({ id: "second", title: "Swatch updated" });
-			return () => toast.dismiss();
-		}, []);
-		return <Toaster {...args} />;
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await waitFor(() =>
-			expect(canvas.getByText("Swatch updated")).toBeVisible(),
-		);
-		const [firstClose] = canvas.getAllByRole("button", { name: "Close" });
-		if (!firstClose) throw new Error("No close button rendered");
-		firstClose.focus();
-		await userEvent.keyboard("{Enter}");
-		await waitFor(() => expect(canvas.getAllByRole("status")).toHaveLength(1));
-		/* The focused button went with its toast, so nothing holds the other's timer now. */
-		await waitFor(() => expect(canvas.queryByRole("status")).toBeNull(), {
-			timeout: 3000,
-		});
-	},
+  args: { toasts: undefined, onDismiss: undefined, duration: 600 },
+  render: function Render(args) {
+    useEffect(() => {
+      toast({ id: "first", title: "Draft saved" });
+      toast({ id: "second", title: "Swatch updated" });
+      return () => toast.dismiss();
+    }, []);
+    return <Toaster {...args} />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByText("Swatch updated")).toBeVisible(),
+    );
+    const [firstClose] = canvas.getAllByRole("button", { name: "Close" });
+    if (!firstClose) throw new Error("No close button rendered");
+    firstClose.focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(canvas.getAllByRole("status")).toHaveLength(1));
+    /* The focused button went with its toast, so nothing holds the other's timer now. */
+    await waitFor(() => expect(canvas.queryByRole("status")).toBeNull(), {
+      timeout: 3000,
+    });
+  },
 };
 
 /** A toast shown after the last one was closed with the pointer still leaves. */
 export const NextLeavesAfterTheLastIsClosed: Story = {
-	args: { toasts: undefined, onDismiss: undefined, duration: 600 },
-	render: (args) => (
-		<div style={{ padding: "1rem" }}>
-			<Button onClick={() => toast({ title: "Draft saved" })}>
-				Save draft
-			</Button>
-			<Toaster {...args} />
-		</div>
-	),
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Save draft" }));
-		await userEvent.click(canvas.getByRole("button", { name: "Close" }));
-		await waitFor(() => expect(canvas.queryByRole("status")).toBeNull());
-		await userEvent.click(canvas.getByRole("button", { name: "Save draft" }));
-		await waitFor(() => expect(canvas.getByText("Draft saved")).toBeVisible());
-		await waitFor(() => expect(canvas.queryByRole("status")).toBeNull(), {
-			timeout: 3000,
-		});
-	},
+  args: { toasts: undefined, onDismiss: undefined, duration: 600 },
+  render: (args) => (
+    <div style={{ padding: "1rem" }}>
+      <Button onClick={() => toast({ title: "Draft saved" })}>
+        Save draft
+      </Button>
+      <Toaster {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Save draft" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(canvas.queryByRole("status")).toBeNull());
+    await userEvent.click(canvas.getByRole("button", { name: "Save draft" }));
+    await waitFor(() => expect(canvas.getByText("Draft saved")).toBeVisible());
+    await waitFor(() => expect(canvas.queryByRole("status")).toBeNull(), {
+      timeout: 3000,
+    });
+  },
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
@@ -309,44 +309,44 @@ export const NextLeavesAfterTheLastIsClosed: Story = {
  * interrupt belongs in the page beside what failed, not in a corner that leaves.
  */
 export const AnnouncedPolitely: Story = {
-	args: { duration: 0 },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const region = canvas.getByRole("region", { name: "Notifications" });
-		await expect(region).toHaveAttribute("aria-live", "polite");
-		await expect(within(region).getAllByRole("status")).toHaveLength(2);
-		await expect(canvas.queryByRole("alert")).toBeNull();
-	},
+  args: { duration: 0 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Notifications" });
+    await expect(region).toHaveAttribute("aria-live", "polite");
+    await expect(within(region).getAllByRole("status")).toHaveLength(2);
+    await expect(canvas.queryByRole("alert")).toBeNull();
+  },
 };
 
 /** Timers hold while focus is inside the stack, so nothing vanishes mid-tab. */
 export const TimersPauseWhileFocused: Story = {
-	args: { toasts: undefined, onDismiss: undefined, duration: 400 },
-	render: function Render(args) {
-		useEffect(() => {
-			toast({ id: "held", title: "Draft saved" });
-			return () => toast.dismiss();
-		}, []);
-		return <Toaster {...args} />;
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		canvas.getByRole("button", { name: "Close" }).focus();
-		/* Well past the duration, and it is still there because focus is inside. */
-		await new Promise((resolve) => setTimeout(resolve, 900));
-		await expect(canvas.getByText("Draft saved")).toBeVisible();
-	},
+  args: { toasts: undefined, onDismiss: undefined, duration: 400 },
+  render: function Render(args) {
+    useEffect(() => {
+      toast({ id: "held", title: "Draft saved" });
+      return () => toast.dismiss();
+    }, []);
+    return <Toaster {...args} />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole("button", { name: "Close" }).focus();
+    /* Well past the duration, and it is still there because focus is inside. */
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    await expect(canvas.getByText("Draft saved")).toBeVisible();
+  },
 };
 
 /** Every toast is dismissible by keyboard alone. */
 export const KeyboardDismisses: Story = {
-	args: { duration: 0, toasts: SAMPLE.slice(0, 1) },
-	play: async ({ args, canvasElement }) => {
-		const canvas = within(canvasElement);
-		const dismiss = canvas.getByRole("button", { name: "Close" });
-		dismiss.focus();
-		await expect(dismiss).toHaveFocus();
-		await userEvent.keyboard("{Enter}");
-		await expect(args.onDismiss).toHaveBeenCalledWith("1");
-	},
+  args: { duration: 0, toasts: SAMPLE.slice(0, 1) },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dismiss = canvas.getByRole("button", { name: "Close" });
+    dismiss.focus();
+    await expect(dismiss).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onDismiss).toHaveBeenCalledWith("1");
+  },
 };

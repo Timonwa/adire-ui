@@ -5,59 +5,59 @@ import { Button } from "@/ui/base/button";
 import { Menu, MENU_RADII, type MenuAction } from "@/ui/components/menu";
 import { SIZES } from "@/lib/utils/scales";
 import {
-	ANCHOR_ALIGNS,
-	ANCHOR_SIDES,
-	type AnchorAlign,
-	type AnchorSide,
+  ANCHOR_ALIGNS,
+  ANCHOR_SIDES,
+  type AnchorAlign,
+  type AnchorSide,
 } from "@/ui/components/overlay-shared";
 
 const ACTIONS: MenuAction[] = [
-	{ id: "edit", label: "Edit palette", onSelect: fn() },
-	{ id: "duplicate", label: "Duplicate", onSelect: fn() },
-	{ id: "archive", label: "Archive", onSelect: fn() },
-	{ id: "delete", label: "Delete palette", onSelect: fn() },
+  { id: "edit", label: "Edit palette", onSelect: fn() },
+  { id: "duplicate", label: "Duplicate", onSelect: fn() },
+  { id: "archive", label: "Archive", onSelect: fn() },
+  { id: "delete", label: "Delete palette", onSelect: fn() },
 ];
 
 const meta = {
-	title: "Components/Overlay/Menu",
-	component: Menu,
-	args: {
-		actions: ACTIONS,
-		label: "Palette actions",
-		side: "bottom",
-		align: "start",
-		size: "md",
-		radius: "md",
-		open: false,
-		onOpenChange: () => {},
-		trigger: (
-			<Button variant="outline" tone="neutral">
-				Actions
-			</Button>
-		),
-	},
-	argTypes: {
-		trigger: { control: false },
-		actions: { control: false },
-		open: { control: false },
-		onOpenChange: { control: false },
-		label: { control: "text", description: "Names the set of actions" },
-		side: {
-			control: "inline-radio",
-			options: [...ANCHOR_SIDES],
-		},
-		align: { control: "inline-radio", options: [...ANCHOR_ALIGNS] },
-		size: {
-			control: "select",
-			options: [...SIZES],
-		},
-		radius: { control: "select", options: [...MENU_RADII] },
-	},
-	parameters: { layout: "centered" },
-	render: function Render(args) {
-		const [open, setOpen] = useState(false);
-		return <Menu {...args} open={open} onOpenChange={setOpen} />;
-	},
+  title: "Components/Overlay/Menu",
+  component: Menu,
+  args: {
+    actions: ACTIONS,
+    label: "Palette actions",
+    side: "bottom",
+    align: "start",
+    size: "md",
+    radius: "md",
+    open: false,
+    onOpenChange: () => {},
+    trigger: (
+      <Button variant="outline" tone="neutral">
+        Actions
+      </Button>
+    ),
+  },
+  argTypes: {
+    trigger: { control: false },
+    actions: { control: false },
+    open: { control: false },
+    onOpenChange: { control: false },
+    label: { control: "text", description: "Names the set of actions" },
+    side: {
+      control: "inline-radio",
+      options: [...ANCHOR_SIDES],
+    },
+    align: { control: "inline-radio", options: [...ANCHOR_ALIGNS] },
+    size: {
+      control: "select",
+      options: [...SIZES],
+    },
+    radius: { control: "select", options: [...MENU_RADII] },
+  },
+  parameters: { layout: "centered" },
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return <Menu {...args} open={open} onOpenChange={setOpen} />;
+  },
 } satisfies Meta<typeof Menu>;
 
 export default meta;
@@ -68,135 +68,135 @@ type Story = StoryObj<typeof meta>;
  * from a dropdown.
  */
 export const Default: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-		const menu = await canvas.findByRole("menu", { name: "Palette actions" });
-		await expect(within(menu).getAllByRole("menuitem")).toHaveLength(4);
-	},
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const menu = await canvas.findByRole("menu", { name: "Palette actions" });
+    await expect(within(menu).getAllByRole("menuitem")).toHaveLength(4);
+  },
 };
 
 /** A destructive item takes danger text, and a rule above it sets it apart. */
 export const WithADangerousAction: Story = {
-	args: {
-		actions: [
-			{ id: "edit", label: "Edit palette", onSelect: fn() },
-			{
-				id: "delete",
-				label: "Delete palette",
-				tone: "danger",
-				separatorBefore: true,
-				onSelect: fn(),
-			},
-		],
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-		const menu = await canvas.findByRole("menu");
-		await expect(
-			within(menu).getByRole("menuitem", { name: "Delete palette" }),
-		).toHaveClass("text-danger-text");
-		await expect(within(menu).getByRole("separator")).toBeInTheDocument();
-	},
+  args: {
+    actions: [
+      { id: "edit", label: "Edit palette", onSelect: fn() },
+      {
+        id: "delete",
+        label: "Delete palette",
+        tone: "danger",
+        separatorBefore: true,
+        onSelect: fn(),
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const menu = await canvas.findByRole("menu");
+    await expect(
+      within(menu).getByRole("menuitem", { name: "Delete palette" }),
+    ).toHaveClass("text-danger-text");
+    await expect(within(menu).getByRole("separator")).toBeInTheDocument();
+  },
 };
 
 /** A confirming item takes success text, and its label still says what it does. */
 export const WithASuccessAction: Story = {
-	args: {
-		actions: [
-			{ id: "edit", label: "Edit palette", onSelect: fn() },
-			{
-				id: "approve",
-				label: "Approve palette",
-				tone: "success",
-				onSelect: fn(),
-			},
-		],
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-		const menu = await canvas.findByRole("menu");
-		await expect(
-			within(menu).getByRole("menuitem", { name: "Approve palette" }),
-		).toHaveClass("text-success-text");
-	},
+  args: {
+    actions: [
+      { id: "edit", label: "Edit palette", onSelect: fn() },
+      {
+        id: "approve",
+        label: "Approve palette",
+        tone: "success",
+        onSelect: fn(),
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const menu = await canvas.findByRole("menu");
+    await expect(
+      within(menu).getByRole("menuitem", { name: "Approve palette" }),
+    ).toHaveClass("text-success-text");
+  },
 };
 
 /** Icons and shortcuts ride along; the shortcut is shown, never bound for you. */
 export const WithIconsAndShortcuts: Story = {
-	args: {
-		actions: ACTIONS.map((action, index) => ({
-			...action,
-			shortcut: ["E", "D", "A"][index],
-			icon: (
-				<svg
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					strokeWidth="2"
-					strokeLinecap="round"
-					strokeLinejoin="round"
-					aria-hidden="true"
-					className="size-[1em] shrink-0"
-				>
-					<circle cx="12" cy="12" r="10" />
-				</svg>
-			),
-		})),
-	},
+  args: {
+    actions: ACTIONS.map((action, index) => ({
+      ...action,
+      shortcut: ["E", "D", "A"][index],
+      icon: (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="size-[1em] shrink-0"
+        >
+          <circle cx="12" cy="12" r="10" />
+        </svg>
+      ),
+    })),
+  },
 };
 
 /** A rule groups related actions without needing a heading for each group. */
 export const WithASeparator: Story = {
-	args: {
-		actions: [
-			{ id: "edit", label: "Edit palette", onSelect: fn() },
-			{ id: "duplicate", label: "Duplicate", onSelect: fn() },
-			{
-				id: "archive",
-				label: "Archive",
-				separatorBefore: true,
-				onSelect: fn(),
-			},
-		],
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-		const menu = await canvas.findByRole("menu");
-		/* A separator, and it is not announced as one of the actions. */
-		await expect(within(menu).getByRole("separator")).toBeInTheDocument();
-		await expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
-	},
+  args: {
+    actions: [
+      { id: "edit", label: "Edit palette", onSelect: fn() },
+      { id: "duplicate", label: "Duplicate", onSelect: fn() },
+      {
+        id: "archive",
+        label: "Archive",
+        separatorBefore: true,
+        onSelect: fn(),
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const menu = await canvas.findByRole("menu");
+    /* A separator, and it is not announced as one of the actions. */
+    await expect(within(menu).getByRole("separator")).toBeInTheDocument();
+    await expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
+  },
 };
 
 /** An action that is really a navigation is a link, so it can be opened in a tab. */
 export const WithALink: Story = {
-	args: {
-		actions: [
-			{ id: "view", label: "View palette", href: "#/palettes/indigo-wax" },
-			{ id: "edit", label: "Edit palette", onSelect: fn() },
-		],
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-		const item = await canvas.findByRole("menuitem", { name: "View palette" });
-		await expect(item).toHaveAttribute("href", "#/palettes/indigo-wax");
-	},
+  args: {
+    actions: [
+      { id: "view", label: "View palette", href: "#/palettes/indigo-wax" },
+      { id: "edit", label: "Edit palette", onSelect: fn() },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const item = await canvas.findByRole("menuitem", { name: "View palette" });
+    await expect(item).toHaveAttribute("href", "#/palettes/indigo-wax");
+  },
 };
 
 /** An action that cannot run right now stays in the list and is skipped by the arrows. */
 export const WithADisabledAction: Story = {
-	args: {
-		actions: [
-			{ id: "edit", label: "Edit palette", onSelect: fn() },
-			{ id: "unpublish", label: "Unpublish", disabled: true },
-			{ id: "archive", label: "Archive", onSelect: fn() },
-		],
-	},
+  args: {
+    actions: [
+      { id: "edit", label: "Edit palette", onSelect: fn() },
+      { id: "unpublish", label: "Unpublish", disabled: true },
+      { id: "archive", label: "Archive", onSelect: fn() },
+    ],
+  },
 };
 
 /**
@@ -205,28 +205,28 @@ export const WithADisabledAction: Story = {
  * without owning the space around it.
  */
 export const Sides: Story = {
-	render: function Render(args) {
-		const [openSide, setOpenSide] = useState<AnchorSide | null>(null);
-		return (
-			<div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
-				{ANCHOR_SIDES.map((side) => (
-					<Menu
-						{...args}
-						key={side}
-						side={side}
-						label={`Actions to the ${side}`}
-						open={openSide === side}
-						onOpenChange={(next) => setOpenSide(next ? side : null)}
-						trigger={
-							<Button variant="outline" tone="neutral">
-								{side}
-							</Button>
-						}
-					/>
-				))}
-			</div>
-		);
-	},
+  render: function Render(args) {
+    const [openSide, setOpenSide] = useState<AnchorSide | null>(null);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+        {ANCHOR_SIDES.map((side) => (
+          <Menu
+            {...args}
+            key={side}
+            side={side}
+            label={`Actions to the ${side}`}
+            open={openSide === side}
+            onOpenChange={(next) => setOpenSide(next ? side : null)}
+            trigger={
+              <Button variant="outline" tone="neutral">
+                {side}
+              </Button>
+            }
+          />
+        ))}
+      </div>
+    );
+  },
 };
 
 /**
@@ -234,89 +234,89 @@ export const Sides: Story = {
  * against one centred trigger all three alignments look alike.
  */
 export const Aligns: Story = {
-	render: function Render(args) {
-		const [openAlign, setOpenAlign] = useState<AnchorAlign | null>(null);
-		return (
-			<div
-				style={{
-					display: "flex",
-					justifyContent: "space-between",
-					gap: "1rem",
-					width: "32rem",
-				}}
-			>
-				{ANCHOR_ALIGNS.map((align) => (
-					<Menu
-						{...args}
-						key={align}
-						align={align}
-						label={`Actions aligned ${align}`}
-						open={openAlign === align}
-						onOpenChange={(next) => setOpenAlign(next ? align : null)}
-						trigger={
-							<Button variant="outline" tone="neutral">
-								{align}
-							</Button>
-						}
-					/>
-				))}
-			</div>
-		);
-	},
+  render: function Render(args) {
+    const [openAlign, setOpenAlign] = useState<AnchorAlign | null>(null);
+    return (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          gap: "1rem",
+          width: "32rem",
+        }}
+      >
+        {ANCHOR_ALIGNS.map((align) => (
+          <Menu
+            {...args}
+            key={align}
+            align={align}
+            label={`Actions aligned ${align}`}
+            open={openAlign === align}
+            onOpenChange={(next) => setOpenAlign(next ? align : null)}
+            trigger={
+              <Button variant="outline" tone="neutral">
+                {align}
+              </Button>
+            }
+          />
+        ))}
+      </div>
+    );
+  },
 };
 
 /** The rounding the panel accepts — a menu is a small surface, so it stops short of round. */
 export const Radii: Story = {
-	render: function Render(args) {
-		const [openRadius, setOpenRadius] = useState<
-			(typeof MENU_RADII)[number] | null
-		>(null);
-		return (
-			<div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
-				{MENU_RADII.map((radius) => (
-					<Menu
-						{...args}
-						key={radius}
-						radius={radius}
-						label={`Actions at ${radius}`}
-						open={openRadius === radius}
-						onOpenChange={(next) => setOpenRadius(next ? radius : null)}
-						trigger={
-							<Button variant="outline" tone="neutral">
-								{radius}
-							</Button>
-						}
-					/>
-				))}
-			</div>
-		);
-	},
+  render: function Render(args) {
+    const [openRadius, setOpenRadius] = useState<
+      (typeof MENU_RADII)[number] | null
+    >(null);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+        {MENU_RADII.map((radius) => (
+          <Menu
+            {...args}
+            key={radius}
+            radius={radius}
+            label={`Actions at ${radius}`}
+            open={openRadius === radius}
+            onOpenChange={(next) => setOpenRadius(next ? radius : null)}
+            trigger={
+              <Button variant="outline" tone="neutral">
+                {radius}
+              </Button>
+            }
+          />
+        ))}
+      </div>
+    );
+  },
 };
 
 /** Item padding, text and panel width together. */
 export const Sizes: Story = {
-	render: function Render(args) {
-		const [open, setOpen] = useState<string>();
-		return (
-			<div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem" }}>
-				{SIZES.map((size) => (
-					<Menu
-						{...args}
-						key={size}
-						size={size}
-						label={`Order actions at ${size}`}
-						open={open === size}
-						onOpenChange={(next) => setOpen(next ? size : undefined)}
-						trigger={
-							<Button variant="outline" tone="neutral" size={size}>
-								{size}
-							</Button>
-						}
-					/>
-				))}
-			</div>
-		);
-	},
+  render: function Render(args) {
+    const [open, setOpen] = useState<string>();
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem" }}>
+        {SIZES.map((size) => (
+          <Menu
+            {...args}
+            key={size}
+            size={size}
+            label={`Order actions at ${size}`}
+            open={open === size}
+            onOpenChange={(next) => setOpen(next ? size : undefined)}
+            trigger={
+              <Button variant="outline" tone="neutral" size={size}>
+                {size}
+              </Button>
+            }
+          />
+        ))}
+      </div>
+    );
+  },
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
@@ -328,21 +328,21 @@ export const Sizes: Story = {
 
 /** A click runs the item's action and closes the menu. */
 export const RunningAnAction: Story = {
-	args: {
-		actions: [
-			{ id: "edit", label: "Edit palette", onSelect: fn() },
-			{ id: "duplicate", label: "Duplicate", onSelect: fn() },
-		],
-	},
-	play: async ({ args, canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-		await userEvent.click(
-			await canvas.findByRole("menuitem", { name: "Duplicate" }),
-		);
-		await expect(args.actions[1]?.onSelect).toHaveBeenCalledOnce();
-		await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
-	},
+  args: {
+    actions: [
+      { id: "edit", label: "Edit palette", onSelect: fn() },
+      { id: "duplicate", label: "Duplicate", onSelect: fn() },
+    ],
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    await userEvent.click(
+      await canvas.findByRole("menuitem", { name: "Duplicate" }),
+    );
+    await expect(args.actions[1]?.onSelect).toHaveBeenCalledOnce();
+    await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
+  },
 };
 
 /**
@@ -350,89 +350,89 @@ export const RunningAnAction: Story = {
  * dropdown: a menu item is a control, so focus belongs where the action is.
  */
 export const KeyboardMovesFocusOntoItems: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-		await waitFor(async () =>
-			expect(
-				await canvas.findByRole("menuitem", { name: /Edit palette/ }),
-			).toHaveFocus(),
-		);
-		await userEvent.keyboard("{ArrowDown}");
-		await expect(
-			canvas.getByRole("menuitem", { name: /Duplicate/ }),
-		).toHaveFocus();
-	},
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    await waitFor(async () =>
+      expect(
+        await canvas.findByRole("menuitem", { name: /Edit palette/ }),
+      ).toHaveFocus(),
+    );
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(
+      canvas.getByRole("menuitem", { name: /Duplicate/ }),
+    ).toHaveFocus();
+  },
 };
 
 /** Arrows wrap around the ends, because a list of actions is a loop. */
 export const KeyboardWrapsAround: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-		await canvas.findByRole("menu");
-		await userEvent.keyboard("{ArrowUp}");
-		await expect(
-			canvas.getByRole("menuitem", { name: /Delete palette/ }),
-		).toHaveFocus();
-	},
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    await canvas.findByRole("menu");
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(
+      canvas.getByRole("menuitem", { name: /Delete palette/ }),
+    ).toHaveFocus();
+  },
 };
 
 /** Home and End jump to the ends. */
 export const KeyboardJumpsToEnds: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-		await canvas.findByRole("menu");
-		await userEvent.keyboard("{End}");
-		await expect(
-			canvas.getByRole("menuitem", { name: /Delete palette/ }),
-		).toHaveFocus();
-		await userEvent.keyboard("{Home}");
-		await expect(
-			canvas.getByRole("menuitem", { name: /Edit palette/ }),
-		).toHaveFocus();
-	},
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    await canvas.findByRole("menu");
+    await userEvent.keyboard("{End}");
+    await expect(
+      canvas.getByRole("menuitem", { name: /Delete palette/ }),
+    ).toHaveFocus();
+    await userEvent.keyboard("{Home}");
+    await expect(
+      canvas.getByRole("menuitem", { name: /Edit palette/ }),
+    ).toHaveFocus();
+  },
 };
 
 /** Typing jumps to a label. */
 export const KeyboardTypeaheadJumps: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-		await canvas.findByRole("menu");
-		await userEvent.keyboard("ar");
-		await expect(
-			canvas.getByRole("menuitem", { name: /Archive/ }),
-		).toHaveFocus();
-	},
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    await canvas.findByRole("menu");
+    await userEvent.keyboard("ar");
+    await expect(
+      canvas.getByRole("menuitem", { name: /Archive/ }),
+    ).toHaveFocus();
+  },
 };
 
 /** Escape closes and hands focus back to the trigger. */
 export const KeyboardEscapeCloses: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole("button", { name: "Actions" });
-		await userEvent.click(trigger);
-		await canvas.findByRole("menu");
-		await userEvent.keyboard("{Escape}");
-		await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
-		await expect(trigger).toHaveFocus();
-	},
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Actions" });
+    await userEvent.click(trigger);
+    await canvas.findByRole("menu");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
+    await expect(trigger).toHaveFocus();
+  },
 };
 
 /** Enter runs the focused item. */
 export const KeyboardRunsAnAction: Story = {
-	args: {
-		actions: [{ id: "edit", label: "Edit palette", onSelect: fn() }],
-	},
-	play: async ({ args, canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-		await canvas.findByRole("menu");
-		await userEvent.keyboard("{Enter}");
-		await expect(args.actions[0]?.onSelect).toHaveBeenCalled();
-	},
+  args: {
+    actions: [{ id: "edit", label: "Edit palette", onSelect: fn() }],
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    await canvas.findByRole("menu");
+    await userEvent.keyboard("{Enter}");
+    await expect(args.actions[0]?.onSelect).toHaveBeenCalled();
+  },
 };
 
 /* Module-level so the story can check the very spy it handed the trigger. */
@@ -440,19 +440,19 @@ const onTriggerClick = fn();
 
 /** The trigger keeps its own click handler: opening the menu runs beside it. */
 export const TriggerKeepsItsOwnClick: Story = {
-	args: {
-		trigger: (
-			<Button variant="outline" tone="neutral" onClick={onTriggerClick}>
-				Actions
-			</Button>
-		),
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		onTriggerClick.mockClear();
-		const trigger = canvas.getByRole("button", { name: "Actions" });
-		await userEvent.click(trigger);
-		await expect(trigger).toHaveAttribute("aria-expanded", "true");
-		await expect(onTriggerClick).toHaveBeenCalledOnce();
-	},
+  args: {
+    trigger: (
+      <Button variant="outline" tone="neutral" onClick={onTriggerClick}>
+        Actions
+      </Button>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    onTriggerClick.mockClear();
+    const trigger = canvas.getByRole("button", { name: "Actions" });
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(onTriggerClick).toHaveBeenCalledOnce();
+  },
 };

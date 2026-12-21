@@ -8,168 +8,168 @@ import { GAPS, RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 const DIRS = ["registry/base", "registry/components"];
 const files = DIRS.flatMap((dir) =>
-	readdirSync(dir)
-		.filter((file) => file.endsWith(".stories.tsx"))
-		.map((file) => join(dir, file)),
+  readdirSync(dir)
+    .filter((file) => file.endsWith(".stories.tsx"))
+    .map((file) => join(dir, file)),
 );
 const read = (path: string) => readFileSync(path, "utf8");
 
 /** The closed set of groups a component may be filed under, in either tier. */
 const GROUPS = [
-	"Disclosure",
-	"Display",
-	"Feedback",
-	"Forms",
-	"Navigation",
-	"Overlay",
+  "Disclosure",
+  "Display",
+  "Feedback",
+  "Forms",
+  "Navigation",
+  "Overlay",
 ];
 
 it("finds a story file for every component", () => {
-	const components = DIRS.flatMap((dir) =>
-		readdirSync(dir).filter(
-			(file) =>
-				file.endsWith(".tsx") &&
-				!file.endsWith(".stories.tsx") &&
-				/* Shared seams are exercised through the blocks that run on them, and
+  const components = DIRS.flatMap((dir) =>
+    readdirSync(dir).filter(
+      (file) =>
+        file.endsWith(".tsx") &&
+        !file.endsWith(".stories.tsx") &&
+        /* Shared seams are exercised through the blocks that run on them, and
 				   theme-script has a unit test instead of a visual one. */
-				!file.endsWith("-shared.tsx") &&
-				file !== "theme-script.tsx",
-		),
-	);
-	const missing = components.filter(
-		(file) =>
-			!files.some((path) =>
-				path.endsWith(file.replace(".tsx", ".stories.tsx")),
-			),
-	);
-	expect(missing).toEqual([]);
+        !file.endsWith("-shared.tsx") &&
+        file !== "theme-script.tsx",
+    ),
+  );
+  const missing = components.filter(
+    (file) =>
+      !files.some((path) =>
+        path.endsWith(file.replace(".tsx", ".stories.tsx")),
+      ),
+  );
+  expect(missing).toEqual([]);
 });
 
 describe("every story file", () => {
-	it("uses the house meta shape", () => {
-		const wrong: string[] = [];
-		for (const path of files) {
-			const src = read(path);
-			if (!src.includes("satisfies Meta<"))
-				wrong.push(`${path}: no satisfies Meta`);
-			if (!/\n\tcomponent:/.test(src)) wrong.push(`${path}: no component`);
-			if (!src.includes("type Story = StoryObj<typeof meta>"))
-				wrong.push(`${path}: Story not derived from meta`);
-			if (!src.includes("export default meta"))
-				wrong.push(`${path}: no default export`);
-			if (!/\n\targTypes:/.test(src)) wrong.push(`${path}: no argTypes`);
-		}
-		expect(wrong).toEqual([]);
-	});
+  it("uses the house meta shape", () => {
+    const wrong: string[] = [];
+    for (const path of files) {
+      const src = read(path);
+      if (!src.includes("satisfies Meta<"))
+        wrong.push(`${path}: no satisfies Meta`);
+      if (!/\n  component:/.test(src)) wrong.push(`${path}: no component`);
+      if (!src.includes("type Story = StoryObj<typeof meta>"))
+        wrong.push(`${path}: Story not derived from meta`);
+      if (!src.includes("export default meta"))
+        wrong.push(`${path}: no default export`);
+      if (!/\n  argTypes:/.test(src)) wrong.push(`${path}: no argTypes`);
+    }
+    expect(wrong).toEqual([]);
+  });
 
-	it("files every component under its tier and one of the six groups", () => {
-		const wrong = files.filter((path) => {
-			const title = read(path).match(/\n\ttitle:\s*"([^"]+)"/)?.[1] ?? "";
-			const parts = title.split("/");
-			const tier = path.includes("/base/") ? "Base" : "Components";
-			return (
-				parts.length !== 3 ||
-				parts[0] !== tier ||
-				!GROUPS.includes(parts[1] ?? "")
-			);
-		});
-		expect(wrong).toEqual([]);
-	});
+  it("files every component under its tier and one of the six groups", () => {
+    const wrong = files.filter((path) => {
+      const title = read(path).match(/\n  title:\s*"([^"]+)"/)?.[1] ?? "";
+      const parts = title.split("/");
+      const tier = path.includes("/base/") ? "Base" : "Components";
+      return (
+        parts.length !== 3 ||
+        parts[0] !== tier ||
+        !GROUPS.includes(parts[1] ?? "")
+      );
+    });
+    expect(wrong).toEqual([]);
+  });
 
-	it("opens on Default", () => {
-		const wrong = files.filter((path) => {
-			const first = read(path).match(/export const (\w+): Story/)?.[1];
-			return first !== "Default";
-		});
-		expect(wrong).toEqual([]);
-	});
+  it("opens on Default", () => {
+    const wrong = files.filter((path) => {
+      const first = read(path).match(/export const (\w+): Story/)?.[1];
+      return first !== "Default";
+    });
+    expect(wrong).toEqual([]);
+  });
 
-	it("describes every story", () => {
-		/* The doc comment is the description autodocs shows a consumer. */
-		const undocumented: string[] = [];
-		for (const path of files) {
-			const src = read(path);
-			for (const match of src.matchAll(
-				/(\/\*\*[\s\S]*?\*\/\s*)?export const (\w+): Story/g,
-			)) {
-				if (!match[1]) undocumented.push(`${path}: ${match[2]}`);
-			}
-		}
-		expect(undocumented).toEqual([]);
-	});
+  it("describes every story", () => {
+    /* The doc comment is the description autodocs shows a consumer. */
+    const undocumented: string[] = [];
+    for (const path of files) {
+      const src = read(path);
+      for (const match of src.matchAll(
+        /(\/\*\*[\s\S]*?\*\/\s*)?export const (\w+): Story/g,
+      )) {
+        if (!match[1]) undocumented.push(`${path}: ${match[2]}`);
+      }
+    }
+    expect(undocumented).toEqual([]);
+  });
 });
 
 describe("stories read the vocabularies", () => {
-	/* A hand-written ladder is a second copy of the scale: change scales.ts and the
+  /* A hand-written ladder is a second copy of the scale: change scales.ts and the
 	   story keeps showing the old steps. */
-	const LADDERS: { name: string; members: string[] }[] = [
-		{ name: "SIZES", members: [...SIZES] },
-		{ name: "TONES", members: [...TONES] },
-		{ name: "RADIUS_STEPS", members: [...RADIUS_STEPS] },
-		{ name: "GAPS", members: [...GAPS] },
-	];
+  const LADDERS: { name: string; members: string[] }[] = [
+    { name: "SIZES", members: [...SIZES] },
+    { name: "TONES", members: [...TONES] },
+    { name: "RADIUS_STEPS", members: [...RADIUS_STEPS] },
+    { name: "GAPS", members: [...GAPS] },
+  ];
 
-	it("writes no ladder out by hand", () => {
-		const found: string[] = [];
-		for (const path of files) {
-			const src = read(path);
-			for (const array of src.matchAll(/\[\s*((?:"[a-z0-9A-Z-]+",?\s*)+)\]/g)) {
-				const members = (array[1] ?? "")
-					.split(",")
-					.map((entry) => entry.trim().replace(/"/g, ""))
-					.filter(Boolean);
-				if (members.length < 3) continue;
-				for (const ladder of LADDERS) {
-					/* Same members in the same order as a ladder means it is that ladder. */
-					const indexes = members.map((member) =>
-						ladder.members.indexOf(member),
-					);
-					if (indexes.some((index) => index < 0)) continue;
-					if (
-						indexes.every(
-							(index, at) => at === 0 || index > (indexes[at - 1] ?? -1),
-						)
-					) {
-						found.push(
-							`${path}: ${ladder.name} written out as [${members.join(",")}]`,
-						);
-					}
-				}
-			}
-		}
-		expect(found).toEqual([]);
-	});
+  it("writes no ladder out by hand", () => {
+    const found: string[] = [];
+    for (const path of files) {
+      const src = read(path);
+      for (const array of src.matchAll(/\[\s*((?:"[a-z0-9A-Z-]+",?\s*)+)\]/g)) {
+        const members = (array[1] ?? "")
+          .split(",")
+          .map((entry) => entry.trim().replace(/"/g, ""))
+          .filter(Boolean);
+        if (members.length < 3) continue;
+        for (const ladder of LADDERS) {
+          /* Same members in the same order as a ladder means it is that ladder. */
+          const indexes = members.map((member) =>
+            ladder.members.indexOf(member),
+          );
+          if (indexes.some((index) => index < 0)) continue;
+          if (
+            indexes.every(
+              (index, at) => at === 0 || index > (indexes[at - 1] ?? -1),
+            )
+          ) {
+            found.push(
+              `${path}: ${ladder.name} written out as [${members.join(",")}]`,
+            );
+          }
+        }
+      }
+    }
+    expect(found).toEqual([]);
+  });
 });
 
 describe("the accessibility section", () => {
-	/** A story that proves behaviour with a play function while setting no prop. */
-	function behaviourStories(src: string) {
-		const divider = src.search(/\/\*\s*─{2,}/);
-		const found: { name: string; below: boolean }[] = [];
-		for (const match of src.matchAll(
-			/export const (\w+): Story = \{([\s\S]*?)\n\};/g,
-		)) {
-			const [, name = "", body = ""] = match;
-			if (name === "Default") continue;
-			if (!/\n\tplay:/.test(body) || /\n\trender:/.test(body)) continue;
-			/* Args that are only spies do not make it a variation. */
-			const args = body.match(/\n\targs:\s*\{([\s\S]*?)\n?\t\}/)?.[1] ?? "";
-			const settings = [
-				...args.matchAll(/([a-zA-Z][\w-]*):\s*([^\n,]*)/g),
-			].filter(([, , value = ""]) => !/^fn\(\)/.test(value.trim()));
-			if (settings.length) continue;
-			found.push({ name, below: divider >= 0 && match.index > divider });
-		}
-		return found;
-	}
+  /** A story that proves behaviour with a play function while setting no prop. */
+  function behaviourStories(src: string) {
+    const divider = src.search(/\/\*\s*─{2,}/);
+    const found: { name: string; below: boolean }[] = [];
+    for (const match of src.matchAll(
+      /export const (\w+): Story = \{([\s\S]*?)\n\};/g,
+    )) {
+      const [, name = "", body = ""] = match;
+      if (name === "Default") continue;
+      if (!/\n  play:/.test(body) || /\n  render:/.test(body)) continue;
+      /* Args that are only spies do not make it a variation. */
+      const args = body.match(/\n  args:\s*\{([\s\S]*?)\n?  \}/)?.[1] ?? "";
+      const settings = [
+        ...args.matchAll(/([a-zA-Z][\w-]*):\s*([^\n,]*)/g),
+      ].filter(([, , value = ""]) => !/^fn\(\)/.test(value.trim()));
+      if (settings.length) continue;
+      found.push({ name, below: divider >= 0 && match.index > divider });
+    }
+    return found;
+  }
 
-	it("keeps behaviour stories below the divider", () => {
-		const above: string[] = [];
-		for (const path of files) {
-			for (const story of behaviourStories(read(path))) {
-				if (!story.below) above.push(`${path}: ${story.name}`);
-			}
-		}
-		expect(above).toEqual([]);
-	});
+  it("keeps behaviour stories below the divider", () => {
+    const above: string[] = [];
+    for (const path of files) {
+      for (const story of behaviourStories(read(path))) {
+        if (!story.below) above.push(`${path}: ${story.name}`);
+      }
+    }
+    expect(above).toEqual([]);
+  });
 });

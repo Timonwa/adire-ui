@@ -7,69 +7,69 @@ import { Popover, POPOVER_RADII } from "@/ui/components/popover";
 import { Tooltip } from "@/ui/components/tooltip";
 import { SIZES, type Size } from "@/lib/utils/scales";
 import {
-	ANCHOR_ALIGNS,
-	ANCHOR_SIDES,
-	type AnchorAlign,
-	type AnchorSide,
+  ANCHOR_ALIGNS,
+  ANCHOR_SIDES,
+  type AnchorAlign,
+  type AnchorSide,
 } from "@/ui/components/overlay-shared";
 
 const meta = {
-	title: "Components/Overlay/Popover",
-	component: Popover,
-	args: {
-		label: "Filter palettes",
-		side: "bottom",
-		align: "start",
-		size: "md",
-		radius: "lg",
-		showLabel: true,
-		/* Supplied so the args type is satisfied; the shared render below owns the
+  title: "Components/Overlay/Popover",
+  component: Popover,
+  args: {
+    label: "Filter palettes",
+    side: "bottom",
+    align: "start",
+    size: "md",
+    radius: "lg",
+    showLabel: true,
+    /* Supplied so the args type is satisfied; the shared render below owns the
 		   open state and the panel's contents. */
-		open: false,
-		onOpenChange: () => {},
-		children: null,
-		trigger: (
-			<Button variant="outline" tone="neutral">
-				Filter
-			</Button>
-		),
-	},
-	argTypes: {
-		trigger: { control: false, description: "The control that opens it" },
-		open: { control: false },
-		onOpenChange: { control: false },
-		label: { control: "text", description: "Names the panel" },
-		showLabel: { control: "boolean" },
-		side: {
-			control: "inline-radio",
-			options: [...ANCHOR_SIDES],
-		},
-		align: { control: "inline-radio", options: [...ANCHOR_ALIGNS] },
-		size: {
-			control: "inline-radio",
-			options: [...SIZES],
-		},
-		radius: {
-			control: "select",
-			options: [...POPOVER_RADII],
-		},
-		closeLabel: { control: "text" },
-		children: { control: false },
-	},
-	parameters: { layout: "centered" },
-	render: function Render(args) {
-		const [open, setOpen] = useState(false);
-		return (
-			<Popover {...args} open={open} onOpenChange={setOpen}>
-				<div className="flex flex-col gap-2">
-					<Input label="Author" placeholder="Ada Lovelace" size="sm" />
-					<Button size="sm" onClick={() => setOpen(false)}>
-						Apply
-					</Button>
-				</div>
-			</Popover>
-		);
-	},
+    open: false,
+    onOpenChange: () => {},
+    children: null,
+    trigger: (
+      <Button variant="outline" tone="neutral">
+        Filter
+      </Button>
+    ),
+  },
+  argTypes: {
+    trigger: { control: false, description: "The control that opens it" },
+    open: { control: false },
+    onOpenChange: { control: false },
+    label: { control: "text", description: "Names the panel" },
+    showLabel: { control: "boolean" },
+    side: {
+      control: "inline-radio",
+      options: [...ANCHOR_SIDES],
+    },
+    align: { control: "inline-radio", options: [...ANCHOR_ALIGNS] },
+    size: {
+      control: "inline-radio",
+      options: [...SIZES],
+    },
+    radius: {
+      control: "select",
+      options: [...POPOVER_RADII],
+    },
+    closeLabel: { control: "text" },
+    children: { control: false },
+  },
+  parameters: { layout: "centered" },
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <Popover {...args} open={open} onOpenChange={setOpen}>
+        <div className="flex flex-col gap-2">
+          <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+          <Button size="sm" onClick={() => setOpen(false)}>
+            Apply
+          </Button>
+        </div>
+      </Popover>
+    );
+  },
 } satisfies Meta<typeof Popover>;
 
 export default meta;
@@ -80,15 +80,15 @@ type Story = StoryObj<typeof meta>;
  * page behind stays usable.
  */
 export const Default: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-		await waitFor(() =>
-			expect(
-				canvas.getByRole("group", { name: "Filter palettes" }),
-			).toBeVisible(),
-		);
-	},
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("group", { name: "Filter palettes" }),
+      ).toBeVisible(),
+    );
+  },
 };
 
 /**
@@ -97,15 +97,15 @@ export const Default: Story = {
  * holding one control, and not enough for one holding a form.
  */
 export const WithoutVisibleLabel: Story = {
-	args: { showLabel: false },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-		const panel = canvas.getByRole("group", { name: "Filter palettes" });
-		/* Named for assistive tech even with nothing on screen saying so. */
-		await waitFor(() => expect(panel).toBeVisible());
-		await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
-	},
+  args: { showLabel: false },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+    const panel = canvas.getByRole("group", { name: "Filter palettes" });
+    /* Named for assistive tech even with nothing on screen saying so. */
+    await waitFor(() => expect(panel).toBeVisible());
+    await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+  },
 };
 
 /**
@@ -114,30 +114,30 @@ export const WithoutVisibleLabel: Story = {
  * lands without owning the space around it.
  */
 export const Sides: Story = {
-	render: function Render(args) {
-		const [openSide, setOpenSide] = useState<AnchorSide | null>(null);
-		return (
-			<div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
-				{ANCHOR_SIDES.map((side) => (
-					<Popover
-						{...args}
-						key={side}
-						side={side}
-						label={`Filter to the ${side}`}
-						open={openSide === side}
-						onOpenChange={(next) => setOpenSide(next ? side : null)}
-						trigger={
-							<Button variant="outline" tone="neutral">
-								{side}
-							</Button>
-						}
-					>
-						<Input label="Author" placeholder="Ada Lovelace" size="sm" />
-					</Popover>
-				))}
-			</div>
-		);
-	},
+  render: function Render(args) {
+    const [openSide, setOpenSide] = useState<AnchorSide | null>(null);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+        {ANCHOR_SIDES.map((side) => (
+          <Popover
+            {...args}
+            key={side}
+            side={side}
+            label={`Filter to the ${side}`}
+            open={openSide === side}
+            onOpenChange={(next) => setOpenSide(next ? side : null)}
+            trigger={
+              <Button variant="outline" tone="neutral">
+                {side}
+              </Button>
+            }
+          >
+            <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+          </Popover>
+        ))}
+      </div>
+    );
+  },
 };
 
 /**
@@ -145,67 +145,67 @@ export const Sides: Story = {
  * against a single centred trigger all three alignments look alike.
  */
 export const Aligns: Story = {
-	render: function Render(args) {
-		const [openAlign, setOpenAlign] = useState<AnchorAlign | null>(null);
-		return (
-			<div
-				style={{
-					display: "flex",
-					justifyContent: "space-between",
-					gap: "1rem",
-					width: "32rem",
-				}}
-			>
-				{ANCHOR_ALIGNS.map((align) => (
-					<Popover
-						{...args}
-						key={align}
-						align={align}
-						label={`Filter aligned ${align}`}
-						open={openAlign === align}
-						onOpenChange={(next) => setOpenAlign(next ? align : null)}
-						trigger={
-							<Button variant="outline" tone="neutral">
-								{align}
-							</Button>
-						}
-					>
-						<Input label="Author" placeholder="Ada Lovelace" size="sm" />
-					</Popover>
-				))}
-			</div>
-		);
-	},
+  render: function Render(args) {
+    const [openAlign, setOpenAlign] = useState<AnchorAlign | null>(null);
+    return (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          gap: "1rem",
+          width: "32rem",
+        }}
+      >
+        {ANCHOR_ALIGNS.map((align) => (
+          <Popover
+            {...args}
+            key={align}
+            align={align}
+            label={`Filter aligned ${align}`}
+            open={openAlign === align}
+            onOpenChange={(next) => setOpenAlign(next ? align : null)}
+            trigger={
+              <Button variant="outline" tone="neutral">
+                {align}
+              </Button>
+            }
+          >
+            <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+          </Popover>
+        ))}
+      </div>
+    );
+  },
 };
 
 /** The rounding the panel accepts — a popover is small, so it stops short of round. */
 export const Radii: Story = {
-	render: function Render(args) {
-		const [openRadius, setOpenRadius] = useState<
-			(typeof POPOVER_RADII)[number] | null
-		>(null);
-		return (
-			<div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
-				{POPOVER_RADII.map((radius) => (
-					<Popover
-						{...args}
-						key={radius}
-						radius={radius}
-						label={`Filter at ${radius}`}
-						open={openRadius === radius}
-						onOpenChange={(next) => setOpenRadius(next ? radius : null)}
-						trigger={
-							<Button variant="outline" tone="neutral">
-								{radius}
-							</Button>
-						}
-					>
-						<Input label="Author" placeholder="Ada Lovelace" size="sm" />
-					</Popover>
-				))}
-			</div>
-		);
-	},
+  render: function Render(args) {
+    const [openRadius, setOpenRadius] = useState<
+      (typeof POPOVER_RADII)[number] | null
+    >(null);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+        {POPOVER_RADII.map((radius) => (
+          <Popover
+            {...args}
+            key={radius}
+            radius={radius}
+            label={`Filter at ${radius}`}
+            open={openRadius === radius}
+            onOpenChange={(next) => setOpenRadius(next ? radius : null)}
+            trigger={
+              <Button variant="outline" tone="neutral">
+                {radius}
+              </Button>
+            }
+          >
+            <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+          </Popover>
+        ))}
+      </div>
+    );
+  },
 };
 
 /**
@@ -213,30 +213,30 @@ export const Radii: Story = {
  * can sit in a row — open any two to compare them.
  */
 export const Sizes: Story = {
-	render: function Render(args) {
-		const [openSize, setOpenSize] = useState<Size | null>(null);
-		return (
-			<div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
-				{SIZES.map((size) => (
-					<Popover
-						{...args}
-						key={size}
-						size={size}
-						label={`Filter at ${size}`}
-						open={openSize === size}
-						onOpenChange={(next) => setOpenSize(next ? size : null)}
-						trigger={
-							<Button variant="outline" tone="neutral" size={size}>
-								{size}
-							</Button>
-						}
-					>
-						<Input label="Author" placeholder="Ada Lovelace" size="sm" />
-					</Popover>
-				))}
-			</div>
-		);
-	},
+  render: function Render(args) {
+    const [openSize, setOpenSize] = useState<Size | null>(null);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+        {SIZES.map((size) => (
+          <Popover
+            {...args}
+            key={size}
+            size={size}
+            label={`Filter at ${size}`}
+            open={openSize === size}
+            onOpenChange={(next) => setOpenSize(next ? size : null)}
+            trigger={
+              <Button variant="outline" tone="neutral" size={size}>
+                {size}
+              </Button>
+            }
+          >
+            <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+          </Popover>
+        ))}
+      </div>
+    );
+  },
 };
 
 /**
@@ -244,35 +244,35 @@ export const Sizes: Story = {
  * A dialog does the opposite — everything behind it is inert until it closes.
  */
 export const PageBehindStaysUsable: Story = {
-	render: function Render(args) {
-		const [open, setOpen] = useState(false);
-		const [count, setCount] = useState(0);
-		return (
-			<div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
-				<Popover {...args} open={open} onOpenChange={setOpen}>
-					<Input label="Author" placeholder="Ada Lovelace" size="sm" />
-				</Popover>
-				<Button
-					variant="ghost"
-					tone="neutral"
-					onClick={() => setCount(count + 1)}
-				>
-					{`Clicked ${count} times`}
-				</Button>
-			</div>
-		);
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-		/* The button behind the open panel still works. */
-		await userEvent.click(canvas.getByRole("button", { name: /Clicked/ }));
-		await waitFor(() =>
-			expect(
-				canvas.getByRole("button", { name: "Clicked 1 times" }),
-			).toBeVisible(),
-		);
-	},
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    const [count, setCount] = useState(0);
+    return (
+      <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
+        <Popover {...args} open={open} onOpenChange={setOpen}>
+          <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+        </Popover>
+        <Button
+          variant="ghost"
+          tone="neutral"
+          onClick={() => setCount(count + 1)}
+        >
+          {`Clicked ${count} times`}
+        </Button>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+    /* The button behind the open panel still works. */
+    await userEvent.click(canvas.getByRole("button", { name: /Clicked/ }));
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("button", { name: "Clicked 1 times" }),
+      ).toBeVisible(),
+    );
+  },
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
@@ -284,29 +284,29 @@ export const PageBehindStaysUsable: Story = {
 
 /** Focus moves into the panel, because the panel holds controls to reach. */
 export const FocusMovesIntoThePanel: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-		await expect(canvas.getByRole("textbox", { name: "Author" })).toHaveFocus();
-	},
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+    await expect(canvas.getByRole("textbox", { name: "Author" })).toHaveFocus();
+  },
 };
 
 /** Escape closes it and hands focus back to the trigger. */
 export const KeyboardEscapeCloses: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole("button", { name: "Filter" });
-		await userEvent.click(trigger);
-		await userEvent.keyboard("{Escape}");
-		/* It leaves on a transition now, so it is still in the tree for a moment after
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Filter" });
+    await userEvent.click(trigger);
+    await userEvent.keyboard("{Escape}");
+    /* It leaves on a transition now, so it is still in the tree for a moment after
 		   closing — the wait is the point rather than a flake. */
-		await waitFor(() =>
-			expect(
-				canvas.queryByRole("group", { name: "Filter palettes" }),
-			).toBeNull(),
-		);
-		await waitFor(() => expect(trigger).toHaveFocus());
-	},
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("group", { name: "Filter palettes" }),
+      ).toBeNull(),
+    );
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
 };
 
 /**
@@ -314,32 +314,32 @@ export const KeyboardEscapeCloses: Story = {
  * stays where they moved it rather than jumping back to the trigger.
  */
 export const TabbingOutCloses: Story = {
-	render: function Render(args) {
-		const [open, setOpen] = useState(false);
-		return (
-			<div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
-				<Popover {...args} open={open} onOpenChange={setOpen}>
-					<Input label="Author" placeholder="Ada Lovelace" size="sm" />
-				</Popover>
-				<Button variant="ghost" tone="neutral">
-					Next on the page
-				</Button>
-			</div>
-		);
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-		await expect(canvas.getByRole("textbox", { name: "Author" })).toHaveFocus();
-		const next = canvas.getByRole("button", { name: "Next on the page" });
-		next.focus();
-		await waitFor(() =>
-			expect(
-				canvas.queryByRole("group", { name: "Filter palettes" }),
-			).toBeNull(),
-		);
-		await expect(next).toHaveFocus();
-	},
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
+        <Popover {...args} open={open} onOpenChange={setOpen}>
+          <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+        </Popover>
+        <Button variant="ghost" tone="neutral">
+          Next on the page
+        </Button>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+    await expect(canvas.getByRole("textbox", { name: "Author" })).toHaveFocus();
+    const next = canvas.getByRole("button", { name: "Next on the page" });
+    next.focus();
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("group", { name: "Filter palettes" }),
+      ).toBeNull(),
+    );
+    await expect(next).toHaveFocus();
+  },
 };
 
 /**
@@ -347,86 +347,86 @@ export const TabbingOutCloses: Story = {
  * the next press closes the panel.
  */
 export const EscapeClosesOneLayerAtATime: Story = {
-	render: function Render(args) {
-		const [open, setOpen] = useState(false);
-		return (
-			<Popover {...args} open={open} onOpenChange={setOpen}>
-				<Tooltip content="Keeps every filter you set">
-					<Button size="sm">Save view</Button>
-				</Tooltip>
-			</Popover>
-		);
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-		/* Focus lands on the button inside, which shows its tooltip at once. */
-		await waitFor(async () =>
-			expect(await canvas.findByRole("tooltip")).toBeVisible(),
-		);
-		await userEvent.keyboard("{Escape}");
-		await waitFor(() => expect(canvas.queryByRole("tooltip")).toBeNull());
-		await expect(
-			canvas.getByRole("group", { name: "Filter palettes" }),
-		).toBeVisible();
-		await userEvent.keyboard("{Escape}");
-		await waitFor(() =>
-			expect(
-				canvas.queryByRole("group", { name: "Filter palettes" }),
-			).toBeNull(),
-		);
-	},
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <Popover {...args} open={open} onOpenChange={setOpen}>
+        <Tooltip content="Keeps every filter you set">
+          <Button size="sm">Save view</Button>
+        </Tooltip>
+      </Popover>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+    /* Focus lands on the button inside, which shows its tooltip at once. */
+    await waitFor(async () =>
+      expect(await canvas.findByRole("tooltip")).toBeVisible(),
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("tooltip")).toBeNull());
+    await expect(
+      canvas.getByRole("group", { name: "Filter palettes" }),
+    ).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("group", { name: "Filter palettes" }),
+      ).toBeNull(),
+    );
+  },
 };
 
 /** A click outside closes it too, since nothing is blocking the page. */
 export const ClickOutsideCloses: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-		await userEvent.click(document.body);
-		/* It leaves on a transition now, so it is still in the tree for a moment after
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+    await userEvent.click(document.body);
+    /* It leaves on a transition now, so it is still in the tree for a moment after
 		   closing — the wait is the point rather than a flake. */
-		await waitFor(() =>
-			expect(
-				canvas.queryByRole("group", { name: "Filter palettes" }),
-			).toBeNull(),
-		);
-	},
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("group", { name: "Filter palettes" }),
+      ).toBeNull(),
+    );
+  },
 };
 
 /** The trigger says whether it is open, and what it controls. */
 export const TriggerAnnouncesState: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole("button", { name: "Filter" });
-		await expect(trigger).toHaveAttribute("aria-expanded", "false");
-		/* A group is not a dialog, menu or listbox, so claiming a popup type would mislead. */
-		await expect(trigger).not.toHaveAttribute("aria-haspopup");
-		await userEvent.click(trigger);
-		await expect(trigger).toHaveAttribute("aria-expanded", "true");
-		const panel = canvas.getByRole("group", { name: "Filter palettes" });
-		await expect(trigger).toHaveAttribute("aria-controls", panel.id);
-	},
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Filter" });
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    /* A group is not a dialog, menu or listbox, so claiming a popup type would mislead. */
+    await expect(trigger).not.toHaveAttribute("aria-haspopup");
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const panel = canvas.getByRole("group", { name: "Filter palettes" });
+    await expect(trigger).toHaveAttribute("aria-controls", panel.id);
+  },
 };
 
 /** A tooltip between the two still lets the state reach the button. */
 export const TriggerInsideATooltip: Story = {
-	args: {
-		trigger: (
-			<Tooltip content="Narrow the list">
-				<Button variant="outline" tone="neutral">
-					Filter
-				</Button>
-			</Tooltip>
-		),
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole("button", { name: "Filter" });
-		await expect(trigger).toHaveAttribute("aria-expanded", "false");
-		await userEvent.click(trigger);
-		await expect(trigger).toHaveAttribute("aria-expanded", "true");
-	},
+  args: {
+    trigger: (
+      <Tooltip content="Narrow the list">
+        <Button variant="outline" tone="neutral">
+          Filter
+        </Button>
+      </Tooltip>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Filter" });
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  },
 };
 
 /* Module-level so the story can check the very spy it handed the trigger. */
@@ -437,21 +437,21 @@ const onTriggerClick = fn();
  * through a tooltip wrapped around the trigger.
  */
 export const TriggerKeepsItsOwnClick: Story = {
-	args: {
-		trigger: (
-			<Tooltip content="Narrow the list">
-				<Button variant="outline" tone="neutral" onClick={onTriggerClick}>
-					Filter
-				</Button>
-			</Tooltip>
-		),
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		onTriggerClick.mockClear();
-		const trigger = canvas.getByRole("button", { name: "Filter" });
-		await userEvent.click(trigger);
-		await expect(trigger).toHaveAttribute("aria-expanded", "true");
-		await expect(onTriggerClick).toHaveBeenCalledOnce();
-	},
+  args: {
+    trigger: (
+      <Tooltip content="Narrow the list">
+        <Button variant="outline" tone="neutral" onClick={onTriggerClick}>
+          Filter
+        </Button>
+      </Tooltip>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    onTriggerClick.mockClear();
+    const trigger = canvas.getByRole("button", { name: "Filter" });
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(onTriggerClick).toHaveBeenCalledOnce();
+  },
 };

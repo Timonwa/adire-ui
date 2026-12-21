@@ -7,115 +7,115 @@ import modeScriptFile from "../public/adire-mode.js?raw";
 const KEY = "theme-script-test";
 
 function blockStorage() {
-	const { getItem, setItem } = Storage.prototype;
-	Storage.prototype.getItem = () => {
-		throw new Error("blocked");
-	};
-	Storage.prototype.setItem = () => {
-		throw new Error("blocked");
-	};
-	return () => {
-		Storage.prototype.getItem = getItem;
-		Storage.prototype.setItem = setItem;
-	};
+  const { getItem, setItem } = Storage.prototype;
+  Storage.prototype.getItem = () => {
+    throw new Error("blocked");
+  };
+  Storage.prototype.setItem = () => {
+    throw new Error("blocked");
+  };
+  return () => {
+    Storage.prototype.getItem = getItem;
+    Storage.prototype.setItem = setItem;
+  };
 }
 
 /* The markup's inline script, run the way the parser would run it. */
 function runThemeScript(props: Parameters<typeof ThemeScript>[0]) {
-	const markup = renderToStaticMarkup(createElement(ThemeScript, props));
-	const code = markup.replace(/^<script[^>]*>|<\/script>$/g, "");
-	new Function(code)();
-	return markup;
+  const markup = renderToStaticMarkup(createElement(ThemeScript, props));
+  const code = markup.replace(/^<script[^>]*>|<\/script>$/g, "");
+  new Function(code)();
+  return markup;
 }
 
 afterEach(() => {
-	document.documentElement.removeAttribute("data-mode");
-	document.documentElement.style.colorScheme = "";
-	localStorage.removeItem(KEY);
+  document.documentElement.removeAttribute("data-mode");
+  document.documentElement.style.colorScheme = "";
+  localStorage.removeItem(KEY);
 });
 
 describe("applyMode", () => {
-	it("applies an explicit mode, its color-scheme, and persists the choice", () => {
-		expect(applyMode("dark", KEY)).toBe("dark");
-		expect(document.documentElement.dataset.mode).toBe("dark");
-		expect(document.documentElement.style.colorScheme).toBe("dark");
-		expect(localStorage.getItem(KEY)).toBe("dark");
-	});
+  it("applies an explicit mode, its color-scheme, and persists the choice", () => {
+    expect(applyMode("dark", KEY)).toBe("dark");
+    expect(document.documentElement.dataset.mode).toBe("dark");
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(localStorage.getItem(KEY)).toBe("dark");
+  });
 
-	it("resolves system to the OS preference but stores the choice as system", () => {
-		const osPrefersDark = window.matchMedia(
-			"(prefers-color-scheme: dark)",
-		).matches;
-		expect(applyMode("system", KEY)).toBe(osPrefersDark ? "dark" : "light");
-		expect(localStorage.getItem(KEY)).toBe("system");
-	});
+  it("resolves system to the OS preference but stores the choice as system", () => {
+    const osPrefersDark = window.matchMedia(
+      "(prefers-color-scheme: dark)",
+    ).matches;
+    expect(applyMode("system", KEY)).toBe(osPrefersDark ? "dark" : "light");
+    expect(localStorage.getItem(KEY)).toBe("system");
+  });
 
-	it("still applies the mode, and remembers the choice, when storage throws", () => {
-		/* Its own key: the remembered choice outlives the test, by design. */
-		const blockedKey = `${KEY}-blocked`;
-		const restore = blockStorage();
-		try {
-			expect(applyMode("dark", blockedKey)).toBe("dark");
-			expect(document.documentElement.dataset.mode).toBe("dark");
-			/* Read back from memory, so a toggle still shows what was picked. */
-			expect(readStoredMode(blockedKey, "light")).toBe("dark");
-		} finally {
-			restore();
-		}
-	});
+  it("still applies the mode, and remembers the choice, when storage throws", () => {
+    /* Its own key: the remembered choice outlives the test, by design. */
+    const blockedKey = `${KEY}-blocked`;
+    const restore = blockStorage();
+    try {
+      expect(applyMode("dark", blockedKey)).toBe("dark");
+      expect(document.documentElement.dataset.mode).toBe("dark");
+      /* Read back from memory, so a toggle still shows what was picked. */
+      expect(readStoredMode(blockedKey, "light")).toBe("dark");
+    } finally {
+      restore();
+    }
+  });
 });
 
 describe("readStoredMode", () => {
-	it("ignores a stored value that is not a mode", () => {
-		localStorage.setItem(KEY, "blue");
-		expect(readStoredMode(KEY, "light")).toBe("light");
-	});
+  it("ignores a stored value that is not a mode", () => {
+    localStorage.setItem(KEY, "blue");
+    expect(readStoredMode(KEY, "light")).toBe("light");
+  });
 });
 
 describe("ThemeScript", () => {
-	it("falls back to the default for a stored value that is not a mode", () => {
-		localStorage.setItem(KEY, "blue");
-		runThemeScript({ storageKey: KEY, defaultMode: "dark" });
-		expect(document.documentElement.dataset.mode).toBe("dark");
-		expect(document.documentElement.style.colorScheme).toBe("dark");
-	});
+  it("falls back to the default for a stored value that is not a mode", () => {
+    localStorage.setItem(KEY, "blue");
+    runThemeScript({ storageKey: KEY, defaultMode: "dark" });
+    expect(document.documentElement.dataset.mode).toBe("dark");
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+  });
 
-	it("uses a valid stored choice over the default", () => {
-		localStorage.setItem(KEY, "light");
-		runThemeScript({ storageKey: KEY, defaultMode: "dark" });
-		expect(document.documentElement.dataset.mode).toBe("light");
-	});
+  it("uses a valid stored choice over the default", () => {
+    localStorage.setItem(KEY, "light");
+    runThemeScript({ storageKey: KEY, defaultMode: "dark" });
+    expect(document.documentElement.dataset.mode).toBe("light");
+  });
 
-	it("uses a mode the server already knows over a stored one", () => {
-		localStorage.setItem(KEY, "dark");
-		const markup = runThemeScript({ storageKey: KEY, mode: "light" });
-		expect(document.documentElement.dataset.mode).toBe("light");
-		expect(markup).not.toContain("localStorage");
-	});
+  it("uses a mode the server already knows over a stored one", () => {
+    localStorage.setItem(KEY, "dark");
+    const markup = runThemeScript({ storageKey: KEY, mode: "light" });
+    expect(document.documentElement.dataset.mode).toBe("light");
+    expect(markup).not.toContain("localStorage");
+  });
 
-	it("escapes a storage key that would close the script tag", () => {
-		const markup = renderToStaticMarkup(
-			createElement(ThemeScript, { storageKey: "</script><b>x" }),
-		);
-		expect(markup.match(/<\/script>/g)).toHaveLength(1);
-		expect(markup).toContain("\\u003c/script>");
-	});
+  it("escapes a storage key that would close the script tag", () => {
+    const markup = renderToStaticMarkup(
+      createElement(ThemeScript, { storageKey: "</script><b>x" }),
+    );
+    expect(markup.match(/<\/script>/g)).toHaveLength(1);
+    expect(markup).toContain("\\u003c/script>");
+  });
 
-	it("carries the nonce a strict Content-Security-Policy needs", () => {
-		const markup = renderToStaticMarkup(
-			createElement(ThemeScript, { nonce: "r4nd0m" }),
-		);
-		expect(markup).toContain('nonce="r4nd0m"');
-	});
+  it("carries the nonce a strict Content-Security-Policy needs", () => {
+    const markup = renderToStaticMarkup(
+      createElement(ThemeScript, { nonce: "r4nd0m" }),
+    );
+    expect(markup).toContain('nonce="r4nd0m"');
+  });
 });
 
 describe("adire-mode.js", () => {
-	it("is ThemeScript's default script, for apps that load it from index.html", () => {
-		/* Two copies of one script: this fails the moment either changes alone. */
-		const markup = renderToStaticMarkup(createElement(ThemeScript, {}));
-		const inline = markup.replace(/^<script[^>]*>|<\/script>$/g, "");
-		const file = modeScriptFile.replace(/^\/\*[\s\S]*?\*\/\n/, "").trim();
-		expect(inline.length).toBeGreaterThan(100);
-		expect(file).toBe(inline);
-	});
+  it("is ThemeScript's default script, for apps that load it from index.html", () => {
+    /* Two copies of one script: this fails the moment either changes alone. */
+    const markup = renderToStaticMarkup(createElement(ThemeScript, {}));
+    const inline = markup.replace(/^<script[^>]*>|<\/script>$/g, "");
+    const file = modeScriptFile.replace(/^\/\*[\s\S]*?\*\/\n/, "").trim();
+    expect(inline.length).toBeGreaterThan(100);
+    expect(file).toBe(inline);
+  });
 });

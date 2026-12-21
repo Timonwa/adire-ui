@@ -34,13 +34,13 @@ export type Size = (typeof SIZES)[number];
 
 /** Tone families, in the order they appear in the docs. */
 export const TONES = [
-	"primary",
-	"secondary",
-	"neutral",
-	"success",
-	"warning",
-	"danger",
-	"info",
+  "primary",
+  "secondary",
+  "neutral",
+  "success",
+  "warning",
+  "danger",
+  "info",
 ] as const;
 export type Tone = (typeof TONES)[number];
 
@@ -54,24 +54,24 @@ export type Tone = (typeof TONES)[number];
  * values hold across themes.
  */
 export const SWATCHES = [
-	{ key: "light-gray", token: "var(--color-tint-1)", label: "Light gray" },
-	{ key: "gray", token: "var(--color-tint-2)", label: "Gray" },
-	{ key: "brown", token: "var(--color-tint-3)", label: "Brown" },
-	{ key: "orange", token: "var(--color-tint-4)", label: "Orange" },
-	{ key: "amber", token: "var(--color-tint-5)", label: "Amber" },
-	{ key: "green", token: "var(--color-tint-6)", label: "Green" },
-	{ key: "teal", token: "var(--color-tint-7)", label: "Teal" },
-	{ key: "blue", token: "var(--color-tint-8)", label: "Blue" },
-	{ key: "purple", token: "var(--color-tint-9)", label: "Purple" },
-	{ key: "pink", token: "var(--color-tint-10)", label: "Pink" },
-	{ key: "red", token: "var(--color-tint-11)", label: "Red" },
+  { key: "light-gray", token: "var(--color-tint-1)", label: "Light gray" },
+  { key: "gray", token: "var(--color-tint-2)", label: "Gray" },
+  { key: "brown", token: "var(--color-tint-3)", label: "Brown" },
+  { key: "orange", token: "var(--color-tint-4)", label: "Orange" },
+  { key: "amber", token: "var(--color-tint-5)", label: "Amber" },
+  { key: "green", token: "var(--color-tint-6)", label: "Green" },
+  { key: "teal", token: "var(--color-tint-7)", label: "Teal" },
+  { key: "blue", token: "var(--color-tint-8)", label: "Blue" },
+  { key: "purple", token: "var(--color-tint-9)", label: "Purple" },
+  { key: "pink", token: "var(--color-tint-10)", label: "Pink" },
+  { key: "red", token: "var(--color-tint-11)", label: "Red" },
 ] as const;
 
 export type SwatchKey = (typeof SWATCHES)[number]["key"];
 export type SwatchToken = (typeof SWATCHES)[number]["token"];
 
 export const SWATCH_TOKENS = Object.fromEntries(
-	SWATCHES.map((swatch) => [swatch.key, swatch.token]),
+  SWATCHES.map((swatch) => [swatch.key, swatch.token]),
 ) as Record<SwatchKey, SwatchToken>;
 
 /**
@@ -79,15 +79,15 @@ export const SWATCH_TOKENS = Object.fromEntries(
  * maps each step to its class.
  */
 export const RADIUS_STEPS = [
-	"none",
-	"xs",
-	"sm",
-	"md",
-	"lg",
-	"xl",
-	"2xl",
-	"3xl",
-	"full",
+  "none",
+  "xs",
+  "sm",
+  "md",
+  "lg",
+  "xl",
+  "2xl",
+  "3xl",
+  "full",
 ] as const;
 export type Radius = (typeof RADIUS_STEPS)[number];
 
@@ -101,15 +101,15 @@ export type Radius = (typeof RADIUS_STEPS)[number];
  * meaning — a switch's travelling thumb, an avatar, a dot.
  */
 export const RADII: Record<Radius, string> = {
-	none: "rounded-none",
-	xs: "rounded-xs",
-	sm: "rounded-sm",
-	md: "rounded-md",
-	lg: "rounded-lg",
-	xl: "rounded-xl",
-	"2xl": "rounded-2xl",
-	"3xl": "rounded-3xl",
-	full: "rounded-full",
+  none: "rounded-none",
+  xs: "rounded-xs",
+  sm: "rounded-sm",
+  md: "rounded-md",
+  lg: "rounded-lg",
+  xl: "rounded-xl",
+  "2xl": "rounded-2xl",
+  "3xl": "rounded-3xl",
+  full: "rounded-full",
 };
 
 /**
@@ -122,26 +122,26 @@ export const GAPS = ["none", ...SIZES] as const;
 export type Gap = (typeof GAPS)[number];
 
 export const GAP_PX: Record<Gap, number> = {
-	none: 0,
-	xs: 4,
-	sm: 8,
-	md: 16,
-	lg: 20,
-	xl: 24,
-	"2xl": 32,
-	"3xl": 40,
+  none: 0,
+  xs: 4,
+  sm: 8,
+  md: 16,
+  lg: 20,
+  xl: 24,
+  "2xl": 32,
+  "3xl": 40,
 };
 
 /** The same ladder as classes, for layouts CSS handles. Keep it in step with `GAP_PX`. */
 export const GAP: Record<Gap, string> = {
-	none: "gap-0",
-	xs: "gap-1",
-	sm: "gap-2",
-	md: "gap-4",
-	lg: "gap-5",
-	xl: "gap-6",
-	"2xl": "gap-8",
-	"3xl": "gap-10",
+  none: "gap-0",
+  xs: "gap-1",
+  sm: "gap-2",
+  md: "gap-4",
+  lg: "gap-5",
+  xl: "gap-6",
+  "2xl": "gap-8",
+  "3xl": "gap-10",
 };
 
 /**
@@ -149,14 +149,14 @@ export const GAP: Record<Gap, string> = {
  * it, so editing it changes the focus style across the library at once.
  */
 export const FOCUS_RING =
-	"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus";
 
 /**
  * The same ring drawn inside the element's edge. For controls that sit flush against
  * their container, where an outset ring would be clipped.
  */
 export const FOCUS_RING_INSET =
-	"focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-border-focus";
+  "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-border-focus";
 
 /**
  * How an unavailable control looks and behaves: dimmed, and ignoring the pointer. It
@@ -168,7 +168,7 @@ export const FOCUS_RING_INSET =
  * JavaScript instead.
  */
 export const DISABLED =
-	"disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50";
+  "disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50";
 
 /**
  * Text size per size step, in two ladders — pick by what a size step should buy.
@@ -180,23 +180,23 @@ export const DISABLED =
  * breadcrumbs, rows of pages. A step there buys density instead of room.
  */
 export const TEXT: Record<Size, string> = {
-	xs: "text-xs",
-	sm: "text-sm",
-	md: "text-sm",
-	lg: "text-base",
-	xl: "text-base",
-	"2xl": "text-lg",
-	"3xl": "text-xl",
+  xs: "text-xs",
+  sm: "text-sm",
+  md: "text-sm",
+  lg: "text-base",
+  xl: "text-base",
+  "2xl": "text-lg",
+  "3xl": "text-xl",
 };
 
 export const TEXT_DENSE: Record<Size, string> = {
-	xs: "text-xs",
-	sm: "text-xs",
-	md: "text-sm",
-	lg: "text-sm",
-	xl: "text-base",
-	"2xl": "text-lg",
-	"3xl": "text-xl",
+  xs: "text-xs",
+  sm: "text-xs",
+  md: "text-sm",
+  lg: "text-sm",
+  xl: "text-base",
+  "2xl": "text-lg",
+  "3xl": "text-xl",
 };
 
 /**
@@ -206,35 +206,35 @@ export const TEXT_DENSE: Record<Size, string> = {
  * for its chevron on top.
  */
 export const FIELD_HEIGHT: Record<Size, string> = {
-	xs: "h-7 py-0",
-	sm: "h-8 py-0",
-	md: "h-10 py-0",
-	lg: "h-11 py-0",
-	xl: "h-12 py-0",
-	"2xl": "h-14 py-0",
-	"3xl": "h-16 py-0",
+  xs: "h-7 py-0",
+  sm: "h-8 py-0",
+  md: "h-10 py-0",
+  lg: "h-11 py-0",
+  xl: "h-12 py-0",
+  "2xl": "h-14 py-0",
+  "3xl": "h-16 py-0",
 };
 
 /** A text field's padding and type at each step — Input, PasswordInput, SearchInput and InputSelect share it. */
 export const FIELD_TEXT: Record<Size, string> = {
-	xs: "px-2.5 text-xs",
-	sm: "px-3 text-sm",
-	md: "px-3.5 text-field",
-	lg: "px-4 text-base",
-	xl: "px-4 text-base",
-	"2xl": "px-5 text-lg",
-	"3xl": "px-6 text-xl",
+  xs: "px-2.5 text-xs",
+  sm: "px-3 text-sm",
+  md: "px-3.5 text-field",
+  lg: "px-4 text-base",
+  xl: "px-4 text-base",
+  "2xl": "px-5 text-lg",
+  "3xl": "px-6 text-xl",
 };
 
 /** The IconButton size for a control inside a field of each size — a reveal or clear button. */
 export const FIELD_BUTTON_SIZES: Record<Size, Size> = {
-	xs: "xs",
-	sm: "xs",
-	md: "sm",
-	lg: "sm",
-	xl: "md",
-	"2xl": "md",
-	"3xl": "lg",
+  xs: "xs",
+  sm: "xs",
+  md: "sm",
+  lg: "sm",
+  xl: "md",
+  "2xl": "md",
+  "3xl": "lg",
 };
 
 /** How assertively a screen reader interrupts when something appears, quietest first. */
@@ -248,9 +248,9 @@ export type Live = (typeof LIVE_LEVELS)[number];
  * changes made after it exists.
  */
 export const LIVE_ROLES: Record<Live, "alert" | "status" | undefined> = {
-	off: undefined,
-	polite: "status",
-	assertive: "alert",
+  off: undefined,
+  polite: "status",
+  assertive: "alert",
 };
 
 /** The surface every overlay panel is drawn on. */
@@ -270,13 +270,13 @@ export type PanelWidth = Size;
  * because a panel that is one step wider needs to be noticeably wider.
  */
 export const PANEL_WIDTH: Record<PanelWidth, string> = {
-	xs: "max-w-xs",
-	sm: "max-w-sm",
-	md: "max-w-md",
-	lg: "max-w-lg",
-	xl: "max-w-2xl",
-	"2xl": "max-w-4xl",
-	"3xl": "max-w-6xl",
+  xs: "max-w-xs",
+  sm: "max-w-sm",
+  md: "max-w-md",
+  lg: "max-w-lg",
+  xl: "max-w-2xl",
+  "2xl": "max-w-4xl",
+  "3xl": "max-w-6xl",
 };
 
 /** The scrim behind a modal. `::backdrop` is the platform's own element. */
@@ -291,13 +291,13 @@ export type PassiveVariant = (typeof PASSIVE_VARIANTS)[number];
  * legible on top. Shared by every component with a `solid` variant.
  */
 export const SOLID_TONES: Record<Tone, string> = {
-	primary: "bg-accent text-on-accent",
-	secondary: "bg-secondary text-on-secondary",
-	neutral: "bg-neutral-tone text-on-neutral",
-	success: "bg-success text-on-success",
-	warning: "bg-warning text-on-warning",
-	danger: "bg-danger text-on-danger",
-	info: "bg-info text-on-info",
+  primary: "bg-accent text-on-accent",
+  secondary: "bg-secondary text-on-secondary",
+  neutral: "bg-neutral-tone text-on-neutral",
+  success: "bg-success text-on-success",
+  warning: "bg-warning text-on-warning",
+  danger: "bg-danger text-on-danger",
+  info: "bg-info text-on-info",
 };
 
 /**
@@ -318,82 +318,82 @@ export const SOLID_TONES: Record<Tone, string> = {
  */
 
 export const LABEL_TONES: Record<PassiveVariant, Record<Tone, string>> = {
-	solid: SOLID_TONES,
-	soft: {
-		primary: "bg-accent-soft text-accent-text",
-		secondary: "bg-secondary-soft text-secondary-text",
-		neutral: "bg-neutral-soft text-text",
-		success: "bg-success-soft text-success-text",
-		warning: "bg-warning-soft text-warning-text",
-		danger: "bg-danger-soft text-danger-text",
-		info: "bg-info-soft text-info-text",
-	},
-	outline: {
-		primary: "border border-accent text-accent-text",
-		secondary: "border border-secondary text-secondary-text",
-		neutral: "border border-border-strong text-text",
-		success: "border border-success text-success-text",
-		warning: "border border-warning-border text-warning-text",
-		danger: "border border-danger text-danger-text",
-		info: "border border-info text-info-text",
-	},
+  solid: SOLID_TONES,
+  soft: {
+    primary: "bg-accent-soft text-accent-text",
+    secondary: "bg-secondary-soft text-secondary-text",
+    neutral: "bg-neutral-soft text-text",
+    success: "bg-success-soft text-success-text",
+    warning: "bg-warning-soft text-warning-text",
+    danger: "bg-danger-soft text-danger-text",
+    info: "bg-info-soft text-info-text",
+  },
+  outline: {
+    primary: "border border-accent text-accent-text",
+    secondary: "border border-secondary text-secondary-text",
+    neutral: "border border-border-strong text-text",
+    success: "border border-success text-success-text",
+    warning: "border border-warning-border text-warning-text",
+    danger: "border border-danger text-danger-text",
+    info: "border border-info text-info-text",
+  },
 };
 
 export const MESSAGE_TONES: Record<PassiveVariant, Record<Tone, string>> = {
-	solid: SOLID_TONES,
-	soft: {
-		primary: "bg-accent-soft text-text",
-		secondary: "bg-secondary-soft text-text",
-		neutral: "bg-neutral-soft text-text",
-		success: "bg-success-soft text-success-text",
-		warning: "bg-warning-soft text-warning-text",
-		danger: "bg-danger-soft text-danger-text",
-		info: "bg-info-soft text-info-text",
-	},
-	outline: {
-		primary: "border border-accent text-text",
-		secondary: "border border-secondary text-text",
-		neutral: "border border-border-strong text-text",
-		success: "border border-success text-success-text",
-		warning: "border border-warning-border text-warning-text",
-		danger: "border border-danger text-danger-text",
-		info: "border border-info text-info-text",
-	},
+  solid: SOLID_TONES,
+  soft: {
+    primary: "bg-accent-soft text-text",
+    secondary: "bg-secondary-soft text-text",
+    neutral: "bg-neutral-soft text-text",
+    success: "bg-success-soft text-success-text",
+    warning: "bg-warning-soft text-warning-text",
+    danger: "bg-danger-soft text-danger-text",
+    info: "bg-info-soft text-info-text",
+  },
+  outline: {
+    primary: "border border-accent text-text",
+    secondary: "border border-secondary text-text",
+    neutral: "border border-border-strong text-text",
+    success: "border border-success text-success-text",
+    warning: "border border-warning-border text-warning-text",
+    danger: "border border-danger text-danger-text",
+    info: "border border-info text-info-text",
+  },
 };
 
 export const SURFACE_TONES: Record<PassiveVariant, Record<Tone, string>> = {
-	solid: SOLID_TONES,
-	soft: {
-		primary: "bg-accent-soft text-text",
-		secondary: "bg-secondary-soft text-text",
-		neutral: "card-surface text-text",
-		success: "bg-success-soft text-success-text",
-		warning: "bg-warning-soft text-warning-text",
-		danger: "bg-danger-soft text-danger-text",
-		info: "bg-info-soft text-info-text",
-	},
-	/* Filled with the surface, so an outline card on a tinted page reads as a card
+  solid: SOLID_TONES,
+  soft: {
+    primary: "bg-accent-soft text-text",
+    secondary: "bg-secondary-soft text-text",
+    neutral: "card-surface text-text",
+    success: "bg-success-soft text-success-text",
+    warning: "bg-warning-soft text-warning-text",
+    danger: "bg-danger-soft text-danger-text",
+    info: "bg-info-soft text-info-text",
+  },
+  /* Filled with the surface, so an outline card on a tinted page reads as a card
 	   rather than a rule drawn around its content. */
-	outline: {
-		primary: "border border-accent bg-surface text-text",
-		secondary: "border border-secondary bg-surface text-text",
-		neutral: "border border-card-border bg-surface text-text",
-		success: "border border-success bg-surface text-text",
-		warning: "border border-warning-border bg-surface text-text",
-		danger: "border border-danger bg-surface text-text",
-		info: "border border-info bg-surface text-text",
-	},
+  outline: {
+    primary: "border border-accent bg-surface text-text",
+    secondary: "border border-secondary bg-surface text-text",
+    neutral: "border border-card-border bg-surface text-text",
+    success: "border border-success bg-surface text-text",
+    warning: "border border-warning-border bg-surface text-text",
+    danger: "border border-danger bg-surface text-text",
+    info: "border border-info bg-surface text-text",
+  },
 };
 
 /** The tone as a plain fill, for a dot or a track with no text of its own. */
 export const FILL_TONES: Record<Tone, string> = {
-	primary: "bg-accent",
-	secondary: "bg-secondary",
-	neutral: "bg-neutral-tone",
-	success: "bg-success",
-	warning: "bg-warning",
-	danger: "bg-danger",
-	info: "bg-info",
+  primary: "bg-accent",
+  secondary: "bg-secondary",
+  neutral: "bg-neutral-tone",
+  success: "bg-success",
+  warning: "bg-warning",
+  danger: "bg-danger",
+  info: "bg-info",
 };
 
 /**
@@ -401,13 +401,13 @@ export const FILL_TONES: Record<Tone, string> = {
  * checkbox or radio is coloured without redrawing it.
  */
 export const ACCENT_TONES: Record<Tone, string> = {
-	primary: "accent-accent",
-	secondary: "accent-secondary",
-	neutral: "accent-neutral-tone",
-	success: "accent-success",
-	warning: "accent-warning",
-	danger: "accent-danger",
-	info: "accent-info",
+  primary: "accent-accent",
+  secondary: "accent-secondary",
+  neutral: "accent-neutral-tone",
+  success: "accent-success",
+  warning: "accent-warning",
+  danger: "accent-danger",
+  info: "accent-info",
 };
 
 /**
@@ -421,11 +421,11 @@ export const ACCENT_TONES: Record<Tone, string> = {
  * A link written in prose wants `primary`.
  */
 export const LINK_VARIANTS = {
-	none: "",
-	primary:
-		"text-link underline decoration-link/40 underline-offset-2 transition-colors hover:text-link-hover hover:decoration-2 hover:decoration-link-hover",
-	secondary:
-		"text-link-secondary underline decoration-link-secondary/40 underline-offset-2 transition-colors hover:text-link-secondary-hover hover:decoration-2 hover:decoration-link-secondary-hover",
+  none: "",
+  primary:
+    "text-link underline decoration-link/40 underline-offset-2 transition-colors hover:text-link-hover hover:decoration-2 hover:decoration-link-hover",
+  secondary:
+    "text-link-secondary underline decoration-link-secondary/40 underline-offset-2 transition-colors hover:text-link-secondary-hover hover:decoration-2 hover:decoration-link-secondary-hover",
 } as const;
 
 export type LinkVariant = keyof typeof LINK_VARIANTS;

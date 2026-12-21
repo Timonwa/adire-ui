@@ -2,13 +2,13 @@
 
 import { useThemeMode } from "@/ui/base/theme-mode-provider";
 import {
-	ThemeToggle,
-	type ThemeToggleProps,
+  ThemeToggle,
+  type ThemeToggleProps,
 } from "@/ui/components/theme-toggle";
 
 export type ThemeModeToggleProps = Omit<
-	ThemeToggleProps,
-	"mode" | "onModeChange"
+  ThemeToggleProps,
+  "mode" | "onModeChange"
 >;
 
 /**
@@ -20,19 +20,19 @@ export type ThemeModeToggleProps = Omit<
  * a settings page takes the default segmented control.
  */
 export function ThemeModeToggle(props: ThemeModeToggleProps) {
-	const { mode, resolvedMode, setMode } = useThemeMode();
+  const { mode, resolvedMode, setMode } = useThemeMode();
 
-	/* An app that offers light and dark only still has readers whose stored
+  /* An app that offers light and dark only still has readers whose stored
 	   choice is "system" — the default. Showing what it resolved to keeps the
 	   control honest about what is on screen, and the first press moves on from
 	   there; with "system" on offer the choice itself is shown. */
-	const isOffered = !props.modes || props.modes.includes(mode);
+  const isOffered = !props.modes || props.modes.includes(mode);
 
-	return (
-		<ThemeToggle
-			mode={isOffered ? mode : resolvedMode}
-			onModeChange={setMode}
-			{...props}
-		/>
-	);
+  return (
+    <ThemeToggle
+      mode={isOffered ? mode : resolvedMode}
+      onModeChange={setMode}
+      {...props}
+    />
+  );
 }

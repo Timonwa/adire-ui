@@ -24,31 +24,31 @@ export type { LinkVariant };
 const LinkComponentContext = createContext<ElementType>("a");
 
 export interface LinkProviderProps {
-	/** Your router's link. It is given `href`, so wrap one that expects `to`. */
-	component: ElementType;
-	children: ReactNode;
+  /** Your router's link. It is given `href`, so wrap one that expects `to`. */
+  component: ElementType;
+  children: ReactNode;
 }
 
 export function LinkProvider({ component, children }: LinkProviderProps) {
-	return (
-		<LinkComponentContext value={component}>{children}</LinkComponentContext>
-	);
+  return (
+    <LinkComponentContext value={component}>{children}</LinkComponentContext>
+  );
 }
 
 export interface LinkProps extends ComponentProps<"a"> {
-	href: string;
-	variant?: LinkVariant;
-	/** Overrides the provider's router for one instance. */
-	as?: ElementType;
+  href: string;
+  variant?: LinkVariant;
+  /** Overrides the provider's router for one instance. */
+  as?: ElementType;
 }
 
 export function Link({ as, variant = "none", className, ...props }: LinkProps) {
-	const routerLink = useContext(LinkComponentContext);
-	/* createElement, not JSX: the router comes from context and never changes identity,
+  const routerLink = useContext(LinkComponentContext);
+  /* createElement, not JSX: the router comes from context and never changes identity,
 	   but the React Compiler's lint reads `<Component>` here as a component made in render. */
-	return createElement(as ?? routerLink, {
-		"data-slot": "link",
-		className: cn(LINK_VARIANTS[variant], className),
-		...props,
-	});
+  return createElement(as ?? routerLink, {
+    "data-slot": "link",
+    className: cn(LINK_VARIANTS[variant], className),
+    ...props,
+  });
 }
