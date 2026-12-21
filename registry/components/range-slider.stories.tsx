@@ -291,3 +291,18 @@ export const TypedBoundMovesThumb: Story = {
     await expect(maximum).toHaveValue("100");
   },
 };
+
+/** Given a `name`, both bounds are submitted with the form, low then high. */
+export const SubmitsWithAForm: Story = {
+  render: (args) => (
+    <form aria-label="Filter">
+      <RangeSlider {...args} name="swatches" />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const form = within(canvasElement).getByRole("form");
+    await expect(
+      new FormData(form as HTMLFormElement).getAll("swatches"),
+    ).toEqual(["20", "60"]);
+  },
+};
