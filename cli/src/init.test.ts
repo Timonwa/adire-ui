@@ -1,4 +1,10 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -6,6 +12,7 @@ import { buildRegistry } from "./build.js";
 import { readConfig } from "./config.js";
 import { runAdd } from "./add.js";
 import { runInit } from "./init.js";
+import { runRemove } from "./remove.js";
 import { runDiff, runList, unifiedDiff } from "./status.js";
 import { runTheme } from "./theme.js";
 import type { InstallCommand } from "./package-manager.js";
@@ -594,5 +601,78 @@ describe("unifiedDiff", () => {
 			" line 12",
 			" line 13",
 		]);
+	});
+});
+
+describe("runRemove", () => {
+	const setUp = async () => {
+		const app = nextApp();
+		await runInit(
+			{ cwd: app, registry, yes: true, theme: "lilac" },
+			makeIo().io,
+		);
+		await runAdd(
+			{ cwd: app, registry, items: ["button"], yes: true, install: () => true },
+			makeIo().io,
+		);
+		return app;
+	};
+
+	it("deletes the item's files and its record, keeping what it brought along", async () => {
+		const app = await setUp();
+		const { io, logs } = makeIo();
+		expect(
+			await runRemove({ cwd: app, registry, items: ["button"], yes: true }, io),
+		).toBe(0);
+		expect(existsSync(join(app, "src/ui/base/button.tsx"))).toBe(false);
+		expect(existsSync(join(app, "src/lib/utils/cn.ts"))).toBe(true);
+		expect(Object.keys(readConfig(app)?.installed ?? {})).not.toContain(
+			"button",
+		);
+		expect(logs.at(-1)).toBe("Removed button.");
+	});
+
+	it("refuses an item another installed item still needs, and Adire's own setup", async () => {
+		const app = await setUp();
+		const needed = makeIo();
+		expect(
+			await runRemove(
+				{ cwd: app, registry, items: ["cn"], yes: true },
+				needed.io,
+			),
+		).toBe(1);
+		expect(needed.logs).toEqual([
+			"cn is still used by button. Remove it first, or together.",
+		]);
+		expect(existsSync(join(app, "src/lib/utils/cn.ts"))).toBe(true);
+
+		const together = makeIo();
+		expect(
+			await runRemove(
+				{ cwd: app, registry, items: ["button", "cn"], yes: true },
+				together.io,
+			),
+		).toBe(0);
+		expect(existsSync(join(app, "src/lib/utils/cn.ts"))).toBe(false);
+
+		const setup = makeIo();
+		expect(
+			await runRemove(
+				{ cwd: app, registry, items: ["styles"], yes: true },
+				setup.io,
+			),
+		).toBe(1);
+		expect(setup.logs[0]).toContain("part of Adire's setup");
+	});
+
+	it("asks before deleting a file you edited, and keeps it when you say no", async () => {
+		const app = await setUp();
+		writeFileSync(join(app, "src/ui/base/button.tsx"), "mine\n");
+		const { io, logs } = makeIo({ confirm: false });
+		expect(await runRemove({ cwd: app, registry, items: ["button"] }, io)).toBe(
+			1,
+		);
+		expect(logs[0]).toContain("src/ui/base/button.tsx (edited by you)");
+		expect(read(app, "src/ui/base/button.tsx")).toBe("mine\n");
 	});
 });

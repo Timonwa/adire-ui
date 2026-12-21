@@ -5,6 +5,7 @@ import { parseArgs } from "node:util";
 import { BuildError, buildRegistry } from "./build.js";
 import { runAdd } from "./add.js";
 import { runInit } from "./init.js";
+import { runRemove } from "./remove.js";
 import { runCheck } from "./check.js";
 import { runDiff, runList } from "./status.js";
 import { runTheme } from "./theme.js";
@@ -18,6 +19,8 @@ Install Adire UI's components into your React app.
 Usage:
   npx adire init            set up Adire in this project and install a theme
   npx adire add <items...>  install components, for example: npx adire add button data-table
+  npx adire remove <items...>
+                            uninstall components, keeping files others still use
   npx adire theme [name]    switch the active theme, or list the themes
   npx adire list            what's installed, and what differs from Adire's current version
   npx adire diff [items...] how your installed files differ from Adire's current version
@@ -120,6 +123,21 @@ export async function runCli(
 			{
 				cwd: process.cwd(),
 				...(positionals[1] ? { name: positionals[1] } : {}),
+				...(typeof values.registry === "string"
+					? { registry: values.registry }
+					: {}),
+				yes: values.yes === true,
+				dryRun: values["dry-run"] === true,
+			},
+			io,
+		);
+		return { code, output: "" };
+	}
+	if (command === "remove") {
+		const code = await runRemove(
+			{
+				cwd: process.cwd(),
+				items: positionals.slice(1),
 				...(typeof values.registry === "string"
 					? { registry: values.registry }
 					: {}),
