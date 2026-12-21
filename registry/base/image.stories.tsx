@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { Image } from "@/ui/base/image";
+import type { ComponentProps } from "react";
+import { Image, ImageProvider } from "@/ui/base/image";
 import { RADIUS_STEPS } from "@/lib/utils/scales";
 
 /* Deterministic local artwork — stories never depend on the network. */
@@ -203,5 +204,58 @@ export const BrokenImageFallsBack: Story = {
     await expect(
       await canvas.findByRole("img", { hidden: true }),
     ).toBeVisible();
+  },
+};
+
+/* Stands in for a framework's image component: it marks what it renders. */
+function FrameworkImage(props: ComponentProps<"img">) {
+  return <img {...props} data-framework="" />;
+}
+
+/** Inside an ImageProvider, the picture renders through the app's image component. */
+export const RendersThroughTheProvider: Story = {
+  render: (args) => (
+    <ImageProvider component={FrameworkImage}>
+      <Image {...args} />
+    </ImageProvider>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const image = within(canvasElement).getByRole("img");
+    await expect(image).toHaveAttribute("data-framework");
+    await expect(image).toHaveAttribute("src", args.src);
+    await expect(image).toHaveAttribute("alt", args.alt);
+  },
+};
+
+/** `as` swaps the image component for one instance, provider or not. */
+export const OneInstanceOverrides: Story = {
+  render: (args) => <Image {...args} as={FrameworkImage} />,
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole("img")).toHaveAttribute(
+      "data-framework",
+    );
+  },
+};
+
+/* Like a framework image in fill mode: absolutely positioned against its parent. */
+function FillImage(props: ComponentProps<"img">) {
+  return <img {...props} className="absolute inset-0 size-full object-cover" />;
+}
+
+/** A fill-mode image stays inside the frame, because the frame is positioned. */
+export const FillModeStaysInTheFrame: Story = {
+  args: { wrapperClassName: "w-48", aspect: "square" },
+  render: (args) => (
+    <div className="p-8">
+      <Image {...args} as={FillImage} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const image = within(canvasElement).getByRole("img");
+    const frame = image.parentElement as HTMLElement;
+    const inner = image.getBoundingClientRect();
+    const outer = frame.getBoundingClientRect();
+    await expect(inner.width).toBeCloseTo(outer.width);
+    await expect(inner.top).toBeCloseTo(outer.top);
   },
 };

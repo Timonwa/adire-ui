@@ -15,6 +15,7 @@ const files = DIRS.flatMap((dir) =>
 /** Components with no element of their own to name, each with the reason. */
 const NO_SLOT: Record<string, string> = {
   LinkProvider: "a context provider",
+  ImageProvider: "a context provider",
   ThemeModeProvider: "a context provider",
   ThemeScript: "an inline <script>",
   ThemeModeToggle: "renders ThemeToggle, which carries theme-toggle",
