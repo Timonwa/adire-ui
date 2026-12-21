@@ -45,7 +45,7 @@ export interface PagingProps {
 	onRowsPerPageChange?: (rowsPerPage: number) => void;
 	/**
 	 * Which shape the page control takes — see the Pagination block. The bar defaults
-	 * to `summary`, which next to the count line means two chevrons: the count
+	 * to `summary`, which next to the range line means two chevrons: the count
 	 * already says where you are, so the control only has to move you.
 	 */
 	paginationVariant?: PaginationVariant;
@@ -54,12 +54,12 @@ export interface PagingProps {
 	linkAs?: ElementType;
 	/**
 	 * Where the cursor landed, 1-based, and how many rows the whole list has. With both,
-	 * a cursor-paged host gets the same count line local paging writes ("21–40 of 120").
+	 * a cursor-paged host gets the same range line local paging writes ("21–40 of 120").
 	 */
 	page?: number;
 	totalRows?: number;
-	/** Replaces the count line the bar would write, or false to drop it. */
-	rowCount?: ReactNode | false;
+	/** Replaces the line saying which rows show ("11–20"), or false to drop it. */
+	rangeLabel?: ReactNode | false;
 	/** Wording for the rows-per-page control. */
 	rowsPerPageLabel?: string;
 }
@@ -70,8 +70,8 @@ export interface Paging<Item> {
 	perPage: number;
 	/** The items for the current page — already sliced, or handed over untouched. */
 	visible: Item[];
-	/** Local paging only; a cursor-paged host owns its count line. */
-	countLine?: string;
+	/** Local paging only; a cursor-paged host writes its own range line. */
+	rangeLabel?: string;
 	navigate: (direction: CursorDirection) => void;
 	setPerPage: (perPage: number) => void;
 }
@@ -111,7 +111,7 @@ export function usePaging<Item>(
 			hasNext: hasNextPage ?? false,
 			perPage,
 			visible: items,
-			countLine:
+			rangeLabel:
 				page !== undefined && totalRows !== undefined
 					? describeRows(page, perPage, totalRows)
 					: undefined,
@@ -138,7 +138,7 @@ export function usePaging<Item>(
 		hasNext: current < pageCount,
 		perPage,
 		visible: items.slice((current - 1) * perPage, current * perPage),
-		countLine: describeRows(current, perPage, total),
+		rangeLabel: describeRows(current, perPage, total),
 		navigate: (direction) => setOwnPage(targets[direction]),
 		setPerPage: (next) => {
 			setOwnPerPage(next);
@@ -172,7 +172,7 @@ export function PageBar<Item>({
 	size = "sm",
 	paginationVariant = "summary",
 	rowsPerPageOptions = [],
-	rowCount,
+	rangeLabel,
 	rowsPerPageLabel = "Rows per page",
 	pageHref,
 	linkAs,
@@ -183,7 +183,8 @@ export function PageBar<Item>({
 	const options = rowsPerPageOptions.includes(paging.perPage)
 		? rowsPerPageOptions
 		: [...rowsPerPageOptions, paging.perPage].sort((a, b) => a - b);
-	const countLine = rowCount === false ? null : (rowCount ?? paging.countLine);
+	const rangeText =
+		rangeLabel === false ? null : (rangeLabel ?? paging.rangeLabel);
 
 	return (
 		/* Wrap rather than stack: the count and a pair of chevrons fit on one line at
@@ -215,7 +216,7 @@ export function PageBar<Item>({
 						/>
 					</span>
 				)}
-				{countLine && <p className="tabular-nums">{countLine}</p>}
+				{rangeText && <p className="tabular-nums">{rangeText}</p>}
 			</div>
 
 			<Pagination

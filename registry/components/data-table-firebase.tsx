@@ -24,16 +24,26 @@ import {
 	type PagingProps,
 } from "@/ui/components/paged-firebase-shared";
 import {
-	ListAnnouncer,
-	ListChips,
-	ListNoMatches,
-	ListToolbar,
+	DataTableAnnouncer,
+	DataTableChips,
+	DataTableNoMatches,
+	DataTableToolbar,
 	type DataTableListLabels,
 	type DataTableTitleLevel,
 } from "@/ui/components/data-table-shared";
 import type { UseListControlsResult } from "@/ui/components/list-controls-shared";
 import { LoadingState } from "@/ui/components/loading-state";
 import { Tooltip } from "@/ui/components/tooltip";
+
+/* The parts, so a page can build its own toolbar or lay them out elsewhere. */
+export {
+	DataTableChips,
+	DataTableFilter,
+	DataTableFilterMenu,
+	DataTableSearch,
+	DataTableSortMenu,
+	DataTableToolbar,
+} from "@/ui/components/data-table-shared";
 
 /* Lucide `table` — the empty state says which shape the missing data would take. */
 const EMPTY_ICON = (
@@ -221,6 +231,12 @@ export interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
 	title?: string;
 	titleAs?: DataTableTitleLevel;
 	labels?: Partial<DataTableListLabels>;
+	/** Replaces the toolbar, usually with a `DataTableToolbar` holding the parts you want; false drops it. With `list`. */
+	toolbar?: ReactNode | false;
+	/** Replaces the row of applied-filter chips; false drops it. With `list`. */
+	chips?: ReactNode | false;
+	/** Replaces the range line and pagination under the table; false drops them. */
+	footer?: ReactNode | false;
 }
 
 export type DataTableSelection<Row> =
@@ -295,7 +311,7 @@ export function DataTable<Row>({
 	totalRows,
 	paginationVariant,
 	pageHref,
-	rowCount,
+	rangeLabel,
 	busy: busyProp = false,
 	busyLabel,
 	rowActions,
@@ -311,6 +327,9 @@ export function DataTable<Row>({
 	title,
 	titleAs,
 	labels,
+	toolbar,
+	chips,
+	footer,
 	className,
 	tableClassName,
 	...props
@@ -397,9 +416,17 @@ export function DataTable<Row>({
 	const frame = (body: ReactNode) =>
 		controls ? (
 			<section aria-label={title ?? caption} className="flex flex-col gap-3">
-				<ListToolbar list={controls} title={title} titleAs={titleAs} />
-				<ListChips list={controls} labels={labels} />
-				<ListAnnouncer list={controls} labels={labels} />
+				{toolbar === undefined ? (
+					<DataTableToolbar list={controls} title={title} titleAs={titleAs} />
+				) : (
+					toolbar || null
+				)}
+				{chips === undefined ? (
+					<DataTableChips list={controls} labels={labels} />
+				) : (
+					chips || null
+				)}
+				<DataTableAnnouncer list={controls} labels={labels} />
 				{body}
 			</section>
 		) : (
@@ -415,7 +442,7 @@ export function DataTable<Row>({
 	if (rows.length === 0) {
 		return frame(
 			controls?.status === "no-matches" ? (
-				<ListNoMatches onClear={controls.clearFilters} labels={labels} />
+				<DataTableNoMatches onClear={controls.clearFilters} labels={labels} />
 			) : (
 				(empty ?? (
 					<EmptyState
@@ -443,7 +470,7 @@ export function DataTable<Row>({
 			size={PAGINATION_SIZES[size]}
 			rowsPerPageOptions={rowsPerPageOptions}
 			rowsPerPageLabel={rowsPerPageLabel}
-			rowCount={rowCount}
+			rangeLabel={rangeLabel}
 			paginationVariant={paginationVariant}
 			pageHref={pageHref}
 			linkAs={linkAs}
@@ -777,7 +804,7 @@ export function DataTable<Row>({
 						)}
 					</table>
 				</div>
-				{pageBar}
+				{footer === undefined ? pageBar : footer || null}
 			</div>
 		</BusyWrap>,
 	);

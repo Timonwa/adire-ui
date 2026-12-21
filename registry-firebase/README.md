@@ -58,6 +58,8 @@ const list = useListControls({
 
 Without a `list`, the table works as before: you pass `hasPreviousPage`, `hasNextPage` and `onNavigate` yourself. To keep the list state in the URL instead, pass your own `{ params, actions }` as the second argument of `useListControls`.
 
+The toolbar, the chips and the footer each have a default and can be replaced or dropped, exactly as with Adire's own table: `toolbar`, `chips` and `footer` take your own (usually a `DataTableToolbar` holding `DataTableSearch`, `DataTableFilter`, `DataTableFilterMenu` or `DataTableSortMenu`, imported from `data-table-firebase`), or `false`. `rangeLabel` replaces the "11–20" line's text, or drops it with `false`.
+
 ## Keep it in step with Adire
 
 The source files live beside Adire's, in `registry/components/`, with a `-firebase` suffix: `data-table-firebase.tsx`, `data-grid-firebase.tsx`, `pagination-firebase.tsx` and `paged-firebase-shared.tsx`. Their stories sit beside them.

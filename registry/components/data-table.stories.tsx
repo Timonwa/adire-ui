@@ -3,8 +3,13 @@ import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
 	DataTable,
+	DataTableFilter,
+	DataTableSearch,
 	DataTableSkeleton,
+	DataTableSortMenu,
+	DataTableToolbar,
 	type DataColumn,
+	type DataTableBaseProps,
 	type DataTableRadius,
 	type DataTableProps,
 	type DataTableSort,
@@ -15,6 +20,7 @@ import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 import {
 	getFilterValues,
 	useListControls,
+	type UseListControlsResult,
 } from "@/ui/components/list-controls-shared";
 import { PAGINATION_VARIANTS } from "@/ui/components/pagination";
 
@@ -124,7 +130,16 @@ const STATUS_OPTIONS = [
  * A table driven by one list state. The filtering, sorting and paging below stand in
  * for the app's own fetch: the table never does them itself.
  */
-function ListTable({ loading = false }: { loading?: boolean }) {
+function ListTable({
+	loading = false,
+	parts,
+}: {
+	loading?: boolean;
+	/** Swaps the table's default toolbar, chips or footer, given the list. */
+	parts?: (
+		list: UseListControlsResult<"status", "paged">,
+	) => Pick<DataTableBaseProps<Palette>, "toolbar" | "chips" | "footer">;
+}) {
 	const list = useListControls({
 		search: {
 			label: "Search palettes",
@@ -172,6 +187,7 @@ function ListTable({ loading = false }: { loading?: boolean }) {
 			totalRows={matched.length}
 			loading={loading}
 			rowKey={(palette) => palette.id}
+			{...parts?.(list)}
 		/>
 	);
 }
@@ -281,9 +297,9 @@ const meta = {
 			options: [...PAGINATION_VARIANTS],
 		},
 		pageHref: { control: false },
-		rowCount: {
+		rangeLabel: {
 			control: false,
-			description: "Replaces the count line, or false",
+			description: "Replaces the line saying which rows show, or false",
 		},
 		busy: {
 			control: "boolean",
@@ -757,7 +773,7 @@ export const ServerPaged: Story = {
 
 /**
  * An API that returns a `has_next` flag and no count, as GitHub and Stripe do.
- * Pass `hasNextPage` instead of `totalRows`: the count line drops the total it
+ * Pass `hasNextPage` instead of `totalRows`: the range line drops the total it
  * cannot know, and the control keeps to Previous/Next since page numbers would
  * have to be invented. It spares the server a COUNT over the whole filtered set.
  */
@@ -869,6 +885,32 @@ export const NarrowerThanItsColumns: Story = {
  */
 export const WithAListToolbar: Story = {
 	render: () => <ListTable />,
+};
+
+/**
+ * Defaults first, then yours: pass `toolbar` a `DataTableToolbar` holding the parts you
+ * want, in the order you want — here search, the Status filter on its own button, and
+ * the sort on its own. Each part reads the same list, so nothing is wired twice.
+ */
+export const YourOwnToolbar: Story = {
+	render: () => (
+		<ListTable
+			parts={(list) => ({
+				toolbar: (
+					<DataTableToolbar list={list} title="Palettes">
+						<DataTableSearch list={list} />
+						<DataTableFilter list={list} filter="status" />
+						<DataTableSortMenu list={list} />
+					</DataTableToolbar>
+				),
+			})}
+		/>
+	),
+};
+
+/** `false` drops a part: here the toolbar and the footer, leaving the table and its chips. */
+export const WithoutTheToolbarOrFooter: Story = {
+	render: () => <ListTable parts={() => ({ toolbar: false, footer: false })} />,
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
@@ -1062,5 +1104,82 @@ export const SortAndPagingGoThroughTheList: Story = {
 				canvas.getByText(`6\u201310 of ${MANY_PALETTES.length}`),
 			).toBeInTheDocument(),
 		);
+	},
+};
+
+/** A filter on its own button opens just that filter, and clears just that filter. */
+export const OneFilterOnItsOwnButton: Story = {
+	render: () => (
+		<ListTable
+			parts={(list) => ({
+				toolbar: (
+					<DataTableToolbar list={list}>
+						<DataTableFilter list={list} filter="status" />
+					</DataTableToolbar>
+				),
+			})}
+		/>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Status" }));
+		await userEvent.click(
+			await canvas.findByRole("checkbox", { name: "Draft" }),
+		);
+		/* The button's name says a filter is applied, so it isn't only the dot that does. */
+		await expect(
+			canvas.getByRole("button", { name: "Status, filters applied" }),
+		).toBeVisible();
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Clear filters" }),
+		);
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() =>
+			expect(
+				canvas.queryByRole("button", { name: /Remove Status: Draft/ }),
+			).toBeNull(),
+		);
+	},
+};
+
+/** The sort on its own button reorders the rows, and has nothing to clear. */
+export const SortOnItsOwnButton: Story = {
+	render: () => (
+		<ListTable
+			parts={(list) => ({
+				toolbar: (
+					<DataTableToolbar list={list}>
+						<DataTableSortMenu list={list} />
+					</DataTableToolbar>
+				),
+			})}
+		/>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const firstName = () =>
+			within(canvas.getAllByRole("row")[1] as HTMLElement).getAllByRole(
+				"cell",
+			)[0]?.textContent;
+		const before = firstName();
+		await userEvent.click(canvas.getByRole("button", { name: "Sort" }));
+		await userEvent.click(
+			await canvas.findByRole("radio", { name: "Descending" }),
+		);
+		await waitFor(() => expect(firstName()).not.toBe(before));
+		await expect(
+			canvas.queryByRole("button", { name: "Clear filters" }),
+		).toBeNull();
+	},
+};
+
+/** With `footer={false}` there is no range line and no pager, and nothing else goes missing. */
+export const FooterCanBeDropped: Story = {
+	render: () => <ListTable parts={() => ({ footer: false })} />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("navigation")).toBeNull();
+		await expect(canvas.getByRole("search")).toBeVisible();
+		await expect(canvas.getAllByRole("row")).toHaveLength(6);
 	},
 };

@@ -138,9 +138,9 @@ const meta = {
 		},
 		pageHref: { control: false },
 		linkAs: { control: false },
-		rowCount: {
+		rangeLabel: {
 			control: false,
-			description: "Replaces the count line, or false",
+			description: "Replaces the line saying which rows show, or false",
 		},
 		busy: {
 			control: "boolean",
@@ -292,7 +292,7 @@ export const Unpaged: Story = {
  */
 /**
  * A server that pages: pass the current page, that page's items, and `totalRows`.
- * The grid stops slicing and the count line comes from the total the server gave.
+ * The grid stops slicing and the range line comes from the total the server gave.
  */
 export const ServerPaged: Story = {
 	render: function Render(args) {
@@ -321,7 +321,7 @@ export const ServerPaged: Story = {
 
 /**
  * An API that returns a `has_next` flag and no count, as GitHub and Stripe do.
- * Pass `hasNextPage` instead of `totalRows`: the count line drops the total it
+ * Pass `hasNextPage` instead of `totalRows`: the range line drops the total it
  * cannot know, and the control keeps to Previous/Next since page numbers would
  * have to be invented.
  */
