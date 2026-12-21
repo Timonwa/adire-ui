@@ -17,8 +17,8 @@ export interface DataTableListLabels {
   noMatchesTitle: string;
   noMatchesDescription: string;
   clearSearchAndFilters: string;
-  /** Announced after the list changes, so a screen reader hears the outcome. */
-  results: (count: string) => string;
+  /** Announced after the list changes. Given the number, so a replacement can pluralize. */
+  results: (count: number) => string;
 }
 
 export const DEFAULT_LIST_LABELS: DataTableListLabels = {
@@ -26,7 +26,9 @@ export const DEFAULT_LIST_LABELS: DataTableListLabels = {
   noMatchesTitle: "Nothing matches",
   noMatchesDescription: "Try another search or filter, or clear them.",
   clearSearchAndFilters: "Clear search and filters",
-  results: (count) => `${count} results`,
+  /* English's plural rule, as @timonwa/app-utilities' formatCountWithNoun falls back to. */
+  results: (count) =>
+    `${formatNumberWithLocale(count, { locale: "en-US" })} ${count === 1 ? "result" : "results"}`,
 };
 
 /** The list result the parts read, with the page's data already handed over. */
@@ -273,7 +275,7 @@ export function DataTableAnnouncer({ list, labels }: DataTableAnnouncerProps) {
         ? ""
         : count === 0
           ? text.noMatchesTitle
-          : text.results(formatNumberWithLocale(count, { locale: "en-US" }))}
+          : text.results(count)}
     </p>
   );
 }

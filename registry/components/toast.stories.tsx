@@ -350,3 +350,31 @@ export const KeyboardDismisses: Story = {
     await expect(args.onDismiss).toHaveBeenCalledWith("1");
   },
 };
+
+/**
+ * With no exit animation (here switched off), animationend never comes, and a fallback
+ * still takes the toast away instead of leaving it on screen for good.
+ */
+export const LeavesWithoutAnAnimation: Story = {
+  args: { toasts: undefined, onDismiss: undefined },
+  render: function Render(args) {
+    useEffect(() => {
+      toast({ id: "still", title: "Swatch saved" });
+      return () => toast.dismiss();
+    }, []);
+    return (
+      <>
+        <style>{`[data-slot="toast"] { animation: none !important; }`}</style>
+        <Toaster {...args} />
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => expect(canvas.getByText("Swatch saved")).toBeVisible());
+    await userEvent.click(canvas.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(canvas.queryByText("Swatch saved")).toBeNull(), {
+      timeout: 3000,
+    });
+  },
+};

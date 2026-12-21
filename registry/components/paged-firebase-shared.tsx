@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ElementType, ReactNode } from "react";
 import { Dropdown } from "@/ui/components/dropdown";
 import { cn } from "@/lib/utils/cn";
-import { clampNumber } from "@/lib/utils/number";
+import { clampNumber, formatNumberWithLocale } from "@/lib/utils/number";
 import {
   Pagination,
   type CursorDirection,
@@ -153,7 +153,10 @@ export function usePaging<Item>(
 function describeRows(page: number, perPage: number, total: number): string {
   const from = total > 0 ? (page - 1) * perPage + 1 : 0;
   const to = Math.min(page * perPage, total);
-  return `${from}–${to} of ${total}`;
+  /* Grouped like the paged twin's range, so 1,200 reads the same in both. */
+  const format = (value: number) =>
+    formatNumberWithLocale(value, { locale: "en-US" });
+  return `${format(from)}–${format(to)} of ${format(total)}`;
 }
 
 export interface PageBarProps<Item> extends PagingProps {

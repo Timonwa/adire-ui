@@ -284,6 +284,7 @@ export const DangerScrollsIntoView: Story = {
   play: async () => {
     await expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({
       block: "nearest",
+      behavior: "instant",
     });
   },
 };

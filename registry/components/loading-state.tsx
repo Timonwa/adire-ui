@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Spinner, type SpinnerSize } from "@/ui/base/spinner";
 import {
   StatePanel,
@@ -38,6 +38,35 @@ export interface LoadingStateProps extends Omit<
   delay?: number;
 }
 
+// Browsers fire any setTimeout above this (about 24.8 days) immediately, so
+// longer waits are chained in steps of at most this size.
+const MAX_TIMEOUT_MS = 2_147_483_647;
+
+/* Ported from @timonwa/react-hooks (timing/use-timeout): keep in step. Runs `callback`
+   once, `delayMs` after it's set; `null` holds it off, and a change restarts the wait. */
+function useTimeout(callback: () => void, delayMs: number | null) {
+  const callbackRef = useRef(callback);
+  useEffect(() => {
+    callbackRef.current = callback;
+  });
+
+  useEffect(() => {
+    if (delayMs === null) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // A deadline is measured from now, so chaining long waits doesn't drift.
+    const endsAt = Date.now() + Math.max(0, delayMs);
+    const schedule = () => {
+      const remaining = Math.max(0, endsAt - Date.now());
+      timer = setTimeout(
+        () => (remaining > MAX_TIMEOUT_MS ? schedule() : callbackRef.current()),
+        Math.min(remaining, MAX_TIMEOUT_MS),
+      );
+    };
+    schedule();
+    return () => clearTimeout(timer);
+  }, [delayMs]);
+}
+
 /**
  * Stands in for content still being fetched, and announces the wait through a
  * live region. Use it for the whole region; for placeholders shaped like the
@@ -50,15 +79,10 @@ export function LoadingState({
   size = "md",
   ...props
 }: LoadingStateProps) {
-  const [shown, setShown] = useState(delay === 0);
-
-  useEffect(() => {
-    if (delay === 0) return;
-    const timer = setTimeout(() => setShown(true), delay);
-    return () => clearTimeout(timer);
-  }, [delay]);
-
-  if (!shown) return null;
+  const [waited, setWaited] = useState(false);
+  useTimeout(() => setWaited(true), delay === 0 ? null : delay);
+  /* Derived, so a delay that drops to 0 mid-wait shows the panel at once. */
+  if (!waited && delay !== 0) return null;
 
   return (
     <StatePanel

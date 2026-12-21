@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor, within } from "storybook/test";
+import { useState } from "react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { LoadingState } from "@/ui/components/loading-state";
 import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 import { STATE_VARIANTS } from "@/ui/components/state-shared";
@@ -143,4 +144,27 @@ export const Radii: Story = {
       ))}
     </div>
   ),
+};
+
+function DelayDropsToZero() {
+  const [delay, setDelay] = useState(60_000);
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <button type="button" onClick={() => setDelay(0)}>
+        Show it now
+      </button>
+      <LoadingState delay={delay} />
+    </div>
+  );
+}
+
+/** A delay that drops to 0 while waiting shows the panel at once, not never. */
+export const DelayDroppedToZeroShowsAtOnce: Story = {
+  render: () => <DelayDropsToZero />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("status")).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Show it now" }));
+    await expect(canvas.getByRole("status")).toBeVisible();
+  },
 };

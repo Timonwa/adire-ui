@@ -1,6 +1,13 @@
 "use client";
 
-import { cloneElement, isValidElement, useId, useRef, useState } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import type {
   AriaAttributes,
   MouseEvent,
@@ -94,6 +101,9 @@ export function Tooltip({
   const [open, setOpen] = useState(false);
 
   useAnchoredPanel(anchorRef, tipRef, { open, side, align, gap: 6 });
+
+  /* A pending show or hide must not fire after the tooltip unmounts. */
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   const show = (immediate: boolean) => {
     clearTimeout(timer.current);
