@@ -168,3 +168,19 @@ export const KeyboardPicks: Story = {
     await expect(args.onValueChange).toHaveBeenCalledWith("light-gray");
   },
 };
+
+/** Given a `name`, the selected key is submitted with the form. */
+export const SubmitsWithAForm: Story = {
+  args: { value: "brown" },
+  render: (args) => (
+    <form aria-label="Label">
+      <SwatchPicker {...args} name="color" />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const form = within(canvasElement).getByRole("form");
+    await expect(new FormData(form as HTMLFormElement).get("color")).toBe(
+      "brown",
+    );
+  },
+};

@@ -43,6 +43,8 @@ export interface SwatchPickerProps extends Omit<
   size?: SwatchSize;
   /** Override a swatch's accessible name (e.g. localized hue names). */
   getSwatchLabel?: (label: string) => string;
+  /** Submits the selected key with a form, under this name, through a hidden input. */
+  name?: string;
 }
 
 /**
@@ -56,6 +58,7 @@ export function SwatchPicker({
   onValueChange,
   size = "md",
   getSwatchLabel,
+  name,
   className,
   ...props
 }: SwatchPickerProps) {
@@ -67,6 +70,7 @@ export function SwatchPicker({
       className={cn("flex flex-wrap items-center gap-2", className)}
       {...props}
     >
+      {name !== undefined && <input type="hidden" name={name} value={value} />}
       {SWATCHES.map((swatch) => {
         const selected = value === swatch.key;
         return (
