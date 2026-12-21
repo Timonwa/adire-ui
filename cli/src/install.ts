@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import type { AdireConfig } from "./config.js";
 import type { FetchedItem } from "./registry.js";
 import { setActiveTheme } from "./stylesheet.js";
@@ -27,16 +27,19 @@ const FOLDERS: [
 	prefix: string,
 	place: (config: AdireConfig, rest: string) => string,
 ][] = [
-	["registry/base/", (config, rest) => join(config.ui.dir, "base", rest)],
+	["registry/base/", (config, rest) => posix.join(config.ui.dir, "base", rest)],
 	[
 		"registry/components/",
-		(config, rest) => join(config.ui.dir, "components", rest),
+		(config, rest) => posix.join(config.ui.dir, "components", rest),
 	],
-	["registry/lib/", (config, rest) => join(config.lib.dir, "utils", rest)],
-	["registry/styles/", (config, rest) => join(config.styles, rest)],
+	[
+		"registry/lib/",
+		(config, rest) => posix.join(config.lib.dir, "utils", rest),
+	],
+	["registry/styles/", (config, rest) => posix.join(config.styles, rest)],
 ];
 
-/** The path a registry file installs to, relative to adire.json; null for files no command places. */
+/** The path a registry file installs to, relative to adire.json, with forward slashes on every system; null for files no command places. */
 export function targetFor(
 	registryPath: string,
 	config: AdireConfig,

@@ -43,6 +43,7 @@ export interface InitOptions {
 }
 
 export const DEFAULT_THEME = "lilac";
+const TEMPLATE_THEME = "template";
 
 /** Where Adire lives in this project: the folder holding adire.json, and the package it belongs to. */
 export interface Layout {
@@ -323,14 +324,24 @@ async function chooseTheme(
 		}
 		return preset;
 	}
+	/* The default first, the template last: it's a blank start for a theme of your own, not a look. */
 	const ordered = [
 		DEFAULT_THEME,
-		...themes.filter((theme) => theme !== DEFAULT_THEME),
+		...themes.filter(
+			(theme) => theme !== DEFAULT_THEME && theme !== TEMPLATE_THEME,
+		),
+		TEMPLATE_THEME,
 	].filter((theme) => themes.includes(theme));
 	if (!io.interactive) return ordered[0] ?? DEFAULT_THEME;
 	return io.select(
 		"Which theme?",
-		ordered.map((theme) => ({ label: theme, value: theme })),
+		ordered.map((theme) => ({
+			label:
+				theme === TEMPLATE_THEME
+					? `${theme} (a blank start for your own theme)`
+					: theme,
+			value: theme,
+		})),
 		0,
 	);
 }
