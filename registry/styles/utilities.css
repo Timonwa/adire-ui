@@ -126,7 +126,7 @@
 }
 
 /* Hover lift for interactive cards. Set `--hover-border-color` on the element to
-   keep a card that carries its own colour — a tone bar drawn with `border-s-*` —
+   keep a card that carries its own color — a tone bar drawn with `border-s-*` —
    instead of having the accent repaint every side. */
 @utility hover-lift {
   transition:

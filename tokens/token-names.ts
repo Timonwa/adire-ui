@@ -4,10 +4,10 @@
 // one theme is enough to describe all four.
 
 /**
- * A semantic colour, as a utility is spelled: `bg-${SemanticColour}`,
- * `text-${SemanticColour}`, `border-${SemanticColour}`.
+ * A semantic color, as a utility is spelled: `bg-${SemanticColor}`,
+ * `text-${SemanticColor}`, `border-${SemanticColor}`.
  */
-export type SemanticColour =
+export type SemanticColor =
   | "accent"
   | "accent-soft"
   | "accent-soft-hover"
@@ -415,7 +415,7 @@ export type ThemeToken =
   | "--z-sticky"
   | "--z-toast";
 
-export const SEMANTIC_COLOURS: readonly SemanticColour[] = [
+export const SEMANTIC_COLORS: readonly SemanticColor[] = [
   "accent",
   "accent-soft",
   "accent-soft-hover",

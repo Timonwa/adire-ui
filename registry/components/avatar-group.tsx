@@ -59,9 +59,9 @@ export interface AvatarGroupProps extends ComponentProps<"div"> {
   /** Wording for the count of people not shown — read aloud in place of "+3". */
   remainingLabel?: (count: number) => string;
   /**
-   * Colour of the ring that cuts each face out of the one behind it. Defaults
+   * Color of the ring that cuts each face out of the one behind it. Defaults
    * to the page background; pass `ring-card-bg` when the group sits on a card,
-   * or the ring will be the wrong colour against that surface.
+   * or the ring will be the wrong color against that surface.
    */
   ringClassName?: string;
 }

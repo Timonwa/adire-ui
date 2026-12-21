@@ -34,7 +34,7 @@ for (const file of readdirSync(THEMES_DIR).sort()) {
 	   ends up with ember's border. Re-declaring them here resolves them against this
 	   scope's own semantics. Stylesheet rules read these aliases (forms.css reaches
 	   for var(--color-border-strong) directly); utilities read the raw token and were
-	   never affected, which is why only some colours followed the card. */
+	   never affected, which is why only some colors followed the card. */
   const light = [
     ...declarations(src.slice(0, darkIdx)),
     ...declarations(src.slice(inlineIdx)),

@@ -2,7 +2,7 @@
 
 How to change the way Adire looks in your project without editing its files: your own overrides, switching and making themes, fonts, light and dark, and exporting tokens for design tools.
 
-Every component reads its colours, corners, spacing, type, shadows and motion from CSS variables, never from fixed values. So changing a variable changes every component that uses it, and nothing in the components needs to know.
+Every component reads its colors, corners, spacing, type, shadows and motion from CSS variables, never from fixed values. So changing a variable changes every component that uses it, and nothing in the components needs to know.
 
 ## Your own overrides
 
@@ -33,17 +33,17 @@ Import it from that stylesheet, not from your layout. Tailwind only reads `@them
 
 ## What a theme controls
 
-A theme is the whole look, not only the colours. One file, `adire/themes/<name>.css`, holds every value:
+A theme is the whole look, not only the colors. One file, `adire/themes/<name>.css`, holds every value:
 
-| Group     | Variables                                                                                                                                                             | Changing one                                                                                                                 |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Colour    | the `primary`, `secondary` and `base` ramps, the status colours, the decorative tints, and the roles over them: `--accent`, `--bg`, `--text`, `--border`, `--field` … | `--accent` moves every accented thing in every component                                                                     |
-| Roundness | `--radius`, and the steps `--radius-xs` to `--radius-3xl` worked out from it                                                                                          | `--radius` rounds or squares every corner at once                                                                            |
-| Density   | `--density`                                                                                                                                                           | one number retunes every padding, gap and control height inside Adire's components; your own classes keep Tailwind's spacing |
-| Type      | the text sizes, the font stacks, the weights, and the heading scale `--heading-1` to `--heading-5`                                                                    | `--heading-1` changes every unstyled `h1`, markdown included                                                                 |
-| Depth     | `--elevation-1` to `--elevation-4`, and the named shadows                                                                                                             | the whole shadow ramp                                                                                                        |
-| Motion    | `--duration-fast`, `-base` and `-slow`, and the easing curves                                                                                                         | how long movement takes, and how it feels                                                                                    |
-| Layering  | `--z-sticky` to `--z-toast`                                                                                                                                           | the order overlays stack in                                                                                                  |
+| Group     | Variables                                                                                                                                                            | Changing one                                                                                                                 |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Color     | the `primary`, `secondary` and `base` ramps, the status colors, the decorative tints, and the roles over them: `--accent`, `--bg`, `--text`, `--border`, `--field` … | `--accent` moves every accented thing in every component                                                                     |
+| Roundness | `--radius`, and the steps `--radius-xs` to `--radius-3xl` worked out from it                                                                                         | `--radius` rounds or squares every corner at once                                                                            |
+| Density   | `--density`                                                                                                                                                          | one number retunes every padding, gap and control height inside Adire's components; your own classes keep Tailwind's spacing |
+| Type      | the text sizes, the font stacks, the weights, and the heading scale `--heading-1` to `--heading-5`                                                                   | `--heading-1` changes every unstyled `h1`, markdown included                                                                 |
+| Depth     | `--elevation-1` to `--elevation-4`, and the named shadows                                                                                                            | the whole shadow ramp                                                                                                        |
+| Motion    | `--duration-fast`, `-base` and `-slow`, and the easing curves                                                                                                        | how long movement takes, and how it feels                                                                                    |
+| Layering  | `--z-sticky` to `--z-toast`                                                                                                                                          | the order overlays stack in                                                                                                  |
 
 A few things a theme can't change: border widths, which Tailwind fixes at 1px; breakpoints, which stay shared so a layout behaves the same in every theme; and `rounded-full`, which is always fully round.
 
@@ -85,16 +85,16 @@ Start from the template rather than from a finished theme, so there's nothing to
 npx adire theme template
 ```
 
-It installs as a working neutral in three distinct greys, so your app runs from the first minute and each change shows up on its own. Copy `adire/themes/template.css` to a name of your own, such as `indigo.css`, and switch to it with `npx adire theme indigo`. Then change values in the order its header gives: the twelve seed values first — roundness, density, type, depth and speed, which are what make two themes read as different products — then the colour ramps, then the roles.
+It installs as a working neutral in three distinct grays, so your app runs from the first minute and each change shows up on its own. Copy `adire/themes/template.css` to a name of your own, such as `indigo.css`, and switch to it with `npx adire theme indigo`. Then change values in the order its header gives: the twelve seed values first — roundness, density, type, depth and speed, which are what make two themes read as different products — then the color ramps, then the roles.
 
 ### Check your theme
 
-A theme with a missing variable doesn't error anywhere: the class still compiles and the value resolves to nothing, so it shows up as a broken component in your theme only. A colour change can also leave text too faint to read. One command checks both, for every theme in `adire/themes/`:
+A theme with a missing variable doesn't error anywhere: the class still compiles and the value resolves to nothing, so it shows up as a broken component in your theme only. A color change can also leave text too faint to read. One command checks both, for every theme in `adire/themes/`:
 
 ```bash
 npx adire check            # both checks
 npx adire check theme      # a variable a theme left out, or one it reads that nothing declares
-npx adire check contrast   # a text or UI colour pair below WCAG AA in light and dark, or below 7:1 / 4.5:1 with more contrast asked for
+npx adire check contrast   # a text or UI color pair below WCAG AA in light and dark, or below 7:1 / 4.5:1 with more contrast asked for
 ```
 
 To check particular files, pass their paths: `npx adire check src/app/adire/themes/indigo.css`. The check exits with an error when something fails, so you can add it to your own `package.json` scripts or CI.
@@ -150,7 +150,7 @@ The theme adds its own fallbacks after your font, so you only name the font itse
 
 The mode is the `data-mode` attribute. `adire init` sets it up; see [Add a dark-mode toggle](getting-started.md#add-a-dark-mode-toggle) to let visitors switch it.
 
-A theme's dark mode only re-colours: its corners, spacing, type and shadows stay the same, so ember in dark is still ember.
+A theme's dark mode only re-colors: its corners, spacing, type and shadows stay the same, so ember in dark is still ember.
 
 `data-mode="dark"` works on any element, not just `<html>`, so one section of a light page can be dark:
 

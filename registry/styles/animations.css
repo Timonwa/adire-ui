@@ -246,7 +246,7 @@
     }
   }
 
-  /* A centred panel grows into place; a drawer slides in from the edge it is pinned
+  /* A centered panel grows into place; a drawer slides in from the edge it is pinned
 	   to, which is what tells the reader where it came from and where it will go back
 	   to. `data-edge` is on the element for exactly this. */
   dialog:not([data-edge]) {

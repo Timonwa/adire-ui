@@ -48,8 +48,8 @@ const SIZES: Record<
 const ITEM_BASE = `flex shrink-0 items-center justify-center font-medium leading-none transition-colors duration-fast ${FOCUS_RING}`;
 const ITEM_IDLE =
   "text-nav-item hover:bg-neutral-soft hover:text-nav-item-hover";
-/* Dimmed like every unavailable control, not only recoloured: the theme's subtle text
-   sits too close to the live colour to read as a dead end on its own. */
+/* Dimmed like every unavailable control, not only recolored: the theme's subtle text
+   sits too close to the live color to read as a dead end on its own. */
 const ITEM_DISABLED = `text-subtle ${DISABLED}`;
 
 const CHEVRON_LEFT = <path d="m15 18-6-6 6-6" />;

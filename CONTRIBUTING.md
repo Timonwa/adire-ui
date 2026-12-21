@@ -61,7 +61,7 @@ pnpm storybook   # every component and its stories, on localhost:6006
 - Every component has a story file, whose meta ends `satisfies Meta<…>`, has a `component` and `argTypes`, and derives `type Story = StoryObj<typeof meta>`.
 - Stories are titled `Base/<Group>/<Name>` or `Components/<Group>/<Name>`, where the group is one of Disclosure, Display, Feedback, Forms, Navigation or Overlay.
 - The first story is `Default`, and every story has a doc comment — it's the description Storybook shows.
-- A story that sets props to show a variation goes above the `Accessibility` divider; a story that only proves behaviour, with a `play` function and no props, goes below it.
+- A story that sets props to show a variation goes above the `Accessibility` divider; a story that only proves behavior, with a `play` function and no props, goes below it.
 - Stories use the ladders from `scales.ts` (`SIZES`, `TONES`, `RADIUS_STEPS`) rather than writing the steps out.
 - Stories run as tests, with Axe checking every one for accessibility violations.
 
@@ -80,10 +80,10 @@ pnpm storybook   # every component and its stories, on localhost:6006
 
 ## Rules the tests can't check
 
-- **Style with tokens, never raw values.** Colours, radii, spacing, shadows and durations come from the theme, through utilities like `bg-accent` and `rounded-md`, so a theme change reaches every component.
+- **Style with tokens, never raw values.** Colors, radii, spacing, shadows and durations come from the theme, through utilities like `bg-accent` and `rounded-md`, so a theme change reaches every component.
 - **Stay framework-agnostic.** Adire has to work in any React setup. In code, comments, descriptions and docs, give the general case, and name a framework only as one example beside it.
 - **Add `"use client"` only when a component needs the browser** — hooks, context, browser APIs, or an event handler it always renders. Leave it off when a server page is meant to pass a function prop, as `Pagination`'s `href` is.
-- **Build for keyboard and screen readers first.** Anything clickable is a native `button`, `a` or `input`, and nothing is shown by colour alone.
+- **Build for keyboard and screen readers first.** Anything clickable is a native `button`, `a` or `input`, and nothing is shown by color alone.
 - **Write comments for the reason, not the code.** One line by default, three at most, and only where the code can't say it.
 
 ## Commit your change

@@ -142,8 +142,8 @@ describe("stories read the vocabularies", () => {
 });
 
 describe("the accessibility section", () => {
-  /** A story that proves behaviour with a play function while setting no prop. */
-  function behaviourStories(src: string) {
+  /** A story that proves behavior with a play function while setting no prop. */
+  function behaviorStories(src: string) {
     const divider = src.search(/\/\*\s*─{2,}/);
     const found: { name: string; below: boolean }[] = [];
     for (const match of src.matchAll(
@@ -163,10 +163,10 @@ describe("the accessibility section", () => {
     return found;
   }
 
-  it("keeps behaviour stories below the divider", () => {
+  it("keeps behavior stories below the divider", () => {
     const above: string[] = [];
     for (const path of files) {
-      for (const story of behaviourStories(read(path))) {
+      for (const story of behaviorStories(read(path))) {
         if (!story.below) above.push(`${path}: ${story.name}`);
       }
     }

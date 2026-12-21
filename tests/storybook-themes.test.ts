@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 /* The generated preview stylesheet is what lets one page render all four themes, and
    it fails silently: a token left out of a theme scope keeps whatever <html> resolved,
-   so a column shows a neighbour's colour and everything still compiles and passes. Both
+   so a column shows a neighbor's color and everything still compiles and passes. Both
    bugs this catches shipped that way — the @theme inline aliases were left at :root, and
    the dark rule matched only a column carrying data-mode itself. */
 
@@ -64,7 +64,7 @@ describe("the generated theme stylesheet", () => {
 
   it("leaves the aliases as indirections rather than resolved values", () => {
     /* `--color-x: var(--x)` is what makes a scope re-resolve; a literal here would
-		   mean the generator had flattened the value and frozen one theme's colour. */
+		   mean the generator had flattened the value and frozen one theme's color. */
     const scope = ruleBody(`[data-theme="${themes[0]}"] `);
     const alias = scope.match(/--color-border-strong:\s*([^;]+);/)?.[1];
     expect(alias?.trim()).toBe("var(--border-strong)");

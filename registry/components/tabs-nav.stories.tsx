@@ -109,7 +109,7 @@ export const WithDisabledItem: Story = {
     await expect(disabled).toBeTruthy();
 
     /* No hover fill, which would make it look clickable. Checked on the classes:
-		   a synthetic hover never matches :hover, so the painted colour proves nothing. */
+		   a synthetic hover never matches :hover, so the painted color proves nothing. */
     await expect(disabled?.className).not.toMatch(
       /(^|\s)hover:(?!not-disabled:not-aria-disabled:)/,
     );
@@ -126,7 +126,7 @@ export const FullWidth: Story = {
   args: { fullWidth: true },
 };
 
-/** The colour family of the current link and its indicator. */
+/** The color family of the current link and its indicator. */
 export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
@@ -155,7 +155,7 @@ export const WithBadges: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   and keyboard behavior, setting only what that behavior needs in order to happen
    — a spy, or the data it operates on. A story that sets a prop in order to show
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */

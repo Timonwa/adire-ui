@@ -245,14 +245,14 @@ export const ManualComposition: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   and keyboard behavior, setting only what that behavior needs in order to happen
    — a spy, or the data it operates on. A story that sets a prop in order to show
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /**
  * Reachable by keyboard with no tabindex of our own — `<summary>` is already in
- * the tab order, and Enter/Space activation is the element's native behaviour.
+ * the tab order, and Enter/Space activation is the element's native behavior.
  * That last part can't be asserted here: synthetic key events are untrusted, and
  * browsers only run native activation for trusted ones. Default covers the
  * equivalent toggle via click.

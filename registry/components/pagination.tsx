@@ -81,8 +81,8 @@ const ITEM_IDLE =
 /* The current page is filled, not merely tinted: it is the one item you cannot
    navigate to, so it should not look like the others. */
 const ITEM_CURRENT = "bg-accent text-on-accent";
-/* Dimmed like every unavailable control, not only recoloured: a theme's subtle text can
-   sit too close to the live colour to read as a dead end on its own. */
+/* Dimmed like every unavailable control, not only recolored: a theme's subtle text can
+   sit too close to the live color to read as a dead end on its own. */
 const ITEM_DISABLED = `text-subtle ${DISABLED}`;
 
 const CHEVRON_LEFT = <path d="m15 18-6-6 6-6" />;
@@ -105,7 +105,7 @@ export type PageItem = number | "gap-start" | "gap-end";
 
 /**
  * The pages to show: every page while they fit, otherwise the boundaries, the
- * current page's neighbours, and an ellipsis for each stretch left out.
+ * current page's neighbors, and an ellipsis for each stretch left out.
  */
 export function pageItems(
   page: number,

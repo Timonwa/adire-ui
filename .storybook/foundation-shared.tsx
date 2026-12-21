@@ -29,7 +29,7 @@ const toHex = (channel: string) =>
   Number(channel).toString(16).padStart(2, "0");
 
 /** `rgb(a, b, c)` as `#aabbcc`; anything else passes through. */
-export function formatColour(computed: string): string {
+export function formatColor(computed: string): string {
   const match = computed.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
   return match
     ? `#${toHex(match[1]!)}${toHex(match[2]!)}${toHex(match[3]!)}`
@@ -63,7 +63,7 @@ export function Swatch({
       <div className="text-xs leading-tight">
         <div className="truncate font-medium text-text">{label ?? utility}</div>
         <div className="truncate font-mono text-subtle">
-          {formatColour(value)}
+          {formatColor(value)}
         </div>
       </div>
     </div>

@@ -18,7 +18,7 @@ export const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const; // T
  *   2. this file              — which token each prop word maps to, as classes
  *   3. the components         — which of those words they accept
  *
- * A new brand colour is layer 1, and so is a squarer or denser look. Layer 2 names the
+ * A new brand color is layer 1, and so is a squarer or denser look. Layer 2 names the
  * step `md`; layer 1 sets what `md` is worth. A component that should refuse `full` is
  * layer 3.
  *
@@ -45,7 +45,7 @@ export const TONES = [
 export type Tone = (typeof TONES)[number];
 
 /**
- * The fixed decorative palette (--color-tint-*): for picking a colour that means
+ * The fixed decorative palette (--color-tint-*): for picking a color that means
  * nothing but "this one, not that one" — a label, a folder, a calendar. Apart from
  * `TONES`, which carry meaning and must not be chosen for decoration.
  *
@@ -287,7 +287,7 @@ export const PASSIVE_VARIANTS = ["solid", "soft", "outline"] as const;
 export type PassiveVariant = (typeof PASSIVE_VARIANTS)[number];
 
 /**
- * A tone painted as a solid fill: its own colour, with the text colour that stays
+ * A tone painted as a solid fill: its own color, with the text color that stays
  * legible on top. Shared by every component with a `solid` variant.
  */
 export const SOLID_TONES: Record<Tone, string> = {
@@ -308,7 +308,7 @@ export const SOLID_TONES: Record<Tone, string> = {
  * brand tone tints the words as well as the fill.
  *
  * `MESSAGE_TONES` for something that *carries* a tone — an alert. Semantic tones tint
- * the words; brand tones leave them body-coloured, so a long message stays readable.
+ * the words; brand tones leave them body-colored, so a long message stays readable.
  *
  * `SURFACE_TONES` for something the tone merely sits behind — a card. Words never
  * tint, because the content is the consumer's, and `neutral` uses the card tokens.
@@ -398,7 +398,7 @@ export const FILL_TONES: Record<Tone, string> = {
 
 /**
  * The tone handed to a native control through `accent-color`, which is how a real
- * checkbox or radio is coloured without redrawing it.
+ * checkbox or radio is colored without redrawing it.
  */
 export const ACCENT_TONES: Record<Tone, string> = {
   primary: "accent-accent",
@@ -412,8 +412,8 @@ export const ACCENT_TONES: Record<Tone, string> = {
 
 /**
  * Ranked as a link, not as the palette: `primary` is how a link looks unless
- * you say otherwise, in the primary colour; `secondary` is the alternative, in the
- * secondary colour. Each reads its own theme token, so a theme can still re-point either.
+ * you say otherwise, in the primary color; `secondary` is the alternative, in the
+ * secondary color. Each reads its own theme token, so a theme can still re-point either.
  *
  * `none` is Link's default because the components that render it pass their own complete
  * className — a styled default would underline every link-shaped Button. It is

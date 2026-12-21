@@ -8,7 +8,7 @@ assignees: ""
 
 ## What you want
 
-The component, prop or behaviour, in a sentence or two.
+The component, prop or behavior, in a sentence or two.
 
 ## The problem it solves
 

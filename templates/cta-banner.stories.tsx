@@ -56,7 +56,7 @@ const meta = {
     align: {
       control: "inline-radio",
       options: ["start", "center"],
-      description: "Actions beside the text, or stacked and centred",
+      description: "Actions beside the text, or stacked and centered",
     },
     gradient: {
       control: "boolean",
@@ -112,7 +112,7 @@ export const HeadingLevel: Story = {
 };
 
 /**
- * Stacked and centred, for a banner that stands alone between sections rather than
+ * Stacked and centered, for a banner that stands alone between sections rather than
  * inside a column.
  */
 export const Centered: Story = {
@@ -169,7 +169,7 @@ export const WithMedia: Story = {
   },
 };
 
-/** Which colour family the section speaks in. */
+/** Which color family the section speaks in. */
 export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>

@@ -129,7 +129,7 @@ const ROLE_GROUPS = [
   {
     title: "Text",
     description:
-      "Text colours. text is body copy; heading is stronger; muted and subtle are quieter. link is the primary colour and link-secondary the secondary colour, for the two kinds of link. nav-item is the one grey that tabs, breadcrumbs and menu items share.",
+      "Text colors. text is body copy; heading is stronger; muted and subtle are quieter. link is the primary color and link-secondary the secondary color, for the two kinds of link. nav-item is the one gray that tabs, breadcrumbs and menu items share.",
     swatches: [
       "bg-text",
       "bg-heading",
@@ -238,20 +238,20 @@ const STATUSES = [
 ];
 
 const meta = {
-  title: "Foundations/Colours",
+  title: "Foundations/Colors",
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Every brand and status colour in steps from lightest to darkest. */
+/** Every brand and status color in steps from lightest to darkest. */
 export const Scales: Story = {
   render: () => (
     <Page>
       <Section
-        title="Colour scales"
-        description="Each colour comes in steps from lightest (50) to darkest. These are the raw values. Components never use a step directly: they use the roles and tones on the next pages, which point at these steps. Use a step yourself only for artwork and brand marks."
+        title="Color scales"
+        description="Each color comes in steps from lightest (50) to darkest. These are the raw values. Components never use a step directly: they use the roles and tones on the next pages, which point at these steps. Use a step yourself only for artwork and brand marks."
       >
         <div className="flex flex-col gap-6">
           {Object.entries(RAMPS).map(([ramp, utilities]) => (
@@ -273,7 +273,7 @@ export const Scales: Story = {
           <div className="flex flex-col gap-2">
             <h3 className="text-sm font-medium text-heading">Tints</h3>
             <p className="text-sm text-muted">
-              Colours a user can pick to tag things, such as labels or calendar
+              Colors a user can pick to tag things, such as labels or calendar
               events. They stay the same in every theme.
             </p>
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-11">
@@ -292,7 +292,7 @@ export const Scales: Story = {
   ),
 };
 
-/** Named colours for the page, text and borders, so a component says what a colour is for rather than which shade it is. */
+/** Named colors for the page, text and borders, so a component says what a color is for rather than which shade it is. */
 export const Roles: Story = {
   render: () => (
     <Page>
@@ -317,13 +317,13 @@ export const Roles: Story = {
   ),
 };
 
-/** The seven colour families a component can be given, each with the same four shades. */
+/** The seven color families a component can be given, each with the same four shades. */
 export const Tones: Story = {
   render: () => (
     <Page>
       <Section
         title="Tones"
-        description="A tone is a colour family a component can take: primary, secondary, neutral, success, warning, danger or info. Every tone has the same four shades — the solid, a stronger solid for hover, a soft tint, and a darker soft tint for hover — plus a text colour that reads on the solid. Because every tone has the same shape, a Button or a Badge works with any of them without extra code."
+        description="A tone is a color family a component can take: primary, secondary, neutral, success, warning, danger or info. Every tone has the same four shades — the solid, a stronger solid for hover, a soft tint, and a darker soft tint for hover — plus a text color that reads on the solid. Because every tone has the same shape, a Button or a Badge works with any of them without extra code."
       >
         <div className="flex flex-col gap-4">
           {TONES.map((tone) => (
@@ -346,8 +346,8 @@ export const Tones: Story = {
         </div>
       </Section>
       <Section
-        title="Status colours"
-        description="The three colours an Alert, a Toast or a form error use together: a pale background, a matching border, and text that reads on that background."
+        title="Status colors"
+        description="The three colors an Alert, a Toast or a form error use together: a pale background, a matching border, and text that reads on that background."
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {STATUSES.map(({ status, className }) => (

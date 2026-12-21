@@ -402,7 +402,7 @@ export const WithHeaderAndFooter: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   and keyboard behavior, setting only what that behavior needs in order to happen
    — a spy, or the data it operates on. A story that sets a prop in order to show
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
@@ -498,10 +498,10 @@ export const PageBehindHoldsStill: Story = {
 };
 
 /**
- * Opened from a centred block — an empty state, a hero — its text still starts at the
+ * Opened from a centered block — an empty state, a hero — its text still starts at the
  * edge. The top layer lifts it out of the layout, not out of CSS inheritance.
  */
-export const IgnoresACentredParent: Story = {
+export const IgnoresACenteredParent: Story = {
   decorators: [
     (Story) => (
       <div className="text-center">

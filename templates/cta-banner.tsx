@@ -26,7 +26,7 @@ export interface CtaBannerProps
   /** Buttons or links. One primary action, at most one secondary. */
   actions?: ReactNode;
   headingLevel?: CtaBannerHeadingLevel;
-  /** Row keeps the actions beside the text; center stacks and centres. */
+  /** Row keeps the actions beside the text; center stacks and centers. */
   align?: CtaBannerAlign;
   /** Adds the slow ambient glow behind the band. */
   gradient?: boolean;

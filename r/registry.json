@@ -50,7 +50,7 @@
       "name": "theme-template",
       "type": "registry:item",
       "title": "Theme: Template",
-      "description": "A working neutral to build your own theme from — grey ramps, mid-scale seeds, every token a theme must declare. Rename it, point themes.css at it, change values.",
+      "description": "A working neutral to build your own theme from — gray ramps, mid-scale seeds, every token a theme must declare. Rename it, point themes.css at it, change values.",
       "registryDependencies": [
         "@adire/styles"
       ],
@@ -1220,7 +1220,7 @@
       "name": "usage-meter",
       "type": "registry:ui",
       "title": "Usage meter",
-      "description": "How much of a quota is spent: a labelled bar with the numbers beside it, warming to amber and then red as it fills. A meter and not a progress bar — progress measures a task moving to completion, a meter a level in a range, and a full meter is bad news rather than done. Thresholds are configurable or off; over the limit is said in words, since a full bar cannot show by how much.",
+      "description": "How much of a quota is spent: a labeled bar with the numbers beside it, warming to amber and then red as it fills. A meter and not a progress bar — progress measures a task moving to completion, a meter a level in a range, and a full meter is bad news rather than done. Thresholds are configurable or off; over the limit is said in words, since a full bar cannot show by how much.",
       "registryDependencies": [
         "@adire/cn",
         "@adire/number",
@@ -1428,7 +1428,7 @@
       "name": "lightbox",
       "type": "registry:ui",
       "title": "Lightbox",
-      "description": "One photo at a time, full screen, with the set to arrow through. Built on yet-another-react-lightbox rather than hand-rolled: zoom, pinch, swipe, preloading and the focus trap are a long tail of behaviour a viewer lives by, and none of it is design. What this adds is the library's tokens, so the chrome matches the app, and an index-driven API PhotoGrid can hand straight over.",
+      "description": "One photo at a time, full screen, with the set to arrow through. Built on yet-another-react-lightbox rather than hand-rolled: zoom, pinch, swipe, preloading and the focus trap are a long tail of behavior a viewer lives by, and none of it is design. What this adds is the library's tokens, so the chrome matches the app, and an index-driven API PhotoGrid can hand straight over.",
       "dependencies": [
         "yet-another-react-lightbox"
       ],

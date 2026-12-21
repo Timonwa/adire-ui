@@ -13,8 +13,8 @@ export type SpinnerTone =
   | "info";
 export type SpinnerSize = Size;
 
-/* Local: a spinner is a stroke, so its tone is a text colour, and it adds `auto`
-   for the embedded case where the parent already knows the colour. */
+/* Local: a spinner is a stroke, so its tone is a text color, and it adds `auto`
+   for the embedded case where the parent already knows the color. */
 const TONES: Record<SpinnerTone, string> = {
   auto: "text-current",
   primary: "text-accent",

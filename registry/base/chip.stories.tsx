@@ -48,7 +48,7 @@ export const Default: Story = {
 
 /**
  * An applied filter reports aria-pressed, so the state reaches a screen reader instead
- * of living in colour.
+ * of living in color.
  */
 export const Selected: Story = {
   args: { selected: true },
@@ -149,7 +149,7 @@ export const Disabled: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   and keyboard behavior, setting only what that behavior needs in order to happen
    — a spy, or the data it operates on. A story that sets a prop in order to show
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */

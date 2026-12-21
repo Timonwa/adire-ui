@@ -15,12 +15,12 @@ const THEMES = fileURLToPath(
 );
 const OUT = fileURLToPath(new URL("../tokens", import.meta.url));
 
-const COLOUR =
+const COLOR =
   /^--(color|bg|text$|accent|secondary|on-|heading$|muted|subtle|link|nav-item|disabled|overlay|glass-bg|glass-border|media-scrim|surface|field$|card-|neutral|success|warning|danger|info|primary|tint|border|shadow-hue)/;
 
 function typeOf(name, value) {
-  if (COLOUR.test(name)) return "color";
-  /* The heading scale shares its prefix with the heading colour. */
+  if (COLOR.test(name)) return "color";
+  /* The heading scale shares its prefix with the heading color. */
   if (/^--heading-\d(-tracking)?$/.test(name)) return "dimension";
   if (/^--heading-weight$/.test(name)) return "fontWeight";
   if (/^--(heading-leading|prose-leading|type-tighten|type-ratio)$/.test(name))
@@ -149,7 +149,7 @@ mkdirSync(OUT, { recursive: true });
 const written = [];
 
 for (const file of readdirSync(THEMES).sort()) {
-  /* The template is a neutral starting point, not a look — nobody imports grey
+  /* The template is a neutral starting point, not a look — nobody imports gray
 	   placeholders into Figma as a design system. */
   if (file === "template.css") continue;
   if (!file.endsWith(".css")) continue;

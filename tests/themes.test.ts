@@ -118,7 +118,7 @@ it("gives every theme the same token surface", () => {
 });
 
 it("gives each theme its own values", () => {
-  /* Four themes that differ only in colour are four palettes. */
+  /* Four themes that differ only in color are four palettes. */
   const seedsOf = (css: string) =>
     SEEDS.filter((s) => s !== "--shadow-hue")
       .map(

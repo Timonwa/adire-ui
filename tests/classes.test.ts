@@ -3,9 +3,9 @@ import { mkdtempSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { SEMANTIC_COLOURS, THEME_TOKENS } from "../tokens/token-names";
+import { SEMANTIC_COLORS, THEME_TOKENS } from "../tokens/token-names";
 
-/* Tailwind emits only the classes it recognises, so a class it does not recognise
+/* Tailwind emits only the classes it recognizes, so a class it does not recognize
    disappears without a word — which is how 73 duration-base usages ran at the wrong
    speed for months. Compiling and reading back is the only way to know a class did
    anything at all. */
@@ -90,9 +90,9 @@ describe("every themed class the components use", () => {
 
 describe("the generated token contract", () => {
   it("matches what the theme exposes", () => {
-    expect(SEMANTIC_COLOURS.length).toBeGreaterThan(60);
+    expect(SEMANTIC_COLORS.length).toBeGreaterThan(60);
     expect(THEME_TOKENS.length).toBeGreaterThan(300);
-    expect(SEMANTIC_COLOURS).toContain("accent");
+    expect(SEMANTIC_COLORS).toContain("accent");
     expect(THEME_TOKENS).toContain("--radius");
   });
 

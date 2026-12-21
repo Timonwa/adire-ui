@@ -134,7 +134,7 @@ export function Drawer({
       /* Read by the stylesheet, which slides the drawer in from the edge it is pinned
 			   to — so it goes back the way it came rather than fading on the spot. */
       dialogProps={{ "data-slot": "drawer", "data-edge": edge }}
-      /* The drawer's own geometry, in place of the panel's centred box: pinned to an
+      /* The drawer's own geometry, in place of the panel's centered box: pinned to an
 			   edge rather than floated, and bounded on one axis by `depth`. */
       layout={cn(
         "fixed m-0 shadow-4",

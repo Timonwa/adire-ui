@@ -33,7 +33,7 @@ const read = (path: string) =>
 /**
  * Puts the mode script where it runs before the first paint: ThemeScript in the root
  * layout's <head> for a server-rendered app, a script file loaded from index.html for a
- * client-only one. Edits only what it recognises; anything else becomes a manual step.
+ * client-only one. Edits only what it recognizes; anything else becomes a manual step.
  */
 export function planDarkMode(
   appDir: string,

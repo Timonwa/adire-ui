@@ -246,7 +246,7 @@ export function Dialog({
                 data-initial-focus=""
                 /* Quiet beside a confirm button, because the confirm is the action. With
 						   no confirm it IS the action, so it carries the tone instead of sitting
-						   there grey under a coloured icon. */
+						   there gray under a colored icon. */
                 variant={onConfirm ? "outline" : "solid"}
                 tone={onConfirm ? "neutral" : tone}
                 size={sizes.button}

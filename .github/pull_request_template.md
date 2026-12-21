@@ -31,7 +31,7 @@ For visual changes, before and after, in light and dark.
 ## Checklist
 
 - [ ] `pnpm verify` passes
-- [ ] Every changed component has its story updated, and a `play` test where there is behaviour
+- [ ] Every changed component has its story updated, and a `play` test where there is behavior
 - [ ] `r/` and `tokens/` are rebuilt with `pnpm build` and committed
 - [ ] Styles use theme tokens, never raw values
 - [ ] Nothing assumes a framework — Next.js and others appear only as examples
