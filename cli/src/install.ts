@@ -100,7 +100,8 @@ export function planInstall(
 				continue;
 			}
 			let content = rewriteImports(file.content, config);
-			if (file.path === "registry/styles/themes.css") {
+			/* The theme line is the project's choice, so it always follows adire.json, even on a reinstall. */
+			if (file.path === "registry/styles/styles.css") {
 				content = setActiveTheme(content, config.theme) ?? content;
 			}
 			const path = join(root, target);

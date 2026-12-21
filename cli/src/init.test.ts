@@ -25,8 +25,7 @@ const fresh = (prefix: string) => mkdtempSync(join(tmpdir(), prefix));
 /** A small registry built the way the real one is: styles, two themes, a component and a helper. */
 function makeRegistry(): string {
 	const root = write(fresh("adire-registry-"), {
-		"registry/styles/styles.css": `@import "./themes.css";\n@import "./base.css";\n`,
-		"registry/styles/themes.css": `/* Which theme */\n@import "./themes/lilac.css";\n`,
+		"registry/styles/styles.css": `/* The active theme */\n@import "./themes/lilac.css";\n@import "./base.css";\n`,
 		"registry/styles/base.css": "body {}\n",
 		"registry/styles/themes/lilac.css": ":root { --accent: purple; }\n",
 		"registry/styles/themes/ocean.css": ":root { --accent: teal; }\n",
@@ -42,7 +41,7 @@ function makeRegistry(): string {
 					type: "registry:item",
 					title: "Styles",
 					description: "Stylesheets.",
-					files: ["styles", "themes", "base"].map((name) => ({
+					files: ["styles", "base"].map((name) => ({
 						path: `registry/styles/${name}.css`,
 						type: "registry:file",
 					})),
@@ -139,7 +138,7 @@ describe("runInit", () => {
 		expect(read(app, "src/app/globals.css")).toBe(
 			`@import "tailwindcss";\n@import "./adire/styles.css";\n@import "./overrides.css";\n`,
 		);
-		expect(read(app, "src/app/adire/themes.css")).toContain(
+		expect(read(app, "src/app/adire/styles.css")).toContain(
 			`@import "./themes/ocean.css";`,
 		);
 		expect(read(app, "src/app/adire/themes/ocean.css")).toContain("teal");

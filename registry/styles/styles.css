@@ -7,7 +7,8 @@
    Tailwind comes first because its @layer declaration sets the precedence every
    `@layer base` block below relies on. Your app owns that import, so Tailwind
    loads once. Nothing else in your stylesheet is ever changed. */
-@import "./themes.css";
+/* The active theme. `npx adire theme ocean` changes this line. */
+@import "./themes/lilac.css";
 @import "./base.css";
 @import "./typography.css";
 @import "./prose.css";

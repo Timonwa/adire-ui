@@ -226,7 +226,7 @@ describe("the stylesheet structure", () => {
 				.replace(/\/\*[\s\S]*?\*\//g, "")
 				.matchAll(/@import "\.\/([^"]+)"/g),
 		].map((match) => match[1] ?? "");
-		expect(imports).toContain("themes.css");
+		expect(imports).toContain("themes/lilac.css");
 		expect(imports.filter((file) => !ships.has(file))).toEqual([]);
 	});
 
@@ -242,13 +242,12 @@ describe("the stylesheet structure", () => {
 		expect(writers).toEqual([]);
 	});
 
-	it("ships styles.css and themes.css with the styles, and each theme only its own file", () => {
-		/* adire theme switches by changing one line in themes.css, so no theme may
-		   ship a copy of it: installing a second theme would overwrite the choice. */
+	it("ships styles.css with the styles, and each theme only its own file", () => {
+		/* adire theme switches by changing the theme line in styles.css, so a theme
+		   ships nothing else: installing a second one never changes the choice. */
 		const styles = items.find((item) => item.name === "styles");
 		const paths = styles?.files?.map((file) => file.path) ?? [];
 		expect(paths).toContain("registry/styles/styles.css");
-		expect(paths).toContain("registry/styles/themes.css");
 		const themes = items.filter((item) =>
 			item.files?.some((file) =>
 				file.path.startsWith("registry/styles/themes/"),

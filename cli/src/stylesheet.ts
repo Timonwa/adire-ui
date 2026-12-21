@@ -56,12 +56,12 @@ export function addSourceAfterImport(
 	return `${css.slice(0, end)}\n@source "${source}";${css.slice(end)}`;
 }
 
-/** Points themes.css at the given theme; null when the file has no theme import to change. */
+/** Points styles.css at the given theme; null when the file has no theme import to change. */
 export function setActiveTheme(
-	themesCss: string,
+	stylesCss: string,
 	theme: string,
 ): string | null {
 	const pattern = /(@import\s+["']\.\/themes\/)[a-z0-9-]+(\.css["'])/;
-	if (!pattern.test(themesCss)) return null;
-	return themesCss.replace(pattern, `$1${theme}$2`);
+	if (!pattern.test(stylesCss)) return null;
+	return stylesCss.replace(pattern, `$1${theme}$2`);
 }

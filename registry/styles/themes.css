@@ -1,4 +1,0 @@
-/* Which theme is active — `npx adire theme ocean` changes the line below. Do not
-   put project tweaks here; they belong in your own overrides.css, imported in
-   your app's stylesheet after Adire's. */
-@import "./themes/lilac.css";

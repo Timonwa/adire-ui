@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compile-checks every stylesheet: styles.css after Tailwind, as an app imports it (with the default
-# theme selected in themes.css), then every theme file standalone.
+# theme selected in styles.css), then every theme file standalone.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

@@ -6,14 +6,10 @@
 			"name": "styles",
 			"type": "registry:item",
 			"title": "Styles",
-			"description": "The house stylesheet structure \u2014 styles.css importing themes.css (which theme is active), base, typography, prose (a `prose` class for markdown and CMS content, emitted only where used), forms (native controls on brand), animations, utilities, and components. Installed with every theme. Your app's own stylesheet imports styles.css (adire init adds the line, right after Tailwind); no item installs your stylesheet, so no install can rewrite your CSS. Put your overrides after that import.",
+			"description": "The house stylesheet structure \u2014 styles.css importing the active theme (one line), base, typography, prose (a `prose` class for markdown and CMS content, emitted only where used), forms (native controls on brand), animations, utilities, and components. Installed with every theme. Your app's own stylesheet imports styles.css (adire init adds the line, right after Tailwind); no item installs your stylesheet, so no install can rewrite your CSS. Put your overrides after that import.",
 			"files": [
 				{
 					"path": "registry/styles/styles.css",
-					"type": "registry:file"
-				},
-				{
-					"path": "registry/styles/themes.css",
 					"type": "registry:file"
 				},
 				{

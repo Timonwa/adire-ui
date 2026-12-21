@@ -1,6 +1,6 @@
 /* --- Utility classes ---
    Single-purpose classes components and apps compose with Tailwind utilities.
-   Motion tokens and keyframes live in animations.css; tokens in themes.css. */
+   Motion tokens and keyframes live in animations.css; tokens in the theme files (themes/). */
 
 /* Hide scrollbars while keeping the element scrollable (carousels, chip rows). */
 @utility scrollbar-none {
