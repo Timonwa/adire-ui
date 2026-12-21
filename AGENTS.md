@@ -47,6 +47,7 @@ tests/                registry, story, theme, token and class checks
 docs/                 user guides (index, getting-started, components, theming)
 templates/            parked template candidates — not installable, not tested
 _private/             gitignored working notes
+.claude/skills/       project skills: the steps for recurring jobs (component, theme, naming, CLI, workflow, agent files)
 ```
 
 Conventions:
@@ -235,7 +236,7 @@ type(scope): subject
 
 ## Documentation
 
-User guides live in `docs/`, starting at [docs/index.md](docs/index.md): getting started, components, theming. Contributor rules are in [CONTRIBUTING.md](CONTRIBUTING.md). The Firebase registry is documented only in [registry-firebase/README.md](registry-firebase/README.md). Docs hold project facts only; generic standards are linked to their skill, not restated.
+User guides live in `docs/`, starting at [docs/index.md](docs/index.md): getting started, components, theming. Contributor rules are in [CONTRIBUTING.md](CONTRIBUTING.md). The Firebase registry is documented only in [registry-firebase/README.md](registry-firebase/README.md). Docs hold project facts only; generic standards are linked to their skill, not restated. Procedures for recurring jobs are project skills in [.claude/skills/](.claude/skills/); keep them and this file true with the `adire-agent-files` skill.
 
 ## Troubleshooting
 
