@@ -57,6 +57,13 @@ export interface ThemeModeProviderProps {
 	defaultMode?: ThemeMode;
 	/** localStorage key. Defaults to the same one `ThemeScript` reads. */
 	storageKey?: string;
+	/**
+	 * The choice, for an app that stores it itself (a cookie, the reader's account).
+	 * Given, nothing is read from or written to localStorage; save it in `onModeChange`.
+	 */
+	mode?: ThemeMode;
+	/** Called with every new choice, stored or not. */
+	onModeChange?: (mode: ThemeMode) => void;
 }
 
 /**
@@ -66,14 +73,16 @@ export interface ThemeModeProviderProps {
  *
  * The stored choice and the OS preference are both external stores, so each is
  * read through `useSyncExternalStore` and the resolved mode is derived — there
- * is no state to fall out of sync.
+ * is no state to fall out of sync. Pass `mode` to keep the choice yourself.
  */
 export function ThemeModeProvider({
 	children,
 	defaultMode = "system",
 	storageKey = MODE_KEY,
+	mode: controlledMode,
+	onModeChange,
 }: ThemeModeProviderProps) {
-	const mode = useSyncExternalStore(
+	const storedMode = useSyncExternalStore(
 		subscribeToMode,
 		() => readStoredMode(storageKey, defaultMode),
 		() => defaultMode,
@@ -83,6 +92,7 @@ export function ThemeModeProvider({
 		readSystemMode,
 		() => "light" as const,
 	);
+	const mode = controlledMode ?? storedMode;
 	const resolvedMode = mode === "system" ? systemMode : mode;
 
 	/* Reflect only — never `applyMode`, which also persists. Hydration renders the
@@ -90,13 +100,16 @@ export function ThemeModeProvider({
 	   choice on every load, and writing `resolvedMode` would flash the wrong mode over
 	   ThemeScript's — so the stores are read here directly. Only setMode persists. */
 	useEffect(() => {
-		const stored = readStoredMode(storageKey, defaultMode);
-		reflectMode(stored === "system" ? readSystemMode() : stored);
-	}, [resolvedMode, storageKey, defaultMode]);
+		const chosen = controlledMode ?? readStoredMode(storageKey, defaultMode);
+		reflectMode(chosen === "system" ? readSystemMode() : chosen);
+	}, [resolvedMode, controlledMode, storageKey, defaultMode]);
 
 	const setMode = (next: ThemeMode) => {
-		applyMode(next, storageKey);
-		for (const notify of modeListeners) notify();
+		if (controlledMode === undefined) {
+			applyMode(next, storageKey);
+			for (const notify of modeListeners) notify();
+		}
+		onModeChange?.(next);
 	};
 
 	return (
