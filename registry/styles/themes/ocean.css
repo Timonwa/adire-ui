@@ -7,8 +7,9 @@
                  the decorative tints, and the semantic layer over them, in a light
                  block and a dark one
      Roundness   --radius and the steps derived from it
-     Density     --spacing, the multiplier behind every padding, gap and control
-                 height: h-10 is calc(var(--spacing) * 10)
+     Density     --density, the spacing unit inside Adire's components: h-10 there
+                 is calc(var(--density) * 10); the app's own classes keep Tailwind's
+                 0.25rem
      Type        --type-root and --type-ratio and the steps derived from them, the
                  three font stacks, the weights, and the h1–h6 scale (--heading-*)
      Depth       --depth-y / --depth-blur / --depth-alpha, the elevation ramp, and
@@ -167,9 +168,10 @@
 
   /* Multiplied by every radius step. */
   --radius: 0.375rem;
-  /* Multiplied by every padding, gap and control height: h-10 is
-	   calc(var(--spacing) * 10). */
-  --spacing: 0.234rem;
+  /* The spacing unit inside Adire's components: every padding, gap and control
+     height there is a multiple of it (h-10 is ten). The app's own classes keep
+     Tailwind's 0.25rem. */
+  --density: 0.234rem;
   /* Body size, and the ratio between neighbouring type steps. */
   --type-root: 1rem;
   --type-ratio: 1.14;

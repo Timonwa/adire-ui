@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { CSSProperties } from "react";
+import { expect, within } from "storybook/test";
 import {
   GAP,
   GAP_PX,
@@ -54,7 +56,7 @@ export const Steps: Story = {
     <Page>
       <Section
         title="Spacing"
-        description="All padding, gaps and control heights are multiples of one unit, --spacing, which is 0.25rem (4px). p-4 is four units; h-10 is ten. Change the unit and everything tightens or loosens together."
+        description="All padding, gaps and control heights are multiples of one unit. Inside Adire's components the unit is the theme's --density, so p-4 there is four units and h-10 is ten; change it and every component tightens or loosens together. Your own classes, outside them, keep Tailwind's 0.25rem (4px), shown here."
       >
         <div className="flex flex-col gap-2">
           {SPACING_STEPS.map((step) => (
@@ -125,4 +127,26 @@ export const Radius: Story = {
       </Section>
     </Page>
   ),
+};
+
+/**
+ * --density reaches only Adire's components (anything with data-slot), so the same
+ * p-4 is twice as roomy inside one when the density is doubled, and unchanged outside.
+ */
+export const DensityStaysInsideComponents: Story = {
+  render: () => (
+    <div style={{ "--density": "0.5rem" } as CSSProperties} className="p-4">
+      <div data-testid="app" className="p-4" />
+      <div data-testid="component" data-slot="card" className="p-4">
+        <div data-testid="inside" className="p-4" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const padding = (id: string) =>
+      Number.parseFloat(getComputedStyle(canvas.getByTestId(id)).paddingTop);
+    await expect(padding("component")).toBeCloseTo(padding("app") * 2);
+    await expect(padding("inside")).toBeCloseTo(padding("app") * 2);
+  },
 };

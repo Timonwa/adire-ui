@@ -164,9 +164,10 @@
 
   /* Multiplied by every radius step. */
   --radius: 0.375rem;
-  /* Multiplied by every padding, gap and control height: h-10 is
-	   calc(var(--spacing) * 10). */
-  --spacing: 0.25rem;
+  /* The spacing unit inside Adire's components: every padding, gap and control
+     height there is a multiple of it (h-10 is ten). The app's own classes keep
+     Tailwind's 0.25rem. */
+  --density: 0.25rem;
   /* Body size, and the ratio between neighbouring type steps. */
   --type-root: 1rem;
   --type-ratio: 1.15;

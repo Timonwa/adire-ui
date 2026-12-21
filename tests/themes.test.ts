@@ -45,7 +45,7 @@ const FROM_THE_APP = [
 /* The seeds every derived value is calculated from. */
 const SEEDS = [
   "--radius",
-  "--spacing",
+  "--density",
   "--type-root",
   "--type-ratio",
   "--type-floor",
