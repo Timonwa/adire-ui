@@ -1,4 +1,4 @@
-import type { ElementType, HTMLAttributes, ReactNode } from "react";
+import type { ElementType, HTMLAttributes, ReactNode, Ref } from "react";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import { FOCUS_RING, type Size } from "@/lib/utils/scales";
@@ -153,6 +153,8 @@ export interface StepperBaseProps extends Omit<
 	HTMLAttributes<HTMLElement>,
 	"children" | "onChange"
 > {
+	/** Lands on the `nav`, or the `div` when the steps aren't links or buttons. */
+	ref?: Ref<HTMLElement>;
 	steps: StepperStep[];
 	/** The step in progress, counting from zero. Pass `steps.length` when all are done. */
 	current: number;
@@ -206,11 +208,11 @@ export function Stepper({
 	className,
 	...props
 }: StepperProps) {
-	const { href, linkAs, onStepChange, ...rest } = props as {
+	const { href, linkAs, onStepChange, ref, ...rest } = props as {
 		href?: (step: StepperStep, index: number) => string;
 		linkAs?: ElementType;
 		onStepChange?: (index: number) => void;
-	} & HTMLAttributes<HTMLElement>;
+	} & HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> };
 
 	const sizes = SIZES[size];
 	const interactive = Boolean(href || onStepChange);
@@ -387,11 +389,16 @@ export function Stepper({
 	/* The query container is the wrapper, never the list: an element cannot answer a
 	   container query it declares itself. */
 	return interactive ? (
-		<nav aria-label={label} className="@container" {...rest}>
+		<nav aria-label={label} className="@container" ref={ref} {...rest}>
 			{list}
 		</nav>
 	) : (
-		<div className="@container" {...rest}>
+		<div
+			/* Sound: React only ever writes this div into the ref. */
+			ref={ref as Ref<HTMLDivElement>}
+			className="@container"
+			{...rest}
+		>
 			{list}
 		</div>
 	);

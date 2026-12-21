@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import type { ReactNode, RefObject } from "react";
+import type { ReactNode, Ref, RefObject } from "react";
 import { IconButton } from "@/ui/base/icon-button";
 import { cn } from "@/lib/utils/cn";
+import { useMergedRefs } from "@/lib/utils/refs";
 import {
 	PANEL_WIDTH,
 	PANEL_WIDTHS,
@@ -166,6 +167,8 @@ export interface PanelAxes {
 	/** Off for a panel that should only be left through a control inside it. */
 	closeOnBackdrop?: boolean;
 	className?: string;
+	/** Lands on the `<dialog>` element. */
+	ref?: Ref<HTMLDialogElement>;
 }
 
 /**
@@ -260,8 +263,10 @@ export function ModalPanel({
 	dialogProps,
 	className,
 	children,
+	ref,
 }: ModalPanelProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
+	const mergedRef = useMergedRefs(dialogRef, ref);
 	const pressedOnBackdropRef = useRef(false);
 	const sizes = PANEL_SIZE[size];
 	const closable = dismissible && !hideClose;
@@ -270,7 +275,7 @@ export function ModalPanel({
 
 	return (
 		<dialog
-			ref={dialogRef}
+			ref={mergedRef}
 			aria-label={labelledBy ? undefined : label}
 			aria-labelledby={labelledBy}
 			aria-describedby={describedBy}

@@ -1,4 +1,4 @@
-import type { ElementType, HTMLAttributes } from "react";
+import type { ComponentProps, ElementType } from "react";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import { clampNumber } from "@/lib/utils/number";
@@ -150,7 +150,7 @@ export function pageItems(
 }
 
 export interface PaginationBaseProps extends Omit<
-	HTMLAttributes<HTMLElement>,
+	ComponentProps<"nav">,
 	"children" | "onChange"
 > {
 	/** Current page, counting from one. */
@@ -228,7 +228,7 @@ export function Pagination({
 		href?: (page: number) => string;
 		linkAs?: ElementType;
 		onPageChange?: (page: number) => void;
-	} & HTMLAttributes<HTMLElement>;
+	} & ComponentProps<"nav">;
 
 	const sizes = SIZES[size];
 	const clamped = clampNumber(page, { min: 1, max: Math.max(pageCount, 1) });

@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { Card, type CardAxes } from "@/ui/components/card";
 
@@ -20,7 +20,7 @@ const SIZES: Record<
 };
 
 export interface CtaBannerProps
-	extends CardAxes, Omit<HTMLAttributes<HTMLElement>, "title"> {
+	extends CardAxes, Omit<ComponentProps<"section">, "title"> {
 	title: ReactNode;
 	description?: ReactNode;
 	/** Buttons or links. One primary action, at most one secondary. */

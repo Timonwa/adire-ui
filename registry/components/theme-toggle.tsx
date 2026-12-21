@@ -1,7 +1,7 @@
 "use client";
 
 import { isValidElement, useId } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
 import type { ThemeMode } from "@/ui/base/theme-script";
@@ -116,6 +116,8 @@ export interface ThemeToggleProps {
 	fullWidth?: boolean;
 	disabled?: boolean;
 	className?: string;
+	/** Lands on the button, or the `fieldset` of the segmented variant. */
+	ref?: Ref<HTMLElement>;
 }
 
 /* The default order the button cycles in: what most people want, then the other, then let go. */
@@ -164,6 +166,7 @@ export function ThemeToggle({
 	fullWidth = false,
 	disabled = false,
 	className,
+	ref,
 }: ThemeToggleProps) {
 	const text = { ...DEFAULT_LABELS, ...labels };
 	/* Unique per toggle: a copy hidden for another breakpoint must not join this radio group. */
@@ -177,6 +180,8 @@ export function ThemeToggle({
 		const press = () => onModeChange(next);
 		return showLabel ? (
 			<Button
+				/* Sound: React only ever writes this button into the ref. */
+				ref={ref as Ref<HTMLButtonElement>}
 				variant="ghost"
 				tone="neutral"
 				size={size}
@@ -196,6 +201,7 @@ export function ThemeToggle({
 			</Button>
 		) : (
 			<IconButton
+				ref={ref as Ref<HTMLButtonElement>}
 				label={name}
 				variant="ghost"
 				tone="neutral"
@@ -212,6 +218,7 @@ export function ThemeToggle({
 
 	return (
 		<SegmentedControl
+			ref={ref as Ref<HTMLFieldSetElement>}
 			label={label}
 			hideLabel={!showGroupLabel}
 			name={name ?? autoName}

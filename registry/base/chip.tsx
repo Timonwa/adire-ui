@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
 	DISABLED,
@@ -36,7 +36,7 @@ const SIZES: Record<ChipSize, string> = {
 	"3xl": "h-12 gap-3 px-6 text-lg [&_svg]:size-4.5",
 };
 
-export interface ChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ChipProps extends ComponentProps<"button"> {
 	/** Required: a chip with no content has no accessible name. */
 	children: ReactNode;
 	/** Pressed/selected state — rendered and announced via aria-pressed. */

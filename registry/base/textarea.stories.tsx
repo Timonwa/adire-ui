@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Textarea } from "@/ui/base/textarea";
@@ -215,5 +215,20 @@ export const CountFollowsAControlledValue: Story = {
 			canvas.getByRole("button", { name: "Use a template" }),
 		);
 		await expect(canvas.getByText("12/40")).toBeVisible();
+	},
+};
+
+const textareaRef = createRef<HTMLTextAreaElement>();
+
+/** A ref reaches the textarea, and the textarea's own ref still grows it. */
+export const RefReachesTheTextarea: Story = {
+	args: { autoGrow: true, rows: 2 },
+	render: (args) => <Textarea {...args} ref={textareaRef} />,
+	play: async ({ canvasElement }) => {
+		const field = within(canvasElement).getByRole("textbox");
+		await expect(textareaRef.current).toBe(field);
+		const before = field.clientHeight;
+		await userEvent.type(field, "One\nTwo\nThree\nFour");
+		await expect(field.clientHeight).toBeGreaterThan(before);
 	},
 };

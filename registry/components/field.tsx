@@ -2,10 +2,11 @@
 
 import { Children, cloneElement, isValidElement, useId } from "react";
 import type {
-	HTMLAttributes,
+	ComponentProps,
 	InputHTMLAttributes,
 	ReactElement,
 	ReactNode,
+	Ref,
 } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { Size } from "@/lib/utils/scales";
@@ -24,10 +25,9 @@ const SIZES: Record<FieldSize, { label: string; helper: string }> = {
 	"3xl": { label: "text-xl", helper: "text-lg" },
 };
 
-export interface FieldProps extends Omit<
-	HTMLAttributes<HTMLDivElement>,
-	"children"
-> {
+export interface FieldProps extends Omit<ComponentProps<"div">, "children"> {
+	/** Lands on the wrapper; a ref for the control goes on the control itself. */
+	ref?: Ref<HTMLDivElement>;
 	/** Leave it out only when the control names itself with `aria-label`. */
 	label?: ReactNode;
 	/** Muted line under the control, wired through aria-describedby. */

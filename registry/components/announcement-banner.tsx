@@ -1,6 +1,6 @@
 "use client";
 
-import type { ElementType, HTMLAttributes, ReactNode } from "react";
+import type { ElementType, HTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/lib/utils/cn";
 import { TEXT_DENSE } from "@/lib/utils/scales";
 import { Card, type CardAxes } from "@/ui/components/card";
@@ -56,7 +56,10 @@ export type AnnouncementBannerProps = AnnouncementBannerOwnProps &
 				action?: ReactNode;
 		  }
 	) &
-	Omit<HTMLAttributes<HTMLElement>, "children">;
+	Omit<HTMLAttributes<HTMLElement>, "children"> & {
+		/** Lands on the link, or the `aside` when there is no `href`. */
+		ref?: Ref<HTMLElement>;
+	};
 
 /**
  * Site-wide notice bar: the first thing on the page, above the header or hero
@@ -95,7 +98,7 @@ export function AnnouncementBanner({
 		href?: string;
 		linkAs?: ElementType;
 		action?: ReactNode;
-	} & HTMLAttributes<HTMLElement>;
+	} & HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> };
 
 	const shell = cn(
 		TEXT_DENSE[size],
@@ -179,6 +182,8 @@ export function AnnouncementBanner({
 				linkAs={linkAs}
 				className={shell}
 				{...regionProps}
+				/* Sound: React only ever writes this anchor into the ref. */
+				ref={regionProps.ref as Ref<HTMLAnchorElement>}
 				style={style}
 			>
 				{body}

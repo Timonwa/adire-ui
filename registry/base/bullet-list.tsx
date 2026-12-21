@@ -1,6 +1,6 @@
 "use client";
 
-import type { HTMLAttributes, LiHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { createContext, useContext } from "react";
 import { cn } from "@/lib/utils/cn";
 import { FILL_TONES, type Size, type Tone } from "@/lib/utils/scales";
@@ -42,7 +42,7 @@ const BulletListContext = createContext<{
 	size: "md",
 });
 
-export interface BulletListProps extends HTMLAttributes<HTMLUListElement> {
+export interface BulletListProps extends ComponentProps<"ul"> {
 	/** Dot color for the whole list; items can override per line. */
 	tone?: BulletListTone;
 	size?: BulletListSize;
@@ -70,7 +70,7 @@ export function BulletList({
 	);
 }
 
-export interface BulletListItemProps extends LiHTMLAttributes<HTMLLIElement> {
+export interface BulletListItemProps extends ComponentProps<"li"> {
 	/** Overrides the list's tone for this line only. */
 	tone?: BulletListTone;
 }

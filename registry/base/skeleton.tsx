@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 
 export type SkeletonShape = "text" | "circle" | "rect";
@@ -10,7 +10,7 @@ const SHAPES: Record<SkeletonShape, string> = {
 	rect: "rounded-md",
 };
 
-export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
+export interface SkeletonProps extends ComponentProps<"div"> {
 	shape?: SkeletonShape;
 	/** Text-shape only: renders n stacked lines, the last one shorter. */
 	lines?: number;

@@ -57,6 +57,13 @@ For a one-off change to a single instance, every component takes `className`. It
 <Card className="rounded-none">…</Card>
 ```
 
+Components also take `ref`, as React 19 passes it, to focus a field after a failed submit, scroll to a card or hand an input to a form library. It lands on the element you'd expect: the input in `Input`, the `<dialog>` in `Dialog`, the trigger button in `Dropdown`. Where a component could mean more than one element, the prop's description says which. `Tooltip`, `Popover` and `Menu` wrap a trigger you pass in, so put the ref on that trigger.
+
+```tsx
+const emailRef = useRef<HTMLInputElement>(null);
+<Input label="Email" ref={emailRef} />;
+```
+
 ## Types you can build on
 
 Every component exports its props type, and every type those props are built from, so your own code can use them rather than re-declaring a copy that drifts when the component changes:

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import type { InputHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { useMergedRefs } from "@/lib/utils/refs";
 import { ACCENT_TONES, type Size, type Tone } from "@/lib/utils/scales";
 
 export type CheckboxTone = Tone;
@@ -22,7 +23,7 @@ const SIZES: Record<
 };
 
 export interface CheckboxBaseProps extends Omit<
-	InputHTMLAttributes<HTMLInputElement>,
+	ComponentProps<"input">,
 	"size" | "type" | "aria-label"
 > {
 	/** Muted helper line under the label, wired via aria-describedby. */
@@ -55,12 +56,14 @@ export function Checkbox({
 	disabled,
 	required,
 	"aria-describedby": consumerDescribedBy,
+	ref,
 	...props
 }: CheckboxProps) {
 	const autoId = useId();
 	const inputId = id ?? autoId;
 	const descriptionId = `${inputId}-description`;
 	const inputRef = useRef<HTMLInputElement>(null);
+	const mergedRef = useMergedRefs(inputRef, ref);
 
 	/* indeterminate is a DOM property, not an attribute — it can only be set here. */
 	useEffect(() => {
@@ -75,7 +78,7 @@ export function Checkbox({
 
 	const input = (
 		<input
-			ref={inputRef}
+			ref={mergedRef}
 			type="checkbox"
 			id={inputId}
 			disabled={disabled}

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
-import type { ReactNode, TextareaHTMLAttributes } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { useMergedRefs } from "@/lib/utils/refs";
 import type { Size } from "@/lib/utils/scales";
 
 export type TextareaSize = Size;
@@ -30,7 +31,7 @@ const SIZES: Record<
 };
 
 export interface TextareaBaseProps extends Omit<
-	TextareaHTMLAttributes<HTMLTextAreaElement>,
+	ComponentProps<"textarea">,
 	"aria-label"
 > {
 	/** Muted helper line, wired via aria-describedby. */
@@ -78,6 +79,7 @@ export function Textarea({
 	defaultValue,
 	onChange,
 	"aria-describedby": consumerDescribedBy,
+	ref: callerRef,
 	...props
 }: TextareaProps) {
 	const autoId = useId();
@@ -88,6 +90,7 @@ export function Textarea({
 	const sizes = SIZES[size];
 	const hasHelper = Boolean(error || description);
 	const ref = useRef<HTMLTextAreaElement>(null);
+	const mergedRef = useMergedRefs(ref, callerRef);
 	const [typedLength, setLength] = useState(
 		String(value ?? defaultValue ?? "").length,
 	);
@@ -139,7 +142,7 @@ export function Textarea({
 				</label>
 			)}
 			<textarea
-				ref={ref}
+				ref={mergedRef}
 				id={fieldId}
 				rows={rows}
 				maxLength={maxLength}

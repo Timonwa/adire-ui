@@ -3,6 +3,7 @@ import type {
 	ElementType,
 	HTMLAttributes,
 	ReactNode,
+	Ref,
 } from "react";
 import { cn } from "@/lib/utils/cn";
 
@@ -81,6 +82,7 @@ function buildGradient(
 }
 
 export interface GradientProps extends HTMLAttributes<HTMLElement> {
+	ref?: Ref<HTMLElement>;
 	children?: ReactNode;
 	type?: GradientType;
 	/* Directions are physical by CSS's nature — fine for decoration; avoid

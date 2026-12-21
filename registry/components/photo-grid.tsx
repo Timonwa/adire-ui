@@ -1,6 +1,6 @@
 "use client";
 
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode, Ref } from "react";
 import { RowsPhotoAlbum } from "react-photo-album";
 import SSR from "react-photo-album/ssr";
 import "react-photo-album/rows.css";
@@ -65,7 +65,7 @@ const DEFAULT_LABELS: PhotoGridLabels = {
 };
 
 export interface PhotoGridProps
-	extends Omit<HTMLAttributes<HTMLDivElement>, "children">, BusyProps {
+	extends Omit<ComponentProps<"div">, "children">, BusyProps {
 	photos: Photo[];
 	/** Accessible name for the gallery region — say what the pictures are. */
 	label: string;
@@ -283,6 +283,7 @@ export interface PhotoGridSkeletonProps {
 	gap?: PhotoGridGap;
 	radius?: PhotoGridRadius;
 	className?: string;
+	ref?: Ref<HTMLDivElement>;
 }
 
 /** The same justified rows while the set loads. Announce loading on the page, not here. */
@@ -291,10 +292,12 @@ export function PhotoGridSkeleton({
 	gap = "sm",
 	radius = "md",
 	className,
+	ref,
 }: PhotoGridSkeletonProps) {
 	const spacing = GAP_PX[gap];
 	return (
 		<div
+			ref={ref}
 			aria-hidden="true"
 			className={cn("flex flex-col", className)}
 			style={{ gap: spacing }}

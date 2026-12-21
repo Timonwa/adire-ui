@@ -1,9 +1,9 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
 export type SeparatorOrientation = "horizontal" | "vertical";
 
-export interface SeparatorProps extends HTMLAttributes<HTMLDivElement> {
+export interface SeparatorProps extends ComponentProps<"div"> {
 	orientation?: SeparatorOrientation;
 	/**
 	 * Purely visual — hidden from screen readers (the default). Ignored when

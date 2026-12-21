@@ -15,6 +15,7 @@
 			"@/lib/utils/cn": ["./registry/lib/cn.ts"],
 			"@/lib/utils/scales": ["./registry/lib/scales.ts"],
 			"@/lib/utils/number": ["./registry/lib/number.ts"],
+			"@/lib/utils/refs": ["./registry/lib/refs.ts"],
 			"@/ui/*": ["./registry/*"]
 		}
 	},

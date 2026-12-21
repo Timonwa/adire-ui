@@ -1,4 +1,4 @@
-import type { ElementType, HTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ElementType, ReactNode } from "react";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -68,7 +68,7 @@ const CHEVRONS_RIGHT = (
 );
 
 export interface PaginationBaseProps extends Omit<
-	HTMLAttributes<HTMLElement>,
+	ComponentProps<"nav">,
 	"children" | "onChange"
 > {
 	/** What the API reports: whether a page exists in each direction. */
@@ -134,7 +134,7 @@ export function Pagination({
 		href?: (direction: CursorDirection) => string;
 		linkAs?: ElementType;
 		onNavigate?: (direction: CursorDirection) => void;
-	} & HTMLAttributes<HTMLElement>;
+	} & ComponentProps<"nav">;
 
 	const sizes = SIZES[size];
 

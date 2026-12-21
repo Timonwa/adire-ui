@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, createElement, useContext } from "react";
-import type { AnchorHTMLAttributes, ElementType, ReactNode } from "react";
+import type { ComponentProps, ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { LINK_VARIANTS, type LinkVariant } from "@/lib/utils/scales";
 
@@ -35,7 +35,7 @@ export function LinkProvider({ component, children }: LinkProviderProps) {
 	);
 }
 
-export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+export interface LinkProps extends ComponentProps<"a"> {
 	href: string;
 	variant?: LinkVariant;
 	/** Overrides the provider's router for one instance. */

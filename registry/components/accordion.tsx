@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { RADII, type Radius, type Size, type Tone } from "@/lib/utils/scales";
 
@@ -137,7 +137,7 @@ interface AccordionAxes {
 }
 
 export interface AccordionItemProps
-	extends Omit<HTMLAttributes<HTMLDetailsElement>, "title">, AccordionAxes {
+	extends Omit<ComponentProps<"details">, "title">, AccordionAxes {
 	/** The always-visible heading text. */
 	title: ReactNode;
 	/** Rendered inside the summary's heading, so screen readers can jump to it. */
@@ -235,7 +235,7 @@ export interface AccordionEntry extends AccordionAxes {
 }
 
 export interface AccordionProps
-	extends Omit<HTMLAttributes<HTMLDivElement>, "children">, AccordionAxes {
+	extends Omit<ComponentProps<"div">, "children">, AccordionAxes {
 	items: AccordionEntry[];
 	headingLevel?: AccordionHeadingLevel;
 	/**

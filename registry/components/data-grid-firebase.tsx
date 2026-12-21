@@ -1,6 +1,6 @@
 "use client";
 
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { GAP, type Gap } from "@/lib/utils/scales";
 import { EmptyState } from "@/ui/components/empty-state";
@@ -37,10 +37,7 @@ export type DataGridGap = Gap;
  * shared seam DataTable runs on, so a page is found the same way in both.
  */
 export interface DataGridProps<Row>
-	extends
-		PagingProps,
-		BusyProps,
-		Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+	extends PagingProps, BusyProps, Omit<ComponentProps<"div">, "children"> {
 	items: Row[];
 	/** Stable identity per row — used as the React key. */
 	itemKey: (item: Row) => string;

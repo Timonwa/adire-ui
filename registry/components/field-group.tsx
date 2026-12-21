@@ -1,6 +1,6 @@
 "use client";
 
-import type { FieldsetHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { useId } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { Size } from "@/lib/utils/scales";
@@ -22,7 +22,7 @@ const SIZES: Record<
 };
 
 export interface FieldGroupProps extends Omit<
-	FieldsetHTMLAttributes<HTMLFieldSetElement>,
+	ComponentProps<"fieldset">,
 	"children"
 > {
 	/** Names the group — the question its controls answer together. */

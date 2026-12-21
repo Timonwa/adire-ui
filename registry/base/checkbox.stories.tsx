@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { createRef } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Checkbox } from "@/ui/base/checkbox";
 import { SIZES, TONES } from "@/lib/utils/scales";
@@ -195,5 +196,18 @@ export const KeyboardToggles: Story = {
 		await expect(box).toHaveFocus();
 		await userEvent.keyboard(" ");
 		await expect(box).toBeChecked();
+	},
+};
+
+const checkboxRef = createRef<HTMLInputElement>();
+
+/** A ref reaches the input, and the checkbox's own ref still sets indeterminate. */
+export const RefReachesTheCheckbox: Story = {
+	args: { indeterminate: true },
+	render: (args) => <Checkbox {...args} ref={checkboxRef} />,
+	play: async ({ canvasElement }) => {
+		const box = within(canvasElement).getByRole<HTMLInputElement>("checkbox");
+		await expect(checkboxRef.current).toBe(box);
+		await expect(box.indeterminate).toBe(true);
 	},
 };

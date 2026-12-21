@@ -162,6 +162,18 @@
       ]
     },
     {
+      "name": "refs",
+      "type": "registry:lib",
+      "title": "refs",
+      "description": "useMergedRefs: one ref for an element that both a component and its caller need.",
+      "files": [
+        {
+          "path": "registry/lib/refs.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
@@ -216,6 +228,7 @@
       "description": "Native checkbox with label pairing, helper description, indeterminate, tones, and sizes — the engine stays the browser's for free a11y.",
       "registryDependencies": [
         "@adire/cn",
+        "@adire/refs",
         "@adire/scales"
       ],
       "files": [
@@ -536,6 +549,7 @@
       "description": "Multi-line field with Input's anatomy plus optional auto-grow (bounded by maxRows) and a character counter.",
       "registryDependencies": [
         "@adire/cn",
+        "@adire/refs",
         "@adire/scales"
       ],
       "files": [
@@ -612,6 +626,7 @@
       "registryDependencies": [
         "@adire/cn",
         "@adire/icon-button",
+        "@adire/refs",
         "@adire/scales"
       ],
       "files": [
@@ -969,6 +984,7 @@
         "@adire/cn",
         "@adire/field",
         "@adire/icon-button",
+        "@adire/refs",
         "@adire/scales",
         "@adire/spinner"
       ],
@@ -1185,6 +1201,7 @@
       ],
       "registryDependencies": [
         "@adire/cn",
+        "@adire/refs",
         "@adire/scales"
       ],
       "files": [
@@ -1239,7 +1256,8 @@
       "description": "Brief messages in one polite live region in the top layer — never role=alert, which interrupts a screen reader mid-sentence. Call toast() from anywhere (no provider, no context, the shape Sonner and Chakra's toaster landed on) or drive it with `toasts` and `onDismiss` like every other block. Timers pause while the pointer or focus is inside, and a toast carrying an action waits indefinitely: a deadline on an undo is a trap.",
       "registryDependencies": [
         "@adire/cn",
-        "@adire/icon-button"
+        "@adire/icon-button",
+        "@adire/refs"
       ],
       "files": [
         {
@@ -1304,6 +1322,7 @@
       "registryDependencies": [
         "@adire/cn",
         "@adire/icon-button",
+        "@adire/refs",
         "@adire/scales"
       ],
       "files": [

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { createRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import {
@@ -223,6 +223,21 @@ export const ClearsByKeyboard: Story = {
 		await expect(field).toHaveValue("");
 		await expect(args.onClear).toHaveBeenCalledOnce();
 		/* The clear button is gone with the text, so focus goes back to the field. */
+		await expect(field).toHaveFocus();
+	},
+};
+
+const searchRef = createRef<HTMLInputElement>();
+
+/** A ref reaches the field, and clearing still puts focus back in it. */
+export const RefReachesTheField: Story = {
+	render: (args) => <ControlledSearch {...args} ref={searchRef} />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const field = canvas.getByRole("searchbox");
+		await expect(searchRef.current).toBe(field);
+		await userEvent.type(field, "afro");
+		await userEvent.click(canvas.getByRole("button", { name: "Clear search" }));
 		await expect(field).toHaveFocus();
 	},
 };
