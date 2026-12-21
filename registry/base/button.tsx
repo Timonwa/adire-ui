@@ -51,9 +51,9 @@ const VARIANTS: Record<ButtonVariant, Record<ButtonTone, string>> = {
 		info: "bg-info text-on-info hover:bg-info-strong",
 	},
 	soft: {
-		primary: "bg-accent-soft text-accent-strong hover:bg-accent-soft-hover",
+		primary: "bg-accent-soft text-accent-text hover:bg-accent-soft-hover",
 		secondary:
-			"bg-secondary-soft text-secondary-strong hover:bg-secondary-soft-hover",
+			"bg-secondary-soft text-secondary-text hover:bg-secondary-soft-hover",
 		neutral: "bg-neutral-soft text-text hover:bg-neutral-soft-hover",
 		success: "bg-success-soft text-success-text hover:bg-success-soft-hover",
 		warning: "bg-warning-soft text-warning-text hover:bg-warning-soft-hover",
@@ -61,9 +61,9 @@ const VARIANTS: Record<ButtonVariant, Record<ButtonTone, string>> = {
 		info: "bg-info-soft text-info-text hover:bg-info-soft-hover",
 	},
 	outline: {
-		primary: "border border-accent text-accent-strong hover:bg-accent-soft",
+		primary: "border border-accent text-accent-text hover:bg-accent-soft",
 		secondary:
-			"border border-secondary text-secondary-strong hover:bg-secondary-soft",
+			"border border-secondary text-secondary-text hover:bg-secondary-soft",
 		neutral: "border border-border-strong text-text hover:bg-neutral-soft",
 		success: "border border-success text-success-text hover:bg-success-soft",
 		warning:
@@ -72,8 +72,8 @@ const VARIANTS: Record<ButtonVariant, Record<ButtonTone, string>> = {
 		info: "border border-info text-info-text hover:bg-info-soft",
 	},
 	ghost: {
-		primary: "text-accent-strong hover:bg-accent-soft",
-		secondary: "text-secondary-strong hover:bg-secondary-soft",
+		primary: "text-accent-text hover:bg-accent-soft",
+		secondary: "text-secondary-text hover:bg-secondary-soft",
 		neutral: "text-muted hover:bg-neutral-soft hover:text-text",
 		success: "text-success-text hover:bg-success-soft",
 		warning: "text-warning-text hover:bg-warning-soft",
@@ -81,8 +81,8 @@ const VARIANTS: Record<ButtonVariant, Record<ButtonTone, string>> = {
 		info: "text-info-text hover:bg-info-soft",
 	},
 	link: {
-		primary: "text-accent-strong underline-offset-4 hover:underline",
-		secondary: "text-secondary-strong underline-offset-4 hover:underline",
+		primary: "text-accent-text underline-offset-4 hover:underline",
+		secondary: "text-secondary-text underline-offset-4 hover:underline",
 		neutral: "text-text underline-offset-4 hover:underline",
 		success: "text-success-text underline-offset-4 hover:underline",
 		warning: "text-warning-text underline-offset-4 hover:underline",

@@ -19,8 +19,8 @@ export type BreadcrumbsOverflow = "wrap" | "scroll";
 /* Local: the tone marks where you are as text colour alone — a trail is type, not
    a surface. */
 const CURRENT_TONES: Record<BreadcrumbsTone, string> = {
-	primary: "text-accent-strong",
-	secondary: "text-secondary-strong",
+	primary: "text-accent-text",
+	secondary: "text-secondary-text",
 	neutral: "text-text",
 	success: "text-success-text",
 	warning: "text-warning-text",

@@ -453,7 +453,7 @@ export function Dropdown({
 								sizes.option,
 								"rounded-sm",
 								index === activeIndex && !item.disabled && "bg-neutral-soft",
-								isSelected && "font-semibold text-accent-strong",
+								isSelected && "font-semibold text-accent-text",
 								item.disabled && "cursor-not-allowed text-subtle",
 							)}
 						>
@@ -466,7 +466,7 @@ export function Dropdown({
 									</span>
 								)}
 							</span>
-							<span className="ms-auto ps-2 text-accent-strong">
+							<span className="ms-auto ps-2 text-accent-text">
 								{isSelected ? CHECK : null}
 							</span>
 						</div>

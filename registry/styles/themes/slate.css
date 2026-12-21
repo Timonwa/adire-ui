@@ -314,11 +314,13 @@
 	   color-mix so themes need no extra literals. */
 	--accent: var(--color-primary-600);
 	--accent-strong: var(--color-primary-700);
+	--accent-text: var(--color-primary-700);
 	--accent-soft: rgba(71, 90, 107, 0.14);
 	--on-accent: #ffffff;
 
 	--secondary: var(--color-secondary-600);
 	--secondary-strong: var(--color-secondary-700);
+	--secondary-text: var(--color-secondary-700);
 	--secondary-soft: color-mix(
 		in srgb,
 		var(--color-secondary-600) 14%,
@@ -470,11 +472,13 @@
 
 	--accent: var(--color-primary-400);
 	--accent-strong: var(--color-primary-300);
+	--accent-text: var(--color-primary-300);
 	--accent-soft: rgba(139, 167, 189, 0.16);
 	--on-accent: #101418;
 
 	--secondary: var(--color-secondary-400);
 	--secondary-strong: var(--color-secondary-300);
+	--secondary-text: var(--color-secondary-300);
 	--secondary-soft: color-mix(
 		in srgb,
 		var(--color-secondary-400) 16%,
@@ -581,11 +585,13 @@
 
 		--accent: var(--color-primary-400);
 		--accent-strong: var(--color-primary-300);
+		--accent-text: var(--color-primary-300);
 		--accent-soft: rgba(139, 167, 189, 0.16);
 		--on-accent: #101418;
 
 		--secondary: var(--color-secondary-400);
 		--secondary-strong: var(--color-secondary-300);
+		--secondary-text: var(--color-secondary-300);
 		--secondary-soft: color-mix(
 			in srgb,
 			var(--color-secondary-400) 16%,
@@ -697,6 +703,7 @@
 	--color-accent: var(--accent);
 	--color-secondary: var(--secondary);
 	--color-secondary-strong: var(--secondary-strong);
+	--color-secondary-text: var(--secondary-text);
 	--color-secondary-soft: var(--secondary-soft);
 	--color-on-secondary: var(--on-secondary);
 	--color-neutral-tone: var(--neutral);
@@ -725,6 +732,7 @@
 	--color-danger-soft-hover: var(--danger-soft-hover);
 	--color-info-soft-hover: var(--info-soft-hover);
 	--color-accent-strong: var(--accent-strong);
+	--color-accent-text: var(--accent-text);
 	--color-accent-soft: var(--accent-soft);
 	--color-danger: var(--danger);
 

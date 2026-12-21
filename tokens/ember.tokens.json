@@ -789,6 +789,9 @@
 			"strong": {
 				"$value": "{color.primary.700}"
 			},
+			"text": {
+				"$value": "{color.primary.700}"
+			},
 			"soft": {
 				"base": {
 					"$type": "color",
@@ -805,6 +808,9 @@
 				"$value": "{color.secondary.700}"
 			},
 			"strong": {
+				"$value": "{color.secondary.800}"
+			},
+			"text": {
 				"$value": "{color.secondary.800}"
 			},
 			"soft": {
@@ -1807,6 +1813,9 @@
 			"strong": {
 				"$value": "{color.primary.300}"
 			},
+			"text": {
+				"$value": "{color.primary.300}"
+			},
 			"soft": {
 				"base": {
 					"$type": "color",
@@ -1823,6 +1832,9 @@
 				"$value": "{color.secondary.400}"
 			},
 			"strong": {
+				"$value": "{color.secondary.300}"
+			},
+			"text": {
 				"$value": "{color.secondary.300}"
 			},
 			"soft": {
