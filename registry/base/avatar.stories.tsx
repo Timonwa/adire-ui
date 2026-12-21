@@ -154,13 +154,13 @@ export const Radii: Story = {
 /** A portrait that fails to load falls back to the initials, never a broken glyph. */
 export const BrokenImageFallsBack: Story = {
 	args: {
-		src: "https://example.invalid/nope.png",
+		/* Bytes that fail to decode: the error fires at once, with no network to wait on. */
+		src: "data:image/png;base64,AAAA",
 		name: "Grace Hopper",
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		/* onError flips to the initials chip instead of a broken-image glyph —
-		   findByText waits out the image's failure. */
+		/* onError flips to the initials chip instead of a broken-image glyph. */
 		await expect(await canvas.findByText("GH")).toBeVisible();
 	},
 };

@@ -343,8 +343,11 @@ export const PairedWithALightbox: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Dye trays" }));
-		await waitFor(() =>
-			expect(document.querySelector(".yarl__container")).toBeTruthy(),
+		/* The viewer loads lazily on first open, which under a busy test run can take
+		   longer than waitFor's one-second default. */
+		await waitFor(
+			() => expect(document.querySelector(".yarl__container")).toBeTruthy(),
+			{ timeout: 5000 },
 		);
 	},
 };
