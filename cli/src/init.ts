@@ -1,0 +1,433 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
+import {
+	type AdireConfig,
+	CONFIG_FILE,
+	readConfig,
+	serializeConfig,
+} from "./config.js";
+import {
+	type ProjectInfo,
+	type WorkspacePackage,
+	detectProject,
+	detectSourceAlias,
+} from "./detect.js";
+import { isClientOnly, planDarkMode } from "./dark-mode.js";
+import { type FileChange, type InstallPlan, planInstall } from "./install.js";
+import {
+	getInstallCommand,
+	runInstall,
+	type InstallTarget,
+} from "./package-manager.js";
+import type { Io } from "./prompt.js";
+import {
+	DEFAULT_REGISTRY,
+	RegistryError,
+	fetchIndex,
+	resolveItems,
+} from "./registry.js";
+import {
+	addImportAfterTailwind,
+	addSourceAfterImport,
+	toCssPath,
+} from "./stylesheet.js";
+
+export interface InitOptions {
+	cwd: string;
+	registry?: string;
+	theme?: string;
+	yes?: boolean;
+	dryRun?: boolean;
+	overwrite?: boolean;
+}
+
+export const DEFAULT_THEME = "lilac";
+
+/** Where Adire lives in this project: the folder holding adire.json, and the package it belongs to. */
+export interface Layout {
+	root: string;
+	/** The shared UI package in a monorepo; null in a single app. */
+	uiPackage: WorkspacePackage | null;
+	ui: AdireConfig["ui"];
+	lib: AdireConfig["lib"];
+}
+
+export class InitError extends Error {}
+
+const toPosix = (path: string) => path.split(sep).join("/");
+
+/** Runs init; returns the exit code. Everything it says goes through `io`. */
+export async function runInit(options: InitOptions, io: Io): Promise<number> {
+	try {
+		return await init(options, io);
+	} catch (error) {
+		if (error instanceof InitError || error instanceof RegistryError) {
+			io.log(error.message);
+			return 1;
+		}
+		throw error;
+	}
+}
+
+async function init(options: InitOptions, io: Io): Promise<number> {
+	const project = detectProject(options.cwd);
+	checkRequirements(project);
+
+	const layout = await chooseLayout(project, io);
+	const existing = readConfig(layout.root);
+	const stylesheet = await chooseStylesheet(project, layout, existing, io);
+	const registry = toRegistryLocation(
+		options.registry ??
+			process.env.ADIRE_REGISTRY ??
+			existing?.registry ??
+			DEFAULT_REGISTRY,
+		options.cwd,
+	);
+
+	const index = await fetchIndex(registry);
+	const themes = index.items
+		.map((item) =>
+			item.files.find((file) =>
+				file.path.startsWith("registry/styles/themes/"),
+			),
+		)
+		.filter((file) => file !== undefined)
+		.map((file) =>
+			file.path.slice("registry/styles/themes/".length, -".css".length),
+		);
+	const theme = await chooseTheme(themes, options.theme ?? existing?.theme, io);
+
+	const config: AdireConfig = {
+		theme,
+		stylesheet: toPosix(relative(layout.root, stylesheet)),
+		styles: toPosix(relative(layout.root, join(dirname(stylesheet), "adire"))),
+		ui: layout.ui,
+		lib: layout.lib,
+		...(registry === DEFAULT_REGISTRY ? {} : { registry }),
+		installed: { ...existing?.installed },
+	};
+	/* Dark mode is set up in the app the command runs in; from the UI package or the root there's no app to edit. */
+	const appDir =
+		project.workspace?.role === "ui" || project.workspace?.role === "root"
+			? null
+			: project.dir;
+	const modeItem = isClientOnly(project.framework)
+		? "theme-mode-script"
+		: "theme-script";
+	const items = await resolveItems(registry, [
+		"styles",
+		`theme-${theme}`,
+		...(appDir ? [modeItem] : []),
+	]);
+	for (const item of items)
+		config.installed[item.name] = index.version ?? "unreleased";
+
+	const plan = planInstall(items, layout.root, config, {
+		overwrite: options.overwrite,
+	});
+	plan.writes.push(...planProjectEdits(layout, config, stylesheet));
+	const darkMode = appDir
+		? planDarkMode(
+				appDir,
+				project.framework,
+				`${config.ui.import}/base/theme-script`,
+				items.find((item) => item.name === "theme-mode-script")?.files[0]
+					?.content ?? null,
+			)
+		: {
+				writes: [],
+				manual: "Run adire init in your app to set up dark mode there.",
+			};
+	plan.writes.push(...darkMode.writes);
+	const configWrite = configChange(layout.root, config);
+	if (configWrite.content !== configWrite.before) plan.writes.push(configWrite);
+
+	if (plan.writes.length === 0 && plan.dependencies.length === 0) {
+		io.log("Adire is already set up here; nothing to change.");
+		return 0;
+	}
+	describePlan(plan, project.dir, io);
+	if (options.dryRun) return 0;
+	if (!options.yes) {
+		if (!io.interactive) {
+			throw new InitError(
+				"Run it again with --yes to apply these changes without a prompt.",
+			);
+		}
+		if (!(await io.confirm("Make these changes?"))) return 1;
+	}
+
+	applyWrites(plan.writes);
+	if (plan.dependencies.length > 0) {
+		const command = getInstallCommand(
+			installTarget(project, layout),
+			plan.dependencies,
+		);
+		if (!runInstall(command)) {
+			io.log(
+				`Installing ${plan.dependencies.join(", ")} failed; run ${command.command} ${command.args.join(" ")} in ${command.cwd}.`,
+			);
+			return 1;
+		}
+	}
+	io.log(
+		`Adire is set up with the ${theme} theme. Add components with: npx adire add button${darkMode.manual ? `\n\nOne step left for dark mode: ${darkMode.manual}` : ""}`,
+	);
+	return 0;
+}
+
+/* A folder is stored absolute, so the config means the same from any directory. */
+function toRegistryLocation(location: string, cwd: string): string {
+	return /^https?:\/\//.test(location) ? location : resolve(cwd, location);
+}
+
+function checkRequirements(project: ProjectInfo): void {
+	if (!project.hasReact) {
+		throw new InitError(
+			"Adire needs React, and this project doesn't use it yet.",
+		);
+	}
+	if (project.tailwind === null) {
+		throw new InitError(
+			"Adire needs Tailwind CSS v4, and this project doesn't use Tailwind yet.",
+		);
+	}
+	if (project.tailwind < 4) {
+		throw new InitError(
+			`Adire needs Tailwind CSS v4; this project uses v${project.tailwind}.`,
+		);
+	}
+}
+
+/** Single app: Adire beside the app's code. Monorepo: everything in the shared UI package. */
+export async function chooseLayout(
+	project: ProjectInfo,
+	io: Io,
+): Promise<Layout> {
+	const workspace = project.workspace;
+	let uiPackage: WorkspacePackage | null = null;
+	if (workspace?.role === "ui") {
+		uiPackage =
+			workspace.packages.find((pkg) => project.dir === pkg.dir) ?? null;
+	} else if (workspace && workspace.uiCandidates.length > 0) {
+		const [only] = workspace.uiCandidates;
+		uiPackage =
+			workspace.uiCandidates.length === 1 && only
+				? only
+				: await ask(
+						io,
+						"Which package holds your shared UI?",
+						workspace.uiCandidates.map((pkg) => ({
+							label: `${pkg.name} (${toPosix(relative(workspace.root, pkg.dir))})`,
+							value: pkg,
+						})),
+					);
+	}
+
+	if (uiPackage) {
+		/* Imported by package name, so apps and the package itself use the same paths. */
+		const alias = detectSourceAlias(uiPackage.dir);
+		const sourceDir =
+			alias && alias.prefix === `${uiPackage.name}/`
+				? alias.dir
+				: existsSync(join(uiPackage.dir, "src"))
+					? "src"
+					: "";
+		return {
+			root: uiPackage.dir,
+			uiPackage,
+			ui: { dir: sourceDir || ".", import: uiPackage.name },
+			lib: {
+				dir: toPosix(join(sourceDir, "lib")),
+				import: `${uiPackage.name}/lib`,
+			},
+		};
+	}
+
+	const alias = project.sourceAlias;
+	if (!alias) {
+		throw new InitError(
+			'Adire needs an import alias such as "@/*" in tsconfig.json, and this project has none yet.',
+		);
+	}
+	const prefix = alias.prefix.replace(/\/$/, "");
+	return {
+		root: project.dir,
+		uiPackage: null,
+		ui: { dir: toPosix(join(alias.dir, "ui")), import: `${prefix}/ui` },
+		lib: { dir: toPosix(join(alias.dir, "lib")), import: `${prefix}/lib` },
+	};
+}
+
+async function chooseStylesheet(
+	project: ProjectInfo,
+	layout: Layout,
+	existing: AdireConfig | null,
+	io: Io,
+): Promise<string> {
+	if (existing) {
+		const path = join(layout.root, existing.stylesheet);
+		if (existsSync(path)) return path;
+	}
+	/* In a monorepo the shared package's stylesheet comes first: the apps import it. */
+	const inPackage = project.stylesheets.filter(
+		(path) => layout.uiPackage && path.startsWith(layout.uiPackage.dir + sep),
+	);
+	const candidates = inPackage.length > 0 ? inPackage : project.stylesheets;
+	const [only] = candidates;
+	if (!only) {
+		throw new InitError(
+			'No stylesheet here imports Tailwind (@import "tailwindcss";).',
+		);
+	}
+	if (candidates.length === 1) return only;
+	return ask(
+		io,
+		"Which stylesheet is your app's main one?",
+		candidates.map((path) => ({
+			label: toPosix(relative(project.dir, path)),
+			value: path,
+		})),
+	);
+}
+
+async function chooseTheme(
+	themes: string[],
+	preset: string | undefined,
+	io: Io,
+): Promise<string> {
+	if (preset) {
+		if (!themes.includes(preset)) {
+			throw new InitError(
+				`There's no theme called "${preset}". Themes: ${themes.join(", ")}.`,
+			);
+		}
+		return preset;
+	}
+	const ordered = [
+		DEFAULT_THEME,
+		...themes.filter((theme) => theme !== DEFAULT_THEME),
+	].filter((theme) => themes.includes(theme));
+	if (!io.interactive) return ordered[0] ?? DEFAULT_THEME;
+	return io.select(
+		"Which theme?",
+		ordered.map((theme) => ({ label: theme, value: theme })),
+		0,
+	);
+}
+
+async function ask<T>(
+	io: Io,
+	question: string,
+	choices: { label: string; value: T }[],
+): Promise<T> {
+	if (!io.interactive) {
+		throw new InitError(
+			`${question} Several fit: ${choices.map((c) => c.label).join(", ")}. Run init in a terminal to choose.`,
+		);
+	}
+	return io.select(question, choices, 0);
+}
+
+/** The edits to the project's own files: the import in its stylesheet and, in a monorepo, the package's exports. */
+function planProjectEdits(
+	layout: Layout,
+	config: AdireConfig,
+	stylesheet: string,
+): FileChange[] {
+	const changes: FileChange[] = [];
+	const before = readFileSync(stylesheet, "utf8");
+	const importPath = toCssPath(
+		stylesheet,
+		join(layout.root, config.styles, "styles.css"),
+	);
+	let css = addImportAfterTailwind(before, importPath);
+	if (css === null)
+		throw new InitError(
+			`${stylesheet} has no @import "tailwindcss"; line to follow.`,
+		);
+	if (layout.uiPackage)
+		css = addSourceAfterImport(
+			css,
+			stylesheet,
+			importPath,
+			join(layout.root, config.ui.dir),
+		);
+	if (css !== before) changes.push({ path: stylesheet, content: css, before });
+
+	if (layout.uiPackage) {
+		const path = join(layout.root, "package.json");
+		const text = readFileSync(path, "utf8");
+		const manifest = JSON.parse(text) as Record<string, unknown>;
+		const exports = (
+			manifest.exports && typeof manifest.exports === "object"
+				? manifest.exports
+				: {}
+		) as Record<string, unknown>;
+		const wanted: Record<string, string> = {
+			"./base/*": `./${toPosix(join(config.ui.dir, "base"))}/*.tsx`,
+			"./components/*": `./${toPosix(join(config.ui.dir, "components"))}/*.tsx`,
+			"./lib/*": `./${config.lib.dir}/*.ts`,
+		};
+		const missing = Object.entries(wanted).filter(([key]) => !(key in exports));
+		if (missing.length > 0) {
+			manifest.exports = { ...exports, ...Object.fromEntries(missing) };
+			const indent = text.match(/^\{\n([ \t]+)/)?.[1] ?? "  ";
+			changes.push({
+				path,
+				content: `${JSON.stringify(manifest, null, indent)}\n`,
+				before: text,
+			});
+		}
+	}
+	return changes;
+}
+
+function configChange(root: string, config: AdireConfig): FileChange {
+	const path = join(root, CONFIG_FILE);
+	return {
+		path,
+		content: serializeConfig(config),
+		before: existsSync(path) ? readFileSync(path, "utf8") : null,
+	};
+}
+
+function installTarget(project: ProjectInfo, layout: Layout): InstallTarget {
+	const workspace = project.workspace;
+	return {
+		packageManager: project.packageManager,
+		dir: layout.root,
+		...(workspace && layout.uiPackage
+			? {
+					workspace: {
+						root: workspace.root,
+						packageName: layout.uiPackage.name,
+					},
+				}
+			: {}),
+	};
+}
+
+function describePlan(plan: InstallPlan, root: string, io: Io): void {
+	const show = (path: string) => toPosix(relative(root, path)) || ".";
+	const created = plan.writes.filter((change) => change.before === null);
+	const changed = plan.writes.filter((change) => change.before !== null);
+	if (created.length > 0)
+		io.log(`Create:\n${created.map((c) => `  ${show(c.path)}`).join("\n")}`);
+	if (changed.length > 0)
+		io.log(`Change:\n${changed.map((c) => `  ${show(c.path)}`).join("\n")}`);
+	if (plan.conflicts.length > 0) {
+		io.log(
+			`Keep (yours differs from Adire's; --overwrite replaces it):\n${plan.conflicts.map((c) => `  ${show(c.path)}`).join("\n")}`,
+		);
+	}
+	if (plan.dependencies.length > 0)
+		io.log(`Install: ${plan.dependencies.join(", ")}`);
+}
+
+export function applyWrites(writes: FileChange[]): void {
+	for (const change of writes) {
+		mkdirSync(dirname(change.path), { recursive: true });
+		writeFileSync(change.path, change.content);
+	}
+}

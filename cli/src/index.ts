@@ -3,6 +3,8 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { BuildError, buildRegistry } from "./build.js";
+import { runInit } from "./init.js";
+import { createTerminalIo, type Io } from "./prompt.js";
 import { version } from "./version.js";
 
 export const HELP = `adire ${version}
@@ -17,6 +19,13 @@ For maintainers:
   npx adire build [manifest] [--output r] [--release <version>]
                             build the registry files from a manifest (default registry.json)
 
+Options for init:
+  --theme <name>       the theme to install (default lilac)
+  -y, --yes            apply without asking
+  --dry-run            only show what would change
+  --overwrite          replace files that differ from Adire's
+  --registry <url>     install from another registry (a URL or a folder)
+
 Options:
   -h, --help     show this help
   -v, --version  show the version
@@ -28,7 +37,10 @@ export interface CliResult {
 }
 
 /** Runs the CLI for the given arguments and reports what it would print, so tests needn't spawn a process. */
-export async function runCli(argv: string[]): Promise<CliResult> {
+export async function runCli(
+	argv: string[],
+	io: Io = createTerminalIo(),
+): Promise<CliResult> {
 	const { values, positionals } = parseArgs({
 		args: argv,
 		allowPositionals: true,
@@ -38,6 +50,11 @@ export async function runCli(argv: string[]): Promise<CliResult> {
 			version: { type: "boolean", short: "v" },
 			output: { type: "string", short: "o" },
 			release: { type: "string" },
+			theme: { type: "string" },
+			yes: { type: "boolean", short: "y" },
+			"dry-run": { type: "boolean" },
+			overwrite: { type: "boolean" },
+			registry: { type: "string" },
 		},
 	});
 	const [command] = positionals;
@@ -49,7 +66,23 @@ export async function runCli(argv: string[]): Promise<CliResult> {
 	if (command === "build") {
 		return runBuild(positionals[1], values.output, values.release);
 	}
-	if (command === "init" || command === "add") {
+	if (command === "init") {
+		const code = await runInit(
+			{
+				cwd: process.cwd(),
+				...(typeof values.registry === "string"
+					? { registry: values.registry }
+					: {}),
+				...(typeof values.theme === "string" ? { theme: values.theme } : {}),
+				yes: values.yes === true,
+				dryRun: values["dry-run"] === true,
+				overwrite: values.overwrite === true,
+			},
+			io,
+		);
+		return { code, output: "" };
+	}
+	if (command === "add") {
 		return { code: 1, output: `adire ${command} isn't available yet.\n` };
 	}
 	return {

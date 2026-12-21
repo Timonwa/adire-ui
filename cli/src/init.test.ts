@@ -1,0 +1,331 @@
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { buildRegistry } from "./build.js";
+import { readConfig } from "./config.js";
+import { runInit } from "./init.js";
+import { planInstall, rewriteImports, targetFor } from "./install.js";
+import type { Io } from "./prompt.js";
+import { resolveItems } from "./registry.js";
+
+function write(root: string, files: Record<string, string>): string {
+	for (const [path, content] of Object.entries(files)) {
+		const full = join(root, path);
+		mkdirSync(dirname(full), { recursive: true });
+		writeFileSync(full, content);
+	}
+	return root;
+}
+
+const fresh = (prefix: string) => mkdtempSync(join(tmpdir(), prefix));
+
+/** A small registry built the way the real one is: styles, two themes, a component and a helper. */
+function makeRegistry(): string {
+	const root = write(fresh("adire-registry-"), {
+		"registry/styles/styles.css": `@import "./themes.css";\n@import "./base.css";\n`,
+		"registry/styles/themes.css": `/* Which theme */\n@import "./themes/lilac.css";\n`,
+		"registry/styles/base.css": "body {}\n",
+		"registry/styles/themes/lilac.css": ":root { --accent: purple; }\n",
+		"registry/styles/themes/ocean.css": ":root { --accent: teal; }\n",
+		"registry/base/button.tsx": `/* kept */\nimport { cn } from "@/lib/utils/cn";\nexport const Button = () => null;\n`,
+		"registry/lib/cn.ts": "export const cn = () => '';\n",
+		"registry/base/theme-script.tsx":
+			"export const ThemeScript = () => null;\n",
+		"registry.json": JSON.stringify({
+			name: "adire",
+			items: [
+				{
+					name: "styles",
+					type: "registry:item",
+					title: "Styles",
+					description: "Stylesheets.",
+					files: ["styles", "themes", "base"].map((name) => ({
+						path: `registry/styles/${name}.css`,
+						type: "registry:file",
+					})),
+				},
+				...["lilac", "ocean"].map((theme) => ({
+					name: `theme-${theme}`,
+					type: "registry:item",
+					title: theme,
+					description: `The ${theme} theme.`,
+					registryDependencies: ["@adire/styles"],
+					files: [
+						{
+							path: `registry/styles/themes/${theme}.css`,
+							type: "registry:file",
+						},
+					],
+				})),
+				{
+					name: "theme-script",
+					type: "registry:ui",
+					title: "Theme script",
+					description: "Sets the mode before paint.",
+					files: [
+						{ path: "registry/base/theme-script.tsx", type: "registry:ui" },
+					],
+				},
+				{
+					name: "cn",
+					type: "registry:lib",
+					title: "cn",
+					description: "Class names.",
+					dependencies: ["clsx"],
+					files: [{ path: "registry/lib/cn.ts", type: "registry:lib" }],
+				},
+				{
+					name: "button",
+					type: "registry:ui",
+					title: "Button",
+					description: "A button.",
+					registryDependencies: ["@adire/cn"],
+					files: [{ path: "registry/base/button.tsx", type: "registry:ui" }],
+				},
+			],
+		}),
+	});
+	buildRegistry({
+		root,
+		manifest: "registry.json",
+		output: "r",
+		release: "0.3.0",
+	});
+	return join(root, "r/0.3.0");
+}
+
+const registry = makeRegistry();
+
+function makeIo(answers: { select?: number; confirm?: boolean } = {}) {
+	const logs: string[] = [];
+	const io: Io = {
+		interactive: true,
+		log: (message) => logs.push(message),
+		select: async (_question, choices) => {
+			const choice = choices[answers.select ?? 0];
+			if (!choice) throw new Error("no such choice");
+			return choice.value;
+		},
+		confirm: async () => answers.confirm ?? true,
+	};
+	return { io, logs };
+}
+
+const nextApp = (extra: Record<string, string> = {}) =>
+	write(fresh("adire-app-"), {
+		"package.json": JSON.stringify({
+			dependencies: { next: "16", react: "19", tailwindcss: "^4" },
+		}),
+		"tsconfig.json": `{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }`,
+		"src/app/globals.css": `@import "tailwindcss";\n@import "./overrides.css";\n`,
+		"src/app/layout.tsx": `import "./globals.css";\n\nexport default function RootLayout({ children }) {\n  return (\n    <html lang="en">\n      <body>{children}</body>\n    </html>\n  );\n}\n`,
+		...extra,
+	});
+
+const read = (root: string, path: string) =>
+	readFileSync(join(root, path), "utf8");
+
+describe("runInit", () => {
+	it("sets up a single app: stylesheets beside the app's, the import after Tailwind, and adire.json", async () => {
+		const app = nextApp();
+		/* The second theme offered: lilac comes first as the default. */
+		const { io } = makeIo({ select: 1 });
+		expect(await runInit({ cwd: app, registry, yes: true }, io)).toBe(0);
+
+		expect(read(app, "src/app/globals.css")).toBe(
+			`@import "tailwindcss";\n@import "./adire/styles.css";\n@import "./overrides.css";\n`,
+		);
+		expect(read(app, "src/app/adire/themes.css")).toContain(
+			`@import "./themes/ocean.css";`,
+		);
+		expect(read(app, "src/app/adire/themes/ocean.css")).toContain("teal");
+		expect(read(app, "src/ui/base/theme-script.tsx")).toContain("ThemeScript");
+		expect(read(app, "src/app/layout.tsx")).toBe(
+			`import "./globals.css";\nimport { ThemeScript } from "@/ui/base/theme-script";\n\nexport default function RootLayout({ children }) {\n  return (\n    <html suppressHydrationWarning lang="en">\n      <head>\n        <ThemeScript />\n      </head>\n      <body>{children}</body>\n    </html>\n  );\n}\n`,
+		);
+		expect(readConfig(app)).toEqual({
+			theme: "ocean",
+			stylesheet: "src/app/globals.css",
+			styles: "src/app/adire",
+			ui: { dir: "src/ui", import: "@/ui" },
+			lib: { dir: "src/lib", import: "@/lib" },
+			registry,
+			installed: {
+				styles: "0.3.0",
+				"theme-ocean": "0.3.0",
+				"theme-script": "0.3.0",
+			},
+		});
+	});
+
+	it("changes nothing on a second run, and nothing at all on a dry run", async () => {
+		const app = nextApp();
+		await runInit(
+			{ cwd: app, registry, yes: true, theme: "lilac" },
+			makeIo().io,
+		);
+		const again = makeIo();
+		expect(await runInit({ cwd: app, registry, yes: true }, again.io)).toBe(0);
+		expect(again.logs).toEqual([
+			"Adire is already set up here; nothing to change.",
+		]);
+
+		const dry = nextApp();
+		await runInit({ cwd: dry, registry, dryRun: true }, makeIo().io);
+		expect(readConfig(dry)).toBeNull();
+		expect(read(dry, "src/app/globals.css")).not.toContain("adire");
+	});
+
+	it("writes nothing when the user says no", async () => {
+		const app = nextApp();
+		const { io } = makeIo({ confirm: false });
+		expect(await runInit({ cwd: app, registry }, io)).toBe(1);
+		expect(readConfig(app)).toBeNull();
+	});
+
+	it("rejects a theme that doesn't exist", async () => {
+		const { io, logs } = makeIo();
+		const app = nextApp();
+		expect(
+			await runInit({ cwd: app, registry, yes: true, theme: "rust" }, io),
+		).toBe(1);
+		expect(logs.join("\n")).toContain(`no theme called "rust"`);
+		expect(readConfig(app)).toBeNull();
+	});
+
+	it("stops with a reason when the project can't take Adire yet", async () => {
+		const cases: [Record<string, string>, string][] = [
+			[
+				{ "package.json": JSON.stringify({ dependencies: { vite: "8" } }) },
+				"needs React",
+			],
+			[
+				{
+					"package.json": JSON.stringify({
+						dependencies: { react: "19", tailwindcss: "^3.4.0" },
+					}),
+				},
+				"uses v3",
+			],
+		];
+		for (const [files, reason] of cases) {
+			const { io, logs } = makeIo();
+			const dir = write(fresh("adire-app-"), files);
+			expect(await runInit({ cwd: dir, registry, yes: true }, io)).toBe(1);
+			expect(logs.join("\n")).toContain(reason);
+		}
+	});
+
+	it("puts everything in the shared UI package of a monorepo, and lets apps import it", async () => {
+		const root = write(fresh("adire-mono-"), {
+			"package.json": JSON.stringify({
+				workspaces: ["apps/*", "packages/*"],
+				packageManager: "npm@11",
+			}),
+			"apps/web/package.json": JSON.stringify({
+				name: "web",
+				dependencies: { next: "16", react: "19" },
+			}),
+			"apps/web/tsconfig.json": `{ "compilerOptions": { "paths": { "@/*": ["./*"] } } }`,
+			"packages/ui/package.json": JSON.stringify(
+				{
+					name: "@acme/ui",
+					dependencies: { react: "19", tailwindcss: "^4" },
+					exports: { "./globals.css": "./src/styles/globals.css" },
+				},
+				null,
+				2,
+			),
+			"packages/ui/tsconfig.json": `{ "compilerOptions": { "paths": { "@acme/ui/*": ["./src/*"] } } }`,
+			"packages/ui/src/styles/globals.css": `@import "tailwindcss";\n`,
+		});
+		const { io } = makeIo();
+		expect(
+			await runInit({ cwd: join(root, "apps/web"), registry, yes: true }, io),
+		).toBe(0);
+
+		const ui = join(root, "packages/ui");
+		expect(readConfig(ui)).toMatchObject({
+			stylesheet: "src/styles/globals.css",
+			styles: "src/styles/adire",
+			ui: { dir: "src", import: "@acme/ui" },
+			lib: { dir: "src/lib", import: "@acme/ui/lib" },
+		});
+		expect(readConfig(join(root, "apps/web"))).toBeNull();
+		/* The app builds this stylesheet but only scans its own folder, hence the @source. */
+		expect(read(ui, "src/styles/globals.css")).toBe(
+			`@import "tailwindcss";\n@import "./adire/styles.css";\n@source "..";\n`,
+		);
+		expect(JSON.parse(read(ui, "package.json")).exports).toEqual({
+			"./globals.css": "./src/styles/globals.css",
+			"./base/*": "./src/base/*.tsx",
+			"./components/*": "./src/components/*.tsx",
+			"./lib/*": "./src/lib/*.ts",
+		});
+	});
+});
+
+describe("planInstall", () => {
+	const config = {
+		theme: "lilac",
+		stylesheet: "src/app/globals.css",
+		styles: "src/app/adire",
+		ui: { dir: "src/ui", import: "@/ui" },
+		lib: { dir: "src/lib", import: "@/lib" },
+		installed: {},
+	};
+
+	it("places files by their registry folder", () => {
+		expect(targetFor("registry/base/button.tsx", config)).toBe(
+			"src/ui/base/button.tsx",
+		);
+		expect(targetFor("registry/components/data-table.tsx", config)).toBe(
+			"src/ui/components/data-table.tsx",
+		);
+		expect(targetFor("registry/lib/cn.ts", config)).toBe("src/lib/utils/cn.ts");
+		expect(targetFor("registry/styles/themes/ocean.css", config)).toBe(
+			"src/app/adire/themes/ocean.css",
+		);
+		expect(targetFor("registry/scripts/check.mjs", config)).toBeNull();
+	});
+
+	it("rewrites only Adire's import paths", () => {
+		const monorepo = {
+			...config,
+			ui: { dir: "src", import: "@acme/ui" },
+			lib: { dir: "src/lib", import: "@acme/ui/lib" },
+		};
+		expect(
+			rewriteImports(
+				`import { cn } from "@/lib/utils/cn";\nimport x from '@/ui/base/x';\nimport y from "@/other/y";\n`,
+				monorepo,
+			),
+		).toBe(
+			`import { cn } from "@acme/ui/lib/utils/cn";\nimport x from '@acme/ui/base/x';\nimport y from "@/other/y";\n`,
+		);
+	});
+
+	it("keeps comments, skips identical files, and leaves edited files alone unless overwriting", async () => {
+		const app = nextApp({
+			"src/ui/base/button.tsx": "edited by the app\n",
+		});
+		const items = await resolveItems(registry, ["button"]);
+		expect(items.map((item) => item.name)).toEqual(["cn", "button"]);
+
+		const plan = planInstall(items, app, config);
+		const relative = (path: string) => path.slice(app.length + 1);
+		expect(plan.writes.map((w) => relative(w.path))).toEqual([
+			"src/lib/utils/cn.ts",
+		]);
+		expect(plan.conflicts.map((c) => relative(c.path))).toEqual([
+			"src/ui/base/button.tsx",
+		]);
+		expect(plan.conflicts[0]?.content).toMatch(/^\/\* kept \*\//);
+		expect(plan.dependencies).toEqual(["clsx"]);
+
+		const overwrite = planInstall(items, app, config, { overwrite: true });
+		expect(overwrite.writes).toHaveLength(2);
+		expect(overwrite.conflicts).toEqual([]);
+	});
+});
