@@ -7,9 +7,9 @@ export type TabsSize = Size;
 export type TabsOrientation = "horizontal" | "vertical";
 
 const TONES: Record<TabsTone, { selected: string; indicator: string }> = {
-	primary: { selected: "text-accent-strong", indicator: "border-accent" },
+	primary: { selected: "text-accent-text", indicator: "border-accent" },
 	secondary: {
-		selected: "text-secondary-strong",
+		selected: "text-secondary-text",
 		indicator: "border-secondary",
 	},
 	neutral: { selected: "text-text", indicator: "border-border-strong" },

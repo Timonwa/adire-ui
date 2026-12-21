@@ -16,8 +16,8 @@ export type ChipRadius = Radius;
 /* Local: a chip's tone paints a pressed state — border, fill and text at once —
    which is not any of the three passive patterns. */
 const SELECTED_TONES: Record<ChipTone, string> = {
-	primary: "border-accent bg-accent-soft text-accent-strong",
-	secondary: "border-secondary bg-secondary-soft text-secondary-strong",
+	primary: "border-accent bg-accent-soft text-accent-text",
+	secondary: "border-secondary bg-secondary-soft text-secondary-text",
 	neutral: "border-border-strong bg-neutral-soft text-text",
 	success: "border-success bg-success-soft text-success-text",
 	warning: "border-warning-border bg-warning-soft text-warning-text",

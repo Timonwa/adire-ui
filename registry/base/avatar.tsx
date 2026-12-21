@@ -29,8 +29,8 @@ const SIZES: Record<AvatarSize, string> = {
 
 /* Initials chips use the soft tone treatment so they read as identity, not action. */
 const TONES: Record<Exclude<AvatarTone, "auto">, string> = {
-	primary: "bg-accent-soft text-accent-strong",
-	secondary: "bg-secondary-soft text-secondary-strong",
+	primary: "bg-accent-soft text-accent-text",
+	secondary: "bg-secondary-soft text-secondary-text",
 	neutral: "bg-neutral-soft text-text",
 	success: "bg-success-soft text-success-text",
 	warning: "bg-warning-soft text-warning-text",

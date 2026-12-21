@@ -39,11 +39,11 @@ const VARIANTS: Record<
 	soft: {
 		primary: {
 			panel: "bg-accent-soft text-text",
-			summary: "text-accent-strong",
+			summary: "text-accent-text",
 		},
 		secondary: {
 			panel: "bg-secondary-soft text-text",
-			summary: "text-secondary-strong",
+			summary: "text-secondary-text",
 		},
 		neutral: { panel: "bg-neutral-soft text-text", summary: "text-text" },
 		success: {
@@ -60,11 +60,11 @@ const VARIANTS: Record<
 	outline: {
 		primary: {
 			panel: "border border-accent text-text",
-			summary: "text-accent-strong",
+			summary: "text-accent-text",
 		},
 		secondary: {
 			panel: "border border-secondary text-text",
-			summary: "text-secondary-strong",
+			summary: "text-secondary-text",
 		},
 		neutral: {
 			panel: "border border-border-strong text-text",

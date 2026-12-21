@@ -12,6 +12,7 @@ export type SemanticColour =
 	| "accent-soft"
 	| "accent-soft-hover"
 	| "accent-strong"
+	| "accent-text"
 	| "bg"
 	| "bg-inset"
 	| "bg-subtle"
@@ -65,6 +66,7 @@ export type SemanticColour =
 	| "secondary-soft"
 	| "secondary-soft-hover"
 	| "secondary-strong"
+	| "secondary-text"
 	| "subtle"
 	| "success"
 	| "success-bg"
@@ -90,6 +92,7 @@ export type ThemeToken =
 	| "--accent-soft"
 	| "--accent-soft-hover"
 	| "--accent-strong"
+	| "--accent-text"
 	| "--bg"
 	| "--bg-inset"
 	| "--bg-subtle"
@@ -103,6 +106,7 @@ export type ThemeToken =
 	| "--color-accent-soft"
 	| "--color-accent-soft-hover"
 	| "--color-accent-strong"
+	| "--color-accent-text"
 	| "--color-base-100"
 	| "--color-base-200"
 	| "--color-base-300"
@@ -211,6 +215,7 @@ export type ThemeToken =
 	| "--color-secondary-soft"
 	| "--color-secondary-soft-hover"
 	| "--color-secondary-strong"
+	| "--color-secondary-text"
 	| "--color-subtle"
 	| "--color-success"
 	| "--color-success-100"
@@ -352,6 +357,7 @@ export type ThemeToken =
 	| "--secondary-soft"
 	| "--secondary-soft-hover"
 	| "--secondary-strong"
+	| "--secondary-text"
 	| "--shadow-1"
 	| "--shadow-2"
 	| "--shadow-3"
@@ -414,6 +420,7 @@ export const SEMANTIC_COLOURS: readonly SemanticColour[] = [
 	"accent-soft",
 	"accent-soft-hover",
 	"accent-strong",
+	"accent-text",
 	"bg",
 	"bg-inset",
 	"bg-subtle",
@@ -467,6 +474,7 @@ export const SEMANTIC_COLOURS: readonly SemanticColour[] = [
 	"secondary-soft",
 	"secondary-soft-hover",
 	"secondary-strong",
+	"secondary-text",
 	"subtle",
 	"success",
 	"success-bg",
@@ -492,6 +500,7 @@ export const THEME_TOKENS: readonly ThemeToken[] = [
 	"--accent-soft",
 	"--accent-soft-hover",
 	"--accent-strong",
+	"--accent-text",
 	"--bg",
 	"--bg-inset",
 	"--bg-subtle",
@@ -505,6 +514,7 @@ export const THEME_TOKENS: readonly ThemeToken[] = [
 	"--color-accent-soft",
 	"--color-accent-soft-hover",
 	"--color-accent-strong",
+	"--color-accent-text",
 	"--color-base-100",
 	"--color-base-200",
 	"--color-base-300",
@@ -613,6 +623,7 @@ export const THEME_TOKENS: readonly ThemeToken[] = [
 	"--color-secondary-soft",
 	"--color-secondary-soft-hover",
 	"--color-secondary-strong",
+	"--color-secondary-text",
 	"--color-subtle",
 	"--color-success",
 	"--color-success-100",
@@ -754,6 +765,7 @@ export const THEME_TOKENS: readonly ThemeToken[] = [
 	"--secondary-soft",
 	"--secondary-soft-hover",
 	"--secondary-strong",
+	"--secondary-text",
 	"--shadow-1",
 	"--shadow-2",
 	"--shadow-3",

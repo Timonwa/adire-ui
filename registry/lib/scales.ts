@@ -320,8 +320,8 @@ export const SOLID_TONES: Record<Tone, string> = {
 export const LABEL_TONES: Record<PassiveVariant, Record<Tone, string>> = {
 	solid: SOLID_TONES,
 	soft: {
-		primary: "bg-accent-soft text-accent-strong",
-		secondary: "bg-secondary-soft text-secondary-strong",
+		primary: "bg-accent-soft text-accent-text",
+		secondary: "bg-secondary-soft text-secondary-text",
 		neutral: "bg-neutral-soft text-text",
 		success: "bg-success-soft text-success-text",
 		warning: "bg-warning-soft text-warning-text",
@@ -329,8 +329,8 @@ export const LABEL_TONES: Record<PassiveVariant, Record<Tone, string>> = {
 		info: "bg-info-soft text-info-text",
 	},
 	outline: {
-		primary: "border border-accent text-accent-strong",
-		secondary: "border border-secondary text-secondary-strong",
+		primary: "border border-accent text-accent-text",
+		secondary: "border border-secondary text-secondary-text",
 		neutral: "border border-border-strong text-text",
 		success: "border border-success text-success-text",
 		warning: "border border-warning-border text-warning-text",

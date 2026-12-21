@@ -241,7 +241,7 @@ export function Stepper({
 							sizes.marker,
 							sizes.markerText,
 							complete && "bg-accent text-on-accent",
-							isCurrent && "border-2 border-accent bg-bg text-accent-strong",
+							isCurrent && "border-2 border-accent bg-bg text-accent-text",
 							!complete &&
 								!isCurrent &&
 								"border border-border bg-bg-subtle text-muted",

@@ -81,6 +81,8 @@ const COLORS = [
 	"--border-focus",
 	"--border-strong",
 	"--success-text",
+	"--accent-text",
+	"--secondary-text",
 	"--warning-text",
 	"--danger-text",
 	"--info-text",
