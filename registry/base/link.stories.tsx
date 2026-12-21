@@ -52,7 +52,7 @@ export const Secondary: Story = {
   },
 };
 
-/** The two side by side: the primary link in the primary colour, the secondary in the secondary colour. */
+/** The two side by side: the primary link in the primary color, the secondary in the secondary color. */
 export const PrimaryAndSecondary: Story = {
   render: (args) => (
     <p className="flex gap-4">
@@ -66,9 +66,9 @@ export const PrimaryAndSecondary: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const colour = (name: string) =>
+    const color = (name: string) =>
       getComputedStyle(canvas.getByRole("link", { name })).color;
-    await expect(colour("Pricing")).not.toBe(colour("Contact the dyers"));
+    await expect(color("Pricing")).not.toBe(color("Contact the dyers"));
   },
 };
 
@@ -101,7 +101,7 @@ export const WithRouterComponent: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   and keyboard behavior, setting only what that behavior needs in order to happen
    — a spy, or the data it operates on. A story that sets a prop in order to show
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */

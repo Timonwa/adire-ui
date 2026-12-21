@@ -67,7 +67,7 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * The default preset as a block backdrop, drawn from theme tokens rather than fixed
- * colours.
+ * colors.
  */
 export const Default: Story = {};
 

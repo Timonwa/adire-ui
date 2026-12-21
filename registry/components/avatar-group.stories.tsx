@@ -62,12 +62,12 @@ const meta = {
         "danger",
         "info",
       ],
-      description: "Initials colour; auto derives it from the name",
+      description: "Initials color; auto derives it from the name",
     },
     remainingLabel: { control: false },
     ringClassName: {
       control: "text",
-      description: "Ring colour — match the surface the group sits on",
+      description: "Ring color — match the surface the group sits on",
     },
   },
   parameters: { layout: "padded" },
@@ -112,7 +112,7 @@ export const SinglePerson: Story = {
 
 /**
  * On a card the ring has to match that surface, not the page — otherwise the
- * cut-out is a visible halo in the wrong colour.
+ * cut-out is a visible halo in the wrong color.
  */
 export const OnACard: Story = {
   args: { ringClassName: "ring-card-bg" },
@@ -157,7 +157,7 @@ export const Radii: Story = {
   ),
 };
 
-/** Initials-only members take a tone. With auto, each name keeps its own colour. */
+/** Initials-only members take a tone. With auto, each name keeps its own color. */
 export const Tones: Story = {
   args: { people: PEOPLE.filter((person) => !person.src) },
   render: (args) => (
@@ -185,7 +185,7 @@ export const Tones: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   and keyboard behavior, setting only what that behavior needs in order to happen
    — a spy, or the data it operates on. A story that sets a prop in order to show
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
@@ -204,7 +204,7 @@ export const NamesAreAnnounced: Story = {
  * The circle showing "+2" is announced as "2 more": a plus sign read aloud is
  * punctuation, and the number of people left out is information.
  */
-export const RemainingCountIsLabelled: Story = {
+export const RemainingCountIsLabeled: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("2 more")).toBeInTheDocument();

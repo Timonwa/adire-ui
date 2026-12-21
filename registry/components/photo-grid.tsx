@@ -250,7 +250,7 @@ export function PhotoGrid({
                   )}
                   {renderOverlay && (
                     <>
-                      {/* The controls sit over a picture of unknown colour, so they
+                      {/* The controls sit over a picture of unknown color, so they
 										    get their own scrim rather than trusting it to be dark. */}
                       <div
                         aria-hidden="true"

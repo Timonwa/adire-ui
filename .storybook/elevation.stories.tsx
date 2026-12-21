@@ -42,7 +42,7 @@ export const Shadows: Story = {
     <Page>
       <Section
         title="Elevation"
-        description="Shadows that show how far something sits above the page, in four steps. All four come from one depth setting and are tinted with the brand colour rather than grey. A Card has no shadow unless asked; floating panels use step 3."
+        description="Shadows that show how far something sits above the page, in four steps. All four come from one depth setting and are tinted with the brand color rather than gray. A Card has no shadow unless asked; floating panels use step 3."
       >
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
           {ELEVATIONS.map(([shadow, use]) => (

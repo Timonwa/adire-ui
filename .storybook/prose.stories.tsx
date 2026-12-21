@@ -97,7 +97,7 @@ export const Article: Story = {
     await expect(style(article.firstElementChild as Element).marginTop).toBe(
       "0px",
     );
-    /* Links take the theme's link colour, the same as Link's primary variant. */
+    /* Links take the theme's link color, the same as Link's primary variant. */
     const link = canvas.getByRole("link", { name: "dyer's notes" });
     const probe = document.createElement("span");
     probe.style.color = "var(--color-link)";

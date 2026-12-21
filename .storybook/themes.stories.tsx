@@ -76,7 +76,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * All four themes, same markup, side by side. A theme is not a palette: colour is one
+ * All four themes, same markup, side by side. A theme is not a palette: color is one
  * of five axes here, and the other four — roundness, density, type and depth — are
  * what make two apps read as different products.
  */
@@ -93,7 +93,7 @@ export const AllFourLight: Story = {
     >
       {THEMES.map((theme) => (
         /* Each column carries its own theme's page background, so a card is read
-				   against the canvas it was designed for rather than a neighbour's. */
+				   against the canvas it was designed for rather than a neighbor's. */
         <div
           key={theme.name}
           data-theme={theme.name}

@@ -469,7 +469,7 @@ export const ConfirmWaits: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   and keyboard behavior, setting only what that behavior needs in order to happen
    — a spy, or the data it operates on. A story that sets a prop in order to show
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
@@ -509,7 +509,7 @@ export const NamedForAssistiveTech: Story = {
  * Escape is the platform's: a modal `<dialog>` closes itself, and no JS here
  * duplicates that. What this library owns is keeping React's state in step with it and
  * putting focus back — so the test fires the `close` event the platform would fire,
- * because a synthetic Escape cannot trigger a browser behaviour reserved for real
+ * because a synthetic Escape cannot trigger a browser behavior reserved for real
  * input. (Verified with real key input separately: Escape closes and focus returns.)
  */
 export const ClosingSyncsStateAndReturnsFocus: Story = {

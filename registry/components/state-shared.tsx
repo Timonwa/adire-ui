@@ -103,7 +103,7 @@ export interface StatePanelProps extends Omit<ComponentProps<"div">, "title"> {
   variant?: StateVariant;
   radius?: StateRadius;
   /**
-   * Announcement behaviour. Keep "off" when the panel is already on the page at
+   * Announcement behavior. Keep "off" when the panel is already on the page at
    * load — a live region there announces nothing. Use "polite" when it replaces
    * content after a fetch, "assertive" only when it interrupts a task.
    */

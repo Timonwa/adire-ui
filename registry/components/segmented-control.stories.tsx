@@ -266,7 +266,7 @@ export const ManyOptions: Story = {
   },
 };
 
-/** The colour family of the selected segment. */
+/** The color family of the selected segment. */
 export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
@@ -319,7 +319,7 @@ export const Radii: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   and keyboard behavior, setting only what that behavior needs in order to happen
    — a spy, or the data it operates on. A story that sets a prop in order to show
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */

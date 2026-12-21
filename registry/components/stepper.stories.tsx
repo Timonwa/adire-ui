@@ -6,7 +6,7 @@ import { Stepper, type StepperStep } from "@/ui/components/stepper";
 import { SIZES } from "@/lib/utils/scales";
 
 const STEPS: StepperStep[] = [
-  { id: "swatches", label: "Swatches", description: "Pick the colours" },
+  { id: "swatches", label: "Swatches", description: "Pick the colors" },
   { id: "contrast", label: "Contrast", description: "Check every pairing" },
   { id: "name", label: "Name", description: "What it will install as" },
   { id: "done", label: "Published" },
@@ -97,7 +97,7 @@ export const FinishedStepsAreNavigable: Story = {
   args: { current: 2, onStepChange: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    /* Every marker on one line. A button centres its own content vertically, so a
+    /* Every marker on one line. A button centers its own content vertically, so a
 		   stretched control drops the marker of any step with fewer words than its
 		   tallest sibling — visible only once the steps have uneven descriptions. */
     const markers = [...canvasElement.querySelectorAll("li")].map((li) =>
@@ -213,13 +213,13 @@ export const Sizes: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   and keyboard behavior, setting only what that behavior needs in order to happen
    — a spy, or the data it operates on. A story that sets a prop in order to show
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
 /**
- * No state rides on colour alone: a finished step says "completed" in words, since
+ * No state rides on color alone: a finished step says "completed" in words, since
  * no ARIA state means done, and the current step carries `aria-current="step"`,
  * which a screen reader announces in its own language.
  */

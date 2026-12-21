@@ -49,7 +49,7 @@ describe("getInitialsFromName", () => {
 
 describe("getAvatarToneFromName", () => {
   it("gives the same name the same tone every time", () => {
-    /* The documented promise: one person keeps one colour everywhere, with nothing
+    /* The documented promise: one person keeps one color everywhere, with nothing
 		   stored to make it so. */
     for (const name of ["Ada Lovelace", "Grace Hopper", "陈伟", ""]) {
       expect(getAvatarToneFromName(name)).toBe(getAvatarToneFromName(name));

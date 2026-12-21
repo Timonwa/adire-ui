@@ -20,11 +20,11 @@ The component (`button`, `data-table`, …), the theme, or the part of the insta
 2. Render '...'
 3. See the problem
 
-## Expected behaviour
+## Expected behavior
 
 What should happen.
 
-## Actual behaviour
+## Actual behavior
 
 What happens instead.
 

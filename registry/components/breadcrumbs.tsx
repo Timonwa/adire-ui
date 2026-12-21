@@ -16,7 +16,7 @@ export type BreadcrumbsSize = Size;
 /** How the trail behaves when it outgrows its container. */
 export type BreadcrumbsOverflow = "wrap" | "scroll";
 
-/* Local: the tone marks where you are as text colour alone — a trail is type, not
+/* Local: the tone marks where you are as text color alone — a trail is type, not
    a surface. */
 const CURRENT_TONES: Record<BreadcrumbsTone, string> = {
   primary: "text-accent-text",

@@ -137,7 +137,7 @@ export function AnnouncementBanner({
           tone="neutral"
           size={sizes.dismiss}
           /* ms-auto pushes it to the reading end without pulling the message
-					   off centre. */
+					   off center. */
           className="ms-auto shrink-0 text-current hover:bg-current/10 focus-visible:outline-current"
         >
           <svg

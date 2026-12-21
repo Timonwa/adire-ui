@@ -22,7 +22,7 @@ import {
  * inert content behind and Escape-to-close. This hook keeps `open` and the element's
  * real state in step in both directions, and returns focus to whatever opened it.
  *
- * The one behaviour the platform does not give reliably: `showModal()` focuses the
+ * The one behavior the platform does not give reliably: `showModal()` focuses the
  * first `autofocus` element, but React sets that attribute at mount, so an element
  * already in the tree when the dialog opens is never focused by it. Mark the control
  * that should start with focus `data-initial-focus` instead, or pass a ref.
@@ -230,7 +230,7 @@ export interface ModalPanelProps extends PanelAxes {
   /** Extra padding classes when the caller lays out its own regions. */
   padding?: string;
   /**
-   * Where the panel sits and how it is bounded, for a composition that is not a centred
+   * Where the panel sits and how it is bounded, for a composition that is not a centered
    * box — a drawer pinned to an edge. Replaces the floating-panel geometry entirely,
    * including the width ladder, so a caller passing this owns its own measure.
    */
@@ -306,10 +306,10 @@ export function ModalPanel({
 				   the document, and focusing into it scrolls the page to its top. */
         "fixed hidden flex-col overflow-auto open:flex",
         /* text-start and whitespace-normal: the top layer lifts it out of the layout,
-				   not out of inheritance, so a centred parent would centre every line inside
+				   not out of inheritance, so a centered parent would center every line inside
 				   and a no-wrap table cell that opened it would stop its text wrapping. */
         "bg-surface-raised text-start whitespace-normal text-text",
-        /* A centred box unless the composition says otherwise. Its own geometry and
+        /* A centered box unless the composition says otherwise. Its own geometry and
 				   its width come together: a caller that replaces one replaces both. */
         layout ??
           cn(

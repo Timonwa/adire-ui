@@ -138,7 +138,7 @@ export const CappedStack: Story = {
   },
 };
 
-/** Top centre, for an app whose important controls sit at the bottom of the screen. */
+/** Top center, for an app whose important controls sit at the bottom of the screen. */
 export const TopCenter: Story = {
   args: { duration: 0, position: "top-center" },
   play: async ({ canvasElement }) => {
@@ -152,7 +152,7 @@ export const TopCenter: Story = {
     const box = region.getBoundingClientRect();
     const viewport = doc.documentElement.clientWidth;
     await expect(Math.abs(box.left - (viewport - box.right))).toBeLessThan(2);
-    /* And genuinely narrower than the viewport, or "centred" means nothing. */
+    /* And genuinely narrower than the viewport, or "centered" means nothing. */
     await expect(box.width).toBeLessThan(viewport);
   },
 };
@@ -169,7 +169,7 @@ export const StacksOverTime: Story = {
     useEffect(() => {
       const arrivals: [string, string, Toast["tone"]][] = [
         ["Palette published", "Indigo Wax is live in the registry.", "success"],
-        ["Swatches saved", "Twelve colours, ready to publish.", "neutral"],
+        ["Swatches saved", "Twelve colors, ready to publish.", "neutral"],
         ["Contrast is close", "One pairing sits just under 4.5:1.", "warning"],
         ["Publish failed", "The registry rejected the manifest.", "danger"],
       ];
@@ -298,7 +298,7 @@ export const NextLeavesAfterTheLastIsClosed: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   and keyboard behavior, setting only what that behavior needs in order to happen
    — a spy, or the data it operates on. A story that sets a prop in order to show
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */

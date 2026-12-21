@@ -78,7 +78,7 @@ const ICONS: Record<ToastTone, ReactNode> = {
   ),
 };
 
-/* The centred pair pin both inline edges and then let `mx-auto` take the slack: the
+/* The centered pair pin both inline edges and then let `mx-auto` take the slack: the
    stack has a max-width, so pinning both edges alone over-constrains the box and CSS
    drops one, parking it against the start edge. Auto margins split the remainder
    evenly instead, and stay correct in RTL without a translate. */
@@ -251,7 +251,7 @@ export function Toaster({
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
       className={cn(
-        /* The popover UA sheet centres, frames and clips; every one is undone here. */
+        /* The popover UA sheet centers, frames and clips; every one is undone here. */
         "pointer-events-none fixed inset-auto z-(--z-toast) m-0 flex max-h-screen w-full max-w-sm flex-col gap-2 overflow-visible border-0 bg-transparent p-4 text-inherit",
         position.startsWith("bottom") ? "flex-col-reverse" : "flex-col",
         POSITIONS[position],
@@ -318,7 +318,7 @@ function ToastItem({
       }}
       className={cn(
         "pointer-events-auto flex w-full gap-3 rounded-lg border bg-surface-raised p-3 shadow-3",
-        /* A lone title centres against the close button; a body lines up from the top. */
+        /* A lone title centers against the close button; a body lines up from the top. */
         isTitleOnly ? "items-center" : "items-start",
         /* Not `motion-safe:`, which would drop the class altogether under reduced
 				   motion — and with no animation there is no animationend, so the toast

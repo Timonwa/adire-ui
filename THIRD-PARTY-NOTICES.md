@@ -1,6 +1,6 @@
 # Third-party notices
 
-Adire UI includes icons from [Lucide](https://lucide.dev), embedded as inline SVG in `DataGrid`, `DataTable`, `EmptyState`, `ErrorState`, `ListFilterMenu`, `PasswordInput`, `SearchInput` and `ThemeToggle`, in the cursor-paged `data-grid-firebase` and `data-table-firebase` twins, and in some of the stories as examples. Lucide's licence follows, as published in its [repository](https://github.com/lucide-icons/lucide/blob/main/LICENSE).
+Adire UI includes icons from [Lucide](https://lucide.dev), embedded as inline SVG in `DataGrid`, `DataTable`, `EmptyState`, `ErrorState`, `ListFilterMenu`, `PasswordInput`, `SearchInput` and `ThemeToggle`, in the cursor-paged `data-grid-firebase` and `data-table-firebase` twins, and in some of the stories as examples. Lucide's license follows, as published in its [repository](https://github.com/lucide-icons/lucide/blob/main/LICENSE).
 
 ## Lucide
 

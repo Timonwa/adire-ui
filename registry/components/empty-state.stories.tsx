@@ -35,7 +35,7 @@ const meta = {
     live: {
       control: "inline-radio",
       options: [...LIVE_LEVELS],
-      description: "Announcement behaviour when the panel appears",
+      description: "Announcement behavior when the panel appears",
     },
     headingLevel: { control: "select", options: [undefined, 2, 3, 4, 5, 6] },
     icon: { control: false, description: "Icon inside the badge, or false" },

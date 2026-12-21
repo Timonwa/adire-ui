@@ -125,7 +125,7 @@ export interface AlertProps extends Omit<ComponentProps<"div">, "title"> {
   size?: AlertSize;
   radius?: AlertRadius;
   /**
-   * Announcement behaviour. Keep "off" for an alert that is already on the page
+   * Announcement behavior. Keep "off" for an alert that is already on the page
    * at load — a live region there announces nothing useful. Use "polite" for
    * results and confirmations, "assertive" only for errors that interrupt. Defaults
    * to "assertive" for a danger alert that reveals itself, "off" otherwise.

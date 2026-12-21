@@ -43,7 +43,7 @@ export function ExternalLink({
       target="_blank"
       rel="noopener noreferrer"
       /* Underlined at rest unless variant="none": links in prose must not rely on
-			   colour alone (WCAG G183); the underline softens to 40% so it reads refined. */
+			   color alone (WCAG G183); the underline softens to 40% so it reads refined. */
       className={cn(LINK_VARIANTS[variant], "underline-offset-4", className)}
       {...props}
     >

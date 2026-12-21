@@ -2,7 +2,7 @@
   "name": "lightbox",
   "type": "registry:ui",
   "title": "Lightbox",
-  "description": "One photo at a time, full screen, with the set to arrow through. Built on yet-another-react-lightbox rather than hand-rolled: zoom, pinch, swipe, preloading and the focus trap are a long tail of behaviour a viewer lives by, and none of it is design. What this adds is the library's tokens, so the chrome matches the app, and an index-driven API PhotoGrid can hand straight over.",
+  "description": "One photo at a time, full screen, with the set to arrow through. Built on yet-another-react-lightbox rather than hand-rolled: zoom, pinch, swipe, preloading and the focus trap are a long tail of behavior a viewer lives by, and none of it is design. What this adds is the library's tokens, so the chrome matches the app, and an index-driven API PhotoGrid can hand straight over.",
   "dependencies": [
     "yet-another-react-lightbox"
   ],

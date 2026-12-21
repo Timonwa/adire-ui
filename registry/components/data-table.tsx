@@ -183,7 +183,7 @@ export interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
   maxHeight?: string;
   /**
    * How the browser sizes the columns. "auto" measures the contents of the page on
-   * screen, so widths shift from page to page; "fixed" honours the column widths
+   * screen, so widths shift from page to page; "fixed" honors the column widths
    * and splits what is left evenly, and holds still — once every column declares
    * one the table will not shrink below their sum. Implied by any column width.
    */

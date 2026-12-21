@@ -38,7 +38,7 @@ const LABELS = [
   {
     name: "breaking",
     color: "B60205",
-    description: "Changes existing behaviour incompatibly",
+    description: "Changes existing behavior incompatibly",
   },
   {
     name: "documentation",
@@ -90,7 +90,7 @@ const LABELS = [
   { name: "dependencies", color: "6F42C1", description: "Dependency updates" },
   { name: "tests", color: "BFD4F2", description: "Tests and stories" },
 
-  // Triage (grey)
+  // Triage (gray)
   {
     name: "duplicate",
     color: "CFD3D7",
@@ -175,17 +175,16 @@ for (const label of LABELS) {
     continue;
   }
 
-  const isColourSame =
-    current.color.toLowerCase() === label.color.toLowerCase();
+  const isColorSame = current.color.toLowerCase() === label.color.toLowerCase();
   const isDescriptionSame = current.description === label.description;
-  if (isColourSame && isDescriptionSame) {
+  if (isColorSame && isDescriptionSame) {
     unchanged += 1;
     continue;
   }
 
   updated += 1;
   const changes = [
-    ...(isColourSame ? [] : [`colour #${current.color} → #${label.color}`]),
+    ...(isColorSame ? [] : [`color #${current.color} → #${label.color}`]),
     ...(isDescriptionSame ? [] : ["description"]),
   ];
   if (isDryRun) {

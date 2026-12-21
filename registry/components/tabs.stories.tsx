@@ -199,7 +199,7 @@ export const WithDisabledTab: Story = {
     await expect(canvas.getByRole("tab", { name: "Settings" })).toHaveFocus();
 
     /* No hover fill, which would make it look clickable. Checked on the classes:
-		   a synthetic hover never matches :hover, so the painted colour proves nothing. */
+		   a synthetic hover never matches :hover, so the painted color proves nothing. */
     await expect(
       canvas.getByRole("tab", { name: "Activity" }).className,
     ).not.toMatch(/(^|\s)hover:(?!not-disabled:not-aria-disabled:)/);
@@ -262,7 +262,7 @@ export const StickyList: Story = {
   },
 };
 
-/** The colour family of the selected tab and its indicator. */
+/** The color family of the selected tab and its indicator. */
 export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem" }}>
@@ -309,7 +309,7 @@ export const WithActions: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   and keyboard behavior, setting only what that behavior needs in order to happen
    — a spy, or the data it operates on. A story that sets a prop in order to show
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */

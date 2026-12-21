@@ -3,7 +3,7 @@
 
    Holds every value the look is made of:
 
-     Colour      the brand ramps (primary, secondary, base), the status hues,
+     Color      the brand ramps (primary, secondary, base), the status hues,
                  the decorative tints, and the semantic layer over them, in a light
                  block and a dark one
      Roundness   --radius and the steps derived from it
@@ -172,7 +172,7 @@
      height there is a multiple of it (h-10 is ten). The app's own classes keep
      Tailwind's 0.25rem. */
   --density: 0.219rem;
-  /* Body size, and the ratio between neighbouring type steps. */
+  /* Body size, and the ratio between neighboring type steps. */
   --type-root: 0.9375rem;
   --type-ratio: 1.12;
   /* Body line height, and the amount subtracted from it per step up. */
@@ -300,7 +300,7 @@
   --link-secondary-hover: var(--secondary-strong);
 
   /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
-	   two components can never drift to different greys. */
+	   two components can never drift to different grays. */
   --nav-item: var(--muted);
   --nav-item-hover: var(--text);
   --nav-item-current: var(--accent-strong);
@@ -462,7 +462,7 @@
   --link-secondary-hover: var(--secondary-strong);
 
   /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
-	   two components can never drift to different greys. */
+	   two components can never drift to different grays. */
   --nav-item: var(--muted);
   --nav-item-hover: var(--text);
   --nav-item-current: var(--accent-strong);
@@ -575,7 +575,7 @@
     --link-secondary-hover: var(--secondary-strong);
 
     /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
-			   two components can never drift to different greys. */
+			   two components can never drift to different grays. */
     --nav-item: var(--muted);
     --nav-item-hover: var(--text);
     --nav-item-current: var(--accent-strong);

@@ -3,7 +3,7 @@
 Themeable React components for Tailwind CSS v4, installed into your app as source you own.
 
 - **Yours to change.** Adire's CLI writes each component into your project. There's no package to update and no styles to fight.
-- **One library, any look.** Every component reads its colours, corners, spacing and type from your theme, so switching themes restyles the whole app.
+- **One library, any look.** Every component reads its colors, corners, spacing and type from your theme, so switching themes restyles the whole app.
 - **Any React framework.** Next.js, React Router, Vite or your own setup.
 
 See every component, in every theme, in the [live Storybook](https://adire-ui.vercel.app/).
@@ -39,4 +39,4 @@ pnpm verify      # types, formatting, themes, contrast, build and tests — all 
 
 ## License
 
-[MIT](LICENSE). The icons inside the components come from Lucide; its licence is in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+[MIT](LICENSE). The icons inside the components come from Lucide; its license is in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

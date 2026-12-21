@@ -49,7 +49,7 @@ Components speak one vocabulary, so a word means the same thing everywhere:
 | `variant` (controls)             | `solid`, `soft`, `outline`, `ghost`, `link`                               |
 | `variant` (badges, tags, alerts) | `solid`, `soft`, `outline`                                                |
 
-The theme decides what each word is worth — how round `md` is, what colour `primary` paints — so the same `radius="md"` is squarer in one theme than another.
+The theme decides what each word is worth — how round `md` is, what color `primary` paints — so the same `radius="md"` is squarer in one theme than another.
 
 For a one-off change to a single instance, every component takes `className`. It's merged with `tailwind-merge`, so your class wins over the component's own:
 
@@ -106,7 +106,7 @@ interface StatusPillProps {
 }
 ```
 
-Component-specific word sets have names too, such as `ListFilterSortOrder` and `SwitchLabelPlacement`, and data shapes such as `SwatchKey` (a stored swatch colour) and `DataColumn` (a table column).
+Component-specific word sets have names too, such as `ListFilterSortOrder` and `SwitchLabelPlacement`, and data shapes such as `SwatchKey` (a stored swatch color) and `DataColumn` (a table column).
 
 ## Tables with search, filters and paging
 
@@ -198,7 +198,7 @@ Where server components exist, those that don't need the browser have no `"use c
 
 ## Components that measure their container
 
-`PhotoGrid` lays out its rows from the width of its container, so the container needs a width of its own. A full-width column, or any parent that sets a width, just works. A parent that takes its width from its content — an `inline-block`, or a flex row that centres its children without giving them a width — measures 0, and the grid draws nothing. Give that parent a width, such as `w-full`.
+`PhotoGrid` lays out its rows from the width of its container, so the container needs a width of its own. A full-width column, or any parent that sets a width, just works. A parent that takes its width from its content — an `inline-block`, or a flex row that centers its children without giving them a width — measures 0, and the grid draws nothing. Give that parent a width, such as `w-full`.
 
 ## Accessibility
 
@@ -207,8 +207,8 @@ Accessibility is tested, not assumed:
 - Anything you can click is a native `button`, `a` or `input`, so focus order, Enter and Space, and disabled states come from the browser.
 - Every interactive component has a story that operates it by keyboard alone, and those stories run as tests.
 - Axe runs on every story, and a violation fails the build.
-- No state is shown by colour alone, and every theme's colour pairs are checked for contrast.
-- Right-to-left layouts work throughout.
+- No state is shown by color alone, and every theme's color pairs are checked for contrast.
+- Layouts use start and end rather than left and right, so components follow a right-to-left page. Only `Input` and `InputSelect` have right-to-left stories so far; the rest aren't tested in that direction yet.
 
 ## Icons
 
@@ -220,11 +220,11 @@ Some of these let you use your own icon instead:
 - `DataTable` and `DataGrid` take `empty` to replace their empty panel, icon included.
 - `ListFilterMenu` takes `trigger="text"` to show a text button instead of its icon.
 
-The icons in `PasswordInput`, `SearchInput`, `ThemeToggle` and the copy button in `ErrorState` are fixed. Lucide's licence ships with the repository in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
+The icons in `PasswordInput`, `SearchInput`, `ThemeToggle` and the copy button in `ErrorState` are fixed. Lucide's license ships with the repository in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
 
 ## See each component working
 
-Every component has stories covering its props and states, with a control and description for every prop, in the [live Storybook](https://adire-ui.vercel.app/). You can also run it from the Adire repository with `pnpm storybook`. Its **Foundations** pages show the active theme's colours, type, spacing, shadows and motion, token by token.
+Every component has stories covering its props and states, with a control and description for every prop, in the [live Storybook](https://adire-ui.vercel.app/). You can also run it from the Adire repository with `pnpm storybook`. Its **Foundations** pages show the active theme's colors, type, spacing, shadows and motion, token by token.
 
 ## Next steps
 

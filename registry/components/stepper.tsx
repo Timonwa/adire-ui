@@ -371,7 +371,7 @@ export function Stepper({
                   href={href(step, index)}
                   aria-current={isCurrent ? "step" : undefined}
                   /* flex, so the content sits at the top of a stretched control: a
-									   button centres its own content vertically, which drops the
+									   button centers its own content vertically, which drops the
 									   marker of any step whose words are shorter than its tallest
 									   sibling's out of line with the rest. */
                   className={cn("flex no-underline", FOCUS_RING)}

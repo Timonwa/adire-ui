@@ -45,7 +45,7 @@ export interface UsageMeterProps extends Omit<
   format?: (value: number) => string;
   /**
    * Fraction used at which the bar turns amber, then red. A quota is not a progress
-   * bar: filling up is bad news, and the colour is the first warning most people
+   * bar: filling up is bad news, and the color is the first warning most people
    * get. Pass `false` to keep one tone throughout.
    */
   thresholds?: { warning: number; danger: number } | false;
@@ -58,7 +58,7 @@ export interface UsageMeterProps extends Omit<
 }
 
 /**
- * How much of a quota is spent: a labelled bar with the numbers beside it, which
+ * How much of a quota is spent: a labeled bar with the numbers beside it, which
  * warms to amber and then red as it fills.
  *
  * Renders `role="meter"` rather than a progress bar: a meter reports a level within a
@@ -66,7 +66,7 @@ export interface UsageMeterProps extends Omit<
  * the latter.
  *
  * The numbers are always shown and repeated in `aria-valuetext`, so the state does not
- * depend on the colour.
+ * depend on the color.
  */
 export function UsageMeter({
   value,

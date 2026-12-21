@@ -109,7 +109,7 @@ Import order: React first, then external packages, then internal aliases (`@/lib
 
 ## Styling
 
-- Tailwind CSS v4. Style with tokens only — colours, radii, spacing, shadows and durations come from the theme through utilities like `bg-accent` and `rounded-md`, never raw values.
+- Tailwind CSS v4. Style with tokens only — colors, radii, spacing, shadows and durations come from the theme through utilities like `bg-accent` and `rounded-md`, never raw values.
 - Class names must be written out in full: `"rounded-md"` compiles, `` `rounded-${size}` `` does not. Put per-size or per-variant class maps in `registry/lib/scales.ts` when more than one component uses them.
 - Themes live in `registry/styles/themes/`; `template.css` is the grayscale starting point for a new one. Every theme declares every variable in `registry/styles/theme-variables.json`, which `pnpm build` generates from the themes and the styles install, so `adire check` matches the installed version.
 - Dark mode is attribute-based (`data-mode`), set by `ThemeScript` before first paint, and written as selector blocks: a dark block, its system-dark copy, and the same for high contrast. Don't convert the themes to `light-dark()` — it was ruled out for browser support on 21 December 2026; the data and when to revisit are in #9.
@@ -159,7 +159,7 @@ The library has no data store. It does carry a second, separate registry for Fir
 
 - **What it is**: `@adire-firebase`, cursor-paged twins of `data-table`, `data-grid`, `pagination` and `paged-shared` (plus their `-story` items), for lists paged by Firestore cursor: Previous and Next, no page numbers.
 - **Where it lives**: the manifest is `registry-firebase/registry.json` (with its own `registry-firebase/README.md`). `pnpm build` builds it into `r/firebase/`. The sources sit in `registry/components/` with a `-firebase` suffix: `data-table-firebase.tsx`, `data-grid-firebase.tsx`, `pagination-firebase.tsx`, `paged-firebase-shared.tsx`, and their `.stories.tsx`. Item names drop the suffix (`@adire-firebase/data-table`); the files keep it, in the repo and when installed (`data-table-firebase.tsx`), because they import each other by those names. Apps import them by those names too.
-- **Keep it in sync — every change, both ways.** Any change to `data-table`, `data-grid`, `pagination` or `paged-shared`, or to their stories, is made to the `-firebase` twin in the same commit, and vice versa. They are separate near-copies on purpose; nothing else keeps them aligned. `pagination-firebase` is a rewrite, not a copy, so mirror its behaviour, not its lines.
+- **Keep it in sync — every change, both ways.** Any change to `data-table`, `data-grid`, `pagination` or `paged-shared`, or to their stories, is made to the `-firebase` twin in the same commit, and vice versa. They are separate near-copies on purpose; nothing else keeps them aligned. `pagination-firebase` is a rewrite, not a copy, so mirror its behavior, not its lines.
 - **Dependencies**: Firebase items take shared pieces from `@adire/…` (`cn`, `scales`, `checkbox`…), and never depend on the regular `data-table`, `data-grid`, `pagination` or `paged-shared` — an app would get two tables or two pagers. `tests/registry.test.ts` fails if either registry ships a file twice, if this dependency appears, or if any import (stories included) names a file nothing installs.
 - **Keep it out of the library**: don't mention Firebase in `README.md`, `CONTRIBUTING.md` or `docs/`. It is not part of Adire UI; only `registry-firebase/README.md` documents it. Update that README when the twins change in a way a user would notice.
 
@@ -186,8 +186,8 @@ None — components take their text as props; stories hold the only copy.
 
 ## Testing & Stories
 
-- **Tests** — `tests/` checks the registry contracts (every file shipped, dependencies resolve, `styles.css` imports only what installs beside it, each theme ships only its own file, no item installs the app's stylesheet), stories, themes, tokens, and that every themed class exists in compiled CSS. Components with logic get a `.test.ts` beside them. Prove behaviour with negative checks too, so a broken component can't pass.
-- **Storybook** — CSF3 + TS (`satisfies Meta<…>`, `type Story = StoryObj<typeof meta>`), with `component` and `argTypes`. Titles are `Base/<Group>/<Name>` or `Components/<Group>/<Name>` (Disclosure, Display, Feedback, Forms, Navigation, Overlay). The first story is `Default`; every story has a doc comment. Variation stories go above the `Accessibility` divider, `play`-only behaviour stories below. Use the `scales.ts` ladders (`SIZES`, `TONES`, `RADIUS_STEPS`) instead of writing steps out. A component's story and its `-story` registry item ship in the same change. See `storybook-setup` / `storybook-story-writing`.
+- **Tests** — `tests/` checks the registry contracts (every file shipped, dependencies resolve, `styles.css` imports only what installs beside it, each theme ships only its own file, no item installs the app's stylesheet), stories, themes, tokens, and that every themed class exists in compiled CSS. Components with logic get a `.test.ts` beside them. Prove behavior with negative checks too, so a broken component can't pass.
+- **Storybook** — CSF3 + TS (`satisfies Meta<…>`, `type Story = StoryObj<typeof meta>`), with `component` and `argTypes`. Titles are `Base/<Group>/<Name>` or `Components/<Group>/<Name>` (Disclosure, Display, Feedback, Forms, Navigation, Overlay). The first story is `Default`; every story has a doc comment. Variation stories go above the `Accessibility` divider, `play`-only behavior stories below. Use the `scales.ts` ladders (`SIZES`, `TONES`, `RADIUS_STEPS`) instead of writing steps out. A component's story and its `-story` registry item ship in the same change. See `storybook-setup` / `storybook-story-writing`.
 
 ## Commit Messages
 
@@ -231,7 +231,7 @@ type(scope): subject
 - Mirror data-table / data-grid / pagination / paged-shared changes in their `-firebase` twins (see Data Store)
 - Add `"use client"` only for hooks, context, browser APIs, or an always-rendered event handler; leave it off when a server page must pass a function prop (e.g. `Pagination`'s `href`)
 - Export every type an exported component, prop type or function uses, and name every word-set prop type
-- Build for keyboard and screen readers first: native `button` / `a` / `input`, nothing shown by colour alone
+- Build for keyboard and screen readers first: native `button` / `a` / `input`, nothing shown by color alone
 - Comment the non-obvious why only, in one line by default
 
 ## Documentation

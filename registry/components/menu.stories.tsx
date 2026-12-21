@@ -231,7 +231,7 @@ export const Sides: Story = {
 
 /**
  * Where it sits along that edge. Shown against triggers spread across the row, since
- * against one centred trigger all three alignments look alike.
+ * against one centered trigger all three alignments look alike.
  */
 export const Aligns: Story = {
   render: function Render(args) {
@@ -321,7 +321,7 @@ export const Sizes: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   and keyboard behavior, setting only what that behavior needs in order to happen
    — a spy, or the data it operates on. A story that sets a prop in order to show
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */

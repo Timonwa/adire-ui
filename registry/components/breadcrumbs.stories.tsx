@@ -162,7 +162,7 @@ export const SingleItem: Story = {
 };
 
 /**
- * The links' colour family. Neutral is the usual choice, since a trail is not the
+ * The links' color family. Neutral is the usual choice, since a trail is not the
  * page's subject.
  */
 export const Tones: Story = {
@@ -211,7 +211,7 @@ export const Sizes: Story = {
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behaviour, setting only what that behaviour needs in order to happen
+   and keyboard behavior, setting only what that behavior needs in order to happen
    — a spy, or the data it operates on. A story that sets a prop in order to show
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */

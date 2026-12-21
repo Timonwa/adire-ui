@@ -31,11 +31,11 @@ describe("pageItems", () => {
     }
   });
 
-  it("keeps the current page and its neighbours in the run", () => {
+  it("keeps the current page and its neighbors in the run", () => {
     for (const page of [1, 2, 3, 50, 98, 99, 100]) {
       const items = pageItems(page, 100, 1, 1);
       expect(items, `page ${page}`).toContain(page);
-      /* A neighbour on each side, except at the ends where there is none. */
+      /* A neighbor on each side, except at the ends where there is none. */
       if (page > 1) expect(items, `before ${page}`).toContain(page - 1);
       if (page < 100) expect(items, `after ${page}`).toContain(page + 1);
     }

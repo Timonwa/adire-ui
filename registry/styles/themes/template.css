@@ -2,7 +2,7 @@
 
    Install it, copy it to a name of your own, switch to it with npx adire theme <name>,
    then change values. It runs
-   as-is: a grey app with the library's full behaviour, so every edit shows up
+   as-is: a gray app with the library's full behavior, so every edit shows up
    immediately instead of arriving all at once at the end.
 
    Change things in this order — each group is independent, and the first two do
@@ -26,7 +26,7 @@
    from the seeds; pinning one to a literal takes that step out of the arithmetic.
 
    Run `npx adire check` after editing: it fails on a token you left out and on a
-   colour pair that drops below WCAG AA, or below the high-contrast targets. */
+   color pair that drops below WCAG AA, or below the high-contrast targets. */
 
 /* ============================================================
    Layer 1 — The brand, registered on top of Tailwind. Everything here is
@@ -168,7 +168,7 @@
      height there is a multiple of it (h-10 is ten). The app's own classes keep
      Tailwind's 0.25rem. */
   --density: 0.25rem;
-  /* Body size, and the ratio between neighbouring type steps. */
+  /* Body size, and the ratio between neighboring type steps. */
   --type-root: 1rem;
   --type-ratio: 1.15;
   /* Body line height, and the amount subtracted from it per step up. */
@@ -296,7 +296,7 @@
   --link-secondary-hover: var(--secondary-strong);
 
   /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
-	   two components can never drift to different greys. */
+	   two components can never drift to different grays. */
   --nav-item: var(--muted);
   --nav-item-hover: var(--text);
   --nav-item-current: var(--accent-strong);
@@ -458,7 +458,7 @@
   --link-secondary-hover: var(--secondary-strong);
 
   /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
-	   two components can never drift to different greys. */
+	   two components can never drift to different grays. */
   --nav-item: var(--muted);
   --nav-item-hover: var(--text);
   --nav-item-current: var(--accent-strong);
@@ -571,7 +571,7 @@
     --link-secondary-hover: var(--secondary-strong);
 
     /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
-			   two components can never drift to different greys. */
+			   two components can never drift to different grays. */
     --nav-item: var(--muted);
     --nav-item-hover: var(--text);
     --nav-item-current: var(--accent-strong);
