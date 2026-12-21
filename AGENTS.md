@@ -12,7 +12,7 @@ Adire UI is a themeable React component library for Tailwind CSS v4. Apps instal
 - **Validation**: None.
 - **Auth**: None.
 - **Data store**: None.
-- **Code quality**: Prettier (tabs; spaces in `.md`), `tsc --noEmit`, a CSS check script, and Vitest (unit tests plus Storybook stories run in the browser with Axe).
+- **Code quality**: Prettier (its default settings: two-space indentation), `tsc --noEmit`, a CSS check script, and Vitest (unit tests plus Storybook stories run in the browser with Axe).
 
 Language / framework standards (bucket A — enforced everywhere, detail in the named skills):
 
