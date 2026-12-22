@@ -1,0 +1,16 @@
+{
+  "name": "skeleton",
+  "type": "registry:ui",
+  "title": "Skeleton",
+  "description": "Loading bones over the shimmer utility — text/circle/rect shapes, multi-line text stacks, hidden from assistive tech.",
+  "registryDependencies": [
+    "@adire/cn"
+  ],
+  "files": [
+    {
+      "path": "src/base/skeleton.tsx",
+      "type": "registry:ui",
+      "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\n\nexport type SkeletonShape = \"text\" | \"circle\" | \"rect\";\n\nconst SHAPES: Record<SkeletonShape, string> = {\n  /* Slightly inset so stacked text lines read as lines, not a block. */\n  text: \"h-[1em] w-full rounded-sm\",\n  circle: \"rounded-full\",\n  rect: \"rounded-md\",\n};\n\nexport interface SkeletonProps extends ComponentProps<\"div\"> {\n  shape?: SkeletonShape;\n  /** Text-shape only: renders n stacked lines, the last one shorter. */\n  lines?: number;\n}\n\n/**\n * Loading placeholder over the shimmer utility. Size it with className\n * (w-40 h-24, size-12 for circles); text shape sizes itself to the font.\n * Hidden from screen readers — announce loading on the region (aria-busy),\n * not on every bone.\n */\nexport function Skeleton({\n  shape = \"rect\",\n  lines,\n  className,\n  ...props\n}: SkeletonProps) {\n  if (shape === \"text\" && lines && lines > 1) {\n    return (\n      <div\n        data-slot=\"skeleton\"\n        aria-hidden=\"true\"\n        className={cn(\"space-y-2\", className)}\n        {...props}\n      >\n        {Array.from({ length: lines }, (_, i) => (\n          <div\n            key={i}\n            className={cn(\"skeleton\", SHAPES.text, i === lines - 1 && \"w-4/5\")}\n          />\n        ))}\n      </div>\n    );\n  }\n\n  return (\n    <div\n      data-slot=\"skeleton\"\n      aria-hidden=\"true\"\n      className={cn(\"skeleton\", SHAPES[shape], className)}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ]
+}

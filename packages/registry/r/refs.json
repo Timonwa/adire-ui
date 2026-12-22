@@ -1,0 +1,13 @@
+{
+  "name": "refs",
+  "type": "registry:lib",
+  "title": "refs",
+  "description": "useMergedRefs: one ref for an element that both a component and its caller need.",
+  "files": [
+    {
+      "path": "src/lib/refs.ts",
+      "type": "registry:lib",
+      "content": "import { useMemo, type Ref, type RefCallback } from \"react\";\n\n/**\n * One ref for an element that both a component and its caller need. Keeps one\n * identity while the refs don't change, so React doesn't detach and reattach\n * it on every render.\n */\nexport function useMergedRefs<T>(\n  own: Ref<T> | undefined,\n  caller: Ref<T> | undefined,\n): RefCallback<T> {\n  /* Two named refs, not a rest list: fixed dependencies let the React Compiler and\n     the hooks lint check this, where a spread list has to be waved through. */\n  return useMemo(() => mergeRefs([own, caller]), [own, caller]);\n}\n\nfunction mergeRefs<T>(refs: (Ref<T> | undefined)[]): RefCallback<T> {\n  return (node) => {\n    const cleanups = refs.map((ref) => setRef(ref, node));\n    return () => cleanups.forEach((cleanup) => cleanup());\n  };\n}\n\nfunction setRef<T>(ref: Ref<T> | undefined, node: T | null): () => void {\n  if (typeof ref === \"function\") {\n    const cleanup = ref(node);\n    return typeof cleanup === \"function\" ? cleanup : () => ref(null);\n  }\n  if (ref) ref.current = node;\n  return () => {\n    if (ref) ref.current = null;\n  };\n}\n"
+    }
+  ]
+}

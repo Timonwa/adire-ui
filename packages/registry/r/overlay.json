@@ -1,0 +1,16 @@
+{
+  "name": "overlay",
+  "type": "registry:ui",
+  "title": "Overlay",
+  "description": "Fixed viewport scrim behind modals and drawers — theme-tinted via --overlay, on the z-overlay rung, presentation only.",
+  "registryDependencies": [
+    "@adire/cn"
+  ],
+  "files": [
+    {
+      "path": "src/base/overlay.tsx",
+      "type": "registry:ui",
+      "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\n\nexport type OverlayOpacity = \"light\" | \"medium\" | \"dark\";\n\n/* Layered over the theme's --overlay scrim color, so themes tint the dim. */\nconst OPACITIES: Record<OverlayOpacity, string> = {\n  light: \"opacity-60\",\n  medium: \"opacity-100\",\n  dark: \"opacity-100 brightness-50\",\n};\n\nexport interface OverlayProps extends ComponentProps<\"div\"> {\n  /** Controls render — returns null when false. */\n  visible: boolean;\n  /** Backdrop blur behind the scrim. */\n  blur?: boolean;\n  opacity?: OverlayOpacity;\n}\n\n/**\n * Fixed full-viewport scrim behind modals, dialogs, and drawers. Presentation\n * only — the overlay never carries semantics or focus; the dialog on top owns\n * both. Sits on the z-overlay rung so it can never fight other layers.\n */\nexport function Overlay({\n  visible,\n  blur = true,\n  opacity = \"medium\",\n  className,\n  ...props\n}: OverlayProps) {\n  if (!visible) return null;\n\n  return (\n    <div\n      data-slot=\"overlay\"\n      role=\"presentation\"\n      className={cn(\n        \"fixed inset-0 z-(--z-overlay) bg-overlay motion-safe:animate-fade-in\",\n        blur && \"backdrop-blur-sm\",\n        OPACITIES[opacity],\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ]
+}

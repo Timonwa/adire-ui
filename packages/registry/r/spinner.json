@@ -1,0 +1,17 @@
+{
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "The one loading spinner — current-color by default for embedding; label it (role=status) when standalone.",
+  "registryDependencies": [
+    "@adire/cn",
+    "@adire/scales"
+  ],
+  "files": [
+    {
+      "path": "src/base/spinner.tsx",
+      "type": "registry:ui",
+      "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\nimport type { Size } from \"@/lib/utils/scales\";\n\nexport type SpinnerTone =\n  | \"auto\"\n  | \"primary\"\n  | \"secondary\"\n  | \"neutral\"\n  | \"success\"\n  | \"warning\"\n  | \"danger\"\n  | \"info\";\nexport type SpinnerSize = Size;\n\n/* Local: a spinner is a stroke, so its tone is a text color, and it adds `auto`\n   for the embedded case where the parent already knows the color. */\nconst TONES: Record<SpinnerTone, string> = {\n  auto: \"text-current\",\n  primary: \"text-accent\",\n  secondary: \"text-secondary\",\n  neutral: \"text-muted\",\n  success: \"text-success\",\n  warning: \"text-warning\",\n  danger: \"text-danger\",\n  info: \"text-info\",\n};\n\nconst SIZES: Record<SpinnerSize, string> = {\n  xs: \"size-3\",\n  sm: \"size-4\",\n  md: \"size-5\",\n  lg: \"size-6\",\n  xl: \"size-8\",\n  \"2xl\": \"size-10\",\n  \"3xl\": \"size-12\",\n};\n\nexport interface SpinnerProps extends ComponentProps<\"svg\"> {\n  tone?: SpinnerTone;\n  size?: SpinnerSize;\n  /**\n   * Announce the wait (\"Loading results\") — renders role=\"status\". Omit when\n   * embedded in a component that already announces (aria-busy on a button).\n   */\n  label?: string;\n}\n\n/** The one loading spinner — Button, IconButton, and Select all render this. */\nexport function Spinner({\n  tone = \"auto\",\n  size = \"md\",\n  label,\n  className,\n  ...props\n}: SpinnerProps) {\n  const circle = (\n    <svg\n      data-slot=\"spinner\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      aria-hidden=\"true\"\n      className={cn(\"animate-spin\", TONES[tone], SIZES[size], className)}\n      {...props}\n    >\n      {/* r=9 matches the arc, so track and arc sit on one circle. */}\n      <circle\n        className=\"opacity-25\"\n        cx=\"12\"\n        cy=\"12\"\n        r=\"9\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n      />\n      <path\n        d=\"M21 12a9 9 0 1 1-6.219-8.56\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        strokeLinecap=\"round\"\n      />\n    </svg>\n  );\n\n  if (!label) return circle;\n\n  /* A live region needs a real text node — an aria-label-only SVG region is\n\t   announced inconsistently (NVDA often skips it). */\n  return (\n    <span role=\"status\" className=\"inline-flex\">\n      <span className=\"sr-only\">{label}</span>\n      {circle}\n    </span>\n  );\n}\n"
+    }
+  ]
+}

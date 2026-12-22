@@ -5,7 +5,10 @@ import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const { version } = JSON.parse(
-  readFileSync(new URL("../cli/package.json", import.meta.url), "utf8"),
+  readFileSync(
+    new URL("../packages/cli/package.json", import.meta.url),
+    "utf8",
+  ),
 );
 
 if (version === "0.0.0") {
