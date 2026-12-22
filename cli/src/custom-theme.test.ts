@@ -7,12 +7,10 @@ import { composeTheme } from "./custom-theme.js";
 import type { Preset } from "./preset.js";
 
 const root = join(import.meta.dirname, "..", "..");
-const base = readFileSync(
-  join(root, "registry", "css", "themes", "default.css"),
-  "utf8",
-);
-const style = (name: string) =>
-  readFileSync(join(root, "styles", `${name}.css`), "utf8");
+const read = (path: string) =>
+  readFileSync(path, "utf8").replace(/\r\n/g, "\n");
+const base = read(join(root, "registry", "css", "themes", "default.css"));
+const style = (name: string) => read(join(root, "styles", `${name}.css`));
 const required = JSON.parse(
   readFileSync(join(root, "registry", "css", "theme-variables.json"), "utf8"),
 ) as string[];
