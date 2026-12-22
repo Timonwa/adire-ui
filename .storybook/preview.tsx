@@ -30,7 +30,7 @@ const preview: Preview = {
       },
     },
     theme: {
-      description: "Theme",
+      description: "Theme picker",
       toolbar: {
         title: "Theme",
         icon: "paintbrush",
