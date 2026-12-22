@@ -31,9 +31,11 @@ it("finds a story file for every component", () => {
         file.endsWith(".tsx") &&
         !file.endsWith(".stories.tsx") &&
         /* Shared seams are exercised through the blocks that run on them, and
-				   theme-script has a unit test instead of a visual one. */
+				   theme-script and theme-mode-provider render nothing of their own, so
+				   each has a unit test instead of a visual one. */
         !file.endsWith("-shared.tsx") &&
-        file !== "theme-script.tsx",
+        file !== "theme-script.tsx" &&
+        file !== "theme-mode-provider.tsx",
     ),
   );
   const missing = components.filter(

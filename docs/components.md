@@ -10,14 +10,14 @@ Adire has two tiers. A **base** component is one element, such as a button or an
 
 The table lists every component by group and tier:
 
-| Group      | Base                                                                                                                                  | Components                                                                                                      |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Forms      | Button, Checkbox, DualToggle, IconButton, Input, Label, Radio, Select, SwatchPicker, Switch, Textarea, ThemeModeProvider, ThemeScript | Dropdown, Field, FieldGroup, InputSelect, PasswordInput, RangeSlider, SearchInput, ThemeModeToggle, ThemeToggle |
-| Display    | Avatar, Badge, BulletList, Chip, Gradient, IconBadge, Image, Separator, Tag                                                           | AnnouncementBanner, AvatarGroup, Card, DataGrid, DataTable, PhotoGrid, UsageMeter                               |
-| Feedback   | ProgressBar, Skeleton, Spinner                                                                                                        | Alert, EmptyState, ErrorState, LoadingState, Toast                                                              |
-| Navigation | ExternalLink, Link                                                                                                                    | Breadcrumbs, Pagination, Stepper, TabsNav                                                                       |
-| Overlay    | Overlay                                                                                                                               | Dialog, Drawer, Lightbox, ListFilterMenu, Menu, Modal, Popover, Tooltip                                         |
-| Disclosure | none                                                                                                                                  | Accordion, SegmentedControl, Tabs                                                                               |
+| Group      | Base                                                                                                                                  | Components                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Forms      | Button, Checkbox, DualToggle, IconButton, Input, Label, Radio, Select, SwatchPicker, Switch, Textarea, ThemeModeProvider, ThemeScript | Dropdown, Field, FieldGroup, InputSelect, PasswordInput, RangeSlider, SearchInput, ThemeToggle |
+| Display    | Avatar, Badge, BulletList, Chip, Gradient, IconBadge, Image, Separator, Tag                                                           | AnnouncementBanner, AvatarGroup, Card, DataGrid, DataTable, PhotoGrid, UsageMeter              |
+| Feedback   | ProgressBar, Skeleton, Spinner                                                                                                        | Alert, EmptyState, ErrorState, LoadingState, Toast                                             |
+| Navigation | ExternalLink, Link                                                                                                                    | Breadcrumbs, Pagination, Stepper, TabsNav                                                      |
+| Overlay    | Overlay                                                                                                                               | Dialog, Drawer, Lightbox, ListFilterMenu, Menu, Modal, Popover, Tooltip                        |
+| Disclosure | none                                                                                                                                  | Accordion, SegmentedControl, Tabs                                                              |
 
 A component's install name is its name in kebab-case, such as `data-table` for DataTable and `icon-button` for IconButton.
 
@@ -306,6 +306,10 @@ Components that don't need the browser carry no `"use client"`, so they render o
 ## Components that measure their container
 
 `PhotoGrid` lays out its rows from the width of its container, so the container needs a width of its own. A full-width column, or any parent that sets a width, works. A parent that takes its width from its content measures 0, and the grid draws no photos. An `inline-block` does this, and so does a flex row that centers its children without giving them a width. Give that parent a width, such as `w-full`.
+
+## Page changes with view transitions
+
+A linked `Card` lifts while the pointer is over it. When your app changes the page with a view transition, through `document.startViewTransition` or your router's view transition option, the browser stops reporting the hover until the transition ends. The card holds its lift through the transition, so it doesn't dip and rise under a cursor that hasn't moved. The `hover-lift` and `press-scale` classes, which you can use on your own elements, hold their state the same way.
 
 ## Icons
 

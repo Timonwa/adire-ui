@@ -43,6 +43,7 @@ function makeRegistry(): string {
     "src/base/button.tsx": `/* kept */\nimport { cn } from "@/lib/utils/cn";\nexport const Button = () => null;\n`,
     "src/lib/cn.ts": "export const cn = () => '';\n",
     "src/base/theme-script.tsx": "export const ThemeScript = () => null;\n",
+    "package.json": JSON.stringify({ version: "0.3.0" }),
     "registry.json": JSON.stringify({
       name: "adire",
       items: [
@@ -95,13 +96,8 @@ function makeRegistry(): string {
       ],
     }),
   });
-  buildRegistry({
-    root,
-    manifest: "registry.json",
-    output: "r",
-    release: "0.3.0",
-  });
-  return join(root, "r/0.3.0");
+  buildRegistry({ root, manifest: "registry.json", output: "r" });
+  return join(root, "r");
 }
 
 const registry = makeRegistry();

@@ -25,6 +25,7 @@
     "serve:registry": "pnpm --filter adire-ui serve",
     "changeset": "changeset",
     "release": "node scripts/release.mjs",
+    "version-packages": "changeset version && turbo run build --filter=adire-ui",
     "labels:seed": "node scripts/seed-labels.mjs"
   },
   "devDependencies": {

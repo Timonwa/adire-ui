@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-/* Until Adire's site hosts releases, installs read the built registry from GitHub. */
+/* The release branch holds the latest release, so a merge to main reaches installs only once it's released. */
 export const DEFAULT_REGISTRY =
-  "https://raw.githubusercontent.com/Timonwa/adire-ui/main/packages/registry/r";
+  "https://raw.githubusercontent.com/Timonwa/adire-ui/release/packages/registry/r";
 
 /* Each namespace's folder under the registry base. */
 const NAMESPACES: Record<string, string> = {

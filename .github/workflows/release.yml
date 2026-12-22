@@ -46,9 +46,17 @@ jobs:
         uses: changesets/action@198f833dd7d863100ea6e28967bc9a9fdefadb0a # v2.1.0
         with:
           publish-script: pnpm release
-          version-script: pnpm changeset version
+          version-script: pnpm version-packages
           commit-message: "chore(release): version packages"
           pr-title: "chore(release): version packages"
+
+      # Installs read the registry from the release branch, so it moves only when the components get a new version.
+      - if: contains(steps.changesets.outputs.publishedPackages, '"adire-ui"')
+        run: >-
+          gh api "repos/$GITHUB_REPOSITORY/git/refs/heads/release" -X PATCH -f sha="$GITHUB_SHA"
+          || gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/release -f sha="$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       # GitHub starts no workflow from a PR the workflow token opened or updated,
       # so dispatch CI on the version branch.

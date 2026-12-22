@@ -86,6 +86,49 @@ describe("every themed class the components use", () => {
   });
 });
 
+/** Every CSS file under src/css, themes included: where the theme's tokens are declared. */
+function cssSources(dir: string): string[] {
+  return readdirSync(dir).flatMap((entry) => {
+    const path = join(dir, entry);
+    if (statSync(path).isDirectory()) return cssSources(path);
+    return path.endsWith(".css") ? [path] : [];
+  });
+}
+
+const declared = (prefix: string) =>
+  new Set(
+    cssSources("src/css").flatMap((path) =>
+      [
+        ...readFileSync(path, "utf8").matchAll(
+          new RegExp(`--${prefix}-([a-z0-9]+(?:-[a-z0-9]+)*):`, "g"),
+        ),
+      ].map(([, name = ""]) => name),
+    ),
+  );
+const SIZE_TOKENS = declared("text");
+
+describe("text-* utilities", () => {
+  /* Tailwind makes text-<name> from both --color-<name> and --text-<name>, and the
+     color wins: a size token named like a color sets the text's color instead. */
+  it("never share a name between a color and a font size", () => {
+    const colors = declared("color");
+    expect([...SIZE_TOKENS].filter((name) => colors.has(name))).toEqual([]);
+  });
+
+  it("set a font size for every size token the components use", () => {
+    const wrong: string[] = [];
+    for (const [cls, files] of used) {
+      const name = /(?:^|:)text-([a-z0-9-]+)$/.exec(cls)?.[1];
+      if (!name || !SIZE_TOKENS.has(name) || cls.includes(":")) continue;
+      const start = CSS.indexOf(`${selectorFor(cls)} {`);
+      const body = CSS.slice(start, CSS.indexOf("}", start));
+      if (start === -1 || !body.includes("font-size"))
+        wrong.push(`${cls} (${files[0]?.replace("src/", "")})`);
+    }
+    expect(wrong).toEqual([]);
+  });
+});
+
 describe("the generated token contract", () => {
   it("matches what the theme exposes", () => {
     expect(SEMANTIC_COLORS.length).toBeGreaterThan(60);

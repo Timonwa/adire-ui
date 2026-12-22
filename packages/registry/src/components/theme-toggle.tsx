@@ -4,6 +4,7 @@ import { isValidElement, useId } from "react";
 import type { ReactNode, Ref } from "react";
 import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
+import { useOptionalThemeMode } from "@/ui/base/theme-mode-provider";
 import type { ThemeMode } from "@/ui/base/theme-script";
 import {
   SegmentedControl,
@@ -89,10 +90,7 @@ const ICONS: Record<ThemeMode, ReactNode> = {
   ),
 };
 
-export interface ThemeToggleProps {
-  /** The stored choice — "system" included, not the mode it resolves to. */
-  mode: ThemeMode;
-  onModeChange: (mode: ThemeMode) => void;
+export interface ThemeToggleBaseProps {
   /**
    * The modes on offer, in the order the button cycles through them. Defaults
    * to all three; a product that wants no "follow the OS" passes `["light", "dark"]`.
@@ -120,6 +118,20 @@ export interface ThemeToggleProps {
   ref?: Ref<HTMLElement>;
 }
 
+/**
+ * Pass `mode` and `onModeChange` together to keep the mode yourself, or neither to use
+ * `ThemeModeProvider`'s; the type refuses one without the other.
+ */
+export type ThemeToggleProps = ThemeToggleBaseProps &
+  (
+    | {
+        /** The stored choice — "system" included, not the mode it resolves to. */
+        mode: ThemeMode;
+        onModeChange: (mode: ThemeMode) => void;
+      }
+    | { mode?: never; onModeChange?: never }
+  );
+
 /* The default order the button cycles in: what most people want, then the other, then let go. */
 const DEFAULT_MODES: readonly ThemeMode[] = ["light", "dark", "system"];
 
@@ -146,13 +158,14 @@ function getNodeText(node: ReactNode): string {
 
 /**
  * Light, dark or follow the system, as one radio group — so arrow keys move between
- * them and the choice is announced with its group. It owns no state: the app hands it
- * the stored mode and applies the one handed back (`applyMode` from theme-script), so
- * every toggle on a page agrees with the script that ran before paint.
+ * them and the choice is announced with its group. It owns no state: inside
+ * `ThemeModeProvider` it reads and saves the provider's mode, and an app that keeps the
+ * mode itself passes `mode` and `onModeChange` instead. Either way every toggle on a page
+ * agrees with the script that ran before paint.
  */
 export function ThemeToggle({
-  mode,
-  onModeChange,
+  mode: ownMode,
+  onModeChange: onOwnModeChange,
   modes = DEFAULT_MODES,
   variant = "segmented",
   showLabel = false,
@@ -171,6 +184,18 @@ export function ThemeToggle({
   const text = { ...DEFAULT_LABELS, ...labels };
   /* Unique per toggle: a copy hidden for another breakpoint must not join this radio group. */
   const autoName = useId();
+  const provided = useOptionalThemeMode();
+  if (!(ownMode && onOwnModeChange) && !provided) {
+    throw new Error(
+      "ThemeToggle needs mode and onModeChange, or a <ThemeModeProvider> around it.",
+    );
+  }
+  /* A stored "system" that isn't on offer shows what it resolved to, so the control
+     matches the screen; the first press moves on from there. */
+  const mode =
+    ownMode ??
+    (modes.includes(provided!.mode) ? provided!.mode : provided!.resolvedMode);
+  const onModeChange = onOwnModeChange ?? provided!.setMode;
 
   if (variant === "button") {
     const next = getNextMode(mode, modes);

@@ -132,8 +132,13 @@ export function ThemeModeProvider({
   return <ThemeModeContext value={value}>{children}</ThemeModeContext>;
 }
 
+/** The provider's value, or null outside one: for a part that also works without it. */
+export function useOptionalThemeMode(): ThemeModeContextValue | null {
+  return useContext(ThemeModeContext);
+}
+
 export function useThemeMode(): ThemeModeContextValue {
-  const context = useContext(ThemeModeContext);
+  const context = useOptionalThemeMode();
   if (!context) {
     throw new Error("useThemeMode must be used inside <ThemeModeProvider>");
   }
