@@ -23,7 +23,7 @@
     "check:theme": "pnpm --filter adire build && node cli/dist/index.js check theme registry/styles/themes/*.css",
     "labels:seed": "node scripts/seed-labels.mjs",
     "changeset": "changeset",
-    "release": "pnpm --filter adire build && changeset publish"
+    "release": "node scripts/release.mjs"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
