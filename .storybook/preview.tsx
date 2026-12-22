@@ -4,15 +4,12 @@ import "./preview-themes.css";
 
 /* Dark mode is attribute-driven ([data-mode="dark"] on <html>), so the
    built-in backgrounds addon is disabled — it would fight the token model.
-   The toolbar toggle below drives the attribute instead. */
-const withTheme: Decorator = (Story, context) => {
+   The toolbar toggle below drives the attribute instead. Every story renders
+   in the default theme, the one index.css imports. */
+const withMode: Decorator = (Story, context) => {
   document.documentElement.setAttribute(
     "data-mode",
     context.globals.mode ?? "light",
-  );
-  document.documentElement.setAttribute(
-    "data-theme",
-    context.globals.theme ?? "lilac",
   );
   document.documentElement.style.background = "var(--color-bg)";
   return <Story />;
@@ -29,18 +26,9 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
-    theme: {
-      description: "Theme picker",
-      toolbar: {
-        title: "Theme",
-        icon: "paintbrush",
-        items: ["ember", "lilac", "ocean", "slate", "template"],
-        dynamicTitle: true,
-      },
-    },
   },
-  initialGlobals: { mode: "light", theme: "lilac" },
-  decorators: [withTheme],
+  initialGlobals: { mode: "light" },
+  decorators: [withMode],
   parameters: {
     options: {
       /* Tiers in a fixed order, the groups under them alphabetical, and stories
@@ -51,7 +39,15 @@ const preview: Preview = {
       storySort: {
         order: [
           "Foundations",
-          ["Colors", "Typography", "Prose", "Spacing", "Elevation", "Motion"],
+          [
+            "Styles",
+            "Colors",
+            "Typography",
+            "Prose",
+            "Spacing",
+            "Elevation",
+            "Motion",
+          ],
           "Base",
           [
             "Disclosure",

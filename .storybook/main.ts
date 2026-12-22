@@ -15,7 +15,7 @@ const config: StorybookConfig = {
   framework: "@storybook/react-vite",
   // Stories are colocated beside each component; the sidebar comes from titles.
   // The second entry documents the library rather than a component: it leans on
-  // Storybook-only scaffolding ([data-theme] scoping), so it never ships.
+  // Storybook-only scaffolding ([data-style] scoping), so it never ships.
   stories: ["../registry/**/*.stories.@(ts|tsx)", "./*.stories.@(ts|tsx)"],
   addons: [
     "@storybook/addon-a11y",

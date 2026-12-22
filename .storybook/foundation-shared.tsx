@@ -14,11 +14,11 @@ export function useResolvedStyle<TElement extends Element = HTMLDivElement>(
     const read = () =>
       setValue(getComputedStyle(element).getPropertyValue(property));
     read();
-    /* The mode and theme toolbars flip attributes on <html>; re-read when they do. */
+    /* The mode toolbar flips an attribute on <html>; re-read when it does. */
     const observer = new MutationObserver(read);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-mode", "data-theme"],
+      attributeFilter: ["data-mode"],
     });
     return () => observer.disconnect();
   }, [property]);

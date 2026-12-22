@@ -2,71 +2,90 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-/* The generated preview stylesheet is what lets one page render all four themes, and
-   it fails silently: a token left out of a theme scope keeps whatever <html> resolved,
-   so a column shows a neighbor's color and everything still compiles and passes. Both
-   bugs this catches shipped that way — the @theme inline aliases were left at :root, and
-   the dark rule matched only a column carrying data-mode itself. */
+/* The generated preview stylesheet is what lets the Foundations Styles page render
+   every style at once, and it fails silently: a token left out of a style's scope
+   keeps the default theme's value, so a column shows Soft's corners or shadows under
+   another style's name and everything still compiles and passes. */
 
-const THEMES_DIR = "registry/styles/themes";
+const STYLES_DIR = "styles";
 const GENERATED = ".storybook/preview-themes.css";
 
 const css = readFileSync(GENERATED, "utf8");
-const themes = readdirSync(THEMES_DIR)
+const styles = readdirSync(STYLES_DIR)
   .filter((file) => file.endsWith(".css"))
   .map((file) => file.replace(".css", ""));
 
-/** Every custom property a rule declares, by name. */
+/** Every custom property a block declares, by name, comments skipped. */
 function names(block: string): string[] {
-  return [...block.matchAll(/(--[a-z0-9-]+):\s*[^;]+;/g)].map(
-    ([, name = ""]) => name,
-  );
+  return [
+    ...block
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .matchAll(/(--[a-z0-9-]+):\s*[^;{}]+;/g),
+  ].map(([, name = ""]) => name);
 }
 
-/** The body of the first rule in the generated file whose selector list starts with `selector`. */
-function ruleBody(selector: string): string {
-  const at = css.indexOf(selector);
+/** The body of the generated rule for one style, or "" when there is none. */
+function scope(style: string): string {
+  const at = css.indexOf(`[data-style="${style}"] {`);
   if (at < 0) return "";
   const open = css.indexOf("{", at);
-  return open < 0 ? "" : css.slice(open, css.indexOf("}", open));
+  return css.slice(open, css.indexOf("}", open));
 }
 
-describe("the generated theme stylesheet", () => {
-  it("covers every theme", () => {
-    expect(themes.length).toBeGreaterThanOrEqual(4);
-    for (const theme of themes) {
-      expect(css, theme).toContain(`[data-theme="${theme}"]`);
+/** The value one scope gives a token. */
+function value(style: string, token: string): string | undefined {
+  return scope(style)
+    .match(new RegExp(`${token}:\\s*([^;]+);`))?.[1]
+    ?.trim();
+}
+
+describe("the generated style stylesheet", () => {
+  it("scopes every style", () => {
+    expect(styles).toContain("soft");
+    expect(styles.length).toBeGreaterThanOrEqual(2);
+    for (const style of styles) {
+      expect(scope(style), style).not.toBe("");
     }
+    /* Nothing but style scopes: the per-theme scopes served a picker that is gone. */
+    expect(css).not.toContain("[data-theme");
+    expect(css.match(/\[data-style="/g)?.length).toBe(styles.length);
   });
 
-  it("re-declares every token each theme owns inside that theme's scope", () => {
+  it("re-declares every token each style owns inside that style's scope", () => {
     const missing: string[] = [];
-    for (const theme of themes) {
-      const source = readFileSync(join(THEMES_DIR, `${theme}.css`), "utf8");
-      const scope = names(ruleBody(`[data-theme="${theme}"] `));
+    for (const style of styles) {
+      const source = readFileSync(join(STYLES_DIR, `${style}.css`), "utf8");
+      const declared = names(scope(style));
       for (const token of new Set(names(source))) {
-        if (!scope.includes(token)) missing.push(`${theme}: ${token}`);
+        if (!declared.includes(token)) missing.push(`${style}: ${token}`);
       }
     }
     expect(missing).toEqual([]);
   });
 
-  it("matches a dark column whether the attribute is on it or on an ancestor", () => {
-    /* The toolbar puts data-mode on <html> while a comparison story puts data-theme
-		   on each column, so the descendant form is the one that matches there. */
-    for (const theme of themes) {
-      expect(css, theme).toContain(`[data-theme="${theme}"][data-mode="dark"]`);
-      expect(css, theme).toContain(
-        `[data-mode="dark"] [data-theme="${theme}"]`,
-      );
+  it("carries each style's own values, not another style's", () => {
+    for (const style of styles) {
+      const source = readFileSync(join(STYLES_DIR, `${style}.css`), "utf8");
+      const radius = source.match(/--radius:\s*([^;]+);/)?.[1]?.trim();
+      expect(value(style, "--radius"), style).toBe(radius);
+    }
+    /* Two styles with one radius would mean the scopes were copied, not generated. */
+    expect(value("soft", "--radius")).not.toBe(value("bold", "--radius"));
+  });
+
+  it("re-declares the theme tokens built from style seeds", () => {
+    /* --elevation-2 lives in the theme, not the style, but reads --depth-y; left
+		   out, every column would draw the default theme's shadow. The shadow utility
+		   reaches it through --shadow-2, so the chain has to be there too. */
+    for (const style of styles) {
+      expect(value(style, "--elevation-2"), style).toContain("var(--depth-y)");
+      expect(value(style, "--shadow-2"), style).toBe("var(--elevation-2)");
     }
   });
 
-  it("leaves the aliases as indirections rather than resolved values", () => {
-    /* `--color-x: var(--x)` is what makes a scope re-resolve; a literal here would
-		   mean the generator had flattened the value and frozen one theme's color. */
-    const scope = ruleBody(`[data-theme="${themes[0]}"] `);
-    const alias = scope.match(/--color-border-strong:\s*([^;]+);/)?.[1];
-    expect(alias?.trim()).toBe("var(--border-strong)");
+  it("leaves derived steps as indirections rather than resolved values", () => {
+    /* A literal here would mean the generator had flattened the value and frozen
+		   one style's radius into every scope. */
+    expect(value(styles[0] ?? "", "--radius-md")).toBe("var(--radius)");
   });
 });
