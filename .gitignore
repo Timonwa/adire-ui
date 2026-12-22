@@ -14,3 +14,6 @@ packages/cli/dist/
 
 # Agent working copies (subagents run in their own checkout here)
 .claude/worktrees/
+
+# Turborepo cache
+.turbo/

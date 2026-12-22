@@ -1,0 +1,31 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "tui",
+  "globalPassThroughEnv": ["CI", "PLAYWRIGHT_BROWSERS_PATH"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": [
+        "dist/**",
+        "r/**",
+        "tokens/**",
+        "src/css/themes/**",
+        "src/css/theme-variables.json"
+      ]
+    },
+    "build-storybook": {
+      "dependsOn": ["^build"],
+      "env": ["VERCEL_ENV"],
+      "outputs": ["storybook-static/**"]
+    },
+    "transit": { "dependsOn": ["^transit"] },
+    "typecheck": { "dependsOn": ["transit"] },
+    "check:css": {},
+    "check:theme": { "dependsOn": ["^build"] },
+    "check:contrast": { "dependsOn": ["^build"] },
+    "test": { "dependsOn": ["^build", "build"], "outputs": [] },
+    "test:coverage": { "dependsOn": ["^build"], "outputs": ["coverage/**"] },
+    "storybook": { "cache": false, "persistent": true },
+    "serve": { "cache": false, "persistent": true }
+  }
+}

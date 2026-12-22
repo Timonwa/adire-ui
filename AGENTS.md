@@ -6,7 +6,7 @@ The CLI is published on npm as `adire` and installs from `https://raw.githubuser
 
 ## Commands
 
-The repo is a pnpm 11 workspace (pinned through Corepack) on Node 22 or later, with three packages: the registry in `packages/registry/` (`adire-ui`), the CLI in `packages/cli/` (`adire`) and Storybook in `apps/storybook/` (`@adire/storybook`). Each has a short `AGENTS.md` with its own commands and tests; the rules are all here. Run these from the root:
+The repo is a pnpm 11 workspace (pinned through Corepack) on Node 22 or later, with three packages: the registry in `packages/registry/` (`adire-ui`), the CLI in `packages/cli/` (`adire`) and Storybook in `apps/storybook/` (`@adire/storybook`). Each has a short `AGENTS.md` with its own commands and tests; the rules are all here. The root commands run each package's scripts through Turborepo (`turbo.json`), in dependency order and cached, so a repeat run with nothing changed is instant. Run these from the root:
 
 ```bash
 pnpm install          # install dependencies
