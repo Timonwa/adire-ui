@@ -2,7 +2,7 @@
   "name": "theme-script",
   "type": "registry:ui",
   "title": "Theme script",
-  "description": "Sets [data-mode] before first paint so dark-mode visitors never see a white flash; ships applyThemeMode for the runtime toggle.",
+  "description": "Sets [data-mode] before first paint so dark-mode visitors never see a white flash; ships applyMode for the runtime toggle.",
   "registryDependencies": [],
   "files": [
     {

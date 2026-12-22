@@ -2,7 +2,7 @@
   "name": "theme-slate",
   "type": "registry:item",
   "title": "Theme: Slate",
-  "description": "Quiet and dense: cool slate on gray neutrals, small corners, the tightest spacing, a neutral grotesque. Installs the stylesheet structure and points themes.css at themes/slate.css.",
+  "description": "Cool slate on gray neutrals, with small corners and tight spacing. Installs with the stylesheet, and `adire theme slate` makes it the active theme in styles.css.",
   "registryDependencies": [
     "@adire/styles"
   ],

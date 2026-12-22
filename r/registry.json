@@ -50,7 +50,7 @@
       "name": "theme-template",
       "type": "registry:item",
       "title": "Theme: Template",
-      "description": "A working neutral to build your own theme from — gray ramps, mid-scale seeds, every token a theme must declare. Rename it, point themes.css at it, change values.",
+      "description": "A working neutral to build your own theme from — gray ramps, mid-scale seeds, every token a theme must declare. Copy it under a new name, change its values, and make it active with `adire theme <name>`.",
       "registryDependencies": [
         "@adire/styles"
       ],
@@ -65,7 +65,7 @@
       "name": "theme-lilac",
       "type": "registry:item",
       "title": "Theme: Lilac",
-      "description": "Soft and crafted: muted purple on lilac neutrals, round corners, roomy spacing, a serif display face. Installs the stylesheet structure and points themes.css at themes/lilac.css.",
+      "description": "Muted purple on lilac neutrals, with round corners and roomy spacing. Installs with the stylesheet, and `adire theme lilac` makes it the active theme in styles.css.",
       "registryDependencies": [
         "@adire/styles"
       ],
@@ -80,7 +80,7 @@
       "name": "theme-ocean",
       "type": "registry:item",
       "title": "Theme: Ocean",
-      "description": "Crisp and technical: cool teal on sea-glass neutrals, tight corners, compact spacing, one grotesque face throughout. Installs the stylesheet structure and points themes.css at themes/ocean.css.",
+      "description": "Cool teal on sea-glass neutrals, with tight corners and compact spacing. Installs with the stylesheet, and `adire theme ocean` makes it the active theme in styles.css.",
       "registryDependencies": [
         "@adire/styles"
       ],
@@ -95,7 +95,7 @@
       "name": "theme-ember",
       "type": "registry:item",
       "title": "Theme: Ember",
-      "description": "Bold and editorial: warm rust on sand neutrals, near-square corners, dense spacing, a high-contrast display face. Installs the stylesheet structure and points themes.css at themes/ember.css.",
+      "description": "Warm rust on sand neutrals, with near-square corners and dense spacing. Installs with the stylesheet, and `adire theme ember` makes it the active theme in styles.css.",
       "registryDependencies": [
         "@adire/styles"
       ],
@@ -110,7 +110,7 @@
       "name": "theme-slate",
       "type": "registry:item",
       "title": "Theme: Slate",
-      "description": "Quiet and dense: cool slate on gray neutrals, small corners, the tightest spacing, a neutral grotesque. Installs the stylesheet structure and points themes.css at themes/slate.css.",
+      "description": "Cool slate on gray neutrals, with small corners and tight spacing. Installs with the stylesheet, and `adire theme slate` makes it the active theme in styles.css.",
       "registryDependencies": [
         "@adire/styles"
       ],
@@ -564,7 +564,7 @@
       "name": "theme-script",
       "type": "registry:ui",
       "title": "Theme script",
-      "description": "Sets [data-mode] before first paint so dark-mode visitors never see a white flash; ships applyThemeMode for the runtime toggle.",
+      "description": "Sets [data-mode] before first paint so dark-mode visitors never see a white flash; ships applyMode for the runtime toggle.",
       "registryDependencies": [],
       "files": [
         {

@@ -2,7 +2,7 @@
   "name": "theme-lilac",
   "type": "registry:item",
   "title": "Theme: Lilac",
-  "description": "Soft and crafted: muted purple on lilac neutrals, round corners, roomy spacing, a serif display face. Installs the stylesheet structure and points themes.css at themes/lilac.css.",
+  "description": "Muted purple on lilac neutrals, with round corners and roomy spacing. Installs with the stylesheet, and `adire theme lilac` makes it the active theme in styles.css.",
   "registryDependencies": [
     "@adire/styles"
   ],
