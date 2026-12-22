@@ -10,14 +10,14 @@ Adire has two tiers. A **base** component is one element, such as a button or an
 
 The table lists every component by group and tier:
 
-| Group      | Base                                                                                                                                  | Components                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Forms      | Button, Checkbox, DualToggle, IconButton, Input, Label, Radio, Select, SwatchPicker, Switch, Textarea, ThemeModeProvider, ThemeScript | Dropdown, Field, FieldGroup, InputSelect, PasswordInput, RangeSlider, SearchInput, ThemeToggle |
-| Display    | Avatar, Badge, BulletList, Chip, Gradient, IconBadge, Image, Separator, Tag                                                           | AnnouncementBanner, AvatarGroup, Card, DataGrid, DataTable, PhotoGrid, UsageMeter              |
-| Feedback   | ProgressBar, Skeleton, Spinner                                                                                                        | Alert, EmptyState, ErrorState, LoadingState, Toast                                             |
-| Navigation | ExternalLink, Link                                                                                                                    | Breadcrumbs, Pagination, Stepper, TabsNav                                                      |
-| Overlay    | Overlay                                                                                                                               | Dialog, Drawer, Lightbox, ListFilterMenu, Menu, Modal, Popover, Tooltip                        |
-| Disclosure | none                                                                                                                                  | Accordion, SegmentedControl, Tabs                                                              |
+| Group      | Base                                                                                                                                        | Components                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Forms      | Button, Checkbox, DualToggle, IconButton, Input, Label, NativeSelect, Radio, SwatchPicker, Switch, Textarea, ThemeModeProvider, ThemeScript | Field, FieldGroup, InputSelect, PasswordInput, RangeSlider, SearchInput, Select, ThemeToggle |
+| Display    | Avatar, Badge, BulletList, Chip, Gradient, IconBadge, Image, Separator, Tag                                                                 | AnnouncementBanner, AvatarGroup, Card, DataGrid, DataTable, PhotoGrid, UsageMeter            |
+| Feedback   | ProgressBar, Skeleton, Spinner                                                                                                              | Alert, EmptyState, ErrorState, LoadingState, Toast                                           |
+| Navigation | ExternalLink, Link                                                                                                                          | Breadcrumbs, Pagination, Stepper, TabsNav                                                    |
+| Overlay    | Overlay                                                                                                                                     | Dialog, Drawer, Lightbox, ListFilterMenu, Menu, Modal, Popover, Tooltip                      |
+| Disclosure | none                                                                                                                                        | Accordion, SegmentedControl, Tabs                                                            |
 
 A component's install name is its name in kebab-case, such as `data-table` for DataTable and `icon-button` for IconButton.
 
@@ -99,7 +99,7 @@ To change every instance, change the theme instead; see [Theming](theming.md).
 
 ## Reach the element with ref
 
-Components take `ref`, as React 19 passes it, so you can focus a field after a failed submit, scroll to a card or give an input to a form library. The ref lands on the element you'd expect: the `<input>` in `Input`, the `<dialog>` in `Dialog`, the trigger button in `Dropdown`. Where a component could mean more than one element, the prop's description says which.
+Components take `ref`, as React 19 passes it, so you can focus a field after a failed submit, scroll to a card or give an input to a form library. The ref lands on the element you'd expect: the `<input>` in `Input`, the `<dialog>` in `Dialog`, the field button in `Select`. Where a component could mean more than one element, the prop's description says which.
 
 ```tsx
 import { useRef } from "react";
@@ -165,7 +165,31 @@ Word sets that belong to one component have names too, such as `SwitchLabelPlace
 
 Adire's form controls work in a plain `<form>` and with any form library, without depending on one. They take the props forms rely on, such as `name`, `value` or `defaultValue`, a change callback, `disabled`, `required` and `ref`. `Input`, `Field` and the other fields take `error` for the message, which also sets `aria-invalid`.
 
-Some controls aren't a native element, such as `Dropdown`, `RangeSlider` and `SwatchPicker`. Give one a `name`, and it renders a hidden input, so its value is submitted with the form and readable through `FormData`.
+Some controls aren't a native element, such as `Select`, `RangeSlider` and `SwatchPicker`. Give one a `name`, and it renders a hidden native control, so its value is submitted with the form and readable through `FormData`.
+
+### Choose between Select and NativeSelect
+
+Both pick one value in a form, with the same label, description, error and sizes, so the two line up in one form row:
+
+- `Select` draws its open list from your theme, so it looks the same on every system. Its options can carry icons and descriptions and sit under group headings. It follows the reader's keyboard as a native select does, and `required`, autofill and a form reset work through a hidden native select.
+- `NativeSelect` is the browser's own `<select>`, with your theme on the closed field. The open list is the system's, which on a phone is its own picker.
+
+`Select` takes its options as data and reports the chosen value:
+
+```tsx
+<Select
+  label="Dye"
+  name="dye"
+  options={[
+    { value: "indigo", label: "Indigo" },
+    { value: "camwood", label: "Camwood" },
+  ]}
+  defaultValue="indigo"
+  onValueChange={(dye) => console.log(dye)}
+/>
+```
+
+Pass `value` instead of `defaultValue` to keep the choice yourself. To run an action rather than pick a value, such as Edit or Delete, use `Menu`.
 
 ## Links and images
 

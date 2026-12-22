@@ -47,7 +47,7 @@ export interface FieldProps extends Omit<ComponentProps<"div">, "children"> {
 
 /**
  * Wires a label, a description and an error to a control that does not carry them
- * itself — our Dropdown, a third-party editor, anything custom. It generates the ids, points
+ * itself — our Select, a third-party editor, anything custom. It generates the ids, points
  * `aria-describedby` at whichever lines are showing, and sets `aria-invalid` when
  * there is an error.
  *

@@ -1,0 +1,690 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { createRef, useState, type ReactNode } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { NativeSelect } from "@/ui/base/native-select";
+import { Select, type SelectOption } from "@/ui/components/select";
+import { SIZES } from "@/lib/utils/scales";
+
+const DYES: SelectOption[] = [
+  { value: "indigo", label: "Indigo" },
+  { value: "camwood", label: "Camwood" },
+  { value: "kola", label: "Kola nut" },
+  { value: "turmeric", label: "Turmeric" },
+];
+
+/* Lucide paths, inlined — the package is never a dependency. Sized in em so an icon
+   tracks the option's text at every size step. */
+function Icon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{ width: "1.1em", height: "1.1em" }}
+    >
+      {children}
+    </svg>
+  );
+}
+
+const meta = {
+  title: "Components/Forms/Select",
+  component: Select,
+  args: {
+    options: DYES,
+    label: "Dye",
+    defaultValue: "indigo",
+    size: "md",
+    onValueChange: fn(),
+  },
+  argTypes: {
+    options: { control: false },
+    value: {
+      control: false,
+      description: "The chosen value, when the app keeps it",
+    },
+    defaultValue: {
+      control: "text",
+      description: "The starting value, and what a form reset returns to",
+    },
+    onValueChange: { control: false },
+    description: { control: "text", description: "Muted helper line" },
+    error: { control: "text", description: "Error message under the field" },
+    required: { control: "boolean" },
+    loading: { control: "boolean", description: "Options still arriving" },
+    label: {
+      control: "text",
+      description: "Visible label, or pass aria-label instead",
+    },
+    placeholder: { control: "text" },
+    size: {
+      control: "select",
+      options: [...SIZES],
+    },
+    maxHeight: { control: "text" },
+    disabled: { control: "boolean" },
+  },
+  parameters: { layout: "padded" },
+} satisfies Meta<typeof Select>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** A form field with a list drawn from the theme: the chosen value shows in the field. */
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    await expect(field).toHaveTextContent("Indigo");
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+/** Nothing chosen yet: the placeholder stands in, and reads as muted. */
+export const Placeholder: Story = {
+  args: { defaultValue: undefined, placeholder: "Choose a dye…" },
+};
+
+/** A helper line under the field, read with it by screen readers. */
+export const WithDescription: Story = {
+  args: { description: "The dye the cloth goes into first." },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("combobox", { name: "Dye" }),
+    ).toHaveAccessibleDescription("The dye the cloth goes into first.");
+  },
+};
+
+/** An error marks the field invalid and reads after the description. */
+export const WithError: Story = {
+  args: {
+    defaultValue: undefined,
+    error: "Choose the dye before you start the batch.",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription(
+      "Choose the dye before you start the batch.",
+    );
+  },
+};
+
+/** Required: the asterisk is for the eye, `aria-required` is what is announced. */
+export const Required: Story = {
+  args: { required: true, defaultValue: undefined },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("combobox", { name: "Dye" })).toHaveAttribute(
+      "aria-required",
+      "true",
+    );
+  },
+};
+
+/** Options still arriving: the field stays focusable and busy, and won't open. */
+export const Loading: Story = {
+  args: { loading: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    await expect(field).toHaveAttribute("aria-busy", "true");
+    await userEvent.click(field);
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+/** Choosing reports the value, shows it in the field and closes the list. */
+export const Choosing: Story = {
+  args: { onValueChange: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    await userEvent.click(field);
+    await userEvent.click(canvas.getByRole("option", { name: "Kola nut" }));
+    await expect(args.onValueChange).toHaveBeenCalledWith("kola");
+    await expect(field).toHaveTextContent("Kola nut");
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+/** Kept by the app: with `value`, the field shows the app's state. */
+export const KeptByTheApp: Story = {
+  render: function Render(args) {
+    const [value, setValue] = useState("camwood");
+    return (
+      <div style={{ display: "grid", gap: "0.75rem" }}>
+        <Select
+          {...args}
+          defaultValue={undefined}
+          value={value}
+          onValueChange={setValue}
+        />
+        <p className="text-muted text-sm">{`Dyeing in ${value}`}</p>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("combobox", { name: "Dye" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Turmeric" }));
+    await waitFor(() =>
+      expect(canvas.getByText("Dyeing in turmeric")).toBeVisible(),
+    );
+  },
+};
+
+/** The chosen option is ticked and marked `aria-selected`, not by color alone. */
+export const SelectedIsMarked: Story = {
+  args: { defaultValue: "kola" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("combobox"));
+    const option = canvas.getByRole("option", { name: "Kola nut" });
+    await expect(option).toHaveAttribute("aria-selected", "true");
+  },
+};
+
+/** Options under headings, as `optgroup` groups them in a native select. */
+export const WithGroups: Story = {
+  args: {
+    label: "Cloth",
+    defaultValue: "eleko",
+    options: [
+      {
+        label: "Starch resist",
+        options: [
+          { value: "eleko", label: "Eleko" },
+          { value: "stencil", label: "Stencilled eleko" },
+        ],
+      },
+      {
+        label: "Tied and stitched",
+        options: [
+          { value: "oniko", label: "Oniko" },
+          { value: "alabere", label: "Alabere" },
+        ],
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("combobox", { name: "Cloth" }));
+    const group = canvas.getByRole("group", { name: "Tied and stitched" });
+    await waitFor(() =>
+      expect(
+        within(group).getByRole("option", { name: "Alabere" }),
+      ).toBeVisible(),
+    );
+  },
+};
+
+/**
+ * Descriptions and icons ride along when a label alone is too thin. Shown open: both
+ * live inside the options, so a closed field shows neither.
+ */
+export const WithIconsAndDescriptions: Story = {
+  args: {
+    label: "Who sees the pattern",
+    defaultValue: "market",
+    options: [
+      {
+        value: "private",
+        label: "Only me",
+        description: "Kept in your workshop",
+        icon: (
+          <Icon>
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </Icon>
+        ),
+      },
+      {
+        value: "market",
+        label: "The market",
+        description: "Every dyer in the cooperative",
+        icon: (
+          <Icon>
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          </Icon>
+        ),
+      },
+      {
+        value: "public",
+        label: "Anyone",
+        description: "Anyone with the link",
+        icon: (
+          <Icon>
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+            <path d="M2 12h20" />
+          </Icon>
+        ),
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("combobox", { name: "Who sees the pattern" }),
+    );
+    await waitFor(() =>
+      expect(canvas.getByText("Every dyer in the cooperative")).toBeVisible(),
+    );
+  },
+};
+
+/** A disabled option is announced as disabled and refuses selection. */
+export const WithDisabledOption: Story = {
+  args: {
+    options: [
+      ...DYES.slice(0, 2),
+      { value: "kola", label: "Kola nut", disabled: true },
+    ],
+    onValueChange: fn(),
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("combobox"));
+    const disabled = canvas.getByRole("option", { name: "Kola nut" });
+    await expect(disabled).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(disabled);
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+  },
+};
+
+/** Named by `aria-label` where the surrounding text already says what it is. */
+export const NamedByAriaLabel: Story = {
+  args: { label: undefined, "aria-label": "Rows per page" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("combobox", { name: "Rows per page" }),
+      ).toBeVisible(),
+    );
+  },
+};
+
+/** Every size step, on the same ladder as NativeSelect and Input. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem", maxWidth: "20rem" }}>
+      {SIZES.map((size) => (
+        <Select {...args} key={size} size={size} label={`Size ${size}`} />
+      ))}
+    </div>
+  ),
+};
+
+/**
+ * The list's scroll cap. A long list stops at this height and scrolls inside itself,
+ * rather than running past the bottom of the window.
+ */
+export const CappedHeight: Story = {
+  args: {
+    maxHeight: "10rem",
+    defaultValue: "bolt-1",
+    options: Array.from({ length: 20 }, (_, index) => ({
+      value: `bolt-${index + 1}`,
+      label: `Bolt ${index + 1}`,
+    })),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("combobox", { name: "Dye" }));
+    const list = canvas.getByRole("listbox");
+    /* Capped, and scrollable rather than clipped. */
+    await expect(list.getBoundingClientRect().height).toBeLessThanOrEqual(161);
+    await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+  },
+};
+
+/** Not openable, with the current choice still readable. */
+export const Disabled: Story = {
+  args: { disabled: true },
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behavior, setting only what that behavior needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * The select-only combobox pattern: focus never leaves the field, which points at the
+ * active option through `aria-activedescendant`.
+ */
+export const KeyboardOpensAndMoves: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox");
+    field.focus();
+
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(field).toHaveAttribute("aria-expanded", "true");
+    /* Opens on the chosen option, not at the top of the list. */
+    await expect(field).toHaveAttribute(
+      "aria-activedescendant",
+      canvas.getByRole("option", { name: "Indigo" }).id,
+    );
+
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(field).toHaveAttribute(
+      "aria-activedescendant",
+      canvas.getByRole("option", { name: "Camwood" }).id,
+    );
+    await expect(field).toHaveFocus();
+  },
+};
+
+/** Home and End jump to the ends of the list. */
+export const KeyboardJumpsToEnds: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox");
+    field.focus();
+    await userEvent.keyboard("{ArrowDown}{Home}");
+    await expect(field).toHaveAttribute(
+      "aria-activedescendant",
+      canvas.getByRole("option", { name: "Indigo" }).id,
+    );
+    await userEvent.keyboard("{End}");
+    await expect(field).toHaveAttribute(
+      "aria-activedescendant",
+      canvas.getByRole("option", { name: "Turmeric" }).id,
+    );
+  },
+};
+
+/** Enter chooses the active option; so does Space. */
+export const KeyboardChooses: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox");
+    field.focus();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+    await expect(args.onValueChange).toHaveBeenCalledWith("camwood");
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+/** Escape closes without choosing, and focus is still on the field. */
+export const KeyboardEscapeCloses: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox");
+    field.focus();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Escape}");
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+    await expect(field).toHaveFocus();
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+  },
+};
+
+/** Typing in the open list jumps to a label. */
+export const KeyboardTypeaheadJumps: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox");
+    field.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await userEvent.keyboard("tu");
+    await expect(field).toHaveAttribute(
+      "aria-activedescendant",
+      canvas.getByRole("option", { name: "Turmeric" }).id,
+    );
+  },
+};
+
+/** Typing on the closed field opens the list on the first match, without choosing it. */
+export const TypingOnTheClosedFieldOpensOnTheMatch: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox");
+    field.focus();
+    await userEvent.keyboard("k");
+    await expect(field).toHaveAttribute("aria-expanded", "true");
+    await expect(field).toHaveAttribute(
+      "aria-activedescendant",
+      canvas.getByRole("option", { name: "Kola nut" }).id,
+    );
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+  },
+};
+
+/** A disabled option is stepped over, never landed on. */
+export const KeyboardSkipsDisabled: Story = {
+  args: {
+    options: [
+      { value: "indigo", label: "Indigo" },
+      { value: "camwood", label: "Camwood", disabled: true },
+      { value: "kola", label: "Kola nut" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox");
+    field.focus();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+    await expect(field).toHaveAttribute(
+      "aria-activedescendant",
+      canvas.getByRole("option", { name: "Kola nut" }).id,
+    );
+  },
+};
+
+/** The list opens under the field and is at least as wide as it. */
+export const ListMatchesTheFieldWidth: Story = {
+  render: (args) => (
+    <div style={{ width: "28rem" }}>
+      <Select {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    await userEvent.click(field);
+    const list = canvas.getByRole("listbox");
+    await waitFor(() => {
+      const [fieldBox, listBox] = [
+        field.getBoundingClientRect(),
+        list.getBoundingClientRect(),
+      ];
+      expect(listBox.width).toBeGreaterThanOrEqual(fieldBox.width - 1);
+      expect(listBox.top).toBeGreaterThan(fieldBox.bottom - 1);
+    });
+  },
+};
+
+/**
+ * Beside a NativeSelect at the same size: same height, border, surface, label and
+ * chevron, so the two can sit in one form row.
+ */
+export const MatchesTheNativeSelect: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", alignItems: "flex-end", gap: "1rem" }}>
+      <Select {...args} label="Select" />
+      <NativeSelect label="NativeSelect" size={args.size}>
+        <option>Indigo</option>
+        <option>Camwood</option>
+      </NativeSelect>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [custom, native] = [
+      canvas.getByRole("combobox", { name: "Select" }),
+      canvas.getByRole("combobox", { name: "NativeSelect" }),
+    ];
+    await expect(custom.getBoundingClientRect().height).toBeCloseTo(
+      native.getBoundingClientRect().height,
+      0,
+    );
+    await expect(getComputedStyle(custom).borderTopColor).toBe(
+      getComputedStyle(native).borderTopColor,
+    );
+    await expect(getComputedStyle(custom).backgroundColor).toBe(
+      getComputedStyle(native).backgroundColor,
+    );
+  },
+};
+
+/**
+ * The field keeps the caller's own handlers: an `onClick` or `onKeyDown` passed in
+ * runs beside the ones that open, move and close the list, not instead of them.
+ */
+export const FieldKeepsCallerHandlers: Story = {
+  args: { onClick: fn(), onKeyDown: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    await userEvent.click(field);
+    await expect(args.onClick).toHaveBeenCalledOnce();
+    await expect(field).toHaveAttribute("aria-expanded", "true");
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(args.onKeyDown).toHaveBeenCalled();
+    await expect(field).toHaveAttribute(
+      "aria-activedescendant",
+      expect.stringMatching(/-1$/),
+    );
+  },
+};
+
+/** The keyboard keeps the active option in view by scrolling the list itself. */
+export const KeyboardKeepsTheActiveOptionInView: Story = {
+  args: {
+    maxHeight: "10rem",
+    defaultValue: "bolt-1",
+    options: Array.from({ length: 20 }, (_, index) => ({
+      value: `bolt-${index + 1}`,
+      label: `Bolt ${index + 1}`,
+    })),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("combobox", { name: "Dye" }));
+    await userEvent.keyboard("{End}");
+    const list = canvas.getByRole("listbox");
+    const last = canvas.getByRole("option", { name: "Bolt 20" });
+    await waitFor(() =>
+      expect(last.offsetTop + last.offsetHeight).toBeLessThanOrEqual(
+        list.scrollTop + list.clientHeight + 1,
+      ),
+    );
+  },
+};
+
+const selectRef = createRef<HTMLButtonElement>();
+
+/** A ref reaches the field, and Escape still hands focus back to it. */
+export const RefReachesTheField: Story = {
+  render: (args) => <Select {...args} ref={selectRef} />,
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("combobox");
+    await expect(selectRef.current).toBe(field);
+    field.focus();
+    await userEvent.keyboard("{ArrowDown}{Escape}");
+    await expect(field).toHaveFocus();
+  },
+};
+
+/** Given a `name`, the chosen value is submitted with the form, and follows each choice. */
+export const SubmitsWithAForm: Story = {
+  render: (args) => (
+    <form aria-label="Batch">
+      <Select {...args} name="dye" />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole("form") as HTMLFormElement;
+    await expect(new FormData(form).get("dye")).toBe("indigo");
+    await userEvent.click(canvas.getByRole("combobox", { name: "Dye" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Camwood" }));
+    await expect(new FormData(form).get("dye")).toBe("camwood");
+  },
+};
+
+/** A disabled field submits nothing, as a disabled native field doesn't. */
+export const DisabledSubmitsNothing: Story = {
+  args: { disabled: true },
+  render: (args) => (
+    <form aria-label="Batch">
+      <Select {...args} name="dye" />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const form = within(canvasElement).getByRole("form");
+    await expect(new FormData(form as HTMLFormElement).get("dye")).toBeNull();
+  },
+};
+
+const onBatchSubmit = fn();
+
+/**
+ * `required` stops the submit while nothing is chosen, shows the browser's message as
+ * the field's error and focuses the field; once a dye is chosen the form submits.
+ */
+export const RequiredStopsTheSubmit: Story = {
+  args: { required: true, defaultValue: undefined },
+  beforeEach: () => {
+    onBatchSubmit.mockClear();
+  },
+  render: (args) => (
+    <form
+      aria-label="Batch"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onBatchSubmit();
+      }}
+    >
+      <Select {...args} name="dye" />
+      <button type="submit">Start the batch</button>
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    const submit = canvas.getByRole("button", { name: "Start the batch" });
+    await userEvent.click(submit);
+    await expect(onBatchSubmit).not.toHaveBeenCalled();
+    await expect(field).toHaveFocus();
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(canvas.getByRole("alert")).not.toBeEmptyDOMElement();
+
+    await userEvent.click(field);
+    await userEvent.click(canvas.getByRole("option", { name: "Indigo" }));
+    await expect(field).not.toHaveAttribute("aria-invalid");
+    await userEvent.click(submit);
+    await expect(onBatchSubmit).toHaveBeenCalledOnce();
+  },
+};
+
+/** A form reset puts the field back to its `defaultValue`, as a native select does. */
+export const FormResetRestoresTheDefault: Story = {
+  render: (args) => (
+    <form aria-label="Batch">
+      <Select {...args} name="dye" />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    await userEvent.click(field);
+    await userEvent.click(canvas.getByRole("option", { name: "Turmeric" }));
+    await expect(field).toHaveTextContent("Turmeric");
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(field).toHaveTextContent("Indigo"));
+  },
+};

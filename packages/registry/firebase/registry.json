@@ -23,8 +23,8 @@
       "registryDependencies": [
         "@adire-firebase/pagination",
         "@adire/cn",
-        "@adire/dropdown",
-        "@adire/number"
+        "@adire/number",
+        "@adire/select"
       ],
       "files": [
         {
@@ -82,7 +82,7 @@
     {
       "name": "data-table-story",
       "type": "registry:item",
-      "title": "Data table (Firebase) \u2014 Storybook story",
+      "title": "Data table (Firebase) — Storybook story",
       "description": "Optional: the DataTable story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire-firebase/data-table",
@@ -100,7 +100,7 @@
     {
       "name": "data-grid-story",
       "type": "registry:item",
-      "title": "Data grid (Firebase) \u2014 Storybook story",
+      "title": "Data grid (Firebase) — Storybook story",
       "description": "Optional: the DataGrid story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/badge",
@@ -118,7 +118,7 @@
     {
       "name": "pagination-story",
       "type": "registry:item",
-      "title": "Pagination (Firebase) \u2014 Storybook story",
+      "title": "Pagination (Firebase) — Storybook story",
       "description": "Optional: the Pagination story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire-firebase/pagination"],
       "files": [

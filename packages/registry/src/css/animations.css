@@ -301,7 +301,7 @@
     }
   }
 
-  /* A popover: popover, menu, dropdown and tooltip. Anchored to a trigger, so it grows
+  /* A popover: popover, menu, select list and tooltip. Anchored to a trigger, so it grows
 	   from where it is rather than sliding. */
   [popover] {
     transition:
