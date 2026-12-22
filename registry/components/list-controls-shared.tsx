@@ -521,6 +521,118 @@ function useLocalListSource<TFilterKey extends string>(
   };
 }
 
+/* What the result is built from; the page-dependent parts are worked out per data. */
+type ListResultBase<TFilterKey extends string> = Omit<
+  UseListControlsResult<TFilterKey>,
+  "pagination" | "range" | "status" | "resolve"
+> & {
+  list: ListSource<TFilterKey>;
+  cursors: ListControlsCursors | undefined;
+  limit: number;
+  pageSizeControls: ListControlsPageSize;
+};
+
+/* Module-level, not a closure in the hook: `resolve` calls it again, and the React
+   Compiler can't type a closure that refers to itself. */
+function buildListResult<TFilterKey extends string>(
+  base: ListResultBase<TFilterKey>,
+  data: ListControlsData,
+): UseListControlsResult<TFilterKey> {
+  const { list, cursors, limit, pageSizeControls, ...shared } = base;
+  const { pageRowCount, hasNext: reportedHasNext, isLoading } = data;
+  const totalRows =
+    data.totalRows ?? (isCursorSource(list) ? list.params.total : undefined);
+  const isTotalKnown = totalRows !== undefined;
+
+  let pagination: ListControlsPagination;
+  let page: number;
+  if (isCursorSource(list)) {
+    const cursorActions = list.actions;
+    const pageCount = isTotalKnown
+      ? Math.max(1, Math.ceil(totalRows / limit))
+      : null;
+    const isLast = list.params.direction === "last";
+    page =
+      isLast && pageCount !== null
+        ? pageCount
+        : clampNumber(list.params.page, { min: 1, max: pageCount });
+    const hasNext =
+      !isLast &&
+      (reportedHasNext ??
+        (cursors
+          ? cursors.next !== null
+          : pageCount !== null && page < pageCount));
+    const hasPrevious =
+      (page > 1 || isLast) && (!cursors || cursors.previous !== null);
+    pagination = {
+      ...pageSizeControls,
+      kind: "cursor",
+      page,
+      pageCount,
+      hasPrevious,
+      hasNext,
+      goToFirst: () => cursorActions.goToFirst(),
+      goToPrevious: () => {
+        if (hasPrevious)
+          cursorActions.goToPrevious(cursors?.previous ?? "", totalRows);
+      },
+      goToNext: () => {
+        if (hasNext) cursorActions.goToNext(cursors?.next ?? "", totalRows);
+      },
+      goToLast: () => cursorActions.goToLast(totalRows),
+    };
+  } else {
+    const pagedActions = list.actions;
+    const pageCount = isTotalKnown
+      ? Math.max(1, Math.ceil(totalRows / limit))
+      : Math.max(1, list.params.page) + (reportedHasNext ? 1 : 0);
+    // A filter that shrinks the list can leave the page past the end.
+    page = clampNumber(list.params.page, { min: 1, max: pageCount });
+    pagination = {
+      ...pageSizeControls,
+      kind: "paged",
+      page,
+      pageCount,
+      isTotalKnown,
+      onPageChange: (nextPage) =>
+        pagedActions.setPage(
+          clampNumber(Math.trunc(nextPage), { min: 1, max: pageCount }),
+        ),
+    };
+  }
+
+  const visibleCount = isTotalKnown
+    ? Math.max(0, Math.min(page * limit, totalRows) - (page - 1) * limit)
+    : (pageRowCount ?? 0);
+  const from = (page - 1) * limit + 1;
+  const range: ListControlsRange | null =
+    visibleCount > 0
+      ? {
+          page,
+          from,
+          to: from + visibleCount - 1,
+          totalRows: totalRows ?? null,
+        }
+      : null;
+
+  const knownCount = totalRows ?? pageRowCount;
+  const status: ListControlsStatus = isLoading
+    ? "loading"
+    : knownCount === undefined || knownCount > 0
+      ? "results"
+      : shared.isFiltered
+        ? "no-matches"
+        : "empty";
+
+  return {
+    ...shared,
+    pagination,
+    range,
+    status,
+    resolve: (nextData) => buildListResult(base, { ...data, ...nextData }),
+  };
+}
+
 /**
  * Everything a list's controls need — search, filters, chips, sort, paging, the
  * "11–20 of 41" range and a status for the empty states — from one state. Without
@@ -553,7 +665,8 @@ export function useListControls<TFilterKey extends string = string>(
   } = config;
   const searchMode = searchConfig?.mode ?? "live";
   const debounceMs = searchConfig?.debounceMs ?? DEFAULT_DEBOUNCE_MS;
-  const searchMaxLength = searchConfig?.maxLength;
+  /* 0 means no limit, as in @timonwa/react-hooks: a search box that takes nothing is never meant. */
+  const searchMaxLength = searchConfig?.maxLength || undefined;
   const defaultSortBy = config.defaultSortBy ?? "";
   const defaultSortOrder = config.defaultSortOrder ?? "asc";
   const noFilterValue =
@@ -716,102 +829,16 @@ export function useListControls<TFilterKey extends string = string>(
     setSentSearch("");
   };
 
-  const buildResult = (
-    data: ListControlsData,
-  ): UseListControlsResult<TFilterKey> => {
-    const { pageRowCount, hasNext: reportedHasNext, isLoading } = data;
-    const totalRows =
-      data.totalRows ?? (isCursorSource(list) ? list.params.total : undefined);
-    const isTotalKnown = totalRows !== undefined;
-
-    let pagination: ListControlsPagination;
-    let page: number;
-    if (isCursorSource(list)) {
-      const cursorActions = list.actions;
-      const pageCount = isTotalKnown
-        ? Math.max(1, Math.ceil(totalRows / limit))
-        : null;
-      const isLast = list.params.direction === "last";
-      page =
-        isLast && pageCount !== null
-          ? pageCount
-          : clampNumber(list.params.page, { min: 1, max: pageCount });
-      const hasNext =
-        !isLast &&
-        (reportedHasNext ??
-          (cursors
-            ? cursors.next !== null
-            : pageCount !== null && page < pageCount));
-      const hasPrevious =
-        (page > 1 || isLast) && (!cursors || cursors.previous !== null);
-      pagination = {
-        ...pageSizeControls,
-        kind: "cursor",
-        page,
-        pageCount,
-        hasPrevious,
-        hasNext,
-        goToFirst: () => cursorActions.goToFirst(),
-        goToPrevious: () => {
-          if (hasPrevious)
-            cursorActions.goToPrevious(cursors?.previous ?? "", totalRows);
-        },
-        goToNext: () => {
-          if (hasNext) cursorActions.goToNext(cursors?.next ?? "", totalRows);
-        },
-        goToLast: () => cursorActions.goToLast(totalRows),
-      };
-    } else {
-      const pagedActions = list.actions;
-      const pageCount = isTotalKnown
-        ? Math.max(1, Math.ceil(totalRows / limit))
-        : Math.max(1, list.params.page) + (reportedHasNext ? 1 : 0);
-      // A filter that shrinks the list can leave the page past the end.
-      page = clampNumber(list.params.page, { min: 1, max: pageCount });
-      pagination = {
-        ...pageSizeControls,
-        kind: "paged",
-        page,
-        pageCount,
-        isTotalKnown,
-        onPageChange: (nextPage) =>
-          pagedActions.setPage(
-            clampNumber(Math.trunc(nextPage), { min: 1, max: pageCount }),
-          ),
-      };
-    }
-
-    const visibleCount = isTotalKnown
-      ? Math.max(0, Math.min(page * limit, totalRows) - (page - 1) * limit)
-      : (pageRowCount ?? 0);
-    const from = (page - 1) * limit + 1;
-    const range: ListControlsRange | null =
-      visibleCount > 0
-        ? {
-            page,
-            from,
-            to: from + visibleCount - 1,
-            totalRows: totalRows ?? null,
-          }
-        : null;
-
-    const knownCount = totalRows ?? pageRowCount;
-    const status: ListControlsStatus = isLoading
-      ? "loading"
-      : knownCount === undefined || knownCount > 0
-        ? "results"
-        : isFiltered
-          ? "no-matches"
-          : "empty";
-
-    return {
+  return buildListResult(
+    {
+      list,
+      cursors,
+      limit,
+      pageSizeControls,
       search,
       filters,
       activeFilters,
       sort,
-      pagination,
-      range,
-      status,
       isFiltered,
       isDirty,
       isPending,
@@ -824,14 +851,12 @@ export function useListControls<TFilterKey extends string = string>(
         actions.reset();
       },
       params,
-      resolve: (nextData) => buildResult({ ...data, ...nextData }),
-    };
-  };
-
-  return buildResult({
-    pageRowCount: config.pageRowCount,
-    totalRows: config.totalRows,
-    hasNext: config.hasNext,
-    isLoading: config.isLoading,
-  });
+    },
+    {
+      pageRowCount: config.pageRowCount,
+      totalRows: config.totalRows,
+      hasNext: config.hasNext,
+      isLoading: config.isLoading,
+    },
+  );
 }

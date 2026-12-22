@@ -66,6 +66,23 @@ describe("applyMode", () => {
 });
 
 describe("readStoredMode", () => {
+  it("prefers a choice storage refused over an older stored one", () => {
+    const fullKey = `${KEY}-full`;
+    localStorage.setItem(fullKey, "light");
+    /* A full quota: writes are refused, reads still work. */
+    const { setItem } = Storage.prototype;
+    Storage.prototype.setItem = () => {
+      throw new Error("quota");
+    };
+    try {
+      applyMode("dark", fullKey);
+      expect(readStoredMode(fullKey)).toBe("dark");
+    } finally {
+      Storage.prototype.setItem = setItem;
+      localStorage.removeItem(fullKey);
+    }
+  });
+
   it("ignores a stored value that is not a mode", () => {
     localStorage.setItem(KEY, "blue");
     expect(readStoredMode(KEY, "light")).toBe("light");

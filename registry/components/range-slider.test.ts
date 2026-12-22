@@ -91,3 +91,10 @@ describe("resolveRangeKeyDelta", () => {
     }
   });
 });
+
+describe("snapRangeValue with fractional steps", () => {
+  it("lands on the exact decimal, without float drift", () => {
+    expect(snapRangeValue(0.31, 0.1, 0, 1)).toBe(0.3);
+    expect(snapRangeValue(0.47, 0.1, 0.1, 1)).toBe(0.5);
+  });
+});

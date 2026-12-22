@@ -114,16 +114,20 @@ export function Textarea({
   /* Resize on mount and whenever a controlled value changes from outside. */
   useEffect(() => resizeOnChange(), [value, autoGrow, maxRows]);
 
+  /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
+  const isAtLimit = Boolean(maxLength && length >= maxLength);
+
   /* Merge, never replace: a form library may pass its own describedby. */
-  const describedBy =
-    [
-      consumerDescribedBy,
-      description ? descriptionId : undefined,
-      error ? errorId : undefined,
-      showCount ? countId : undefined,
-    ]
-      .filter(Boolean)
-      .join(" ") || undefined;
+  /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
+  const describedByIds = [
+    consumerDescribedBy,
+    description ? descriptionId : undefined,
+    error ? errorId : undefined,
+    showCount ? countId : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const describedBy = describedByIds || undefined;
 
   return (
     <span className={cn("block", disabled && "opacity-70")}>
@@ -205,9 +209,7 @@ export function Textarea({
               id={countId}
               className={cn(
                 "shrink-0 tabular-nums",
-                maxLength && length >= maxLength
-                  ? "text-danger-text"
-                  : "text-subtle",
+                isAtLimit ? "text-danger-text" : "text-subtle",
               )}
             >
               {maxLength ? `${length}/${maxLength}` : length}

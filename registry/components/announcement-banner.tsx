@@ -94,7 +94,7 @@ export function AnnouncementBanner({
   if (!open) return null;
 
   const sizes = SIZES[size];
-  const { href, linkAs, action, ...regionProps } = rest as {
+  const { href, linkAs, action, ref, ...regionProps } = rest as {
     href?: string;
     linkAs?: ElementType;
     action?: ReactNode;
@@ -195,7 +195,7 @@ export function AnnouncementBanner({
         className={shell}
         {...regionProps}
         /* Sound: React only ever writes this anchor into the ref. */
-        ref={regionProps.ref as Ref<HTMLAnchorElement>}
+        ref={ref as Ref<HTMLAnchorElement>}
         style={style}
       >
         {body}
@@ -211,6 +211,7 @@ export function AnnouncementBanner({
       aria-label={label}
       className={shell}
       {...regionProps}
+      ref={ref}
       style={style}
     >
       {body}

@@ -140,6 +140,20 @@ export function useAnchoredPanel<
     anchorRef,
     panelRef,
   ]);
+  /* Leaves the top layer when it closes, in its own effect so a change of side or
+     align doesn't hide and reshow it. A caller's close then needs no ref. */
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!open || !panel) return;
+    return () => {
+      if (!("hidePopover" in panel)) return;
+      try {
+        panel.hidePopover();
+      } catch {
+        /* Already hidden or removed: nothing to do. */
+      }
+    };
+  }, [open, panelRef]);
 }
 
 /* ── Escape, one layer at a time ───────────────────────────────────────────────

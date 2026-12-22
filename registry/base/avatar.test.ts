@@ -78,3 +78,11 @@ describe("getAvatarToneFromName", () => {
     }
   });
 });
+
+describe("getInitialsFromName with no name", () => {
+  it("gives no initials for null, undefined or null options", () => {
+    expect(getInitialsFromName(null)).toBe("");
+    expect(getInitialsFromName(undefined)).toBe("");
+    expect(getInitialsFromName("Ada Lovelace", null)).toBe("AL");
+  });
+});

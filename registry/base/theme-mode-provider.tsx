@@ -2,8 +2,11 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useMemo,
+  useRef,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
@@ -104,19 +107,29 @@ export function ThemeModeProvider({
     reflectMode(chosen === "system" ? readSystemMode() : chosen);
   }, [resolvedMode, controlledMode, storageKey, defaultMode]);
 
-  const setMode = (next: ThemeMode) => {
-    if (controlledMode === undefined) {
-      applyMode(next, storageKey);
-      for (const notify of modeListeners) notify();
-    }
-    onModeChange?.(next);
-  };
-
-  return (
-    <ThemeModeContext value={{ mode, resolvedMode, setMode }}>
-      {children}
-    </ThemeModeContext>
+  /* Memoized, as in @timonwa/react-hooks, so an app without the React Compiler doesn't
+     re-render every consumer on each render; the latest onModeChange is read from a ref. */
+  const onModeChangeRef = useRef(onModeChange);
+  useEffect(() => {
+    onModeChangeRef.current = onModeChange;
+  });
+  const isControlled = controlledMode !== undefined;
+  const setMode = useCallback(
+    (next: ThemeMode) => {
+      if (!isControlled) {
+        applyMode(next, storageKey);
+        for (const notify of modeListeners) notify();
+      }
+      onModeChangeRef.current?.(next);
+    },
+    [isControlled, storageKey],
   );
+  const value = useMemo(
+    () => ({ mode, resolvedMode, setMode }),
+    [mode, resolvedMode, setMode],
+  );
+
+  return <ThemeModeContext value={value}>{children}</ThemeModeContext>;
 }
 
 export function useThemeMode(): ThemeModeContextValue {

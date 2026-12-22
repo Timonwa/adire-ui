@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
-import { clampNumber } from "@/lib/utils/number";
+import { calculateNumberPercentage, clampNumber } from "@/lib/utils/number";
 import { RADII, type Radius, type Size, type Tone } from "@/lib/utils/scales";
 
 export type ProgressBarTone = Tone;
@@ -55,7 +55,10 @@ export function ProgressBar({
 }: ProgressBarProps) {
   const indeterminate = value === undefined;
   const clamped = indeterminate ? 0 : clampNumber(value, { min: 0, max });
-  const percent = indeterminate ? 0 : Math.round((clamped / max) * 100);
+  /* A zero max reads 0%, not NaN. */
+  const percent = indeterminate
+    ? 0
+    : calculateNumberPercentage(clamped, max, { decimals: 0 });
   const tones = TONES[tone];
 
   return (

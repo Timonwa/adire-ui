@@ -57,6 +57,10 @@ export interface UsageMeterProps extends Omit<
   description?: ReactNode;
 }
 
+/* Module-level, not an inline default: the React Compiler can't reorder a function in a parameter list. */
+const formatAmount = (amount: number) =>
+  formatNumberWithLocale(amount, { locale: "en-US" });
+
 /**
  * How much of a quota is spent: a labeled bar with the numbers beside it, which
  * warms to amber and then red as it fills.
@@ -72,7 +76,7 @@ export function UsageMeter({
   value,
   limit,
   label,
-  format = (amount) => formatNumberWithLocale(amount, { locale: "en-US" }),
+  format = formatAmount,
   thresholds = { warning: 0.8, danger: 0.95 },
   tone = "primary",
   size = "md",
@@ -83,9 +87,11 @@ export function UsageMeter({
 }: UsageMeterProps) {
   const sizes = SIZES[size];
   const safeLimit = limit > 0 ? limit : 0;
+  /* A missing or non-finite value reads as nothing used, as in @timonwa/app-utilities. */
+  const used = Number.isFinite(value) ? value : 0;
   const fraction =
-    safeLimit === 0 ? 0 : clampNumber(value / safeLimit, { min: 0, max: 1 });
-  const over = safeLimit > 0 && value > safeLimit;
+    safeLimit === 0 ? 0 : clampNumber(used / safeLimit, { min: 0, max: 1 });
+  const over = safeLimit > 0 && used > safeLimit;
 
   const level =
     thresholds === false
@@ -128,19 +134,19 @@ export function UsageMeter({
                 : "text-muted",
           )}
         >
-          {summary ?? `${format(value)} of ${format(safeLimit)}`}
+          {summary ?? `${format(used)} of ${format(safeLimit)}`}
         </span>
       </div>
 
       <div
         role="meter"
         data-slot="usage-meter-track"
-        aria-valuenow={value}
+        aria-valuenow={used}
         aria-valuemin={0}
         aria-valuemax={safeLimit}
         /* The numbers, not the percentage: "8.2 GB of 10 GB" is what the label
 				   says on screen, so it is what the meter should say out loud. */
-        aria-valuetext={`${format(value)} of ${format(safeLimit)}`}
+        aria-valuetext={`${format(used)} of ${format(safeLimit)}`}
         aria-label={typeof label === "string" ? label : undefined}
         className={cn(
           "w-full overflow-hidden rounded-full bg-neutral-soft",

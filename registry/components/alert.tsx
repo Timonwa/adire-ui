@@ -146,10 +146,11 @@ export interface AlertProps extends Omit<ComponentProps<"div">, "title"> {
   closeLabel?: string;
 }
 
-/* Instant, not smooth, so there is no motion to reduce. Checked, since jsdom has no scrollIntoView. */
+/* "instant" by name, as @timonwa/react-hooks' scrollElementIntoView does: "auto" would follow
+   html { scroll-behavior: smooth }. Checked, since jsdom has no scrollIntoView. */
 function scrollIntoViewOnMount(node: HTMLDivElement | null) {
   if (node && "scrollIntoView" in node)
-    node.scrollIntoView({ block: "nearest" });
+    node.scrollIntoView({ block: "nearest", behavior: "instant" });
 }
 
 /**
@@ -164,8 +165,8 @@ export function Alert({
   tone = "info",
   size = "md",
   radius = "lg",
-  reveal = tone === "danger",
-  live = tone === "danger" && reveal ? "assertive" : "off",
+  reveal: revealProp,
+  live: liveProp,
   icon,
   actions,
   onClose,
@@ -175,6 +176,11 @@ export function Alert({
   ref,
   ...props
 }: AlertProps) {
+  /* Derived here, not as defaults: the React Compiler can't reorder defaults that read
+     other props. A danger alert scrolls into view and speaks up unless told otherwise. */
+  const reveal = revealProp ?? tone === "danger";
+  const isUrgent = tone === "danger" && reveal;
+  const live = liveProp ?? (isUrgent ? "assertive" : "off");
   const mergedRef = useMergedRefs(
     reveal ? scrollIntoViewOnMount : undefined,
     ref,

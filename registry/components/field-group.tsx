@@ -71,10 +71,14 @@ export function FieldGroup({
   /* Both, in order, never one instead of the other: the description carries the rule
 	   the group answers to, and an error appears exactly when a reader needs that rule
 	   in front of them. */
-  const describedBy =
-    [description ? descriptionId : undefined, error ? errorId : undefined]
-      .filter(Boolean)
-      .join(" ") || undefined;
+  /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
+  const describedByIds = [
+    description ? descriptionId : undefined,
+    error ? errorId : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const describedBy = describedByIds || undefined;
 
   return (
     <fieldset

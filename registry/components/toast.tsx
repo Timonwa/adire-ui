@@ -16,6 +16,9 @@ export const TOAST_TONES = [
   "danger",
   "info",
 ] as const satisfies readonly Tone[];
+
+/* As in @timonwa/react-hooks' useMountTransition: long past any exit animation. */
+const EXIT_FALLBACK_MS = 1000;
 export type ToastTone = (typeof TOAST_TONES)[number];
 export type ToastPosition =
   | "top-start"
@@ -296,6 +299,26 @@ function ToastItem({
 	   layer, which holds a closed dialog on screen while it transitions; a toast is an
 	   ordinary element, so unmounting it on the frame is what made it blink out. */
   const [leaving, setLeaving] = useState(false);
+  /* The exit reports once, whether the animation or the fallback ends it; the latest
+     onDismiss is read from a ref so the fallback timer starts once per exit. */
+  const reported = useRef(false);
+  const onDismissRef = useRef(onDismiss);
+  useEffect(() => {
+    onDismissRef.current = onDismiss;
+  });
+  const id = item.id;
+
+  /* The exit's fallback, as in @timonwa/react-hooks' useMountTransition: if the exit
+     animation never runs, animationend never comes and the toast would never leave. */
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(() => {
+      if (reported.current) return;
+      reported.current = true;
+      onDismissRef.current(id);
+    }, EXIT_FALLBACK_MS);
+    return () => clearTimeout(timer);
+  }, [leaving, id]);
 
   useEffect(() => {
     if (life === 0 || paused || leaving) return;
@@ -313,8 +336,19 @@ function ToastItem({
       role="status"
       data-slot="toast"
       /* The enter animation ends too, so the flag decides whether this is the exit. */
-      onAnimationEnd={() => {
-        if (leaving) onDismiss(item.id);
+      onAnimationEnd={(event) => {
+        /* Its own exit only: not an animation bubbling up from a child, and not
+           while another of its animations is still running. */
+        if (!leaving || event.target !== event.currentTarget) return;
+        const element = event.currentTarget;
+        const isStillRunning =
+          typeof element.getAnimations === "function" &&
+          element
+            .getAnimations()
+            .some((animation) => animation.playState === "running");
+        if (isStillRunning || reported.current) return;
+        reported.current = true;
+        onDismiss(id);
       }}
       className={cn(
         "pointer-events-auto flex w-full gap-3 rounded-lg border bg-surface-raised p-3 shadow-3",

@@ -66,6 +66,9 @@ export interface AvatarGroupProps extends ComponentProps<"div"> {
   ringClassName?: string;
 }
 
+/* Module-level, not an inline default: the React Compiler can't reorder a function in a parameter list. */
+const defaultRemainingLabel = (count: number) => `${count} more`;
+
 /**
  * Overlapping row of faces with a count for the rest. A real list, so a screen
  * reader announces every name it shows and how many it did not — the overlap is
@@ -81,7 +84,7 @@ export function AvatarGroup({
   size = "md",
   radius = "full",
   tone = "auto",
-  remainingLabel = (count) => `${count} more`,
+  remainingLabel = defaultRemainingLabel,
   ringClassName = "ring-bg",
   className,
   ...props

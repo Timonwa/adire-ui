@@ -195,6 +195,11 @@ export type PaginationProps =
       onPageChange?: undefined;
     });
 
+/* Module-level, not an inline default: the React Compiler can't reorder a function in a parameter list. */
+const defaultSummary = (current: number, total: number) =>
+  `Page ${current} of ${total}`;
+const defaultPageLabel = (target: number) => `Go to page ${target}`;
+
 /**
  * Page navigation: a `nav` landmark around a list of pages, with the current one
  * marked `aria-current="page"`. Pass `href` for real links — pages are addresses,
@@ -212,14 +217,14 @@ export function Pagination({
   radius = "md",
   label = "Pagination",
   variant = "worded",
-  summary = (current, total) => `Page ${current} of ${total}`,
+  summary = defaultSummary,
   previousLabel = "Previous page",
   nextLabel = "Next page",
   firstLabel = "First page",
   lastLabel = "Last page",
   previousWord = "Previous",
   nextWord = "Next",
-  pageLabel = (target) => `Go to page ${target}`,
+  pageLabel = defaultPageLabel,
   hideSummary = false,
   className,
   ...props

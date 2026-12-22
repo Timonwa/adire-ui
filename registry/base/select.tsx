@@ -96,6 +96,8 @@ export function Select({
   "aria-describedby": consumerDescribedBy,
   ...props
 }: SelectProps) {
+  /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
+  const showsPlaceholder = Boolean(placeholder) && props.value === undefined;
   const autoId = useId();
   const selectId = id ?? autoId;
   const descriptionId = `${selectId}-description`;
@@ -104,14 +106,15 @@ export function Select({
   const hasHelper = Boolean(error || description);
 
   /* Merge, never replace: a form library may pass its own describedby. */
-  const describedBy =
-    [
-      consumerDescribedBy,
-      description ? descriptionId : undefined,
-      error ? errorId : undefined,
-    ]
-      .filter(Boolean)
-      .join(" ") || undefined;
+  /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
+  const describedByIds = [
+    consumerDescribedBy,
+    description ? descriptionId : undefined,
+    error ? errorId : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const describedBy = describedByIds || undefined;
 
   const field = (
     <span className="relative block">
@@ -126,10 +129,7 @@ export function Select({
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        defaultValue={
-          defaultValue ??
-          (placeholder && props.value === undefined ? "" : undefined)
-        }
+        defaultValue={defaultValue ?? (showsPlaceholder ? "" : undefined)}
         className={cn(
           "w-full appearance-none pe-9",
           sizes.field,

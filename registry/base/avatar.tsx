@@ -41,46 +41,63 @@ const TONES: Record<Exclude<AvatarTone, "auto">, string> = {
 
 const TONE_ORDER = Object.keys(TONES) as Array<Exclude<AvatarTone, "auto">>;
 
+/* Ported from @timonwa/app-utilities (string/get-initials-from-name): keep in step. */
+let graphemeSegmenter: Intl.Segmenter | undefined;
+
 /* The first user-perceived character: an emoji or an accented letter stays whole. */
 function getFirstGrapheme(value: string): string {
   if (typeof Intl.Segmenter !== "function") return [...value][0] ?? "";
-  for (const { segment } of new Intl.Segmenter(undefined, {
+  graphemeSegmenter ??= new Intl.Segmenter(undefined, {
     granularity: "grapheme",
-  }).segment(value)) {
-    return segment;
-  }
+  });
+  for (const { segment } of graphemeSegmenter.segment(value)) return segment;
   return "";
 }
 
-function getWordInitial(word: string, locale: string | undefined): string {
-  const match = /[\p{L}\p{N}]/u.exec(word);
-  if (!match) return "";
-  const letter = getFirstGrapheme(word.slice(match.index));
-  let upper = letter.toUpperCase();
-  if (locale) {
-    try {
-      upper = letter.toLocaleUpperCase(locale);
-    } catch {
-      /* An invalid tag throws; plain casing is a fine answer. */
-    }
+/* Casing with a locale's rules ("i" → "İ" in Turkish), or locale-free with none or an
+   invalid one, so the runtime's own locale never changes the result. */
+function toUpperCaseForLocale(value: string, locale: string | undefined) {
+  if (!locale) return value.toUpperCase();
+  try {
+    return value.toLocaleUpperCase(locale);
+  } catch {
+    return value.toUpperCase();
   }
-  /* Only the capital's first letter, so "ß" gives "S", not "SS". */
-  return getFirstGrapheme(upper);
 }
 
-/** First letter of the first and last words — "Ada Byron Lovelace" → "AL". */
+const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
+
+function getWordInitial(word: string, locale: string | undefined): string {
+  const match = LETTER_OR_DIGIT.exec(word);
+  if (!match) return "";
+  /* Only the capital's first letter, so "ß" gives "S", not "SS". */
+  return getFirstGrapheme(
+    toUpperCaseForLocale(getFirstGrapheme(word.slice(match.index)), locale),
+  );
+}
+
+export interface GetInitialsFromNameOptions {
+  /** Casing rules, such as "tr"; none or an invalid one gives locale-free casing. */
+  locale?: string;
+}
+
+/**
+ * Up to two initials: the first letter of the first and last words, uppercased —
+ * "Ada Byron Lovelace" → "AL". A name with no letter or digit gives "".
+ */
 export function getInitialsFromName(
-  name: string,
-  { locale }: { locale?: string } = {},
+  name: string | null | undefined,
+  options: GetInitialsFromNameOptions | null = {},
 ): string {
-  const initials = name
+  const locale = options?.locale;
+  const initials = String(name ?? "")
     .normalize("NFC")
     .trim()
     .split(/\s+/)
     .map((word) => getWordInitial(word, locale))
     .filter(Boolean);
   const first = initials[0] ?? "";
-  const last = initials.length > 1 ? (initials.at(-1) ?? "") : "";
+  const last = initials.length > 1 ? (initials[initials.length - 1] ?? "") : "";
   return first + last;
 }
 
