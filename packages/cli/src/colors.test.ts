@@ -439,5 +439,6 @@ describe("generateColors", () => {
       }),
     );
     expect(failures).toEqual([]);
-  });
+    /* Writes and checks a full theme per combination; Windows CI runs it past the 5s default. */
+  }, 30_000);
 });
