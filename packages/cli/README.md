@@ -66,19 +66,20 @@ For people working on Adire itself. Builds the registry files from a manifest, `
 
 ## Options
 
-| Option                  | Commands                                         | Effect                                                                             |
-| ----------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| `--theme <name>`        | `init`                                           | The theme to install. Without it, `default`.                                       |
-| `--preset <code>`       | `init`                                           | Writes your own theme from a theme builder preset code, and makes it active.       |
-| `--name <name>`         | `init`                                           | The name for that theme's file, `adire/themes/<name>.css`. Without it, `custom`.   |
-| `-y`, `--yes`           | `init`, `add`, `remove`, `theme`                 | Applies the changes without asking.                                                |
-| `--dry-run`             | `init`, `add`, `remove`, `theme`                 | Lists the changes and writes nothing.                                              |
-| `--overwrite`           | `init`, `add`                                    | Replaces files that differ from Adire's current version.                           |
-| `--registry <location>` | `init`, `add`, `remove`, `theme`, `list`, `diff` | Reads items from another registry: a URL, or a folder on disk.                     |
-| `-o`, `--output <dir>`  | `build`                                          | Writes the registry files to this folder instead of `r/`.                          |
-| `--release <version>`   | `build`                                          | Writes into `<output>/<version>/` and records the version in the registry's index. |
-| `-h`, `--help`          | any                                              | Shows the help.                                                                    |
-| `-v`, `--version`       | any                                              | Shows the CLI's version.                                                           |
+| Option                  | Commands                                         | Effect                                                                                |
+| ----------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `--theme <name>`        | `init`                                           | The theme to install. Without it, `default`.                                          |
+| `--preset <code>`       | `init`                                           | Writes your own theme from a theme builder preset code, and makes it active.          |
+| `--name <name>`         | `init`                                           | The name for that theme's file, `adire/themes/<name>.css`. Without it, `custom`.      |
+| `--only <parts>`        | `init`                                           | With `--preset`, applies only `style`, `colors` or `fonts` to your active theme file. |
+| `-y`, `--yes`           | `init`, `add`, `remove`, `theme`                 | Applies the changes without asking.                                                   |
+| `--dry-run`             | `init`, `add`, `remove`, `theme`                 | Lists the changes and writes nothing.                                                 |
+| `--overwrite`           | `init`, `add`                                    | Replaces files that differ from Adire's current version.                              |
+| `--registry <location>` | `init`, `add`, `remove`, `theme`, `list`, `diff` | Reads items from another registry: a URL, or a folder on disk.                        |
+| `-o`, `--output <dir>`  | `build`                                          | Writes the registry files to this folder instead of `r/`.                             |
+| `--release <version>`   | `build`                                          | Writes into `<output>/<version>/` and records the version in the registry's index.    |
+| `-h`, `--help`          | any                                              | Shows the help.                                                                       |
+| `-v`, `--version`       | any                                              | Shows the CLI's version.                                                              |
 
 ## Registry and environment
 
@@ -173,7 +174,7 @@ Run `add`, `remove`, `theme`, `list` and `diff` from the app, the workspace root
 
 - **A file that differs from Adire's current version.** `init` and `add` keep it, list it under "Keep", and replace it only with `--overwrite`.
 - **Your stylesheet.** `init` only adds lines to it: Adire's import, Tailwind's when it sets Tailwind up, and in a monorepo an `@source` line for the UI package's folder.
-- **A theme file that's already installed.** `adire theme` writes the default theme's file only when it's missing, and `init --preset` stops rather than replace a changed theme file, unless you pass `--overwrite`.
+- **A theme file that's already installed.** `adire theme` writes the default theme's file only when it's missing, and `init --preset` stops rather than replace a changed theme file, unless you pass `--overwrite`. With `--only`, `init --preset` changes only the parts you name in your active theme file.
 
 ## License
 

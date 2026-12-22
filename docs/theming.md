@@ -66,6 +66,14 @@ npx adire init --preset <code> --name indigo
 
 That writes `adire/themes/indigo.css`. A name uses lowercase letters, digits and hyphens, and starts with a letter. If that file already exists and differs from what the preset makes, `init` stops; choose another `--name`, or pass `--overwrite` to replace the file.
 
+To take only some of a preset into the theme you already have, add `--only` with any of `style`, `colors` and `fonts`, separated by commas. The builder's **Apply** checkboxes add it for you:
+
+```bash
+npx adire init --preset <code> --only colors,fonts
+```
+
+`init` changes only those parts of your active theme file and keeps the rest, including your own edits outside them. It lists the change and asks before writing, as it does for every change. In an app with no theme file yet, it starts a new `custom.css` from the default theme.
+
 The builder's fonts are fonts the reader's device already has. To use a font you load yourself, set `--font-family`, as [Use your own fonts](#use-your-own-fonts) describes; it takes the place of the builder's choice.
 
 ### Start from the default theme
