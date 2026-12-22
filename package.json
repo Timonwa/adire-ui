@@ -8,22 +8,22 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "node scripts/build-tokens.mjs && node scripts/build-token-types.mjs && node scripts/build-theme-variables.mjs && pnpm --filter adire build && node cli/dist/index.js build && node cli/dist/index.js build registry-firebase/registry.json --output r/firebase",
-    "check:css": "bash scripts/check-css.sh",
-    "verify": "pnpm typecheck && pnpm check:format && pnpm check:css && pnpm check:theme && pnpm check:contrast && pnpm build && pnpm test",
-    "serve:registry": "node scripts/serve-registry.mjs",
-    "check:contrast": "pnpm --filter adire build && node cli/dist/index.js check contrast registry/styles/themes/*.css",
     "storybook": "node scripts/build-storybook-themes.mjs && storybook dev -p 6006",
     "build-storybook": "node scripts/build-storybook-themes.mjs && storybook build",
+    "build": "node scripts/build-themes.mjs && node scripts/build-tokens.mjs && node scripts/build-token-types.mjs && node scripts/build-theme-variables.mjs && pnpm --filter adire build && node cli/dist/index.js build && node cli/dist/index.js build registry-firebase/registry.json --output r/firebase",
     "typecheck": "tsc --noEmit && pnpm --filter adire typecheck",
-    "test": "node scripts/build-storybook-themes.mjs && vitest run",
-    "test:coverage": "node scripts/build-storybook-themes.mjs && vitest run --coverage",
     "format": "prettier --write .",
     "check:format": "prettier --check .",
-    "check:theme": "pnpm --filter adire build && node cli/dist/index.js check theme registry/styles/themes/*.css",
-    "labels:seed": "node scripts/seed-labels.mjs",
+    "check:css": "bash scripts/check-css.sh",
+    "check:theme": "pnpm --filter adire build && node cli/dist/index.js check theme registry/css/themes/*.css",
+    "check:contrast": "pnpm --filter adire build && node cli/dist/index.js check contrast registry/css/themes/*.css",
+    "test": "node scripts/build-storybook-themes.mjs && vitest run",
+    "test:coverage": "node scripts/build-storybook-themes.mjs && vitest run --coverage",
+    "verify": "pnpm typecheck && pnpm check:format && pnpm check:css && pnpm check:theme && pnpm check:contrast && pnpm build && pnpm test",
+    "serve:registry": "node scripts/serve-registry.mjs",
     "changeset": "changeset",
-    "release": "node scripts/release.mjs"
+    "release": "node scripts/release.mjs",
+    "labels:seed": "node scripts/seed-labels.mjs"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",

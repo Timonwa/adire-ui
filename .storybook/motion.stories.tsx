@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Page, Section, useResolvedStyle } from "./foundation-shared";
 
@@ -39,6 +40,26 @@ const LOOPS = [
   ["animate-ripple", "Rings breathing behind a mark, staggered per ring"],
 ] as const;
 
+/** A computed duration such as `0.2s` or `120ms`, in milliseconds. */
+function toMilliseconds(duration: string): number | undefined {
+  const first = duration.split(",")[0]?.trim() ?? "";
+  const amount = Number.parseFloat(first);
+  if (Number.isNaN(amount)) return undefined;
+  return first.endsWith("ms") ? amount : amount * 1000;
+}
+
+/* The real tokens run 100 to 400ms, over before the eye follows; demos play ten
+   times slower, kept between one and three seconds. Inline, so the reduced-motion
+   rule's !important still wins. */
+function slowed(duration: string): string | undefined {
+  const milliseconds = toMilliseconds(duration);
+  if (milliseconds === undefined) return undefined;
+  return `${Math.min(3000, Math.max(1000, milliseconds * 10))}ms`;
+}
+
+const SLOWED_NOTE =
+  "The demos play slowed down so the movement is visible; the real durations are listed beside them.";
+
 function Duration({
   utility,
   token,
@@ -48,7 +69,8 @@ function Duration({
   token: string;
   use: string;
 }) {
-  const [ref, value] = useResolvedStyle("transition-duration");
+  /* Read from a hidden probe, since the bar itself runs slowed. */
+  const [ref, value] = useResolvedStyle<HTMLSpanElement>("transition-duration");
   return (
     <div className="grid grid-cols-[9rem_1fr] items-center gap-4 border-b border-border py-3 text-sm">
       <div className="flex flex-col font-mono text-xs text-subtle">
@@ -56,11 +78,12 @@ function Duration({
         <span>
           {token} · {value}
         </span>
+        <span ref={ref} className={`${utility} hidden`} />
       </div>
       <div className="flex items-center gap-4">
         <div
-          ref={ref}
-          className={`${utility} group h-8 w-24 rounded-md bg-accent-soft transition-[width,background-color] hover:w-48 hover:bg-accent`}
+          className="h-8 w-24 rounded-md bg-accent-soft transition-[width,background-color] hover:w-48 hover:bg-accent"
+          style={{ transitionDuration: slowed(value) }}
         />
         <span className="text-muted">{use}</span>
       </div>
@@ -102,6 +125,32 @@ function Easing({ utility, use }: { utility: string; use: string }) {
   );
 }
 
+function Entrance({ utility, run }: { utility: string; run: number }) {
+  /* Read from a hidden probe, since the demo itself runs slowed. */
+  const [ref, value] = useResolvedStyle<HTMLSpanElement>("animation-duration");
+  const duration = slowed(value);
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex h-24 items-center justify-center overflow-hidden rounded-lg border border-border bg-bg-subtle">
+        {/* Mounted once the real duration is known, so the first run is slowed too. */}
+        {duration && (
+          <div
+            key={run}
+            data-testid={utility}
+            className={`${utility} size-12 rounded-md bg-accent`}
+            style={{ animationDuration: duration }}
+          />
+        )}
+      </div>
+      <span ref={ref} className={`${utility} hidden`} />
+      <div className="text-xs leading-snug">
+        <div className="font-mono text-text">{utility}</div>
+        <div className="font-mono text-subtle">{value}</div>
+      </div>
+    </div>
+  );
+}
+
 function Entrances() {
   const [run, setRun] = useState(0);
   return (
@@ -117,15 +166,7 @@ function Entrances() {
       </div>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {ENTRANCES.map((utility) => (
-          <div key={utility} className="flex flex-col gap-2">
-            <div className="flex h-24 items-center justify-center overflow-hidden rounded-lg border border-border bg-bg-subtle">
-              <div
-                key={run}
-                className={`${utility} size-12 rounded-md bg-accent`}
-              />
-            </div>
-            <span className="font-mono text-xs text-text">{utility}</span>
-          </div>
+          <Entrance key={utility} utility={utility} run={run} />
         ))}
       </div>
     </div>
@@ -146,7 +187,7 @@ export const DurationsAndEasing: Story = {
     <Page>
       <Section
         title="Durations"
-        description="How long transitions take. There is one base duration; fast and slow are set from it. Hover a bar to feel each one."
+        description={`How long transitions take. There is one base duration; fast and slow are set from it. Hover a bar to feel each one. ${SLOWED_NOTE}`}
       >
         <div className="flex flex-col">
           {DURATIONS.map(([utility, token, use]) => (
@@ -174,7 +215,7 @@ export const Animations: Story = {
     <Page>
       <Section
         title="Entrances and exits"
-        description="How overlays and toasts appear. Each has a matching exit (animate-fade-out, animate-scale-out). base.css turns them off when the reader has asked their system for reduced motion."
+        description={`How overlays and toasts appear. Each has a matching exit (animate-fade-out, animate-scale-out). base.css turns them off when the reader has asked their system for reduced motion. ${SLOWED_NOTE}`}
       >
         <Entrances />
       </Section>
@@ -216,4 +257,19 @@ export const Animations: Story = {
       </Section>
     </Page>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const utility of ENTRANCES) {
+      const demo = await canvas.findByTestId(utility);
+      const real = toMilliseconds(
+        canvas.getByText(utility).nextSibling?.textContent ?? "",
+      );
+      const shown = toMilliseconds(getComputedStyle(demo).animationDuration);
+      /* The label keeps the token's real speed; only the demo is slowed. */
+      await expect(real).toBeLessThan(1000);
+      await expect(shown).toBeGreaterThanOrEqual(1000);
+      await expect(shown).toBeLessThanOrEqual(3000);
+      await expect(shown).not.toBe(real);
+    }
+  },
 };

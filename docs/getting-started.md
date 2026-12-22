@@ -24,12 +24,12 @@ Run `init` in your app's folder:
 npx adire init
 ```
 
-It asks which theme you want, with `lilac` selected. Then it lists every file it will create or change, and asks once before writing anything.
+It installs the default theme: the Soft style in gray colors. It lists every file it will create or change, and asks once before writing anything.
 
 When it finishes, your project has these changes:
 
 - **One new line in your stylesheet.** `init` finds the stylesheet that imports Tailwind and adds Adire's import right after it. Nothing else in the file changes.
-- **An `adire/` folder beside your stylesheet**, holding Adire's stylesheets and your theme.
+- **An `adire/` folder beside your stylesheet**, holding Adire's stylesheets and your theme, `adire/themes/default.css`.
 - **The mode script**, which sets light or dark mode before the page paints, so a reader who prefers dark never sees a white flash. In an app rendered on the server, `init` renders `ThemeScript` first in your root layout's `<head>`. In an app rendered only in the browser, such as a Vite app, it adds `public/adire-mode.js` and loads it from `index.html`'s `<head>`.
 - **`adire.json` at your app's root**, recording your theme, where files go, how they're imported and what's installed. Every other command reads it.
 
@@ -38,17 +38,23 @@ In a Next.js app, your stylesheet now starts like this:
 ```css
 /* src/app/globals.css */
 @import "tailwindcss";
-@import "./adire/styles.css";
+@import "./adire/index.css";
 ```
 
 Put your own CSS after Adire's import, so yours wins.
 
 Sometimes a file isn't shaped the way your framework's starter makes it, and `init` can't change it safely. It then lists the change under "Left for you to do" at the end. Make those changes before you continue. Running `init` again is safe: it changes only what's missing.
 
-To skip the questions, pass the theme and `--yes`:
+To apply the changes without being asked, pass `--yes`:
 
 ```bash
-npx adire init --theme ocean --yes
+npx adire init --yes
+```
+
+To start with a theme of your own instead of the default theme, pass a preset code from Adire's theme builder. [Start from the theme builder](theming.md#start-from-the-theme-builder) covers the options:
+
+```bash
+npx adire init --preset <code>
 ```
 
 ### Set up Adire in a monorepo
@@ -212,10 +218,11 @@ export default function Home() {
 
 Select the toggle. The page switches between light, dark and your system's mode, and keeps your choice after a reload.
 
-The choice is saved in the browser's `localStorage`, and every open tab follows it. To keep it on your server or on the reader's account instead, see [Keep the choice yourself](theming.md#keep-the-choice-yourself).
+The choice is saved in the browser's `localStorage`, and every open tab follows it. To keep it on your server or on the reader's account instead, see [Keep the reader's choice](theme-modes.md#keep-the-readers-choice).
 
 ## Next steps
 
 - [Components](components.md): what else is in the library, and the props every component shares.
-- [Theming](theming.md): switch themes, change colors and fonts, or make a theme of your own.
+- [Theming](theming.md): the styles, making a theme of your own, and changing colors and fonts.
+- [Theme modes](theme-modes.md): the mode settings, building your own toggle, keeping the reader's choice, and high contrast.
 - [Install and update components](components.md#install-and-update-components): what `add` does with files you've changed.

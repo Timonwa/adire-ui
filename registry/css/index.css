@@ -2,13 +2,13 @@
    so put nothing of yours here. `adire init` adds its import to your app's own
    stylesheet, once, right after Tailwind, with everything of yours after it:
      @import "tailwindcss";
-     @import "./adire/styles.css";
+     @import "./adire/index.css";
      @import "./overrides.css";
    Tailwind comes first because its @layer declaration sets the precedence every
    `@layer base` block below relies on. Your app owns that import, so Tailwind
    loads once. Nothing else in your stylesheet is ever changed. */
-/* The active theme. `npx adire theme ocean` changes this line. */
-@import "./themes/lilac.css";
+/* The active theme. `npx adire theme <name>` changes this line. */
+@import "./themes/default.css";
 @import "./base.css";
 @import "./typography.css";
 @import "./prose.css";

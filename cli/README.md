@@ -20,7 +20,7 @@ Set Adire up in your app's folder:
 npx adire init
 ```
 
-`init` asks which theme to use, lists every file it will create or change, and asks once before writing. Then add a component and everything it needs:
+`init` installs the default theme, lists every file it will create or change, and asks once before writing. Then add a component and everything it needs:
 
 ```bash
 npx adire add button
@@ -34,7 +34,7 @@ Every command that changes files lists the changes first and asks once. Without 
 
 ### `adire init`
 
-Sets Adire up in the project. It installs Adire's stylesheets and one theme, puts the dark-mode script where it runs before the page paints, adds one import to your stylesheet, and writes `adire.json`. Run it again and it adds only what's missing.
+Sets Adire up in the project. It installs Adire's stylesheets and the default theme, or writes your own theme from a theme builder preset with `--preset`. It puts the dark-mode script where it runs before the page paints, adds one import to your stylesheet, and writes `adire.json`. Run it again and it adds only what's missing.
 
 ### `adire add <items...>`
 
@@ -42,11 +42,11 @@ Installs one or more items, with every item they depend on, and adds the npm pac
 
 ### `adire remove <items...>`
 
-Deletes the items' files and removes them from `adire.json`. It keeps any file that another installed item still uses, and refuses to remove an item another installed item depends on, naming which one. It marks any file you've edited, and then its prompt defaults to no. It leaves npm packages alone, since other code may use them. The stylesheets and themes can't be removed: switch themes with `adire theme`.
+Deletes the items' files and removes them from `adire.json`. It keeps any file that another installed item still uses, and refuses to remove an item another installed item depends on, naming which one. It marks any file you've edited, and then its prompt defaults to no. It leaves npm packages alone, since other code may use them. The stylesheets and themes can't be removed: switch your theme with `adire theme`.
 
 ### `adire theme [name]`
 
-With no name, lists the themes and marks the active one. With a name, makes that theme active: it installs the theme's file if it's missing, changes the theme line in Adire's `styles.css`, and updates `adire.json`. A theme you made yourself in `adire/themes/` counts as a theme.
+With no name, lists the themes in your `adire/themes/` folder, and the default theme, and marks the active one. With a name, makes that theme active: it changes the theme line in Adire's `index.css` and updates `adire.json`. Naming `default` also installs the default theme's file if it's missing.
 
 ### `adire list`
 
@@ -68,7 +68,9 @@ For people working on Adire itself. Builds the registry files from a manifest, `
 
 | Option                  | Commands                                         | Effect                                                                             |
 | ----------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| `--theme <name>`        | `init`                                           | Installs this theme without asking. Without a terminal, `init` uses `lilac`.       |
+| `--theme <name>`        | `init`                                           | The theme to install. Without it, `default`.                                       |
+| `--preset <code>`       | `init`                                           | Writes your own theme from a theme builder preset code, and makes it active.       |
+| `--name <name>`         | `init`                                           | The name for that theme's file, `adire/themes/<name>.css`. Without it, `custom`.   |
 | `-y`, `--yes`           | `init`, `add`, `remove`, `theme`                 | Applies the changes without asking.                                                |
 | `--dry-run`             | `init`, `add`, `remove`, `theme`                 | Lists the changes and writes nothing.                                              |
 | `--overwrite`           | `init`, `add`                                    | Replaces files that differ from Adire's current version.                           |
@@ -121,15 +123,15 @@ In a single app with an `@/*` alias pointing at `src/`, `init` and `add` write:
 - **`src/adire/`**, the folder beside your stylesheet: Adire's stylesheets and your themes.
 - **`src/ui/base/`** and **`src/ui/components/`**: the components, imported as `@/ui/base/...` and `@/ui/components/...`.
 - **`src/lib/utils/`**: helpers such as `cn`, imported as `@/lib/utils/...`.
-- **One line in your stylesheet**, after Tailwind's import: `@import "./adire/styles.css";`.
+- **One line in your stylesheet**, after Tailwind's import: `@import "./adire/index.css";`.
 
 This is the `adire.json` that `init` and `add button` wrote in a Vite app, from the default registry:
 
 ```json
 {
-  "theme": "lilac",
+  "theme": "default",
   "stylesheet": "src/index.css",
-  "styles": "src/adire",
+  "css": "src/adire",
   "ui": {
     "dir": "src/ui",
     "import": "@/ui"
@@ -144,8 +146,8 @@ This is the `adire.json` that `init` and `add button` wrote in a Vite app, from 
     "link": "unreleased",
     "scales": "unreleased",
     "spinner": "unreleased",
-    "styles": "unreleased",
-    "theme-lilac": "unreleased",
+    "css": "unreleased",
+    "theme-default": "unreleased",
     "theme-mode-script": "unreleased"
   }
 }
@@ -153,9 +155,9 @@ This is the `adire.json` that `init` and `add button` wrote in a Vite app, from 
 
 | Field        | What it holds                                                                                                         |
 | ------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `theme`      | The active theme. The CLI writes it into the theme line of Adire's `styles.css` whenever it writes that file.         |
+| `theme`      | The active theme. The CLI writes it into the theme line of Adire's `index.css` whenever it writes that file.          |
 | `stylesheet` | Your app's stylesheet, which imports Adire's, relative to `adire.json`.                                               |
-| `styles`     | The folder holding Adire's stylesheets and themes.                                                                    |
+| `css`        | The folder holding Adire's stylesheets and themes.                                                                    |
 | `ui`         | Where components go (`dir`) and the path code imports them from (`import`).                                           |
 | `lib`        | The same for helpers, which install into `<dir>/utils/`.                                                              |
 | `registry`   | The registry to install from. Present only when it isn't the default.                                                 |
@@ -171,7 +173,7 @@ Run `add`, `remove`, `theme`, `list` and `diff` from the app, the workspace root
 
 - **A file that differs from Adire's current version.** `init` and `add` keep it, list it under "Keep", and replace it only with `--overwrite`.
 - **Your stylesheet.** `init` only adds lines to it: Adire's import, Tailwind's when it sets Tailwind up, and in a monorepo an `@source` line for the UI package's folder.
-- **A theme file that's already installed.** `adire theme` writes a theme's file only when it's missing.
+- **A theme file that's already installed.** `adire theme` writes the default theme's file only when it's missing, and `init --preset` stops rather than replace a changed theme file, unless you pass `--overwrite`.
 
 ## License
 

@@ -135,11 +135,34 @@ export const Radius: Story = {
  */
 export const DensityStaysInsideComponents: Story = {
   render: () => (
-    <div style={{ "--density": "0.5rem" } as CSSProperties} className="p-4">
-      <div data-testid="app" className="p-4" />
-      <div data-testid="component" data-slot="card" className="p-4">
-        <div data-testid="inside" className="p-4" />
+    <div
+      style={{ "--density": "0.5rem" } as CSSProperties}
+      className="flex flex-col gap-4 p-6 text-text"
+    >
+      {/* The tint is each box's padding; the outlined box inside is its content. */}
+      <div className="grid items-start gap-6 sm:grid-cols-2">
+        <div data-testid="app" className="rounded-md bg-accent-soft p-4">
+          <div className="rounded-sm border border-dashed border-border-strong bg-surface-raised p-4 text-sm">
+            Your app: p-4
+          </div>
+        </div>
+        <div
+          data-testid="component"
+          data-slot="card"
+          className="rounded-md bg-accent-soft p-4"
+        >
+          <div
+            data-testid="inside"
+            className="rounded-sm border border-dashed border-border-strong bg-surface-raised p-4 text-sm"
+          >
+            Inside an Adire component: p-4
+          </div>
+        </div>
       </div>
+      <p className="text-sm text-muted">
+        <code className="font-mono">--density</code> only reaches Adire&apos;s
+        components, so the same class gives twice the room inside one here.
+      </p>
     </div>
   ),
   play: async ({ canvasElement }) => {

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 /* A theme whose seeds go missing still compiles, still passes contrast, and still
    renders — every var() simply resolves to nothing. These tests are what notices. */
 
-const DIR = "registry/styles/themes";
+const DIR = "registry/css/themes";
 const THEMES = readdirSync(DIR)
   .filter((f) => f.endsWith(".css"))
   .map((f) => f.replace(".css", ""));
@@ -58,11 +58,9 @@ const SEEDS = [
   "--shadow-hue",
 ];
 
-it("ships four themes and a template", () => {
-  /* The template lives here so every test below runs on it too: it is what a new
-	   theme is copied from, so a check it escapes is a check new themes escape. */
-  expect(THEMES).toContain("template");
-  expect(THEMES.length).toBe(5);
+it("ships the default theme and no other", () => {
+  /* Ready-made themes live in themes/ as sources only; an app makes its own. */
+  expect(THEMES).toEqual(["default"]);
 });
 
 for (const theme of THEMES) {
@@ -117,8 +115,9 @@ it("gives every theme the same token surface", () => {
   }
 });
 
-it("gives each theme its own values", () => {
-  /* Four themes that differ only in color are four palettes. */
+it("gives each style its own values", () => {
+  /* Themes may share a style; two styles that differ in nothing are one style. */
+  const styles = readdirSync("styles");
   const seedsOf = (css: string) =>
     SEEDS.filter((s) => s !== "--shadow-hue")
       .map(
@@ -126,8 +125,11 @@ it("gives each theme its own values", () => {
           stripComments(css).match(new RegExp(`${s}\\s*:\\s*([^;]+);`))?.[1],
       )
       .join("|");
-  const fingerprints = new Set(THEMES.map((theme) => seedsOf(read(theme))));
-  expect(fingerprints.size).toBe(THEMES.length);
+  const fingerprints = new Set(
+    styles.map((file) => seedsOf(readFileSync(join("styles", file), "utf8"))),
+  );
+  expect(styles.length).toBeGreaterThan(1);
+  expect(fingerprints.size).toBe(styles.length);
 });
 
 it("sets color-scheme in both blocks, so native controls follow the theme", () => {

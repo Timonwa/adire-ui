@@ -14,7 +14,7 @@ export interface AdireConfig {
   /** The app's stylesheet, which imports Adire's; relative to adire.json. */
   stylesheet: string;
   /** The folder holding Adire's stylesheets. */
-  styles: string;
+  css: string;
   ui: Location;
   lib: Location;
   /** Set only when installs come from somewhere other than the default registry. */
@@ -46,7 +46,7 @@ export function readConfig(dir: string): AdireConfig | null {
     !isRecord(value) ||
     typeof value.theme !== "string" ||
     typeof value.stylesheet !== "string" ||
-    typeof value.styles !== "string" ||
+    typeof value.css !== "string" ||
     !isLocation(value.ui) ||
     !isLocation(value.lib)
   ) {
@@ -61,7 +61,7 @@ export function readConfig(dir: string): AdireConfig | null {
   return {
     theme: value.theme,
     stylesheet: value.stylesheet,
-    styles: value.styles,
+    css: value.css,
     ui: value.ui,
     lib: value.lib,
     ...(typeof value.registry === "string" ? { registry: value.registry } : {}),

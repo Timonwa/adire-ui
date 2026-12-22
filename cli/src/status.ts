@@ -43,7 +43,7 @@ export function compareItem(
     const target = targetFor(file.path, config);
     if (target === null) continue;
     let latest = rewriteImports(file.content, config);
-    if (file.path === "registry/styles/styles.css")
+    if (file.path === "registry/css/index.css")
       latest = setActiveTheme(latest, config.theme) ?? latest;
     const path = join(root, target);
     files.push({

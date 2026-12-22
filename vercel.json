@@ -3,5 +3,5 @@
   "framework": null,
   "buildCommand": "pnpm build-storybook",
   "outputDirectory": "storybook-static",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- registry .storybook scripts/build-storybook-themes.mjs package.json pnpm-lock.yaml vercel.json"
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- registry styles themes .storybook scripts/build-storybook-themes.mjs package.json pnpm-lock.yaml vercel.json"
 }

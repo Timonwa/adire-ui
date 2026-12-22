@@ -22,15 +22,15 @@ Storybook opens at `http://localhost:6006` with every component and story. The p
 
 Run `pnpm verify` before every commit. It runs these scripts in order and stops at the first failure, as CI does:
 
-| Script                | What it checks or does                                                                            |
-| --------------------- | ------------------------------------------------------------------------------------------------- |
-| `pnpm typecheck`      | Type-checks the registry and the CLI                                                              |
-| `pnpm check:format`   | Checks formatting with Prettier; `pnpm format` fixes it                                           |
-| `pnpm check:css`      | Compiles `styles.css` and every theme with Tailwind                                               |
-| `pnpm check:theme`    | Runs `adire check theme`: every theme declares every variable                                     |
-| `pnpm check:contrast` | Runs `adire check contrast`: every theme's color pairs pass WCAG AA                               |
-| `pnpm build`          | Builds the tokens, the theme variable list and the CLI, then the registry files in `r/`           |
-| `pnpm test`           | Runs the unit tests, the CLI tests, the checks in `tests/`, and every story in a browser with Axe |
+| Script                | What it checks or does                                                                              |
+| --------------------- | --------------------------------------------------------------------------------------------------- |
+| `pnpm typecheck`      | Type-checks the registry and the CLI                                                                |
+| `pnpm check:format`   | Checks formatting with Prettier; `pnpm format` fixes it                                             |
+| `pnpm check:css`      | Compiles `index.css` and every theme with Tailwind                                                  |
+| `pnpm check:theme`    | Runs `adire check theme`: every theme declares every variable                                       |
+| `pnpm check:contrast` | Runs `adire check contrast`: every theme's color pairs pass WCAG AA                                 |
+| `pnpm build`          | Builds the themes, the tokens, the theme variable list and the CLI, then the registry files in `r/` |
+| `pnpm test`           | Runs the unit tests, the CLI tests, the checks in `tests/`, and every story in a browser with Axe   |
 
 `pnpm build` writes `r/` and `tokens/`. Don't edit either folder by hand. Rebuild, then commit the result with the change that caused it. CI fails a pull request when `r/` or `tokens/` differs from a fresh build.
 
@@ -101,9 +101,9 @@ Write story copy in the world of adire cloth: dyers, patterns, markets. `registr
 
 ## Change a theme
 
-Each theme is a file in `registry/styles/themes/`. Each declares every variable, with light, dark and high-contrast blocks, so a new variable goes into every theme. `template.css` is the starting point for a new theme, and its header describes the file's shape. A new theme also needs a `theme-<name>` item in `registry.json`.
+Each theme is built from a style in `styles/` (corners, spacing, type, depth, motion) and the theme's colors and fonts in `themes/`, which names its style on its first line. `pnpm build` writes the result to `registry/css/themes/`; edit the sources, not the built files. Each theme declares every variable, with light, dark and high-contrast blocks, so a new variable goes into every theme. `themes/default.css` (the default theme: the Soft style in grays) is the starting point for a new theme, and its header describes the file's shape. A new theme also needs a `theme-<name>` item in `registry.json`.
 
-After a theme change, run `pnpm build` to regenerate the variable list, the tokens and the Storybook themes, then `pnpm verify`. `pnpm check:theme` and `pnpm check:contrast` run the same `adire check` that apps run on their own themes.
+After a theme change, run `pnpm build` to regenerate the variable list and the tokens, then `pnpm verify`. `pnpm check:theme` and `pnpm check:contrast` run the same `adire check` that apps run on their own themes.
 
 ## Test an install against your changes
 

@@ -1,5 +1,7 @@
 # Adire Firebase registry
 
+These components come from one way of reading Firestore: a query that returns a page and the cursors around it. They're written to be as general as that allows, but Firebase apps are built in many ways, so they may not fit yours as they are. They install as source you own, so change them to suit your backend. They sit outside Adire's official library: the main registry, its docs and its support don't cover them.
+
 Versions of Adire's DataTable, DataGrid and Pagination that page by cursor, for lists read from Firestore.
 
 A Firestore query returns a page and the cursors around it, not a total, so the list can't number its pages. These versions move by direction instead: first, previous, next and last. In every other way they match Adire's own components. They live in a separate registry, `@adire-firebase`, so they're built once here rather than reworked in each Firebase project.

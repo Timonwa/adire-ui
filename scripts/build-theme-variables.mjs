@@ -6,10 +6,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const THEMES = fileURLToPath(
-  new URL("../registry/styles/themes", import.meta.url),
+  new URL("../registry/css/themes", import.meta.url),
 );
 const OUT = fileURLToPath(
-  new URL("../registry/styles/theme-variables.json", import.meta.url),
+  new URL("../registry/css/theme-variables.json", import.meta.url),
 );
 
 const declared = new Set();

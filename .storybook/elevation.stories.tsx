@@ -100,20 +100,21 @@ export const ZIndex: Story = {
               </li>
             ))}
           </ol>
+          {/* bg-surface is see-through; an opaque fill shows each layer covering the last. */}
           <div
             aria-hidden="true"
-            className="relative h-56 rounded-lg border border-border bg-bg-subtle"
+            className="relative h-60 rounded-lg border border-border bg-bg-subtle"
           >
             {Z_INDEX.map(([utility, token], index) => (
               <div
                 key={token}
-                className={`${utility} absolute flex h-20 w-28 items-end rounded-md border border-border bg-surface p-2 shadow-2`}
+                className={`${utility} absolute flex h-20 w-28 items-start rounded-md border border-border bg-surface-raised px-2 py-1.5 shadow-3`}
                 style={{
-                  top: `${index * 1.25 + 0.5}rem`,
+                  top: `${index * 1.75 + 0.5}rem`,
                   left: `${index * 3.75 + 0.5}rem`,
                 }}
               >
-                <span className="font-mono text-2xs text-subtle">
+                <span className="font-mono text-2xs font-medium text-text">
                   {token.replace("--z-", "")}
                 </span>
               </div>

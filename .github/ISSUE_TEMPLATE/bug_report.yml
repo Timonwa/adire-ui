@@ -45,7 +45,7 @@ body:
     id: theme
     attributes:
       label: Theme
-      options: [lilac, ember, ocean, slate, My own theme]
+      options: [The default theme, My own theme]
     validations:
       required: true
   - type: dropdown

@@ -1,6 +1,6 @@
 <div align="center">
   <h1>Adire UI</h1>
-  <b>Accessible React components for Tailwind CSS v4 that install as source you own, styled by a theme you can swap in one command.</b>
+  <b>Accessible React components for Tailwind CSS v4 that install as source you own, styled by a theme you make your own.</b>
   <br/><br/>
 
 <a href="https://www.npmjs.com/package/adire"><img alt="npm" src="https://img.shields.io/npm/v/adire?style=flat-square&label=adire" /></a> <a href="https://github.com/Timonwa/adire-ui/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Timonwa/adire-ui/actions/workflows/ci.yml/badge.svg" /></a> <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" /></a> <a href="https://adire-ui.vercel.app/"><img alt="Storybook" src="https://img.shields.io/badge/Storybook-live-FF4785?style=flat-square&logo=storybook&logoColor=white" /></a>
@@ -9,14 +9,14 @@
 
 ---
 
-Adire's CLI, `npx adire`, writes each component into your project as a file you can read and change, along with everything it depends on. Every component takes its colors, roundness, spacing, type, shadows and motion from CSS variables, so one theme restyles the whole set.
+Adire's CLI, `npx adire`, writes each component into your project as a file you can read and change, along with everything it depends on. Every component takes its colors, roundness, spacing, type, shadows and motion from CSS variables, so one theme file restyles the whole set.
 
 ## Why Adire
 
-- **One theme sets the whole look.** A theme file holds the colors, corner shape, density, type scale, shadows and motion, in light and dark. `npx adire theme <name>` switches it, and your own overrides sit in a stylesheet Adire never touches.
+- **One theme sets the whole look.** Every theme is built on a style: Balanced, or one end of four opposite pairs: Compact or Roomy, Sharp or Soft, Plain or Bold, Crisp or Calm. The style sets the corners, density, type scale, shadows and motion, and the theme adds your colors and fonts in light and dark. Adire ships the default theme, the Soft style in grays. Make your own in the theme builder and install it with `npx adire init --preset <code>`, or edit the theme file directly.
 - **The code is yours.** Components land in your project as source. Running `add` again keeps any file you've changed, unless you pass `--overwrite`, and `npx adire diff` shows what differs from Adire's copy.
 - **The CLI does the setup.** `npx adire init` detects your framework, import alias and package manager, adds Tailwind CSS v4 where it's missing, and sets light or dark mode before the first paint.
-- **Accessibility is tested, not promised.** Every story runs in a browser with Axe, keyboard stories run as tests, and every theme's color pairs are checked against WCAG AA. `npx adire check` runs the same contrast check on your own theme.
+- **Accessibility is tested, not promised.** Every story runs in a browser with Axe, keyboard stories run as tests, and the default theme's color pairs are checked against WCAG AA. `npx adire check` runs the same contrast check on your own theme.
 - **Light, dark, system and high contrast.** The reader's choice applies with no flash, and every theme strengthens its colors when the device asks for more contrast.
 - **Complete components.** DataTable brings its own search, filters, sort, filter chips, announcements and paging, and each part can be replaced or turned off.
 - **It fits your app.** Set your router's link and your image component once with `LinkProvider` and `ImageProvider`. Every component takes a `ref` and names its parts with `data-slot`, and form controls submit with any form library or none.
@@ -28,7 +28,7 @@ Adire's CLI, `npx adire`, writes each component into your project as a file you 
 
 ## Quickstart
 
-Set Adire up in your app's folder. `init` asks which theme to use:
+Set Adire up in your app's folder. `init` installs the default theme:
 
 ```bash
 npx adire init
@@ -62,9 +62,10 @@ export function MarketActions() {
 
 - [Getting started](docs/getting-started.md): set Adire up, connect your router, and add a light and dark switch.
 - [Components](docs/components.md): installing and updating, the props every component shares, styling a part, tables and forms.
-- [Theming](docs/theming.md): switch themes, make your own, and change the look without editing Adire's files.
+- [Theming](docs/theming.md): the styles, the default theme, making your own theme, fonts and overrides.
+- [Theme modes](docs/theme-modes.md): light, dark and system mode, the mode toggle, and high contrast.
 - [The `adire` CLI](cli/README.md): every command and option.
-- [Storybook](https://adire-ui.vercel.app/): every component, in every theme.
+- [Storybook](https://adire-ui.vercel.app/): every component, and every style side by side.
 
 ## Works with
 

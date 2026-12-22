@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const THEMES = fileURLToPath(
-  new URL("../registry/styles/themes", import.meta.url),
+  new URL("../registry/css/themes", import.meta.url),
 );
 const OUT = fileURLToPath(new URL("../tokens", import.meta.url));
 
@@ -149,9 +149,6 @@ mkdirSync(OUT, { recursive: true });
 const written = [];
 
 for (const file of readdirSync(THEMES).sort()) {
-  /* The template is a neutral starting point, not a look — nobody imports gray
-	   placeholders into Figma as a design system. */
-  if (file === "template.css") continue;
   if (!file.endsWith(".css")) continue;
   const name = file.replace(".css", "");
   const code = readFileSync(join(THEMES, file), "utf8").replace(

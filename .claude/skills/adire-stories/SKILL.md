@@ -30,7 +30,7 @@ In Adire a story is two things: the page that shows a component in each state th
 
 The rule that sorts the two halves: a story that sets a prop to show that prop is a variation and goes above the divider, even when it also has a `play`. `tests/stories.test.ts` fails a prop-less `play` story above the divider.
 
-Not a story: dark mode, a theme, or high contrast (the toolbar's `mode` and `theme` globals show every story in each), right-to-left, a prop combination nothing uses, or a story that only raises a count. Story names are whole words without the kind repeated: `Sizes`, `Small`, never `SmallSize`.
+Not a story: dark mode or high contrast (the toolbar's `mode` global shows every story in each), a theme or a style (every story renders in the default theme, and the Foundations Styles page compares the styles), right-to-left, a prop combination nothing uses, or a story that only raises a count. Story names are whole words without the kind repeated: `Sizes`, `Small`, never `SmallSize`.
 
 Every story has a `/** … */` doc comment saying what it shows and, where it matters, when to reach for it. Autodocs shows it as the description; a `//` comment isn't picked up, and a story without one fails `tests/stories.test.ts`.
 
@@ -91,7 +91,7 @@ Node-only checks over the repo itself, in the `integrity` project. When one fail
 | `slots.test.ts`                                                | every exported component carries `data-slot="<kebab-name>"`; the `NO_SLOT` exceptions still exist; no slot built from a template                                                                                                                |
 | `classes.test.ts`                                              | every themed class a component uses exists in compiled CSS; the token contract matches the theme                                                                                                                                                |
 | `react-compiler.test.ts`                                       | every component, hook and lib file compiles under the React Compiler with no skip                                                                                                                                                               |
-| `themes.test.ts`, `tokens.test.ts`, `storybook-themes.test.ts` | theme files, the generated tokens and the Storybook theme stylesheet (see the `adire-theme` skill)                                                                                                                                              |
+| `themes.test.ts`, `tokens.test.ts`, `storybook-themes.test.ts` | theme files, the generated tokens and the Storybook style scopes (see the `adire-theme` skill)                                                                                                                                                  |
 
 ## The -story registry item
 
@@ -106,4 +106,4 @@ A component's story ships as its own optional item, `<name>-story` (`registry:it
 | `cli`       | `cli/src/**/*.test.ts`                           | Node        |
 | `integrity` | `tests/**/*.test.ts`                             | Node        |
 
-`pnpm test` runs all four; run one with `pnpm exec vitest run --project <name>`. After editing CSS, `pnpm build` first so the theme variables and Storybook themes regenerate. Coverage (`pnpm test:coverage`) has thresholds in `vitest.config.ts` that only ever rise; never lower them to pass, and never write a test only to raise the number.
+`pnpm test` runs all four; run one with `pnpm exec vitest run --project <name>`. After editing CSS, `pnpm build` first so the theme variables regenerate; `pnpm test` and `pnpm storybook` regenerate the Storybook style scopes themselves. Coverage (`pnpm test:coverage`) has thresholds in `vitest.config.ts` that only ever rise; never lower them to pass, and never write a test only to raise the number.

@@ -1,12 +1,16 @@
 # Theming
 
-This guide shows how to change the way Adire looks in your app without editing Adire's files. It covers your own overrides, switching and making themes, fonts, light and dark mode, high contrast, density and design tokens.
+Your app's look comes from one theme file, `adire/themes/<name>.css`, which belongs to your app. This guide covers the styles, making your own theme, checking it, fonts, overrides, density and design tokens. Light, dark, system and high contrast at run time are in [Theme modes](theme-modes.md).
 
-Every component reads its colors, corners, spacing, type, shadows and motion from CSS variables that the active theme sets. Change a variable, and every component that reads it changes with it.
+## How theming works
 
-## What a theme sets
+A theme is a style plus your colors and fonts. The style sets the corners, spacing, type, depth and motion; the theme adds the colors and fonts. Every component reads these from CSS variables that the active theme sets, so changing a variable changes every component that reads it.
 
-A theme is one file, `adire/themes/<name>.css`, and it sets the whole look, not only the colors. The table lists the groups of variables in a theme:
+You start on the default theme. `npx adire init` installs it as `adire/themes/default.css`: the Soft style in gray colors. It runs as it is, so your app works from the start, and it's the starting point for a theme of your own.
+
+### What a theme sets
+
+A theme sets the whole look, not only the colors. The table lists the groups of variables in a theme:
 
 | Group    | Variables                                                                                                                                                         | What changing one does                                                         |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
@@ -18,104 +22,83 @@ A theme is one file, `adire/themes/<name>.css`, and it sets the whole look, not 
 | Motion   | `--duration-base`, the fast and slow durations worked out from it, and the easing curves                                                                          | how long every movement takes                                                  |
 | Layering | `--z-sticky` to `--z-toast`                                                                                                                                       | the order overlays stack in                                                    |
 
-A theme can't change border widths or breakpoints, which stay the same in every theme, and `rounded-full` is fully round in every theme.
+The style decides the corners, density, type, depth and motion; the colors and fonts are your theme's own. A theme can't change border widths or breakpoints, which stay the same in every theme, and `rounded-full` is fully round in every theme.
 
-## Change the look with your own overrides
+## Styles
 
-Put your changes in a stylesheet of your own, such as `overrides.css`, and import it after Adire's. Apart from the one line `adire init` adds to your app's stylesheet, no Adire command writes to your stylesheets, so your changes stay when Adire's files update.
+A style is the shape of the look: how round the corners are, how much room the spacing gives, the size and rhythm of the type, how deep the shadows are and how fast things move. Balanced sits in the middle, and the other styles come in opposite pairs, the two ends of one quality:
 
-To add overrides:
+- **Balanced:** medium corners, standard spacing, light shadows and quick motion.
+- Spacing:
+  - **Compact:** small corners, compact spacing, smaller text, almost no shadow and quick motion.
+  - **Roomy:** big round corners, generous spacing, larger type and soft, wide shadows.
+- Corners:
+  - **Sharp:** square corners, hard offset shadows, firm type and quick motion.
+  - **Soft:** round corners, roomy spacing, soft shadows and unhurried motion. The default theme uses it.
+- Presence:
+  - **Plain:** medium corners and standard spacing, a neutral starting point.
+  - **Bold:** sharp corners, airy spacing, larger and heavier type, and deep shadows.
+- Pace:
+  - **Crisp:** small corners, tight spacing, thin crisp shadows and the fastest motion.
+  - **Calm:** gentle corners, a quiet type scale, barely-there shadows and slow motion.
 
-1. Create `overrides.css` beside your app's stylesheet, with your changes:
-
-   ```css
-   /* src/app/overrides.css */
-   :root {
-     --color-primary-600: #1e3a8a;
-     --radius: 0.25rem;
-   }
-   ```
-
-2. Import it in your app's stylesheet, after the line `adire init` added:
-
-   ```css
-   /* src/app/globals.css */
-   @import "tailwindcss";
-   @import "./adire/styles.css";
-   @import "./overrides.css";
-   ```
-
-Reload the page. Every part that uses step 600 of the primary ramp, such as the accent in light mode, now uses the deeper indigo, and every corner is squarer.
-
-Import your overrides from your stylesheet, after Adire's, rather than from a component. That way Tailwind builds them with the rest, and they load after the theme, so yours win.
-
-### Change a color in light and dark
-
-A ramp step, such as `--color-primary-600`, is one color for every mode, so changing it changes light and dark together. A role, such as `--accent`, points at a different step in each mode. To change a role, set it once for light and once for dark:
-
-```css
-/* src/app/overrides.css */
-:root {
-  --accent: var(--color-primary-700);
-}
-:root[data-mode="dark"] {
-  --accent: var(--color-primary-300);
-}
-```
-
-Write the dark selector as `:root[data-mode="dark"]`, not `[data-mode="dark"]` alone. The theme repeats its dark values for readers whose system is set to dark, with a selector as specific as `:root[data-mode="dark"]`, and a less specific rule of yours loses to it.
-
-Your role values also replace the theme's high-contrast values, so run `npx adire check contrast` after changing a role. See [Check a theme](#check-a-theme).
-
-### Borrow from another theme
-
-To keep one theme but take another's feel, copy only those values into your overrides. For example, slate's density and ember's corners:
-
-```css
-/* src/app/overrides.css */
-:root {
-  --density: 0.219rem;
-  --radius: 0.125rem;
-}
-```
-
-## Switch themes
-
-To see the themes, run `npx adire theme` with no name: it lists every theme, including any you made, and marks the active one. Storybook's [themes page](https://adire-ui.vercel.app/) shows the same components in each.
-
-To switch, name the theme:
-
-```bash
-npx adire theme ember
-```
-
-The command installs the theme's file if you don't have it yet, changes the one theme line at the top of `adire/styles.css`, and records the choice in `adire.json`. Nothing else changes, and your overrides still apply on top. Reinstalling Adire's stylesheets keeps your choice, because the theme line always follows `adire.json`.
-
-Run `npx adire theme` with no name to list the themes, with the active one marked. The list includes themes you made yourself.
+A style sets no colors, so any style works with any colors. The Styles page in the [live Storybook](https://adire-ui.vercel.app/) shows the same components in every style side by side.
 
 ## Make your own theme
 
-Start from the template rather than from a finished theme, so there's nothing to undo. The template is a working gray theme, so your app runs from the start and each change shows on its own.
+Your theme is a file in `adire/themes/` that belongs to your app. Start it from the theme builder or from a copy of the default theme. Either way, edit it as much as you like: `init` and `add` never overwrite a theme file you've changed unless you pass `--overwrite`.
 
-To make a theme:
+### Start from the theme builder
 
-1. Install the template and make it active. Your app turns gray until step 3:
+In Adire's theme builder, choose a style, your primary, secondary and base colors, and your heading and body fonts. The builder gives you a preset code for those choices. Pass it to `init`:
 
-   ```bash
-   npx adire theme template
-   ```
+```bash
+npx adire init --preset <code>
+```
 
-2. Copy `adire/themes/template.css` to a file named for your theme, such as `adire/themes/indigo.css`.
-3. Switch to your theme:
+Replace `<code>` with the builder's preset code. `init` writes your theme to `adire/themes/custom.css`, makes it the active theme and records it in `adire.json`. It works in a new app and in one that already has Adire.
+
+To give the file another name, add `--name`:
+
+```bash
+npx adire init --preset <code> --name indigo
+```
+
+That writes `adire/themes/indigo.css`. A name uses lowercase letters, digits and hyphens, and starts with a letter. If that file already exists and differs from what the preset makes, `init` stops; choose another `--name`, or pass `--overwrite` to replace the file.
+
+The builder's fonts are fonts the reader's device already has. To use a font you load yourself, set `--font-family`, as [Use your own fonts](#use-your-own-fonts) describes; it takes the place of the builder's choice.
+
+### Start from the default theme
+
+To make a theme by hand:
+
+1. Copy `adire/themes/default.css` to a file named for your theme, such as `adire/themes/indigo.css`.
+2. Switch to your theme:
 
    ```bash
    npx adire theme indigo
    ```
 
-4. Change its values in the order the file's header gives. Start with the seeds, which set roundness, density, type, depth and speed. Then change the `primary`, `secondary` and `base` ramps, the roles, the dark roles and the high-contrast roles.
-5. Check the theme, as the next section describes.
+3. Change its values in the order the file's header gives. Start with the seeds in the blocks marked "Style: Soft", which set roundness, density, type, depth and speed. Then change the `primary`, `secondary` and `base` ramps, the roles, the dark roles and the high-contrast roles.
+4. Check the theme, as [Check a theme](#check-a-theme) describes.
+
+You can also edit `adire/themes/default.css` in place instead of copying it.
 
 Leave the `@theme inline` block at the end of the file as it is: it maps the roles onto Tailwind's class names, so editing it renames classes.
+
+### Change which theme your app uses
+
+An app can keep more than one theme file of its own in `adire/themes/`. To see them, run `npx adire theme` with no name: it lists every theme and marks the active one.
+
+To switch, name the theme:
+
+```bash
+npx adire theme indigo
+```
+
+The command changes the one theme line at the top of `adire/index.css` and records the choice in `adire.json`. Nothing else changes, and your overrides still apply on top. Reinstalling Adire's stylesheets keeps your choice, because the theme line always follows `adire.json`.
+
+To go back to the default theme, run `npx adire theme default`. It installs `adire/themes/default.css` first if your app doesn't have it, such as an app set up from a preset.
 
 ## Check a theme
 
@@ -188,107 +171,52 @@ Load the font the way your app already does, such as a `@font-face` rule, a styl
 
 Name only your font: the theme adds its own fallbacks after it. If your font loader sets a CSS variable for you, give the variable one of these three names instead. For example, Next.js's `next/font` takes the name in its `variable` option.
 
-## Light, dark and system mode
+## Change the look with your own overrides
 
-The mode is one attribute, `data-mode`, on `<html>`, set to `light` or `dark`. A reader chooses light, dark or system, and system follows their device's setting. [Getting started](getting-started.md#add-a-light-and-dark-switch) sets up the script that sets the mode before the first paint and the toggle that changes it.
+To change a few values without editing your theme file, put them in a stylesheet of your own, such as `overrides.css`, and import it after Adire's. Overrides also suit a change that applies to only part of a page, such as one section's density. Apart from the one line `adire init` adds to your app's stylesheet, no Adire command writes to your stylesheets, so your changes stay when Adire's files update.
 
-A theme's dark mode changes only colors. Its corners, spacing, type and shadows stay the same, so ember in dark is still ember.
+To add overrides:
 
-`data-mode="dark"` works on any element, so one section of a light page can be dark:
+1. Create `overrides.css` beside your app's stylesheet, with your changes:
 
-```tsx
-<section data-mode="dark">{/* the night market */}</section>
-```
+   ```css
+   /* src/app/overrides.css */
+   :root {
+     --color-primary-600: #1e3a8a;
+     --radius: 0.25rem;
+   }
+   ```
 
-`ThemeScript` and `ThemeModeProvider` both take two props that must match:
+2. Import it in your app's stylesheet, after the line `adire init` added:
 
-- `defaultMode`: the mode for a reader who hasn't chosen yet. It's `"system"` unless you set it.
-- `storageKey`: the `localStorage` key the choice is saved under. It's `"adire-mode"` unless you set it.
+   ```css
+   /* src/app/globals.css */
+   @import "tailwindcss";
+   @import "./adire/index.css";
+   @import "./overrides.css";
+   ```
 
-If you change either, give both components the same value. `ThemeScript` also takes `nonce`, for a Content Security Policy that only runs inline scripts carrying one.
+Reload the page. Every part that uses step 600 of the primary ramp, such as the accent in light mode, now uses the deeper indigo, and every corner is squarer.
 
-In an app rendered only in the browser, `adire init` loads `public/adire-mode.js` instead of `ThemeScript`. That script uses the default mode and key, so keep the defaults there, or edit the two values in the script to match.
+Import your overrides from your stylesheet, after Adire's, rather than from a component. That way Tailwind builds them with the rest, and they load after the theme, so yours win.
 
-To build your own control instead of `ThemeModeToggle`, read and set the mode with `useThemeMode()` inside `ThemeModeProvider`. It returns `mode`, the reader's choice; `resolvedMode`, the `light` or `dark` it comes to; and `setMode`.
+### Change a color in light and dark
 
-### Keep the choice yourself
+A ramp step, such as `--color-primary-600`, is one color for every mode, so changing it changes light and dark together. A role, such as `--accent`, points at a different step in each mode. To change a role, set it once for light and once for dark:
 
-By default the reader's choice is saved in the browser's `localStorage`, and every open tab follows it. That needs no server and works on static pages.
-
-Keep the choice yourself when your server has to know it, to render something that depends on the mode, or when the choice belongs with the reader's account. Read the choice on the server, give it to `ThemeScript` as `mode`, and give `ThemeModeProvider` the same `mode` and an `onModeChange` that saves a new choice. With `mode` set, neither component reads or writes `localStorage`.
-
-First, a client component around your app that saves each new choice in a cookie:
-
-```tsx
-// src/app/mode-provider.tsx
-"use client";
-
-import { useState, type ReactNode } from "react";
-import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
-import type { ThemeMode } from "@/ui/base/theme-script";
-
-export function ModeProvider({
-  savedMode,
-  children,
-}: {
-  savedMode: ThemeMode;
-  children: ReactNode;
-}) {
-  const [mode, setMode] = useState(savedMode);
-  return (
-    <ThemeModeProvider
-      mode={mode}
-      onModeChange={(next) => {
-        setMode(next);
-        // Or save it to the reader's account.
-        document.cookie = `adire-mode=${next}; path=/; max-age=31536000; samesite=lax`;
-      }}
-    >
-      {children}
-    </ThemeModeProvider>
-  );
+```css
+/* src/app/overrides.css */
+:root {
+  --accent: var(--color-primary-700);
+}
+:root[data-mode="dark"] {
+  --accent: var(--color-primary-300);
 }
 ```
 
-Then read the cookie in your root layout and pass the choice to both. In Next.js:
+Write the dark selector as `:root[data-mode="dark"]`, not `[data-mode="dark"]` alone. The theme repeats its dark values for readers whose system is set to dark, with a selector as specific as `:root[data-mode="dark"]`, and a less specific rule of yours loses to it.
 
-```tsx
-// src/app/layout.tsx
-import { cookies } from "next/headers";
-import type { ReactNode } from "react";
-import { ThemeScript, type ThemeMode } from "@/ui/base/theme-script";
-import { ModeProvider } from "./mode-provider";
-import "./globals.css";
-
-const MODES: ThemeMode[] = ["light", "dark", "system"];
-
-export default async function RootLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  const stored = (await cookies()).get("adire-mode")?.value;
-  const savedMode = MODES.find((mode) => mode === stored) ?? "system";
-  return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <ThemeScript mode={savedMode} />
-      </head>
-      <body>
-        <ModeProvider savedMode={savedMode}>{children}</ModeProvider>
-      </body>
-    </html>
-  );
-}
-```
-
-Keep `ThemeScript` even when the server knows the choice: a server can't tell whether a reader's device is set to light or dark, so `"system"` is worked out in the browser.
-
-## High contrast
-
-Every theme answers the device's "increase contrast" setting, `prefers-contrast: more`, with no setup. In light and in dark, the roles that carry text, borders and solid labels move to stronger steps of the theme's own ramps. Text reaches 7:1 and controls 4.5:1, and the theme keeps its look.
-
-A theme of your own does the same with a `@media (prefers-contrast: more)` block after its dark blocks; the template shows where. `npx adire check contrast` measures it.
+Your role values also replace the theme's high-contrast values, so run `npx adire check contrast` after changing a role. See [Check a theme](#check-a-theme).
 
 ## Density
 
@@ -307,23 +235,24 @@ To make the whole app denser or roomier, set `--density` in your overrides. It a
 
 Variables aren't the only way to change Adire. From the widest reach to the narrowest:
 
-| Change                                                         | Reaches                                                               |
-| -------------------------------------------------------------- | --------------------------------------------------------------------- |
-| a variable in your overrides, such as `--accent` or `--radius` | every component                                                       |
-| a map in `lib/utils/scales.ts`, such as `RADII`                | which class a prop word, such as `radius="md"`, gives every component |
-| a component's own file                                         | that component, everywhere it's used                                  |
-| `className` on one element                                     | that one element                                                      |
+| Change                                                                            | Reaches                                                               |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| a variable in your theme file or your overrides, such as `--accent` or `--radius` | every component                                                       |
+| a map in `lib/utils/scales.ts`, such as `RADII`                                   | which class a prop word, such as `radius="md"`, gives every component |
+| a component's own file                                                            | that component, everywhere it's used                                  |
+| `className` on one element                                                        | that one element                                                      |
 
 Before you edit `scales.ts`, know two things:
 
 - **Write class names out in full.** Tailwind finds classes by reading your source, so `"rounded-md"` works and `` `rounded-${size}` `` produces no CSS.
-- **`add --overwrite` puts `scales.ts` back**, and almost every component depends on it. Prefer a variable in your overrides where one exists.
+- **`add --overwrite` puts `scales.ts` back**, and almost every component depends on it. Prefer a variable in your theme or your overrides where one exists.
 
 ## Design tokens
 
-Each finished theme is also published as a design token file in the Adire repository, at `tokens/<theme>.tokens.json`, in the [Design Tokens Community Group format](https://www.designtokens.org/tr/drafts/format/). Each file holds a complete light set and a complete dark set, so each can be a mode in a design tool that reads the format. The token files are generated from the theme CSS, which stays the source.
+The default theme is also published as a design token file in the Adire repository, `tokens/default.tokens.json`, in the [Design Tokens Community Group format](https://www.designtokens.org/tr/drafts/format/). The file holds a complete light set and a complete dark set, so each can be a mode in a design tool that reads the format. The token file is generated from the theme's CSS, which stays the source.
 
 ## Next steps
 
 - [Components](components.md): the prop words every component shares, and what the theme decides about them.
+- [Theme modes](theme-modes.md): light, dark and system mode, the mode toggle, keeping the reader's choice, and high contrast.
 - [Getting started](getting-started.md): the one-time setup, including the light and dark switch.

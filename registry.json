@@ -3,113 +3,169 @@
   "homepage": "https://github.com/Timonwa/adire-ui",
   "items": [
     {
-      "name": "styles",
+      "name": "css",
       "type": "registry:item",
-      "title": "Styles",
-      "description": "The house stylesheet structure \u2014 styles.css importing the active theme (one line), base, typography, prose (a `prose` class for markdown and CMS content, emitted only where used), forms (native controls on brand), animations, utilities, and components. Installed with every theme. Your app's own stylesheet imports styles.css (adire init adds the line, right after Tailwind); no item installs your stylesheet, so no install can rewrite your CSS. Put your overrides after that import.",
+      "title": "CSS",
+      "description": "The house stylesheet structure — index.css importing the active theme (one line), base, typography, prose (a `prose` class for markdown and CMS content, emitted only where used), forms (native controls on brand), animations, utilities, and components. Installed with every theme. Your app's own stylesheet imports index.css (adire init adds the line, right after Tailwind); no item installs your stylesheet, so no install can rewrite your CSS. Put your overrides after that import.",
       "files": [
         {
-          "path": "registry/styles/styles.css",
+          "path": "registry/css/index.css",
           "type": "registry:file"
         },
         {
-          "path": "registry/styles/base.css",
+          "path": "registry/css/base.css",
           "type": "registry:file"
         },
         {
-          "path": "registry/styles/typography.css",
+          "path": "registry/css/typography.css",
           "type": "registry:file"
         },
         {
-          "path": "registry/styles/prose.css",
+          "path": "registry/css/prose.css",
           "type": "registry:file"
         },
         {
-          "path": "registry/styles/forms.css",
+          "path": "registry/css/forms.css",
           "type": "registry:file"
         },
         {
-          "path": "registry/styles/animations.css",
+          "path": "registry/css/animations.css",
           "type": "registry:file"
         },
         {
-          "path": "registry/styles/utilities.css",
+          "path": "registry/css/utilities.css",
           "type": "registry:file"
         },
         {
-          "path": "registry/styles/components.css",
+          "path": "registry/css/components.css",
           "type": "registry:file"
         },
         {
-          "path": "registry/styles/theme-variables.json",
+          "path": "registry/css/theme-variables.json",
           "type": "registry:file"
         }
       ]
     },
     {
-      "name": "theme-template",
+      "name": "style-balanced",
       "type": "registry:item",
-      "title": "Theme: Template",
-      "description": "A working neutral to build your own theme from \u2014 gray ramps, mid-scale seeds, every token a theme must declare. Copy it under a new name, change its values, and make it active with `adire theme <name>`.",
-      "registryDependencies": ["@adire/styles"],
+      "title": "Style: Balanced",
+      "description": "Medium corners, standard spacing, light shadows, quick motion. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
       "files": [
         {
-          "path": "registry/styles/themes/template.css",
+          "path": "styles/balanced.css",
           "type": "registry:file"
         }
       ]
     },
     {
-      "name": "theme-lilac",
+      "name": "style-compact",
       "type": "registry:item",
-      "title": "Theme: Lilac",
-      "description": "Muted purple on lilac neutrals, with round corners and roomy spacing. Installs with the stylesheet, and `adire theme lilac` makes it the active theme in styles.css.",
+      "title": "Style: Compact",
+      "description": "Small corners, compact spacing, smaller text, nearly flat, quick motion. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
       "files": [
         {
-          "path": "registry/styles/themes/lilac.css",
+          "path": "styles/compact.css",
           "type": "registry:file"
         }
-      ],
-      "registryDependencies": ["@adire/styles"]
+      ]
     },
     {
-      "name": "theme-ocean",
+      "name": "style-roomy",
       "type": "registry:item",
-      "title": "Theme: Ocean",
-      "description": "Cool teal on sea-glass neutrals, with tight corners and compact spacing. Installs with the stylesheet, and `adire theme ocean` makes it the active theme in styles.css.",
+      "title": "Style: Roomy",
+      "description": "Big round corners, generous spacing, larger type, soft wide shadows. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
       "files": [
         {
-          "path": "registry/styles/themes/ocean.css",
+          "path": "styles/roomy.css",
           "type": "registry:file"
         }
-      ],
-      "registryDependencies": ["@adire/styles"]
+      ]
     },
     {
-      "name": "theme-ember",
+      "name": "style-sharp",
       "type": "registry:item",
-      "title": "Theme: Ember",
-      "description": "Warm rust on sand neutrals, with near-square corners and airy spacing. Installs with the stylesheet, and `adire theme ember` makes it the active theme in styles.css.",
+      "title": "Style: Sharp",
+      "description": "Square corners, hard offset shadows, firm type, quick motion. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
       "files": [
         {
-          "path": "registry/styles/themes/ember.css",
+          "path": "styles/sharp.css",
           "type": "registry:file"
         }
-      ],
-      "registryDependencies": ["@adire/styles"]
+      ]
     },
     {
-      "name": "theme-slate",
+      "name": "style-soft",
       "type": "registry:item",
-      "title": "Theme: Slate",
-      "description": "Cool slate on gray neutrals, with small corners and tight spacing. Installs with the stylesheet, and `adire theme slate` makes it the active theme in styles.css.",
+      "title": "Style: Soft",
+      "description": "Round corners, roomy spacing, soft shadows, unhurried motion. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
       "files": [
         {
-          "path": "registry/styles/themes/slate.css",
+          "path": "styles/soft.css",
           "type": "registry:file"
         }
-      ],
-      "registryDependencies": ["@adire/styles"]
+      ]
+    },
+    {
+      "name": "style-plain",
+      "type": "registry:item",
+      "title": "Style: Plain",
+      "description": "Medium corners and standard spacing: a neutral start. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
+      "files": [
+        {
+          "path": "styles/plain.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "style-bold",
+      "type": "registry:item",
+      "title": "Style: Bold",
+      "description": "Sharp corners, airy spacing, larger and heavier type, deep shadows. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
+      "files": [
+        {
+          "path": "styles/bold.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "style-crisp",
+      "type": "registry:item",
+      "title": "Style: Crisp",
+      "description": "Small corners, tight spacing, thin crisp shadows, the fastest motion. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
+      "files": [
+        {
+          "path": "styles/crisp.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "style-calm",
+      "type": "registry:item",
+      "title": "Style: Calm",
+      "description": "Gentle corners, a quiet type scale, barely-there shadows, slow motion. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
+      "files": [
+        {
+          "path": "styles/calm.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "theme-default",
+      "type": "registry:item",
+      "title": "Theme: Default",
+      "description": "The default theme: the Soft style in gray colors, declaring every token a theme must. Edit it in place, or copy it under a new name and make the copy active with `adire theme <name>`.",
+      "registryDependencies": ["@adire/css"],
+      "files": [
+        {
+          "path": "registry/css/themes/default.css",
+          "type": "registry:file"
+        }
+      ]
     },
     {
       "name": "cn",
@@ -128,7 +184,7 @@
       "name": "scales",
       "type": "registry:lib",
       "title": "scales",
-      "description": "The library's shared vocabularies, declared once: the seven-step size ladder, the nine radii, the gap scale in both classes and pixels, and the tone families. Every component reads from these rather than carrying its own copy \u2014 which is how `md` came to mean two different gaps and five components ended up offering a shortened list of radii. In TypeScript rather than CSS because the values are already tokens; what is shared is the mapping from a prop's word to a class name, and Tailwind finds classes by reading source.",
+      "description": "The library's shared vocabularies, declared once: the seven-step size ladder, the nine radii, the gap scale in both classes and pixels, and the tone families. Every component reads from these rather than carrying its own copy — which is how `md` came to mean two different gaps and five components ended up offering a shortened list of radii. In TypeScript rather than CSS because the values are already tokens; what is shared is the mapping from a prop's word to a class name, and Tailwind finds classes by reading source.",
       "files": [
         {
           "path": "registry/lib/scales.ts",
@@ -164,7 +220,7 @@
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
-      "description": "Identity fallback ladder: image \u2192 initials \u2192 silhouette. Auto tone derives a stable color per name; a failed image falls back to initials automatically.",
+      "description": "Identity fallback ladder: image → initials → silhouette. Auto tone derives a stable color per name; a failed image falls back to initials automatically.",
       "registryDependencies": ["@adire/cn", "@adire/image", "@adire/scales"],
       "files": [
         {
@@ -177,7 +233,7 @@
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
-      "description": "Passive status/count label \u2014 variant (solid/soft/outline) \u00d7 tone, optional status dot. For a clickable one, use chip.",
+      "description": "Passive status/count label — variant (solid/soft/outline) × tone, optional status dot. For a clickable one, use chip.",
       "registryDependencies": ["@adire/cn", "@adire/scales"],
       "files": [
         {
@@ -190,7 +246,7 @@
       "name": "bullet-list",
       "type": "registry:ui",
       "title": "Bullet list",
-      "description": "Themed bulleted list with tone-colored dots and per-item tone overrides \u2014 feature lists, benefit rows. Real ul/li semantics.",
+      "description": "Themed bulleted list with tone-colored dots and per-item tone overrides — feature lists, benefit rows. Real ul/li semantics.",
       "registryDependencies": ["@adire/cn", "@adire/scales"],
       "files": [
         {
@@ -203,7 +259,7 @@
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
-      "description": "Native checkbox with label pairing, helper description, indeterminate, tones, and sizes \u2014 the engine stays the browser's for free a11y.",
+      "description": "Native checkbox with label pairing, helper description, indeterminate, tones, and sizes — the engine stays the browser's for free a11y.",
       "registryDependencies": ["@adire/cn", "@adire/refs", "@adire/scales"],
       "files": [
         {
@@ -216,7 +272,7 @@
       "name": "chip",
       "type": "registry:ui",
       "title": "Chip",
-      "description": "Togglable button with aria-pressed \u2014 filter rows, preset pickers. Quiet until selected; tone shows on selection.",
+      "description": "Togglable button with aria-pressed — filter rows, preset pickers. Quiet until selected; tone shows on selection.",
       "registryDependencies": ["@adire/cn", "@adire/scales"],
       "files": [
         {
@@ -229,7 +285,7 @@
       "name": "dual-toggle",
       "type": "registry:ui",
       "title": "Dual toggle",
-      "description": "Two labeled values with a switch-style track between them (Monthly/Yearly) \u2014 radio semantics under a switch look, so it announces as a choice.",
+      "description": "Two labeled values with a switch-style track between them (Monthly/Yearly) — radio semantics under a switch look, so it announces as a choice.",
       "registryDependencies": ["@adire/cn", "@adire/scales"],
       "files": [
         {
@@ -255,7 +311,7 @@
       "name": "gradient",
       "type": "registry:ui",
       "title": "Gradient",
-      "description": "Token-driven decorative gradient \u2014 linear/radial/conic, role-named presets, custom stops, and clipText for gradient headings.",
+      "description": "Token-driven decorative gradient — linear/radial/conic, role-named presets, custom stops, and clipText for gradient headings.",
       "registryDependencies": ["@adire/cn"],
       "files": [
         {
@@ -268,7 +324,7 @@
       "name": "icon-badge",
       "type": "registry:ui",
       "title": "Icon badge",
-      "description": "Tinted tile wrapping an icon \u2014 feature lists, stat cards, empty states. Decorative by default; label it when it carries meaning.",
+      "description": "Tinted tile wrapping an icon — feature lists, stat cards, empty states. Decorative by default; label it when it carries meaning.",
       "registryDependencies": ["@adire/cn", "@adire/scales"],
       "files": [
         {
@@ -281,7 +337,7 @@
       "name": "icon-button",
       "type": "registry:ui",
       "title": "Icon button",
-      "description": "Square button for a single icon \u2014 composes buttonClasses so it always matches Button; the required label is the screen reader's text.",
+      "description": "Square button for a single icon — composes buttonClasses so it always matches Button; the required label is the screen reader's text.",
       "registryDependencies": [
         "@adire/button",
         "@adire/cn",
@@ -299,7 +355,7 @@
       "name": "image",
       "type": "registry:ui",
       "title": "Image",
-      "description": "Framework-agnostic image with aspect presets, loading shimmer, and a failure fallback \u2014 never a broken-image glyph.",
+      "description": "Framework-agnostic image with aspect presets, loading shimmer, and a failure fallback — never a broken-image glyph.",
       "registryDependencies": ["@adire/cn", "@adire/scales"],
       "files": [
         {
@@ -325,7 +381,7 @@
       "name": "label",
       "type": "registry:ui",
       "title": "Label",
-      "description": "Field caption for hand-composed layouts \u2014 required marker, end hint, the size ladder. Input/Checkbox embed their own.",
+      "description": "Field caption for hand-composed layouts — required marker, end hint, the size ladder. Input/Checkbox embed their own.",
       "registryDependencies": ["@adire/cn", "@adire/scales"],
       "files": [
         {
@@ -338,7 +394,7 @@
       "name": "overlay",
       "type": "registry:ui",
       "title": "Overlay",
-      "description": "Fixed viewport scrim behind modals and drawers \u2014 theme-tinted via --overlay, on the z-overlay rung, presentation only.",
+      "description": "Fixed viewport scrim behind modals and drawers — theme-tinted via --overlay, on the z-overlay rung, presentation only.",
       "registryDependencies": ["@adire/cn"],
       "files": [
         {
@@ -351,7 +407,7 @@
       "name": "progress-bar",
       "type": "registry:ui",
       "title": "Progress bar",
-      "description": "Determinate or indeterminate progress with real progressbar semantics \u2014 tone-matched track and fill, value clamping, optional percentage.",
+      "description": "Determinate or indeterminate progress with real progressbar semantics — tone-matched track and fill, value clamping, optional percentage.",
       "registryDependencies": ["@adire/cn", "@adire/number", "@adire/scales"],
       "files": [
         {
@@ -377,7 +433,7 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "Native select with Input's anatomy \u2014 label, helper/error wiring, the height ladder, own chevron that sits at the reading end. Custom pickers are the blocks-tier Dropdown.",
+      "description": "Native select with Input's anatomy — label, helper/error wiring, the height ladder, own chevron that sits at the reading end. Custom pickers are the blocks-tier Dropdown.",
       "registryDependencies": ["@adire/cn", "@adire/scales", "@adire/spinner"],
       "files": [
         {
@@ -390,7 +446,7 @@
       "name": "separator",
       "type": "registry:ui",
       "title": "Separator",
-      "description": "Token-colored dividing line \u2014 horizontal, vertical, or labeled (the OR divider). Decorative by default; opt into the separator role for real structure.",
+      "description": "Token-colored dividing line — horizontal, vertical, or labeled (the OR divider). Decorative by default; opt into the separator role for real structure.",
       "registryDependencies": ["@adire/cn"],
       "files": [
         {
@@ -403,7 +459,7 @@
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
-      "description": "Loading bones over the shimmer utility \u2014 text/circle/rect shapes, multi-line text stacks, hidden from assistive tech.",
+      "description": "Loading bones over the shimmer utility — text/circle/rect shapes, multi-line text stacks, hidden from assistive tech.",
       "registryDependencies": ["@adire/cn"],
       "files": [
         {
@@ -416,7 +472,7 @@
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
-      "description": "The one loading spinner \u2014 current-color by default for embedding; label it (role=status) when standalone.",
+      "description": "The one loading spinner — current-color by default for embedding; label it (role=status) when standalone.",
       "registryDependencies": ["@adire/cn", "@adire/scales"],
       "files": [
         {
@@ -442,7 +498,7 @@
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
-      "description": "Toggle switch over a real checkbox \u2014 role=switch semantics, tones, sizes, RTL-mirroring thumb travel.",
+      "description": "Toggle switch over a real checkbox — role=switch semantics, tones, sizes, RTL-mirroring thumb travel.",
       "registryDependencies": ["@adire/cn", "@adire/scales"],
       "files": [
         {
@@ -455,7 +511,7 @@
       "name": "tag",
       "type": "registry:ui",
       "title": "Tag",
-      "description": "Categorical label \u2014 keywords, applied filters, assignees. Optional leading icon and remove button whose name includes the tag text.",
+      "description": "Categorical label — keywords, applied filters, assignees. Optional leading icon and remove button whose name includes the tag text.",
       "registryDependencies": ["@adire/cn", "@adire/scales"],
       "files": [
         {
@@ -506,7 +562,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "Polymorphic button \u2014 renders an anchor when href is set. Variants, sizes, radius, loading, and a buttonClasses() escape hatch for styling non-buttons.",
+      "description": "Polymorphic button — renders an anchor when href is set. Variants, sizes, radius, loading, and a buttonClasses() escape hatch for styling non-buttons.",
       "registryDependencies": [
         "@adire/cn",
         "@adire/link",
@@ -524,7 +580,7 @@
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",
-      "description": "Disclosure panels built on native <details>/<summary> \u2014 keyboard, focus and expanded/collapsed announcement come from the element itself. Data-driven Accordion plus AccordionItem for hand composition; `exclusive` limits it to one open panel using the native name attribute. No client boundary, so where server components exist, an FAQ stays one.",
+      "description": "Disclosure panels built on native <details>/<summary> — keyboard, focus and expanded/collapsed announcement come from the element itself. Data-driven Accordion plus AccordionItem for hand composition; `exclusive` limits it to one open panel using the native name attribute. No client boundary, so where server components exist, an FAQ stays one.",
       "registryDependencies": ["@adire/cn", "@adire/scales"],
       "files": [
         {
@@ -537,7 +593,7 @@
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",
-      "description": "Inline message banner \u2014 variant \u00d7 tone, a tone-appropriate icon, optional actions and dismissal. `live` chooses how a screen reader announces it: off for banners already on the page, polite for confirmations, assertive for interrupting errors. Tone is never the only carrier of meaning.",
+      "description": "Inline message banner — variant × tone, a tone-appropriate icon, optional actions and dismissal. `live` chooses how a screen reader announces it: off for banners already on the page, polite for confirmations, assertive for interrupting errors. Tone is never the only carrier of meaning.",
       "registryDependencies": [
         "@adire/cn",
         "@adire/icon-button",
@@ -555,7 +611,7 @@
       "name": "breadcrumbs",
       "type": "registry:ui",
       "title": "Breadcrumbs",
-      "description": "Navigation trail \u2014 a nav landmark around an ordered list, last entry marked aria-current=\"page\" and not a link. The chevron mirrors in RTL, separators are hidden from assistive tech, and a long trail scrolls rather than truncating. Pass linkAs to use a router link.",
+      "description": "Navigation trail — a nav landmark around an ordered list, last entry marked aria-current=\"page\" and not a link. The chevron mirrors in RTL, separators are hidden from assistive tech, and a long trail scrolls rather than truncating. Pass linkAs to use a router link.",
       "registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
       "files": [
         {
@@ -568,7 +624,7 @@
       "name": "segmented-control",
       "type": "registry:ui",
       "title": "Segmented control",
-      "description": "A row of mutually exclusive options \u2014 sort orders, filters, view modes. Real radios in a fieldset, so arrow keys work, the group is announced with its legend, and it submits inside a plain form. Selected styling is peer-checked:, so the uncontrolled version needs no JavaScript. For two options with a track use dual-toggle; for switching content panels use tabs. Options can show their icon alone, keeping the label as the accessible name.",
+      "description": "A row of mutually exclusive options — sort orders, filters, view modes. Real radios in a fieldset, so arrow keys work, the group is announced with its legend, and it submits inside a plain form. Selected styling is peer-checked:, so the uncontrolled version needs no JavaScript. For two options with a track use dual-toggle; for switching content panels use tabs. Options can show their icon alone, keeping the label as the accessible name.",
       "registryDependencies": ["@adire/cn", "@adire/scales"],
       "files": [
         {
@@ -581,7 +637,7 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
-      "description": "Tabbed panels following the ARIA tabs pattern \u2014 roving tabindex, arrow keys with wrap, Home/End, and automatic or manual activation. Panels stay in the DOM so aria-controls resolves and form state survives a switch. Horizontal or vertical, with the indicator on a logical edge so RTL needs no special case. For choosing a value rather than revealing a panel, use segmented-control.",
+      "description": "Tabbed panels following the ARIA tabs pattern — roving tabindex, arrow keys with wrap, Home/End, and automatic or manual activation. Panels stay in the DOM so aria-controls resolves and form state survives a switch. Horizontal or vertical, with the indicator on a logical edge so RTL needs no special case. For choosing a value rather than revealing a panel, use segmented-control.",
       "registryDependencies": ["@adire/cn", "@adire/tabs-shared"],
       "files": [
         {
@@ -593,7 +649,7 @@
     {
       "name": "tabs-shared",
       "type": "registry:ui",
-      "title": "Tabs \u2014 shared strip",
+      "title": "Tabs — shared strip",
       "description": "The tone/size/orientation vocabulary and class builders shared by tabs and tabs-nav, plus TabLabel, which reserves the selected weight's width so bolding the active tab shifts nothing. Installed automatically by either one.",
       "registryDependencies": ["@adire/cn", "@adire/scales"],
       "files": [
@@ -606,8 +662,8 @@
     {
       "name": "tabs-nav",
       "type": "registry:ui",
-      "title": "Tabs \u2014 navigation",
-      "description": "Tabs that navigate: the same strip as tabs, but a nav landmark of links with aria-current=\"page\" rather than the ARIA tabs pattern \u2014 a link that changes the route is navigation, and role=\"tab\" would promise a panel that never appears. Needs no client boundary, so it can sit in a server layout. Pass linkAs to use a router link.",
+      "title": "Tabs — navigation",
+      "description": "Tabs that navigate: the same strip as tabs, but a nav landmark of links with aria-current=\"page\" rather than the ARIA tabs pattern — a link that changes the route is navigation, and role=\"tab\" would promise a panel that never appears. Needs no client boundary, so it can sit in a server layout. Pass linkAs to use a router link.",
       "registryDependencies": [
         "@adire/cn",
         "@adire/link",
@@ -624,7 +680,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "Composable surface panel \u2014 Card plus CardImage, CardHeader, CardTitle, CardDescription, CardBody and CardFooter as separate exports. Sections bleed against a --card-pad token, so a full-width image or a footer rule reaches the card's edge at any size, and overflow-hidden trims them to its radius. variant \u00d7 tone read as surfaces, so soft + neutral is the house translucent panel. href makes the whole card one link; without href it takes no click handler, since a clickable div is invisible to a keyboard.",
+      "description": "Composable surface panel — Card plus CardImage, CardHeader, CardTitle, CardDescription, CardBody and CardFooter as separate exports. Sections bleed against a --card-pad token, so a full-width image or a footer rule reaches the card's edge at any size, and overflow-hidden trims them to its radius. variant × tone read as surfaces, so soft + neutral is the house translucent panel. href makes the whole card one link; without href it takes no click handler, since a clickable div is invisible to a keyboard.",
       "registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
       "files": [
         {
@@ -637,7 +693,7 @@
       "name": "link",
       "type": "registry:ui",
       "title": "Link",
-      "description": "The one seam every internal link in the library routes through \u2014 Button, IconButton, Card, Breadcrumbs and TabsNav all render it. Set your router once with LinkProvider near the root of your app and the whole set follows (routers differ: for example, Next.js's link works as it is, while React Router's takes `to` and needs a two-line wrapper) \u2014 not by editing this file, which any install that renders Link rewrites. A plain <a> to an internal route costs a full page reload; offsite destinations use external-link, where a router adds nothing. Variants: none (the default, for components that pass their own className), primary for a link in prose, and secondary.",
+      "description": "The one seam every internal link in the library routes through — Button, IconButton, Card, Breadcrumbs and TabsNav all render it. Set your router once with LinkProvider near the root of your app and the whole set follows (routers differ: for example, Next.js's link works as it is, while React Router's takes `to` and needs a two-line wrapper) — not by editing this file, which any install that renders Link rewrites. A plain <a> to an internal route costs a full page reload; offsite destinations use external-link, where a router adds nothing. Variants: none (the default, for components that pass their own className), primary for a link in prose, and secondary.",
       "registryDependencies": ["@adire/cn", "@adire/scales"],
       "files": [
         {
@@ -650,7 +706,7 @@
       "name": "announcement-banner",
       "type": "registry:ui",
       "title": "Announcement banner",
-      "description": "Site-wide notice bar \u2014 the first thing on the page, above the header or hero and in normal flow, never over the content. Full-bleed and square so it meets the viewport edges, rendered as a named aside. Text and one action is the whole shape: `href` and `action` are mutually exclusive at the type level, since a button inside an anchor is invalid HTML. `backgroundImage` adds a photo with a scrim and light text. Dismissal is a callback and `open` is the whole state \u2014 decide it server-side from a cookie so a dismissed bar never flashes.",
+      "description": "Site-wide notice bar — the first thing on the page, above the header or hero and in normal flow, never over the content. Full-bleed and square so it meets the viewport edges, rendered as a named aside. Text and one action is the whole shape: `href` and `action` are mutually exclusive at the type level, since a button inside an anchor is invalid HTML. `backgroundImage` adds a photo with a scrim and light text. Dismissal is a callback and `open` is the whole state — decide it server-side from a cookie so a dismissed bar never flashes.",
       "registryDependencies": [
         "@adire/card",
         "@adire/cn",
@@ -667,7 +723,7 @@
       "name": "data-grid",
       "type": "registry:ui",
       "title": "Data grid",
-      "description": "Responsive grid of cards \u2014 the same rows a data-table shows, presented as cards instead. Owns the auto-fill layout, real list semantics (a named list with each item in a list item), the gap vocabulary, and sensible defaults while loading: a spinner with a line of text while loading, and a muted line when empty. Both are overridable \u2014 renderSkeleton for placeholders shaped like your card, `empty` for your own empty state \u2014 and the card itself always comes from renderItem, so no item shape is ever invented for you.",
+      "description": "Responsive grid of cards — the same rows a data-table shows, presented as cards instead. Owns the auto-fill layout, real list semantics (a named list with each item in a list item), the gap vocabulary, and sensible defaults while loading: a spinner with a line of text while loading, and a muted line when empty. Both are overridable — renderSkeleton for placeholders shaped like your card, `empty` for your own empty state — and the card itself always comes from renderItem, so no item shape is ever invented for you.",
       "registryDependencies": [
         "@adire/busy-shared",
         "@adire/cn",
@@ -687,7 +743,7 @@
       "name": "avatar-group",
       "type": "registry:ui",
       "title": "Avatar group",
-      "description": "Overlapping row of faces with a count for the rest \u2014 maxVisible decides how many show, and anyone past it becomes that count. A real list, so a screen reader announces every name shown and how many were not: the circle reading \"+3\" is announced as \"3 more\", worded through remainingLabel so it can be translated. The ring that cuts each face out of the one behind it belongs to the group, and ringClassName matches it to the surface the group sits on.",
+      "description": "Overlapping row of faces with a count for the rest — maxVisible decides how many show, and anyone past it becomes that count. A real list, so a screen reader announces every name shown and how many were not: the circle reading \"+3\" is announced as \"3 more\", worded through remainingLabel so it can be translated. The ring that cuts each face out of the one behind it belongs to the group, and ringClassName matches it to the surface the group sits on.",
       "registryDependencies": ["@adire/avatar", "@adire/cn", "@adire/scales"],
       "files": [
         {
@@ -722,7 +778,7 @@
       "name": "theme-mode-provider",
       "type": "registry:ui",
       "title": "Theme mode provider",
-      "description": "Owns the data-mode attribute the stylesheets read, so an app does not have to. ThemeScript has already painted the right mode before hydration; this keeps it current and gives a toggle something to call. The stored choice and the OS preference are both external stores, so each is read through useSyncExternalStore and the resolved mode is derived \u2014 there is no state to fall out of sync. Ships useThemeMode for anything that needs the resolved mode.",
+      "description": "Owns the data-mode attribute the stylesheets read, so an app does not have to. ThemeScript has already painted the right mode before hydration; this keeps it current and gives a toggle something to call. The stored choice and the OS preference are both external stores, so each is read through useSyncExternalStore and the resolved mode is derived — there is no state to fall out of sync. Ships useThemeMode for anything that needs the resolved mode.",
       "registryDependencies": ["@adire/theme-script"],
       "files": [
         {
@@ -734,7 +790,7 @@
     {
       "name": "theme-mode-provider-story",
       "type": "registry:item",
-      "title": "Theme mode provider \u2014 Storybook story",
+      "title": "Theme mode provider — Storybook story",
       "description": "Optional: the ThemeModeProvider story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/theme-mode-provider",
@@ -752,7 +808,7 @@
       "name": "input-select",
       "type": "registry:ui",
       "title": "Input select",
-      "description": "An input and a select in one frame \u2014 amount + currency, phone + dial code. The frame carries the border and focus ring; the two native controls inside are bare, so they stay real form fields (validation, autofill, form libraries) while reading as one. The select takes either end and swaps sides in RTL. The type refuses a field with no accessible name: either a visible label or an explicit aria-label.",
+      "description": "An input and a select in one frame — amount + currency, phone + dial code. The frame carries the border and focus ring; the two native controls inside are bare, so they stay real form fields (validation, autofill, form libraries) while reading as one. The select takes either end and swaps sides in RTL. The type refuses a field with no accessible name: either a visible label or an explicit aria-label.",
       "registryDependencies": ["@adire/cn", "@adire/scales", "@adire/spinner"],
       "files": [
         {
@@ -764,7 +820,7 @@
     {
       "name": "input-select-story",
       "type": "registry:item",
-      "title": "Input select \u2014 Storybook story",
+      "title": "Input select — Storybook story",
       "description": "Optional: the InputSelect story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/input-select"],
       "files": [
@@ -778,7 +834,7 @@
       "name": "password-input",
       "type": "registry:ui",
       "title": "Password input",
-      "description": "A password field with a reveal toggle. The toggle is a pressed/unpressed button with one name, so a screen reader hears \u201cShow password, pressed\u201d rather than a label that changes under it; the field itself stays a real password input for the browser's managers and autofill. The toggle is a control, which is why it cannot live in Input's decorative end slot. The type refuses a field with no accessible name.",
+      "description": "A password field with a reveal toggle. The toggle is a pressed/unpressed button with one name, so a screen reader hears “Show password, pressed” rather than a label that changes under it; the field itself stays a real password input for the browser's managers and autofill. The toggle is a control, which is why it cannot live in Input's decorative end slot. The type refuses a field with no accessible name.",
       "registryDependencies": [
         "@adire/cn",
         "@adire/field",
@@ -796,7 +852,7 @@
     {
       "name": "password-input-story",
       "type": "registry:item",
-      "title": "Password input \u2014 Storybook story",
+      "title": "Password input — Storybook story",
       "description": "Optional: the PasswordInput story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/password-input"],
       "files": [
@@ -828,7 +884,7 @@
     {
       "name": "range-slider-story",
       "type": "registry:item",
-      "title": "Range slider \u2014 Storybook story",
+      "title": "Range slider — Storybook story",
       "description": "Optional: the RangeSlider story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/range-slider"],
       "files": [
@@ -861,7 +917,7 @@
     {
       "name": "search-input-story",
       "type": "registry:item",
-      "title": "Search input \u2014 Storybook story",
+      "title": "Search input — Storybook story",
       "description": "Optional: the SearchInput story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/search-input"],
       "files": [
@@ -875,7 +931,7 @@
       "name": "theme-toggle",
       "type": "registry:ui",
       "title": "Theme toggle",
-      "description": "Light, dark or follow the system, as one radio group \u2014 so arrow keys move between them and the choice is announced with its group. It owns no state: the app hands it the stored mode and applies the one handed back (applyMode from theme-script), so every toggle on a page agrees with the script that ran before paint. Segmented or a single cycling button, for a settings page or a navbar.",
+      "description": "Light, dark or follow the system, as one radio group — so arrow keys move between them and the choice is announced with its group. It owns no state: the app hands it the stored mode and applies the one handed back (applyMode from theme-script), so every toggle on a page agrees with the script that ran before paint. Segmented or a single cycling button, for a settings page or a navbar.",
       "registryDependencies": [
         "@adire/button",
         "@adire/icon-button",
@@ -892,7 +948,7 @@
     {
       "name": "theme-toggle-story",
       "type": "registry:item",
-      "title": "Theme toggle \u2014 Storybook story",
+      "title": "Theme toggle — Storybook story",
       "description": "Optional: the ThemeToggle story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/theme-script", "@adire/theme-toggle"],
       "files": [
@@ -906,7 +962,7 @@
       "name": "theme-mode-toggle",
       "type": "registry:ui",
       "title": "Theme mode toggle",
-      "description": "The toggle already wired to ThemeModeProvider \u2014 the one an app renders. ThemeToggle is deliberately prop-driven and knows nothing about where the mode lives; this binds the two so no app writes that line for itself. Every other prop passes through, so a navbar asks for variant=\"button\" and a settings page takes the default segmented control.",
+      "description": "The toggle already wired to ThemeModeProvider — the one an app renders. ThemeToggle is deliberately prop-driven and knows nothing about where the mode lives; this binds the two so no app writes that line for itself. Every other prop passes through, so a navbar asks for variant=\"button\" and a settings page takes the default segmented control.",
       "registryDependencies": [
         "@adire/theme-mode-provider",
         "@adire/theme-toggle"
@@ -921,7 +977,7 @@
     {
       "name": "theme-mode-toggle-story",
       "type": "registry:item",
-      "title": "Theme mode toggle \u2014 Storybook story",
+      "title": "Theme mode toggle — Storybook story",
       "description": "Optional: the ThemeModeToggle story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/theme-mode-provider",
@@ -940,7 +996,7 @@
       "name": "data-table",
       "type": "registry:ui",
       "title": "Data table",
-      "description": "Tabular data in a real table: a caption that names it (hidden by default \u2014 a caption is the table's accessible name, not a title), headers scoped to their column, aria-sort on the sorted one, an opt-in row-header column, and a real tfoot for totals. It never sorts and never selects: onSortChange cycles unsorted \u2192 ascending \u2192 descending \u2192 unsorted and onSelectionChange reports intent, so a server-paginated table sorts on the server rather than reordering one page. Selection carries select-all with an indeterminate state, an announced count, and a type that requires a per-row label. rowHref makes each row open a page through a real link stretched across it, so \u2318-click and copy-link work and a control in the row never follows it. Cells hold one line and the table scrolls; size is the density; striped, borders, header and footer fills, sticky header with maxHeight, and rowActions where the table owns the column and you own the controls. Ships DataTableSkeleton beside it: the table's own shape while its rows load, drawn in skeleton blocks at the same widths and density, so a Suspense fallback lines up with the table that replaces it.",
+      "description": "Tabular data in a real table: a caption that names it (hidden by default — a caption is the table's accessible name, not a title), headers scoped to their column, aria-sort on the sorted one, an opt-in row-header column, and a real tfoot for totals. It never sorts and never selects: onSortChange cycles unsorted → ascending → descending → unsorted and onSelectionChange reports intent, so a server-paginated table sorts on the server rather than reordering one page. Selection carries select-all with an indeterminate state, an announced count, and a type that requires a per-row label. rowHref makes each row open a page through a real link stretched across it, so ⌘-click and copy-link work and a control in the row never follows it. Cells hold one line and the table scrolls; size is the density; striped, borders, header and footer fills, sticky header with maxHeight, and rowActions where the table owns the column and you own the controls. Ships DataTableSkeleton beside it: the table's own shape while its rows load, drawn in skeleton blocks at the same widths and density, so a Suspense fallback lines up with the table that replaces it.",
       "registryDependencies": [
         "@adire/busy-shared",
         "@adire/checkbox",
@@ -966,7 +1022,7 @@
       "name": "paged-shared",
       "type": "registry:ui",
       "title": "Paging (shared)",
-      "description": "The paging DataTable and DataGrid both run on: the usePaging hook (uncontrolled by default, controlled when the server pages, with the page clamped so a shrinking list never leaves you past the end) and the PageBar it renders \u2014 the item count, the rows-per-page control, and the Pagination block. Installed with either; not meant to be used directly.",
+      "description": "The paging DataTable and DataGrid both run on: the usePaging hook (uncontrolled by default, controlled when the server pages, with the page clamped so a shrinking list never leaves you past the end) and the PageBar it renders — the item count, the rows-per-page control, and the Pagination block. Installed with either; not meant to be used directly.",
       "registryDependencies": [
         "@adire/cn",
         "@adire/dropdown",
@@ -1045,7 +1101,7 @@
       "name": "dropdown",
       "type": "registry:ui",
       "title": "Dropdown",
-      "description": "Choose one value from a list, in a panel the library draws rather than the browser \u2014 for outside forms, where a native select cannot be styled to match: a table's rows-per-page, a sort order, a view switch. Implements the ARIA select-only combobox pattern, so focus never leaves the trigger and nothing has to put it back: arrows move, Home and End jump, Enter and Space choose, Escape closes, typing jumps to a label, Tab closes and moves on, and disabled options are stepped over. The panel lives in the top layer, so a scroll box cannot clip it, and Floating UI flips it when there is no room below. It looks like a toolbar control, not a field \u2014 forms use Select.",
+      "description": "Choose one value from a list, in a panel the library draws rather than the browser — for outside forms, where a native select cannot be styled to match: a table's rows-per-page, a sort order, a view switch. Implements the ARIA select-only combobox pattern, so focus never leaves the trigger and nothing has to put it back: arrows move, Home and End jump, Enter and Space choose, Escape closes, typing jumps to a label, Tab closes and moves on, and disabled options are stepped over. The panel lives in the top layer, so a scroll box cannot clip it, and Floating UI flips it when there is no room below. It looks like a toolbar control, not a field — forms use Select.",
       "dependencies": ["@floating-ui/dom"],
       "registryDependencies": ["@adire/cn", "@adire/refs", "@adire/scales"],
       "files": [
@@ -1059,7 +1115,7 @@
       "name": "photo-grid",
       "type": "registry:ui",
       "title": "Photo grid",
-      "description": "A gallery in justified rows, the shape Google Photos uses: photos keep their proportions and each row's height is computed so the row fills the width, so nothing is cropped. The partition comes from react-photo-album; this adds the region's name, the tile radius and captions, keyboard-openable tiles, and the library's tokens. It reports which photo was opened \u2014 viewing one full-screen is Lightbox's job. Tiles take your own overlay controls, can be locked, and the grid has loading and empty states.",
+      "description": "A gallery in justified rows, the shape Google Photos uses: photos keep their proportions and each row's height is computed so the row fills the width, so nothing is cropped. The partition comes from react-photo-album; this adds the region's name, the tile radius and captions, keyboard-openable tiles, and the library's tokens. It reports which photo was opened — viewing one full-screen is Lightbox's job. Tiles take your own overlay controls, can be locked, and the grid has loading and empty states.",
       "dependencies": ["react-photo-album"],
       "registryDependencies": [
         "@adire/busy-shared",
@@ -1078,7 +1134,7 @@
       "name": "usage-meter",
       "type": "registry:ui",
       "title": "Usage meter",
-      "description": "How much of a quota is spent: a labeled bar with the numbers beside it, warming to amber and then red as it fills. A meter and not a progress bar \u2014 progress measures a task moving to completion, a meter a level in a range, and a full meter is bad news rather than done. Thresholds are configurable or off; over the limit is said in words, since a full bar cannot show by how much.",
+      "description": "How much of a quota is spent: a labeled bar with the numbers beside it, warming to amber and then red as it fills. A meter and not a progress bar — progress measures a task moving to completion, a meter a level in a range, and a full meter is bad news rather than done. Thresholds are configurable or off; over the limit is said in words, since a full bar cannot show by how much.",
       "registryDependencies": ["@adire/cn", "@adire/number", "@adire/scales"],
       "files": [
         {
@@ -1091,7 +1147,7 @@
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
-      "description": "Brief messages in one polite live region in the top layer \u2014 never role=alert, which interrupts a screen reader mid-sentence. Call toast() from anywhere (no provider, no context, the shape Sonner and Chakra's toaster landed on) or drive it with `toasts` and `onDismiss` like every other block. Timers pause while the pointer or focus is inside, and a toast carrying an action waits indefinitely: a deadline on an undo is a trap.",
+      "description": "Brief messages in one polite live region in the top layer — never role=alert, which interrupts a screen reader mid-sentence. Call toast() from anywhere (no provider, no context, the shape Sonner and Chakra's toaster landed on) or drive it with `toasts` and `onDismiss` like every other block. Timers pause while the pointer or focus is inside, and a toast carrying an action waits indefinitely: a deadline on an undo is a trap.",
       "registryDependencies": [
         "@adire/cn",
         "@adire/icon-button",
@@ -1108,7 +1164,7 @@
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
-      "description": "Wires a label, a description and an error to a control that does not carry them itself \u2014 Dropdown, a third-party editor, anything custom: it generates the ids, points aria-describedby at whichever lines are showing, and sets aria-invalid. Both lines show when both are given, since the hint states the rule the reader needs while fixing the error. Input, Select and Textarea already own this and do not need it.",
+      "description": "Wires a label, a description and an error to a control that does not carry them itself — Dropdown, a third-party editor, anything custom: it generates the ids, points aria-describedby at whichever lines are showing, and sets aria-invalid. Both lines show when both are given, since the hint states the rule the reader needs while fixing the error. Input, Select and Textarea already own this and do not need it.",
       "registryDependencies": ["@adire/cn", "@adire/scales"],
       "files": [
         {
@@ -1121,7 +1177,7 @@
       "name": "field-group",
       "type": "registry:ui",
       "title": "Field group",
-      "description": "A real fieldset and legend around controls that answer one question together \u2014 address lines, a date's three boxes, a set of radios. That pairing is the only way several controls share one name: a screen reader announces the legend with each control inside. Stack, row or responsive columns, with a shared description and error.",
+      "description": "A real fieldset and legend around controls that answer one question together — address lines, a date's three boxes, a set of radios. That pairing is the only way several controls share one name: a screen reader announces the legend with each control inside. Stack, row or responsive columns, with a shared description and error.",
       "registryDependencies": ["@adire/cn", "@adire/scales"],
       "files": [
         {
@@ -1134,7 +1190,7 @@
       "name": "overlay-shared",
       "type": "registry:ui",
       "title": "Anchored overlay (shared)",
-      "description": "The anchoring the non-modal overlays share: a hook that positions a panel against its trigger with Floating UI (flipped when there is no room, shifted when it would leave the screen, capped to the height left, kept in place while anything scrolls), plus outside-click and Escape dismissal and focus return. The panels are popovers, so the top layer \u2014 not a z-index \u2014 is what stops a scroll box clipping them. Installed with Popover, Tooltip and Menu.",
+      "description": "The anchoring the non-modal overlays share: a hook that positions a panel against its trigger with Floating UI (flipped when there is no room, shifted when it would leave the screen, capped to the height left, kept in place while anything scrolls), plus outside-click and Escape dismissal and focus return. The panels are popovers, so the top layer — not a z-index — is what stops a scroll box clipping them. Installed with Popover, Tooltip and Menu.",
       "dependencies": ["@floating-ui/dom"],
       "registryDependencies": [],
       "files": [
@@ -1148,7 +1204,7 @@
       "name": "modal-shared",
       "type": "registry:ui",
       "title": "Modal panel (shared)",
-      "description": "The modal plumbing Dialog, Modal and Drawer share: opening and closing a native <dialog> with showModal(), which gives the top layer, the focus trap, the backdrop, the inert page behind and Escape \u2014 five things hand-rolled modals get wrong. It keeps React's state in step with the element's own close event and puts focus back where it came from; data-initial-focus picks what starts focused, since React's autoFocus does not fire for an element already mounted.",
+      "description": "The modal plumbing Dialog, Modal and Drawer share: opening and closing a native <dialog> with showModal(), which gives the top layer, the focus trap, the backdrop, the inert page behind and Escape — five things hand-rolled modals get wrong. It keeps React's state in step with the element's own close event and puts focus back where it came from; data-initial-focus picks what starts focused, since React's autoFocus does not fire for an element already mounted.",
       "registryDependencies": [
         "@adire/cn",
         "@adire/icon-button",
@@ -1166,7 +1222,7 @@
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",
-      "description": "A panel of content or controls anchored to what opened it, and non-modal: the page behind stays live, which decides everything else \u2014 no scrim, no focus trap, Escape and outside clicks close, and focus moves into the panel so its controls can be reached. A named group rather than a dialog, because role=dialog would tell a screen reader the page is unavailable, which is untrue here.",
+      "description": "A panel of content or controls anchored to what opened it, and non-modal: the page behind stays live, which decides everything else — no scrim, no focus trap, Escape and outside clicks close, and focus moves into the panel so its controls can be reached. A named group rather than a dialog, because role=dialog would tell a screen reader the page is unavailable, which is untrue here.",
       "registryDependencies": [
         "@adire/cn",
         "@adire/icon-button",
@@ -1184,7 +1240,7 @@
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
-      "description": "A short phrase about the control under the pointer or focus, wired with aria-describedby. It holds no controls on purpose: a tooltip cannot be reached by pointer without leaving what it describes. Hover waits out a delay, focus shows it at once, and Escape dismisses it while the pointer stays put \u2014 which WCAG 1.4.13 asks for and most tooltips forget.",
+      "description": "A short phrase about the control under the pointer or focus, wired with aria-describedby. It holds no controls on purpose: a tooltip cannot be reached by pointer without leaving what it describes. Hover waits out a delay, focus shows it at once, and Escape dismisses it while the pointer stays put — which WCAG 1.4.13 asks for and most tooltips forget.",
       "registryDependencies": [
         "@adire/cn",
         "@adire/overlay-shared",
@@ -1201,7 +1257,7 @@
       "name": "menu",
       "type": "registry:ui",
       "title": "Menu",
-      "description": "A list of actions anchored to what opened it \u2014 the ARIA menu pattern, which is not the dropdown pattern: a menu moves focus onto each item as you arrow through it, while a dropdown chooses a value and keeps focus on the trigger. Arrows wrap, Home and End jump, typing jumps to a label, Enter runs, Escape closes and returns focus, Tab closes rather than walking into the page behind. Separators, items toned for what they do (danger by default), shortcuts and links included.",
+      "description": "A list of actions anchored to what opened it — the ARIA menu pattern, which is not the dropdown pattern: a menu moves focus onto each item as you arrow through it, while a dropdown chooses a value and keeps focus on the trigger. Arrows wrap, Home and End jump, typing jumps to a label, Enter runs, Escape closes and returns focus, Tab closes rather than walking into the page behind. Separators, items toned for what they do (danger by default), shortcuts and links included.",
       "registryDependencies": [
         "@adire/cn",
         "@adire/link",
@@ -1219,7 +1275,7 @@
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
-      "description": "A question that must be answered before anything else: a header with the question, a body with its consequence, a footer with the two answers. The shape is fixed on purpose \u2014 that is what makes it a dialog rather than a Modal. Focus starts on cancel, never on confirm, because a dialog that answers itself on Enter is a trap and the safe answer should be the easy one. confirmDisabled holds the confirm back until something inside is done, while cancel stays live.",
+      "description": "A question that must be answered before anything else: a header with the question, a body with its consequence, a footer with the two answers. The shape is fixed on purpose — that is what makes it a dialog rather than a Modal. Focus starts on cancel, never on confirm, because a dialog that answers itself on Enter is a trap and the safe answer should be the easy one. confirmDisabled holds the confirm back until something inside is done, while cancel stays live.",
       "registryDependencies": [
         "@adire/busy-shared",
         "@adire/button",
@@ -1238,7 +1294,7 @@
       "name": "modal",
       "type": "registry:ui",
       "title": "Modal",
-      "description": "The top layer with nothing in it: a modal surface whose contents are entirely yours, for the cases that are not questions \u2014 a photo, an editor, a form too long to be a confirmation. Sizes up to full-viewport, optional padding, and a close button that sticks rather than scrolling away.",
+      "description": "The top layer with nothing in it: a modal surface whose contents are entirely yours, for the cases that are not questions — a photo, an editor, a form too long to be a confirmation. Sizes up to full-viewport, optional padding, and a close button that sticks rather than scrolling away.",
       "registryDependencies": [
         "@adire/busy-shared",
         "@adire/cn",
@@ -1256,7 +1312,7 @@
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",
-      "description": "A modal drawer from a logical edge \u2014 end is the right in English and the left in Arabic \u2014 with a heading, a scrolling body and a pinned footer, for work rather than a question. Uses `hidden open:flex` rather than a bare display class, since a display utility would override the browser's own display:none for a closed dialog and the panel would never leave. padBody={false} drops the body's padding for content pinned to its top edge.",
+      "description": "A modal drawer from a logical edge — end is the right in English and the left in Arabic — with a heading, a scrolling body and a pinned footer, for work rather than a question. Uses `hidden open:flex` rather than a bare display class, since a display utility would override the browser's own display:none for a closed dialog and the panel would never leave. padBody={false} drops the body's padding for content pinned to its top edge.",
       "registryDependencies": [
         "@adire/busy-shared",
         "@adire/cn",
@@ -1292,7 +1348,7 @@
       "name": "empty-state",
       "type": "registry:ui",
       "title": "Empty state",
-      "description": "Stands in for content that isn't there \u2014 an unfiled list, a search with no matches, a feature not started yet. Owns a soft neutral icon badge (a Lucide inbox by default, replaceable, or droppable), an optional heading promotion, plain/outline/dashed boxes, and the live-region decision for when it replaces content after a fetch.",
+      "description": "Stands in for content that isn't there — an unfiled list, a search with no matches, a feature not started yet. Owns a soft neutral icon badge (a Lucide inbox by default, replaceable, or droppable), an optional heading promotion, plain/outline/dashed boxes, and the live-region decision for when it replaces content after a fetch.",
       "registryDependencies": ["@adire/icon-badge", "@adire/state-shared"],
       "files": [
         {
@@ -1305,7 +1361,7 @@
       "name": "loading-state",
       "type": "registry:ui",
       "title": "Loading state",
-      "description": "Stands in for content still being fetched: a spinner in a polite live region with a label you can announce without showing. Owns the delay \u2014 nothing renders until it elapses, so a fetch that resolves quickly never flashes a spinner. For placeholders shaped like the content, use Skeleton instead.",
+      "description": "Stands in for content still being fetched: a spinner in a polite live region with a label you can announce without showing. Owns the delay — nothing renders until it elapses, so a fetch that resolves quickly never flashes a spinner. For placeholders shaped like the content, use Skeleton instead.",
       "registryDependencies": ["@adire/spinner", "@adire/state-shared"],
       "files": [
         {
@@ -1318,7 +1374,7 @@
       "name": "error-state",
       "type": "registry:ui",
       "title": "Error state",
-      "description": "Stands in for content that failed to load \u2014 the fallback you render from an error boundary, not the boundary itself (use your framework's \u2014 Next.js's error.tsx, React Router's errorElement \u2014 or react-error-boundary, and pass its reset as onRetry). Owns a danger icon badge, the retry button, a native disclosure for the stack or request id, and a polite live region by default. Text details copy to the clipboard in one click.",
+      "description": "Stands in for content that failed to load — the fallback you render from an error boundary, not the boundary itself (use your framework's — Next.js's error.tsx, React Router's errorElement — or react-error-boundary, and pass its reset as onRetry). Owns a danger icon badge, the retry button, a native disclosure for the stack or request id, and a polite live region by default. Text details copy to the clipboard in one click.",
       "registryDependencies": [
         "@adire/button",
         "@adire/cn",
@@ -1337,7 +1393,7 @@
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",
-      "description": "Page navigation: a nav landmark around a list of pages, the current one marked aria-current=\"page\". Owns the page window (boundaries, siblings and an ellipsis for each elided stretch), dead-end edges that stop being controls, four UI shapes \u2014 numbered pages, chevrons around a summary for narrow screens, worded Previous/Next for prose, and first/last as double chevrons outside the steps (edges), and RTL-aware chevrons. Real links via href \u2014 pages are addresses \u2014 or buttons via onPageChange, never both: the type forbids it. It paginates nothing itself.",
+      "description": "Page navigation: a nav landmark around a list of pages, the current one marked aria-current=\"page\". Owns the page window (boundaries, siblings and an ellipsis for each elided stretch), dead-end edges that stop being controls, four UI shapes — numbered pages, chevrons around a summary for narrow screens, worded Previous/Next for prose, and first/last as double chevrons outside the steps (edges), and RTL-aware chevrons. Real links via href — pages are addresses — or buttons via onPageChange, never both: the type forbids it. It paginates nothing itself.",
       "registryDependencies": [
         "@adire/cn",
         "@adire/link",
@@ -1367,7 +1423,7 @@
     {
       "name": "button-story",
       "type": "registry:item",
-      "title": "Button \u2014 Storybook story",
+      "title": "Button — Storybook story",
       "description": "Optional: the Button story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/button"],
       "files": [
@@ -1380,7 +1436,7 @@
     {
       "name": "avatar-story",
       "type": "registry:item",
-      "title": "Avatar \u2014 Storybook story",
+      "title": "Avatar — Storybook story",
       "description": "Optional: the Avatar story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/avatar", "@adire/image"],
       "files": [
@@ -1393,7 +1449,7 @@
     {
       "name": "badge-story",
       "type": "registry:item",
-      "title": "Badge \u2014 Storybook story",
+      "title": "Badge — Storybook story",
       "description": "Optional: the Badge story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/badge"],
       "files": [
@@ -1406,7 +1462,7 @@
     {
       "name": "bullet-list-story",
       "type": "registry:item",
-      "title": "Bullet list \u2014 Storybook story",
+      "title": "Bullet list — Storybook story",
       "description": "Optional: the BulletList story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/bullet-list"],
       "files": [
@@ -1419,7 +1475,7 @@
     {
       "name": "checkbox-story",
       "type": "registry:item",
-      "title": "Checkbox \u2014 Storybook story",
+      "title": "Checkbox — Storybook story",
       "description": "Optional: the Checkbox story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/checkbox"],
       "files": [
@@ -1432,7 +1488,7 @@
     {
       "name": "chip-story",
       "type": "registry:item",
-      "title": "Chip \u2014 Storybook story",
+      "title": "Chip — Storybook story",
       "description": "Optional: the Chip story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/chip"],
       "files": [
@@ -1445,7 +1501,7 @@
     {
       "name": "external-link-story",
       "type": "registry:item",
-      "title": "External link \u2014 Storybook story",
+      "title": "External link — Storybook story",
       "description": "Optional: the ExternalLink story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/external-link"],
       "files": [
@@ -1458,7 +1514,7 @@
     {
       "name": "gradient-story",
       "type": "registry:item",
-      "title": "Gradient \u2014 Storybook story",
+      "title": "Gradient — Storybook story",
       "description": "Optional: the Gradient story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/gradient"],
       "files": [
@@ -1471,7 +1527,7 @@
     {
       "name": "icon-badge-story",
       "type": "registry:item",
-      "title": "Icon badge \u2014 Storybook story",
+      "title": "Icon badge — Storybook story",
       "description": "Optional: the IconBadge story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/icon-badge"],
       "files": [
@@ -1484,7 +1540,7 @@
     {
       "name": "icon-button-story",
       "type": "registry:item",
-      "title": "Icon button \u2014 Storybook story",
+      "title": "Icon button — Storybook story",
       "description": "Optional: the IconButton story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/icon-button"],
       "files": [
@@ -1497,7 +1553,7 @@
     {
       "name": "image-story",
       "type": "registry:item",
-      "title": "Image \u2014 Storybook story",
+      "title": "Image — Storybook story",
       "description": "Optional: the Image story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/image"],
       "files": [
@@ -1510,7 +1566,7 @@
     {
       "name": "input-story",
       "type": "registry:item",
-      "title": "Input \u2014 Storybook story",
+      "title": "Input — Storybook story",
       "description": "Optional: the Input story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/button", "@adire/input"],
       "files": [
@@ -1523,7 +1579,7 @@
     {
       "name": "label-story",
       "type": "registry:item",
-      "title": "Label \u2014 Storybook story",
+      "title": "Label — Storybook story",
       "description": "Optional: the Label story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/label"],
       "files": [
@@ -1536,7 +1592,7 @@
     {
       "name": "overlay-story",
       "type": "registry:item",
-      "title": "Overlay \u2014 Storybook story",
+      "title": "Overlay — Storybook story",
       "description": "Optional: the Overlay story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/overlay"],
       "files": [
@@ -1549,7 +1605,7 @@
     {
       "name": "progress-bar-story",
       "type": "registry:item",
-      "title": "Progress bar \u2014 Storybook story",
+      "title": "Progress bar — Storybook story",
       "description": "Optional: the ProgressBar story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/progress-bar"],
       "files": [
@@ -1562,7 +1618,7 @@
     {
       "name": "radio-story",
       "type": "registry:item",
-      "title": "Radio \u2014 Storybook story",
+      "title": "Radio — Storybook story",
       "description": "Optional: the Radio story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/radio"],
       "files": [
@@ -1575,7 +1631,7 @@
     {
       "name": "select-story",
       "type": "registry:item",
-      "title": "Select \u2014 Storybook story",
+      "title": "Select — Storybook story",
       "description": "Optional: the Select story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/select"],
       "files": [
@@ -1588,7 +1644,7 @@
     {
       "name": "separator-story",
       "type": "registry:item",
-      "title": "Separator \u2014 Storybook story",
+      "title": "Separator — Storybook story",
       "description": "Optional: the Separator story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/separator"],
       "files": [
@@ -1601,7 +1657,7 @@
     {
       "name": "skeleton-story",
       "type": "registry:item",
-      "title": "Skeleton \u2014 Storybook story",
+      "title": "Skeleton — Storybook story",
       "description": "Optional: the Skeleton story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/skeleton"],
       "files": [
@@ -1614,7 +1670,7 @@
     {
       "name": "spinner-story",
       "type": "registry:item",
-      "title": "Spinner \u2014 Storybook story",
+      "title": "Spinner — Storybook story",
       "description": "Optional: the Spinner story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/spinner"],
       "files": [
@@ -1627,7 +1683,7 @@
     {
       "name": "swatch-picker-story",
       "type": "registry:item",
-      "title": "Swatch picker \u2014 Storybook story",
+      "title": "Swatch picker — Storybook story",
       "description": "Optional: the SwatchPicker story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/swatch-picker"],
       "files": [
@@ -1640,7 +1696,7 @@
     {
       "name": "switch-story",
       "type": "registry:item",
-      "title": "Switch \u2014 Storybook story",
+      "title": "Switch — Storybook story",
       "description": "Optional: the Switch story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/switch"],
       "files": [
@@ -1653,7 +1709,7 @@
     {
       "name": "dual-toggle-story",
       "type": "registry:item",
-      "title": "Dual toggle \u2014 Storybook story",
+      "title": "Dual toggle — Storybook story",
       "description": "Optional: the DualToggle story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/dual-toggle"],
       "files": [
@@ -1666,7 +1722,7 @@
     {
       "name": "tag-story",
       "type": "registry:item",
-      "title": "Tag \u2014 Storybook story",
+      "title": "Tag — Storybook story",
       "description": "Optional: the Tag story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/tag"],
       "files": [
@@ -1679,7 +1735,7 @@
     {
       "name": "textarea-story",
       "type": "registry:item",
-      "title": "Textarea \u2014 Storybook story",
+      "title": "Textarea — Storybook story",
       "description": "Optional: the Textarea story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/button", "@adire/textarea"],
       "files": [
@@ -1692,7 +1748,7 @@
     {
       "name": "accordion-story",
       "type": "registry:item",
-      "title": "Accordion \u2014 Storybook story",
+      "title": "Accordion — Storybook story",
       "description": "Optional: the Accordion story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/accordion"],
       "files": [
@@ -1705,7 +1761,7 @@
     {
       "name": "alert-story",
       "type": "registry:item",
-      "title": "Alert \u2014 Storybook story",
+      "title": "Alert — Storybook story",
       "description": "Optional: the Alert story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/alert", "@adire/button"],
       "files": [
@@ -1718,7 +1774,7 @@
     {
       "name": "breadcrumbs-story",
       "type": "registry:item",
-      "title": "Breadcrumbs \u2014 Storybook story",
+      "title": "Breadcrumbs — Storybook story",
       "description": "Optional: the Breadcrumbs story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/breadcrumbs"],
       "files": [
@@ -1731,7 +1787,7 @@
     {
       "name": "segmented-control-story",
       "type": "registry:item",
-      "title": "Segmented control \u2014 Storybook story",
+      "title": "Segmented control — Storybook story",
       "description": "Optional: the SegmentedControl story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/segmented-control"],
       "files": [
@@ -1744,7 +1800,7 @@
     {
       "name": "tabs-story",
       "type": "registry:item",
-      "title": "Tabs \u2014 Storybook story",
+      "title": "Tabs — Storybook story",
       "description": "Optional: the Tabs story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/tabs", "@adire/badge", "@adire/button"],
       "files": [
@@ -1757,7 +1813,7 @@
     {
       "name": "tabs-nav-story",
       "type": "registry:item",
-      "title": "Tabs navigation \u2014 Storybook story",
+      "title": "Tabs navigation — Storybook story",
       "description": "Optional: the TabsNav story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/tabs-nav", "@adire/badge"],
       "files": [
@@ -1770,7 +1826,7 @@
     {
       "name": "card-story",
       "type": "registry:item",
-      "title": "Card \u2014 Storybook story",
+      "title": "Card — Storybook story",
       "description": "Optional: the Card story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/badge",
@@ -1788,7 +1844,7 @@
     {
       "name": "link-story",
       "type": "registry:item",
-      "title": "Link \u2014 Storybook story",
+      "title": "Link — Storybook story",
       "description": "Optional: the Link story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/link"],
       "files": [
@@ -1801,7 +1857,7 @@
     {
       "name": "announcement-banner-story",
       "type": "registry:item",
-      "title": "Announcement banner \u2014 Storybook story",
+      "title": "Announcement banner — Storybook story",
       "description": "Optional: the AnnouncementBanner story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/announcement-banner",
@@ -1818,7 +1874,7 @@
     {
       "name": "data-grid-story",
       "type": "registry:item",
-      "title": "Data grid \u2014 Storybook story",
+      "title": "Data grid — Storybook story",
       "description": "Optional: the DataGrid story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/badge",
@@ -1836,7 +1892,7 @@
     {
       "name": "avatar-group-story",
       "type": "registry:item",
-      "title": "Avatar group \u2014 Storybook story",
+      "title": "Avatar group — Storybook story",
       "description": "Optional: the AvatarGroup story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/avatar-group", "@adire/card"],
       "files": [
@@ -1849,7 +1905,7 @@
     {
       "name": "list-filter-menu-story",
       "type": "registry:item",
-      "title": "List filter menu \u2014 Storybook story",
+      "title": "List filter menu — Storybook story",
       "description": "Optional: the ListFilterMenu story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/list-filter-menu"],
       "files": [
@@ -1862,7 +1918,7 @@
     {
       "name": "data-table-story",
       "type": "registry:item",
-      "title": "Data table \u2014 Storybook story",
+      "title": "Data table — Storybook story",
       "description": "Optional: the DataTable story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/badge",
@@ -1880,7 +1936,7 @@
     {
       "name": "empty-state-story",
       "type": "registry:item",
-      "title": "Empty state \u2014 Storybook story",
+      "title": "Empty state — Storybook story",
       "description": "Optional: the EmptyState story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/button", "@adire/empty-state"],
       "files": [
@@ -1893,7 +1949,7 @@
     {
       "name": "loading-state-story",
       "type": "registry:item",
-      "title": "Loading state \u2014 Storybook story",
+      "title": "Loading state — Storybook story",
       "description": "Optional: the LoadingState story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/loading-state"],
       "files": [
@@ -1906,7 +1962,7 @@
     {
       "name": "error-state-story",
       "type": "registry:item",
-      "title": "Error state \u2014 Storybook story",
+      "title": "Error state — Storybook story",
       "description": "Optional: the ErrorState story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/button", "@adire/error-state"],
       "files": [
@@ -1919,7 +1975,7 @@
     {
       "name": "pagination-story",
       "type": "registry:item",
-      "title": "Pagination \u2014 Storybook story",
+      "title": "Pagination — Storybook story",
       "description": "Optional: the Pagination story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/pagination"],
       "files": [
@@ -1932,7 +1988,7 @@
     {
       "name": "stepper-story",
       "type": "registry:item",
-      "title": "Stepper \u2014 Storybook story",
+      "title": "Stepper — Storybook story",
       "description": "Optional: the Stepper story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/button", "@adire/stepper"],
       "files": [
@@ -1945,7 +2001,7 @@
     {
       "name": "dropdown-story",
       "type": "registry:item",
-      "title": "Dropdown \u2014 Storybook story",
+      "title": "Dropdown — Storybook story",
       "description": "Optional: the Dropdown story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/dropdown", "@adire/select"],
       "files": [
@@ -1958,7 +2014,7 @@
     {
       "name": "photo-grid-story",
       "type": "registry:item",
-      "title": "Photo grid \u2014 Storybook story",
+      "title": "Photo grid — Storybook story",
       "description": "Optional: the PhotoGrid story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/empty-state",
@@ -1975,7 +2031,7 @@
     {
       "name": "usage-meter-story",
       "type": "registry:item",
-      "title": "Usage meter \u2014 Storybook story",
+      "title": "Usage meter — Storybook story",
       "description": "Optional: the UsageMeter story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/usage-meter"],
       "files": [
@@ -1988,7 +2044,7 @@
     {
       "name": "toast-story",
       "type": "registry:item",
-      "title": "Toast \u2014 Storybook story",
+      "title": "Toast — Storybook story",
       "description": "Optional: the Toast story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/button", "@adire/toast"],
       "files": [
@@ -2001,7 +2057,7 @@
     {
       "name": "field-story",
       "type": "registry:item",
-      "title": "Field \u2014 Storybook story",
+      "title": "Field — Storybook story",
       "description": "Optional: the Field story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/button",
@@ -2019,7 +2075,7 @@
     {
       "name": "field-group-story",
       "type": "registry:item",
-      "title": "Field group \u2014 Storybook story",
+      "title": "Field group — Storybook story",
       "description": "Optional: the FieldGroup story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/field-group",
@@ -2036,7 +2092,7 @@
     {
       "name": "popover-story",
       "type": "registry:item",
-      "title": "Popover \u2014 Storybook story",
+      "title": "Popover — Storybook story",
       "description": "Optional: the Popover story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/button",
@@ -2054,7 +2110,7 @@
     {
       "name": "tooltip-story",
       "type": "registry:item",
-      "title": "Tooltip \u2014 Storybook story",
+      "title": "Tooltip — Storybook story",
       "description": "Optional: the Tooltip story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/button",
@@ -2071,7 +2127,7 @@
     {
       "name": "menu-story",
       "type": "registry:item",
-      "title": "Menu \u2014 Storybook story",
+      "title": "Menu — Storybook story",
       "description": "Optional: the Menu story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/button", "@adire/menu"],
       "files": [
@@ -2084,7 +2140,7 @@
     {
       "name": "dialog-story",
       "type": "registry:item",
-      "title": "Dialog \u2014 Storybook story",
+      "title": "Dialog — Storybook story",
       "description": "Optional: the Dialog story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/button", "@adire/dialog"],
       "files": [
@@ -2097,7 +2153,7 @@
     {
       "name": "modal-story",
       "type": "registry:item",
-      "title": "Modal \u2014 Storybook story",
+      "title": "Modal — Storybook story",
       "description": "Optional: the Modal story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/button", "@adire/input", "@adire/modal"],
       "files": [
@@ -2128,7 +2184,7 @@
     {
       "name": "lightbox-story",
       "type": "registry:item",
-      "title": "Lightbox \u2014 Storybook story",
+      "title": "Lightbox — Storybook story",
       "description": "Optional: the Lightbox story with interaction tests, for projects that run Storybook.",
       "registryDependencies": ["@adire/lightbox", "@adire/photo-grid"],
       "files": [

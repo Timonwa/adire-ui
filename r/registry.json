@@ -3,120 +3,168 @@
   "homepage": "https://github.com/Timonwa/adire-ui",
   "items": [
     {
-      "name": "styles",
+      "name": "css",
       "type": "registry:item",
-      "title": "Styles",
-      "description": "The house stylesheet structure — styles.css importing the active theme (one line), base, typography, prose (a `prose` class for markdown and CMS content, emitted only where used), forms (native controls on brand), animations, utilities, and components. Installed with every theme. Your app's own stylesheet imports styles.css (adire init adds the line, right after Tailwind); no item installs your stylesheet, so no install can rewrite your CSS. Put your overrides after that import.",
+      "title": "CSS",
+      "description": "The house stylesheet structure — index.css importing the active theme (one line), base, typography, prose (a `prose` class for markdown and CMS content, emitted only where used), forms (native controls on brand), animations, utilities, and components. Installed with every theme. Your app's own stylesheet imports index.css (adire init adds the line, right after Tailwind); no item installs your stylesheet, so no install can rewrite your CSS. Put your overrides after that import.",
       "files": [
         {
-          "path": "registry/styles/styles.css",
+          "path": "registry/css/index.css",
           "type": "registry:file"
         },
         {
-          "path": "registry/styles/base.css",
+          "path": "registry/css/base.css",
           "type": "registry:file"
         },
         {
-          "path": "registry/styles/typography.css",
+          "path": "registry/css/typography.css",
           "type": "registry:file"
         },
         {
-          "path": "registry/styles/prose.css",
+          "path": "registry/css/prose.css",
           "type": "registry:file"
         },
         {
-          "path": "registry/styles/forms.css",
+          "path": "registry/css/forms.css",
           "type": "registry:file"
         },
         {
-          "path": "registry/styles/animations.css",
+          "path": "registry/css/animations.css",
           "type": "registry:file"
         },
         {
-          "path": "registry/styles/utilities.css",
+          "path": "registry/css/utilities.css",
           "type": "registry:file"
         },
         {
-          "path": "registry/styles/components.css",
+          "path": "registry/css/components.css",
           "type": "registry:file"
         },
         {
-          "path": "registry/styles/theme-variables.json",
+          "path": "registry/css/theme-variables.json",
           "type": "registry:file"
         }
       ]
     },
     {
-      "name": "theme-template",
+      "name": "style-balanced",
       "type": "registry:item",
-      "title": "Theme: Template",
-      "description": "A working neutral to build your own theme from — gray ramps, mid-scale seeds, every token a theme must declare. Copy it under a new name, change its values, and make it active with `adire theme <name>`.",
-      "registryDependencies": [
-        "@adire/styles"
-      ],
+      "title": "Style: Balanced",
+      "description": "Medium corners, standard spacing, light shadows, quick motion. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
       "files": [
         {
-          "path": "registry/styles/themes/template.css",
+          "path": "styles/balanced.css",
           "type": "registry:file"
         }
       ]
     },
     {
-      "name": "theme-lilac",
+      "name": "style-compact",
       "type": "registry:item",
-      "title": "Theme: Lilac",
-      "description": "Muted purple on lilac neutrals, with round corners and roomy spacing. Installs with the stylesheet, and `adire theme lilac` makes it the active theme in styles.css.",
-      "registryDependencies": [
-        "@adire/styles"
-      ],
+      "title": "Style: Compact",
+      "description": "Small corners, compact spacing, smaller text, nearly flat, quick motion. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
       "files": [
         {
-          "path": "registry/styles/themes/lilac.css",
+          "path": "styles/compact.css",
           "type": "registry:file"
         }
       ]
     },
     {
-      "name": "theme-ocean",
+      "name": "style-roomy",
       "type": "registry:item",
-      "title": "Theme: Ocean",
-      "description": "Cool teal on sea-glass neutrals, with tight corners and compact spacing. Installs with the stylesheet, and `adire theme ocean` makes it the active theme in styles.css.",
-      "registryDependencies": [
-        "@adire/styles"
-      ],
+      "title": "Style: Roomy",
+      "description": "Big round corners, generous spacing, larger type, soft wide shadows. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
       "files": [
         {
-          "path": "registry/styles/themes/ocean.css",
+          "path": "styles/roomy.css",
           "type": "registry:file"
         }
       ]
     },
     {
-      "name": "theme-ember",
+      "name": "style-sharp",
       "type": "registry:item",
-      "title": "Theme: Ember",
-      "description": "Warm rust on sand neutrals, with near-square corners and airy spacing. Installs with the stylesheet, and `adire theme ember` makes it the active theme in styles.css.",
-      "registryDependencies": [
-        "@adire/styles"
-      ],
+      "title": "Style: Sharp",
+      "description": "Square corners, hard offset shadows, firm type, quick motion. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
       "files": [
         {
-          "path": "registry/styles/themes/ember.css",
+          "path": "styles/sharp.css",
           "type": "registry:file"
         }
       ]
     },
     {
-      "name": "theme-slate",
+      "name": "style-soft",
       "type": "registry:item",
-      "title": "Theme: Slate",
-      "description": "Cool slate on gray neutrals, with small corners and tight spacing. Installs with the stylesheet, and `adire theme slate` makes it the active theme in styles.css.",
+      "title": "Style: Soft",
+      "description": "Round corners, roomy spacing, soft shadows, unhurried motion. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
+      "files": [
+        {
+          "path": "styles/soft.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "style-plain",
+      "type": "registry:item",
+      "title": "Style: Plain",
+      "description": "Medium corners and standard spacing: a neutral start. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
+      "files": [
+        {
+          "path": "styles/plain.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "style-bold",
+      "type": "registry:item",
+      "title": "Style: Bold",
+      "description": "Sharp corners, airy spacing, larger and heavier type, deep shadows. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
+      "files": [
+        {
+          "path": "styles/bold.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "style-crisp",
+      "type": "registry:item",
+      "title": "Style: Crisp",
+      "description": "Small corners, tight spacing, thin crisp shadows, the fastest motion. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
+      "files": [
+        {
+          "path": "styles/crisp.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "style-calm",
+      "type": "registry:item",
+      "title": "Style: Calm",
+      "description": "Gentle corners, a quiet type scale, barely-there shadows, slow motion. The look a theme is built on. `adire init --preset` reads it to write your theme; it installs no file of its own.",
+      "files": [
+        {
+          "path": "styles/calm.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "theme-default",
+      "type": "registry:item",
+      "title": "Theme: Default",
+      "description": "The default theme: the Soft style in gray colors, declaring every token a theme must. Edit it in place, or copy it under a new name and make the copy active with `adire theme <name>`.",
       "registryDependencies": [
-        "@adire/styles"
+        "@adire/css"
       ],
       "files": [
         {
-          "path": "registry/styles/themes/slate.css",
+          "path": "registry/css/themes/default.css",
           "type": "registry:file"
         }
       ]

@@ -32,7 +32,9 @@ For maintainers:
                             build the registry files from a manifest (default registry.json)
 
 Options for init and add:
-  --theme <name>       init: the theme to install (default lilac)
+  --theme <name>       init: the theme to install (default: default)
+  --preset <code>      init: write your own theme from a theme builder preset
+  --name <name>        init: the name for that theme's file (default: custom)
   -y, --yes            apply without asking
   --dry-run            only show what would change
   --overwrite          replace files that differ from Adire's
@@ -63,6 +65,8 @@ export async function runCli(
       output: { type: "string", short: "o" },
       release: { type: "string" },
       theme: { type: "string" },
+      preset: { type: "string" },
+      name: { type: "string" },
       yes: { type: "boolean", short: "y" },
       "dry-run": { type: "boolean" },
       overwrite: { type: "boolean" },
@@ -86,6 +90,8 @@ export async function runCli(
           ? { registry: values.registry }
           : {}),
         ...(typeof values.theme === "string" ? { theme: values.theme } : {}),
+        ...(typeof values.preset === "string" ? { preset: values.preset } : {}),
+        ...(typeof values.name === "string" ? { name: values.name } : {}),
         yes: values.yes === true,
         dryRun: values["dry-run"] === true,
         overwrite: values.overwrite === true,

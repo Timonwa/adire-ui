@@ -25,8 +25,11 @@ import {
   DEFAULT_REGISTRY,
   RegistryError,
   fetchIndex,
+  fetchItem,
   resolveItems,
 } from "./registry.js";
+import { composeTheme } from "./custom-theme.js";
+import { PresetError, decodePreset, type Preset } from "./preset.js";
 import {
   addImportAfterTailwind,
   addSourceAfterImport,
@@ -37,13 +40,17 @@ export interface InitOptions {
   cwd: string;
   registry?: string;
   theme?: string;
+  /** A theme builder preset code: init writes a theme of its own from it. */
+  preset?: string;
+  /** The name for the preset's theme file. */
+  name?: string;
   yes?: boolean;
   dryRun?: boolean;
   overwrite?: boolean;
 }
 
-export const DEFAULT_THEME = "lilac";
-const TEMPLATE_THEME = "template";
+export const DEFAULT_THEME = "default";
+const PRESET_THEME = "custom";
 
 /** Where Adire lives in this project: the folder holding adire.json, and the package it belongs to. */
 export interface Layout {
@@ -99,20 +106,22 @@ async function init(options: InitOptions, io: Io): Promise<number> {
   const index = await fetchIndex(registry);
   const themes = index.items
     .map((item) =>
-      item.files.find((file) =>
-        file.path.startsWith("registry/styles/themes/"),
-      ),
+      item.files.find((file) => file.path.startsWith("registry/css/themes/")),
     )
     .filter((file) => file !== undefined)
     .map((file) =>
-      file.path.slice("registry/styles/themes/".length, -".css".length),
+      file.path.slice("registry/css/themes/".length, -".css".length),
     );
-  const theme = await chooseTheme(themes, options.theme ?? existing?.theme, io);
+  const preset =
+    options.preset === undefined ? null : readPreset(options.preset);
+  const theme = preset
+    ? presetThemeName(options.name)
+    : await chooseTheme(themes, options.theme ?? existing?.theme, io);
 
   const config: AdireConfig = {
     theme,
     stylesheet: toPosix(relative(layout.root, stylesheet)),
-    styles: toPosix(relative(layout.root, join(dirname(stylesheet), "adire"))),
+    css: toPosix(relative(layout.root, join(dirname(stylesheet), "adire"))),
     ui: layout.ui,
     lib: layout.lib,
     ...(registry === DEFAULT_REGISTRY ? {} : { registry }),
@@ -127,8 +136,8 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     ? "theme-mode-script"
     : "theme-script";
   const items = await resolveItems(registry, [
-    "styles",
-    `theme-${theme}`,
+    "css",
+    ...(preset ? [] : [`theme-${theme}`]),
     ...(appDir ? [modeItem] : []),
   ]);
   for (const item of items)
@@ -138,6 +147,14 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     overwrite: options.overwrite,
   });
   planProjectEdits(layout, config, stylesheet, pending);
+  if (preset && options.preset !== undefined) {
+    plan.writes.push(
+      await planPresetTheme(registry, layout.root, config, theme, preset, {
+        code: options.preset.trim(),
+        overwrite: options.overwrite === true,
+      }),
+    );
+  }
   const darkMode = appDir
     ? planDarkMode(
         appDir,
@@ -194,6 +211,57 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     `Adire is set up with the ${theme} theme. Add components with: npx adire add button${manual.length > 0 ? `\n\nLeft for you to do:\n${manual.map((step) => `  - ${step}`).join("\n")}` : ""}`,
   );
   return 0;
+}
+
+function readPreset(code: string): Preset {
+  try {
+    return decodePreset(code);
+  } catch (error) {
+    if (error instanceof PresetError) {
+      throw new InitError(`That preset code doesn't work: ${error.message}`);
+    }
+    throw error;
+  }
+}
+
+function presetThemeName(name: string | undefined): string {
+  const theme = name ?? PRESET_THEME;
+  if (!/^[a-z][a-z0-9-]*$/.test(theme)) {
+    throw new InitError(
+      `"${theme}" can't be a theme name: use lowercase letters, digits and hyphens, starting with a letter.`,
+    );
+  }
+  return theme;
+}
+
+/** The preset's theme file, built on the default theme with the preset's style, colors and fonts. */
+async function planPresetTheme(
+  registry: string,
+  root: string,
+  config: AdireConfig,
+  theme: string,
+  preset: Preset,
+  { code, overwrite }: { code: string; overwrite: boolean },
+): Promise<FileChange> {
+  const [base, style] = await Promise.all([
+    fetchItem(registry, `theme-${DEFAULT_THEME}`),
+    fetchItem(registry, `style-${preset.style}`),
+  ]);
+  const content = composeTheme({
+    base: base.files[0]?.content ?? "",
+    style: style.files[0]?.content ?? "",
+    preset,
+    name: { theme, code },
+  });
+  const path = join(root, config.css, "themes", `${theme}.css`);
+  const before = existsSync(path) ? readFileSync(path, "utf8") : null;
+  /* Same rule as add: a theme file the app has changed is kept unless asked. */
+  if (before !== null && before !== content && !overwrite) {
+    throw new InitError(
+      `${toPosix(relative(root, path))} already exists. Run it again with --name <another-name>, or --overwrite to replace it.`,
+    );
+  }
+  return { path, content, before };
 }
 
 /* A folder is stored absolute, so the config means the same from any directory. */
@@ -324,22 +392,17 @@ async function chooseTheme(
     }
     return preset;
   }
-  /* The default first, the template last: it's a blank start for a theme of your own, not a look. */
   const ordered = [
     DEFAULT_THEME,
-    ...themes.filter(
-      (theme) => theme !== DEFAULT_THEME && theme !== TEMPLATE_THEME,
-    ),
-    TEMPLATE_THEME,
+    ...themes.filter((theme) => theme !== DEFAULT_THEME),
   ].filter((theme) => themes.includes(theme));
-  if (!io.interactive) return ordered[0] ?? DEFAULT_THEME;
+  /* Nothing to choose between: the default is the only theme Adire ships. */
+  if (!io.interactive || ordered.length < 2) return ordered[0] ?? DEFAULT_THEME;
   return io.select(
     "Which theme?",
     ordered.map((theme) => ({
       label:
-        theme === TEMPLATE_THEME
-          ? `${theme} (a blank start for your own theme)`
-          : theme,
+        theme === DEFAULT_THEME ? `${theme} (the Soft style in grays)` : theme,
       value: theme,
     })),
     0,
@@ -369,7 +432,7 @@ function planProjectEdits(
   const before = pending.read(stylesheet) ?? "";
   const importPath = toCssPath(
     stylesheet,
-    join(layout.root, config.styles, "styles.css"),
+    join(layout.root, config.css, "index.css"),
   );
   let css = addImportAfterTailwind(before, importPath);
   if (css === null)

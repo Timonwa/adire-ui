@@ -56,7 +56,7 @@ export function addSourceAfterImport(
   return `${css.slice(0, end)}\n@source "${source}";${css.slice(end)}`;
 }
 
-/** Points styles.css at the given theme; null when the file has no theme import to change. */
+/** Points index.css at the given theme; null when the file has no theme import to change. */
 export function setActiveTheme(
   stylesCss: string,
   theme: string,

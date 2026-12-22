@@ -39,7 +39,7 @@ Each component brings only the files it imports, and the npm packages those file
 Installed files are yours to edit. When you run `add` again for a component you already have:
 
 - **Without `--overwrite`**, files that match Adire's are skipped, and files that differ are kept and listed. A file can differ because you edited it or because Adire released a newer version of it.
-- **With `--overwrite`**, every file the command touches goes back to Adire's current version. That includes shared files many components use, such as `link.tsx` and `scales.ts`. Your theme choice stays, because it comes from `adire.json`.
+- **With `--overwrite`**, every file the command touches goes back to Adire's current version. That includes shared files many components use, such as `link.tsx` and `scales.ts`. Your theme stays: `add` never writes to `adire/themes/`, and the active theme comes from `adire.json`.
 
 Keep the changes you want to last where no command reaches them: style changes in [your own overrides](theming.md#change-the-look-with-your-own-overrides), and your router in [`LinkProvider`](getting-started.md#connect-your-router). Edit a component's file only for a change you're prepared to make again after an overwrite.
 
@@ -322,13 +322,13 @@ Every component is tested for accessibility as part of Adire's own test run:
 - Anything you can select is a native `button`, `a` or `input`, so focus order, Enter and Space, and disabled states come from the browser.
 - Every interactive component has a story that operates it by keyboard alone, and those stories run as tests.
 - Axe checks every story, and a violation fails the run.
-- No state is shown by color alone, and every theme's color pairs are checked for contrast in light, dark and high contrast.
+- No state is shown by color alone, and the default theme's color pairs are checked for contrast in light, dark and high contrast. `npx adire check contrast` runs the same check on your own theme.
 
 Components lay out with start and end rather than left and right, so they follow the direction of a right-to-left page. Right-to-left pages aren't covered by the tests.
 
 ## See every component working
 
-The [live Storybook](https://adire-ui.vercel.app/) shows every component's props and states in every theme, with a description and a control for each prop. Its Foundations pages show the active theme's colors, type, spacing, shadows and motion, token by token.
+The [live Storybook](https://adire-ui.vercel.app/) shows every component's props and states in the default theme, in light and dark, with a description and a control for each prop. Its Foundations pages show the colors, type, spacing, shadows and motion token by token, and the Styles page shows every style side by side.
 
 ## Next steps
 

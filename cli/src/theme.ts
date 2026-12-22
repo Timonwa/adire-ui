@@ -30,7 +30,7 @@ export interface ThemeOptions {
 
 class ThemeError extends Error {}
 
-const THEMES_FOLDER = "registry/styles/themes/";
+const THEMES_FOLDER = "registry/css/themes/";
 
 /** Runs theme; returns the exit code. Everything it says goes through `io`. */
 export async function runTheme(options: ThemeOptions, io: Io): Promise<number> {
@@ -67,8 +67,8 @@ async function switchTheme(options: ThemeOptions, io: Io): Promise<number> {
     )
     .filter((file) => file !== undefined)
     .map((file) => file.path.slice(THEMES_FOLDER.length, -".css".length));
-  /* A theme the project made itself, from the template, counts too. */
-  const themesDir = join(root, config.styles, "themes");
+  /* A theme the project made itself, from the default, counts too. */
+  const themesDir = join(root, config.css, "themes");
   const local = existsSync(themesDir)
     ? readdirSync(themesDir)
         .filter((file) => file.endsWith(".css"))
@@ -89,7 +89,7 @@ async function switchTheme(options: ThemeOptions, io: Io): Promise<number> {
     );
   }
 
-  const stylesPath = join(root, config.styles, "styles.css");
+  const stylesPath = join(root, config.css, "index.css");
   if (!existsSync(stylesPath)) {
     throw new ThemeError(
       `${stylesPath} is missing. Run npx adire init to set Adire up again.`,
