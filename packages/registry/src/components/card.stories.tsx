@@ -334,3 +334,36 @@ export const KeyboardFollowsALinkedCard: Story = {
     await expect(canvas.getByRole("link")).toHaveFocus();
   },
 };
+
+/**
+ * During a view transition the browser's overlay takes the pointer, so a hovered card
+ * loses `:hover`. Its lift holds until the transition ends, so it doesn't dip and rise
+ * under a still cursor.
+ */
+export const LiftHoldsThroughAViewTransition: Story = {
+  args: {
+    href: "/cloths/indigo",
+    children: (
+      <>
+        <CardTitle>Indigo cloths</CardTitle>
+        <CardDescription data-testid="stock">Twelve in stock.</CardDescription>
+      </>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const card = canvas.getByRole("link");
+    /* One delay per transitioned property: the lift, its shadow, border and background. */
+    const delays = () =>
+      new Set(getComputedStyle(card).transitionDelay.split(", "));
+    await expect(delays()).toEqual(new Set(["0s"]));
+
+    const transition = document.startViewTransition(() => {
+      canvas.getByTestId("stock").textContent = "Eleven in stock.";
+    });
+    await transition.ready;
+    await expect(delays()).toEqual(new Set(["1s"]));
+    await transition.finished;
+    await expect(delays()).toEqual(new Set(["0s"]));
+  },
+};

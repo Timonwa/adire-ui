@@ -307,6 +307,10 @@ Components that don't need the browser carry no `"use client"`, so they render o
 
 `PhotoGrid` lays out its rows from the width of its container, so the container needs a width of its own. A full-width column, or any parent that sets a width, works. A parent that takes its width from its content measures 0, and the grid draws no photos. An `inline-block` does this, and so does a flex row that centers its children without giving them a width. Give that parent a width, such as `w-full`.
 
+## Page changes with view transitions
+
+A linked `Card` lifts while the pointer is over it. When your app changes the page with a view transition, through `document.startViewTransition` or your router's view transition option, the browser stops reporting the hover until the transition ends. The card holds its lift through the transition, so it doesn't dip and rise under a cursor that hasn't moved. The `hover-lift` and `press-scale` classes, which you can use on your own elements, hold their state the same way.
+
 ## Icons
 
 Every icon inside a component is inline SVG in that component's file, so no component needs an icon package. The components are yours, so to change any icon, edit your copy of the component. `npx adire diff` shows your change against Adire's, and `npx adire add` keeps it unless you pass `--overwrite`.

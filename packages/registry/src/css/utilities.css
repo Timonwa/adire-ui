@@ -19,6 +19,11 @@
   &:active {
     transform: scale(0.97);
   }
+
+  /* A view transition's overlay takes the pointer, so :active drops mid-transition; hold the release until it ends. */
+  :root:active-view-transition & {
+    transition-delay: 1s;
+  }
 }
 
 /* Skeleton loading surface — shimmer over the subtle background. */
@@ -145,6 +150,12 @@
   &:active {
     transform: translateY(0);
     transition-duration: var(--duration-fast);
+  }
+
+  /* A view transition's overlay takes the pointer, so :hover drops and the card would dip
+     and rise under a still cursor; hold the way down for longer than a transition runs. */
+  :root:active-view-transition & {
+    transition-delay: 1s;
   }
 
   /* A card that cannot be an anchor itself — it holds a button — stretches a
