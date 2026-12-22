@@ -482,10 +482,10 @@
       ]
     },
     {
-      "name": "select",
+      "name": "native-select",
       "type": "registry:ui",
-      "title": "Select",
-      "description": "Native select with Input's anatomy — label, helper/error wiring, the height ladder, own chevron that sits at the reading end. Custom pickers are the blocks-tier Dropdown.",
+      "title": "Native select",
+      "description": "The browser's own select with Input's anatomy: label, description and error wiring, the height ladder, and its own chevron at the reading end. The open list is the platform's, which on a phone is its own picker. For a list drawn from the theme, use Select.",
       "registryDependencies": [
         "@adire/cn",
         "@adire/scales",
@@ -493,7 +493,7 @@
       ],
       "files": [
         {
-          "path": "src/base/select.tsx",
+          "path": "src/base/native-select.tsx",
           "type": "registry:ui"
         }
       ]
@@ -863,11 +863,11 @@
       "registryDependencies": [
         "@adire/button",
         "@adire/checkbox",
-        "@adire/dropdown",
         "@adire/field-group",
         "@adire/icon-button",
         "@adire/popover",
         "@adire/segmented-control",
+        "@adire/select",
         "@adire/tooltip"
       ],
       "files": [
@@ -896,11 +896,11 @@
       "name": "input-select",
       "type": "registry:ui",
       "title": "Input select",
-      "description": "An input and a select in one frame — amount + currency, phone + dial code. The frame carries the border and focus ring; the two native controls inside are bare, so they stay real form fields (validation, autofill, form libraries) while reading as one. The select takes either end and swaps sides in RTL. The type refuses a field with no accessible name: either a visible label or an explicit aria-label.",
+      "description": "An input and a select in one frame — amount + currency, phone + dial code. The frame carries the border and focus ring; the input and Adire's Select inside are bare, so each stays a real control (validation, autofill, form libraries) while reading as one. The select takes either end and swaps sides in RTL. The type refuses a field with no accessible name: either a visible label or an explicit aria-label.",
       "registryDependencies": [
         "@adire/cn",
         "@adire/scales",
-        "@adire/spinner"
+        "@adire/select"
       ],
       "files": [
         {
@@ -1096,9 +1096,9 @@
       "description": "The paging DataTable and DataGrid both run on: the usePaging hook (uncontrolled by default, controlled when the server pages, with the page clamped so a shrinking list never leaves you past the end) and the PageBar it renders — the item count, the rows-per-page control, and the Pagination block. Installed with either; not meant to be used directly.",
       "registryDependencies": [
         "@adire/cn",
-        "@adire/dropdown",
         "@adire/number",
-        "@adire/pagination"
+        "@adire/pagination",
+        "@adire/select"
       ],
       "files": [
         {
@@ -1177,21 +1177,22 @@
       ]
     },
     {
-      "name": "dropdown",
+      "name": "select",
       "type": "registry:ui",
-      "title": "Dropdown",
-      "description": "Choose one value from a list, in a panel the library draws rather than the browser — for outside forms, where a native select cannot be styled to match: a table's rows-per-page, a sort order, a view switch. Implements the ARIA select-only combobox pattern, so focus never leaves the trigger and nothing has to put it back: arrows move, Home and End jump, Enter and Space choose, Escape closes, typing jumps to a label, Tab closes and moves on, and disabled options are stepped over. The panel lives in the top layer, so a scroll box cannot clip it, and Floating UI flips it when there is no room below. It looks like a toolbar control, not a field — forms use Select.",
+      "title": "Select",
+      "description": "Choose one value from a list drawn from the theme, as a form field: label, description, error, required, loading and the field height ladder, with a list that looks the same on every system. Implements the ARIA select-only combobox pattern, so focus stays on the field: arrows, Enter and Space open the list on the chosen option, typing opens it on the first match, arrows move, Home and End jump, Enter and Space choose, Escape closes, Tab closes and moves on, and disabled options are stepped over. Options can sit under group headings. A hidden native select carries the value, required, autofill and form reset, so it works in any form. The list lives in the top layer, so a scroll box cannot clip it.",
       "dependencies": [
         "@floating-ui/dom"
       ],
       "registryDependencies": [
         "@adire/cn",
         "@adire/refs",
-        "@adire/scales"
+        "@adire/scales",
+        "@adire/spinner"
       ],
       "files": [
         {
-          "path": "src/components/dropdown.tsx",
+          "path": "src/components/select.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1774,16 +1775,16 @@
       ]
     },
     {
-      "name": "select-story",
+      "name": "native-select-story",
       "type": "registry:item",
-      "title": "Select — Storybook story",
-      "description": "Optional: the Select story with interaction tests, for projects that run Storybook.",
+      "title": "Native select — Storybook story",
+      "description": "Optional: the NativeSelect story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/select"
+        "@adire/native-select"
       ],
       "files": [
         {
-          "path": "src/base/select.stories.tsx",
+          "path": "src/base/native-select.stories.tsx",
           "type": "registry:file"
         }
       ]
@@ -2199,17 +2200,17 @@
       ]
     },
     {
-      "name": "dropdown-story",
+      "name": "select-story",
       "type": "registry:item",
-      "title": "Dropdown — Storybook story",
-      "description": "Optional: the Dropdown story with interaction tests, for projects that run Storybook.",
+      "title": "Select — Storybook story",
+      "description": "Optional: the Select story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/dropdown",
+        "@adire/native-select",
         "@adire/select"
       ],
       "files": [
         {
-          "path": "src/components/dropdown.stories.tsx",
+          "path": "src/components/select.stories.tsx",
           "type": "registry:file"
         }
       ]
@@ -2269,9 +2270,9 @@
       "description": "Optional: the Field story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/button",
-        "@adire/dropdown",
         "@adire/field",
-        "@adire/input"
+        "@adire/input",
+        "@adire/select"
       ],
       "files": [
         {

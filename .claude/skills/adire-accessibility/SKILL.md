@@ -11,7 +11,7 @@ Adire's components are used with a screen reader, a keyboard alone, magnificatio
 
 - Pick the element that says what the content is, then style it. Something that acts is a `<button type="button">`; something that goes to a URL is an `<a href>` (through `Link`); a modal is a `<dialog>`; content that opens and closes is `<details>` and `<summary>`; related controls are a `<fieldset>` with a `<legend>` (`field-group.tsx`); data rows are a `<table>` with `<th scope>`; label and value pairs are a `<dl>`; a list is a `<ul>` or `<ol>`. Never a `<div>` with `onClick`, and never a `<span>` inside a `<span>`.
 - Every `<button>` states its `type`. Inside a form a bare button submits.
-- Keep the browser's engine where one exists: `Checkbox`, `Radio`, `Switch`, `Select` and `Input` wrap the native input, and `forms.css` styles it without `appearance: none`, which would lose forced-colors and print behavior.
+- Keep the browser's engine where one exists: `Checkbox`, `Radio`, `Switch`, `NativeSelect` and `Input` wrap the native input, and `forms.css` styles it without `appearance: none`, which would lose forced-colors and print behavior.
 - `Accordion` is `<details>`, with `name` for the exclusive variant (`accordion.tsx`). `Dialog`, `Modal` and `Drawer` are `<dialog>` opened with `showModal()`.
 - A list styled `list-none` takes `role="list"`, because Safari drops list semantics without it (`pagination.tsx`, `breadcrumbs.tsx`, `avatar-group.tsx`).
 - A `role` is added only where no element covers the widget (tabs, menu, select-only combobox, slider), and then the WAI-ARIA Authoring Practices pattern is followed in full: its roles, states and keys. A role without its keyboard contract is worse than none.
@@ -47,18 +47,18 @@ Adire's components are used with a screen reader, a keyboard alone, magnificatio
 ## Keyboard
 
 - Everything works from the keyboard and nothing traps it, except a modal dialog. Native elements bring Enter, Space and disabled handling; a custom widget adds its pattern's keys.
-- A composite is one tab stop. Either a roving `tabIndex` (`tabs.tsx`: `tabIndex={isSelected ? 0 : -1}`, arrows move and wrap, Home and End jump; `menu.tsx` moves focus onto each item), or focus stays on the trigger and `aria-activedescendant` points at the active option (`dropdown.tsx`, the select-only combobox). Read the enabled items from the DOM so the order matches what is on screen.
+- A composite is one tab stop. Either a roving `tabIndex` (`tabs.tsx`: `tabIndex={isSelected ? 0 : -1}`, arrows move and wrap, Home and End jump; `menu.tsx` moves focus onto each item), or focus stays on the trigger and `aria-activedescendant` points at the active option (`select.tsx`, the select-only combobox). Read the enabled items from the DOM so the order matches what is on screen.
 - Never a positive `tabIndex`. `tabIndex={0}` only for a named scrolling region (`data-table.tsx`: `role="region"` with `aria-label`) or a tab panel (`tabs.tsx`); `-1` for focus from code only.
 - Arrow keys follow the reading direction: in right-to-left, Left moves toward the end (`range-slider.tsx`).
-- Tab out of a menu or dropdown closes it and moves on; it never leaves a panel open behind the reader.
+- Tab out of a menu or a select's list closes it and moves on; it never leaves a panel open behind the reader.
 - Escape closes only the innermost open layer. Non-modal overlays register with `useEscapeKey` in `overlay-shared.tsx`, one document listener that answers only the newest layer and claims the key so an enclosing `<dialog>` stays open. It ignores a press already handled or an IME composition. A `<dialog>` handles its own Escape through `cancel`; `dismissible={false}` or `busy` prevents it.
 - A disabled-looking control that must stay focusable (a loading `Button`) uses `aria-disabled` and swallows activation in the handler, because `disabled` drops focus to `<body>` and silences `aria-busy` (`button.tsx`, `DISABLED` in `scales.ts`).
 
 ## Focus
 
 - Focus moves in when an overlay opens and returns to the opener when it closes. Modals use `useModalDialog` (`modal-shared.tsx`), which records the opener before `showModal()` and refocuses it on `close`. Non-modal panels use `useReturnFocus` (`overlay-shared.tsx`).
-- Initial focus is chosen on purpose. In a modal, mark the control `data-initial-focus` or pass `initialFocus`; `autoFocus` does not work for an element already mounted. `Dialog` starts on cancel, so Enter dismisses rather than confirms. `Popover` focuses the first visible control in its content. `Dropdown` keeps focus on its trigger.
-- Only a modal traps focus, and the platform does it (`showModal()` makes the page inert). `Popover`, `Menu`, `Dropdown` and `Tooltip` are non-modal: they use `popover="manual"` for the top layer, close on outside press or focus (`useDismiss`), and never trap.
+- Initial focus is chosen on purpose. In a modal, mark the control `data-initial-focus` or pass `initialFocus`; `autoFocus` does not work for an element already mounted. `Dialog` starts on cancel, so Enter dismisses rather than confirms. `Popover` focuses the first visible control in its content. `Select` keeps focus on its field.
+- Only a modal traps focus, and the platform does it (`showModal()` makes the page inert). `Popover`, `Menu`, `Select` and `Tooltip` are non-modal: they use `popover="manual"` for the top layer, close on outside press or focus (`useDismiss`), and never trap.
 - Content being replaced is made `inert` while busy, with the announcement outside the inert subtree (`busy-shared.tsx`).
 - Focus is always visible. The ring is `FOCUS_RING` or `FOCUS_RING_INSET` from `scales.ts` (a 2px `--border-focus` outline on `:focus-visible`), with the same default in `base.css`. Removing an outline needs a replacement on another element, and uses `outline-hidden`, which forced colors still draws (`input-select.tsx`).
 - A ring drawn on a parent uses `has-[:focus-visible]` (`accordion.tsx` on the panel, `data-table.tsx` on a linked cell), and `:focus-visible` rather than `:focus-within`, so a mouse click doesn't light it.

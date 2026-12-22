@@ -13,7 +13,7 @@ Some of Adire UI's icons are paths copied from [Lucide](https://lucide.dev) and 
 | `search-input.tsx`                             | `search`, `x`                     |
 | `theme-toggle.tsx`                             | `sun`, `moon`, `monitor`          |
 
-The stories for `Dropdown`, `EmptyState` and `ErrorState` also use Lucide icons in their examples. Lucide's license follows, as published in the [Lucide repository](https://github.com/lucide-icons/lucide/blob/main/LICENSE).
+The stories for `Select`, `EmptyState` and `ErrorState` also use Lucide icons in their examples. Lucide's license follows, as published in the [Lucide repository](https://github.com/lucide-icons/lucide/blob/main/LICENSE).
 
 ## Lucide
 

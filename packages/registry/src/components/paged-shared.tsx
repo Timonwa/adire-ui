@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { ElementType, ReactNode } from "react";
-import { Dropdown } from "@/ui/components/dropdown";
+import { Select } from "@/ui/components/select";
 import { cn } from "@/lib/utils/cn";
 import { clampNumber, formatNumberWithLocale } from "@/lib/utils/number";
 import {
@@ -196,16 +196,14 @@ export function PageBar<Item>({
         {rowsPerPageOptions.length > 0 && (
           <span data-slot="page-bar-rows" className="flex items-center gap-1.5">
             {rowsPerPageLabel}
-            {/* The blocks-tier Dropdown, not a native select: this sits in a bar
-						    rather than a form, and the panel needs the top layer to escape
-						    the table's own scroll box. */}
-            <Dropdown
+            {/* Select, not NativeSelect: its list sits in the top layer, so the
+						    table's own scroll box can't clip it. */}
+            <Select
               aria-label={rowsPerPageLabel}
               size="xs"
-              align="start"
               value={String(paging.perPage)}
               onValueChange={(next) => paging.setPerPage(Number(next))}
-              items={options.map((option) => ({
+              options={options.map((option) => ({
                 value: String(option),
                 label: String(option),
               }))}

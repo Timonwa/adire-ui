@@ -19,9 +19,11 @@
 	   aria-disabled is here too, for a field that stays focusable mid-request. */
   input:disabled,
   select:disabled,
+  button[data-slot="select"]:disabled,
   textarea:disabled,
   input[aria-disabled="true"],
   select[aria-disabled="true"],
+  button[data-slot="select"][aria-disabled="true"],
   textarea[aria-disabled="true"] {
     opacity: 0.5;
   }
@@ -43,6 +45,8 @@
     )
   ),
   select,
+  /* Select's field is a button, so it takes the same field look as a native select. */
+  button[data-slot="select"],
   textarea {
     padding: 0.5rem 0.75rem;
     border: 1px solid var(--color-border-strong);
@@ -58,6 +62,11 @@
       :not([type="checkbox"], [type="radio"], [type="range"], [type="file"])
     ):hover:not(:disabled, :focus, :read-only),
   select:hover:not(:disabled, :focus),
+  button[data-slot="select"]:hover:not(
+      :disabled,
+      :focus,
+      [aria-disabled="true"]
+    ),
   textarea:hover:not(:disabled, :focus, :read-only) {
     border-color: var(--color-accent);
   }
@@ -84,6 +93,7 @@
       :not([type="checkbox"], [type="radio"], [type="range"], [type="file"])
     ):focus,
   select:focus,
+  button[data-slot="select"]:focus,
   textarea:focus {
     outline: none;
     border-color: var(--color-border-focus);

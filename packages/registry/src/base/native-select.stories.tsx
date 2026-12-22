@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Select } from "@/ui/base/select";
+import { NativeSelect } from "@/ui/base/native-select";
 import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
-  title: "Base/Forms/Select",
-  component: Select,
+  title: "Base/Forms/NativeSelect",
+  component: NativeSelect,
   args: {
     label: "Workshop city",
     placeholder: "Choose a city…",
@@ -45,7 +45,7 @@ const meta = {
       description: "Options still arriving — disabled + spinner",
     },
   },
-} satisfies Meta<typeof Select>;
+} satisfies Meta<typeof NativeSelect>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -128,7 +128,7 @@ export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem", maxWidth: "20rem" }}>
       {SIZES.map((size) => (
-        <Select {...args} key={size} size={size} label={`Size ${size}`} />
+        <NativeSelect {...args} key={size} size={size} label={`Size ${size}`} />
       ))}
     </div>
   ),

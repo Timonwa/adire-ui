@@ -83,7 +83,7 @@
 }
 
 /* Glass surface — translucent + blur + soft border/shadow. Use for stationary
-   panels (dropdowns, overlays) where blur is part of the look. Avoid combining
+   panels (select lists, overlays) where blur is part of the look. Avoid combining
    with transform-on-hover — animating a backdrop-filtered element forces the
    browser to re-sample + re-blur the backdrop every frame (visible jank). */
 @utility glass-surface {
