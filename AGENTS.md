@@ -6,12 +6,14 @@ The CLI is published on npm as `adire` and installs from `https://raw.githubuser
 
 ## Commands
 
-The repo is a pnpm 11 workspace (pinned through Corepack) on Node 22 or later, with three packages: the registry in `packages/registry/` (`adire-ui`), the CLI in `packages/cli/` (`adire`) and Storybook in `apps/storybook/` (`@adire/storybook`). Each has a short `AGENTS.md` with its own commands and tests; the rules are all here. The root commands run each package's scripts through Turborepo (`turbo.json`), in dependency order and cached, so a repeat run with nothing changed is instant. Run these from the root:
+The repo is a pnpm 11 workspace (pinned through Corepack) on Node 22 or later, with these packages: the registry in `packages/registry/` (`adire-ui`), the CLI in `packages/cli/` (`adire`), the shared tsconfig presets in `packages/typescript-config/` (`@adire/typescript-config`), Storybook in `apps/storybook/` (`@adire/storybook`) and the website in `apps/site/` (`@adire/site`). Each has a short `AGENTS.md` with its own commands and tests; the rules are all here. The root commands run each package's scripts through Turborepo (`turbo.json`), in dependency order and cached, so a repeat run with nothing changed is instant. Run these from the root:
 
 ```bash
 pnpm install          # install dependencies
 pnpm storybook        # every component and story at localhost:6006
-pnpm build            # the CLI, then the registry: themes, tokens, theme variables, r/ and r/firebase/
+pnpm dev:site         # the website at localhost:3000
+pnpm build            # the CLI, then the registry: themes, tokens, theme variables, r/ and r/firebase/; then the website's static export
+pnpm lint             # ESLint in the website
 pnpm typecheck        # tsc in every package
 pnpm check:format     # Prettier check; pnpm format writes
 pnpm check:css        # compile index.css and every theme with Tailwind
@@ -43,6 +45,8 @@ packages/registry/        the library, package adire-ui
   app.css                 a stand-in app stylesheet for pnpm check:css
   r/, tokens/             written by pnpm build
 packages/cli/             the adire CLI: TypeScript, no runtime dependencies
+packages/typescript-config/ the tsconfig presets every package extends, with the registry's import paths
+apps/site/                the website: Next.js, exported as static files, built from the registry's source
 apps/storybook/           Storybook: .storybook/ config, the Foundations pages, browser tests and coverage
 docs/                     user guides, starting at docs/index.md
 scripts/                  repo tools: release.mjs, seed-labels.mjs
@@ -52,7 +56,7 @@ _private/                 gitignored notes and the install-test starters
 
 - The tiers are `base/` and `components/`. They stay separate in the repo, at install, in imports, in Storybook and in the docs. The names `blocks` (page sections) and `templates` (whole pages) are kept for later tiers.
 - A file installs by its manifest path's folder (`targetFor` in `packages/cli/src/install.ts`): `src/base/` to `<ui>/base/`, `src/components/` to `<ui>/components/`, `src/lib/` to `<lib>/utils/`, and `src/css/` to an `adire/` folder beside the app's stylesheet. Manifest paths are relative to `packages/registry/`. `adire.json` holds the app's folders and aliases.
-- Registry code imports `@/ui/…` and `@/lib/utils/…`; the CLI rewrites them to the app's aliases, and `packages/registry/tsconfig.json` maps them to `src/` here.
+- Registry code imports `@/ui/…` and `@/lib/utils/…`; the CLI rewrites them to the app's aliases, and `packages/typescript-config/react.json` maps them to `packages/registry/src/` for every package here. A preset is extended as one chain (`nextjs.json` extends `react.json`), because Next's bundler ignores an `extends` array.
 - `adire init` copies `adire-mode.js` into the public folder of an app rendered only in the browser; server-rendered apps use `ThemeScript`.
 - Files are kebab-case and flat in their tier. A `.test.ts` sits beside a component only when it has logic to test.
 
@@ -76,6 +80,7 @@ The project skills in `.claude/skills/` carry the detail behind these rules. Ope
 ## Code
 
 - TypeScript is strict with `noUncheckedIndexedAccess`, so the code passes the strictest setting an app might use. Prettier runs with its defaults.
+- A dependency more than one package uses is versioned once in the `catalog` in `pnpm-workspace.yaml`, and each package writes `"catalog:"`.
 - Adire works in any React setup: Next.js, React Router, Vite, TanStack Router or a custom one. In code, comments, registry descriptions and docs, a framework appears only as one example beside the general case.
 - Components are server-safe. Add `"use client"` only for hooks, context, browser APIs or an always-rendered event handler. Leave it off where a server page passes a function prop, such as `Pagination`'s `href`.
 - Every component takes a `ref`. Export every type an exported component, prop type or function uses.

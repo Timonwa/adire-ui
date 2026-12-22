@@ -7,3 +7,6 @@ apps/storybook/.storybook/preview-themes.css
 .check-css/
 packages/registry/src/public/
 .claude/worktrees/
+apps/site/out/
+apps/site/.next/
+apps/site/next-env.d.ts
