@@ -123,6 +123,17 @@ describe("composeTheme", () => {
     }
   });
 
+  it("reads files with Windows line endings", () => {
+    const crlf = (text: string) => text.replace(/\n/g, "\r\n");
+    const built = composeTheme({
+      base: crlf(base),
+      style: crlf(style("bold")),
+      preset,
+    });
+    expect(built).toBe(css);
+    expect(built).not.toContain("\r");
+  });
+
   it("refuses a theme without its marked Style sections", () => {
     expect(() =>
       composeTheme({

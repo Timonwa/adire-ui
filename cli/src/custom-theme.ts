@@ -207,7 +207,9 @@ export function composeTheme({
   parts = THEME_PARTS,
   name,
 }: ComposeOptions): string {
-  let css = base;
+  /* Files checked out on Windows arrive with CRLF; every pattern here matches LF. */
+  let css = base.replace(/\r\n/g, "\n");
+  style = style.replace(/\r\n/g, "\n");
   if (name) {
     css = css.replace(
       /^\/\* Theme: [^\n]*(\n {3}[^\n]+)*/,
