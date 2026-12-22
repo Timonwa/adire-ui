@@ -35,6 +35,8 @@ Options for init and add:
   --theme <name>       init: the theme to install (default: default)
   --preset <code>      init: write your own theme from a theme builder preset
   --name <name>        init: the name for that theme's file (default: custom)
+  --only <parts>       init: apply only style, colors or fonts from the preset
+                       to your theme file, such as --only colors,fonts
   -y, --yes            apply without asking
   --dry-run            only show what would change
   --overwrite          replace files that differ from Adire's
@@ -67,6 +69,7 @@ export async function runCli(
       theme: { type: "string" },
       preset: { type: "string" },
       name: { type: "string" },
+      only: { type: "string" },
       yes: { type: "boolean", short: "y" },
       "dry-run": { type: "boolean" },
       overwrite: { type: "boolean" },
@@ -92,6 +95,7 @@ export async function runCli(
         ...(typeof values.theme === "string" ? { theme: values.theme } : {}),
         ...(typeof values.preset === "string" ? { preset: values.preset } : {}),
         ...(typeof values.name === "string" ? { name: values.name } : {}),
+        ...(typeof values.only === "string" ? { only: values.only } : {}),
         yes: values.yes === true,
         dryRun: values["dry-run"] === true,
         overwrite: values.overwrite === true,

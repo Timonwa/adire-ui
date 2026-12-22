@@ -28,7 +28,7 @@ import {
   fetchItem,
   resolveItems,
 } from "./registry.js";
-import { composeTheme } from "./custom-theme.js";
+import { THEME_PARTS, composeTheme, type ThemePart } from "./custom-theme.js";
 import { PresetError, decodePreset, type Preset } from "./preset.js";
 import {
   addImportAfterTailwind,
@@ -44,6 +44,8 @@ export interface InitOptions {
   preset?: string;
   /** The name for the preset's theme file. */
   name?: string;
+  /** The parts of the preset to apply, such as "colors,fonts"; the rest of the theme stays as it is. */
+  only?: string;
   yes?: boolean;
   dryRun?: boolean;
   overwrite?: boolean;
@@ -112,8 +114,11 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     .map((file) => file.path.slice("src/css/themes/".length, -".css".length));
   const preset =
     options.preset === undefined ? null : readPreset(options.preset);
+  const parts = readParts(options.only, preset !== null);
   const theme = preset
-    ? presetThemeName(options.name)
+    ? presetThemeName(
+        options.name ?? (parts === null ? undefined : existing?.theme),
+      )
     : await chooseTheme(themes, options.theme ?? existing?.theme, io);
 
   const config: AdireConfig = {
@@ -150,6 +155,7 @@ async function init(options: InitOptions, io: Io): Promise<number> {
       await planPresetTheme(registry, layout.root, config, theme, preset, {
         code: options.preset.trim(),
         overwrite: options.overwrite === true,
+        parts,
       }),
     );
   }
@@ -232,29 +238,69 @@ function presetThemeName(name: string | undefined): string {
   return theme;
 }
 
-/** The preset's theme file, built on the default theme with the preset's style, colors and fonts. */
+function readParts(
+  only: string | undefined,
+  hasPreset: boolean,
+): readonly ThemePart[] | null {
+  if (only === undefined) return null;
+  if (!hasPreset) throw new InitError("--only goes with --preset <code>.");
+  const names = only
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const unknown = names.filter(
+    (part) => !(THEME_PARTS as readonly string[]).includes(part),
+  );
+  if (names.length === 0 || unknown.length > 0) {
+    throw new InitError(
+      `--only takes ${THEME_PARTS.join(", ")}, separated by commas${unknown.length > 0 ? `, not ${unknown.join(", ")}` : ""}.`,
+    );
+  }
+  return THEME_PARTS.filter((part) => names.includes(part));
+}
+
+/** The preset's theme file: the whole preset on the default theme, or with --only, some parts on the app's theme file. */
 async function planPresetTheme(
   registry: string,
   root: string,
   config: AdireConfig,
   theme: string,
   preset: Preset,
-  { code, overwrite }: { code: string; overwrite: boolean },
+  {
+    code,
+    overwrite,
+    parts,
+  }: { code: string; overwrite: boolean; parts: readonly ThemePart[] | null },
 ): Promise<FileChange> {
-  const [base, style] = await Promise.all([
-    fetchItem(registry, `theme-${DEFAULT_THEME}`),
-    fetchItem(registry, `style-${preset.style}`),
-  ]);
-  const content = composeTheme({
-    base: base.files[0]?.content ?? "",
-    style: style.files[0]?.content ?? "",
-    preset,
-    name: { theme, code },
-  });
   const path = join(root, config.css, "themes", `${theme}.css`);
   const before = existsSync(path) ? readFileSync(path, "utf8") : null;
-  /* Same rule as add: a theme file the app has changed is kept unless asked. */
-  if (before !== null && before !== content && !overwrite) {
+  /* With --only, the preset's parts go onto the app's theme file, if it has one. */
+  const partial = parts !== null;
+  const [base, style] = await Promise.all([
+    partial && before !== null
+      ? before
+      : fetchItem(registry, `theme-${DEFAULT_THEME}`).then(
+          (item) => item.files[0]?.content ?? "",
+        ),
+    fetchItem(registry, `style-${preset.style}`),
+  ]);
+  let content: string;
+  try {
+    content = composeTheme({
+      base,
+      style: style.files[0]?.content ?? "",
+      preset,
+      parts: parts ?? THEME_PARTS,
+      /* A file the app already has keeps its own header. */
+      ...(partial && before !== null ? {} : { name: { theme, code } }),
+    });
+  } catch (error) {
+    throw new InitError(
+      `${toPosix(relative(root, path))} can't take a preset: ${(error as Error).message} Run it again without --only to write a new theme file.`,
+    );
+  }
+  /* Same rule as add: a theme file the app has changed is kept unless asked. --only asks. */
+  if (before !== null && before !== content && !overwrite && !partial) {
     throw new InitError(
       `${toPosix(relative(root, path))} already exists. Run it again with --name <another-name>, or --overwrite to replace it.`,
     );

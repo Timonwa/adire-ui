@@ -778,4 +778,106 @@ describe("runInit --preset", () => {
       "==== Style: Compact",
     );
   });
+
+  it("applies only the parts --only names to the app's theme file", async () => {
+    const app = nextApp();
+    expect(
+      await runInit(
+        {
+          cwd: app,
+          registry: real,
+          yes: true,
+          preset: code,
+          name: "dye-house",
+        },
+        makeIo().io,
+      ),
+    ).toBe(0);
+    const path = "src/app/adire/themes/dye-house.css";
+    const first = read(app, path);
+    const fonts = (css: string) => css.match(/--font-sans:[^;]+;/)?.[0];
+    const other = encodePreset({
+      ...preset,
+      style: "sharp",
+      primary: { tailwind: "rose" },
+      headingFont: { stack: "serif" },
+      bodyFont: { stack: "serif" },
+    });
+
+    expect(
+      await runInit(
+        { cwd: app, registry: real, yes: true, preset: other, only: "colors" },
+        makeIo().io,
+      ),
+    ).toBe(0);
+    const second = read(app, path);
+    expect(readConfig(app)?.theme).toBe("dye-house");
+    expect(second).not.toBe(first);
+    /* The parts it didn't name stay as they were, header included. */
+    expect(second).toContain("==== Style: Compact");
+    expect(fonts(second)).toBe(fonts(first));
+    expect(second).toContain(`(preset ${code})`);
+    expect(existsSync(join(app, "src/app/adire/themes/custom.css"))).toBe(
+      false,
+    );
+    expect(
+      findThemeProblems(
+        second,
+        JSON.parse(read(app, "src/app/adire/theme-variables.json")) as string[],
+      ),
+    ).toEqual([]);
+    expect(checkContrast(join(app, path)).failures).toEqual([]);
+
+    /* Negative check: naming style and fonts changes them too. */
+    expect(
+      await runInit(
+        {
+          cwd: app,
+          registry: real,
+          yes: true,
+          preset: other,
+          only: "style, fonts",
+        },
+        makeIo().io,
+      ),
+    ).toBe(0);
+    const third = read(app, path);
+    expect(third).toContain("==== Style: Sharp");
+    expect(fonts(third)).not.toBe(fonts(first));
+  });
+
+  it("writes a new custom theme with --only when the app has no theme file", async () => {
+    const app = nextApp();
+    expect(
+      await runInit(
+        { cwd: app, registry: real, yes: true, preset: code, only: "colors" },
+        makeIo().io,
+      ),
+    ).toBe(0);
+    const theme = read(app, "src/app/adire/themes/custom.css");
+    expect(theme).toContain(`(preset ${code})`);
+    /* The style is the default theme's, since --only left it out. */
+    expect(theme).toContain("==== Style: Soft");
+  });
+
+  it("refuses --only without a preset, and parts it doesn't know", async () => {
+    const app = nextApp();
+    const { io, logs } = makeIo();
+    expect(
+      await runInit(
+        { cwd: app, registry: real, yes: true, only: "colors" },
+        io,
+      ),
+    ).toBe(1);
+    expect(
+      await runInit(
+        { cwd: app, registry: real, yes: true, preset: code, only: "colours" },
+        io,
+      ),
+    ).toBe(1);
+    const output = logs.join("\n");
+    expect(output).toContain("--only goes with --preset");
+    expect(output).toContain("not colours");
+    expect(existsSync(join(app, "adire.json"))).toBe(false);
+  });
 });
