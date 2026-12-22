@@ -20,7 +20,12 @@ const LABELS = [
   {
     name: "area: registry",
     color: "1D76DB",
-    description: "Installing, the CLI, and the built registry output",
+    description: "Installing and the built registry output",
+  },
+  {
+    name: "area: cli",
+    color: "1D76DB",
+    description: "The adire command-line tool",
   },
   {
     name: "area: storybook",
@@ -213,5 +218,7 @@ if (existing.size > 0) {
 }
 
 console.info(
-  `\n  ${created} to create, ${updated} to update, ${unchanged} unchanged`,
+  isDryRun
+    ? `\n  ${created} to create, ${updated} to update, ${unchanged} unchanged`
+    : `\n  ${created} created, ${updated} updated, ${unchanged} unchanged`,
 );
