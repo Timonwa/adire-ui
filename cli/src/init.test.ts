@@ -19,6 +19,8 @@ import type { InstallCommand } from "./package-manager.js";
 import { planInstall, rewriteImports, targetFor } from "./install.js";
 import type { Io } from "./prompt.js";
 import { resolveItems } from "./registry.js";
+import { checkContrast, findThemeProblems } from "./check.js";
+import { encodePreset, type Preset } from "./preset.js";
 
 function write(root: string, files: Record<string, string>): string {
   for (const [path, content] of Object.entries(files)) {
@@ -34,10 +36,10 @@ const fresh = (prefix: string) => mkdtempSync(join(tmpdir(), prefix));
 /** A small registry built the way the real one is: styles, two themes, a component and a helper. */
 function makeRegistry(): string {
   const root = write(fresh("adire-registry-"), {
-    "registry/styles/styles.css": `/* The active theme */\n@import "./themes/lilac.css";\n@import "./base.css";\n`,
-    "registry/styles/base.css": "body {}\n",
-    "registry/styles/themes/lilac.css": ":root { --accent: purple; }\n",
-    "registry/styles/themes/ocean.css": ":root { --accent: teal; }\n",
+    "registry/css/index.css": `/* The active theme */\n@import "./themes/sand.css";\n@import "./base.css";\n`,
+    "registry/css/base.css": "body {}\n",
+    "registry/css/themes/sand.css": ":root { --accent: purple; }\n",
+    "registry/css/themes/river.css": ":root { --accent: teal; }\n",
     "registry/base/button.tsx": `/* kept */\nimport { cn } from "@/lib/utils/cn";\nexport const Button = () => null;\n`,
     "registry/lib/cn.ts": "export const cn = () => '';\n",
     "registry/base/theme-script.tsx":
@@ -46,24 +48,24 @@ function makeRegistry(): string {
       name: "adire",
       items: [
         {
-          name: "styles",
+          name: "css",
           type: "registry:item",
-          title: "Styles",
+          title: "CSS",
           description: "Stylesheets.",
-          files: ["styles", "base"].map((name) => ({
-            path: `registry/styles/${name}.css`,
+          files: ["index", "base"].map((name) => ({
+            path: `registry/css/${name}.css`,
             type: "registry:file",
           })),
         },
-        ...["lilac", "ocean"].map((theme) => ({
+        ...["sand", "river"].map((theme) => ({
           name: `theme-${theme}`,
           type: "registry:item",
           title: theme,
           description: `The ${theme} theme.`,
-          registryDependencies: ["@adire/styles"],
+          registryDependencies: ["@adire/css"],
           files: [
             {
-              path: `registry/styles/themes/${theme}.css`,
+              path: `registry/css/themes/${theme}.css`,
               type: "registry:file",
             },
           ],
@@ -140,31 +142,31 @@ const read = (root: string, path: string) =>
 describe("runInit", () => {
   it("sets up a single app: stylesheets beside the app's, the import after Tailwind, and adire.json", async () => {
     const app = nextApp();
-    /* The second theme offered: lilac comes first as the default. */
+    /* The second theme offered. */
     const { io } = makeIo({ select: 1 });
     expect(await runInit({ cwd: app, registry, yes: true }, io)).toBe(0);
 
     expect(read(app, "src/app/globals.css")).toBe(
-      `@import "tailwindcss";\n@import "./adire/styles.css";\n@import "./overrides.css";\n`,
+      `@import "tailwindcss";\n@import "./adire/index.css";\n@import "./overrides.css";\n`,
     );
-    expect(read(app, "src/app/adire/styles.css")).toContain(
-      `@import "./themes/ocean.css";`,
+    expect(read(app, "src/app/adire/index.css")).toContain(
+      `@import "./themes/river.css";`,
     );
-    expect(read(app, "src/app/adire/themes/ocean.css")).toContain("teal");
+    expect(read(app, "src/app/adire/themes/river.css")).toContain("teal");
     expect(read(app, "src/ui/base/theme-script.tsx")).toContain("ThemeScript");
     expect(read(app, "src/app/layout.tsx")).toBe(
       `import "./globals.css";\nimport { ThemeScript } from "@/ui/base/theme-script";\n\nexport default function RootLayout({ children }) {\n  return (\n    <html suppressHydrationWarning lang="en">\n      <head>\n        <ThemeScript />\n      </head>\n      <body>{children}</body>\n    </html>\n  );\n}\n`,
     );
     expect(readConfig(app)).toEqual({
-      theme: "ocean",
+      theme: "river",
       stylesheet: "src/app/globals.css",
-      styles: "src/app/adire",
+      css: "src/app/adire",
       ui: { dir: "src/ui", import: "@/ui" },
       lib: { dir: "src/lib", import: "@/lib" },
       registry,
       installed: {
-        styles: "0.3.0",
-        "theme-ocean": "0.3.0",
+        css: "0.3.0",
+        "theme-river": "0.3.0",
         "theme-script": "0.3.0",
       },
     });
@@ -173,7 +175,7 @@ describe("runInit", () => {
   it("changes nothing on a second run, and nothing at all on a dry run", async () => {
     const app = nextApp();
     await runInit(
-      { cwd: app, registry, yes: true, theme: "lilac" },
+      { cwd: app, registry, yes: true, theme: "sand" },
       makeIo().io,
     );
     const again = makeIo();
@@ -259,14 +261,14 @@ describe("runInit", () => {
     const ui = join(root, "packages/ui");
     expect(readConfig(ui)).toMatchObject({
       stylesheet: "src/styles/globals.css",
-      styles: "src/styles/adire",
+      css: "src/styles/adire",
       ui: { dir: "src", import: "@acme/ui" },
       lib: { dir: "src/lib", import: "@acme/ui/lib" },
     });
     expect(readConfig(join(root, "apps/web"))).toBeNull();
     /* The app builds this stylesheet but only scans its own folder, hence the @source. */
     expect(read(ui, "src/styles/globals.css")).toBe(
-      `@import "tailwindcss";\n@import "./adire/styles.css";\n@source "..";\n`,
+      `@import "tailwindcss";\n@import "./adire/index.css";\n@source "..";\n`,
     );
     expect(JSON.parse(read(ui, "package.json")).exports).toEqual({
       "./globals.css": "./src/styles/globals.css",
@@ -279,9 +281,9 @@ describe("runInit", () => {
 
 describe("planInstall", () => {
   const config = {
-    theme: "lilac",
+    theme: "sand",
     stylesheet: "src/app/globals.css",
-    styles: "src/app/adire",
+    css: "src/app/adire",
     ui: { dir: "src/ui", import: "@/ui" },
     lib: { dir: "src/lib", import: "@/lib" },
     installed: {},
@@ -295,8 +297,8 @@ describe("planInstall", () => {
       "src/ui/components/data-table.tsx",
     );
     expect(targetFor("registry/lib/cn.ts", config)).toBe("src/lib/utils/cn.ts");
-    expect(targetFor("registry/styles/themes/ocean.css", config)).toBe(
-      "src/app/adire/themes/ocean.css",
+    expect(targetFor("registry/css/themes/river.css", config)).toBe(
+      "src/app/adire/themes/river.css",
     );
     expect(targetFor("registry/scripts/check.mjs", config)).toBeNull();
   });
@@ -349,7 +351,7 @@ describe("runAdd", () => {
   const setUp = async () => {
     const app = nextApp();
     await runInit(
-      { cwd: app, registry, yes: true, theme: "lilac" },
+      { cwd: app, registry, yes: true, theme: "sand" },
       makeIo().io,
     );
     return app;
@@ -470,31 +472,31 @@ describe("runTheme", () => {
   const setUp = async () => {
     const app = nextApp();
     await runInit(
-      { cwd: app, registry, yes: true, theme: "lilac" },
+      { cwd: app, registry, yes: true, theme: "sand" },
       makeIo().io,
     );
     return app;
   };
   const themeLine = (app: string) =>
-    read(app, "src/app/adire/styles.css").match(/themes\/[a-z-]+\.css/)?.[0];
+    read(app, "src/app/adire/index.css").match(/themes\/[a-z-]+\.css/)?.[0];
 
   it("installs the theme's file, changes the one line in styles.css and records the choice", async () => {
     const app = await setUp();
     const { io, logs } = makeIo();
     expect(
-      await runTheme({ cwd: app, registry, name: "ocean", yes: true }, io),
+      await runTheme({ cwd: app, registry, name: "river", yes: true }, io),
     ).toBe(0);
-    expect(themeLine(app)).toBe("themes/ocean.css");
-    expect(read(app, "src/app/adire/themes/ocean.css")).toContain("teal");
+    expect(themeLine(app)).toBe("themes/river.css");
+    expect(read(app, "src/app/adire/themes/river.css")).toContain("teal");
     expect(readConfig(app)).toMatchObject({
-      theme: "ocean",
-      installed: { "theme-ocean": "0.3.0" },
+      theme: "river",
+      installed: { "theme-river": "0.3.0" },
     });
-    expect(logs.at(-1)).toBe("The active theme is now ocean.");
+    expect(logs.at(-1)).toBe("The active theme is now river.");
 
     const again = makeIo();
-    await runTheme({ cwd: app, registry, name: "ocean", yes: true }, again.io);
-    expect(again.logs).toEqual(["ocean is already the active theme."]);
+    await runTheme({ cwd: app, registry, name: "river", yes: true }, again.io);
+    expect(again.logs).toEqual(["river is already the active theme."]);
   });
 
   it("switches to a theme the project made itself, and lists it", async () => {
@@ -503,7 +505,7 @@ describe("runTheme", () => {
     const list = makeIo();
     await runTheme({ cwd: app, registry }, list.io);
     expect(list.logs[0]).toBe(
-      "Themes: lilac (active), ocean, indigo\nSwitch with: npx adire theme <name>",
+      "Themes: sand (active), river, indigo\nSwitch with: npx adire theme <name>",
     );
     await runTheme(
       { cwd: app, registry, name: "indigo", yes: true },
@@ -519,7 +521,7 @@ describe("runTheme", () => {
       await runTheme({ cwd: app, registry, name: "rust", yes: true }, io),
     ).toBe(1);
     expect(logs[0]).toContain(`no theme called "rust"`);
-    expect(themeLine(app)).toBe("themes/lilac.css");
+    expect(themeLine(app)).toBe("themes/sand.css");
   });
 });
 
@@ -527,7 +529,7 @@ describe("runList and runDiff", () => {
   const setUp = async () => {
     const app = nextApp();
     await runInit(
-      { cwd: app, registry, yes: true, theme: "lilac" },
+      { cwd: app, registry, yes: true, theme: "sand" },
       makeIo().io,
     );
     await runAdd(
@@ -553,8 +555,8 @@ describe("runList and runDiff", () => {
     expect(list.logs[0]?.split("\n")).toEqual([
       "button        0.3.0  differs from Adire's (adire diff button)",
       "cn            0.3.0  up to date",
-      "styles        0.3.0  up to date",
-      "theme-lilac   0.3.0  up to date",
+      "css           0.3.0  up to date",
+      "theme-sand    0.3.0  up to date",
       "theme-script  0.3.0  up to date",
     ]);
 
@@ -612,7 +614,7 @@ describe("runRemove", () => {
   const setUp = async () => {
     const app = nextApp();
     await runInit(
-      { cwd: app, registry, yes: true, theme: "lilac" },
+      { cwd: app, registry, yes: true, theme: "sand" },
       makeIo().io,
     );
     await runAdd(
@@ -662,7 +664,7 @@ describe("runRemove", () => {
     const setup = makeIo();
     expect(
       await runRemove(
-        { cwd: app, registry, items: ["styles"], yes: true },
+        { cwd: app, registry, items: ["css"], yes: true },
         setup.io,
       ),
     ).toBe(1);
@@ -678,5 +680,106 @@ describe("runRemove", () => {
     );
     expect(logs[0]).toContain("src/ui/base/button.tsx (edited by you)");
     expect(read(app, "src/ui/base/button.tsx")).toBe("mine\n");
+  });
+});
+
+describe("runInit --preset", () => {
+  /* The real registry, built by pnpm build: it holds the default theme and the styles. */
+  const repo = join(import.meta.dirname, "..", "..");
+  const real = join(repo, "r");
+  const preset: Preset = {
+    style: "compact",
+    sliders: {
+      radius: 0.25,
+      density: 0.219,
+      size: 15,
+      ratio: 1.12,
+      shadowY: 1,
+      shadowBlur: 3,
+      shadowStrength: 6,
+      speed: 120,
+    },
+    primary: { tailwind: "teal" },
+    secondary: null,
+    base: { hex: "#778694" },
+    headingFont: { stack: "geometric-sans" },
+    bodyFont: { stack: "system" },
+  };
+  const code = encodePreset(preset);
+
+  it("writes the app's own theme from the code and makes it active", async () => {
+    const app = nextApp();
+    const { io } = makeIo();
+    expect(
+      await runInit(
+        {
+          cwd: app,
+          registry: real,
+          yes: true,
+          preset: code,
+          name: "dye-house",
+        },
+        io,
+      ),
+    ).toBe(0);
+    const theme = read(app, "src/app/adire/themes/dye-house.css");
+    expect(theme).toContain(`(preset ${code})`);
+    expect(theme).toContain("==== Style: Compact");
+    expect(read(app, "src/app/adire/index.css")).toContain(
+      `@import "./themes/dye-house.css";`,
+    );
+    expect(readConfig(app)?.theme).toBe("dye-house");
+    /* No ready-made theme file comes with it. */
+    expect(existsSync(join(app, "src/app/adire/themes/default.css"))).toBe(
+      false,
+    );
+    const required = JSON.parse(
+      read(app, "src/app/adire/theme-variables.json"),
+    ) as string[];
+    expect(findThemeProblems(theme, required)).toEqual([]);
+    expect(
+      checkContrast(join(app, "src/app/adire/themes/dye-house.css")).failures,
+    ).toEqual([]);
+  });
+
+  it("names the theme custom when no name is given", async () => {
+    const app = nextApp();
+    expect(
+      await runInit(
+        { cwd: app, registry: real, yes: true, preset: code },
+        makeIo().io,
+      ),
+    ).toBe(0);
+    expect(readConfig(app)?.theme).toBe("custom");
+  });
+
+  it("refuses a broken code, and keeps a theme file the app has changed", async () => {
+    const app = nextApp();
+    const { io, logs } = makeIo();
+    expect(
+      await runInit({ cwd: app, registry: real, yes: true, preset: "!!" }, io),
+    ).toBe(1);
+    expect(logs.join("\n")).toContain("That preset code doesn't work");
+
+    write(app, { "src/app/adire/themes/custom.css": "/* mine */\n" });
+    const second = makeIo();
+    expect(
+      await runInit(
+        { cwd: app, registry: real, yes: true, preset: code },
+        second.io,
+      ),
+    ).toBe(1);
+    expect(second.logs.join("\n")).toContain("already exists");
+    expect(read(app, "src/app/adire/themes/custom.css")).toBe("/* mine */\n");
+    /* Negative check: --overwrite replaces it. */
+    expect(
+      await runInit(
+        { cwd: app, registry: real, yes: true, preset: code, overwrite: true },
+        makeIo().io,
+      ),
+    ).toBe(0);
+    expect(read(app, "src/app/adire/themes/custom.css")).toContain(
+      "==== Style: Compact",
+    );
   });
 });

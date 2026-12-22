@@ -23,6 +23,8 @@
 
 export const PRESET_VERSION = 1;
 
+/* In the order styles were added, not the order they are shown: a style's position is its
+   byte in every preset code already shared, so new styles only ever go at the end. */
 export const STYLES = [
   "soft",
   "bold",

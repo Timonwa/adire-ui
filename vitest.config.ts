@@ -15,7 +15,7 @@ export default defineConfig({
       exclude: [
         "registry/**/*.stories.tsx",
         "registry/**/*.test.ts",
-        "registry/styles/**",
+        "registry/css/**",
       ],
       reporter: ["text", "html"],
       /* A ratchet at where the suite stands, so coverage cannot quietly slide.

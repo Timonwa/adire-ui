@@ -1,3 +1,4 @@
+/* @style bold */
 /* Theme: ember — warm terracotta on sandstone, near-square corners, airy spacing, a
    high-contrast serif that runs far larger than body copy.
 
@@ -18,6 +19,9 @@
      Layering    --z-* for the overlay ramp
      Contrast    stronger text, borders and solid labels when the OS asks for more
                  contrast (prefers-contrast: more): text at 7:1, controls at 4.5:1
+
+   The two blocks marked "Style: Bold" are the Bold style: roundness, density, type,
+   depth, motion and layering. Everything else is this theme's colors and fonts.
 
    Three things are not here. Tailwind fixes `border` at 1px. Breakpoints are shared,
    so a layout behaves the same in every theme. And --container-* stays Tailwind’s: the
@@ -158,110 +162,7 @@
   --color-tint-10: #c05f8f;
   --color-tint-11: #d05348;
 
-  /* ---- The look, one seed per group -------------------------------------------
-	   Each step below is calculated from a seed. Changing a seed moves its whole group;
-	   pinning a step to a literal takes that step out of the arithmetic.
-	   ---------------------------------------------------------------------------- */
-
-  /* ---- SEEDS ---- */
-
-  /* Multiplied by every radius step. */
-  --radius: 0.125rem;
-  /* The spacing unit inside Adire's components: every padding, gap and control
-     height there is a multiple of it (h-10 is ten). The app's own classes keep
-     Tailwind's 0.25rem. */
-  --density: 0.27rem;
-  /* Body size, and the ratio between neighboring type steps. */
-  --type-root: 1.0625rem;
-  --type-ratio: 1.2;
-  /* Body line height, and the amount subtracted from it per step up. */
-  --prose-leading: 1.7;
-  --type-tighten: 0.14;
-  /* Offset, blur and opacity of a raised surface's shadow. */
-  --depth-y: 6px;
-  --depth-blur: 14px;
-  --depth-alpha: 0.16;
-  /* The base clock; fast and slow are multiples of it. */
-  --duration-base: 250ms;
-
-  /* The overlay's backdrop blur. */
-  --blur-sm: 12px;
-
-  /* Set directly rather than derived: the smallest text size this theme allows. */
-  --type-floor: 0.75rem;
-
-  /* ---- DERIVED ---- */
-
-  /* Radius steps, as multiples of --radius. */
-  --radius-xs: calc(var(--radius) * 0.33);
-  --radius-sm: calc(var(--radius) * 0.5);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) * 1.33);
-  --radius-xl: calc(var(--radius) * 1.67);
-  --radius-2xl: calc(var(--radius) * 2);
-  --radius-3xl: calc(var(--radius) * 2.67);
-
-  /* Type steps, as powers of --type-ratio; line height tightens one notch per step
-	   above the body size, floored at 1. */
-  --text-2xs: var(--type-floor);
-  --text-2xs--line-height: var(--prose-leading);
-  --text-xs: calc(var(--type-root) / (var(--type-ratio) * var(--type-ratio)));
-  --text-xs--line-height: var(--prose-leading);
-  --text-sm: calc(var(--type-root) / (var(--type-ratio)));
-  --text-sm--line-height: var(--prose-leading);
-  --text-base: var(--type-root);
-  --text-base--line-height: var(--prose-leading);
-  --text-lg: calc(var(--type-root) * var(--type-ratio));
-  --text-lg--line-height: max(
-    1,
-    calc(var(--prose-leading) - 1 * var(--type-tighten))
-  );
-  --text-xl: calc(var(--type-root) * var(--type-ratio) * var(--type-ratio));
-  --text-xl--line-height: max(
-    1,
-    calc(var(--prose-leading) - 2 * var(--type-tighten))
-  );
-  --text-2xl: calc(
-    var(--type-root) * var(--type-ratio) * var(--type-ratio) * var(--type-ratio)
-  );
-  --text-2xl--line-height: max(
-    1,
-    calc(var(--prose-leading) - 3 * var(--type-tighten))
-  );
-  --text-3xl: calc(
-    var(--type-root) * var(--type-ratio) * var(--type-ratio) *
-      var(--type-ratio) * var(--type-ratio)
-  );
-  --text-3xl--line-height: max(
-    1,
-    calc(var(--prose-leading) - 4 * var(--type-tighten))
-  );
-  --text-4xl: calc(
-    var(--type-root) * var(--type-ratio) * var(--type-ratio) *
-      var(--type-ratio) * var(--type-ratio) * var(--type-ratio)
-  );
-  --text-4xl--line-height: max(
-    1,
-    calc(var(--prose-leading) - 5 * var(--type-tighten))
-  );
-
-  /* Fast and slow, as multiples of --duration-base. */
-  --duration-fast: calc(var(--duration-base) * 0.6);
-  --duration-slow: calc(var(--duration-base) * 1.75);
-
-  /* The weights the library styles against. Tailwind's other five — thin,
-	   extralight, light, extrabold, black — keep their own values. */
-  --font-weight-normal: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 800;
-
-  /* Easing. Read by every animate-* utility and transition in the library, so the
-	   theme decides how movement feels, not only how long it takes. */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-out-quint: cubic-bezier(0.12, 1, 0.25, 1);
-  --ease-in-out-soft: cubic-bezier(0.45, 0, 0.25, 1);
-  --ease-spring: cubic-bezier(0.4, 1.5, 0.6, 1);
+  /* @style theme */
 }
 
 /* ============================================================
@@ -411,28 +312,7 @@
     rgba(164, 74, 37, 0.3) 100%
   );
 
-  /* Headings. typography.css reads these, so the unstyled h1–h6 — what markdown and
-	   any CMS content renders as — is this theme's decision too. */
-  --heading-weight: 700;
-  --heading-leading: 1.08;
-  --heading-1: clamp(2.5rem, 1.75rem + 3.75vw, 4.25rem);
-  --heading-1-tracking: -0.03em;
-  --heading-2: clamp(1.875rem, 1.4rem + 2.4vw, 3rem);
-  --heading-2-tracking: -0.025em;
-  --heading-3: clamp(1.4375rem, 1.2rem + 1.2vw, 2rem);
-  --heading-3-tracking: -0.02em;
-  --heading-4: 1.375rem;
-  --heading-5: 1.125rem;
-  /* Body copy's line height — the single biggest lever on how dense prose reads. */
-  --prose-leading: 1.7;
-
-  /* Z-index ramp — overlays never fight. */
-  --z-sticky: 100;
-  --z-dropdown: 200;
-  --z-overlay: 300;
-  --z-modal: 400;
-  --z-popover: 500;
-  --z-toast: 600;
+  /* @style root */
 }
 
 /* Dark mode — semantic remapping only; primitives and components never change. */

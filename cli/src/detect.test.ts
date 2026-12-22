@@ -325,7 +325,7 @@ describe("detectProject", () => {
         { name: "web" },
       ),
       "apps/web/components.json": "{}",
-      "apps/web/adire.json": `{ "theme": "ocean" }`,
+      "apps/web/adire.json": `{ "theme": "river" }`,
       "packages/ui/package.json": manifest(
         { react: "19", tailwindcss: "^4" },
         { name: "@workspace/ui" },
@@ -337,7 +337,7 @@ describe("detectProject", () => {
       tailwind: 4,
       stylesheets: [join(root, "packages/ui/src/styles/globals.css")],
       workspace: { role: "app" },
-      adireConfig: { theme: "ocean" },
+      adireConfig: { theme: "river" },
     });
   });
 });

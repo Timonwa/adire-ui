@@ -462,14 +462,14 @@ export async function runCheck(options: CheckOptions, io: Io): Promise<number> {
           "Adire isn't set up here yet. Run npx adire init first, or pass theme files to check.",
         );
       }
-      const themes = join(root, config.styles, "themes");
+      const themes = join(root, config.css, "themes");
       paths = existsSync(themes)
         ? readdirSync(themes)
             .filter((file) => file.endsWith(".css"))
             .sort()
             .map((file) => join(themes, file))
         : [];
-      appLayers = appStylesheets(root, config.stylesheet, config.styles);
+      appLayers = appStylesheets(root, config.stylesheet, config.css);
       declaredElsewhere = new Set(
         appLayers.flatMap((file) => [
           ...declaredIn(readFileSync(file, "utf8")),
@@ -508,7 +508,7 @@ export async function runCheck(options: CheckOptions, io: Io): Promise<number> {
     }
     if (failed) {
       io.log(
-        "\nA missing variable renders as nothing rather than as an error; copy its line from themes/template.css. A pair below its ratio fails WCAG AA.",
+        "\nA missing variable renders as nothing rather than as an error; copy its line from themes/default.css. A pair below its ratio fails WCAG AA.",
       );
     }
     return failed ? 1 : 0;

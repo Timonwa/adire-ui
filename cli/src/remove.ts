@@ -28,7 +28,7 @@ const recordedName = (id: string) =>
   id.startsWith("@adire/") ? id.slice("@adire/".length) : id;
 
 /* Styles and themes are Adire's setup, not components; removing them would break every component. */
-const SETUP = new Set(["styles"]);
+const SETUP = new Set(["css"]);
 
 /**
  * Removes items and their files. A file is kept when an item still installed needs it, and

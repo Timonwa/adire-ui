@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 pnpm exec tailwindcss -i .storybook/app.css -o /dev/null
 echo "styles.css compiles after Tailwind"
 
-for theme in registry/styles/themes/*.css; do
+for theme in registry/css/themes/*.css; do
   pnpm exec tailwindcss -i "$theme" -o /dev/null
   echo "$(basename "$theme") compiles"
 done

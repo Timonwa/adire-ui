@@ -214,24 +214,22 @@ describe("the stylesheet structure", () => {
 		   of a file the registry does not ship breaks every install. */
     const ships = new Set(
       items
-        .filter(
-          (item) => item.name === "styles" || item.name.startsWith("theme-"),
-        )
+        .filter((item) => item.name === "css" || item.name.startsWith("theme-"))
         .flatMap((item) => item.files ?? [])
-        .map((file) => file.path.replace("registry/styles/", "")),
+        .map((file) => file.path.replace("registry/css/", "")),
     );
     const imports = [
-      ...readFileSync("registry/styles/styles.css", "utf8")
+      ...readFileSync("registry/css/index.css", "utf8")
         /* The header shows an example import; only real ones count. */
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .matchAll(/@import "\.\/([^"]+)"/g),
     ].map((match) => match[1] ?? "");
-    expect(imports).toContain("themes/lilac.css");
+    expect(imports).toContain("themes/default.css");
     expect(imports.filter((file) => !ships.has(file))).toEqual([]);
   });
 
   it("never installs the app's own stylesheet", () => {
-    /* The app's stylesheet imports styles.css and holds the app's own CSS; an item
+    /* The app's stylesheet imports index.css and holds the app's own CSS; an item
 		   writing it would wipe whatever the app added, on every theme install. */
     const writers = items
       .flatMap((item) =>
@@ -242,23 +240,20 @@ describe("the stylesheet structure", () => {
     expect(writers).toEqual([]);
   });
 
-  it("ships styles.css with the styles, and each theme only its own file", () => {
-    /* adire theme switches by changing the theme line in styles.css, so a theme
+  it("ships index.css with the css item, and each theme only its own file", () => {
+    /* adire theme switches by changing the theme line in index.css, so a theme
 		   ships nothing else: installing a second one never changes the choice. */
-    const styles = items.find((item) => item.name === "styles");
-    const paths = styles?.files?.map((file) => file.path) ?? [];
-    expect(paths).toContain("registry/styles/styles.css");
+    const css = items.find((item) => item.name === "css");
+    const paths = css?.files?.map((file) => file.path) ?? [];
+    expect(paths).toContain("registry/css/index.css");
     const themes = items.filter((item) =>
-      item.files?.some((file) =>
-        file.path.startsWith("registry/styles/themes/"),
-      ),
+      item.files?.some((file) => file.path.startsWith("registry/css/themes/")),
     );
     expect(themes.length).toBeGreaterThan(0);
     const extras = themes.filter(
       (item) =>
         item.files?.length !== 1 ||
-        item.files[0]?.path !==
-          `registry/styles/themes/${item.name.slice(6)}.css`,
+        item.files[0]?.path !== `registry/css/themes/${item.name.slice(6)}.css`,
     );
     expect(extras.map((item) => item.name)).toEqual([]);
   });
@@ -368,17 +363,17 @@ describe("the opt-in theme checks", () => {
     /* The checks read the list beside them in an app; a stale one passes a theme
 		   that is missing a variable added since. */
     const declared = new Set<string>();
-    for (const file of readdirSync("registry/styles/themes")) {
+    for (const file of readdirSync("registry/css/themes")) {
       if (!file.endsWith(".css")) continue;
       const css = readFileSync(
-        join("registry/styles/themes", file),
+        join("registry/css/themes", file),
         "utf8",
       ).replace(/\/\*[\s\S]*?\*\//g, "");
       for (const match of css.matchAll(/(--[a-z0-9-]+)\s*:/g))
         declared.add(match[1] as string);
     }
     const shippedList = JSON.parse(
-      readFileSync("registry/styles/theme-variables.json", "utf8"),
+      readFileSync("registry/css/theme-variables.json", "utf8"),
     ) as string[];
     expect(shippedList).toEqual([...declared].sort());
   });

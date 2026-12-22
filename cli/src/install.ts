@@ -36,7 +36,7 @@ const FOLDERS: [
     "registry/lib/",
     (config, rest) => posix.join(config.lib.dir, "utils", rest),
   ],
-  ["registry/styles/", (config, rest) => posix.join(config.styles, rest)],
+  ["registry/css/", (config, rest) => posix.join(config.css, rest)],
 ];
 
 /** The path a registry file installs to, relative to adire.json, with forward slashes on every system; null for files no command places. */
@@ -104,7 +104,7 @@ export function planInstall(
       }
       let content = rewriteImports(file.content, config);
       /* The theme line is the project's choice, so it always follows adire.json, even on a reinstall. */
-      if (file.path === "registry/styles/styles.css") {
+      if (file.path === "registry/css/index.css") {
         content = setActiveTheme(content, config.theme) ?? content;
       }
       const path = join(root, target);
