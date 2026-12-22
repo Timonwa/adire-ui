@@ -1,0 +1,24 @@
+title: "[Idea] "
+body:
+  - type: markdown
+    attributes:
+      value: Share an idea that isn't ready to be a request yet. Once it's clear what's needed, it can become a feature or component request in Issues.
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: The component, prop, theme setting or CLI behavior, in a sentence or two.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What it would help you build
+      description: What you're building, and what Adire can't do for it today.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How it could work
+      description: Optional. The props, tokens or command you'd expect, with a short example.

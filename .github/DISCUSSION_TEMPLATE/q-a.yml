@@ -1,0 +1,30 @@
+title: "[Q&A] "
+body:
+  - type: markdown
+    attributes:
+      value: Ask how to do something with Adire. For something that's broken, open a bug report in Issues instead.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What you're trying to do
+      description: The result you want, in a sentence or two.
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you've tried
+      description: The code, command or docs page you followed, and what happened.
+    validations:
+      required: true
+  - type: input
+    id: adire-version
+    attributes:
+      label: adire version
+      description: From `npx adire --version`.
+  - type: dropdown
+    id: framework
+    attributes:
+      label: Framework or setup
+      options:
+        [Next.js, Vite, React Router, TanStack Start, Astro, Another setup]
