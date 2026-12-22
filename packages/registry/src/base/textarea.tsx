@@ -19,7 +19,11 @@ const SIZES: Record<
     helper: "text-2xs",
   },
   sm: { field: "px-3 py-1.5 text-sm", label: "text-xs", helper: "text-xs" },
-  md: { field: "px-3.5 py-2 text-field", label: "text-sm", helper: "text-xs" },
+  md: {
+    field: "px-3.5 py-2 text-control",
+    label: "text-sm",
+    helper: "text-xs",
+  },
   lg: { field: "px-4 py-2.5 text-base", label: "text-sm", helper: "text-sm" },
   xl: { field: "px-4 py-3 text-base", label: "text-base", helper: "text-sm" },
   "2xl": {
