@@ -4,7 +4,7 @@ import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { FIELD_HEIGHT, FIELD_TEXT, type Size } from "@/lib/utils/scales";
-import { Spinner } from "@/ui/base/spinner";
+import { Select } from "@/ui/components/select";
 
 export type InputSelectSize = Size;
 /** Logical sides, so the select swaps ends in RTL along with everything else. */
@@ -81,6 +81,8 @@ export interface InputSelectBaseProps extends Omit<
   onSelectChange?: (value: string) => void;
   /** The select's accessible name — the visible label names the input, not both. */
   selectLabel: string;
+  /** Submits the select's value with a form under this name, beside the input's `name`. */
+  selectName?: string;
   /** Renders a disabled empty first option ("Code…"). */
   selectPlaceholder?: string;
   selectPosition?: InputSelectPosition;
@@ -100,9 +102,8 @@ export type InputSelectProps = InputSelectBaseProps &
 
 /**
  * An input and a select in one frame — amount + currency, phone + dial code. The
- * frame carries the border and focus ring; the two native controls inside are bare,
- * so they stay real form fields (validation, autofill, form libraries) while reading
- * as one.
+ * frame carries the border and focus ring; the input and Adire's Select inside are
+ * bare, so they read as one field while each stays a real control.
  */
 export function InputSelect({
   label,
@@ -114,6 +115,7 @@ export function InputSelect({
   selectDefaultValue,
   onSelectChange,
   selectLabel,
+  selectName,
   selectPlaceholder,
   selectPosition = "end",
   loading = false,
@@ -124,9 +126,7 @@ export function InputSelect({
   "aria-describedby": consumerDescribedBy,
   ...props
 }: InputSelectProps) {
-  /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
-  const showsPlaceholder =
-    Boolean(selectPlaceholder) && selectValue === undefined;
+  const firstOption = selectOptions.find((option) => !option.disabled);
   const autoId = useId();
   const inputId = id ?? autoId;
   const descriptionId = `${inputId}-description`;
@@ -154,72 +154,36 @@ export function InputSelect({
     "rounded-none border-0 bg-transparent shadow-none hover:border-0 focus:border-0 focus:shadow-none focus:ring-0 focus:outline-hidden",
   );
 
+  /* Adire's Select, bare inside the frame: its list is drawn from the theme and sits in
+     the top layer, so the frame's overflow can't clip it. With no placeholder it starts
+     on the first option, as a native select would. */
   const select = (
-    <span className="relative flex shrink-0">
-      <select
-        data-slot="input-select-select"
+    <span className="flex shrink-0">
+      <Select
+        aria-label={selectLabel}
+        name={selectName}
+        options={selectOptions}
         value={selectValue}
-        defaultValue={selectDefaultValue ?? (showsPlaceholder ? "" : undefined)}
-        onChange={(event) => {
-          if (!loading) onSelectChange?.(event.target.value);
-        }}
-        /* aria-disabled alone would still let it open; these keep it shut while
-				   loading, and Tab still moves past it. */
-        onMouseDown={(event) => {
-          if (loading) event.preventDefault();
-        }}
-        onKeyDown={(event) => {
-          if (loading && event.key !== "Tab") event.preventDefault();
-        }}
+        defaultValue={
+          selectDefaultValue ??
+          (selectPlaceholder ? undefined : firstOption?.value)
+        }
+        onValueChange={onSelectChange}
+        placeholder={selectPlaceholder}
+        size={size}
+        loading={loading}
         disabled={disabled}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        /* Stays focusable while loading: a disabled field vanishes from the tab
-           order and aria-busy on it is never announced. */
-        aria-disabled={loading || undefined}
-        aria-busy={loading || undefined}
-        aria-label={selectLabel}
         className={cn(
           bareControl,
-          "cursor-pointer appearance-none text-text",
+          "text-text",
           selectAtStart
             ? "border-e border-border-strong"
             : "border-s border-border-strong",
           sizes.select,
         )}
-      >
-        {selectPlaceholder && (
-          <option value="" disabled>
-            {selectPlaceholder}
-          </option>
-        )}
-        {selectOptions.map((option) => (
-          <option
-            key={option.value}
-            value={option.value}
-            disabled={option.disabled}
-          >
-            {option.label}
-          </option>
-        ))}
-      </select>
-      {loading ? (
-        <Spinner className="pointer-events-none absolute end-2 top-1/2 size-[1em] -translate-y-1/2 text-subtle" />
-      ) : (
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-          data-slot="input-select-indicator"
-          className="pointer-events-none absolute end-2 top-1/2 size-[1em] -translate-y-1/2 text-subtle"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      )}
+      />
     </span>
   );
 

@@ -165,7 +165,7 @@ Word sets that belong to one component have names too, such as `SwitchLabelPlace
 
 Adire's form controls work in a plain `<form>` and with any form library, without depending on one. They take the props forms rely on, such as `name`, `value` or `defaultValue`, a change callback, `disabled`, `required` and `ref`. `Input`, `Field` and the other fields take `error` for the message, which also sets `aria-invalid`.
 
-Some controls aren't a native element, such as `Select`, `RangeSlider` and `SwatchPicker`. Give one a `name`, and it renders a hidden native control, so its value is submitted with the form and readable through `FormData`.
+Some controls aren't a native element, such as `Select`, `RangeSlider` and `SwatchPicker`. Give one a `name`, and it renders a hidden native control, so its value is submitted with the form and readable through `FormData`. `InputSelect` holds two values, so it takes `name` for its input and `selectName` for its select.
 
 ### Choose between Select and NativeSelect
 

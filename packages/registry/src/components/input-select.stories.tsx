@@ -21,6 +21,13 @@ const DIAL_CODES: InputSelectOption[] = [
   { value: "+91", label: "+91" },
 ];
 
+/** Opens the currency field and picks an option, as a reader would. */
+async function pickCurrency(canvasElement: HTMLElement, name: string) {
+  const canvas = within(canvasElement);
+  await userEvent.click(canvas.getByRole("combobox", { name: "Currency" }));
+  await userEvent.click(canvas.getByRole("option", { name }));
+}
+
 const meta = {
   title: "Components/Forms/InputSelect",
   component: InputSelect,
@@ -71,6 +78,10 @@ const meta = {
       control: "text",
       description: "Accessible name of the select",
     },
+    selectName: {
+      control: "text",
+      description: "Submits the select's value with a form under this name",
+    },
     selectPlaceholder: {
       control: "text",
       description: "Disabled empty first option",
@@ -97,10 +108,7 @@ export const Default: Story = {
     await userEvent.type(amount, "5000");
     await expect(amount).toHaveValue("5000");
     await expect(args.onChange).toHaveBeenCalled();
-    await userEvent.selectOptions(
-      canvas.getByRole("combobox", { name: "Currency" }),
-      "USD",
-    );
+    await pickCurrency(canvasElement, "USD");
     await expect(args.onSelectChange).toHaveBeenCalledWith("USD");
   },
 };
@@ -158,7 +166,7 @@ export const Loading: Story = {
   },
 };
 
-/** While its options load, a change on the select is not reported. */
+/** While its options load, the select won't open, so no change can be reported. */
 export const LoadingIgnoresAChange: Story = {
   args: {
     loading: true,
@@ -168,10 +176,11 @@ export const LoadingIgnoresAChange: Story = {
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.selectOptions(
-      canvas.getByRole("combobox", { name: "Currency" }),
-      "EUR",
-    );
+    const currency = canvas.getByRole("combobox", { name: "Currency" });
+    await userEvent.click(currency);
+    await expect(currency).toHaveAttribute("aria-expanded", "false");
+    currency.focus();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
     await expect(args.onSelectChange).not.toHaveBeenCalled();
   },
 };
@@ -240,11 +249,28 @@ export const Controlled: Story = {
       canvas.getByRole("textbox", { name: "Price" }),
       "1500",
     );
-    await userEvent.selectOptions(
-      canvas.getByRole("combobox", { name: "Currency" }),
-      "GBP",
-    );
+    await pickCurrency(canvasElement, "GBP");
     await expect(canvas.getByText("1500 GBP")).toBeVisible();
+  },
+};
+
+/**
+ * With `name` on the input and `selectName` on the select, a plain form submits both:
+ * the amount and its currency.
+ */
+export const SubmitsBothWithAForm: Story = {
+  args: { name: "price", selectName: "currency", defaultValue: "5000" },
+  render: (args) => (
+    <form aria-label="Price">
+      <InputSelect {...args} />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const form = within(canvasElement).getByRole("form") as HTMLFormElement;
+    await expect(new FormData(form).get("price")).toBe("5000");
+    await expect(new FormData(form).get("currency")).toBe("USD");
+    await pickCurrency(canvasElement, "NGN");
+    await expect(new FormData(form).get("currency")).toBe("NGN");
   },
 };
 

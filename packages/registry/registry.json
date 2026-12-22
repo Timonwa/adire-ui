@@ -791,8 +791,8 @@
       "name": "input-select",
       "type": "registry:ui",
       "title": "Input select",
-      "description": "An input and a select in one frame — amount + currency, phone + dial code. The frame carries the border and focus ring; the two native controls inside are bare, so they stay real form fields (validation, autofill, form libraries) while reading as one. The select takes either end and swaps sides in RTL. The type refuses a field with no accessible name: either a visible label or an explicit aria-label.",
-      "registryDependencies": ["@adire/cn", "@adire/scales", "@adire/spinner"],
+      "description": "An input and a select in one frame — amount + currency, phone + dial code. The frame carries the border and focus ring; the input and Adire's Select inside are bare, so each stays a real control (validation, autofill, form libraries) while reading as one. The select takes either end and swaps sides in RTL. The type refuses a field with no accessible name: either a visible label or an explicit aria-label.",
+      "registryDependencies": ["@adire/cn", "@adire/scales", "@adire/select"],
       "files": [
         {
           "path": "src/components/input-select.tsx",
