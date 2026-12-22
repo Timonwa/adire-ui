@@ -788,23 +788,6 @@
       ]
     },
     {
-      "name": "theme-mode-provider-story",
-      "type": "registry:item",
-      "title": "Theme mode provider — Storybook story",
-      "description": "Optional: the ThemeModeProvider story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": [
-        "@adire/theme-mode-provider",
-        "@adire/theme-script",
-        "@adire/theme-toggle"
-      ],
-      "files": [
-        {
-          "path": "src/base/theme-mode-provider.stories.tsx",
-          "type": "registry:file"
-        }
-      ]
-    },
-    {
       "name": "input-select",
       "type": "registry:ui",
       "title": "Input select",
@@ -931,12 +914,13 @@
       "name": "theme-toggle",
       "type": "registry:ui",
       "title": "Theme toggle",
-      "description": "Light, dark or follow the system, as one radio group — so arrow keys move between them and the choice is announced with its group. It owns no state: the app hands it the stored mode and applies the one handed back (applyMode from theme-script), so every toggle on a page agrees with the script that ran before paint. Segmented or a single cycling button, for a settings page or a navbar.",
+      "description": "Light, dark or follow the system, as one radio group, so arrow keys move between them and the choice is announced with its group. Inside ThemeModeProvider it reads and saves the provider's mode; an app that keeps the mode itself passes mode and onModeChange. Segmented or a single cycling button, for a settings page or a navbar.",
       "registryDependencies": [
         "@adire/button",
         "@adire/icon-button",
         "@adire/segmented-control",
-        "@adire/theme-script"
+        "@adire/theme-script",
+        "@adire/theme-mode-provider"
       ],
       "files": [
         {
@@ -950,44 +934,14 @@
       "type": "registry:item",
       "title": "Theme toggle — Storybook story",
       "description": "Optional: the ThemeToggle story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": ["@adire/theme-script", "@adire/theme-toggle"],
-      "files": [
-        {
-          "path": "src/components/theme-toggle.stories.tsx",
-          "type": "registry:file"
-        }
-      ]
-    },
-    {
-      "name": "theme-mode-toggle",
-      "type": "registry:ui",
-      "title": "Theme mode toggle",
-      "description": "The toggle already wired to ThemeModeProvider — the one an app renders. ThemeToggle is deliberately prop-driven and knows nothing about where the mode lives; this binds the two so no app writes that line for itself. Every other prop passes through, so a navbar asks for variant=\"button\" and a settings page takes the default segmented control.",
       "registryDependencies": [
         "@adire/theme-mode-provider",
-        "@adire/theme-toggle"
-      ],
-      "files": [
-        {
-          "path": "src/components/theme-mode-toggle.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "theme-mode-toggle-story",
-      "type": "registry:item",
-      "title": "Theme mode toggle — Storybook story",
-      "description": "Optional: the ThemeModeToggle story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": [
-        "@adire/theme-mode-provider",
-        "@adire/theme-mode-toggle",
         "@adire/theme-script",
         "@adire/theme-toggle"
       ],
       "files": [
         {
-          "path": "src/components/theme-mode-toggle.stories.tsx",
+          "path": "src/components/theme-toggle.stories.tsx",
           "type": "registry:file"
         }
       ]

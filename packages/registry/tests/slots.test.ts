@@ -18,7 +18,6 @@ const NO_SLOT: Record<string, string> = {
   ImageProvider: "a context provider",
   ThemeModeProvider: "a context provider",
   ThemeScript: "an inline <script>",
-  ThemeModeToggle: "renders ThemeToggle, which carries theme-toggle",
   Lightbox: "renders LightboxViewer inside Suspense",
   LightboxViewer: "renders the third-party lightbox",
   ListFilterMenu: "its root is Popover, which carries popover",

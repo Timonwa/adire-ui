@@ -10,14 +10,14 @@ Adire has two tiers. A **base** component is one element, such as a button or an
 
 The table lists every component by group and tier:
 
-| Group      | Base                                                                                                                                  | Components                                                                                                      |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Forms      | Button, Checkbox, DualToggle, IconButton, Input, Label, Radio, Select, SwatchPicker, Switch, Textarea, ThemeModeProvider, ThemeScript | Dropdown, Field, FieldGroup, InputSelect, PasswordInput, RangeSlider, SearchInput, ThemeModeToggle, ThemeToggle |
-| Display    | Avatar, Badge, BulletList, Chip, Gradient, IconBadge, Image, Separator, Tag                                                           | AnnouncementBanner, AvatarGroup, Card, DataGrid, DataTable, PhotoGrid, UsageMeter                               |
-| Feedback   | ProgressBar, Skeleton, Spinner                                                                                                        | Alert, EmptyState, ErrorState, LoadingState, Toast                                                              |
-| Navigation | ExternalLink, Link                                                                                                                    | Breadcrumbs, Pagination, Stepper, TabsNav                                                                       |
-| Overlay    | Overlay                                                                                                                               | Dialog, Drawer, Lightbox, ListFilterMenu, Menu, Modal, Popover, Tooltip                                         |
-| Disclosure | none                                                                                                                                  | Accordion, SegmentedControl, Tabs                                                                               |
+| Group      | Base                                                                                                                                  | Components                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Forms      | Button, Checkbox, DualToggle, IconButton, Input, Label, Radio, Select, SwatchPicker, Switch, Textarea, ThemeModeProvider, ThemeScript | Dropdown, Field, FieldGroup, InputSelect, PasswordInput, RangeSlider, SearchInput, ThemeToggle |
+| Display    | Avatar, Badge, BulletList, Chip, Gradient, IconBadge, Image, Separator, Tag                                                           | AnnouncementBanner, AvatarGroup, Card, DataGrid, DataTable, PhotoGrid, UsageMeter              |
+| Feedback   | ProgressBar, Skeleton, Spinner                                                                                                        | Alert, EmptyState, ErrorState, LoadingState, Toast                                             |
+| Navigation | ExternalLink, Link                                                                                                                    | Breadcrumbs, Pagination, Stepper, TabsNav                                                      |
+| Overlay    | Overlay                                                                                                                               | Dialog, Drawer, Lightbox, ListFilterMenu, Menu, Modal, Popover, Tooltip                        |
+| Disclosure | none                                                                                                                                  | Accordion, SegmentedControl, Tabs                                                              |
 
 A component's install name is its name in kebab-case, such as `data-table` for DataTable and `icon-button` for IconButton.
 

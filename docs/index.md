@@ -24,6 +24,6 @@ Adire works in any React setup, such as Next.js, React Router, TanStack Start, A
 - Use your app's font: [Use your own fonts](theming.md#use-your-own-fonts).
 - Keep the light or dark choice on your server or the reader's account: [Keep the reader's choice](theme-modes.md#keep-the-readers-choice).
 - Check a theme for missing variables and low contrast: [Check a theme](theming.md#check-a-theme).
-- Let readers switch between light, dark and system: [ThemeModeToggle](theme-modes.md#thememodetoggle).
+- Let readers switch between light, dark and system: [ThemeToggle](theme-modes.md#themetoggle).
 
 To see every component working, and every style side by side, open the [live Storybook](https://adire-ui.vercel.app/).

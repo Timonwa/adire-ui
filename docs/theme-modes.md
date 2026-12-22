@@ -11,7 +11,7 @@ The mode has to be set before the page paints, or a reader who prefers dark sees
 - In an app rendered on the server, such as a Next.js or React Router app, it adds `<ThemeScript />` to the `<head>` of your root layout. The script runs while the page loads and sets `data-mode` from the reader's saved choice or their device's setting.
 - In an app rendered only in the browser, such as a Vite app, React renders after the first paint, so `init` copies `adire-mode.js` into `public/` and loads it from `index.html`'s `<head>` instead.
 
-To let readers change the mode, wrap your app in [ThemeModeProvider](#thememodeprovider) and render [ThemeModeToggle](#thememodetoggle). `npx adire add theme-mode-toggle` installs both.
+To let readers change the mode, wrap your app in [ThemeModeProvider](#thememodeprovider) and render [ThemeToggle](#themetoggle) inside it. `npx adire add theme-toggle` installs both.
 
 `data-mode="dark"` works on any element, so one section of a light page can be dark:
 
@@ -46,7 +46,7 @@ An app rendered only in the browser loads `adire-mode.js` instead, from the `the
 
 ## ThemeModeProvider
 
-`ThemeModeProvider` keeps `data-mode` current after the page loads, saves the reader's choice, and follows their device when the choice is `system`. It also follows a choice made in another open tab. Install it with `npx adire add theme-mode-provider`; `theme-mode-toggle` installs it for you.
+`ThemeModeProvider` keeps `data-mode` current after the page loads, saves the reader's choice, and follows their device when the choice is `system`. It also follows a choice made in another open tab. Install it with `npx adire add theme-mode-provider`; `theme-toggle` installs it for you.
 
 Wrap everything in `<body>` in it, or wrap your app in `src/main.tsx` in an app without a root layout. [Add a light and dark switch](getting-started.md#add-a-light-and-dark-switch) shows the whole layout:
 
@@ -82,14 +82,20 @@ export function DyeShade() {
 
 ## ThemeToggle
 
-`ThemeToggle` is the control for light, dark and system. It holds no state of its own: you give it `mode` and an `onModeChange` that applies the new one. Install it with `npx adire add theme-toggle`. With `ThemeModeProvider`, render [ThemeModeToggle](#thememodetoggle) instead, which passes both for you.
+`ThemeToggle` is the control for light, dark and system. Install it with `npx adire add theme-toggle`, which also installs `ThemeModeProvider`. Inside the provider, it reads the reader's choice and saves a new one, so you pass it nothing about the mode:
+
+```tsx
+<ThemeToggle variant="button" />
+```
+
+When `modes` leaves out the reader's saved choice, such as `system` on a toggle with `["light", "dark"]`, it shows the mode on screen instead.
 
 It comes in two variants, for two places:
 
 - `variant="segmented"`, the default, shows every mode at once as a radio group, for a settings page. Arrow keys move between the modes.
 - `variant="button"` is one icon button that cycles through the modes, sized for a header. Its icon shows the current mode, and `showLabel` adds the mode's name beside it.
 
-Without the provider, keep the choice in state and apply each new one with `applyMode` from `theme-script`. This switch starts from the saved choice, which `readStoredMode()` reads from `localStorage`, so render it only in the browser:
+To keep the mode yourself, pass `mode` and `onModeChange` together; TypeScript refuses one without the other. Rendered with neither and outside `ThemeModeProvider`, it throws an error that says so. Without the provider, keep the choice in state and apply each new one with `applyMode` from `theme-script`. This switch starts from the saved choice, which `readStoredMode()` reads from `localStorage`, so render it only in the browser:
 
 ```tsx
 "use client";
@@ -126,22 +132,6 @@ These props shape the toggle:
 | `name`           | a unique name                 | The radio group's name on `segmented`, for a form that submits the choice.                                     |
 
 It also takes `size` (`"sm"` by default), `tone` (`segmented` only), `radius`, `fullWidth`, `disabled`, `className` and `ref`, as [Props every component shares](components.md#props-every-component-shares) describes. `ref` lands on the button, or on the `fieldset` of `segmented`.
-
-## ThemeModeToggle
-
-`ThemeModeToggle` is `ThemeToggle` already connected to `ThemeModeProvider`, and it's the toggle an app renders when it uses the provider. It takes every `ThemeToggle` prop except `mode` and `onModeChange`. Install it, which also installs the provider and `ThemeToggle`:
-
-```bash
-npx adire add theme-mode-toggle
-```
-
-Render it where readers look for it, inside `ThemeModeProvider`:
-
-```tsx
-<ThemeModeToggle variant="button" />
-```
-
-When `modes` leaves out the reader's saved choice, such as `system` on a toggle with `["light", "dark"]`, it shows the mode on screen instead.
 
 ## Keep the reader's choice
 

@@ -9,7 +9,7 @@ In Adire a story is two things: the page that shows a component in each state th
 
 ## The file
 
-- Beside its component, named like it: `dialog.tsx` and `dialog.stories.tsx`. Every component except `-shared` files and `theme-script.tsx` has one (`packages/registry/tests/stories.test.ts`).
+- Beside its component, named like it: `dialog.tsx` and `dialog.stories.tsx`. Every component except `-shared` files has one (`packages/registry/tests/stories.test.ts`). `theme-script.tsx` and `theme-mode-provider.tsx` render nothing of their own, so each has a `.test.ts` instead.
 - Types and the framework come from `@storybook/react-vite`; spies and test helpers from `storybook/test`. Never `@storybook/react` or `@storybook/test`.
 - The meta is `const meta = { … } satisfies Meta<typeof X>`, then `export default meta;` and `type Story = StoryObj<typeof meta>;`. Every story is typed `: Story`. `satisfies` keeps the args type-checked against the component; `: Meta` loses that.
 - The meta has `title`, `component`, shared `args` and `argTypes`. Shared args live on the meta, so each story holds only what differs.
