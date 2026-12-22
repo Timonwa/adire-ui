@@ -167,7 +167,7 @@ A single link can still use another component: `Link` takes `as`, and `Button` t
 The mode script from `init` already sets the mode before the first paint, from the reader's saved choice or their system setting. To let readers change it, add the toggle:
 
 ```bash
-npx adire add theme-mode-toggle
+npx adire add theme-toggle
 ```
 
 This also installs `ThemeModeProvider`, which keeps the mode current and saves the reader's choice. Wrap everything in `<body>` in it:
@@ -204,13 +204,13 @@ Render the toggle where readers look for it. `variant="button"` is one icon butt
 ```tsx
 // src/app/page.tsx
 import { Button } from "@/ui/base/button";
-import { ThemeModeToggle } from "@/ui/components/theme-mode-toggle";
+import { ThemeToggle } from "@/ui/components/theme-toggle";
 
 export default function Home() {
   return (
     <main className="flex items-center gap-4 p-8">
       <Button href="/cloths">Browse the cloths</Button>
-      <ThemeModeToggle variant="button" />
+      <ThemeToggle variant="button" />
     </main>
   );
 }

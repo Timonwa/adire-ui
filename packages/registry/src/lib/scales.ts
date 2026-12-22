@@ -219,7 +219,7 @@ export const FIELD_HEIGHT: Record<Size, string> = {
 export const FIELD_TEXT: Record<Size, string> = {
   xs: "px-2.5 text-xs",
   sm: "px-3 text-sm",
-  md: "px-3.5 text-field",
+  md: "px-3.5 text-control",
   lg: "px-4 text-base",
   xl: "px-4 text-base",
   "2xl": "px-5 text-lg",

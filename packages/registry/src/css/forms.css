@@ -10,8 +10,8 @@
 @theme inline {
   --shadow-focus-danger: 0 0 0 3px var(--color-danger-soft);
   /* Never under 16px: iOS Safari zooms into any field set smaller when it takes focus. */
-  --text-field: max(1rem, var(--text-base));
-  --text-field--line-height: var(--text-base--line-height);
+  --text-control: max(1rem, var(--text-base));
+  --text-control--line-height: var(--text-base--line-height);
 }
 
 @layer base {

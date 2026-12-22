@@ -24,7 +24,7 @@ const SIZES: Record<
     helper: "text-xs",
   },
   md: {
-    field: `${FIELD_HEIGHT["md"]} ps-3.5 text-field`,
+    field: `${FIELD_HEIGHT["md"]} ps-3.5 text-control`,
     label: "text-sm",
     helper: "text-xs",
   },
