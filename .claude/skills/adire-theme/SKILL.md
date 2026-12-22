@@ -1,21 +1,23 @@
 ---
 name: adire-theme
-description: Add or change an Adire theme or design token — the theme file's structure, where a new token must also go, and the checks. Use when editing registry/styles/themes/*.css, adding a role or tone, or changing a ramp.
+description: Add or change an Adire theme or design token, keeping every theme block and check in step. Use when editing registry/styles/themes/*.css, adding a role or tone, changing a ramp or seed, or adding a theme.
 ---
 
 # Add or change a theme or token
 
-A theme file has a fixed shape; follow it rather than inventing a new one. Read `registry/styles/themes/template.css` — its header is the guide.
+AGENTS.md holds the rules (Naming, and Styling and themes). `registry/styles/themes/template.css` is the model: its header explains each layer, and every theme follows its block order.
 
-**The shape, in order:** the header comment listing what the file holds → `@theme` (layer 1: the ramps `primary`, `secondary`, `base`, status hues, seeds) → `:root` (layer 2: light roles) → `[data-mode="dark"]` (dark roles) → `@media (prefers-color-scheme: dark)` (the same dark again) → the `prefers-contrast: more` blocks (light, dark, and the dark again) → `@theme inline` (roles exposed as classes).
+**Change a token in every theme.** `tests/themes.test.ts` fails when the themes declare different variables.
 
-**Values:** roles point at ramp steps (`var(--color-base-700)`) or mixes of them, the way the existing roles do. Dark mode stays as selector blocks — not `light-dark()` (see #9).
+1. Set the value in each theme's `:root` block, then in `[data-mode="dark"]` and its system-dark copy under `@media (prefers-color-scheme: dark)`. The two dark blocks hold the same values.
+2. When the token carries text, a border or a solid label, add it to both `prefers-contrast: more` blocks too.
+3. Point roles at ramp steps (`var(--color-base-700)`) or mixes of them, as the existing roles do, and leave the values derived from the seeds computed.
+4. When components need a utility class for it, map it in `@theme inline` (`--color-accent-text: var(--accent-text)`).
+5. When it's a text and background pair people read, add it to `PAIRS` in `cli/src/check.ts` so `adire check contrast` tests it.
 
-**Adding a token** (a role or tone, such as `--accent-text`):
+**Add a theme.** Copy `template.css` to `<name>.css`, then:
 
-1. Declare it in every theme: light, dark, the system-dark copy, and the high-contrast blocks if it carries text or borders.
-2. Map it in `@theme inline` if components need a class (`--color-accent-text: var(--accent-text)`).
-3. If it's a color pair users read, add it to `PAIRS` in `cli/src/check.ts`.
-4. Name it per AGENTS.md (tones run `-strong`, `-soft`, `-text`).
+1. Add a `theme-<name>` item to `registry.json`, copying an existing theme item.
+2. Add the name to the theme menu in `.storybook/preview.tsx`, and update the theme count in `tests/themes.test.ts`.
 
-**Check:** `pnpm build` regenerates `theme-variables.json`, the tokens and the Storybook themes; then `pnpm check:theme`, `pnpm check:contrast` and `pnpm verify`. The theme tests fail if the dark copies or the high-contrast blocks drift apart.
+**Check.** Run `pnpm build` to rewrite `theme-variables.json`, `tokens/` and the Storybook themes, then `pnpm check:theme`, `pnpm check:contrast` and `pnpm verify`. Add a changeset with the `adire-workflow` skill.

@@ -1,15 +1,20 @@
 ---
 name: adire-workflow
-description: Take an Adire change from branch to merge — branch, commit groups, pull request, CI and merging. Use when starting a piece of work, committing, or opening and merging a pull request.
+description: Take an Adire change from a branch to a merged pull request, with its changeset. Use when starting work, adding a changeset, grouping and committing changes, or opening and merging a pull request.
 ---
 
 # From branch to merge
 
-1. **Branch** from an up-to-date `main`: `type/short-description` (`feat/data-table`, `refactor/naming`). Never push to `main`.
-2. **Before committing**: `pnpm verify` passes, and `r/` / `tokens/` are rebuilt with `pnpm build`.
-3. **Commit in groups**, Conventional Commits (`type(scope): subject`): a few commits, each one purpose (about three for a change across many files), never one per component; a component's file, story and registry entries stay together, and a file's changes never split across commits. Stage each group, show it, and commit only on the owner's yes.
-4. **Open the pull request** with the template (`.github/pull_request_template.md`); its title is a Conventional Commit. Mark a breaking change.
-5. **CI** runs `verify`, the Windows CLI job and the title check. The changeset check is off until launch — write no changesets before then.
-6. **Merge** once CI passes and nothing more is coming to the branch, with a merge commit (`gh pr merge <n> --merge`), then branch the next work from the updated `main`.
+AGENTS.md holds the rules under Workflow; this is the order.
 
-Never name the owner's private or client projects in commits, PRs, code or docs — say "projects that test Adire".
+1. Branch from an up-to-date `main` as `type/short-description` (`feat/data-table`).
+2. Finish the change, run `pnpm build`, and run `pnpm verify` until it passes.
+3. When the change touches `registry/`, `registry.json`, `registry-firebase/` or `cli/src/`, run `pnpm changeset`. Pick `adire-ui`, `adire` or both; choose patch for a fix, minor for a feature, and major for a breaking change, or minor while the package is below 1.0. Write the note from the user's side: what changed and what to do. Use `pnpm changeset --empty` for an internal-only change.
+4. Plan a few commits, each with one purpose. Keep each file whole in one commit, a component with its story and registry entries, and rebuilt `r/` and `tokens/` files with the change that caused them.
+5. Run `git reset`, then confirm `git diff --cached --name-only` prints nothing.
+6. Stage the first group, show its files and Conventional Commit message, and commit only after the owner says yes. Repeat for each group.
+7. Push and open the pull request only when the owner asks. Give it a Conventional Commit title and fill in `.github/pull_request_template.md`, marking any breaking change.
+8. Wait for CI: `verify`, `cli-windows`, `changeset` and the title check.
+9. Once CI passes and nothing more is coming to the branch, merge with `gh pr merge <n> --merge`. Branch the next piece of work from the updated `main`.
+
+In commits and pull requests, write "projects that test Adire" rather than naming the owner's projects.

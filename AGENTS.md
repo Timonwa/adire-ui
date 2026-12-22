@@ -1,246 +1,164 @@
-# AGENTS.md — Adire UI
+# AGENTS.md: Adire UI
 
-Adire UI is a themeable React component library for Tailwind CSS v4. Apps install each component as source they own, with Adire's own CLI (`npx adire`). Adire is its own library — its own components, tokens, themes, CLI and project file (`adire.json`) — not built on shadcn/ui or designed to fit a shadcn project. Other libraries are context to learn from, never the model to follow.
+Adire UI is a themeable React component library for Tailwind CSS v4. Apps install components as source they own with Adire's CLI, `npx adire`, which records the app's setup in `adire.json`.
 
-## Tech Stack
+The CLI is published on npm as `adire` and installs from `https://raw.githubusercontent.com/Timonwa/adire-ui/main/r` (`DEFAULT_REGISTRY` in `cli/src/registry.ts`). Storybook is live at [adire-ui.vercel.app](https://adire-ui.vercel.app/).
 
-- **Project type / tooling**: a small pnpm workspace — the root is the registry (private package `adire-ui`), `cli/` is the `adire` CLI (package `adire`) — pnpm 11.1.1, Node 22+.
-- **Framework**: none — a component registry built with Adire's own CLI (`adire build`) and installed with it (`npx adire`). It must work in any React setup: Next.js, React Router, Vite, TanStack Router or a custom one.
-- **Language**: TypeScript 5.9 strict plus `noUncheckedIndexedAccess` (so the code passes the strictest setting an app might use), React 19.
-- **Rendering**: components are server-safe by default; `"use client"` only where a component needs the browser (see Boundaries).
-- **Styling**: Tailwind CSS v4, themed through CSS variables; DTCG tokens in `tokens/`.
-- **Validation**: None.
-- **Auth**: None.
-- **Data store**: None.
-- **Code quality**: Prettier (its default settings: two-space indentation), `tsc --noEmit`, a CSS check script, and Vitest (unit tests plus Storybook stories run in the browser with Axe).
+## Commands
 
-Language / framework standards (bucket A — enforced everywhere, detail in the named skills):
-
-- **TypeScript** — strict, inference-first; no `any` / unsafe casts (`typescript-best-practices`).
-- **React** — derive-don't-sync (you-might-not-need-an-effect), React 19 idioms, let the React Compiler memoize (`react-best-practices`).
-- **Next.js** — not used here. Next.js may appear only as one example beside the general case, never as the assumed framework.
-- **UI & design** — every component built from one design system, no one-offs; tokens/theming via `tailwind-css`, cohesion/governance via `design-system`, design quality via `frontend-design`, semantic markup via `html-best-practices`, a11y via `accessibility`; hand-authored vectors via `svg-generation`.
-- **Brand & copy** — voice and UI copy via `branding`; this project's specifics are under Brand & Voice below.
-- **Monorepo** — two packages only (root and `cli/`); no Turborepo.
-- **Firebase** — the library itself has no Firebase code. A separate registry holds cursor-paged twins of the data components for Firebase apps; see Data Store below.
-- **Backend / API** — not applicable.
-- **Redis** — not applicable.
-- **DevOps** — GitHub Actions run `pnpm verify` on every PR and push, and Changesets cuts releases (see CI/CD below; `devops` for anything added later).
-- **Security** — client-side rules via `frontend-security`; no server side.
-- **Audits** (manually invoked, on request) — the audits bundles carry one red-team audit per domain (`accessibility-audit`, `storybook-audit`, `conventions-audit`, `dependency-audit`, `frontend-audit`, `performance-audit`, `codebase-audit`, `security-audit`), each writing a scored report to `_reports/`; run them all via `audit-all`. Audit phase: `development`.
-
-## Repository Structure
-
-```txt
-registry/base/        single-element components, each with a .stories.tsx beside it
-registry/components/  composed components, the *-shared.tsx files they share, and the *-firebase twins
-registry/lib/         cn.ts and scales.ts (the shared prop vocabularies and ladders)
-registry/styles/      styles.css (the entry, naming the active theme), base/typography/forms/prose/utilities CSS, and themes/
-registry.json         the @adire manifest: every installable item, its files and dependencies
-cli/                  the adire CLI (npx adire init/add): its own package, TypeScript, no runtime dependencies
-registry-firebase/    the @adire-firebase manifest (registry.json) and its own README
-r/                    generated registry output (r/firebase/ for @adire-firebase) — never hand-edit
-tokens/               generated DTCG tokens and types — never hand-edit
-scripts/              build and check scripts for the repo itself
-tests/                registry, story, theme, token and class checks
-.storybook/           Storybook config and the Foundations pages
-docs/                 user guides (index, getting-started, components, theming)
-templates/            parked template candidates — not installable, not tested
-_private/             gitignored working notes
-.claude/skills/       project skills: the steps for recurring jobs (component, theme, naming, CLI, workflow, agent files)
-```
-
-Conventions:
-
-- **Tiers** are `base/` (one element) and `components/` (built from others). They stay separate everywhere: in the repo, at install (`<ui alias>/base/`, `<ui alias>/components/` — `src/ui/…` with `"ui": "@/ui"`), in imports, in Storybook (Base, then Components, each by group) and in the docs. `blocks` is kept for page sections and `templates` for whole pages, when they exist.
-- **Files are kebab-case** and sit flat in their tier: `search-input.tsx` with `search-input.stories.tsx`, and a `.test.ts` only where there is logic to test.
-- **Install locations** come from the file's path, not the manifest: `registry/base/` → the app's `ui/base/`, `registry/components/` → `ui/components/`, `registry/lib/` → `lib/utils/`, `registry/styles/` → an `adire/` folder beside the app's stylesheet. The app's folders and import aliases are in its `adire.json`. Inside the repo, `tsconfig.json` maps `@/lib/utils/cn` and `@/lib/utils/scales` to `registry/lib/`, and `@/ui/*` to `registry/`.
-- The `code-structure` / `scaffold-*` skills describe apps, not this registry; don't apply their app layout here.
-
-## Setup & Commands
-
-Package manager: **pnpm** (lockfile: `pnpm-lock.yaml`), pinned through Corepack.
+The repo is a pnpm 11 workspace (pinned through Corepack) on Node 22 or later: the registry at the root (`adire-ui`) and the CLI in `cli/` (`adire`).
 
 ```bash
-pnpm install          # install deps
-pnpm storybook        # run locally — every component and story on localhost:6006
-pnpm build            # tokens, theme variables, the CLI, then adire build into r/ and r/firebase/
-pnpm typecheck        # type check   — used by pr-review to verify fixes
-pnpm check:css        # CSS check (no linter beyond this and Prettier)
-pnpm format           # format (check:format to check only)
-pnpm test             # Vitest: unit tests and every story in the browser, with Axe
-pnpm serve:registry   # serve r/ on 127.0.0.1:8765 for local installs before launch
+pnpm install          # install dependencies
+pnpm storybook        # every component and story at localhost:6006
+pnpm build            # tokens, theme variables, the CLI, then r/ and r/firebase/
+pnpm typecheck        # tsc for the registry and the CLI
+pnpm check:format     # Prettier check; pnpm format writes
+pnpm check:css        # compile styles.css and every theme with Tailwind
+pnpm check:theme      # every theme declares every variable (adire check theme)
+pnpm check:contrast   # every theme's color pairs pass WCAG AA (adire check contrast)
+pnpm test             # Vitest projects: storybook, unit, cli, integrity
+pnpm serve:registry   # serve r/ at http://127.0.0.1:8765/r to test local changes
+pnpm changeset        # add a release note for this change
+pnpm verify           # every check above, the build, then the tests
 ```
 
-Also `pnpm check:theme` and `pnpm check:contrast` (every theme declares every variable and passes WCAG AA, run through the CLI's `adire check`, the same check apps run), and `pnpm verify`, which runs all of the above in order.
+Run `pnpm verify` before every commit. After a change to `registry/`, a theme or the CLI, run `pnpm build` and commit the rebuilt `r/` and `tokens/` with that change; CI fails when they differ from the build.
 
-Before committing: `pnpm verify`.
+## Structure
 
-## Git
-
-- **Default / base branch**: `main`.
-- **Branch naming**: `type/short-description`.
-- **Protected branches** (never push directly): `main` — push only when the user asks.
-
-## Naming Conventions
-
-| What                           | Convention                  | Example                                        |
-| ------------------------------ | --------------------------- | ---------------------------------------------- |
-| Component props                | `Props` suffix              | `ButtonProps`                                  |
-| Named word sets (prop unions)  | clean PascalCase, exported  | `DropdownAlign`, `Size`                        |
-| Constants (incl. `as const`)   | `UPPER_SNAKE_CASE`          | `SIZES`, `FIELD_TEXT`, `SWATCH_TOKENS`         |
-| Components                     | PascalCase                  | `SearchInput`, `DataTable`                     |
-| Component / story / test files | kebab-case (registry style) | `search-input.tsx`, `search-input.stories.tsx` |
-| Shared internals               | `-shared` suffix            | `paged-shared.tsx`, `modal-shared.tsx`         |
-| Registry items                 | file name; stories `-story` | `search-input`, `search-input-story`           |
-
-This registry deviates from the house PascalCase file rule on purpose: the CLI installs files under their registry names, and kebab-case matches what consumers expect.
-
-**Identifiers** — names say what they do and what they own: functions and helpers are verb-first (`getButtonClasses`); hooks are `use*`. The agreed standard for props and tokens:
-
-- **Callbacks** are `on` + what happened: `onClose`, `onDismiss`, `onPageChange`, `onSortChange`. A callback that reports a new **value** is `onValueChange(value)`, on component props and on value objects alike (`filter.onValueChange`, `search.onValueChange`); `onChange` is kept only where a native element passes its event through (Input, Checkbox, Select, Switch, Textarea, Radio). Opening and closing reports `onOpenChange(open)`.
-- **Boolean props** use the bare word, as HTML does: `disabled`, `required`, `loading`, `busy`, `striped`, `fullWidth`, `dismissible`. Showing or hiding a part is named for the change from its default: `showLabel` when the label is hidden by default, `hideLabel` when it's shown. Uncontrolled starting values are `default…` (`defaultOpen`, `defaultValue`).
-- **Values that answer a question**, in returned state rather than props, use `is` / `has` / `can`: `isDirty`, `isPending`, `hasNextPage`.
-- **Visible text and accessible names** end in `Label` (`resetLabel`, `rangeLabel`); a group of them is a `labels` object.
-- **CSS variables**: ramps are `--color-<family>-<step>` (`--color-primary-500`, `--color-base-500`); roles are plain words (`--accent`, `--bg`, `--text`, `--border`), text on a filled role is `--on-<role>`, tones run `--<tone>`, `-strong` (a darker fill, as on hover), `-soft` (a tint) and `-text` (text on the tint or the page, never `-strong`); theme seeds are plain words (`--radius`, `--type-ratio`, and `--density`, the spacing unit inside Adire's components (`[data-slot] { --spacing: var(--density) }` in `base.css`), so an app's own classes keep Tailwind's `--spacing`).
-- **`data-*` attributes**: every component names its root `data-slot="<component>"` (kebab-case export name) and its parts `<component>-<part>` (`card-header`, `input-label`), on the element that takes its `className` and props; a nested Adire component keeps its own slot. `tests/slots.test.ts` checks every exported component. `data-state` for part state is not used yet.
-
-Import order: React first, then external packages, then internal aliases (`@/lib/…`, `@ui/…`), then relative.
-
-## Styling
-
-- Tailwind CSS v4. Style with tokens only — colors, radii, spacing, shadows and durations come from the theme through utilities like `bg-accent` and `rounded-md`, never raw values.
-- Class names must be written out in full: `"rounded-md"` compiles, `` `rounded-${size}` `` does not. Put per-size or per-variant class maps in `registry/lib/scales.ts` when more than one component uses them.
-- Themes live in `registry/styles/themes/`; `template.css` is the grayscale starting point for a new one. Every theme declares every variable in `registry/styles/theme-variables.json`, which `pnpm build` generates from the themes and the styles install, so `adire check` matches the installed version.
-- Dark mode is attribute-based (`data-mode`), set by `ThemeScript` before first paint, and written as selector blocks: a dark block, its system-dark copy, and the same for high contrast. Don't convert the themes to `light-dark()` — it was ruled out for browser support on 21 December 2026; the data and when to revisit are in #9.
-- Consumers never edit Adire's CSS. Their own stylesheet (no item installs it) imports Tailwind, then `adire/styles.css` — `adire init` adds that one line, once, right after Tailwind — then their `overrides.css`. Each theme item ships only its theme file; one line in `styles.css` names the active theme, and the CLI sets it from `adire.json` whenever it writes that file. Don't ship an `overrides.css`, and never target the app's stylesheet with a file.
-
-## Routing
-
-None — the library ships no routes. `Link` renders a plain `<a>` unless the app wraps it in `LinkProvider` with its router's link; routers that take `to` (React Router, TanStack) need a small adapter.
-
-## Data Fetching
-
-None — components take data through props. The data components report paging through callbacks and `href`; the app fetches.
-
-## Mutations
-
-None.
-
-## Caching
-
-None.
-
-## Brand & Voice
-
-- The name comes from adire, the Yoruba indigo resist-dyed cloth; story and doc copy is written in that world (dyers, cloth, patterns, markets), never in the wording of any app that consumes Adire.
-- Sentence case everywhere. Plain, direct copy; no marketing adjectives.
-- Palette and fonts come from the themes and tokens (see Styling).
-
-## SEO
-
-None — a component library.
-
-## Auth & RBAC
-
-None.
-
-## Security
-
-Client-only library. No secrets, no network calls, no `dangerouslySetInnerHTML` outside `ThemeScript`'s fixed inline script. The CLI makes network calls only to fetch registry files, from the registry address it was given.
-
-## Backend / API
-
-None — frontend-only.
-
-## Data Store (Firebase / other)
-
-The library has no data store. It does carry a second, separate registry for Firebase apps, and that registry must stay in step with the library.
-
-- **What it is**: `@adire-firebase`, cursor-paged twins of `data-table`, `data-grid`, `pagination` and `paged-shared` (plus their `-story` items), for lists paged by Firestore cursor: Previous and Next, no page numbers.
-- **Where it lives**: the manifest is `registry-firebase/registry.json` (with its own `registry-firebase/README.md`). `pnpm build` builds it into `r/firebase/`. The sources sit in `registry/components/` with a `-firebase` suffix: `data-table-firebase.tsx`, `data-grid-firebase.tsx`, `pagination-firebase.tsx`, `paged-firebase-shared.tsx`, and their `.stories.tsx`. Item names drop the suffix (`@adire-firebase/data-table`); the files keep it, in the repo and when installed (`data-table-firebase.tsx`), because they import each other by those names. Apps import them by those names too.
-- **Keep it in sync — every change, both ways.** Any change to `data-table`, `data-grid`, `pagination` or `paged-shared`, or to their stories, is made to the `-firebase` twin in the same commit, and vice versa. They are separate near-copies on purpose; nothing else keeps them aligned. `pagination-firebase` is a rewrite, not a copy, so mirror its behavior, not its lines.
-- **Dependencies**: Firebase items take shared pieces from `@adire/…` (`cn`, `scales`, `checkbox`…), and never depend on the regular `data-table`, `data-grid`, `pagination` or `paged-shared` — an app would get two tables or two pagers. `tests/registry.test.ts` fails if either registry ships a file twice, if this dependency appears, or if any import (stories included) names a file nothing installs.
-- **Keep it out of the library**: don't mention Firebase in `README.md`, `CONTRIBUTING.md` or `docs/`. It is not part of Adire UI; only `registry-firebase/README.md` documents it. Update that README when the twins change in a way a user would notice.
-
-## Monorepo / Workspace
-
-A pnpm workspace of two: the registry at the root (listed as `"."` in `pnpm-workspace.yaml` so Changesets versions it) and the CLI in `cli/` (`pnpm --filter adire build`). The root `typecheck` covers both; Vitest runs the CLI tests as the `cli` project.
-
-## CI/CD & Deploy
-
-- **`.github/workflows/ci.yml`** — on every PR and push to `main`: `pnpm verify` (with Playwright's Chromium for the story tests), then fails if `r/` or `tokens/` differ from the build.
-- **`.github/workflows/pr-title.yml`** — a PR title must be a Conventional Commit, because a squash merge makes it the commit message.
-- **`.github/workflows/release.yml`** — on every push to `main`, Changesets opens a "chore(release): version packages" PR from the pending `.changeset/*.md` notes; merging it bumps each package's version and `CHANGELOG.md` and tags it. Two packages, versioned separately from `0.1.0`: the components (`adire-ui`, private, tagged `adire-ui@x.y.z`) and the CLI (`adire`, also published to npm through Trusted Publishing). A PR that changes `registry/`, `registry.json`, `registry-firebase/` or `cli/src/` needs a changeset (`pnpm changeset`), which CI's `changeset` job checks. Config in `.changeset/config.json`.
-- No deploy yet. Until launch the registry is served from this machine: `pnpm serve:registry` serves `r/` at `http://127.0.0.1:8765/r`, and installs point at it with `ADIRE_REGISTRY=http://127.0.0.1:8765/r` or `--registry` (`adire init` records the address in `adire.json`). The CLI's default address, `raw.githubusercontent.com/Timonwa/adire-ui/main/r`, works once the repo is public, until Adire's site serves releases. `r/` must be rebuilt and committed with every change that affects it. `vercel.json` deploys Storybook, and its `ignoreCommand` skips the build when a commit changes nothing Storybook is built from (`registry/`, `.storybook/`, the Storybook theme script, `package.json`, the lockfile or `vercel.json`).
-
-## Env Vars & Config
-
-**Secrets** — None. `ADIRE_REGISTRY` points the CLI at another registry, such as the local one before launch.
-
-**Per-tier constants** — None.
-
-## i18n
-
-None — components take their text as props; stories hold the only copy.
-
-## Testing & Stories
-
-- **Tests** — `tests/` checks the registry contracts (every file shipped, dependencies resolve, `styles.css` imports only what installs beside it, each theme ships only its own file, no item installs the app's stylesheet), stories, themes, tokens, and that every themed class exists in compiled CSS. Components with logic get a `.test.ts` beside them. Prove behavior with negative checks too, so a broken component can't pass.
-- **Storybook** — CSF3 + TS (`satisfies Meta<…>`, `type Story = StoryObj<typeof meta>`), with `component` and `argTypes`. Titles are `Base/<Group>/<Name>` or `Components/<Group>/<Name>` (Disclosure, Display, Feedback, Forms, Navigation, Overlay). The first story is `Default`; every story has a doc comment. Variation stories go above the `Accessibility` divider, `play`-only behavior stories below. Use the `scales.ts` ladders (`SIZES`, `TONES`, `RADIUS_STEPS`) instead of writing steps out. A component's story and its `-story` registry item ship in the same change. See `storybook-setup` / `storybook-story-writing`.
-
-## Commit Messages
-
-Conventional Commits:
-
-```txt
-type(scope): subject
+```text
+registry/base/        components that render one element, each with its story
+registry/components/  components built from others, *-shared.tsx internals, *-firebase twins
+registry/lib/         cn, scales (shared prop vocabularies and class maps), number, refs
+registry/styles/      styles.css, partial stylesheets, theme-variables.json, themes/
+registry/public/      adire-mode.js, the mode script for apps rendered only in the browser
+registry.json         the @adire manifest
+registry-firebase/    the @adire-firebase manifest and its README
+cli/                  the adire CLI: TypeScript, no runtime dependencies
+r/, tokens/           written by pnpm build
+tests/                registry, story, slot, theme, token, class and React Compiler checks
+.storybook/           Storybook config and the Foundations pages
+docs/                 user guides, starting at docs/index.md
+templates/            parked page pieces: not installable, not tested
+_private/             gitignored notes and the install-test starters
+.claude/skills/       project skills, one recurring job each
 ```
 
-- **Types**: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`
-- **Scopes**: the component or area — `tabs`, `modal`, `data-table`, `registry`, `themes`, `stories`, `docs`
-- Subject: lowercase, imperative, no trailing period, ≤ 100 chars
-- A few commits per change, each one purpose (about three for a change across many files), never one per component. A component's file, story and registry entries stay together, and one file's changes never split across commits.
-- Rebuilt `r/` files go in the commit that caused them, or in a `build: regenerate the registry` commit.
-- Stage the group and show it for review before committing; commit only on an explicit yes for that group. Via the `stage-commit` skill.
+- The tiers are `base/` and `components/`. They stay separate in the repo, at install, in imports, in Storybook and in the docs. The names `blocks` (page sections) and `templates` (whole pages) are kept for later tiers.
+- A file installs by its registry folder, not by the manifest (`targetFor` in `cli/src/install.ts`): `registry/base/` to `<ui>/base/`, `registry/components/` to `<ui>/components/`, `registry/lib/` to `<lib>/utils/`, and `registry/styles/` to an `adire/` folder beside the app's stylesheet. `adire.json` holds the app's folders and aliases.
+- Registry code imports `@/ui/…` and `@/lib/utils/…`; the CLI rewrites them to the app's aliases, and `tsconfig.json` maps them to `registry/` here.
+- `adire init` copies `adire-mode.js` into the public folder of an app rendered only in the browser; server-rendered apps use `ThemeScript`.
+- Files are kebab-case and flat in their tier. A `.test.ts` sits beside a component only when it has logic to test.
 
-## PR Guidelines
+## Skills
 
-- Title follows conventional-commit format
-- PR template: `.github/pull_request_template.md`
-- Run `pnpm verify` before submitting
+The project skills in `.claude/skills/` carry the detail behind these rules. Open the one for the job before starting it:
 
-## Boundaries
+| Skill                 | Use it to                                                                     |
+| --------------------- | ----------------------------------------------------------------------------- |
+| `adire-component`     | add or change a component, its story, registry entries and Firebase twin      |
+| `adire-react`         | write component code: TypeScript, React 19, props and parts, Tailwind classes |
+| `adire-accessibility` | get markup, keyboard, focus, contrast and announcements right                 |
+| `adire-stories`       | write stories, play tests, unit tests and the checks in `tests/`              |
+| `adire-theme`         | change a theme or token, or add a theme                                       |
+| `adire-naming`        | name or rename a prop, token, slot, file or registry item                     |
+| `adire-cli`           | change the `adire` CLI and test it on real app starters                       |
+| `adire-writing`       | write docs, READMEs, comments, story copy, commits and PRs                    |
+| `adire-workflow`      | take a change from a branch to a merged pull request                          |
+| `adire-agent-files`   | keep this file and the skills true as Adire changes                           |
 
-### Never
+## Code
 
-- Commit or push without explicit permission
-- Commit secrets, `.env*`, or service-account keys
-- Delete or disable failing tests — fix them
-- Push directly to protected branches
-- Hand-edit the lockfile; use `pnpm install` (not a different package manager)
-- Disable TypeScript strict mode or linter rules
-- Remove existing comments unless factually wrong
-- Hand-edit `r/` or `tokens/` — run `pnpm build`
-- Assume Next.js (or any framework) in code, comments, registry descriptions or docs — give the general case, with a framework only as an example
-- Mention Firebase in the library's README, CONTRIBUTING or docs
+- TypeScript is strict with `noUncheckedIndexedAccess`, so the code passes the strictest setting an app might use. Prettier runs with its defaults.
+- Adire works in any React setup: Next.js, React Router, Vite, TanStack Router or a custom one. In code, comments, registry descriptions and docs, a framework appears only as one example beside the general case.
+- Components are server-safe. Add `"use client"` only for hooks, context, browser APIs or an always-rendered event handler. Leave it off where a server page passes a function prop, such as `Pagination`'s `href`.
+- Every component takes a `ref`. Export every type an exported component, prop type or function uses.
+- Build for keyboard and screen readers first: native `button`, `a` and `input`, and nothing shown by color alone.
+- A custom form control with a `name` submits its value through a hidden input, so it works in any form setup.
+- `DataTable` owns its toolbar, header, rows, footer and pagination as separable parts; apps don't rebuild them around it.
+- `tests/react-compiler.test.ts` runs every file in `registry/base`, `registry/components` and `registry/lib` through the React Compiler and fails on any function it skips. Rewrite the code; never suppress the rule.
+- Hooks and helpers take the best of Adire and the owner's packages, `@timonwa/react-hooks` and `@timonwa/app-utilities`: on each point, whichever handles more cases wins. Copy that behavior in with a one-line comment naming the source; never add either package as a dependency.
+- Comment only the reason the code can't show: one line by default, up to three when it needs more, five at most for something critical. Keep existing comments unless they're wrong.
+- Import order: React, external packages, internal aliases, then relative paths.
+- Components make no network calls, and `dangerouslySetInnerHTML` appears only in `ThemeScript`'s fixed inline script. The CLI fetches registry files only, from the address it was given.
 
-### Always
+## Naming
 
-- Run `pnpm verify` before committing
-- Mirror data-table / data-grid / pagination / paged-shared changes in their `-firebase` twins (see Data Store)
-- Add `"use client"` only for hooks, context, browser APIs, or an always-rendered event handler; leave it off when a server page must pass a function prop (e.g. `Pagination`'s `href`)
-- Export every type an exported component, prop type or function uses, and name every word-set prop type
-- Build for keyboard and screen readers first: native `button` / `a` / `input`, nothing shown by color alone
-- Comment the non-obvious why only, in one line by default
+These are Adire's naming decisions.
 
-## Documentation
+- Props types end in `Props`. Named word sets are exported PascalCase types (`Size`, `DropdownAlign`), and every word-set prop has one. Constants are `UPPER_SNAKE_CASE` (`SIZES`).
+- Callbacks are `on` plus what happened (`onClose`, `onPageChange`). A callback that reports a new value is `onValueChange(value)`, on props and value objects alike. `onChange` stays only where a native element passes its event through (Input, Checkbox, Select, Switch, Textarea, Radio). Opening and closing report `onOpenChange(open)`.
+- Boolean props are bare words, as in HTML: `disabled`, `loading`, `striped`, `dismissible`. A prop that shows or hides a part names the change from its default: `showLabel` when the label is hidden by default, `hideLabel` when it's shown. Uncontrolled starting values begin with `default` (`defaultOpen`).
+- Returned state that answers a question starts with `is`, `has` or `can` (`isPending`, `hasNextPage`).
+- Visible text and accessible names end in `Label` (`resetLabel`); a group of them is a `labels` object.
+- Color ramps are `--color-<family>-<step>`. The gray ramp is `base`, because a `neutral` ramp would replace Tailwind's own `neutral` palette in every app.
+- Roles are plain words (`--accent`, `--bg`, `--text`, `--border`), and text on a filled role is `--on-<role>`. A tone runs `--<tone>`, `-strong` (a darker fill), `-soft` (a tint) and `-text` (text on the tint or the page).
+- Theme seeds are plain words: `--radius`, `--type-ratio`, `--density`. `--density` is the spacing unit inside Adire's components (`[data-slot] { --spacing: var(--density) }` in `base.css`), so an app's own classes keep Tailwind's `--spacing`.
+- Every component names its root `data-slot="<kebab-case export name>"` and its parts `<component>-<part>` (`card-header`), on the element that takes `className`. A nested Adire component keeps its own slot. `tests/slots.test.ts` checks every exported component; its `NO_SLOT` list holds the few with no element of their own.
 
-User guides live in `docs/`, starting at [docs/index.md](docs/index.md): getting started, components, theming. Contributor rules are in [CONTRIBUTING.md](CONTRIBUTING.md). The Firebase registry is documented only in [registry-firebase/README.md](registry-firebase/README.md). Docs hold project facts only; generic standards are linked to their skill, not restated. Procedures for recurring jobs are project skills in [.claude/skills/](.claude/skills/); keep them and this file true with the `adire-agent-files` skill.
+## Styling and themes
 
-## Troubleshooting
+- Style with theme tokens through utilities (`bg-accent`, `rounded-md`), never raw values. Write class names out in full, since `` `rounded-${size}` `` compiles to nothing; a class map used by more than one component goes in `registry/lib/scales.ts`.
+- Each theme is a file in `registry/styles/themes/`; `template.css` is the gray starting point for a new one. Each declares every variable in `registry/styles/theme-variables.json`, which `pnpm build` writes.
+- Modes are attribute-based (`data-mode`), set before first paint by `ThemeScript` or `adire-mode.js`. Each theme writes them as selector blocks: a dark block and its system-dark copy, and the same pair for high contrast.
+- Don't convert the themes to `light-dark()`: it was ruled out on 21 December 2026 because Tailwind v4 supports older browsers than `light-dark()` does. The data and when to revisit are in #9.
+- Themes load no fonts; apps bring their own through `--font-family`.
+- Apps never edit Adire's CSS. Their stylesheet imports Tailwind, then `adire/styles.css` (the one line `adire init` adds, right after Tailwind), then their own `overrides.css`. No item installs or edits the app's stylesheet or an `overrides.css`.
+- One line in `styles.css` names the active theme. Each theme item ships only its theme file, and the CLI rewrites that line from `adire.json`.
 
-- A themed class renders nothing → it was built from a template string; write the class out in full, or add a map to `scales.ts`.
-- A `hover:` check passes in a story but the component is broken → synthetic hover doesn't trigger CSS `:hover`; assert on computed styles or class names instead.
-- Escape doesn't close a native `<dialog>` in a test → a simulated Escape doesn't fire the native cancel; call the close path directly.
-- `pnpm test` fails on themes after editing CSS → run `pnpm build` first so the theme variables and Storybook themes regenerate.
+## Stories and tests
+
+- Stories are CSF3 with `satisfies Meta<…>`, `component` and `argTypes`, titled `Base/<Group>/<Name>` or `Components/<Group>/<Name>`. The groups are Disclosure, Display, Feedback, Forms, Navigation and Overlay.
+- The first story is `Default`, and every story has a doc comment. Variation stories sit above the `Accessibility` divider and `play`-only behavior stories below it. Use the `scales.ts` ladders (`SIZES`, `TONES`, `RADIUS_STEPS`) rather than writing steps out. `tests/stories.test.ts` checks these rules.
+- A component's story and its `-story` registry item ship in the same change.
+- Back each behavior test with a negative check, so a broken component can't pass.
+- `tests/registry.test.ts` checks that the manifest matches the tree and that `r/` is current. It also fails on a missing or extra dependency, and on a `styles.css` import that doesn't install beside it.
+
+## Firebase twins
+
+`@adire-firebase` is a second registry for apps that page by Firestore cursor, with Previous and Next and no page numbers. It holds twins of `data-table`, `data-grid`, `pagination` and `paged-shared`.
+
+- The manifest is `registry-firebase/registry.json`, built into `r/firebase/`. The sources sit in `registry/components/` with a `-firebase` suffix and keep it when installed, because they import each other by those names. Item names drop it (`@adire-firebase/data-table`).
+- A change to one of the four, or to its stories, goes into its twin in the same commit, in both directions. `pagination-firebase` is a rewrite, so mirror its behavior, not its lines.
+- Firebase items depend on shared `@adire/…` items (`cn`, `scales`, `checkbox`) and never on the regular four; `tests/registry.test.ts` enforces it.
+- Firebase appears only in `registry-firebase/README.md`, never in `README.md`, `CONTRIBUTING.md` or `docs/`. Update that README when the twins change in a way users notice.
+
+## Copy and Markdown
+
+- Use American English everywhere: docs, story copy, default labels, comments and identifiers (color, gray, behavior, center).
+- Story and doc copy comes from the world of adire cloth: dyers, patterns, markets. Use sentence case, plain and direct, with no marketing adjectives.
+- Never mention other component libraries. Adire is described by what it does.
+- Never name the owner's private or client projects in code, commits, PRs or docs; write "projects that test Adire".
+- Writing a file from scratch starts from a blank page, with the current file only as context; updating a file keeps what's still true and fixes the rest. Lead with what the reader needs, keep sentences short, and verify every command, prop and path against the code.
+- Write docs that stay true: no counts of things that grow, no hand-kept list of what a command already shows, no sample output with numbers that change, and no words that expire ("currently", "yet", "for now"). State a rule so it holds after the next release.
+- Put each rule where its reader looks: how agents work goes here and in `.claude/skills/`; what a contributor needs goes in `CONTRIBUTING.md`; what a user needs goes in `docs/`.
+- Never hard-wrap Markdown prose: one physical line per paragraph or list item.
+- Docs describe how Adire works now. Update `docs/` in the same change as the code it describes; contributor rules are in `CONTRIBUTING.md`.
+
+## Workflow
+
+- The default branch is `main`. Branch as `type/short-description`.
+- Commits are Conventional Commits, `type(scope): subject`: a lowercase imperative subject of 100 characters or fewer, no trailing period, scoped to the component or area (`data-table`, `registry`, `themes`).
+- Group a change into a few commits by purpose, never one per component. Keep each file whole in one commit, and a component with its story and registry entries.
+- Before grouping, run `git reset` and confirm `git diff --cached --name-only` prints nothing. Stage one group, show it, and commit only after the owner says yes.
+- A PR that changes `registry/`, `registry.json`, `registry-firebase/` or `cli/src/` adds a changeset (`pnpm changeset`); CI's `changeset` job checks it, and `pnpm changeset --empty` covers an internal-only change. Bump by semver: patch for a fix, minor for a feature, major for a breaking change, and minor instead of major while a package is below 1.0.
+- PR titles are Conventional Commits (`pr-title.yml`); bodies follow `.github/pull_request_template.md`. CI (`ci.yml`) runs `verify`, the committed-build check and the CLI tests on Windows.
+- Merge with a merge commit, `gh pr merge <n> --merge`, once CI passes and the branch is done. Never squash or rebase.
+- On `main`, `release.yml` opens a "chore(release): version packages" PR from the pending changesets. Merging it versions `adire-ui` (private, tagged `adire-ui@x.y.z`) and `adire` (published to npm through Trusted Publishing) separately, both from 0.1.0.
+- Vercel builds Storybook from `vercel.json`. Its `ignoreCommand` skips the build when a commit touches none of `registry`, `.storybook`, `scripts/build-storybook-themes.mjs`, `package.json`, `pnpm-lock.yaml` or `vercel.json`; add a path there when Storybook starts reading it.
+- To test a local change in an app, run `pnpm serve:registry` and point the CLI at it with `ADIRE_REGISTRY=http://127.0.0.1:8765/r` or `--registry`. Copy a starter from `_private/install-tests/real/` and test on the copy.
+
+## Never
+
+- Commit or push without the owner's permission, or push to `main`.
+- Hand-edit `r/`, `tokens/` or `pnpm-lock.yaml`, or use a package manager other than pnpm.
+- Delete, skip or weaken a failing test; fix the code.
+- Disable TypeScript strict mode or a check.
+- Add a runtime dependency to the CLI, or depend on the owner's packages.
+- Commit secrets or `.env` files.
+- Edit the starters in `_private/install-tests/real/`.
+
+## Keeping this file true
+
+Update this file and `.claude/skills/` in the same change as the code they describe, with the `adire-agent-files` skill. `CLAUDE.md` holds only `@AGENTS.md`.
