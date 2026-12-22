@@ -75,7 +75,7 @@ A test that can't fail proves nothing. For every behavior test:
 
 Logic outside rendering (a pure function, a hook, a formatter) gets a `.test.ts` beside its file: `avatar.test.ts` for `getInitialsFromName`, `list-controls-shared.test.ts` for `useListControls`, `packages/registry/src/lib/number.test.ts`. Cover the success path, each edge (empty input, a surrogate pair, a locale) and each refusal.
 
-- They run in the `unit` project, in Chromium, with the registry aliases from `apps/storybook/vitest.config.ts`. A new `@/lib/utils/<file>` import needs its alias there, in `apps/storybook/.storybook/main.ts` and in `packages/registry/tsconfig.json`.
+- They run in the `unit` project, in Chromium, with the registry aliases from `apps/storybook/vitest.config.ts`. A new `@/lib/utils/<file>` import needs its alias there, in `apps/storybook/.storybook/main.ts` and in `packages/typescript-config/react.json`.
 - No testing library is installed. A hook is rendered with the small `renderHook` in `list-controls-shared.test.ts` (React 19's `act` and `createRoot`), unmounted in `afterEach`.
 - Time comes from `vi.useFakeTimers()` and `vi.advanceTimersByTime(…)`, and `afterEach` restores real timers, so no test depends on the clock or on another test's leftovers.
 - Mock nothing in the registry; the code under test and everything it imports run for real.

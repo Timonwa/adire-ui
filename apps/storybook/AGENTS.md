@@ -13,4 +13,4 @@ pnpm test:coverage                       # the same, with coverage thresholds
 
 - `vitest.config.ts` here runs the browser tests for the registry: each story with its `play` and Axe (`storybook`), and the `*.test.ts` files in `packages/registry/src` (`unit`). `tests/` holds the Node check on the Storybook style scopes (`storybook-styles`).
 - `scripts/build-storybook-themes.mjs` writes `.storybook/preview-themes.css` (gitignored) from `packages/registry/styles` before Storybook or its tests start.
-- The registry aliases (`@/ui`, `@/lib/utils/…`) are mapped in `.storybook/main.ts` and `vitest.config.ts`, as in `packages/registry/tsconfig.json`; a new `@/lib/utils/<file>` needs an entry in all three.
+- The registry aliases (`@/ui`, `@/lib/utils/…`) are mapped in `.storybook/main.ts` and `vitest.config.ts`, as in `packages/typescript-config/react.json`; a new `@/lib/utils/<file>` needs an entry in all three.
