@@ -5,7 +5,7 @@ description: How Adire builds accessible components to WCAG 2.2 AA. Native eleme
 
 # Accessible components
 
-Adire's components are used with a screen reader, a keyboard alone, magnification, voice control and forced colors. The target is WCAG 2.2 AA, verified by tests rather than asserted. AGENTS.md, Always, has the short form (native elements, nothing by color alone); this skill is the detail. Adire ships components, not pages, so page-level rules (one `<h1>`, landmarks, skip link, `<html lang>`, page titles) belong to the app; a component never renders `<main>` or an `<h1>`.
+Adire's components are used with a screen reader, a keyboard alone, magnification, voice control and forced colors. The target is WCAG 2.2 AA, verified by tests rather than asserted. AGENTS.md, Code, has the short form (native elements, nothing by color alone); this skill is the detail. Adire ships components, not pages, so page-level rules (one `<h1>`, landmarks, skip link, `<html lang>`, page titles) belong to the app; a component never renders `<main>` or an `<h1>`.
 
 ## The element comes first
 
@@ -39,7 +39,7 @@ Adire's components are used with a screen reader, a keyboard alone, magnificatio
   ```
 
 - Ids come from `useId()`, with derived suffixes (`${inputId}-description`, `${inputId}-error`). Point at an id only while its element renders.
-- Every word a component says, visible or spoken, is a prop: `closeLabel`, `busyLabel`, `clearLabel`, or a `labels` object for many. Naming is in AGENTS.md, Naming Conventions. Defaults are plain English, short and specific.
+- Every word a component says, visible or spoken, is a prop: `closeLabel`, `busyLabel`, `clearLabel`, or a `labels` object for many. Naming is in AGENTS.md, Naming. Defaults are plain English, short and specific.
 - The visible label is part of the accessible name (2.5.3), so voice users can say what they see. A confirm button is the verb ("Delete order", not "OK"), readable on its own.
 - A required marker is visual only: `<span aria-hidden="true">*</span>` beside the label, with `required` (or `aria-required`) on the control doing the announcing.
 - A decorative icon, a separator glyph or a skeleton is `aria-hidden="true"`. Never put `aria-hidden` on anything focusable. Text only for assistive technology uses `sr-only` (`ExternalLink`'s new-tab note).
@@ -74,7 +74,7 @@ Adire's components are used with a screen reader, a keyboard alone, magnificatio
 
 ## Color and contrast
 
-- Colors come from theme roles only (AGENTS.md, Styling). Contrast is checked on the tokens, not eyeballed: `PAIRS` in `cli/src/check.ts` lists each text and background pair at 4.5:1 and each focus or input border at 3:1, in light, dark and both high-contrast blocks, where the minimums rise to 7:1 and 4.5:1. A new readable pair goes into `PAIRS` (the `adire-theme` skill).
+- Colors come from theme roles only (AGENTS.md, Styling and themes). Contrast is checked on the tokens, not eyeballed: `PAIRS` in `packages/cli/src/check.ts` lists each text and background pair at 4.5:1 and each focus or input border at 3:1, in light, dark and both high-contrast blocks, where the minimums rise to 7:1 and 4.5:1. A new readable pair goes into `PAIRS` (the `adire-theme` skill).
 - Nothing is shown by color alone. A tone also has an icon or words (`Alert`), the current step has `aria-current="step"` and a mark (`Stepper`), a link in prose is underlined (`LINK_VARIANTS`), an error has text.
 - Forced colors drop backgrounds, so anything that relies on one gets a system-color fallback, with a one-line comment saying why: `forced-colors:border forced-colors:border-[CanvasText]` on `Card` and `Alert`, `forced-colors:underline` on a selected tab (`tabs-shared.tsx`), `forced-colors:bg-[Highlight]` on a checked segment (`segmented-control.tsx`), a border on the `Switch` track and the `ProgressBar`.
 
@@ -93,7 +93,7 @@ Lay out with logical properties only: `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end
 
 ## How it's verified
 
-- Axe runs on every story as a test, and a violation fails the run (`.storybook/preview.tsx`, `a11y: { test: "error" }`). Never lower it to `"todo"` or turn a rule off to pass.
+- Axe runs on every story as a test, and a violation fails the run (`apps/storybook/.storybook/preview.tsx`, `a11y: { test: "error" }`). Never lower it to `"todo"` or turn a rule off to pass.
 - Every interactive component has keyboard `play` stories below the Accessibility divider: tab to it, operate it with keys, assert focus with `toHaveFocus()` and state with roles and names. Prove the negative too (focus returns, the inner layer closes and the outer stays). Writing them is the `adire-stories` skill.
 - `pnpm check:contrast` and `pnpm check:theme` run `adire check` over every theme, the same check apps run on theirs.
 - Synthetic hover does not trigger CSS `:hover`, and a simulated Escape does not fire a native `cancel` (AGENTS.md, Troubleshooting).

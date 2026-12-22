@@ -8,6 +8,8 @@ Open an issue before a larger change, such as a new component or a renamed prop,
 
 You need Node.js 22 or later. CI runs Node 24, the version in `.nvmrc`. Corepack installs pnpm at the version pinned in `package.json`.
 
+The repository is a pnpm workspace: the components, styles and themes are in `packages/registry/`, the `adire` CLI in `packages/cli/` and Storybook in `apps/storybook/`. Run every command from the root.
+
 Install the dependencies and start Storybook:
 
 ```bash
@@ -22,17 +24,17 @@ Storybook opens at `http://localhost:6006` with every component and story. The p
 
 Run `pnpm verify` before every commit. It runs these scripts in order and stops at the first failure, as CI does:
 
-| Script                | What it checks or does                                                                              |
-| --------------------- | --------------------------------------------------------------------------------------------------- |
-| `pnpm typecheck`      | Type-checks the registry and the CLI                                                                |
-| `pnpm check:format`   | Checks formatting with Prettier; `pnpm format` fixes it                                             |
-| `pnpm check:css`      | Compiles `index.css` and every theme with Tailwind                                                  |
-| `pnpm check:theme`    | Runs `adire check theme`: every theme declares every variable                                       |
-| `pnpm check:contrast` | Runs `adire check contrast`: every theme's color pairs pass WCAG AA                                 |
-| `pnpm build`          | Builds the themes, the tokens, the theme variable list and the CLI, then the registry files in `r/` |
-| `pnpm test`           | Runs the unit tests, the CLI tests, the checks in `tests/`, and every story in a browser with Axe   |
+| Script                | What it checks or does                                                                                                |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `pnpm typecheck`      | Type-checks every package                                                                                             |
+| `pnpm check:format`   | Checks formatting with Prettier; `pnpm format` fixes it                                                               |
+| `pnpm check:css`      | Compiles `index.css` and every theme with Tailwind                                                                    |
+| `pnpm check:theme`    | Runs `adire check theme`: every theme declares every variable                                                         |
+| `pnpm check:contrast` | Runs `adire check contrast`: every theme's color pairs pass WCAG AA                                                   |
+| `pnpm build`          | Builds the CLI, then the themes, the tokens, the theme variable list and the registry files in `packages/registry/r/` |
+| `pnpm test`           | Runs the CLI tests, the checks in `packages/registry/tests/`, the unit tests, and every story in a browser with Axe   |
 
-`pnpm build` writes `r/` and `tokens/`. Don't edit either folder by hand. Rebuild, then commit the result with the change that caused it. CI fails a pull request when `r/` or `tokens/` differs from a fresh build.
+`pnpm build` writes `r/`, `tokens/` and `src/css/themes/` in `packages/registry/`. Don't edit them by hand. Rebuild, then commit the result with the change that caused it. CI fails a pull request when they differ from a fresh build.
 
 ## Branch, commit and open a pull request
 
@@ -40,13 +42,13 @@ Branch from an up-to-date `main` and name the branch `type/short-description`, s
 
 Write each commit message as a [Conventional Commit](https://www.conventionalcommits.org/): `type(scope): subject`. The scope is the component or area, such as `tabs`, `data-table`, `themes`, `registry` or `docs`. The subject is lowercase and imperative, with no closing period.
 
-Commit the rebuilt `r/` and `tokens/` files with your change. CI fails a pull request whose built files don't match the source.
+Commit the rebuilt files in `packages/registry/` with your change. CI fails a pull request whose built files don't match the source.
 
 Open the pull request from the template and work through its checklist. The pull request title must also be a Conventional Commit; a CI check fails the pull request when it isn't. Pull requests merge with a merge commit, so your commits reach `main` as you wrote them.
 
 ## Add a changeset
 
-A pull request that changes `registry/`, a registry manifest or `cli/src/` needs a changeset, and CI checks for one. Test files don't count. Add it with:
+A pull request that changes the components, styles, themes or manifests in `packages/registry/`, or `packages/cli/src/`, needs a changeset, and CI checks for one. Test files don't count. Add it with:
 
 ```bash
 pnpm changeset
@@ -58,20 +60,20 @@ The changesets collect on `main` until a release. Changesets then opens a `chore
 
 ## Add a component
 
-Each component lives in one of two tiers: `registry/base/` for a single element, or `registry/components/` for one built from others. A `base/` file never imports from `components/`.
+Each component lives in one of two tiers: `packages/registry/src/base/` for a single element, or `packages/registry/src/components/` for one built from others. A `base/` file never imports from `components/`.
 
 To add a component:
 
-1. Write the file in kebab-case, such as `registry/components/search-input.tsx`. Put `data-slot="search-input"` on the root and `search-input-<part>` on each part, on the element that takes its `className`.
+1. Write the file in kebab-case, such as `packages/registry/src/components/search-input.tsx`. Put `data-slot="search-input"` on the root and `search-input-<part>` on each part, on the element that takes its `className`.
 2. Write its story beside it, as `search-input.stories.tsx`. [Write the stories](#write-the-stories) has the rules.
-3. Add two items to `registry.json`: `search-input` for the component and `search-input-story` for the story. Copy an existing pair, and list in `registryDependencies` each `@adire/…` item the component imports and nothing else.
+3. Add two items to `packages/registry/registry.json`: `search-input` for the component and `search-input-story` for the story. Copy an existing pair, and list in `registryDependencies` each `@adire/…` item the component imports and nothing else.
 4. If the component has logic worth testing on its own, add a `.test.ts` beside it.
 5. Run `pnpm build`, then `pnpm verify`.
 6. Update `docs/` if the change affects something a user sets up or relies on.
 
-The tests in `tests/` fail when:
+The tests in `packages/registry/tests/` fail when:
 
-- A file under `registry/` isn't shipped by an item, or an item's dependency is missing or unused.
+- A file under `packages/registry/src/` isn't shipped by an item, or an item's dependency is missing or unused.
 - A type that an exported component, prop type or function uses isn't exported.
 - A set of words a prop accepts has no named type.
 - An exported component has no `data-slot`.
@@ -82,26 +84,26 @@ The tests in `tests/` fail when:
 A reviewer checks what the tests can't:
 
 - Styles use theme tokens only (`bg-accent`, `rounded-md`), never raw colors, sizes or durations.
-- Class names are written out in full: `"rounded-md"` compiles and `` `rounded-${size}` `` doesn't. A class map that more than one component uses goes in `registry/lib/scales.ts`.
+- Class names are written out in full: `"rounded-md"` compiles and `` `rounded-${size}` `` doesn't. A class map that more than one component uses goes in `packages/registry/src/lib/scales.ts`.
 - Interactive parts use native `button`, `a` and `input` elements, and nothing is shown by color alone.
 - `"use client"` appears only for hooks, context, browser APIs or an always-rendered event handler.
 - Nothing assumes a framework. Next.js, or any other, appears only as one example beside the general case.
 
 ## Write the stories
 
-Every component has a story file, and `tests/stories.test.ts` checks its shape:
+Every component has a story file, and `packages/registry/tests/stories.test.ts` checks its shape:
 
 - The meta ends in `satisfies Meta<typeof Component>` and has `component` and `argTypes`. The file declares `type Story = StoryObj<typeof meta>`.
 - The title is `Base/<Group>/<Name>` or `Components/<Group>/<Name>`. The group is Disclosure, Display, Feedback, Forms, Navigation or Overlay.
 - The first story is `Default`, and every story has a doc comment, which Storybook shows as its description.
 - Stories that show a variation go above the `Accessibility` divider comment. Stories that only test behavior with a `play` function go below it.
-- Sizes, tones and radius steps come from the `SIZES`, `TONES` and `RADIUS_STEPS` ladders in `registry/lib/scales.ts`.
+- Sizes, tones and radius steps come from the `SIZES`, `TONES` and `RADIUS_STEPS` ladders in `packages/registry/src/lib/scales.ts`.
 
-Write story copy in the world of adire cloth: dyers, patterns, markets. `registry/base/button.stories.tsx` is a complete example.
+Write story copy in the world of adire cloth: dyers, patterns, markets. `packages/registry/src/base/button.stories.tsx` is a complete example.
 
 ## Change a theme
 
-Each theme is built from a style in `styles/` (corners, spacing, type, depth, motion) and the theme's colors and fonts in `themes/`, which names its style on its first line. `pnpm build` writes the result to `registry/css/themes/`; edit the sources, not the built files. Each theme declares every variable, with light, dark and high-contrast blocks, so a new variable goes into every theme. `themes/default.css` (the default theme: the Soft style in grays) is the starting point for a new theme, and its header describes the file's shape. A new theme also needs a `theme-<name>` item in `registry.json`.
+Each theme is built from a style in `packages/registry/styles/` (corners, spacing, type, depth, motion) and the theme's colors and fonts in `packages/registry/themes/`, which names its style on its first line. `pnpm build` writes the result to `packages/registry/src/css/themes/`; edit the sources, not the built files. Each theme declares every variable, with light, dark and high-contrast blocks, so a new variable goes into every theme. `packages/registry/themes/default.css` (the default theme: the Soft style in grays) is the starting point for a new theme, and its header describes the file's shape. A new theme also needs a `theme-<name>` item in `packages/registry/registry.json`.
 
 After a theme change, run `pnpm build` to regenerate the variable list and the tokens, then `pnpm verify`. `pnpm check:theme` and `pnpm check:contrast` run the same `adire check` that apps run on their own themes.
 
@@ -115,7 +117,7 @@ When a change affects what an app installs, try it in a scratch app before you o
    pnpm build
    ```
 
-2. Serve `r/` from your machine, and leave it running:
+2. Serve `packages/registry/r/` from your machine, and leave it running:
 
    ```bash
    pnpm serve:registry
@@ -126,7 +128,7 @@ When a change affects what an app installs, try it in a scratch app before you o
 3. In the scratch app, run your local CLI against that address. Replace `<path-to-adire-ui>` with the path to your clone:
 
    ```bash
-   node <path-to-adire-ui>/cli/dist/index.js init --registry http://127.0.0.1:8765/r
+   node <path-to-adire-ui>/packages/cli/dist/index.js init --registry http://127.0.0.1:8765/r
    ```
 
 `init` saves the address in the app's `adire.json`, so later `add` commands install from your local registry too. Setting `ADIRE_REGISTRY=http://127.0.0.1:8765/r` instead of `--registry` works the same way.

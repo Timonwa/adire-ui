@@ -249,7 +249,7 @@ Before you edit `scales.ts`, know two things:
 
 ## Design tokens
 
-The default theme is also published as a design token file in the Adire repository, `tokens/default.tokens.json`, in the [Design Tokens Community Group format](https://www.designtokens.org/tr/drafts/format/). The file holds a complete light set and a complete dark set, so each can be a mode in a design tool that reads the format. The token file is generated from the theme's CSS, which stays the source.
+The default theme is also published as a design token file in the Adire repository, `packages/registry/tokens/default.tokens.json`, in the [Design Tokens Community Group format](https://www.designtokens.org/tr/drafts/format/). The file holds a complete light set and a complete dark set, so each can be a mode in a design tool that reads the format. The token file is generated from the theme's CSS, which stays the source.
 
 ## Next steps
 

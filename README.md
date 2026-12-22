@@ -64,7 +64,7 @@ export function MarketActions() {
 - [Components](docs/components.md): installing and updating, the props every component shares, styling a part, tables and forms.
 - [Theming](docs/theming.md): the styles, the default theme, making your own theme, fonts and overrides.
 - [Theme modes](docs/theme-modes.md): light, dark and system mode, the mode toggle, and high contrast.
-- [The `adire` CLI](cli/README.md): every command and option.
+- [The `adire` CLI](packages/cli/README.md): every command and option.
 - [Storybook](https://adire-ui.vercel.app/): every component, and every style side by side.
 
 ## Works with
