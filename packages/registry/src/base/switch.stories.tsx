@@ -192,3 +192,46 @@ export const KeyboardToggles: Story = {
     await expect(control).toBeChecked();
   },
 };
+
+/**
+ * Off is an outline on a faint fill and on is a solid fill, so the state reads at a
+ * glance in any theme, not only by comparing hues.
+ */
+export const OnAndOffReadApart: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: "1rem" }}>
+      <Switch aria-label="Off" />
+      <Switch aria-label="On" defaultChecked />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const parts = (name: string) => {
+      const control = within(canvasElement).getByRole("switch", { name });
+      const wrapper = control.parentElement!;
+      return {
+        track: getComputedStyle(
+          wrapper.querySelector('[data-slot="switch-track"]')!,
+        ),
+        thumb: getComputedStyle(
+          wrapper.querySelector('[data-slot="switch-thumb"]')!,
+        ),
+      };
+    };
+    /* Resolves a token to the color the browser computes, to compare like with like. */
+    const token = (name: string) => {
+      const probe = document.createElement("span");
+      probe.style.backgroundColor = `var(${name})`;
+      canvasElement.append(probe);
+      const color = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return color;
+    };
+    const off = parts("Off");
+    const on = parts("On");
+    await expect(off.track.backgroundColor).toBe(token("--field"));
+    await expect(off.track.borderTopColor).toBe(token("--border-strong"));
+    await expect(off.thumb.backgroundColor).toBe(token("--border-strong"));
+    await expect(on.track.backgroundColor).toBe(token("--accent"));
+    await expect(on.thumb.backgroundColor).toBe(token("--surface-raised"));
+  },
+};
