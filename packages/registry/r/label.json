@@ -1,0 +1,17 @@
+{
+  "name": "label",
+  "type": "registry:ui",
+  "title": "Label",
+  "description": "Field caption for hand-composed layouts — required marker, end hint, the size ladder. Input/Checkbox embed their own.",
+  "registryDependencies": [
+    "@adire/cn",
+    "@adire/scales"
+  ],
+  "files": [
+    {
+      "path": "src/base/label.tsx",
+      "type": "registry:ui",
+      "content": "import type { ComponentProps, ReactNode } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\nimport type { Size } from \"@/lib/utils/scales\";\n\nexport type LabelSize = Size;\n\nconst SIZES: Record<LabelSize, string> = {\n  xs: \"text-xs\",\n  sm: \"text-xs\",\n  md: \"text-sm\",\n  lg: \"text-sm\",\n  xl: \"text-base\",\n  \"2xl\": \"text-lg\",\n  \"3xl\": \"text-xl\",\n};\n\nexport interface LabelProps extends ComponentProps<\"label\"> {\n  size?: LabelSize;\n  /** Adds the danger * marker (visual only — set required on the control itself). */\n  required?: boolean;\n  /** Muted note at the reading end — \"Optional\", character counts, hints. */\n  hint?: ReactNode;\n  /** id for the hint, so the control can reference it with aria-describedby. */\n  hintId?: string;\n}\n\n/**\n * Field caption for custom layouts — Input/Checkbox embed their own; use this\n * when composing fields by hand so captions stay identical. Always pair with\n * htmlFor, which ties it to that control.\n */\nexport function Label({\n  size = \"md\",\n  required = false,\n  hint,\n  hintId,\n  className,\n  children,\n  ...props\n}: LabelProps) {\n  /* The hint sits OUTSIDE the <label>: anything inside it joins the control's\n\t   accessible name, which would read \"Display name Optional\" — or change on\n\t   every keystroke for a character count. Reference hintId with\n\t   aria-describedby on the control instead. */\n  return (\n    <span\n      className={cn(\n        \"flex items-baseline justify-between gap-2\",\n        SIZES[size],\n        className,\n      )}\n    >\n      <label data-slot=\"label\" className=\"font-medium text-text\" {...props}>\n        {children}\n        {required && (\n          <span aria-hidden=\"true\" className=\"text-danger\">\n            {\" \"}\n            *\n          </span>\n        )}\n      </label>\n      {hint && (\n        <span\n          data-slot=\"label-hint\"\n          id={hintId}\n          className=\"font-normal text-subtle\"\n        >\n          {hint}\n        </span>\n      )}\n    </span>\n  );\n}\n"
+    }
+  ]
+}

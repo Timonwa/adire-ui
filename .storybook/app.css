@@ -1,4 +1,0 @@
-/* Stands in for an app's own stylesheet, so Storybook and the CSS checks build
-   exactly what an app does: Tailwind first, then Adire. */
-@import "tailwindcss";
-@import "../registry/css/index.css";

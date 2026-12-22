@@ -1,6 +1,6 @@
 # Third-party notices
 
-Some of Adire UI's icons are paths copied from [Lucide](https://lucide.dev) and written into the source as inline SVG. Adire doesn't depend on the Lucide package. The copied icons are in these files under `registry/components/`:
+Some of Adire UI's icons are paths copied from [Lucide](https://lucide.dev) and written into the source as inline SVG. Adire doesn't depend on the Lucide package. The copied icons are in these files under `packages/registry/src/components/`:
 
 | File                                           | Lucide icons                      |
 | ---------------------------------------------- | --------------------------------- |

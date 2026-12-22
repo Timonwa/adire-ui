@@ -1,0 +1,17 @@
+{
+  "name": "cn",
+  "type": "registry:lib",
+  "title": "cn",
+  "description": "Class-name merge with Tailwind conflict resolution (clsx + tailwind-merge).",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "files": [
+    {
+      "path": "src/lib/cn.ts",
+      "type": "registry:lib",
+      "content": "import { clsx, type ClassValue } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merges class names, resolving Tailwind conflicts — the later class wins, so a\n * caller's `className` can override a component's defaults.\n */\nexport function cn(...inputs: ClassValue[]): string {\n  return twMerge(clsx(inputs));\n}\n"
+    }
+  ]
+}

@@ -1,13 +1,13 @@
 ---
 name: adire-cli
-description: Change Adire's CLI (cli/, the npm package adire) and test it on real app starters. Use when changing init, add, remove, theme, list, diff, check or build, or how the CLI detects or edits a project.
+description: Change Adire's CLI (packages/cli/, the npm package adire) and test it on real app starters. Use when changing init, add, remove, theme, list, diff, check or build, or how the CLI detects or edits a project.
 ---
 
 # Change the CLI
 
-The CLI is its own package in `cli/`: TypeScript with no runtime dependencies. `cli/README.md` documents its commands for users.
+The CLI is its own package in `packages/cli/`: TypeScript with no runtime dependencies. `packages/cli/README.md` documents its commands for users.
 
-**Find the code** in `cli/src/`. `index.ts` parses arguments, and each command has a file (`init.ts`, `add.ts`, `remove.ts`, `theme.ts`, `check.ts`, `build.ts`, and `status.ts` for `list` and `diff`). `detect.ts` reads the project; `setup.ts` adds Tailwind, React or an import alias. `install.ts` places files and rewrites imports; `stylesheet.ts` and `dark-mode.ts` edit the app's own files. `registry.ts` fetches items, and `config.ts` reads and writes `adire.json`.
+**Find the code** in `packages/cli/src/`. `index.ts` parses arguments, and each command has a file (`init.ts`, `add.ts`, `remove.ts`, `theme.ts`, `check.ts`, `build.ts`, and `status.ts` for `list` and `diff`). `detect.ts` reads the project; `setup.ts` adds Tailwind, React or an import alias. `install.ts` places files and rewrites imports; `stylesheet.ts` and `dark-mode.ts` edit the app's own files. `registry.ts` fetches items, and `config.ts` reads and writes `adire.json`.
 
 **Make the change:**
 
@@ -15,12 +15,12 @@ The CLI is its own package in `cli/`: TypeScript with no runtime dependencies. `
 2. Edit an app's file only when it has the shape a framework starter gives it, and match its style. Otherwise, print the step for the user to do.
 3. Write paths into files and output with forward slashes; CI runs the CLI tests on Windows.
 4. Take prompts through the `Io` interface (`prompt.ts`) and package installs through `add`'s `install` hook, so tests can answer both.
-5. Update `cli/README.md` when a command, flag or written file changes.
+5. Update `packages/cli/README.md` when a command, flag or written file changes.
 
 **Test it:**
 
-1. Run `pnpm --filter adire build`, then `pnpm exec vitest run --project cli`.
+1. Run `pnpm --filter adire build`, then `pnpm --filter adire test`.
 2. Run `pnpm serve:registry` in the repo.
 3. Copy a starter from `_private/install-tests/real/` to a new folder; never edit the originals.
-4. In the copy, run `ADIRE_REGISTRY=http://127.0.0.1:8765/r node <repo>/cli/dist/index.js init`, `add` a component, and build the app.
+4. In the copy, run `ADIRE_REGISTRY=http://127.0.0.1:8765/r node <repo>/packages/cli/dist/index.js init`, `add` a component, and build the app.
 5. Add a changeset for `adire` with the `adire-workflow` skill.

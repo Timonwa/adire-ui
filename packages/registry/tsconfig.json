@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "paths": {
+      "@/lib/utils/cn": ["./src/lib/cn.ts"],
+      "@/lib/utils/scales": ["./src/lib/scales.ts"],
+      "@/lib/utils/number": ["./src/lib/number.ts"],
+      "@/lib/utils/refs": ["./src/lib/refs.ts"],
+      "@/ui/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "tests/**/*.ts",
+    "tokens/*.ts",
+    "vitest.config.ts"
+  ]
+}

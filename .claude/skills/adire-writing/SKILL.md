@@ -11,18 +11,18 @@ AGENTS.md, Copy and Markdown, holds the house rules: American English, sentence 
 
 Each file has one reader. Put a rule or fact in the file its reader opens, once, and link to it from anywhere else.
 
-| File                                       | Reader                                      | What goes in it                                                     |
-| ------------------------------------------ | ------------------------------------------- | ------------------------------------------------------------------- |
-| `README.md`                                | Someone deciding whether to use Adire       | What it does, requirements, a quickstart, links to `docs/`          |
-| `docs/`                                    | An app developer using Adire                | Tasks and explanations, starting at `docs/index.md`                 |
-| `cli/README.md`                            | Someone running `npx adire`                 | Commands, options, what `init` detects and writes                   |
-| `registry-firebase/README.md`              | An app developer paging by Firestore cursor | The twins only; the library's docs never mention Firebase           |
-| `CONTRIBUTING.md`                          | A person changing Adire                     | Setup, checks, workflow, and the review rules the tests can't catch |
-| `SECURITY.md`                              | Someone reporting a vulnerability           | How to report privately and what happens next                       |
-| `AGENTS.md`, `.claude/skills/`             | A coding agent                              | Rules (AGENTS.md) and the steps for one recurring job (a skill)     |
-| Story doc comments, `argTypes` description | Someone reading Storybook                   | What this story shows; what this prop does                          |
-| `registry.json` `description`              | Someone choosing an item to install         | What the item is and what installing it does                        |
-| Changesets, PR bodies                      | Someone upgrading, or the reviewer          | What changed from the user's side, and what to do about it          |
+| File                                       | Reader                                      | What goes in it                                                                                                       |
+| ------------------------------------------ | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `README.md`                                | Someone deciding whether to use Adire       | What it does, requirements, a quickstart, links to `docs/`                                                            |
+| `docs/`                                    | An app developer using Adire                | Tasks and explanations, starting at `docs/index.md`                                                                   |
+| `packages/cli/README.md`                   | Someone running `npx adire`                 | Commands, options, what `init` detects and writes                                                                     |
+| `packages/registry/firebase/README.md`     | An app developer paging by Firestore cursor | The twins only; the library's docs never mention Firebase                                                             |
+| `CONTRIBUTING.md`                          | A person changing Adire                     | Setup, checks, workflow, and the review rules the tests can't catch                                                   |
+| `SECURITY.md`                              | Someone reporting a vulnerability           | How to report privately and what happens next                                                                         |
+| `AGENTS.md` files, `.claude/skills/`       | A coding agent                              | Rules (the root AGENTS.md), each package's commands (its own AGENTS.md) and the steps for one recurring job (a skill) |
+| Story doc comments, `argTypes` description | Someone reading Storybook                   | What this story shows; what this prop does                                                                            |
+| `registry.json` `description`              | Someone choosing an item to install         | What the item is and what installing it does                                                                          |
+| Changesets, PR bodies                      | Someone upgrading, or the reviewer          | What changed from the user's side, and what to do about it                                                            |
 
 - In `docs/`, "you" is the developer and "the reader" is the person using their app (`docs/getting-started.md`: "so a reader who prefers dark never sees a white flash").
 - A skill points to AGENTS.md by section ("AGENTS.md, Naming") instead of restating it. A contributor rule goes in `CONTRIBUTING.md` and an agent rule in AGENTS.md; when both need it, each says it in its reader's terms.
@@ -31,7 +31,7 @@ Each file has one reader. Put a rule or fact in the file its reader opens, once,
 
 - **Write from scratch:** a new file, or one you're replacing. Start from a blank page. Decide the reader, what they leave able to do, and what's out of scope (with a link to where it lives). Outline the headings, then write. Read the current file only for its facts, never for its shape or wording, so old drift doesn't carry over.
 - **Update:** keep every fact that's still true and specific to the file, and correct whatever breaks these rules. Fix the order first, then the facts, then sentences, then consistency, then links. Don't polish a section that's about to move.
-- **Either way, verify against the source.** Read every prop, default, command, flag, path and label from the code, `package.json`, `cli/src/` or the tests, never from memory or an older page. Run the commands you document. Mark anything you couldn't check and say so in your report.
+- **Either way, verify against the source.** Read every prop, default, command, flag, path and label from the code, `package.json`, `packages/cli/src/` or the tests, never from memory or an older page. Run the commands you document. Mark anything you couldn't check and say so in your report.
 - Keep existing code comments unless they're wrong (AGENTS.md, Code).
 
 ## Shape a page
@@ -99,9 +99,9 @@ AGENTS.md, Copy and Markdown, lists the drift to avoid. In practice:
 
 ## Write comments, story copy and labels
 
-- **Comments** say the reason the code can't show, in one line, up to three when it needs more, and five at most for something critical. Never restate the name, type or behavior, and no per-prop comments. Good: `// "All" leaves the filter unset rather than storing the word.` (`registry/components/list-controls-shared.tsx`). Behavior copied from the owner's packages names its source in that one line (AGENTS.md, Code).
+- **Comments** say the reason the code can't show, in one line, up to three when it needs more, and five at most for something critical. Never restate the name, type or behavior, and no per-prop comments. Good: `// "All" leaves the filter unset rather than storing the word.` (`packages/registry/src/components/list-controls-shared.tsx`). Behavior copied from the owner's packages names its source in that one line (AGENTS.md, Code).
 - **Story doc comments** say what the story shows in one sentence. `argTypes` descriptions are a short phrase starting with a verb or noun ("Renders an anchor instead of a button").
-- **Story copy** comes from dyers, cloth, patterns and markets, never from an app that uses Adire: "Read how the indigo is made." (`registry/components/announcement-banner.stories.tsx`).
+- **Story copy** comes from dyers, cloth, patterns and markets, never from an app that uses Adire: "Read how the indigo is made." (`packages/registry/src/components/announcement-banner.stories.tsx`).
 - **Default labels** are sentence case, name the action and its object, and use the `…` character for work in progress: `clearLabel = "Clear search"`, `loadingLabel = "Loading rows…"`. Each is a `*Label` prop so apps can translate it (AGENTS.md, Naming).
 
 ## Write commits, PRs and changesets

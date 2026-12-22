@@ -1,7 +1,7 @@
 node_modules/
 .DS_Store
 .check-css/
-.storybook/preview-themes.css
+apps/storybook/.storybook/preview-themes.css
 coverage/
 storybook-static/
 debug-storybook.log
@@ -10,7 +10,10 @@ _private
 __screenshots__/
 .vitest-attachments/
 # The CLI's build output; published to npm, never committed
-cli/dist/
+packages/cli/dist/
 
 # Agent working copies (subagents run in their own checkout here)
 .claude/worktrees/
+
+# Turborepo cache
+.turbo/

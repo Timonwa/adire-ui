@@ -1,0 +1,19 @@
+{
+  "name": "adire-ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Adire UI \u2014 a themeable component registry for React and Tailwind CSS; components install into your app as source you own.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-themes.mjs && node scripts/build-tokens.mjs && node scripts/build-token-types.mjs && node scripts/build-theme-variables.mjs && node ../cli/dist/index.js build && node ../cli/dist/index.js build firebase/registry.json --output r/firebase",
+    "typecheck": "tsc --noEmit",
+    "check:css": "bash scripts/check-css.sh",
+    "check:theme": "node ../cli/dist/index.js check theme src/css/themes/*.css",
+    "check:contrast": "node ../cli/dist/index.js check contrast src/css/themes/*.css",
+    "test": "vitest run",
+    "serve": "node scripts/serve-registry.mjs"
+  },
+  "devDependencies": {
+    "adire": "workspace:*"
+  }
+}

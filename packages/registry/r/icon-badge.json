@@ -1,0 +1,17 @@
+{
+  "name": "icon-badge",
+  "type": "registry:ui",
+  "title": "Icon badge",
+  "description": "Tinted tile wrapping an icon — feature lists, stat cards, empty states. Decorative by default; label it when it carries meaning.",
+  "registryDependencies": [
+    "@adire/cn",
+    "@adire/scales"
+  ],
+  "files": [
+    {
+      "path": "src/base/icon-badge.tsx",
+      "type": "registry:ui",
+      "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\nimport {\n  LABEL_TONES,\n  RADII,\n  type Radius,\n  type Size,\n  type Tone,\n} from \"@/lib/utils/scales\";\n\nexport type IconBadgeVariant = \"solid\" | \"soft\" | \"outline\";\nexport type IconBadgeTone = Tone;\nexport type IconBadgeSize = Size;\nexport type IconBadgeRadius = Radius;\n\n/* The icon scales with the box — any SVG child is sized, whatever its library. */\nconst SIZES: Record<IconBadgeSize, string> = {\n  xs: \"size-6 [&_svg]:size-3.5\",\n  sm: \"size-8 [&_svg]:size-4\",\n  md: \"size-10 [&_svg]:size-5\",\n  lg: \"size-12 [&_svg]:size-6\",\n  xl: \"size-14 [&_svg]:size-7\",\n  \"2xl\": \"size-16 [&_svg]:size-8\",\n  \"3xl\": \"size-20 [&_svg]:size-10\",\n};\n\nexport interface IconBadgeProps extends ComponentProps<\"span\"> {\n  variant?: IconBadgeVariant;\n  tone?: IconBadgeTone;\n  size?: IconBadgeSize;\n  radius?: IconBadgeRadius;\n  /** Accessible name when the tile carries meaning; omit for pure decoration. */\n  label?: string;\n}\n\n/**\n * Tinted tile wrapping an icon — feature lists, stat cards, empty states.\n * Decorative by default (hidden from screen readers); pass `label` when the\n * icon means something on its own.\n */\nexport function IconBadge({\n  variant = \"soft\",\n  tone = \"primary\",\n  size = \"md\",\n  radius = \"lg\",\n  label,\n  className,\n  children,\n  ...props\n}: IconBadgeProps) {\n  return (\n    <span\n      data-slot=\"icon-badge\"\n      className={cn(\n        \"inline-flex shrink-0 items-center justify-center\",\n        LABEL_TONES[variant][tone],\n        SIZES[size],\n        RADII[radius],\n        className,\n      )}\n      {...(label\n        ? { role: \"img\", \"aria-label\": label }\n        : { \"aria-hidden\": true })}\n      {...props}\n    >\n      {children}\n    </span>\n  );\n}\n"
+    }
+  ]
+}
