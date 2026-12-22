@@ -1,0 +1,81 @@
+name: Bug report
+description: A component, theme or CLI command that doesn't work as expected
+title: "[BUG] "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: The component, the theme, or the CLI command you ran.
+      placeholder: data-table, or npx adire add search-input
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: adire-version
+    attributes:
+      label: adire version
+      description: From `npx adire --version`.
+    validations:
+      required: true
+  - type: textarea
+    id: installed
+    attributes:
+      label: Installed items
+      description: The affected items' lines from `npx adire list`.
+      render: text
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options: [lilac, ember, ocean, slate, My own theme]
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      multiple: true
+      options:
+        [Light, Dark, System, High contrast (the system asks for more contrast)]
+    validations:
+      required: true
+  - type: dropdown
+    id: framework
+    attributes:
+      label: Framework or setup
+      options:
+        [Next.js, Vite, React Router, TanStack Start, Astro, Another setup]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: React and Tailwind CSS versions
+      placeholder: React 19.2.1, Tailwind CSS 4.3.3
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      description: If it happens in only one.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or logs
