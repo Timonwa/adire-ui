@@ -1,6 +1,19 @@
 # Third-party notices
 
-Adire UI includes icons from [Lucide](https://lucide.dev), embedded as inline SVG in `DataGrid`, `DataTable`, `EmptyState`, `ErrorState`, `ListFilterMenu`, `PasswordInput`, `SearchInput` and `ThemeToggle`, in the cursor-paged `data-grid-firebase` and `data-table-firebase` twins, and in some of the stories as examples. Lucide's license follows, as published in its [repository](https://github.com/lucide-icons/lucide/blob/main/LICENSE).
+Some of Adire UI's icons are paths copied from [Lucide](https://lucide.dev) and written into the source as inline SVG. Adire doesn't depend on the Lucide package. The copied icons are in these files under `registry/components/`:
+
+| File                                           | Lucide icons                      |
+| ---------------------------------------------- | --------------------------------- |
+| `data-grid.tsx` and `data-grid-firebase.tsx`   | `layout-grid`                     |
+| `data-table.tsx` and `data-table-firebase.tsx` | `table`                           |
+| `empty-state.tsx`                              | `inbox`                           |
+| `error-state.tsx`                              | `triangle-alert`, `copy`, `check` |
+| `list-filter-menu.tsx`                         | `sliders-horizontal`              |
+| `password-input.tsx`                           | `eye`, `eye-off`                  |
+| `search-input.tsx`                             | `search`, `x`                     |
+| `theme-toggle.tsx`                             | `sun`, `moon`, `monitor`          |
+
+The stories for `Dropdown`, `EmptyState` and `ErrorState` also use Lucide icons in their examples. Lucide's license follows, as published in the [Lucide repository](https://github.com/lucide-icons/lucide/blob/main/LICENSE).
 
 ## Lucide
 

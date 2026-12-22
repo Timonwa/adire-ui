@@ -1,47 +1,34 @@
 ---
 name: Bug report
-about: A component, theme or install that does not work
+about: A component, theme or CLI command that doesn't work as expected
 title: "[BUG] "
 labels: bug
 assignees: ""
 ---
 
-## Description
+## What happened
 
-A clear description of the bug.
+What you expected, and what happened instead.
 
-## Component or area
+## Where
 
-The component (`button`, `data-table`, …), the theme, or the part of the install that fails.
+The component (`button`, `data-table`), the theme, or the CLI command you ran (`npx adire add search-input`).
 
 ## Steps to reproduce
 
-1. Install '...'
-2. Render '...'
-3. See the problem
+1.
+2.
+3.
 
-## Expected behavior
+## Versions and setup
 
-What should happen.
+- **`adire` version**: (from `npx adire --version`)
+- **Installed items**: (the affected items' lines from `npx adire list`)
+- **Theme and mode**: (lilac, ember, ocean, slate or your own; light, dark or system; and whether the system asks for more contrast)
+- **Framework or setup**: (Vite, React Router, Next.js or another)
+- **React and Tailwind CSS versions**:
+- **Browser**: (if it happens in only one)
 
-## Actual behavior
+## Screenshots or logs
 
-What happens instead.
-
-## Environment
-
-- **Framework**: (for example Next.js 16, Vite, React Router)
-- **React**: (version)
-- **Tailwind CSS**: (version)
-- **Theme**: (lilac, ocean, ember, slate, or your own)
-- **Mode**: (light, dark or system)
-- **Browser**: (if it only happens in one)
-- **Adire version or commit**: (if known)
-
-## Screenshots
-
-If applicable.
-
-## Additional context
-
-Anything else that helps.
+Optional.

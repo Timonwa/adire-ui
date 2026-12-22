@@ -1,61 +1,63 @@
 # Security policy
 
-Thanks for helping keep Adire UI and the apps built with it safe.
+Report a vulnerability in Adire UI privately. Don't open a public issue for it.
+
+## Report a vulnerability
+
+Report it through GitHub's private vulnerability reporting: on the repository's **Security** tab, select **Report a vulnerability**. The report stays private between you and the maintainer until the advisory is published after a fix ships.
+
+If you can't use GitHub, email [me@timonwa.com](mailto:me@timonwa.com?subject=Adire%20UI%20security%20report) with the subject "Adire UI security report".
+
+Include in the report:
+
+- What the problem is, and what an attacker could do with it.
+- Steps to reproduce it, with the versions you tested. `npx adire --version` shows the CLI's version, and `npx adire list` shows each installed item's.
+- Any proof-of-concept code or logs.
+- Whether you want to be credited.
+
+## What happens after you report
+
+- You get an acknowledgment within 72 hours.
+- Within 7 days, you hear whether the report is accepted, declined or needs more detail.
+- How fast a fix ships depends on severity. Anything that runs code on a user's machine or in an app's pages comes first.
+- Accepted reports are credited in the advisory and the release notes, unless you'd rather stay anonymous.
+- Give a fix time to ship before you publish details. The usual window is 90 days, and serious issues aim for less.
 
 ## Supported versions
 
-Adire ships two things, and each gets fixes in one place:
+Adire ships two packages, and fixes go into the latest release of each:
 
-- **Components, styles and themes** — the registry on `main`. Older registry versions are not patched.
-- **The `adire` CLI** — the latest version published on npm. Older versions are not patched.
+| Package    | What it is                                    | Supported version             |
+| ---------- | --------------------------------------------- | ----------------------------- |
+| `adire`    | The CLI, published on npm                     | The latest version on npm     |
+| `adire-ui` | The components, styles and themes it installs | The latest `adire-ui` release |
 
-## How fixes reach your app
+Older versions don't get patches.
 
-Adire's components are copied into your project as source you own, so a fix in the registry doesn't reach your copies by itself. When an advisory names a component:
+## Take a fix into your app
 
-1. Run `npx adire list` to see which installed items are behind Adire's current version.
+Run the CLI as `npx adire@latest` to be sure you have its newest version.
+
+Components are different. `npx adire add` copies them into your app as source you own, so a fix in Adire doesn't change your copies by itself. To take a fix for an installed item:
+
+1. Run `npx adire list` to see which installed items differ from Adire's current version.
 2. Run `npx adire diff <item>` to see how your copy differs from the fixed one.
-3. Run `npx adire add <item>` to take the fix. If you've edited the file, add `--overwrite` and reapply your changes, or apply the change shown by `diff` by hand.
+3. Run `npx adire add <item> --overwrite` to replace your copy, then reapply any edits you made. Or apply the change that `diff` showed by hand.
 
-The CLI runs through `npx`, so you get its latest version each time unless you've pinned one.
+## What's in scope
 
-## Reporting a vulnerability
+Adire's components hold no secrets and make no network calls. The CLI makes network calls only to fetch registry files. A report is in scope when one of these parts does something it shouldn't:
 
-**Please do not open a public GitHub issue for security vulnerabilities.**
+| Part          | Examples of a vulnerability                                                                                                                                                |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The CLI       | Writing files outside the project, changing files it didn't show you first, fetching from anywhere but the registry address it was given, running code from registry files |
+| Components    | Rendering text from props as HTML, or otherwise letting props run script                                                                                                   |
+| `ThemeScript` | Its fixed inline script, the only place Adire sets HTML directly                                                                                                           |
+| The registry  | A file that installs somewhere other than its stated path, or an item that pulls in a dependency it doesn't declare                                                        |
 
-### Preferred: GitHub Security Advisories
+## What's out of scope
 
-Use the repository's **Security** tab → **Report a vulnerability**. This opens a private channel between you and the maintainer, and nothing you submit is public until we publish the advisory together after a fix ships.
-
-### Fallback: email
-
-[me[@]timonwa[dot]com](mailto:me@timonwa.com?subject=Adire%20UI%20security%20report)
-
-Please include:
-
-- A clear description of the issue and its impact
-- Steps to reproduce, with the versions you tested against (`npx adire list` shows each component's, `npx adire --version` the CLI's)
-- Any proof-of-concept code or logs, if relevant
-- Whether you'd like to be credited in the advisory
-
-## In scope
-
-- **The CLI** — changing files outside your project or files it didn't show you before applying, fetching from anywhere other than the registry address it was given, or running code from registry files.
-- **Components** — a component rendering text it was given as HTML, or otherwise letting its props run script.
-- **`ThemeScript`** — its inline script, the only place Adire sets HTML directly.
-- **The registry** — a file that installs somewhere other than its stated place, or pulls in a dependency it doesn't declare.
-
-## Out of scope
-
-- Changes you've made to your own copies of Adire's files
-- An app passing an untrusted URL into a link or image; checking URLs is the app's job
-- Vulnerabilities in Adire's npm dependencies or in third-party services; report those to their maintainers
-- Findings from automated scanners without a reproducible exploit
-
-## What to expect
-
-- **Acknowledgment within 72 hours** of your report reaching me.
-- **Initial triage within 7 days**: I'll tell you whether the report is accepted, declined, or needs more detail.
-- **Fix timeline depends on severity.** Anything that runs code on a user's machine or in an app's pages is prioritized immediately; lower-severity issues may take longer.
-- **Credit.** Reporters of accepted vulnerabilities are credited in the advisory and release notes, unless you'd rather stay anonymous.
-- **Coordinated disclosure.** Please give me a reasonable window to ship a fix before publishing details. 90 days is a common baseline; I'll aim faster for anything serious.
+- Changes an app has made to its own copies of Adire's files.
+- An app passing an untrusted URL to a link or an image. Checking URLs is the app's job.
+- Vulnerabilities in Adire's npm dependencies or in third-party services. Report those to their maintainers.
+- Automated scanner findings without a reproducible exploit.

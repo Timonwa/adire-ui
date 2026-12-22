@@ -1,24 +1,19 @@
 ---
 name: Documentation
-about: Missing, incorrect or unclear documentation
+about: A guide or page that is missing, wrong or unclear
 title: "[DOCS] "
 labels: documentation
 assignees: ""
 ---
 
-## What is wrong
+## Where
 
-What is missing, incorrect or unclear.
+The file or page, and the section.
 
-## Location
+## What's wrong
 
-- **File or page**:
-- **Section**:
+What's missing, wrong or unclear, and what you were trying to do when you found it.
 
-## Suggested improvement
+## What it should say
 
-How it should read.
-
-## Additional context
-
-Anything else that helps.
+Optional: how you'd fix it.
