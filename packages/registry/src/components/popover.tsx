@@ -73,7 +73,7 @@ export interface PopoverProps {
  * focus trap, Escape closes, a click outside closes, and focus goes into the panel
  * so its controls can be reached without a mouse.
  *
- * For choosing one value, use `dropdown`; for a list of actions, `menu`; for a short
+ * For choosing one value, use `Select`; for a list of actions, `Menu`; for a short
  * label on hover, `tooltip`. Reach for this when the content is neither a list nor a
  * sentence — a filter form, a profile card, a date picker.
  */
@@ -102,7 +102,7 @@ export function Popover({
   useDismiss(open, () => onOpenChange(false), [anchorRef, panelRef]);
   useReturnFocus(open, { containerRef: panelRef });
 
-  /* Focus goes in, because the panel holds controls — unlike a dropdown, where the
+  /* Focus goes in, because the panel holds controls — unlike a select, where the
 	   trigger keeps focus and points at the active option instead. The content is
 	   searched before the panel as a whole, so focus lands on the first thing the
 	   reader came for rather than on the close button that happens to precede it. */

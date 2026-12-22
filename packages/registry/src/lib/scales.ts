@@ -174,7 +174,7 @@ export const DISABLED =
  * Text size per size step, in two ladders — pick by what a size step should buy.
  *
  * `TEXT` grows the text with the step, for components read one at a time: fields,
- * menus, messages. A Select and a Dropdown at `md` read the same because both use it.
+ * menus, messages. A NativeSelect and a Select at `md` read the same because both use it.
  *
  * `TEXT_DENSE` holds the text back, for components that show a lot at once: tables,
  * breadcrumbs, rows of pages. A step there buys density instead of room.
@@ -200,7 +200,7 @@ export const TEXT_DENSE: Record<Size, string> = {
 };
 
 /**
- * The height of a form control at each size step. Input, Select and Dropdown all read
+ * The height of a form control at each size step. Input, NativeSelect and Select all read
  * it, which is what makes them line up in one row — so change a height here and the
  * whole row keeps matching. Text fields share FIELD_TEXT below; a select adds room
  * for its chevron on top.

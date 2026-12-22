@@ -92,8 +92,8 @@ The project skills in `.claude/skills/` carry the detail behind these rules. Ope
 
 These are Adire's naming decisions.
 
-- Props types end in `Props`. Named word sets are exported PascalCase types (`Size`, `DropdownAlign`), and every word-set prop has one. Constants are `UPPER_SNAKE_CASE` (`SIZES`).
-- Callbacks are `on` plus what happened (`onClose`, `onPageChange`). A callback that reports a new value is `onValueChange(value)`, on props and value objects alike. `onChange` stays only where a native element passes its event through (Input, Checkbox, Select, Switch, Textarea, Radio). Opening and closing report `onOpenChange(open)`.
+- Props types end in `Props`. Named word sets are exported PascalCase types (`Size`, `ThemeToggleVariant`), and every word-set prop has one. Constants are `UPPER_SNAKE_CASE` (`SIZES`).
+- Callbacks are `on` plus what happened (`onClose`, `onPageChange`). A callback that reports a new value is `onValueChange(value)`, on props and value objects alike. `onChange` stays only where a native element passes its event through (Input, Checkbox, NativeSelect, Switch, Textarea, Radio). Opening and closing report `onOpenChange(open)`.
 - Boolean props are bare words, as in HTML: `disabled`, `loading`, `striped`, `dismissible`. A prop that shows or hides a part names the change from its default: `showLabel` when the label is hidden by default, `hideLabel` when it's shown. Uncontrolled starting values begin with `default` (`defaultOpen`).
 - Returned state that answers a question starts with `is`, `has` or `can` (`isPending`, `hasNextPage`).
 - Visible text and accessible names end in `Label` (`resetLabel`); a group of them is a `labels` object.

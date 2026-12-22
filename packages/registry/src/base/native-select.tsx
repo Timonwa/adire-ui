@@ -6,11 +6,11 @@ import { cn } from "@/lib/utils/cn";
 import { FIELD_HEIGHT, type Size } from "@/lib/utils/scales";
 import { Spinner } from "@/ui/base/spinner";
 
-export type SelectSize = Size;
+export type NativeSelectSize = Size;
 
 /* Same height ladder as Input and Button — form rows sit flush. */
 const SIZES: Record<
-  SelectSize,
+  NativeSelectSize,
   { field: string; label: string; helper: string }
 > = {
   xs: {
@@ -50,7 +50,7 @@ const SIZES: Record<
   },
 };
 
-export interface SelectBaseProps extends Omit<
+export interface NativeSelectBaseProps extends Omit<
   ComponentProps<"select">,
   "size" | "aria-label"
 > {
@@ -62,25 +62,26 @@ export interface SelectBaseProps extends Omit<
   placeholder?: string;
   /** Options still arriving — disables the field and swaps the chevron for a spinner. */
   loading?: boolean;
-  size?: SelectSize;
+  size?: NativeSelectSize;
 }
 
 /**
  * Requires either a visible `label` or an explicit `aria-label`: the type refuses a
  * field with no accessible name.
  */
-export type SelectProps = SelectBaseProps &
+export type NativeSelectProps = NativeSelectBaseProps &
   (
     | { label: ReactNode; "aria-label"?: string }
     | { label?: ReactNode; "aria-label": string }
   );
 
 /**
- * Native select with Input's anatomy — label, helper/error wiring, the height
- * ladder — plus its own chevron (the native arrow can't be styled). Options
- * are native children; searchable/custom pickers are the blocks-tier Dropdown.
+ * The browser's own select with Input's anatomy — label, helper/error wiring, the height
+ * ladder — plus its own chevron (the native arrow can't be styled). Options are native
+ * children and the open list is the platform's, which on a phone is its own picker; for
+ * a list drawn from the theme, use Select.
  */
-export function Select({
+export function NativeSelect({
   label,
   description,
   error,
@@ -95,7 +96,7 @@ export function Select({
   children,
   "aria-describedby": consumerDescribedBy,
   ...props
-}: SelectProps) {
+}: NativeSelectProps) {
   /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
   const showsPlaceholder = Boolean(placeholder) && props.value === undefined;
   const autoId = useId();
@@ -119,7 +120,7 @@ export function Select({
   const field = (
     <span className="relative block">
       <select
-        data-slot="select"
+        data-slot="native-select"
         id={selectId}
         /* Stays focusable while loading: a disabled field vanishes from the
 				   tab order and aria-busy on it is never announced. */
@@ -150,7 +151,7 @@ export function Select({
         <Spinner className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle" />
       ) : (
         <svg
-          data-slot="select-icon"
+          data-slot="native-select-icon"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -172,7 +173,7 @@ export function Select({
     <span className={cn("block", (disabled || loading) && "opacity-70")}>
       {label && (
         <label
-          data-slot="select-label"
+          data-slot="native-select-label"
           htmlFor={selectId}
           className={cn("mb-1.5 block font-medium text-text", sizes.label)}
         >
@@ -188,7 +189,7 @@ export function Select({
       {field}
       {description && (
         <span
-          data-slot="select-description"
+          data-slot="native-select-description"
           id={descriptionId}
           className={cn("mt-1.5 block text-muted", sizes.helper)}
         >
@@ -197,7 +198,7 @@ export function Select({
       )}
       {error && (
         <span
-          data-slot="select-error"
+          data-slot="native-select-error"
           id={errorId}
           /* An error that appears after submit must announce itself. The hint
 					   stays put: the rule it states is what the reader needs most while

@@ -65,7 +65,7 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * Actions, not choices — focus moves onto the items, which is what separates a menu
- * from a dropdown.
+ * from a select.
  */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
@@ -347,7 +347,7 @@ export const RunningAnAction: Story = {
 
 /**
  * The menu pattern moves focus onto the item, which is what separates it from a
- * dropdown: a menu item is a control, so focus belongs where the action is.
+ * select: a menu item is a control, so focus belongs where the action is.
  */
 export const KeyboardMovesFocusOntoItems: Story = {
   play: async ({ canvasElement }) => {

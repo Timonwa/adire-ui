@@ -110,7 +110,7 @@ function getNodeText(node: ReactNode): string {
  * A list of actions, anchored to what opened it. Implements the ARIA menu pattern:
  * focus moves onto each item as you arrow through it.
  *
- * Use `dropdown` instead to choose a value — that pattern keeps focus on the trigger
+ * Use `Select` instead to choose a value — that pattern keeps focus on the trigger
  * and reports a selection, where this one runs an action and closes.
  *
  * Arrow keys move, Home and End jump, typing jumps to a label, Enter and Space run
@@ -160,7 +160,7 @@ export function Menu({
     if (open) setActiveIndex(firstEnabled);
   }
 
-  /* Focus moves onto the item itself, unlike a dropdown: a menu item is a control,
+  /* Focus moves onto the item itself, unlike a select: a menu item is a control,
 	   and the pattern expects focus to be where the action is. preventScroll, because
 	   the panel is positioned a tick later and would pull the page to where it waits. */
   useEffect(() => {

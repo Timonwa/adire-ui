@@ -28,8 +28,8 @@
       "registryDependencies": [
         "@adire-firebase/pagination",
         "@adire/cn",
-        "@adire/dropdown",
-        "@adire/number"
+        "@adire/number",
+        "@adire/select"
       ],
       "files": [
         {

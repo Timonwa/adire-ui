@@ -5,7 +5,7 @@ import type { Ref } from "react";
 import { Button } from "@/ui/base/button";
 import { Checkbox } from "@/ui/base/checkbox";
 import { IconButton } from "@/ui/base/icon-button";
-import { Dropdown } from "@/ui/components/dropdown";
+import { Select } from "@/ui/components/select";
 import { FieldGroup } from "@/ui/components/field-group";
 import { Popover } from "@/ui/components/popover";
 import { SegmentedControl } from "@/ui/components/segmented-control";
@@ -41,7 +41,7 @@ export interface ListFilterOption {
   label: string;
 }
 
-/** One value at a time, from a dropdown. */
+/** One value at a time, from a select. */
 export interface ListFilterSingleGroup {
   /** Stable key, so a caller can tell which one changed. */
   key: string;
@@ -206,12 +206,11 @@ export function ListFilterMenu({
                 ))}
               </FieldGroup>
             ) : (
-              <Dropdown
+              <Select
                 key={filter.key}
                 label={filter.label}
                 size="sm"
-                matchTriggerWidth
-                items={[...filter.options]}
+                options={[...filter.options]}
                 value={filter.value}
                 disabled={busy}
                 onValueChange={filter.onValueChange}
@@ -222,11 +221,10 @@ export function ListFilterMenu({
             <>
               {/* A choice of one is no choice: only the order control remains. */}
               {sort.options.length > 1 && (
-                <Dropdown
+                <Select
                   label={sortByLabel}
                   size="sm"
-                  matchTriggerWidth
-                  items={[...sort.options]}
+                  options={[...sort.options]}
                   value={sort.sortBy}
                   disabled={busy}
                   onValueChange={(value) =>

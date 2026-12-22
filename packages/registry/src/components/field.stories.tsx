@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Input } from "@/ui/base/input";
-import { Dropdown, type DropdownSize } from "@/ui/components/dropdown";
+import { Select, type SelectSize } from "@/ui/components/select";
 import { Field } from "@/ui/components/field";
 import { SIZES } from "@/lib/utils/scales";
 
@@ -14,13 +14,13 @@ const ROWS = [
 ];
 
 /* A control that owns no label of its own — which is what this component is for. */
-function RowsDropdown(props: { id?: string; size?: DropdownSize }) {
+function RowsSelect(props: { id?: string; size?: SelectSize }) {
   const [value, setValue] = useState("25");
   return (
-    <Dropdown
+    <Select
       {...props}
       aria-label="Rows per page"
-      items={ROWS}
+      options={ROWS}
       value={value}
       onValueChange={setValue}
     />
@@ -34,7 +34,7 @@ const meta = {
     label: "Rows per page",
     size: "md",
     required: false,
-    children: <RowsDropdown />,
+    children: <RowsSelect />,
   },
   argTypes: {
     label: { control: "text" },
@@ -75,7 +75,7 @@ export const Required: Story = {
 export const RespectsExistingWiring: Story = {
   args: {
     description: "Applies everywhere.",
-    children: <RowsDropdown id="my-own-id" />,
+    children: <RowsSelect id="my-own-id" />,
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -125,7 +125,7 @@ export const Sizes: Story = {
     <div style={{ display: "grid", gap: "1.25rem", maxWidth: "22rem" }}>
       {SIZES.map((size) => (
         <Field {...args} key={size} size={size} label={`Size ${size}`}>
-          <RowsDropdown size={size} />
+          <RowsSelect size={size} />
         </Field>
       ))}
     </div>
@@ -193,11 +193,11 @@ function ValidatedForm() {
         }
       />
       <Field label="Base palette" error={errors.palette}>
-        <Dropdown
+        <Select
           ref={paletteRef}
           name="palette"
           aria-label="Base palette"
-          items={PALETTES}
+          options={PALETTES}
           value={palette}
           onValueChange={(next) => {
             setPalette(next);
