@@ -7,7 +7,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { join, relative, resolve, sep } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 
 export interface RegistryFile {
   path: string;
@@ -39,8 +39,6 @@ export interface BuildOptions {
   manifest: string;
   /** Relative to root. */
   output: string;
-  /** Writes into <output>/<release>/ and records the release in the index. */
-  release?: string;
 }
 
 export interface BuildResult {
@@ -182,6 +180,20 @@ function orderFields(item: Record<string, unknown>): Record<string, unknown> {
 
 const toJson = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
+/* The registry's version is its package's: the nearest package.json from the manifest up to root. */
+function packageVersion(dir: string, root: string): string | null {
+  for (let current = dir; ; current = dirname(current)) {
+    const path = join(current, "package.json");
+    if (existsSync(path)) {
+      const { version } = JSON.parse(readFileSync(path, "utf8")) as {
+        version?: unknown;
+      };
+      return typeof version === "string" ? version : null;
+    }
+    if (current === root || dirname(current) === current) return null;
+  }
+}
+
 /** Builds r/<name>.json per item (file contents embedded) and the r/registry.json index. */
 export function buildRegistry(options: BuildOptions): BuildResult {
   const root = resolve(options.root);
@@ -198,7 +210,7 @@ export function buildRegistry(options: BuildOptions): BuildResult {
   if (problems.length > 0) throw new BuildError(problems);
   const manifest = parsed as Manifest;
 
-  const outputDir = resolve(root, options.output, options.release ?? "");
+  const outputDir = resolve(root, options.output);
   mkdirSync(outputDir, { recursive: true });
   /* Clear the previous build's items, so a removed item stops being served; sub-folders are other builds. */
   for (const entry of readdirSync(outputDir, { withFileTypes: true })) {
@@ -218,9 +230,10 @@ export function buildRegistry(options: BuildOptions): BuildResult {
   }
 
   const { items, ...rest } = manifest;
+  const version = packageVersion(dirname(manifestPath), root);
   const index = {
     ...rest,
-    ...(options.release ? { version: options.release } : {}),
+    ...(version ? { version } : {}),
     items: items.map((item) => orderFields({ ...item })),
   };
   writeFileSync(join(outputDir, "registry.json"), toJson(index));

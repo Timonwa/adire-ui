@@ -62,7 +62,7 @@ Checks theme files. `theme` checks that every variable Adire needs is declared. 
 
 ### `adire build [manifest]`
 
-For people working on Adire itself. Builds the registry files from a manifest, `registry.json` by default, into `r/`.
+For people working on Adire itself. Builds the registry files from a manifest, `registry.json` by default, into `r/`, and records the version of the nearest `package.json` in the registry's index.
 
 ## Options
 
@@ -77,7 +77,6 @@ For people working on Adire itself. Builds the registry files from a manifest, `
 | `--overwrite`           | `init`, `add`                                    | Replaces files that differ from Adire's current version.                              |
 | `--registry <location>` | `init`, `add`, `remove`, `theme`, `list`, `diff` | Reads items from another registry: a URL, or a folder on disk.                        |
 | `-o`, `--output <dir>`  | `build`                                          | Writes the registry files to this folder instead of `r/`.                             |
-| `--release <version>`   | `build`                                          | Writes into `<output>/<version>/` and records the version in the registry's index.    |
 | `-h`, `--help`          | any                                              | Shows the help.                                                                       |
 | `-v`, `--version`       | any                                              | Shows the CLI's version.                                                              |
 
@@ -88,7 +87,7 @@ The CLI reads items from a registry: a URL, or a folder holding a built registry
 1. The `--registry` option.
 2. The `ADIRE_REGISTRY` environment variable.
 3. The `registry` field in `adire.json`.
-4. The default, `https://raw.githubusercontent.com/Timonwa/adire-ui/main/packages/registry/r`.
+4. The default, `https://raw.githubusercontent.com/Timonwa/adire-ui/release/packages/registry/r`: the latest release.
 
 `init` saves any registry other than the default in `adire.json`, so later commands use it without the option. A folder is saved as an absolute path.
 
@@ -142,27 +141,27 @@ This is the `adire.json` that `init` and `add button` wrote in a Vite app, from 
     "import": "@/lib"
   },
   "installed": {
-    "button": "unreleased",
-    "cn": "unreleased",
-    "link": "unreleased",
-    "scales": "unreleased",
-    "spinner": "unreleased",
-    "css": "unreleased",
-    "theme-default": "unreleased",
-    "theme-mode-script": "unreleased"
+    "button": "0.1.0",
+    "cn": "0.1.0",
+    "link": "0.1.0",
+    "scales": "0.1.0",
+    "spinner": "0.1.0",
+    "css": "0.1.0",
+    "theme-default": "0.1.0",
+    "theme-mode-script": "0.1.0"
   }
 }
 ```
 
-| Field        | What it holds                                                                                                         |
-| ------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `theme`      | The active theme. The CLI writes it into the theme line of Adire's `index.css` whenever it writes that file.          |
-| `stylesheet` | Your app's stylesheet, which imports Adire's, relative to `adire.json`.                                               |
-| `css`        | The folder holding Adire's stylesheets and themes.                                                                    |
-| `ui`         | Where components go (`dir`) and the path code imports them from (`import`).                                           |
-| `lib`        | The same for helpers, which install into `<dir>/utils/`.                                                              |
-| `registry`   | The registry to install from. Present only when it isn't the default.                                                 |
-| `installed`  | Each installed item and the registry version it came from: `unreleased` when the registry records no release version. |
+| Field        | What it holds                                                                                                    |
+| ------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `theme`      | The active theme. The CLI writes it into the theme line of Adire's `index.css` whenever it writes that file.     |
+| `stylesheet` | Your app's stylesheet, which imports Adire's, relative to `adire.json`.                                          |
+| `css`        | The folder holding Adire's stylesheets and themes.                                                               |
+| `ui`         | Where components go (`dir`) and the path code imports them from (`import`).                                      |
+| `lib`        | The same for helpers, which install into `<dir>/utils/`.                                                         |
+| `registry`   | The registry to install from. Present only when it isn't the default.                                            |
+| `installed`  | Each installed item and the registry version it came from, or `unreleased` when the registry records no version. |
 
 ## In a monorepo
 
