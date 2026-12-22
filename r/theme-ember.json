@@ -2,7 +2,7 @@
   "name": "theme-ember",
   "type": "registry:item",
   "title": "Theme: Ember",
-  "description": "Bold and editorial: warm rust on sand neutrals, near-square corners, dense spacing, a high-contrast display face. Installs the stylesheet structure and points themes.css at themes/ember.css.",
+  "description": "Warm rust on sand neutrals, with near-square corners and dense spacing. Installs with the stylesheet, and `adire theme ember` makes it the active theme in styles.css.",
   "registryDependencies": [
     "@adire/styles"
   ],

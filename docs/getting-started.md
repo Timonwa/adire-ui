@@ -1,72 +1,104 @@
 # Getting started
 
-This guide takes a React app from nothing to a styled, routed component with dark mode, in about five minutes.
+This guide takes a React app from no Adire at all to a themed button that navigates with your router, with a switch for light, dark and system mode.
 
-Adire works with any React framework. Most steps are the same everywhere; where one depends on your framework — how your router's link works, for example — the guide gives examples. The code examples use Next.js with a `src/` folder, and each framework-specific step also shows another setup, such as React Router or a Vite app, so you can adapt it to yours.
+The examples use a Next.js app with a `src/` folder, and each step that depends on your framework also shows another setup, such as React Router or a Vite app.
 
 ## Before you start
 
-You need a React app with TypeScript. Adire's CLI runs with `npx`, so there's nothing to install first, and it sets up whatever else is missing. Adire ships no runtime package: each component's own npm dependencies, such as `clsx`, are installed when you add the component.
+You need:
+
+- A React app on React 19.2 or later, with TypeScript.
+- Node.js 22 or later.
+- npm, pnpm, Yarn or Bun. The CLI uses whichever your project already uses.
+
+Tailwind CSS v4 and an `@/` import alias are optional: in a Next.js, Vite, React Router, TanStack Start or Astro app, `adire init` adds whichever is missing. An app on Tailwind CSS v3 has to move to v4 first.
+
+There's nothing to install before you start. `npx` downloads and runs the CLI, and Adire has no runtime package: the components are files in your app.
 
 ## Set up Adire
 
-Run this in your app's folder:
+Run `init` in your app's folder:
 
 ```bash
 npx adire init
 ```
 
-It asks which theme you want, with Lilac selected, then shows every change it will make and asks once before making them. It works out the rest from your project:
+It asks which theme you want, with `lilac` selected. Then it lists every file it will create or change, and asks once before writing anything.
 
-- **Your stylesheet.** It finds the stylesheet that imports Tailwind and adds one line right after Tailwind's import. Nothing else in your stylesheet changes:
+When it finishes, your project has these changes:
 
-  ```css
-  /* src/app/globals.css — yours */
-  @import "tailwindcss";
-  @import "./adire/styles.css"; /* added by init */
-  ```
+- **One new line in your stylesheet.** `init` finds the stylesheet that imports Tailwind and adds Adire's import right after it. Nothing else in the file changes.
+- **An `adire/` folder beside your stylesheet**, holding Adire's stylesheets and your theme.
+- **The mode script**, which sets light or dark mode before the page paints, so a reader who prefers dark never sees a white flash. In an app rendered on the server, `init` renders `ThemeScript` first in your root layout's `<head>`. In an app rendered only in the browser, such as a Vite app, it adds `public/adire-mode.js` and loads it from `index.html`'s `<head>`.
+- **`adire.json` at your app's root**, recording your theme, where files go, how they're imported and what's installed. Every other command reads it.
 
-  Adire's stylesheets go in an `adire/` folder beside it. Put your own CSS after that line, so it wins over Adire's.
+In a Next.js app, your stylesheet now starts like this:
 
-- **What's missing.** A starter without Tailwind CSS v4, React or an `@/` import alias gets them, set up the way the framework's own guide does it: Vite's plugin in a Vite app, PostCSS in Next.js, an integration in Astro.
-- **Dark mode.** It puts `ThemeScript` in your root layout's `<head>`, so a dark-mode visitor never sees a white flash. In an app rendered only in the browser, such as a Vite app, it adds a small script to `index.html`'s `<head>` instead.
-- **Where components go.** Components install under `src/ui/`, in one folder per tier (`base/` and `components/`), and helpers under `src/lib/utils/`, imported through your alias as `@/ui/...` and `@/lib/...`.
+```css
+/* src/app/globals.css */
+@import "tailwindcss";
+@import "./adire/styles.css";
+```
 
-It records what it set up in `adire.json` at your app's root, which every other command reads. If it can't make a change safely, because a file isn't shaped the way a starter makes it, it lists that step at the end for you to do.
+Put your own CSS after Adire's import, so yours wins.
 
-Running `init` again is safe: it changes only what's missing. A project on Tailwind CSS v3 needs to move to v4 first.
+Sometimes a file isn't shaped the way your framework's starter makes it, and `init` can't change it safely. It then lists the change under "Left for you to do" at the end. Make those changes before you continue. Running `init` again is safe: it changes only what's missing.
 
-### In a monorepo
+To skip the questions, pass the theme and `--yes`:
 
-Run `npx adire init` in the app. When the workspace has a shared UI package, such as `packages/ui`, Adire's components, helpers and stylesheets go there, and `adire.json` sits in that package. Apps import from it by the package's name, for example `@workspace/ui/base/button`, and `init` adds the `exports` the package needs for that. After that, `npx adire add` works from the app, the package or the workspace root.
+```bash
+npx adire init --theme ocean --yes
+```
 
-## Add components
+### Set up Adire in a monorepo
+
+Run `npx adire init` inside the app, not at the workspace root. When the workspace has a shared UI package, such as `packages/ui`, Adire puts its components, helpers and stylesheets there, and `adire.json` goes in that package. `init` also adds the `exports` the package needs, so your apps import components by the package's name, such as `@acme/ui/base/button`.
+
+The light and dark setup goes into the app you ran `init` in. To set it up in another app, run `npx adire init` there too. After that, `npx adire add` works from any app, the package or the workspace root.
+
+## Add your first component
+
+Install the button:
 
 ```bash
 npx adire add button
 ```
 
-Each component brings only what it imports — `button` brings `cn`, `scales`, `link` and `spinner` and nothing else — and its npm dependencies are installed once, with your package manager. Name several at once with `npx adire add button data-table`.
+The CLI copies `button.tsx` into `src/ui/base/`, along with the files it imports: the `cn` and `scales` helpers, `link` and `spinner`. It installs their npm packages once, with your package manager, and records each item in `adire.json`.
 
-Files you've changed are never overwritten: `add` keeps your copy and lists it. `npx adire add button --overwrite` replaces it with Adire's.
+Render a button on any page, importing it through your alias:
 
-## Set your router
+```tsx
+// src/app/page.tsx
+import { Button } from "@/ui/base/button";
 
-Every component that links somewhere inside your app — Button, IconButton, Card, Breadcrumbs, TabsNav, Pagination, Stepper — renders through Adire's `Link`. By default that's a plain `<a>`, which reloads the whole page on every click. Give it your router's link once, with `LinkProvider` near the root of your app, and every one of them navigates client-side.
+export default function Home() {
+  return (
+    <main className="p-8">
+      <Button href="/cloths">Browse the cloths</Button>
+    </main>
+  );
+}
+```
 
-`LinkProvider` renders your router's link with an `href`, and routers differ in whether their link accepts one. For example, Next.js's `Link` takes `href`, so you pass it straight in:
+Start your app. The button takes its color, corners and spacing from your theme. Because it has an `href`, it renders as a link.
+
+## Connect your router
+
+Every Adire component that links inside your app renders through Adire's `Link`, such as `Button` with an `href`, `Card` and `Pagination`. By default `Link` is a plain `<a>`, which reloads the whole page on every click. Give it your router's link once, with `LinkProvider` near the root of your app, and every one of them navigates without a reload.
+
+`LinkProvider` gives your router's link an `href`. Next.js's `Link` takes `href`, so you pass it in as it is:
 
 ```tsx
 // src/app/layout.tsx
 import NextLink from "next/link";
+import type { ReactNode } from "react";
 import { LinkProvider } from "@/ui/base/link";
-import { ThemeScript } from "@/ui/base/theme-script"; // added by init
+import { ThemeScript } from "@/ui/base/theme-script";
+import "./globals.css";
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -80,117 +112,110 @@ export default function RootLayout({
 }
 ```
 
-Other routers take `to` instead — for example, React Router and TanStack Router. Give yours a two-line wrapper that passes `href` on as `to`, and put the provider inside your router so the links it renders can reach it:
+`init` already added `ThemeScript`, its import and `suppressHydrationWarning`; you add the `LinkProvider` lines.
+
+A router whose link takes `to` instead of `href`, such as React Router's, needs a small wrapper that passes one as the other:
 
 ```tsx
-// src/main.tsx (React Router)
+// src/app-link.tsx
 import type { AnchorHTMLAttributes } from "react";
-import { BrowserRouter, Link as RouterLink } from "react-router";
-import { LinkProvider } from "@/ui/base/link";
+import { Link } from "react-router";
 
-function Link({
+export function AppLink({
   href = "",
   ...props
 }: AnchorHTMLAttributes<HTMLAnchorElement>) {
-  return <RouterLink to={href} {...props} />;
+  return <Link to={href} {...props} />;
 }
-
-<BrowserRouter>
-  <LinkProvider component={Link}>
-    <App />
-  </LinkProvider>
-</BrowserRouter>;
 ```
 
-Set it here, not inside `link.tsx`: reinstalling a component that renders Link with `--overwrite` restores `link.tsx`, and a router set there would be lost. A single link can still use a different component with its `as` prop. Links to other sites use `ExternalLink`, which stays a plain anchor.
-
-## Set your image component
-
-`Image` and `Avatar` render a plain `<img>`. If your framework has an image component that resizes and lazy-loads (Next.js's `next/image` is one), give it to `ImageProvider` near the root of your app, the same way as the router:
+Then wrap your app in `LinkProvider` with that wrapper, inside your router, so the links it renders can reach the router. In a Vite app with React Router:
 
 ```tsx
-import { ImageProvider } from "@/ui/base/image";
+// src/main.tsx
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router";
+import { LinkProvider } from "@/ui/base/link";
+import App from "./App.tsx";
+import { AppLink } from "./app-link";
+import "./index.css";
 
-<ImageProvider component={AppImage}>{children}</ImageProvider>;
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <BrowserRouter>
+      <LinkProvider component={AppLink}>
+        <App />
+      </LinkProvider>
+    </BrowserRouter>
+  </StrictMode>,
+);
 ```
 
-It receives the props an `<img>` would: `src`, `alt`, `width`, `height`, `loading`, `className`, `onLoad` and `onError`. If yours needs more, such as fixed dimensions or a fill mode, give it a small wrapper that supplies them, as with a router that takes `to`. One image can use a different component with `as` on `Image`, or `imageAs` on `Avatar`.
+Set the router here, at your app's root, and not inside `link.tsx`. Reinstalling with `--overwrite` puts Adire's `link.tsx` back, and a router set inside it would be lost.
 
-## Add a dark-mode toggle
+A single link can still use another component: `Link` takes `as`, and `Button` takes `linkAs`. Links to other sites use `ExternalLink`, which stays a plain `<a>`.
 
-`init` already sets the mode before the first paint, from the visitor's stored choice or their system setting. The mode is one attribute, `data-mode`, on `<html>`. To let visitors switch it, add the toggle:
+## Add a light and dark switch
+
+The mode script from `init` already sets the mode before the first paint, from the reader's saved choice or their system setting. To let readers change it, add the toggle:
 
 ```bash
 npx adire add theme-mode-toggle
 ```
 
-Wrap your app in `ThemeModeProvider`, which keeps the mode current and gives the toggle something to call:
+This also installs `ThemeModeProvider`, which keeps the mode current and saves the reader's choice. Wrap everything in `<body>` in it:
 
 ```tsx
 // src/app/layout.tsx
+import NextLink from "next/link";
+import type { ReactNode } from "react";
+import { LinkProvider } from "@/ui/base/link";
 import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
+import { ThemeScript } from "@/ui/base/theme-script";
+import "./globals.css";
 
-<body>
-  <ThemeModeProvider>
-    <LinkProvider component={NextLink}>{children}</LinkProvider>
-  </ThemeModeProvider>
-</body>;
-```
-
-Then render the toggle wherever it belongs — `variant="button"` for a navbar, the default segmented control for a settings page:
-
-```tsx
-import { ThemeModeToggle } from "@/ui/components/theme-mode-toggle";
-
-<ThemeModeToggle variant="button" />;
-```
-
-Both `ThemeScript` and `ThemeModeProvider` take `defaultMode` (`"system"` unless you say otherwise) and `storageKey`. If you change either, give both the same value. `ThemeScript` also takes `nonce`, for a Content Security Policy that only runs inline scripts carrying one.
-
-### Where the choice is kept
-
-By default the visitor's choice is kept in the browser's `localStorage`, and every open tab follows it. That works on static pages and needs no server, so most apps need nothing more. `ThemeScript` reads it before the first paint, so the page never flashes the wrong mode.
-
-Keep the choice yourself when your server has to know it, to render something that depends on the mode, or when it belongs with the reader's account. Read it on the server (from a cookie, or the account), pass it to `ThemeScript` as `mode`, and give `ThemeModeProvider` the same `mode` and an `onModeChange` that saves it. With `mode`, nothing is read from or written to `localStorage`:
-
-```tsx
-// In <head>, with the choice your server read
-<ThemeScript mode={savedMode} />
-```
-
-```tsx
-// A client component around your app
-"use client";
-import { useState, type ReactNode } from "react";
-import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
-import type { ThemeMode } from "@/ui/base/theme-script";
-
-export function ModeProvider({
-  savedMode,
-  children,
-}: {
-  savedMode: ThemeMode;
-  children: ReactNode;
-}) {
-  const [mode, setMode] = useState(savedMode);
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <ThemeModeProvider
-      mode={mode}
-      onModeChange={(next) => {
-        setMode(next);
-        // Or save it to the reader's account.
-        document.cookie = `adire-mode=${next}; path=/; max-age=31536000; samesite=lax`;
-      }}
-    >
-      {children}
-    </ThemeModeProvider>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
+      <body>
+        <ThemeModeProvider>
+          <LinkProvider component={NextLink}>{children}</LinkProvider>
+        </ThemeModeProvider>
+      </body>
+    </html>
   );
 }
 ```
 
-`ThemeScript` is still needed with a saved choice: a server can't tell whether a visitor's system is light or dark, so `"system"` is resolved in the browser.
+In an app without a root layout, such as a Vite app, put `ThemeModeProvider` around your app in `src/main.tsx`, the same way as `LinkProvider`.
+
+Render the toggle where readers look for it. `variant="button"` is one icon button that cycles through light, dark and system, sized for a header; the default, `variant="segmented"`, shows all three choices at once, for a settings page:
+
+```tsx
+// src/app/page.tsx
+import { Button } from "@/ui/base/button";
+import { ThemeModeToggle } from "@/ui/components/theme-mode-toggle";
+
+export default function Home() {
+  return (
+    <main className="flex items-center gap-4 p-8">
+      <Button href="/cloths">Browse the cloths</Button>
+      <ThemeModeToggle variant="button" />
+    </main>
+  );
+}
+```
+
+Select the toggle. The page switches between light, dark and your system's mode, and keeps your choice after a reload.
+
+The choice is saved in the browser's `localStorage`, and every open tab follows it. To keep it on your server or on the reader's account instead, see [Keep the choice yourself](theming.md#keep-the-choice-yourself).
 
 ## Next steps
 
-- [Components](components.md) — what else is in the library, and the props every component shares.
-- [Theming](theming.md) — switch themes, make your own, and change the look without editing Adire's files.
+- [Components](components.md): what else is in the library, and the props every component shares.
+- [Theming](theming.md): switch themes, change colors and fonts, or make a theme of your own.
+- [Install and update components](components.md#install-and-update-components): what `add` does with files you've changed.

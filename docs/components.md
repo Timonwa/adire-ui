@@ -1,10 +1,14 @@
 # Components
 
-What's in the library, how installing and reinstalling work, the prop words every component shares, and the types you can build on. For each component's own props, see its story in the [live Storybook](https://adire-ui.vercel.app/) — every prop has a control and a description there.
+This guide lists what's in Adire, explains how installing and updating work, and describes what every component has in common: the shared prop words, `className`, `ref`, `data-slot` and exported types. It also covers forms, tables, server and client components, icons and accessibility.
+
+Each component's own props are documented in the [live Storybook](https://adire-ui.vercel.app/), where every prop has a description and a control to try it.
 
 ## What's in the library
 
-Components come in two tiers. **Base** components are single elements; the **components** tier is built from them. They install into `base/` and `components/` under your `ui` alias — `src/ui/base/` and `src/ui/components/` with `"ui": "@/ui"`.
+Adire has two tiers. A **base** component is one element, such as a button or an input. A **component** is built from base components, such as a data table or a dialog. They install into separate folders under your `ui` alias: `src/ui/base/` and `src/ui/components/` in an app whose `@/` alias points at `src/`.
+
+The table lists every component by group and tier:
 
 | Group      | Base                                                                                                                                  | Components                                                                                                      |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -13,77 +17,126 @@ Components come in two tiers. **Base** components are single elements; the **com
 | Feedback   | ProgressBar, Skeleton, Spinner                                                                                                        | Alert, EmptyState, ErrorState, LoadingState, Toast                                                              |
 | Navigation | ExternalLink, Link                                                                                                                    | Breadcrumbs, Pagination, Stepper, TabsNav                                                                       |
 | Overlay    | Overlay                                                                                                                               | Dialog, Drawer, Lightbox, ListFilterMenu, Menu, Modal, Popover, Tooltip                                         |
-| Disclosure | —                                                                                                                                     | Accordion, SegmentedControl, Tabs                                                                               |
+| Disclosure | none                                                                                                                                  | Accordion, SegmentedControl, Tabs                                                                               |
 
-Install names are the component's name in kebab case: `npx adire add data-table icon-button`.
+A component's install name is its name in kebab-case, such as `data-table` for DataTable and `icon-button` for IconButton.
 
-A few files come along as dependencies rather than on their own: `cn` (class merging), `scales` (the shared prop vocabularies, below), and the shared seams — `busy-shared`, `modal-shared`, `overlay-shared`, `paged-shared`, `state-shared`, `tabs-shared` — that two or more blocks run on.
+Some files arrive only as another component's dependency:
 
-## Installing and reinstalling
+- `cn`, `scales`, `number` and `refs`, the helpers in `lib/utils/`.
+- The files whose names end in `-shared`, which two or more components run on. You import one directly only where a guide shows it, such as `useListControls`.
 
-`npx adire add <name>` brings the component plus only what its code imports — `button` brings `button`, `cn`, `scales`, `link` and `spinner` — and installs their npm dependencies once. Name several at once: `npx adire add button data-table`.
+## Install and update components
 
-Installed files are yours to edit. Know how adding again treats them:
+`npx adire add` installs one or more components by name:
 
-- **Without `--overwrite`**, files identical to Adire's are skipped, and files you've changed are kept and listed. Nothing of yours is replaced.
-- **With `--overwrite`**, every file the command touches goes back to Adire's version — including shared files like `link.tsx` and `scales.ts` that many components depend on. Your theme choice stays, because it comes from `adire.json`, and your own stylesheet is never touched.
+```bash
+npx adire add data-table icon-button
+```
 
-So put anything you'll want to keep where no command reaches it. Style changes go in [your own `overrides.css`](theming.md#your-own-overrides); your router goes in [`LinkProvider`](getting-started.md#set-your-router). Edit a component's file only for a change you're prepared to redo.
+Each component brings only the files it imports, and the npm packages those files need are installed once, with your package manager. The CLI lists every file it will create or change and asks once before writing.
 
-Two commands show where you stand:
+Installed files are yours to edit. When you run `add` again for a component you already have:
 
-- **`npx adire list`** shows each installed item, its version, and whether it's up to date, changed by you, or has a newer release.
-- **`npx adire diff button`** shows line by line how your copy differs from Adire's current version. Without a name, it compares everything installed.
+- **Without `--overwrite`**, files that match Adire's are skipped, and files that differ are kept and listed. A file can differ because you edited it or because Adire released a newer version of it.
+- **With `--overwrite`**, every file the command touches goes back to Adire's current version. That includes shared files many components use, such as `link.tsx` and `scales.ts`. Your theme choice stays, because it comes from `adire.json`.
 
-Each component also has an optional story you can install for your own Storybook, named with `-story`: `npx adire add button-story`.
+Keep the changes you want to last where no command reaches them: style changes in [your own overrides](theming.md#change-the-look-with-your-own-overrides), and your router in [`LinkProvider`](getting-started.md#connect-your-router). Edit a component's file only for a change you're prepared to make again after an overwrite.
+
+Two commands show where your copies stand. `npx adire list` shows each installed item, its version, and one of these states: up to date, a newer version available, files missing, or different from Adire's. `npx adire diff` shows line by line how your copies differ from Adire's current version; name items to compare only those, such as `npx adire diff button`.
+
+To take a newer version of a component you've edited, read its diff, run `npx adire add <name> --overwrite`, then make your edits again.
+
+`npx adire remove` uninstalls components:
+
+```bash
+npx adire remove tooltip
+```
+
+It deletes only the component's own files, never a file another installed component still uses, and it leaves npm packages in place. It refuses a component another installed component depends on, and names which one. It asks before deleting a file you've edited.
+
+Every command that changes files takes `--dry-run`, which shows the changes without making them, and `--yes`, which makes them without asking, for scripts and CI.
+
+### Install a component's story
+
+Every component except `ThemeScript` has an optional Storybook story with its interaction tests, for an app that runs Storybook. Its install name ends in `-story`:
+
+```bash
+npx adire add button-story
+```
+
+The story installs beside the component, with its imports rewritten to your aliases.
 
 ## Props every component shares
 
-Components speak one vocabulary, so a word means the same thing everywhere:
+Components use one set of words for the same idea, so a prop means the same thing everywhere. The table lists the shared props and their values:
 
-| Prop                             | Values                                                                    |
-| -------------------------------- | ------------------------------------------------------------------------- |
-| `size`                           | `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`                                |
-| `tone`                           | `primary`, `secondary`, `neutral`, `success`, `warning`, `danger`, `info` |
-| `radius`                         | `none`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `full`                |
-| `variant` (controls)             | `solid`, `soft`, `outline`, `ghost`, `link`                               |
-| `variant` (badges, tags, alerts) | `solid`, `soft`, `outline`                                                |
+| Prop                                                           | Values                                                                    |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `size`                                                         | `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`                                |
+| `tone`                                                         | `primary`, `secondary`, `neutral`, `success`, `warning`, `danger`, `info` |
+| `radius`                                                       | `none`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `full`                |
+| `variant` on controls, such as Button                          | `solid`, `soft`, `outline`, `ghost`, `link`                               |
+| `variant` on labels and messages, such as Badge, Tag and Alert | `solid`, `soft`, `outline`                                                |
 
-The theme decides what each word is worth — how round `md` is, what color `primary` paints — so the same `radius="md"` is squarer in one theme than another.
+Some components take only part of a list; each prop's type says which values it accepts. The theme decides what each word is worth: how round `md` is and what color `primary` paints. So `radius="md"` is rounder in one theme than in another, and `full` is always fully round.
 
-For a one-off change to a single instance, every component takes `className`. It's merged with `tailwind-merge`, so your class wins over the component's own:
+Prop names follow one pattern too:
+
+- A callback that reports a new value is `onValueChange`, and one that reports opening or closing is `onOpenChange`.
+- A starting value for a component that keeps its own state is `defaultValue` or `defaultOpen`.
+- Text a component shows or announces is a prop ending in `Label`, or a `labels` object for several.
+
+## Change one instance with className
+
+Every component takes `className` for a change to one instance. Your classes are merged with the component's own, and where two set the same thing, such as the corners, yours wins:
 
 ```tsx
-<Card className="rounded-none">…</Card>
+<Card className="rounded-none">A square card for the dye-pit notes</Card>
 ```
 
-Components also take `ref`, as React 19 passes it, to focus a field after a failed submit, scroll to a card or hand an input to a form library. It lands on the element you'd expect: the input in `Input`, the `<dialog>` in `Dialog`, the trigger button in `Dropdown`. Where a component could mean more than one element, the prop's description says which. `Tooltip`, `Popover` and `Menu` wrap a trigger you pass in, so put the ref on that trigger.
+To change every instance, change the theme instead; see [Theming](theming.md).
+
+## Reach the element with ref
+
+Components take `ref`, as React 19 passes it, so you can focus a field after a failed submit, scroll to a card or give an input to a form library. The ref lands on the element you'd expect: the `<input>` in `Input`, the `<dialog>` in `Dialog`, the trigger button in `Dropdown`. Where a component could mean more than one element, the prop's description says which.
 
 ```tsx
-const emailRef = useRef<HTMLInputElement>(null);
-<Input label="Email" ref={emailRef} />;
+import { useRef } from "react";
+import { Input } from "@/ui/base/input";
+
+export function DyerEmail() {
+  const emailRef = useRef<HTMLInputElement>(null);
+  return <Input label="Email" type="email" ref={emailRef} />;
+}
 ```
 
-## Styling a part from outside
+`Tooltip`, `Popover` and `Menu` wrap a trigger you pass in as their child, so put the ref on that trigger.
 
-Every component names its parts with a `data-slot` attribute: the component itself (`card`, `dialog`, `search-input`), and its parts as `<component>-<part>` (`card-header`, `dialog-footer`, `input-label`). The slot sits on the element that takes the component's `className` and props. To change one part without a prop for it, select the slot:
+## Style a part with data-slot
+
+Every component marks its root element with a `data-slot` attribute named after it, such as `card`, `dialog` or `search-input`, and its parts as `<component>-<part>`, such as `card-header`, `dialog-footer` or `input-label`. The slot sits on the element that takes the component's `className` and props. Your browser's developer tools show every slot on the page.
+
+To change one part where there's no prop for it, select its slot from your own CSS:
 
 ```css
-/* overrides.css: tighter card headers inside the sidebar */
-.sidebar [data-slot="card-header"] {
+/* src/app/overrides.css */
+.pattern-sidebar [data-slot="card-header"] {
   padding-block: 0.5rem;
 }
 ```
 
+The same works from Tailwind classes on a parent:
+
 ```tsx
-<aside className="*:data-[slot=card]:shadow-none">…</aside>
+<aside className="*:data-[slot=card]:shadow-none">{/* cards */}</aside>
 ```
 
-A component that renders another one inside it keeps that one's own slot: the close button in a `Dialog` is an `icon-button` inside `dialog-header`. Your browser's developer tools show every slot on the page.
+A component that renders another Adire component keeps that one's own slot. For example, the close button in a `Dialog` is an `icon-button` inside `dialog-close`.
 
-## Types you can build on
+## Build on the exported types
 
-Every component exports its props type, and every type those props are built from, so your own code can use them rather than re-declaring a copy that drifts when the component changes:
+Every component exports its props type and every type its props are made from, so your code can reuse them instead of copying them. To make a component of your own around one of Adire's, take its whole props type:
 
 ```tsx
 import { Button, type ButtonProps } from "@/ui/base/button";
@@ -93,140 +146,191 @@ export function DangerButton(props: ButtonProps) {
 }
 ```
 
-Many props types are an either-or: `ButtonProps` is a button or a link, and `PasswordInputProps` needs a `label` or an `aria-label`. `Omit<ButtonProps, …>` breaks that rule and won't compile when you spread it back. Pass the whole props type through, as above, or build on the pieces each union is made from, which are exported too — `ButtonCommonProps`, `InputBaseProps`, `DataTableBaseProps` and the like.
+Many props types are a union of two shapes: `ButtonProps` is a button or a link, and `InputProps` needs a `label` or an `aria-label`. `Omit<ButtonProps, "tone">` loses that, and won't compile when you spread it back. Take the whole type, as in the example, or build on the parts each union is made from, which are exported too, such as `ButtonCommonProps`, `InputBaseProps` and `DataTableBaseProps`.
 
-The shared words are exported from `scales` as lists and types — `SIZES` and `Size`, `TONES` and `Tone`, `RADIUS_STEPS` and `Radius` — so a prop of your own can accept exactly what Adire's do:
+The shared words are exported from `scales` as lists and types, such as `SIZES` and `Size`, `TONES` and `Tone`, and `RADIUS_STEPS` and `Radius`. A prop of yours can then accept exactly what Adire's do:
 
 ```tsx
 import type { Size, Tone } from "@/lib/utils/scales";
 
-interface StatusPillProps {
+export interface DyeLotBadgeProps {
   size?: Size;
   tone?: Tone;
 }
 ```
 
-Component-specific word sets have names too, such as `ListFilterSortOrder` and `SwitchLabelPlacement`, and data shapes such as `SwatchKey` (a stored swatch color) and `DataColumn` (a table column).
+Word sets that belong to one component have names too, such as `SwitchLabelPlacement` and `ListFilterSortOrder`. So do data shapes, such as `DataColumn` for a table column and `SwatchKey` for a stored swatch color.
+
+## Use components in a form
+
+Adire's form controls work in a plain `<form>` and with any form library, without depending on one. They take the props forms rely on, such as `name`, `value` or `defaultValue`, a change callback, `disabled`, `required` and `ref`. `Input`, `Field` and the other fields take `error` for the message, which also sets `aria-invalid`.
+
+Some controls aren't a native element, such as `Dropdown`, `RangeSlider` and `SwatchPicker`. Give one a `name`, and it renders a hidden input, so its value is submitted with the form and readable through `FormData`.
+
+## Links and images
+
+Components that link inside your app render through `Link`, and `Image` and `Avatar` render through `Image`. By default those are a plain `<a>` and a plain `<img>`. To use your router's link, see [Connect your router](getting-started.md#connect-your-router).
+
+To use your framework's image component, which may resize and lazy-load, give it to `ImageProvider` near the root of your app:
+
+```tsx
+import { ImageProvider } from "@/ui/base/image";
+
+<ImageProvider component={FrameworkImage}>{children}</ImageProvider>;
+```
+
+Replace `FrameworkImage` with your framework's image component, or with a wrapper of yours around it. It receives the props an `<img>` would: `src`, `alt`, `width`, `height`, `loading`, `className`, `onLoad` and `onError`. If your image component needs more, such as fixed dimensions or a fill mode, write a small wrapper that supplies them. One image can use a different component through `as` on `Image`, or `imageAs` on `Avatar`.
 
 ## Tables with search, filters and paging
 
-`DataTable` takes the list's state from `useListControls`, and draws the whole table from it: a toolbar with a title, search and a filter menu; a removable chip for each applied filter; the table, or "Nothing matches" with a way back; and, under it, the range line ("11–20 of 41") and the pager. One state drives all of them.
+`DataTable` draws a whole list from one state, which comes from `useListControls`. From that state it draws:
+
+- A toolbar with a title, a search box and a filter menu.
+- A removable chip for each applied filter.
+- The table, or a "Nothing matches" message with a way back.
+- Under the table, the range line, such as "11–20 of 41", and the pager.
+
+The table never searches, filters, sorts or pages by itself. `list.params` holds what the reader asked for, which is the search, the filters, the sort and the page. Your app fetches or filters that page and passes the rows in. This table filters a short list in memory:
 
 ```tsx
-import { DataTable } from "@/ui/components/data-table";
-import { useListControls } from "@/ui/components/list-controls-shared";
+"use client";
 
-const list = useListControls({
-  search: { label: "Search cloths" },
-  filters: [
-    { key: "dye", label: "Dye", options: DYES, multiple: true },
-    { key: "pattern", label: "Pattern", options: PATTERNS },
-  ],
-  sortOptions: [
-    { value: "name", label: "Name" },
-    { value: "made", label: "Date made" },
-  ],
-  pageSize: 10,
-});
+import { DataTable, type DataColumn } from "@/ui/components/data-table";
+import {
+  getFilterValues,
+  useListControls,
+} from "@/ui/components/list-controls-shared";
 
-// Fetch the page for list.params, then:
-<DataTable
-  list={list}
-  title="Cloths"
-  caption="Cloths"
-  columns={COLUMNS}
-  rows={rows}
-  totalRows={total}
-  rowKey={(cloth) => cloth.id}
-/>;
+interface Cloth {
+  id: string;
+  name: string;
+  dye: string;
+}
+
+const CLOTHS: Cloth[] = [
+  { id: "1", name: "Olokun", dye: "indigo" },
+  { id: "2", name: "Ibadandun", dye: "indigo" },
+  { id: "3", name: "Eleko", dye: "kola" },
+];
+
+const COLUMNS: DataColumn<Cloth>[] = [
+  { id: "name", header: "Name", cell: (cloth) => cloth.name },
+  { id: "dye", header: "Dye", cell: (cloth) => cloth.dye },
+];
+
+export function ClothTable() {
+  const list = useListControls({
+    search: { label: "Search cloths" },
+    filters: [
+      {
+        key: "dye",
+        label: "Dye",
+        multiple: true,
+        options: [
+          { value: "indigo", label: "Indigo" },
+          { value: "kola", label: "Kola nut" },
+        ],
+      },
+    ],
+    pageSize: 10,
+  });
+  // An app with a server fetches this page for list.params instead.
+  const { search, filters, page, limit } = list.params;
+  const dyes = getFilterValues(filters, "dye");
+  const matched = CLOTHS.filter(
+    (cloth) =>
+      cloth.name.toLowerCase().includes(search.toLowerCase()) &&
+      (dyes.length === 0 || dyes.includes(cloth.dye)),
+  );
+  return (
+    <DataTable
+      list={list}
+      title="Cloths"
+      caption="Cloths in the market stall"
+      columns={COLUMNS}
+      rows={matched.slice((page - 1) * limit, page * limit)}
+      totalRows={matched.length}
+      rowKey={(cloth) => cloth.id}
+    />
+  );
+}
 ```
 
-The table never searches, filters, sorts or pages by itself. `list.params` holds what the user asked for — the search, the filters, the sort and the page — and your app fetches that page. Filter keys are typed, so a misspelled key fails the type check.
+Called with one argument, `useListControls` keeps the list's state itself. To keep it in the URL through your router's search params, or anywhere else, pass a second argument with the current `params`, the `actions` that change them and `isPending`. The table reads it the same way.
 
-**Who keeps the state.** Without a second argument, `useListControls` keeps the state itself. To keep it in the URL instead, through your router's search params, pass `useListControls(config, source)` with the current `params`, the `actions` that change them, and `isPending`; the table reads it the same way.
+Each part of the table has a default, and each can be replaced or dropped. The table lists the props for each part:
 
-**Defaults, then yours.** Each part of the table has a default, and each can be replaced or dropped:
+| Prop      | Default                                                      | To replace it                                                  | To drop it        |
+| --------- | ------------------------------------------------------------ | -------------------------------------------------------------- | ----------------- |
+| `toolbar` | the title, the search box, and one menu for filters and sort | a `DataTableToolbar` holding the parts you want, in your order | `toolbar={false}` |
+| `chips`   | a removable chip per applied filter, and "Clear all"         | your own row                                                   | `chips={false}`   |
+| `footer`  | the range line and the pager                                 | your own, such as a `Pagination` placed elsewhere              | `footer={false}`  |
 
-| Prop      | Default                                            | To replace it                                                  | To drop it        |
-| --------- | -------------------------------------------------- | -------------------------------------------------------------- | ----------------- |
-| `toolbar` | title, search, and one menu for filters and sort   | a `DataTableToolbar` holding the parts you want, in your order | `toolbar={false}` |
-| `chips`   | a removable chip per applied filter, and Clear all | your own row                                                   | `chips={false}`   |
-| `footer`  | the range line and the pager                       | your own, such as a `Pagination` placed elsewhere              | `footer={false}`  |
+`data-table` exports the toolbar's parts:
 
-The toolbar's parts, imported from the table:
+- `DataTableSearch`: the search box.
+- `DataTableFilterMenu`: every filter and the sort in one panel, behind an icon button.
+- `DataTableFilter`: one filter behind a button carrying its name, such as "Dye".
+- `DataTableSortMenu`: the sort alone, behind a "Sort" button.
+- `DataTableChips`: the chips row, to place yourself.
 
-- **`DataTableSearch`** — the search box, as a search landmark.
-- **`DataTableFilterMenu`** — every filter and the sort in one panel behind an icon button.
-- **`DataTableFilter`** — one filter behind a button carrying its name, such as "Dye": `<DataTableFilter list={list} filter="dye" />`.
-- **`DataTableSortMenu`** — the sort alone, behind a "Sort" button.
-- **`DataTableChips`** — the chips row, if you place it yourself.
+To choose the toolbar's parts yourself, return this `DataTable` from `ClothTable` instead, and add `DataTableToolbar`, `DataTableSearch` and `DataTableFilter` to the `data-table` import. Its toolbar shows the search box and one button for the dye filter:
 
 ```tsx
-import {
-  DataTable,
-  DataTableFilter,
-  DataTableSearch,
-  DataTableSortMenu,
-  DataTableToolbar,
-} from "@/ui/components/data-table";
-
 <DataTable
   list={list}
   toolbar={
     <DataTableToolbar list={list} title="Cloths">
       <DataTableSearch list={list} />
       <DataTableFilter list={list} filter="dye" />
-      <DataTableFilter list={list} filter="pattern" />
-      <DataTableSortMenu list={list} />
     </DataTableToolbar>
   }
-  …
-/>;
+  caption="Cloths in the market stall"
+  columns={COLUMNS}
+  rows={matched.slice((page - 1) * limit, page * limit)}
+  totalRows={matched.length}
+  rowKey={(cloth) => cloth.id}
+/>
 ```
 
-Nothing in the toolbar changes with the screen's width: the parts wrap onto a new line when space runs out, and which ones to show is yours to decide. A table with many filters reads better with `DataTableFilterMenu`; one with two or three, with a `DataTableFilter` each.
+The toolbar's parts wrap onto a new line when space runs out; nothing in it changes with the screen's width. A list with many filters reads better with `DataTableFilterMenu`, and one with two or three with a `DataTableFilter` each.
 
-**The range line.** `rangeLabel` replaces its text, for wording of your own, or `false` drops it. The same prop works on `DataGrid`.
-
-**Words on screen.** `labels` changes the table's own wording — "Clear all", "Nothing matches" and the result count announced to screen readers — for another language or tone.
+Three props change what the table says. `rangeLabel` replaces the range line's text, or `rangeLabel={false}` drops it; `DataGrid` takes it too. `labels` changes the table's own words, such as "Clear all", "Nothing matches" and the result count announced to screen readers. `empty` replaces the panel shown when there are no rows at all.
 
 ## Server and client components
 
-How this applies depends on your framework. For example, Next.js's App Router renders React Server Components, while a client-only app, such as one built with Vite, runs every component in the browser, where `"use client"` has no effect.
+Server components matter only where your framework renders React Server Components, as Next.js's App Router does. In an app that runs every component in the browser, such as a Vite app, skip this section.
 
-Where server components exist, those that don't need the browser have no `"use client"`, so they render on the server. Some take a function that a server page is meant to pass — `Pagination` and `Stepper` accept `href={(page) => …}` to render real links — and they stay server-safe on purpose. Components with state, effects or event handlers are client components, and work anywhere a client component does.
+Components that don't need the browser carry no `"use client"`, so they render on the server: for example `Badge`, `Card`, `EmptyState`, `Pagination`, `Skeleton`, `Stepper` and `TabsNav`. `Pagination` and `Stepper` take a function as `href` to render real links, such as Pagination's `href={(page) => "/cloths?page=" + page}`. A server page can pass that function because both stay server components. Components with state, effects or event handlers are client components and work anywhere a client component does.
 
 ## Components that measure their container
 
-`PhotoGrid` lays out its rows from the width of its container, so the container needs a width of its own. A full-width column, or any parent that sets a width, just works. A parent that takes its width from its content — an `inline-block`, or a flex row that centers its children without giving them a width — measures 0, and the grid draws nothing. Give that parent a width, such as `w-full`.
-
-## Accessibility
-
-Accessibility is tested, not assumed:
-
-- Anything you can click is a native `button`, `a` or `input`, so focus order, Enter and Space, and disabled states come from the browser.
-- Every interactive component has a story that operates it by keyboard alone, and those stories run as tests.
-- Axe runs on every story, and a violation fails the build.
-- No state is shown by color alone, and every theme's color pairs are checked for contrast.
-- Layouts use start and end rather than left and right, so components follow a right-to-left page. Only `Input` and `InputSelect` have right-to-left stories so far; the rest aren't tested in that direction yet.
+`PhotoGrid` lays out its rows from the width of its container, so the container needs a width of its own. A full-width column, or any parent that sets a width, works. A parent that takes its width from its content measures 0, and the grid draws no photos. An `inline-block` does this, and so does a flex row that centers its children without giving them a width. Give that parent a width, such as `w-full`.
 
 ## Icons
 
-The icons inside the components are [Lucide](https://lucide.dev) icons, written into each file as inline SVG, so a component needs no icon package. They appear in `DataGrid`, `DataTable`, `EmptyState`, `ErrorState`, `ListFilterMenu`, `PasswordInput`, `SearchInput` and `ThemeToggle`.
+Every icon inside a component is inline SVG in that component's file, so no component needs an icon package. The components are yours, so to change any icon, edit your copy of the component. `npx adire diff` shows your change against Adire's, and `npx adire add` keeps it unless you pass `--overwrite`.
 
-Some of these let you use your own icon instead:
+Where a component takes an icon as a prop, you can change it for one use without editing the file. For example, `EmptyState` and `ErrorState` take `icon`, or `icon={false}` for no badge, and `DataTable` and `DataGrid` take `empty` to replace their whole empty panel.
 
-- `EmptyState` and `ErrorState` take `icon` for the icon in their badge, or `icon={false}` for no badge.
-- `DataTable` and `DataGrid` take `empty` to replace their empty panel, icon included.
-- `ListFilterMenu` takes `trigger="text"` to show a text button instead of its icon.
+The icons come from [Lucide](https://lucide.dev). [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) lists which components use them and holds Lucide's license.
 
-The icons in `PasswordInput`, `SearchInput`, `ThemeToggle` and the copy button in `ErrorState` are fixed. Lucide's license ships with the repository in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
+## Accessibility
 
-## See each component working
+Every component is tested for accessibility as part of Adire's own test run:
 
-Every component has stories covering its props and states, with a control and description for every prop, in the [live Storybook](https://adire-ui.vercel.app/). You can also run it from the Adire repository with `pnpm storybook`. Its **Foundations** pages show the active theme's colors, type, spacing, shadows and motion, token by token.
+- Anything you can select is a native `button`, `a` or `input`, so focus order, Enter and Space, and disabled states come from the browser.
+- Every interactive component has a story that operates it by keyboard alone, and those stories run as tests.
+- Axe checks every story, and a violation fails the run.
+- No state is shown by color alone, and every theme's color pairs are checked for contrast in light, dark and high contrast.
+
+Components lay out with start and end rather than left and right, so they follow the direction of a right-to-left page. Right-to-left pages aren't covered by the tests.
+
+## See every component working
+
+The [live Storybook](https://adire-ui.vercel.app/) shows every component's props and states in every theme, with a description and a control for each prop. Its Foundations pages show the active theme's colors, type, spacing, shadows and motion, token by token.
 
 ## Next steps
 
-- [Theming](theming.md) — change what the shared words are worth for your project.
-- [Getting started](getting-started.md) — the one-time setup, if you skipped it.
+- [Theming](theming.md): change what the shared words are worth for your app.
+- [Getting started](getting-started.md): the one-time setup, if you skipped it.

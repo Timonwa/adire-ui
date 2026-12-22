@@ -2,7 +2,7 @@
   "name": "theme-ocean",
   "type": "registry:item",
   "title": "Theme: Ocean",
-  "description": "Crisp and technical: cool teal on sea-glass neutrals, tight corners, compact spacing, one grotesque face throughout. Installs the stylesheet structure and points themes.css at themes/ocean.css.",
+  "description": "Cool teal on sea-glass neutrals, with tight corners and compact spacing. Installs with the stylesheet, and `adire theme ocean` makes it the active theme in styles.css.",
   "registryDependencies": [
     "@adire/styles"
   ],

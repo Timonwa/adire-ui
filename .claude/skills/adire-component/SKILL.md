@@ -1,16 +1,18 @@
 ---
 name: adire-component
-description: Add or change an Adire component — the file, its story, its registry entries, its Firebase twin when it has one, and the checks. Use when creating a component in registry/base or registry/components, or changing one's props, behavior or styling.
+description: Add or change an Adire component with its story, registry entries, Firebase twin and checks. Use when creating a file in registry/base or registry/components, or changing a component's props, behavior or styling.
 ---
 
 # Add or change a component
 
-Rules live in AGENTS.md; this is the order to apply them in. General standards: `react`, `reusables`, `storybook`, `web-accessibility`, `tailwind`.
+AGENTS.md holds the rules (Structure, Code, Naming, Styling and themes, Stories and tests); this is the order to apply them. How the code, its accessibility, its stories and its copy are written is in the `adire-react`, `adire-accessibility`, `adire-stories` and `adire-writing` skills.
 
-1. **Pick the tier.** One element → `registry/base/`. Built from other components → `registry/components/`. Shared internals used by two or more components → a `*-shared.tsx` file in `registry/components/`.
-2. **Write the file** kebab-case (`search-input.tsx`), named per the `adire-naming` skill. Native `button` / `a` / `input` first, keyboard and screen reader before looks. Style only with theme tokens; write class names out in full, and put maps more than one component uses in `registry/lib/scales.ts`. No `"use client"` unless it needs hooks, context or browser APIs.
-3. **Write the story beside it** (`search-input.stories.tsx`): `Default` first, variation stories above the Accessibility divider, `play` tests for behavior below it, a doc comment on every story.
-4. **Add two entries to `registry.json`**: the component and `<name>-story`, copying an existing pair. List every `@adire/…` item it imports in `registryDependencies`, and nothing it doesn't — the registry tests fail either way.
-5. **Firebase twin**: a change to `data-table`, `data-grid`, `pagination` or `paged-shared` (or their stories) is made to the `-firebase` twin in the same commit; see AGENTS.md, Data Store.
-6. **Check**: `pnpm build` (rebuilds `r/`), then `pnpm verify`. Commit the rebuilt `r/` files with the change.
-7. **Docs**: update `docs/` only if users set it up or rely on it.
+1. Pick the tier: a component that renders one element goes in `registry/base/`, one built from others in `registry/components/`. Internals shared by two or more components go in a `*-shared.tsx` file in `registry/components/`.
+2. Read a similar component and `registry/lib/scales.ts`, and reuse their word sets and class maps.
+3. Write the kebab-case file. Give the root and each part a `data-slot`, take a `ref`, export every type the props use, and style with theme tokens only. Add `"use client"` only where AGENTS.md allows it.
+4. Write the story beside it. Add a `.test.ts` beside it when the component has logic outside rendering.
+5. Add two items to `registry.json`, copying an existing pair: the component (`registry:ui`) and `<name>-story` (`registry:item`). List in `registryDependencies` every `@adire/…` item the file imports, and nothing else.
+6. For `data-table`, `data-grid`, `pagination` or `paged-shared`, make the same change in the `-firebase` twin and its story.
+7. Run `pnpm build`, then `pnpm verify`. For faster feedback while working, run `pnpm exec vitest run --project unit` or `--project integrity`.
+8. Update `docs/components.md` when users set the component up differently or rely on what changed.
+9. Add a changeset and commit with the `adire-workflow` skill, keeping the file, its story, its registry entries and the rebuilt `r/` files together.

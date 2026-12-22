@@ -1,14 +1,14 @@
 /* Theme: template — a working neutral to start your own from.
 
-   Install it, copy it to a name of your own, switch to it with npx adire theme <name>,
-   then change values. It runs
-   as-is: a gray app with the library's full behavior, so every edit shows up
-   immediately instead of arriving all at once at the end.
+   Install and activate it with `npx adire theme template`, copy the file to a name
+   of your own, switch to the copy with `npx adire theme <name>`, then change values.
+   It runs as-is: a gray app with the library's full behavior, so every edit shows
+   up immediately instead of arriving all at once at the end.
 
    Change things in this order — each group is independent, and the first two do
    most of the work:
 
-     1. SEEDS       twelve numbers, below. They decide roundness, density, type
+     1. SEEDS       the numbers below. They decide roundness, density, type
                     size and rhythm, depth and speed. This is what makes two themes
                     read as different products rather than different palettes.
      2. RAMPS       primary, secondary and base, 11 steps each. Your brand.

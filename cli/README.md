@@ -1,52 +1,178 @@
-# adire
+# adire CLI
 
-The command-line tool for [Adire UI](https://github.com/Timonwa/adire-ui), a themeable React component library for Tailwind CSS v4. It sets Adire up in your app and copies each component into your project as source you own.
+Sets up Adire UI in a React app and copies its components into your project as source you own.
+
+[Adire UI](https://github.com/Timonwa/adire-ui) is a themeable React component library for Tailwind CSS v4. This package is its command-line tool: it installs components, their helpers and their npm dependencies, and keeps track of what you installed in `adire.json`.
+
+## Prerequisites
+
+- Node.js 22 or later.
+- A React app. The components install as TypeScript (`.tsx`) files.
+- Tailwind CSS v4, or a Vite, React Router, TanStack Start, Next.js or Astro starter that `init` can add it to.
+
+`npx` downloads and runs the CLI, so there's nothing to install. It works with npm, pnpm, Yarn and Bun.
+
+## Quickstart
+
+Set Adire up in your app's folder:
 
 ```bash
 npx adire init
+```
+
+`init` asks which theme to use, lists every file it will create or change, and asks once before writing. Then add a component and everything it needs:
+
+```bash
 npx adire add button
 ```
 
-There's nothing to install first: `npx` downloads and runs it. It needs Node.js 22 or later, a React app with TypeScript, and works with npm, pnpm, yarn or bun.
+It names what it added and how many other items came with it.
 
 ## Commands
 
-| Command                                    | What it does                                                                                                                                                       |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `adire init`                               | Sets Adire up: asks for a theme, adds Tailwind CSS v4, React or an `@/` alias if missing, adds Adire's stylesheet to yours, sets up dark mode, writes `adire.json` |
-| `adire add <items...>`                     | Installs components with everything they need, and their npm dependencies once                                                                                     |
-| `adire remove <items...>`                  | Uninstalls components, keeping files other installed components still use                                                                                          |
-| `adire theme [name]`                       | Switches the active theme, or lists the themes                                                                                                                     |
-| `adire list`                               | Shows what's installed, its version, and whether it's up to date                                                                                                   |
-| `adire diff [items...]`                    | Shows line by line how your copies differ from Adire's current version                                                                                             |
-| `adire check [theme\|contrast] [files...]` | Checks your themes: every variable declared, and contrast at WCAG AA in light and dark                                                                             |
-| `adire build [manifest] [--release <x>]`   | For people working on Adire itself: builds the registry files                                                                                                      |
+Every command that changes files lists the changes first and asks once. Without a terminal, such as in CI, it stops and tells you to pass `--yes`.
 
-Commands that change files show every change first and ask once. These options apply to them:
+### `adire init`
 
-| Option             | Effect                                                 |
-| ------------------ | ------------------------------------------------------ |
-| `-y`, `--yes`      | apply without asking, for scripts and CI               |
-| `--dry-run`        | only show what would change                            |
-| `--overwrite`      | replace files that differ from Adire's (`add`, `init`) |
-| `--theme <name>`   | pick the theme without being asked (`init`)            |
-| `--registry <url>` | install from another registry: a URL or a folder       |
+Sets Adire up in the project. It installs Adire's stylesheets and one theme, puts the dark-mode script where it runs before the page paints, adds one import to your stylesheet, and writes `adire.json`. Run it again and it adds only what's missing.
 
-`ADIRE_REGISTRY` sets the registry for every command, like `--registry`. `adire init` records the registry it used in `adire.json`, so later commands use it without the option.
+### `adire add <items...>`
+
+Installs one or more items, with every item they depend on, and adds the npm packages they need that your `package.json` doesn't list yet. Name an item by its registry name, such as `button` or `data-table`; `button` and `@adire/button` are the same item.
+
+### `adire remove <items...>`
+
+Deletes the items' files and removes them from `adire.json`. It keeps any file that another installed item still uses, and refuses to remove an item another installed item depends on, naming which one. It marks any file you've edited, and then its prompt defaults to no. It leaves npm packages alone, since other code may use them. The stylesheets and themes can't be removed: switch themes with `adire theme`.
+
+### `adire theme [name]`
+
+With no name, lists the themes and marks the active one. With a name, makes that theme active: it installs the theme's file if it's missing, changes the theme line in Adire's `styles.css`, and updates `adire.json`. A theme you made yourself in `adire/themes/` counts as a theme.
+
+### `adire list`
+
+Shows each installed item, the version it was installed from, and its state: up to date, a newer version available, files missing, or different from Adire's current copy.
+
+### `adire diff [items...]`
+
+Shows, line by line, how your copies differ from Adire's current version: your lines marked `-`, Adire's marked `+`. With no items, it compares everything installed.
+
+### `adire check [theme|contrast] [files...]`
+
+Checks theme files. `theme` checks that every variable Adire needs is declared. `contrast` checks text and controls against WCAG AA in light and dark. Where the theme has a high-contrast block, it also checks 7:1 for text and 4.5:1 for controls. With neither, it runs both. With no files, it checks every theme in your project's `adire/themes/`, without reporting a variable the theme reads that your own stylesheets declare, such as a font. It exits with code 1 when a check fails.
+
+### `adire build [manifest]`
+
+For people working on Adire itself. Builds the registry files from a manifest, `registry.json` by default, into `r/`.
+
+## Options
+
+| Option                  | Commands                                         | Effect                                                                             |
+| ----------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `--theme <name>`        | `init`                                           | Installs this theme without asking. Without a terminal, `init` uses `lilac`.       |
+| `-y`, `--yes`           | `init`, `add`, `remove`, `theme`                 | Applies the changes without asking.                                                |
+| `--dry-run`             | `init`, `add`, `remove`, `theme`                 | Lists the changes and writes nothing.                                              |
+| `--overwrite`           | `init`, `add`                                    | Replaces files that differ from Adire's current version.                           |
+| `--registry <location>` | `init`, `add`, `remove`, `theme`, `list`, `diff` | Reads items from another registry: a URL, or a folder on disk.                     |
+| `-o`, `--output <dir>`  | `build`                                          | Writes the registry files to this folder instead of `r/`.                          |
+| `--release <version>`   | `build`                                          | Writes into `<output>/<version>/` and records the version in the registry's index. |
+| `-h`, `--help`          | any                                              | Shows the help.                                                                    |
+| `-v`, `--version`       | any                                              | Shows the CLI's version.                                                           |
+
+## Registry and environment
+
+The CLI reads items from a registry: a URL, or a folder holding a built registry. It picks the first of these that's set:
+
+1. The `--registry` option.
+2. The `ADIRE_REGISTRY` environment variable.
+3. The `registry` field in `adire.json`.
+4. The default, `https://raw.githubusercontent.com/Timonwa/adire-ui/main/r`.
+
+`init` saves any registry other than the default in `adire.json`, so later commands use it without the option. A folder is saved as an absolute path.
+
+| Variable         | Required | What it's for                                                    |
+| ---------------- | -------- | ---------------------------------------------------------------- |
+| `ADIRE_REGISTRY` | No       | The registry every command reads from, the same as `--registry`. |
+
+## What `init` detects
+
+`init` reads the project before it changes anything:
+
+- **Framework:** Next.js, Astro, TanStack Start, React Router or Vite, from `package.json`.
+- **Package manager:** the `packageManager` field, then the lock file, then whichever one ran the CLI, with npm as the fallback.
+- **Import alias:** from `paths` in `tsconfig.json` or `jsconfig.json`, or `imports` in `package.json`, preferring `@/`, then `~/`, then `#/`.
+- **Tailwind CSS version**, and the stylesheets that import it. When several do, `init` asks which is your app's main one.
+- **Workspace:** a `pnpm-workspace.yaml` or a `workspaces` field, and the package that holds your shared UI.
+
+In a single app, it fills in what a fresh starter lacks:
+
+- Tailwind CSS v4, with the framework's plugin and a stylesheet that imports it, in a Vite, React Router, TanStack Start, Next.js or Astro project.
+- React's integration in an Astro project.
+- An `@/*` alias in `tsconfig.json` when there is none, and the setting that makes Vite read it.
+
+The dark-mode script goes where it runs before the first paint. In an app rendered on the server, such as a React Router or TanStack Start app, `init` adds `<ThemeScript />` to the root layout's `<head>`. In an app rendered only in the browser, such as a Vite app, it copies `adire-mode.js` into `public/` and loads it from `index.html`. Anything `init` can't edit safely, it lists at the end under "Left for you to do".
+
+`init` stops when it can't find or add React, Tailwind CSS v4 or an import alias, and says which is missing.
 
 ## What it writes
 
-- **`adire.json`** at your app's root (or in the shared UI package of a monorepo): your theme, where files go, how they're imported, and each installed item's version.
-- **`adire/`** beside your app's stylesheet: Adire's stylesheets and your themes.
-- **`ui/base/`, `ui/components/` and `lib/utils/`** under your source folder: the components and helpers, imported as `@/ui/...` and `@/lib/...`.
-- **One line in your stylesheet**, right after Tailwind's import: `@import "./adire/styles.css";`.
+In a single app with an `@/*` alias pointing at `src/`, `init` and `add` write:
 
-Files you've edited are never replaced unless you pass `--overwrite`.
+- **`adire.json`** at the project's root.
+- **`src/adire/`**, the folder beside your stylesheet: Adire's stylesheets and your themes.
+- **`src/ui/base/`** and **`src/ui/components/`**: the components, imported as `@/ui/base/...` and `@/ui/components/...`.
+- **`src/lib/utils/`**: helpers such as `cn`, imported as `@/lib/utils/...`.
+- **One line in your stylesheet**, after Tailwind's import: `@import "./adire/styles.css";`.
 
-## Learn more
+This is the `adire.json` that `init` and `add button` wrote in a Vite app, from the default registry:
 
-The guides cover setup, theming and every component: [Getting started](https://github.com/Timonwa/adire-ui/blob/main/docs/getting-started.md), [Theming](https://github.com/Timonwa/adire-ui/blob/main/docs/theming.md), [Components](https://github.com/Timonwa/adire-ui/blob/main/docs/components.md).
+```json
+{
+  "theme": "lilac",
+  "stylesheet": "src/index.css",
+  "styles": "src/adire",
+  "ui": {
+    "dir": "src/ui",
+    "import": "@/ui"
+  },
+  "lib": {
+    "dir": "src/lib",
+    "import": "@/lib"
+  },
+  "installed": {
+    "button": "unreleased",
+    "cn": "unreleased",
+    "link": "unreleased",
+    "scales": "unreleased",
+    "spinner": "unreleased",
+    "styles": "unreleased",
+    "theme-lilac": "unreleased",
+    "theme-mode-script": "unreleased"
+  }
+}
+```
+
+| Field        | What it holds                                                                                                         |
+| ------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `theme`      | The active theme. The CLI writes it into the theme line of Adire's `styles.css` whenever it writes that file.         |
+| `stylesheet` | Your app's stylesheet, which imports Adire's, relative to `adire.json`.                                               |
+| `styles`     | The folder holding Adire's stylesheets and themes.                                                                    |
+| `ui`         | Where components go (`dir`) and the path code imports them from (`import`).                                           |
+| `lib`        | The same for helpers, which install into `<dir>/utils/`.                                                              |
+| `registry`   | The registry to install from. Present only when it isn't the default.                                                 |
+| `installed`  | Each installed item and the registry version it came from: `unreleased` when the registry records no release version. |
+
+## In a monorepo
+
+Run `init` in the app. Everything Adire installs goes into the workspace's shared UI package, which `adire.json` sits in. `init` picks the package named `ui` (or `@scope/ui`), or kept in a folder named `ui`, and asks when several fit. It adds `./base/*`, `./components/*` and `./lib/*` to the package's `exports`, so apps import components by the package's name. Dark mode is set up in the app you ran `init` from.
+
+Run `add`, `remove`, `theme`, `list` and `diff` from the app, the workspace root or the UI package; they find the package's `adire.json`. npm dependencies go into the UI package, with your package manager's workspace command.
+
+## What it never overwrites
+
+- **A file that differs from Adire's current version.** `init` and `add` keep it, list it under "Keep", and replace it only with `--overwrite`.
+- **Your stylesheet.** `init` only adds lines to it: Adire's import, Tailwind's when it sets Tailwind up, and in a monorepo an `@source` line for the UI package's folder.
+- **A theme file that's already installed.** `adire theme` writes a theme's file only when it's missing.
 
 ## License
 
-MIT
+[MIT](LICENSE)

@@ -1,18 +1,24 @@
 ---
 name: adire-naming
-description: Name or rename anything in Adire — props, callbacks, booleans, tokens, files, registry items — by the agreed standard, and rename without leaving callers behind. Use when naming something new or renaming an existing name.
+description: Name something new in Adire, or rename something, by the agreed standard without leaving callers behind. Use when naming or renaming a prop, callback, type, token, data-slot, file or registry item.
 ---
 
 # Name or rename
 
-**The standard** is in AGENTS.md, Naming Conventions. The short version: value callbacks are `onValueChange` (native inputs keep `onChange`); boolean props are bare words (`disabled`, `loading`); a show/hide prop is named for the change from its default; returned state uses `is` / `has` / `can`; text props end in `Label`; ramps are `--color-<family>-<step>`, roles are plain words, tones run `-strong`, `-soft`, `-text`. The general standard is the `naming` skill.
+The standard is in AGENTS.md under Naming.
 
-**Before picking a token or class name**, check it doesn't collide with Tailwind's own: the gray ramp is `base`, not `neutral`, because a `--color-neutral-*` ramp would replace Tailwind's `neutral` palette in every app's classes.
+**Name something new:**
 
-**Renaming:**
+1. Find the closest existing name for the same idea with `git grep -n` and follow its pattern: `onValueChange` for value callbacks, bare booleans, `*Label` for text, `is`, `has` or `can` for returned state.
+2. For a token or utility class, check that it doesn't collide with one of Tailwind's names; that collision is why the gray ramp is `base`.
+3. For a component, the `data-slot` is the export name in kebab-case and each part's slot is `<component>-<part>`, written out in full.
 
-1. Find every use: `git grep -n <name>` across `registry`, `cli`, `docs`, `.storybook`, `tests`, `registry-firebase`.
-2. Change the declaration, the default, every read, every caller, and the stories (args, argTypes, descriptions, comments). For an inverted boolean (`showX` → `hideX`), flip the default and the logic too.
-3. Mirror it in the Firebase twin when the component has one.
-4. Let `pnpm typecheck` find the callers you missed, then `pnpm build` and `pnpm verify`.
-5. Update AGENTS.md and the docs if the name appears there.
+**Rename:**
+
+1. Find every use with `git grep -n <name>` across `registry`, `registry.json`, `registry-firebase`, `cli`, `docs`, `.storybook` and `tests`.
+2. Change the declaration, its default, every read and every caller, and the stories: args, `argTypes`, descriptions and comments.
+3. For an inverted boolean (`showX` to `hideX`), flip the default and the logic along with the name.
+4. Make the same rename in the `-firebase` twin when the component has one.
+5. Run `pnpm typecheck` to catch missed callers, then `pnpm build` and `pnpm verify`.
+6. Update AGENTS.md, the docs and `registry-firebase/README.md` wherever the old name appears.
+7. A renamed prop, token or slot breaks apps that use it: add a changeset with a minor bump and say what to rename, with the `adire-workflow` skill.

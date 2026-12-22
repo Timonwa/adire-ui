@@ -17,8 +17,8 @@ export type { LinkVariant };
  * The component receives `href`. Routers differ: Next.js's link takes `href` as it
  * is, while one that takes `to` — for example React Router's — needs a two-line
  * wrapper that passes one as the other.
- * At your app's root, not in this file: installing anything that renders Link
- * reinstalls this file, and a router set here would go with it. A plain `<a>` to an
+ * At your app's root, not in this file: `adire add --overwrite` restores this file,
+ * and a router set here would go with it. A plain `<a>` to an
  * internal route costs a full page reload; offsite destinations use ExternalLink.
  */
 const LinkComponentContext = createContext<ElementType>("a");

@@ -1,27 +1,23 @@
 ---
 name: Feature or component request
-about: Suggest a new component, a new prop, or an improvement
+about: Suggest a new component, prop or CLI behavior
 title: "[FEATURE] "
 labels: enhancement
 assignees: ""
 ---
 
-## What you want
+## What you need
 
 The component, prop or behavior, in a sentence or two.
 
-## The problem it solves
+## Why you need it
 
-What you are building, and why the library does not cover it today.
+What you're building, and what Adire can't do for it today.
 
-## Proposed API
+## How it could work
 
-How it should be used — the props, and a short example if you have one.
+The props or command you'd expect, with a short example if you have one.
 
-## Alternatives considered
+## What you use now
 
-What you use instead today, and other approaches you weighed.
-
-## Additional context
-
-Mockups, links to other libraries that do this well, anything else.
+Any workaround you've tried.

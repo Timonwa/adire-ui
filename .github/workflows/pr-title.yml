@@ -19,7 +19,7 @@ jobs:
       pull-requests: read
       statuses: write
     steps:
-      # A squash merge makes the title the commit message, and the changelog is built from those.
+      # PRs merge with a merge commit that carries the title, so titles keep the history readable.
       - uses: amannn/action-semantic-pull-request@48f256284bd46cdaab1048c3721360e808335d50 # v6.1.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
