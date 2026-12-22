@@ -28,7 +28,7 @@ Usage:
                             check your themes: every variable declared, contrast at WCAG AA
 
 For maintainers:
-  npx adire build [manifest] [--output r] [--release <version>]
+  npx adire build [manifest] [--output r]
                             build the registry files from a manifest (default registry.json)
 
 Options for init and add:
@@ -65,7 +65,6 @@ export async function runCli(
       help: { type: "boolean", short: "h" },
       version: { type: "boolean", short: "v" },
       output: { type: "string", short: "o" },
-      release: { type: "string" },
       theme: { type: "string" },
       preset: { type: "string" },
       name: { type: "string" },
@@ -83,7 +82,7 @@ export async function runCli(
     return { code: 0, output: HELP };
   }
   if (command === "build") {
-    return runBuild(positionals[1], values.output, values.release);
+    return runBuild(positionals[1], values.output);
   }
   if (command === "init") {
     const code = await runInit(
@@ -180,17 +179,12 @@ export async function runCli(
   };
 }
 
-function runBuild(
-  manifest: unknown,
-  output: unknown,
-  release: unknown,
-): CliResult {
+function runBuild(manifest: unknown, output: unknown): CliResult {
   try {
     const result = buildRegistry({
       root: process.cwd(),
       manifest: typeof manifest === "string" ? manifest : "registry.json",
       output: typeof output === "string" ? output : "r",
-      ...(typeof release === "string" ? { release } : {}),
     });
     return {
       code: 0,

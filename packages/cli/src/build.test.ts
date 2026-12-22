@@ -98,22 +98,37 @@ describe("buildRegistry", () => {
     expect(existsSync(join(root, "r/firebase/table.json"))).toBe(true);
   });
 
-  it("writes a release into its own folder and records the version", () => {
+  it("records the version of the package.json nearest the manifest", () => {
+    const root = makeRegistry({
+      ...sources,
+      "package.json": JSON.stringify({ version: "0.2.0" }),
+      "registry.json": manifest([item("button")]),
+      "firebase/registry.json": manifest([item("button")]),
+    });
+    buildRegistry({ root, manifest: "registry.json", output: "r" });
+    expect(readJson(join(root, "r/registry.json"))).toMatchObject({
+      version: "0.2.0",
+    });
+    /* A manifest in a sub-folder takes the package's version too. */
+    buildRegistry({
+      root,
+      manifest: "firebase/registry.json",
+      output: "r/firebase",
+    });
+    expect(readJson(join(root, "r/firebase/registry.json"))).toMatchObject({
+      version: "0.2.0",
+    });
+  });
+
+  it("records no version when the registry has no package.json", () => {
     const root = makeRegistry({
       ...sources,
       "registry.json": manifest([item("button")]),
     });
-    const result = buildRegistry({
-      root,
-      manifest: "registry.json",
-      output: "r",
-      release: "0.2.0",
-    });
-    expect(result.outputDir).toBe("r/0.2.0");
-    expect(readJson(join(root, "r/0.2.0/registry.json"))).toMatchObject({
-      version: "0.2.0",
-    });
-    expect(existsSync(join(root, "r/0.2.0/button.json"))).toBe(true);
+    buildRegistry({ root, manifest: "registry.json", output: "r" });
+    expect(readJson(join(root, "r/registry.json"))).not.toHaveProperty(
+      "version",
+    );
   });
 
   it("writes nothing when the manifest has problems", () => {

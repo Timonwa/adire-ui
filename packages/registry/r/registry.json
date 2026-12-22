@@ -1,6 +1,7 @@
 {
   "name": "adire",
   "homepage": "https://github.com/Timonwa/adire-ui",
+  "version": "0.0.0",
   "items": [
     {
       "name": "css",
