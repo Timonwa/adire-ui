@@ -598,7 +598,7 @@
         "$value": "{color.primary.100}"
       },
       "subtle": {
-        "$value": "{color.primary.50}"
+        "$value": "{color.base.100}"
       },
       "inset": {
         "$value": "{color.primary.200}"

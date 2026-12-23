@@ -170,7 +170,8 @@
 
   /* Surfaces. */
   --bg: var(--color-primary-100);
-  --bg-subtle: var(--color-primary-50);
+  /* A step down from raised surfaces: primary-50 was too close to them to show. */
+  --bg-subtle: var(--color-base-100);
   /* One step further from the page than --bg-subtle, so a filled table
 	   header still reads apart from a striped row. Lighter in dark mode. */
   --bg-inset: var(--color-primary-200);
