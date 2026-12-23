@@ -576,7 +576,9 @@ export const DisabledActionsTakeFocusButDoNotRun: Story = {
     await userEvent.keyboard("{Enter}");
     await userEvent.click(unpublish);
     await expect(onUnpublish).not.toHaveBeenCalled();
-    await expect(canvas.getByRole("menu")).toBeVisible();
+    /* Still open. Waited for: WebKit starts the menu's fade-in late, so it can sit at
+       opacity 0 for a moment after opening, which reads as hidden. */
+    await waitFor(() => expect(canvas.getByRole("menu")).toBeVisible());
     await userEvent.keyboard("{ArrowDown}");
     await expect(
       canvas.getByRole("menuitem", { name: "Archive" }),
