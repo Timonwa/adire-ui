@@ -216,6 +216,74 @@ describe("planSetup", () => {
     );
   });
 
+  const changedFiles = (dir: string, pending: PendingFiles) =>
+    Object.fromEntries(
+      pending.changes().map((c) => [
+        c.path
+          .slice(dir.length + 1)
+          .split(sep)
+          .join("/"),
+        c.content,
+      ]),
+    );
+  const tanstackStart = (files: Record<string, string>) =>
+    makeProject({
+      "package.json": JSON.stringify({
+        dependencies: { "@tanstack/react-start": "1", react: "19" },
+      }),
+      "vite.config.ts": `import { defineConfig } from 'vite'\nexport default defineConfig({\n  plugins: [tanstackStart()],\n})\n`,
+      "tsconfig.json": `{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }`,
+      ...files,
+    });
+
+  it("adds Tailwind to the stylesheet TanStack Start loads with ?url, without importing it again", () => {
+    const root = `import { createRootRoute } from '@tanstack/react-router'\n\nimport appCss from '../styles.css?url'\n\nexport const Route = createRootRoute({})\n`;
+    const dir = tanstackStart({
+      "src/routes/__root.tsx": root,
+      "src/styles.css": "body { margin: 0; }\n",
+    });
+    const pending = new PendingFiles();
+    const result = planSetup(detectProject(dir), pending);
+    const changed = changedFiles(dir, pending);
+    expect(result.stylesheets).toEqual([join(dir, "src/styles.css")]);
+    expect(changed["src/styles.css"]).toBe(
+      `@import "tailwindcss";\n\nbody { margin: 0; }\n`,
+    );
+    expect(changed["src/routes/__root.tsx"]).toBeUndefined();
+    expect(pending.read(join(dir, "src/routes/__root.tsx"))).toBe(root);
+  });
+
+  it("imports a new stylesheet by its path from the importing file's folder", () => {
+    const dir = tanstackStart({
+      "src/routes/__root.tsx": `import { createRootRoute } from '@tanstack/react-router'\n\nexport const Route = createRootRoute({})\n`,
+    });
+    const pending = new PendingFiles();
+    planSetup(detectProject(dir), pending);
+    const changed = changedFiles(dir, pending);
+    expect(changed["src/styles.css"]).toBe(`@import "tailwindcss";\n`);
+    expect(changed["src/routes/__root.tsx"]).toContain(
+      `import "../styles.css";`,
+    );
+    expect(changed["src/routes/__root.tsx"]).not.toContain(
+      `import "./styles.css";`,
+    );
+  });
+
+  it("keeps a new stylesheet's import beside a Vite entry in the same folder", () => {
+    const vite = makeProject({
+      "package.json": JSON.stringify({
+        dependencies: { react: "19", vite: "8" },
+      }),
+      "tsconfig.json": `{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }`,
+      "src/main.tsx": `import App from './App.tsx'\n`,
+    });
+    const vitePending = new PendingFiles();
+    planSetup(detectProject(vite), vitePending);
+    expect(changedFiles(vite, vitePending)["src/main.tsx"]).toBe(
+      `import App from './App.tsx'\nimport "./index.css";\n`,
+    );
+  });
+
   it("changes nothing in a project that has everything", () => {
     const ready = makeProject({
       "package.json": JSON.stringify({

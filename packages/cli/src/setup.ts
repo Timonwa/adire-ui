@@ -171,8 +171,9 @@ function addTailwindStylesheet(
     .map((path) => join(project.dir, path))
     .find((path) => pending.read(path) !== null);
   const source = file ? (pending.read(file) ?? "") : null;
+  /* A side-effect import, or a default or named one with a query, as TanStack Start's `import appCss from "../styles.css?url"`. */
   const imported = source?.match(
-    /^import\s+["'](\.\.?\/[^"']+\.css)["'];?/m,
+    /^import\s+(?:[^"';]+?\s+from\s+)?["'](\.\.?\/[^"'?]+\.css)(?:\?[^"']*)?["'];?/m,
   )?.[1];
   if (file && imported) {
     const stylesheet = join(file, "..", imported);
@@ -187,8 +188,7 @@ function addTailwindStylesheet(
   if (pending.read(stylesheet) === null)
     pending.write(stylesheet, `${TAILWIND_IMPORT}\n`);
   if (file && source !== null) {
-    const path = `./${host.fallback.split("/").pop()}`;
-    const importLine = `import "${path}";`;
+    const importLine = `import "${toCssPath(file, stylesheet)}";`;
     pending.write(file, insertAfterImports(source, importLine));
   }
   return stylesheet;
