@@ -104,19 +104,38 @@ function WithFooter({
   );
 }
 
-/* A press on the backdrop, on the side of the screen the drawer doesn't cover: a click
-   with no coordinates lands at 0,0, which is inside a drawer at the left. */
+/* A press on the backdrop as a person makes it: once the drawer has finished sliding in
+   (fully on screen, and not moved between two frames), on the side away from its edge. */
 async function clickBackdrop(panel: HTMLElement) {
-  await waitFor(() =>
-    expect(panel.getBoundingClientRect().left).toBeGreaterThanOrEqual(0),
+  const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+  await waitFor(
+    async () => {
+      const before = panel.getBoundingClientRect();
+      await frame();
+      await frame();
+      const box = panel.getBoundingClientRect();
+      expect([box.left, box.top]).toEqual([before.left, before.top]);
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.top).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(window.innerWidth);
+      expect(box.bottom).toBeLessThanOrEqual(window.innerHeight);
+    },
+    { timeout: 3000 },
   );
   const box = panel.getBoundingClientRect();
-  const clientX = box.left > 0 ? 4 : window.innerWidth - 4;
-  await userEvent.pointer({
-    keys: "[MouseLeft]",
-    target: panel,
-    coords: { clientX, clientY: box.top + box.height / 2 },
-  });
+  const edge = panel.dataset.edge;
+  /* start and end are logical: start is the left in left to right, the right in right to left. */
+  const isOnLeft = (edge === "start") !== panel.matches(":dir(rtl)");
+  const coords =
+    edge === "top"
+      ? { clientX: window.innerWidth / 2, clientY: window.innerHeight - 4 }
+      : edge === "bottom"
+        ? { clientX: window.innerWidth / 2, clientY: 4 }
+        : {
+            clientX: isOnLeft ? window.innerWidth - 4 : 4,
+            clientY: box.top + box.height / 2,
+          };
+  await userEvent.pointer({ keys: "[MouseLeft]", target: panel, coords });
 }
 
 const meta = {
@@ -443,10 +462,11 @@ export const BackdropIgnoresStrayClicks: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Details" }));
     const panel = await canvas.findByRole("dialog");
     await clickBackdrop(panel);
-    await waitFor(() => expect(panel).toBeVisible());
-    await waitFor(() =>
-      expect(canvas.getByRole("button", { name: "Close" })).toBeVisible(),
-    );
+    /* Still open after the time a close would take: a closing drawer stays visible while
+       it slides out, so visibility alone can't tell staying open from leaving. */
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await expect(panel).toHaveAttribute("open");
+    await expect(canvas.getByRole("button", { name: "Close" })).toBeVisible();
   },
 };
 
