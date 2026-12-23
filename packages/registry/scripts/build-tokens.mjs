@@ -215,7 +215,7 @@ for (const file of readdirSync(THEMES).sort()) {
   for (const [tokenName, value] of darkPairs) complete.set(tokenName, value);
 
   const tokens = {
-    $description: `Adire UI — the ${name} theme. Generated from styles/themes/${file}; edit the CSS, not this. Each set is complete, so light and dark can each be a mode.`,
+    $description: `Adire UI — the ${name} theme. Generated from themes/${file} and its style in styles/; edit the CSS, not this. Each set is complete, so light and dark can each be a mode.`,
     light: build(lightPairs, lightValues),
     dark: build([...complete], darkValues),
   };

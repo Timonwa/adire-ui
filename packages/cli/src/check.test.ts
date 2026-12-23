@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -333,6 +333,38 @@ describe("runCheck", () => {
       ),
     ).toBe(1);
     expect(noList.logs[0]).toContain("theme-variables.json is missing");
+  });
+
+  it("tells the user to reinstall an item that exists and ships theme-variables.json", async () => {
+    const manifest = JSON.parse(
+      readFileSync(
+        join(import.meta.dirname, "../../registry/registry.json"),
+        "utf8",
+      ),
+    ) as { items: { name: string; files?: { path: string }[] }[] };
+    const ships = (name: string | undefined) =>
+      manifest.items.some(
+        (item) =>
+          item.name === name &&
+          (item.files ?? []).some((file) =>
+            file.path.endsWith("/theme-variables.json"),
+          ),
+      );
+
+    const { io, logs } = makeIo();
+    await runCheck(
+      {
+        cwd: write({ "themes/x.css": theme() }),
+        kind: "theme",
+        paths: ["themes/x.css"],
+      },
+      io,
+    );
+    const named = /npx adire add (\S+) --overwrite/.exec(logs[0] ?? "")?.[1];
+    expect(named).toBeDefined();
+    expect(ships(named)).toBe(true);
+    // A name the manifest lacks fails the same check.
+    expect(ships("styles")).toBe(false);
   });
 });
 
