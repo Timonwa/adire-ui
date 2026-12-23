@@ -150,6 +150,25 @@ export async function fetchItem(
   };
 }
 
+/** An item's props, stories, word sets or tokens from the registry's docs/ folder; null for a registry built without them. */
+export async function fetchDocs(
+  base: string,
+  name: string,
+): Promise<Record<string, unknown> | null> {
+  const location = locate(base, toItemId(name)).replace(
+    /([/\\])([^/\\]+\.json)$/,
+    "$1docs$1$2",
+  );
+  try {
+    const value = await readJson(location);
+    return isRecord(value) ? value : null;
+  } catch (error) {
+    if (error instanceof RegistryError && error.message.startsWith("Not found"))
+      return null;
+    throw error;
+  }
+}
+
 /** The items and everything they depend on, each once, dependencies before the items that need them. */
 export async function resolveItems(
   base: string,

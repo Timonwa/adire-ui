@@ -1,6 +1,6 @@
 # AGENTS.md: the CLI
 
-This package is the `adire` CLI, published to npm: TypeScript with no runtime dependencies, built into `dist/`. It installs from the registry in `packages/registry/r` on GitHub's `main` branch by default. The rules are in the root [AGENTS.md](../../AGENTS.md), and the steps for a change are in the `adire-cli` skill. [README.md](README.md) documents the commands for users.
+This package is the `adire` CLI, published to npm: TypeScript with no runtime dependencies, built into `dist/`. It installs from the registry in `packages/registry/r` on GitHub's `release` branch by default, and `adire mcp` serves the same registry to AI coding tools. The rules are in the root [AGENTS.md](../../AGENTS.md), and the steps for a change are in the `adire-cli` skill. [README.md](README.md) documents the commands for users.
 
 Run these from the repo root:
 

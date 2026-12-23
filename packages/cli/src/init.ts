@@ -19,6 +19,7 @@ import {
   detectSourceAlias,
 } from "./detect.js";
 import { isClientOnly, planDarkMode } from "./dark-mode.js";
+import { planMcpConfig } from "./mcp-config.js";
 import { PendingFiles, planSetup } from "./setup.js";
 import { type FileChange, type InstallPlan, planInstall } from "./install.js";
 import {
@@ -180,11 +181,14 @@ async function init(options: InitOptions, io: Io): Promise<number> {
       };
   for (const change of darkMode.writes)
     pending.write(change.path, change.content);
+  /* The tools' project files sit where the editor opens: the workspace root in a monorepo. */
+  const mcp = planMcpConfig(project.workspace?.root ?? project.dir, pending);
   plan.writes.push(...pending.changes());
   plan.dependencies.push(...setup.dependencies);
   const manual = [
     ...setup.manual,
     ...(darkMode.manual ? [darkMode.manual] : []),
+    ...mcp.manual,
   ];
   const configWrite = configChange(layout.root, config);
   if (configWrite.content !== configWrite.before) plan.writes.push(configWrite);
@@ -223,8 +227,12 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     }
   }
   if (presetWrite) warnContrast(presetWrite.path, io);
+  const tools =
+    mcp.added.length > 0
+      ? `\n\nAdire's MCP server is set up for ${mcp.added.join(" and ")}, so it can look up components, props and tokens.`
+      : "\n\nUsing an AI coding tool? Add npx -y adire mcp as an MCP server, so it can look up components, props and tokens.";
   io.log(
-    `Adire is set up with the ${theme} theme. Add components with: npx adire add button${manual.length > 0 ? `\n\nLeft for you to do:\n${manual.map((step) => `  - ${step}`).join("\n")}` : ""}`,
+    `Adire is set up with the ${theme} theme. Add components with: npx adire add button${tools}${manual.length > 0 ? `\n\nLeft for you to do:\n${manual.map((step) => `  - ${step}`).join("\n")}` : ""}`,
   );
   return 0;
 }

@@ -207,6 +207,24 @@ describe("runInit", () => {
     expect(existsSync(join(app, "src/app/adire/themes/river.css"))).toBe(false);
   });
 
+  it("adds Adire's MCP server for the AI tools the project uses, and suggests it otherwise", async () => {
+    const app = nextApp({ ".vscode/settings.json": "{}" });
+    const { io, logs } = makeIo();
+    expect(await runInit({ cwd: app, registry, yes: true }, io)).toBe(0);
+    expect(JSON.parse(read(app, ".vscode/mcp.json"))).toEqual({
+      servers: {
+        adire: { type: "stdio", command: "npx", args: ["-y", "adire", "mcp"] },
+      },
+    });
+    expect(logs.at(-1)).toContain("MCP server is set up for VS Code");
+
+    const plain = nextApp();
+    const quiet = makeIo();
+    await runInit({ cwd: plain, registry, yes: true }, quiet.io);
+    expect(existsSync(join(plain, ".mcp.json"))).toBe(false);
+    expect(quiet.logs.at(-1)).toContain("npx -y adire mcp");
+  });
+
   it("rejects a theme that doesn't exist", async () => {
     const { io, logs } = makeIo();
     const app = nextApp();
