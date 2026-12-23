@@ -93,7 +93,7 @@ When `modes` leaves out the reader's saved choice, such as `system` on a toggle 
 It comes in two variants, for two places:
 
 - `variant="segmented"`, the default, shows every mode at once as a radio group, for a settings page. Arrow keys move between the modes.
-- `variant="button"` is one icon button that cycles through the modes, sized for a header. Its icon shows the current mode, and `showLabel` adds the mode's name beside it.
+- `variant="button"` is one icon button that cycles through the modes, sized for a header. Its icon shows the current mode, and `showLabel` adds the mode's name beside it. With `showNextMode`, it shows the mode a press switches to instead and is named for that action, such as "Switch to Dark", for a menu where the control reads as what it does.
 
 To keep the mode yourself, pass `mode` and `onModeChange` together; TypeScript refuses one without the other. Rendered with neither and outside `ThemeModeProvider`, it throws an error that says so. Without the provider, keep the choice in state and apply each new one with `applyMode` from `theme-script`. This switch starts from the saved choice, which `readStoredMode()` reads from `localStorage`, so render it only in the browser:
 
@@ -126,6 +126,7 @@ These props shape the toggle:
 | `modes`          | `["light", "dark", "system"]` | The modes on offer, in the order the button cycles through them. Pass `["light", "dark"]` to leave out system. |
 | `variant`        | `"segmented"`                 | `segmented` or `button`.                                                                                       |
 | `showLabel`      | `false`                       | Shows the mode's name beside the icon, on `button` only.                                                       |
+| `showNextMode`   | `false`                       | Shows and names the mode a press switches to, not the current one, on `button` only.                           |
 | `label`          | `"Theme"`                     | The group's accessible name.                                                                                   |
 | `showGroupLabel` | `false`                       | Shows `label` as a visible legend on `segmented`.                                                              |
 | `labels`         | `Light`, `Dark`, `System`     | The name of each mode, as `{ light, dark, system }`. Pass any of them to translate it.                         |
