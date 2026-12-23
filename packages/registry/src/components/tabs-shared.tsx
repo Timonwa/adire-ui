@@ -6,17 +6,16 @@ export type TabsTone = Tone;
 export type TabsSize = Size;
 export type TabsOrientation = "horizontal" | "vertical";
 
-const TONES: Record<TabsTone, { selected: string; indicator: string }> = {
-  primary: { selected: "text-accent-text", indicator: "border-accent" },
-  secondary: {
-    selected: "text-secondary-text",
-    indicator: "border-secondary",
-  },
-  neutral: { selected: "text-text", indicator: "border-border-strong" },
-  success: { selected: "text-success-text", indicator: "border-success" },
-  warning: { selected: "text-warning-text", indicator: "border-warning" },
-  danger: { selected: "text-danger-text", indicator: "border-danger" },
-  info: { selected: "text-info-text", indicator: "border-info" },
+/* The selected tab's text stays the heading color in every tone; the tone colors the
+   underline, so a row of tabs never competes with the page's accent. */
+const INDICATORS: Record<TabsTone, string> = {
+  primary: "border-accent",
+  secondary: "border-secondary",
+  neutral: "border-border-strong",
+  success: "border-success",
+  warning: "border-warning",
+  danger: "border-danger",
+  info: "border-info",
 };
 
 export const TAB_SIZES: Record<
@@ -24,7 +23,7 @@ export const TAB_SIZES: Record<
   { tab: string; icon: string; panel: string }
 > = {
   xs: { tab: "px-2 py-1.5 text-xs", icon: "[&_svg]:size-3", panel: "pt-2" },
-  sm: { tab: "px-2.5 py-2 text-xs", icon: "[&_svg]:size-3.5", panel: "pt-2.5" },
+  sm: { tab: "px-4 py-2 text-xs", icon: "[&_svg]:size-3.5", panel: "pt-2.5" },
   md: { tab: "px-3 py-2.5 text-sm", icon: "[&_svg]:size-4", panel: "pt-3" },
   lg: { tab: "px-3.5 py-3 text-sm", icon: "[&_svg]:size-4", panel: "pt-3.5" },
   xl: { tab: "px-4 py-3 text-base", icon: "[&_svg]:size-5", panel: "pt-4" },
@@ -70,7 +69,6 @@ export function getTabClasses({
   fullWidth = false,
 }: TabsAxes & { selected: boolean }) {
   const vertical = orientation === "vertical";
-  const tones = TONES[tone];
   const sizes = TAB_SIZES[size];
 
   return cn(
@@ -82,7 +80,7 @@ export function getTabClasses({
       ? "-me-px rounded-s-md border-e-2 text-start"
       : "-mb-px rounded-t-md border-b-2",
     selected
-      ? cn("font-semibold", tones.selected, tones.indicator)
+      ? cn("font-medium text-heading", INDICATORS[tone])
       : cn(
           "border-transparent font-medium text-nav-item",
           /* :hover still matches a disabled tab, which would then look clickable. */
@@ -94,25 +92,6 @@ export function getTabClasses({
     !vertical && "shrink-0",
     sizes.tab,
     sizes.icon,
-  );
-}
-
-/**
- * Reserves the selected weight's width, so bolding the active tab does not shift
- * the ones after it. The ghost copy sets the box; the visible copy takes the
- * current weight.
- */
-export function TabLabel({ children }: { children: ReactNode }) {
-  return (
-    <span data-slot="tab-label" className="grid">
-      <span
-        aria-hidden="true"
-        className="invisible col-start-1 row-start-1 font-semibold"
-      >
-        {children}
-      </span>
-      <span className="col-start-1 row-start-1">{children}</span>
-    </span>
   );
 }
 

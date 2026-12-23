@@ -101,11 +101,9 @@ export const WithDisabledItem: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getAllByRole("link")).toHaveLength(3);
-    /* getAllByText: TabLabel renders a hidden ghost copy to reserve the bold
-		   width, so the label appears twice in the DOM but once to a screen reader. */
     const disabled = canvas
-      .getAllByText("Settings")[0]
-      ?.closest('[aria-disabled="true"]');
+      .getByText("Settings")
+      .closest('[aria-disabled="true"]');
     await expect(disabled).toBeTruthy();
 
     /* No hover fill, which would make it look clickable. Checked on the classes:

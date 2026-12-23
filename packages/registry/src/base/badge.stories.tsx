@@ -16,7 +16,7 @@ const meta = {
     variant: "soft",
     tone: "neutral",
     size: "md",
-    radius: "lg",
+    radius: "full",
     dot: false,
   },
   argTypes: {

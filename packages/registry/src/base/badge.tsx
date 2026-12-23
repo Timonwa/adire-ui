@@ -17,7 +17,7 @@ export type BadgeRadius = Radius;
 const SIZES: Record<BadgeSize, string> = {
   xs: "px-1.5 py-px text-2xs [&_svg]:size-2.5",
   sm: "px-2 py-0.5 text-xs [&_svg]:size-3",
-  md: "px-2.5 py-0.5 text-xs [&_svg]:size-3",
+  md: "px-2 py-0.5 text-xs [&_svg]:size-3",
   lg: "px-3 py-1 text-sm [&_svg]:size-3.5",
   xl: "px-3.5 py-1 text-base [&_svg]:size-4",
   "2xl": "px-4 py-1.5 text-lg [&_svg]:size-4.5",
@@ -38,7 +38,7 @@ export function Badge({
   variant = "soft",
   tone = "neutral",
   size = "md",
-  radius = "lg",
+  radius = "full",
   dot = false,
   className,
   children,
@@ -48,7 +48,7 @@ export function Badge({
     <span
       data-slot="badge"
       className={cn(
-        "inline-flex items-center gap-1 whitespace-nowrap font-medium tabular-nums",
+        "inline-flex items-center gap-1.5 whitespace-nowrap font-medium tabular-nums",
         LABEL_TONES[variant][tone],
         SIZES[size],
         RADII[radius],

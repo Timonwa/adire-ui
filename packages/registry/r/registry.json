@@ -1519,7 +1519,7 @@
       "name": "stepper",
       "type": "registry:ui",
       "title": "Stepper",
-      "description": "Progress through a flow: an ordered list of finished, current and upcoming steps, the current one marked aria-current=\"step\", every state announced in words so the tick and the ring are never the only cue. Horizontal or vertical, read-only by default; pass onStepChange or href and finished steps become controls and the list becomes a nav landmark.",
+      "description": "Progress through a flow: an ordered list of finished, current and upcoming steps, the current one marked aria-current=\"step\", every state announced in words so the tick and the ring are never the only cue. Horizontal or vertical, read-only by default; pass onStepChange or href and finished steps become controls and the list becomes a nav landmark. StepperList and StepperItem number steps that hold any content, such as a how-to's headings, paragraphs and code, with no progress state.",
       "registryDependencies": [
         "@adire/cn",
         "@adire/link",

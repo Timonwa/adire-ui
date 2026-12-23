@@ -6,16 +6,16 @@ export type SegmentedControlTone = Tone;
 export type SegmentedControlSize = Size;
 export type SegmentedControlRadius = Radius;
 
-/* Local: peer-checked: variants again, painting the selected segment from the state
-   of the radio behind it. */
+/* Local: peer-checked: variants again. The selected segment sits raised on the track,
+   and the tone colors its text. */
 const TONES: Record<SegmentedControlTone, string> = {
-  primary: "peer-checked:bg-accent peer-checked:text-on-accent",
-  secondary: "peer-checked:bg-secondary peer-checked:text-on-secondary",
-  neutral: "peer-checked:bg-neutral-tone peer-checked:text-on-neutral",
-  success: "peer-checked:bg-success peer-checked:text-on-success",
-  warning: "peer-checked:bg-warning peer-checked:text-on-warning",
-  danger: "peer-checked:bg-danger peer-checked:text-on-danger",
-  info: "peer-checked:bg-info peer-checked:text-on-info",
+  primary: "peer-checked:text-accent-text",
+  secondary: "peer-checked:text-secondary-text",
+  neutral: "peer-checked:text-heading",
+  success: "peer-checked:text-success-text",
+  warning: "peer-checked:text-warning-text",
+  danger: "peer-checked:text-danger-text",
+  info: "peer-checked:text-info-text",
 };
 
 const SIZES: Record<
@@ -26,13 +26,13 @@ const SIZES: Record<
     segment: "h-6 px-2 text-xs",
     icon: "[&_svg]:size-3",
     legend: "text-xs",
-    pad: "p-0.5",
+    pad: "p-1",
   },
   sm: {
     segment: "h-7 px-2.5 text-xs",
     icon: "[&_svg]:size-3.5",
     legend: "text-xs",
-    pad: "p-0.5",
+    pad: "p-1",
   },
   md: {
     segment: "h-9 px-3 text-sm",
@@ -183,7 +183,6 @@ export function SegmentedControl({
         data-slot="segmented-control-track"
         className={cn(
           "inline-flex gap-0.5 bg-neutral-soft",
-          "ring-1 ring-border-strong ring-inset",
           /* Scrolls rather than wraps — a track split over two lines reads as a
 					   layout bug. */
           "max-w-full overflow-x-auto scrollbar-none",
@@ -245,7 +244,7 @@ export function SegmentedControl({
                   /* Unselected only: hovering the selected segment would imply it
 									   can be activated again. */
                   "peer-not-checked:hover:bg-neutral-soft-hover peer-not-checked:hover:text-nav-item-hover",
-                  "peer-checked:shadow-1",
+                  "peer-checked:bg-surface-raised peer-checked:shadow-1",
                   /* Ring on the label — the radio itself is sr-only. */
                   "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-border-focus",
                   /* forced-colors drops the tone; borrow the system selection. */

@@ -11,13 +11,13 @@ export type SwitchSize = Size;
 /* Local: these are peer-checked: variants, painting the track only when the input
    behind them is on. A plain fill cannot express that. */
 const TONES: Record<SwitchTone, string> = {
-  primary: "peer-checked:border-accent peer-checked:bg-accent",
-  secondary: "peer-checked:border-secondary peer-checked:bg-secondary",
-  neutral: "peer-checked:border-neutral-tone peer-checked:bg-neutral-tone",
-  success: "peer-checked:border-success peer-checked:bg-success",
-  warning: "peer-checked:border-warning peer-checked:bg-warning",
-  danger: "peer-checked:border-danger peer-checked:bg-danger",
-  info: "peer-checked:border-info peer-checked:bg-info",
+  primary: "peer-checked:bg-accent",
+  secondary: "peer-checked:bg-secondary",
+  neutral: "peer-checked:bg-neutral-tone",
+  success: "peer-checked:bg-success",
+  warning: "peer-checked:bg-warning",
+  danger: "peer-checked:bg-danger",
+  info: "peer-checked:bg-info",
 };
 
 /* Thumb = track height − 4px; travel = track width − track height. */
@@ -153,8 +153,8 @@ export function Switch({
         data-slot="switch-track"
         aria-hidden="true"
         className={cn(
-          /* Off is an outline on a faint fill and on is a solid fill, so the state reads without comparing hues. */
-          "pointer-events-none absolute inset-0 rounded-full border border-border-strong bg-field transition-colors duration-base",
+          /* A solid track either way; the thumb's side says on or off, so the state never rests on hue. */
+          "pointer-events-none absolute inset-0 rounded-full bg-border-strong transition-colors duration-base",
           /* forced-colors strips background colors, so the drawn track needs
 					   a border to stay visible in High Contrast Mode. */
           "forced-colors:border forced-colors:border-[ButtonBorder]",
@@ -168,7 +168,7 @@ export function Switch({
         data-slot="switch-thumb"
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute start-0.5 top-0.5 rounded-full scale-75 bg-border-strong transition-[translate,scale,background-color] duration-base ease-out-expo peer-checked:scale-100 peer-checked:bg-surface-raised peer-checked:shadow-1",
+          "pointer-events-none absolute start-0.5 top-0.5 rounded-full bg-surface-raised shadow-1 transition-[translate] duration-base ease-out-expo",
           "forced-colors:border forced-colors:border-[ButtonBorder] forced-colors:bg-[ButtonFace]",
           sizes.thumb,
           sizes.travel,
