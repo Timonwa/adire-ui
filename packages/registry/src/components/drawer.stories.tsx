@@ -617,6 +617,13 @@ export const RightToLeft: Story = {
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");
     const canvas = within(canvasElement);
+    /* Closed, it waits off its own edge, so it slides in from the side it lands on:
+       the end edge is the left in right to left. */
+    const closed =
+      document.querySelector<HTMLDialogElement>("dialog[data-edge]")!;
+    await expect(getComputedStyle(closed).translate).toBe(
+      closed.dataset.edge === "start" ? "100%" : "-100%",
+    );
     await userEvent.click(canvas.getByRole("button", { name: "Details" }));
     const panel = await canvas.findByRole("dialog");
     await waitFor(() => {

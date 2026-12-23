@@ -18,6 +18,7 @@ import {
 import {
   FILL_TONES,
   FOCUS_RING,
+  SLIDER_SIZES,
   TARGET_FLOOR,
   type Size,
   type Tone,
@@ -28,17 +29,15 @@ export type RangeSliderTone = Tone;
 /** `[low, high]`, both inside `min`..`max`. */
 export type RangeSliderValue = [number, number];
 
-const SIZES: Record<
-  RangeSliderSize,
-  { track: string; thumb: string; summary: string }
-> = {
-  xs: { track: "h-1", thumb: "size-3.5", summary: "text-2xs" },
-  sm: { track: "h-1", thumb: "size-4", summary: "text-xs" },
-  md: { track: "h-1.5", thumb: "size-5", summary: "text-xs" },
-  lg: { track: "h-2", thumb: "size-5", summary: "text-sm" },
-  xl: { track: "h-2", thumb: "size-6", summary: "text-sm" },
-  "2xl": { track: "h-2.5", thumb: "size-7", summary: "text-base" },
-  "3xl": { track: "h-3", thumb: "size-8", summary: "text-base" },
+/* The track and thumb sizes come from SLIDER_SIZES, shared with Slider. */
+const SUMMARY_SIZES: Record<RangeSliderSize, string> = {
+  xs: "text-2xs",
+  sm: "text-xs",
+  md: "text-xs",
+  lg: "text-sm",
+  xl: "text-sm",
+  "2xl": "text-base",
+  "3xl": "text-base",
 };
 
 /* The thumb is a ring in the tone on the raised surface, so it reads against the fill. */
@@ -178,7 +177,6 @@ export function RangeSlider({
   const [low, high] = value;
   const span = Math.max(1, max - min);
   const resolvedStep = resolveRangeStep(min, max, step);
-  const sizes = SIZES[size];
 
   const toPercent = (amount: number) => ((amount - min) / span) * 100;
   const snap = (amount: number) =>
@@ -299,7 +297,7 @@ export function RangeSlider({
           "absolute top-1/2 -translate-y-1/2 touch-none rounded-full border-2 bg-surface-raised shadow-1 transition-transform",
           "ltr:-translate-x-1/2 rtl:translate-x-1/2",
           FOCUS_RING,
-          sizes.thumb,
+          "size-(--slider-thumb)",
           THUMB_TONES[tone],
           disabled
             ? "cursor-not-allowed"
@@ -315,7 +313,7 @@ export function RangeSlider({
       data-slot="range-slider"
       size={size}
       disabled={disabled}
-      className={cn("w-full", className)}
+      className={cn("w-full", SLIDER_SIZES[size], className)}
       {...props}
     >
       <output
@@ -324,7 +322,10 @@ export function RangeSlider({
         dir="auto"
         data-slot="range-slider-value"
         aria-live="off"
-        className={cn("block text-end tabular-nums text-muted", sizes.summary)}
+        className={cn(
+          "block text-end tabular-nums text-muted",
+          SUMMARY_SIZES[size],
+        )}
       >
         {formatValue(low)} – {formatValue(high)}
       </output>
@@ -347,14 +348,14 @@ export function RangeSlider({
           className={cn(
             "absolute inset-x-0 rounded-full bg-neutral-soft",
             "forced-colors:border forced-colors:border-[CanvasText]",
-            sizes.track,
+            "h-(--slider-track)",
           )}
         />
         <div
           data-slot="range-slider-fill"
           className={cn(
             "absolute rounded-full forced-colors:bg-[Highlight]",
-            sizes.track,
+            "h-(--slider-track)",
             FILL_TONES[tone],
           )}
           style={{

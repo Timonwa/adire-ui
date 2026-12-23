@@ -409,6 +409,22 @@ export const FILL_TONES: Record<Tone, string> = {
 };
 
 /**
+ * A slider's track height and thumb size per step, set as variables on its root: Slider's
+ * native range reads them in forms.css, RangeSlider's drawn track and thumbs in classes.
+ */
+export const SLIDER_SIZES: Record<Size, string> = {
+  xs: "[--slider-track:calc(var(--spacing)*1)] [--slider-thumb:calc(var(--spacing)*3.5)]",
+  sm: "[--slider-track:calc(var(--spacing)*1)] [--slider-thumb:calc(var(--spacing)*4)]",
+  md: "[--slider-track:calc(var(--spacing)*1.5)] [--slider-thumb:calc(var(--spacing)*5)]",
+  lg: "[--slider-track:calc(var(--spacing)*2)] [--slider-thumb:calc(var(--spacing)*5)]",
+  xl: "[--slider-track:calc(var(--spacing)*2)] [--slider-thumb:calc(var(--spacing)*6)]",
+  "2xl":
+    "[--slider-track:calc(var(--spacing)*2.5)] [--slider-thumb:calc(var(--spacing)*7)]",
+  "3xl":
+    "[--slider-track:calc(var(--spacing)*3)] [--slider-thumb:calc(var(--spacing)*8)]",
+};
+
+/**
  * The tone handed to a native control through `accent-color`, which is how a real
  * checkbox or radio is colored without redrawing it.
  */

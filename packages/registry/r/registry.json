@@ -1071,6 +1071,39 @@
       ]
     },
     {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "One value on a track that fills up to the thumb, such as a volume, a radius or an opacity. A native range, so the keys, form submission and what a screen reader says come from the browser; the fill is drawn from the value in the tone's color and starts at the end in right to left. Shares its track and thumb sizes with range-slider.",
+      "registryDependencies": [
+        "@adire/cn",
+        "@adire/label",
+        "@adire/number",
+        "@adire/scales"
+      ],
+      "files": [
+        {
+          "path": "src/components/slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slider-story",
+      "type": "registry:item",
+      "title": "Slider — Storybook story",
+      "description": "Optional: the Slider story with interaction tests, for projects that run Storybook.",
+      "registryDependencies": [
+        "@adire/slider"
+      ],
+      "files": [
+        {
+          "path": "src/components/slider.stories.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
       "name": "search-input",
       "type": "registry:ui",
       "title": "Search input",

@@ -153,9 +153,26 @@ describe("the generated token contract", () => {
         if ((THEME_TOKENS as readonly string[]).includes(name)) continue;
         /* Tailwind's own variables, which the theme does not own. */
         if (name.startsWith("--tw-")) continue;
+        /* The variables a slider sets for the native range in forms.css, not tokens. */
+        if (name.startsWith("--slider-")) continue;
         missing.push(`${name} (${path.replace("src/", "")})`);
       }
     }
     expect([...new Set(missing)]).toEqual([]);
+  });
+});
+
+describe("right-to-left selectors", () => {
+  /* A production build can rewrite :dir(rtl) into a list of right-to-left languages,
+     which a page that sets only dir="rtl" never matches: write the dir attribute. */
+  it("use the dir attribute, never :dir()", () => {
+    const uses = readdirSync("src/css")
+      .filter((file) => file.endsWith(".css"))
+      .filter((file) =>
+        readFileSync(join("src/css", file), "utf8")
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .includes(":dir("),
+      );
+    expect(uses).toEqual([]);
   });
 });
