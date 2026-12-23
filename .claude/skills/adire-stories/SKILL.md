@@ -61,7 +61,16 @@ Story copy is set in the world of adire cloth: dyers, indigo, patterns, palettes
 - A synthetic hover never triggers CSS `:hover`, so a hover `play` that passes proves nothing. Assert a hover style on the class name (`hover:bg-accent-strong`) or a computed style instead.
 - A simulated Escape doesn't fire a native `<dialog>`'s cancel. Close it the way the platform would and fire the event, as `ClosingSyncsStateAndReturnsFocus` in `dialog.stories.tsx` does: `dialog.close()` then `fireEvent(dialog, new Event("close"))`, then assert state and focus. Say in the doc comment that real key input was checked by hand.
 - To click something an overlay covers on purpose (proving the page behind is inert), pass `{ pointerEventsCheck: 0 }` and assert nothing changed.
-- Axe runs on every story at error level (`a11y: { test: "error" }` in `apps/storybook/.storybook/preview.tsx`). Fix the component; never turn a rule off or mark a story `todo`.
+- Axe runs on every story at error level (`a11y: { test: "error" }` in `apps/storybook/.storybook/preview.tsx`), in every pass in `.storybook/passes.ts`. Fix the component; never turn a rule off or mark a story `todo`.
+- A play test runs in every pass, so it holds in each. Where one can't by design (forced colors repaints author colors), check what holds there instead and say why in a comment: `OnAndOffReadApart` in `switch.stories.tsx` checks the thumb's place and size in every pass and the fills outside forced colors. A story about one mode pins it with `globals` (`globals: { style: "default" }`).
+
+## The RightToLeft story
+
+The last story in every file, below the divider, with `globals: { dir: "rtl" }` and a one-sentence doc comment. It proves what mirrors: compare `getBoundingClientRect()` of the parts (the thumb sits right of the track's middle when off, an `end` icon sits at the left) and press the horizontal arrows where the pattern reverses them. A component with nothing direction-specific asserts its text starts at the right. `RightToLeft` in `switch.stories.tsx` is the example; `stories.test.ts` checks every file has one.
+
+## Screen-reader tests
+
+`apps/storybook/tests/screen-reader/<component>.test.tsx` renders the file's stories with `composeStories` and the small `render` in `render.tsx`, starts Guidepup's virtual screen reader on the container, and asserts what it says: role, name, state, description, value (`switch.test.tsx`). It reads attributes, so it reads a story as it first renders; a state changed later through a DOM property, such as a checkbox's `checked`, stays with the play tests. `apps/storybook/tests/screen-reader-coverage.test.ts` checks every story file has one. They stay out of the story files because those ship to apps.
 
 ## Negative checks
 
@@ -86,7 +95,7 @@ Node-only checks over the registry itself, in `packages/registry/tests/` and the
 
 | File                               | Checks                                                                                                                                                                                                                                          |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `stories.test.ts`                  | every component has a story; the meta shape; title tier and group; `Default` first; a doc comment on each story; no hand-written ladder; behavior stories below the divider                                                                     |
+| `stories.test.ts`                  | every component has a story; the meta shape; title tier and group; `Default` first; a doc comment on each story; no hand-written ladder; behavior stories below the divider; a `RightToLeft` story in every file                                |
 | `registry.test.ts`                 | manifests and the tree agree; dependencies resolve both ways; `r/` matches the source; stylesheet and theme items; every used type exported and every word set named; the Firebase registry stays separate; `base/` never imports `components/` |
 | `slots.test.ts`                    | every exported component carries `data-slot="<kebab-name>"`; the `NO_SLOT` exceptions still exist; no slot built from a template                                                                                                                |
 | `classes.test.ts`                  | every themed class a component uses exists in compiled CSS; the token contract matches the theme                                                                                                                                                |
@@ -101,12 +110,13 @@ A component's story ships as its own optional item, `<name>-story` (`registry:it
 
 Each package runs its own Vitest projects:
 
-| Project            | Runs                                                            | Config                               | Environment |
-| ------------------ | --------------------------------------------------------------- | ------------------------------------ | ----------- |
-| `storybook`        | `packages/registry/src/**/*.stories.tsx`, with `play` and Axe   | `apps/storybook/vitest.config.ts`    | Chromium    |
-| `unit`             | `packages/registry/src/**/*.test.ts`                            | `apps/storybook/vitest.config.ts`    | Chromium    |
-| `storybook-styles` | `apps/storybook/tests/**/*.test.ts`: the Storybook style scopes | `apps/storybook/vitest.config.ts`    | Node        |
-| `integrity`        | `packages/registry/tests/**/*.test.ts`                          | `packages/registry/vitest.config.ts` | Node        |
-| `cli`              | `packages/cli/src/**/*.test.ts`                                 | `packages/cli/vitest.config.ts`      | Node        |
+| Project            | Runs                                                                                          | Config                               | Environment                                     |
+| ------------------ | --------------------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------- |
+| `storybook`        | `packages/registry/src/**/*.stories.tsx`, with `play` and Axe, in the pass `ADIRE_PASS` names | `apps/storybook/vitest.config.ts`    | Chromium, or WebKit or Firefox for their passes |
+| `screen-reader`    | `apps/storybook/tests/screen-reader/**/*.test.tsx`                                            | `apps/storybook/vitest.config.ts`    | Chromium                                        |
+| `unit`             | `packages/registry/src/**/*.test.ts`                                                          | `apps/storybook/vitest.config.ts`    | Chromium                                        |
+| `storybook-styles` | `apps/storybook/tests/**/*.test.ts`: the Storybook style scopes and screen-reader coverage    | `apps/storybook/vitest.config.ts`    | Node                                            |
+| `integrity`        | `packages/registry/tests/**/*.test.ts`                                                        | `packages/registry/vitest.config.ts` | Node                                            |
+| `cli`              | `packages/cli/src/**/*.test.ts`                                                               | `packages/cli/vitest.config.ts`      | Node                                            |
 
-`pnpm test` runs them all. Run one package with `pnpm --filter <package> test` (`adire`, `adire-ui` or `@adire/storybook`), or one browser project with `pnpm --filter @adire/storybook exec vitest run --project <name>`. After editing CSS, `pnpm build` first so the theme variables regenerate; `pnpm test` and `pnpm storybook` regenerate the Storybook style scopes themselves. Coverage (`pnpm test:coverage`) has thresholds in `apps/storybook/vitest.config.ts` that only ever rise; never lower them to pass, and never write a test only to raise the number.
+`pnpm test` runs them all, then the stories in every other pass (`pnpm test:passes`, or `pnpm test:passes rtl dark` for some). To work on one component, run its file in one pass: `ADIRE_PASS=rtl pnpm exec vitest run --project storybook <file>` from `apps/storybook`. Run one package with `pnpm --filter <package> test` (`adire`, `adire-ui` or `@adire/storybook`), or one browser project with `pnpm --filter @adire/storybook exec vitest run --project <name>`. After editing CSS, `pnpm build` first so the theme variables regenerate; `pnpm test` and `pnpm storybook` regenerate the Storybook style scopes themselves. Coverage (`pnpm test:coverage`) has thresholds in `apps/storybook/vitest.config.ts` that only ever rise; never lower them to pass, and never write a test only to raise the number.

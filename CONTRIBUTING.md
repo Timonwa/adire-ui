@@ -24,17 +24,38 @@ Storybook opens at `http://localhost:6006` with every component and story. The p
 
 Run `pnpm verify` before every commit. It runs these scripts in order and stops at the first failure, as CI does:
 
-| Script                | What it checks or does                                                                                                |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `pnpm typecheck`      | Type-checks every package                                                                                             |
-| `pnpm check:format`   | Checks formatting with Prettier; `pnpm format` fixes it                                                               |
-| `pnpm check:css`      | Compiles `index.css` and every theme with Tailwind                                                                    |
-| `pnpm check:theme`    | Runs `adire check theme`: every theme declares every variable                                                         |
-| `pnpm check:contrast` | Runs `adire check contrast`: every theme's color pairs pass WCAG AA                                                   |
-| `pnpm build`          | Builds the CLI, then the themes, the tokens, the theme variable list and the registry files in `packages/registry/r/` |
-| `pnpm test`           | Runs the CLI tests, the checks in `packages/registry/tests/`, the unit tests, and every story in a browser with Axe   |
+| Script                | What it checks or does                                                                                                                        |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm typecheck`      | Type-checks every package                                                                                                                     |
+| `pnpm check:format`   | Checks formatting with Prettier; `pnpm format` fixes it                                                                                       |
+| `pnpm check:css`      | Compiles `index.css` and every theme with Tailwind                                                                                            |
+| `pnpm check:theme`    | Runs `adire check theme`: every theme declares every variable                                                                                 |
+| `pnpm check:contrast` | Runs `adire check contrast`: every theme's color pairs pass WCAG AA                                                                           |
+| `pnpm build`          | Builds the CLI, then the themes, the tokens, the theme variable list and the registry files in `packages/registry/r/`                         |
+| `pnpm test`           | Runs the CLI tests, the checks in `packages/registry/tests/`, the unit tests, the screen-reader tests, and every story in every pass with Axe |
 
 `pnpm build` writes `r/`, `tokens/` and `src/css/themes/` in `packages/registry/`. Don't edit them by hand. Rebuild, then commit the result with the change that caused it. CI fails a pull request when they differ from a fresh build.
+
+## Check accessibility
+
+`pnpm test` runs every story in nine passes: light, dark, increased contrast in light and in dark, right-to-left, forced colors, the Compact style, WebKit and Firefox. Axe checks WCAG 2.2 AA in each. While you work on one component, run its stories in one pass:
+
+```bash
+cd apps/storybook
+ADIRE_PASS=rtl pnpm exec vitest run --project storybook ../../packages/registry/src/base/switch.stories.tsx
+```
+
+The pass names are in `apps/storybook/.storybook/passes.ts`. In Storybook, the toolbar's Mode, Direction and Style switches show a story the same way.
+
+Every component also needs:
+
+- A `RightToLeft` story, last in its file, that checks what mirrors from element positions and keys.
+- A test in `apps/storybook/tests/screen-reader/` that checks what a screen reader says for its stories.
+
+Two checks need a person to look:
+
+- **Forced colors, right-to-left, dark and Compact:** run `pnpm build-storybook`, then `pnpm --filter @adire/storybook gallery`, and open `apps/storybook/storybook-gallery/index.html`. It holds a screenshot of every story in each of those passes.
+- **A real screen reader:** run `npx @guidepup/setup` once to let your terminal control VoiceOver. Then run `pnpm --filter @adire/storybook screen-reader voiceover`, and read `apps/storybook/storybook-screen-reader/voiceover.md`. VoiceOver speaks and takes the keyboard while it runs. The Screen readers workflow in the Actions tab does the same with NVDA on Windows.
 
 ## Branch, commit and open a pull request
 

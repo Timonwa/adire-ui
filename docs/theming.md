@@ -119,7 +119,7 @@ npx adire check
 It runs two checks, and you can run either on its own:
 
 - `npx adire check theme` fails on a variable the theme leaves out, and on one it reads that nothing declares.
-- `npx adire check contrast` fails on a color pair below WCAG AA in light or dark: 4.5:1 for text and 3:1 for controls. For a theme with high-contrast values, it also measures those, at 7:1 for text and 4.5:1 for controls.
+- `npx adire check contrast` fails on a color pair below WCAG AA in light or dark: 4.5:1 for text and 3:1 for controls. It measures each pair components paint, such as text in a field, muted text on a selected row and a bar's fill on its track, not only text on the page. For a theme with high-contrast values, it also measures those, at 7:1 for text and 4.5:1 for controls.
 
 A passing theme prints one line per check:
 
@@ -130,7 +130,7 @@ indigo: contrast passes WCAG AA, light and dark, and high contrast (7:1 text, 4.
 
 The check reads your app's stylesheet and the stylesheets it imports, such as `overrides.css`, the way your app does. A variable the theme reads but your own stylesheet declares, such as a font, isn't reported, and contrast is measured with your overrides on top. Every variable Adire needs must still be in the theme file. To check particular files instead, pass their paths, such as `npx adire check src/app/adire/themes/indigo.css`.
 
-The check exits with an error when something fails, so you can run it in your own scripts or CI.
+The check exits with an error when something fails, so you can run it in your own scripts or CI. `npx adire init --preset` and `npx adire theme` run the contrast check on the theme they install and list any failing pair as a warning; the theme still installs, so you can fix its colors in your theme file afterward.
 
 ### Measure your own color pairs
 

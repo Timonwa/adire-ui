@@ -7,10 +7,16 @@ Run these from the repo root:
 ```bash
 pnpm storybook                           # every story at localhost:6006
 pnpm build-storybook                     # static build into storybook-static/
-pnpm --filter @adire/storybook test      # the storybook, unit and storybook-styles projects
-pnpm test:coverage                       # the same, with coverage thresholds
+pnpm --filter @adire/storybook test      # every project, then the stories in every other pass
+pnpm test:passes rtl                     # the stories in the passes named, or all but light
+pnpm test:coverage                       # every project once, with coverage thresholds
+pnpm --filter @adire/storybook gallery   # screenshots of every story in the passes a person checks
+pnpm --filter @adire/storybook screen-reader voiceover   # real VoiceOver through every story
 ```
 
-- `vitest.config.ts` here runs the browser tests for the registry: each story with its `play` and Axe (`storybook`), and the `*.test.ts` files in `packages/registry/src` (`unit`). `tests/` holds the Node check on the Storybook style scopes (`storybook-styles`).
+- `vitest.config.ts` here runs the browser tests for the registry: each story with its `play` and Axe (`storybook`), what the virtual screen reader says (`screen-reader`, `tests/screen-reader/`), and the `*.test.ts` files in `packages/registry/src` (`unit`). `tests/` also holds the Node checks (`storybook-styles`).
+- `ADIRE_PASS` picks the pass the `storybook` project runs in, from `.storybook/passes.ts`; `scripts/test-passes.mjs` runs the canary story, then each pass. One project read from the environment, not one per pass, because Storybook's Run tests button fails on two Storybook projects.
+- The toolbar's Mode, Direction and Style switches set `data-mode`, `dir` and `data-style` on `<html>`, as an app does; a pass sets their starting values.
+- `scripts/gallery.mjs` and `scripts/screen-reader.mjs` read `storybook-static/`, so run `pnpm build-storybook` first. The screen-reader script needs `npx @guidepup/setup` once per machine; the Screen readers workflow runs it with NVDA on Windows.
 - `scripts/build-storybook-themes.mjs` writes `.storybook/preview-themes.css` (gitignored) from `packages/registry/styles` before Storybook or its tests start.
 - The registry aliases (`@/ui`, `@/lib/utils/…`) are mapped in `.storybook/main.ts` and `vitest.config.ts`, as in `packages/registry/tsconfig.json`; a new `@/lib/utils/<file>` needs an entry in all three.

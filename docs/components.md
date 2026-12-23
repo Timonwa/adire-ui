@@ -345,14 +345,15 @@ The icons come from [Lucide](https://lucide.dev). [THIRD-PARTY-NOTICES.md](../TH
 
 ## Accessibility
 
-Every component is tested for accessibility as part of Adire's own test run:
+Every component meets WCAG 2.2 AA, and Adire's own test run checks it:
 
 - Anything you can select is a native `button`, `a` or `input`, so focus order, Enter and Space, and disabled states come from the browser.
 - Every interactive component has a story that operates it by keyboard alone, and those stories run as tests.
-- Axe checks every story, and a violation fails the run.
-- No state is shown by color alone, and the default theme's color pairs are checked for contrast in light, dark and high contrast. `npx adire check contrast` runs the same check on your own theme.
+- Every story runs in light and dark mode, with increased contrast, in forced colors (Windows' contrast themes), right to left, in the Compact style and in Chrome's, Safari's and Firefox's engines. Axe checks WCAG 2.2 AA in each, and a violation fails the run.
+- Every component has a test of what a screen reader says for it: its role, name, state and description.
+- No state is shown by color alone, and the default theme's color pairs are checked for contrast in light, dark and high contrast, including the pairs components paint inside fields, menus and selected rows. `npx adire check contrast` runs the same check on your own theme.
 
-Components lay out with start and end rather than left and right, so they follow the direction of a right-to-left page. Right-to-left pages aren't covered by the tests.
+Components lay out with start and end rather than left and right, and arrow keys follow the reading direction, so they work on a right-to-left page. Your app sets the direction and the language on `<html>`, with `dir="rtl"` and `lang`, as it sets the page's title and landmarks.
 
 ## See every component working
 

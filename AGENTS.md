@@ -17,7 +17,8 @@ pnpm check:format     # Prettier check; pnpm format writes
 pnpm check:css        # compile index.css and every theme with Tailwind
 pnpm check:theme      # every theme declares every variable (adire check theme)
 pnpm check:contrast   # every theme's color pairs pass WCAG AA (adire check contrast)
-pnpm test             # every package's Vitest projects: cli, integrity, storybook, unit, storybook-styles
+pnpm test             # every package's Vitest projects, then the stories in every pass
+pnpm test:passes      # the stories in every pass but light; name passes to run only those (pnpm test:passes rtl dark)
 pnpm serve:registry   # serve packages/registry/r at http://127.0.0.1:8765/r to test local changes
 pnpm changeset        # add a release note for this change
 pnpm verify           # every check above, the build, then the tests
@@ -118,9 +119,12 @@ These are Adire's naming decisions.
 - Stories are CSF3 with `satisfies Meta<…>`, `component` and `argTypes`, titled `Base/<Group>/<Name>` or `Components/<Group>/<Name>`. The groups are Disclosure, Display, Feedback, Forms, Navigation and Overlay.
 - The first story is `Default`, and every story has a doc comment. Variation stories sit above the `Accessibility` divider and `play`-only behavior stories below it. Use the `scales.ts` ladders (`SIZES`, `TONES`, `RADIUS_STEPS`) rather than writing steps out. `packages/registry/tests/stories.test.ts` checks these rules.
 - A component's story and its `-story` registry item ship in the same change.
+- Every story runs in every pass in `apps/storybook/.storybook/passes.ts`: light, dark, increased contrast in light and dark, right-to-left, forced colors, the Compact style, WebKit and Firefox. Axe checks WCAG 2.2 AA in each, and a canary story fails on purpose first, so a setup where Axe stops running can't pass. An assertion that can't hold in one pass by design checks what holds there instead, with a comment.
+- Every story file ends with a `RightToLeft` story below the divider that asserts what mirrors, from element positions and keys; `stories.test.ts` checks it.
+- Every story file has a screen-reader test in `apps/storybook/tests/screen-reader/`: what Guidepup's virtual screen reader says for its stories as they first render. It reads attributes, so state that changes later through a DOM property stays with the play tests.
 - Back each behavior test with a negative check, so a broken component can't pass.
 - `packages/registry/tests/registry.test.ts` checks that the manifest matches the tree and that `r/` is current. It also fails on a missing or extra dependency, and on an `index.css` import that doesn't install beside it.
-- The browser tests (stories and the registry's `*.test.ts`) and coverage run from `apps/storybook/vitest.config.ts`; the integrity checks from `packages/registry/vitest.config.ts`; the CLI's tests from `packages/cli/vitest.config.ts`.
+- The browser tests (stories, screen-reader tests and the registry's `*.test.ts`) and coverage run from `apps/storybook/vitest.config.ts`; the integrity checks from `packages/registry/vitest.config.ts`; the CLI's tests from `packages/cli/vitest.config.ts`.
 
 ## Firebase twins
 
