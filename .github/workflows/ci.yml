@@ -17,7 +17,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     permissions:
       contents: read
     steps:
@@ -25,8 +25,9 @@ jobs:
       # from the workspace, so it does not exist until this step has run.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      # The story tests run in a real browser.
-      - run: pnpm exec playwright install --with-deps chromium
+      # The story tests run in real browsers: Chromium for every mode, then WebKit and
+      # Firefox for their own passes (apps/storybook/.storybook/passes.ts).
+      - run: pnpm exec playwright install --with-deps chromium webkit firefox
       # Types, formatting, CSS, themes, contrast, the registry build and every test.
       - run: pnpm verify
       # Apps install from the committed r/, so a change that was not rebuilt ships stale files.

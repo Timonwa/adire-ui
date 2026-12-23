@@ -4,6 +4,8 @@ node_modules/
 apps/storybook/.storybook/preview-themes.css
 coverage/
 storybook-static/
+storybook-gallery/
+storybook-screen-reader/
 debug-storybook.log
 _private
 # Written by Vitest browser mode when a test fails

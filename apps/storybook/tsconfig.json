@@ -11,6 +11,7 @@
     "noEmit": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
     "paths": {
       "@/lib/utils/cn": ["../../packages/registry/src/lib/cn.ts"],
       "@/lib/utils/scales": ["../../packages/registry/src/lib/scales.ts"],
@@ -23,6 +24,7 @@
     ".storybook/**/*.ts",
     ".storybook/**/*.tsx",
     "tests/**/*.ts",
+    "canary/**/*.tsx",
     "vitest.config.ts"
   ]
 }

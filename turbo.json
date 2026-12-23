@@ -23,7 +23,11 @@
     "check:css": {},
     "check:theme": { "dependsOn": ["^build"] },
     "check:contrast": { "dependsOn": ["^build"] },
-    "test": { "dependsOn": ["^build", "build"], "outputs": [] },
+    "test": {
+      "dependsOn": ["^build", "build"],
+      "env": ["ADIRE_PASS"],
+      "outputs": []
+    },
     "test:coverage": { "dependsOn": ["^build"], "outputs": ["coverage/**"] },
     "storybook": { "cache": false, "persistent": true },
     "serve": { "cache": false, "persistent": true }
