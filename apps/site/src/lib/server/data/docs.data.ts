@@ -22,6 +22,8 @@ export interface DocsPageSource {
   file: string;
   title: string;
   description: string;
+  /** The description as plain text, for metadata, which can't show code. */
+  summary: string;
   /** Wide, with no On this page, as Fumadocs' `full` pages are. */
   full: boolean;
   /** The MDX after its frontmatter, for the compiler. */
@@ -136,6 +138,7 @@ function readPage(
     slug,
     file: `${folder}/${file}`,
     ...data,
+    summary: data.description.replace(/`/g, ""),
     body,
     markdown: toMarkdown(body),
     headings: getHeadings(body),

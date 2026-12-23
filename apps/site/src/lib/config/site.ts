@@ -1,4 +1,6 @@
 export const SITE_NAME = "Adire UI";
+export const SITE_DESCRIPTION =
+  "Accessible React components for Tailwind CSS v4 that install as source you own.";
 
 /* The site's address, for the sitemap, robots.txt and share links, with no trailing slash.
    Replace it with the domain once it's chosen. */

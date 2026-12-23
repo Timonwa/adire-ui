@@ -121,7 +121,12 @@ export function CopyPageMenu({
       separatorBefore: index === 0,
       groupLabel: "Ask about this page in",
       icon: assistant.icon,
-      label: <span className="font-medium text-heading">{assistant.name}</span>,
+      label: (
+        <MenuLine
+          title={assistant.name}
+          detail={`Ask ${assistant.name} about this page`}
+        />
+      ),
       onSelect: () => openAssistant(assistant.url),
     })),
   ];

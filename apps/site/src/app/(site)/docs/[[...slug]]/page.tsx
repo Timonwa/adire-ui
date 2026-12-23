@@ -1,0 +1,28 @@
+import type { Metadata } from "next";
+import { getDocsPageSource, listDocsSlugs } from "@/lib/server";
+import { DocsPageContent } from "@/components/docs/DocsPageContent";
+
+export const dynamicParams = false;
+
+/** One page per MDX file under content/docs, components included. */
+export function generateStaticParams() {
+  return listDocsSlugs().map((slug) => ({ slug: slug ? slug.split("/") : [] }));
+}
+
+async function readSlug(params: PageProps<"/docs/[[...slug]]">["params"]) {
+  const { slug = [] } = await params;
+  return slug.join("/");
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/docs/[[...slug]]">): Promise<Metadata> {
+  const source = getDocsPageSource(await readSlug(params));
+  return source ? { title: source.title, description: source.summary } : {};
+}
+
+export default async function DocsRoute({
+  params,
+}: PageProps<"/docs/[[...slug]]">) {
+  return <DocsPageContent slug={await readSlug(params)} />;
+}

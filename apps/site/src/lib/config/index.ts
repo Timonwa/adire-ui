@@ -3,6 +3,7 @@ export { CODE_THEME_OPTIONS } from "./code-theme";
 export { ROUTES } from "./routes";
 export {
   SITE_NAME,
+  SITE_DESCRIPTION,
   SITE_URL,
   NEW_TAB,
   GITHUB_URL,

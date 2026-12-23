@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { ThemeScript } from "@/ui/base/theme-script";
-import { Providers } from "./providers";
-import "./globals.css";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/config";
+import "@/styles/globals.css";
 
 // Themes load no fonts; the theme's font stacks read these variables.
 const geistSans = Geist({
@@ -15,10 +15,19 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// The italic accent word in the landing page's headings, as the design sets it.
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-accent",
+  subsets: ["latin"],
+  weight: "400",
+  style: "italic",
+});
+
 export const metadata: Metadata = {
-  title: "Adire UI",
-  description:
-    "Accessible React components for Tailwind CSS v4 that install as source you own.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  openGraph: { siteName: SITE_NAME, type: "website" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -26,14 +35,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // ThemeScript sets data-mode and color-scheme on <html> before React hydrates.
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
         <ThemeScript />
       </head>
       <body className="flex min-h-full flex-col bg-bg font-sans text-text">
-        <Providers>{children}</Providers>
+        {children}
       </body>
     </html>
   );
