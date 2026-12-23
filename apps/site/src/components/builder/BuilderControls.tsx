@@ -18,7 +18,7 @@ import {
   type SliderName,
 } from "@/lib/utils";
 import type { LockName } from "@/lib/types";
-import { Slider } from "@/ui/components/Slider";
+import { Slider } from "@/ui/components/slider";
 import { LockButton } from "./LockButton";
 import { Label } from "@/ui/base/label";
 
@@ -374,7 +374,6 @@ export function BuilderControls({
             return (
               <Slider
                 key={name}
-                id={`builder-${name}`}
                 className={ITEM}
                 label={label}
                 min={range.min}
