@@ -16,6 +16,7 @@ pnpm build            # the CLI, then the registry: themes, tokens, theme variab
 pnpm lint             # ESLint in the website
 pnpm typecheck        # tsc in every package
 pnpm check:format     # Prettier check; pnpm format writes
+pnpm check:quick      # formatting, lint and types: what the pre-push hook runs
 pnpm check:css        # compile index.css and every theme with Tailwind
 pnpm check:theme      # every theme declares every variable (adire check theme)
 pnpm check:contrast   # every theme's color pairs pass WCAG AA (adire check contrast)
@@ -27,7 +28,7 @@ pnpm changeset        # add a release note for this change
 pnpm verify           # every check above, the build, then the tests
 ```
 
-Run `pnpm verify` before every commit. After a change to `packages/registry/` or the CLI, run `pnpm build` and commit the rebuilt `src/css/themes/`, `r/` and `tokens/` in `packages/registry/` with that change; CI fails when they differ from the build.
+Before every commit, run `pnpm check:quick` and the tests for what you changed, such as one component's stories in the passes it touches; a pre-push hook in `.githooks/` runs `pnpm check:quick` again, and `pnpm install` turns it on. `pnpm verify` runs everything, every pass included, and CI runs the same on every pull request. After a change to `packages/registry/` or the CLI, run `pnpm build` and commit the rebuilt `src/css/themes/`, `r/` and `tokens/` in `packages/registry/` with that change; CI fails when they differ from the build.
 
 ## Structure
 
@@ -161,7 +162,7 @@ These are Adire's naming decisions.
 - Group a change into a few commits by purpose, never one per component. Keep each file whole in one commit, and a component with its story and registry entries.
 - Before grouping, run `git reset` and confirm `git diff --cached --name-only` prints nothing. Stage one group, show it, and commit only after the owner says yes.
 - A PR that changes `src/`, `styles/`, `themes/`, `registry.json` or `firebase/` in `packages/registry/`, or `packages/cli/src/`, adds a changeset (`pnpm changeset`); CI's `changeset` job checks it, and `pnpm changeset --empty` covers an internal-only change. Bump by semver: patch for a fix, minor for a feature, major for a breaking change, and minor instead of major while a package is below 1.0.
-- PR titles are Conventional Commits (`pr-title.yml`); bodies follow `.github/pull_request_template.md`. CI (`ci.yml`) runs `verify`, the committed-build check and the CLI tests on Windows.
+- PR titles are Conventional Commits (`pr-title.yml`); bodies follow `.github/pull_request_template.md`. CI (`ci.yml`) runs `verify` (every check, the build and every test once, with the canary), one `passes` job per extra pass side by side, the committed-build check and the CLI tests on Windows. `apps/storybook/tests/ci-passes.test.ts` fails when the `passes` matrix and `passes.ts` disagree.
 - Merge with a merge commit, `gh pr merge <n> --merge`, once CI passes and the branch is done. Never squash or rebase.
 - On `main`, `release.yml` opens a "chore(release): version packages" PR from the pending changesets. Merging it versions `adire-ui` (private, tagged `adire-ui@x.y.z`) and `adire` (published to npm through Trusted Publishing) separately. The version PR rebuilds `r/`, so the registry's index records the new `adire-ui` version, and a new `adire-ui` version moves the `release` branch to that commit. There are no per-release registry folders; from 1.0, each major gets its own. `scripts/release.mjs` publishes nothing while the CLI is still 0.0.0, so no push to `main` publishes before the first version PR merges.
 - When `release` moves, `release.yml` posts to the `VERCEL_SITE_DEPLOY_HOOK` secret (skipped while it's unset), so the website rebuilds and its demos show the new release.

@@ -1,0 +1,4 @@
+#!/bin/sh
+# The fast checks before a push; the tests and every pass run in CI on the pull request.
+# Skip it once with `git push --no-verify`.
+exec pnpm check:quick
