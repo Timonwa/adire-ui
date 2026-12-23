@@ -50,6 +50,7 @@ const meta = {
       control: "boolean",
       description: "Hides the value beside the label",
     },
+    end: { control: false, description: "Beside the value, such as a button" },
   },
   decorators: [
     (Story) => (
@@ -113,6 +114,34 @@ export const Sizes: Story = {
 /** The value beside the label left out, for a row that shows it elsewhere. */
 export const WithoutTheValue: Story = {
   args: { hideValue: true },
+};
+
+/** Something beside the value, here a button that keeps the depth from changing. */
+export const WithSomethingBesideTheValue: Story = {
+  args: {
+    end: (
+      <button type="button" aria-pressed="false">
+        Lock
+      </button>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const lock = canvas.getByRole("button", { name: "Lock" });
+    const value = canvasElement
+      .querySelector('[data-slot="slider-value"]')!
+      .getBoundingClientRect();
+    /* After the value in reading order, on the same line above the track. */
+    const box = lock.getBoundingClientRect();
+    if (lock.matches(":dir(rtl)")) {
+      await expect(box.right).toBeLessThanOrEqual(value.left);
+    } else {
+      await expect(box.left).toBeGreaterThanOrEqual(value.right);
+    }
+    await expect(box.bottom).toBeLessThanOrEqual(
+      canvas.getByRole("slider").getBoundingClientRect().top + 1,
+    );
+  },
 };
 
 /** Disabled: dimmed, and neither the keys nor a press move it. */
