@@ -34,7 +34,7 @@ Every command that changes files lists the changes first and asks once. Without 
 
 ### `adire init`
 
-Sets Adire up in the project. It installs Adire's stylesheets and the default theme, or writes your own theme from a theme builder preset with `--preset`. It puts the dark-mode script where it runs before the page paints, adds one import to your stylesheet, and writes `adire.json`. Run it again and it adds only what's missing.
+Sets Adire up in the project. It installs Adire's stylesheets and the default theme, or writes your own theme from a theme builder preset with `--preset`. A preset's theme is installed even when a color pair falls short of WCAG AA; `init` lists those pairs as a warning, for you to fix in the theme file. It puts the dark-mode script where it runs before the page paints, adds one import to your stylesheet, and writes `adire.json`. Run it again and it adds only what's missing.
 
 ### `adire add <items...>`
 
@@ -46,7 +46,7 @@ Deletes the items' files and removes them from `adire.json`. It keeps any file t
 
 ### `adire theme [name]`
 
-With no name, lists the themes in your `adire/themes/` folder and marks the active one, then lists the themes Adire ships that you haven't installed. With a name, makes that theme active: it changes the theme line in Adire's `index.css` and updates `adire.json`. Naming a theme Adire ships, such as `default` or `ember`, also installs its file if it's missing. To install a theme's file without switching to it, use `adire add theme-<name>`.
+With no name, lists the themes in your `adire/themes/` folder and marks the active one, then lists the themes Adire ships that you haven't installed. With a name, makes that theme active: it changes the theme line in Adire's `index.css` and updates `adire.json`. Naming a theme Adire ships, such as `default` or `ember`, also installs its file if it's missing. It then runs the contrast check on that theme and lists any failing color pair as a warning, without undoing the switch. To install a theme's file without switching to it, use `adire add theme-<name>`.
 
 ### `adire list`
 
@@ -58,7 +58,7 @@ Shows, line by line, how your copies differ from Adire's current version: your l
 
 ### `adire check [theme|contrast] [files...]`
 
-Checks theme files. `theme` checks that every variable Adire needs is declared. `contrast` checks text and controls against WCAG AA in light and dark. Where the theme has a high-contrast block, it also checks 7:1 for text and 4.5:1 for controls. With neither, it runs both. With no files, it checks every theme in your project's `adire/themes/`, without reporting a variable the theme reads that your own stylesheets declare, such as a font. It exits with code 1 when a check fails.
+Checks theme files. `theme` checks that every variable Adire needs is declared. `contrast` checks text and controls against WCAG AA in light and dark, including the pairs components paint inside fields, menus, selected rows and bar tracks. Where the theme has a high-contrast block, it also checks 7:1 for text and 4.5:1 for controls. With neither, it runs both. With no files, it checks every theme in your project's `adire/themes/`, without reporting a variable the theme reads that your own stylesheets declare, such as a font. It exits with code 1 when a check fails.
 
 ### `adire build [manifest]`
 

@@ -21,6 +21,8 @@ const config: StorybookConfig = {
     "../../../packages/registry/src/**/*.stories.@(ts|tsx)",
     "../../../packages/brand/src/**/*.stories.@(ts|tsx)",
     "./*.stories.@(ts|tsx)",
+    // The canary fails on purpose; only scripts/test-passes.mjs loads it.
+    ...(process.env.ADIRE_CANARY ? ["../canary/*.stories.tsx"] : []),
   ],
   addons: [
     "@storybook/addon-a11y",

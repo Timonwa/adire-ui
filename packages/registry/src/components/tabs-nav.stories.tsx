@@ -91,7 +91,10 @@ export const Default: Story = {
   },
 };
 
-/** A disabled entry is not a link at all — nothing to focus or activate. */
+/**
+ * A disabled entry is read as a disabled link, so a screen reader still learns it
+ * exists, but it has no address, takes no tab stop and does nothing when pressed.
+ */
 export const WithDisabledItem: Story = {
   args: {
     items: ITEMS.slice(0, 4).map((item, index) =>
@@ -100,11 +103,14 @@ export const WithDisabledItem: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getAllByRole("link")).toHaveLength(3);
-    const disabled = canvas
-      .getByText("Settings")
-      .closest('[aria-disabled="true"]');
-    await expect(disabled).toBeTruthy();
+    await expect(canvas.getAllByRole("link")).toHaveLength(4);
+    const disabled = canvas.getByRole("link", { name: "Settings" });
+    await expect(disabled).toHaveAttribute("aria-disabled", "true");
+    await expect(disabled).not.toHaveAttribute("href");
+    await expect(disabled).not.toHaveAttribute("tabindex");
+    await expect(
+      canvas.getByRole("link", { name: "Reviewers" }),
+    ).not.toHaveAttribute("aria-disabled");
 
     /* No hover fill, which would make it look clickable. Checked on the classes:
 		   a synthetic hover never matches :hover, so the painted color proves nothing. */
@@ -195,5 +201,26 @@ export const BadgeIsReadWithTheName: Story = {
     await expect(
       canvas.getByRole("link", { name: "Reviewers 2" }),
     ).toHaveAttribute("href", "/palettes/indigo-wax/reviewers");
+  },
+};
+
+/** In right-to-left the first link sits at the right, and the row runs leftward. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const [first, second, third] = canvas
+      .getAllByRole("link")
+      .map((link) => link.getBoundingClientRect().left);
+    await expect(first).toBeGreaterThan(second!);
+    await expect(second).toBeGreaterThan(third!);
+    const list = canvasElement
+      .querySelector('[data-slot="tabs-nav-list"]')!
+      .getBoundingClientRect();
+    await expect(
+      canvas.getByRole("link", { name: "Overview" }).getBoundingClientRect()
+        .right,
+    ).toBeCloseTo(list.right, 0);
   },
 };

@@ -1,11 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { ReactNode, Ref } from "react";
 import { IconButton } from "@/ui/base/icon-button";
 import { cn } from "@/lib/utils/cn";
 import { useMergedRefs } from "@/lib/utils/refs";
 import type { Tone } from "@/lib/utils/scales";
+import { LiveText } from "@/ui/components/live-shared";
 
 /* The tones a toast takes: one per kind of outcome. `satisfies` checks each one is a
    real tone. */
@@ -176,12 +183,17 @@ export interface ToasterProps {
  * The place toasts appear: one live region in the top layer, holding a stack of
  * them. Mount it once, near the root.
  *
- * Each toast is a `role="status"` in a `polite` region — not `alert`, which
- * interrupts whatever a screen reader is saying. Anything that must interrupt is an
- * error belonging in the page, next to the thing that failed, not in a corner that
- * disappears. Timers pause while the pointer is over the stack or focus is inside
- * it, so a toast cannot vanish mid-read or mid-tab, A toast with an `action` defaults to no
- * timer, so an undo stays available until dismissed; set its `duration` to override.
+ * Each toast is its own `role="status"`, polite, not `alert`, which interrupts whatever
+ * a screen reader is saying. Anything that must interrupt is an error belonging in the
+ * page, next to the thing that failed, not in a corner that disappears. Timers pause
+ * while the pointer is over the stack or focus is inside it, so a toast cannot vanish
+ * mid-read or mid-tab. A toast with an `action` defaults to no timer, so an undo stays
+ * available until dismissed; set its `duration` to override. A toast that closes with
+ * focus inside hands it to the next toast, or back to where it was before the stack.
+ *
+ * Timed toasts carry only what the reader may miss: anything they must act on takes an
+ * `action`. An app whose readers need more time passes `duration={0}`, or a longer one
+ * from a setting they choose (2.2.1).
  */
 export function Toaster({
   position = "bottom-end",
@@ -200,6 +212,24 @@ export function Toaster({
 
   const [paused, setPaused] = useState(false);
   const close = (id: string) => (onDismiss ? onDismiss(id) : dismiss(id));
+
+  /* Where focus was before it entered the stack, to go back to once the stack empties. */
+  const focusBefore = useRef<HTMLElement | null>(null);
+  /* Focus inside a toast that is leaving goes to the next toast's close button, or the
+     one before, or back where it came from, never to the page (2.4.3). */
+  const keepFocus = (leaving: HTMLElement) => {
+    const items = Array.from(
+      leaving.parentElement?.querySelectorAll<HTMLElement>(
+        '[data-slot="toast"]',
+      ) ?? [],
+    );
+    const index = items.indexOf(leaving);
+    const next = items[index + 1] ?? items[index - 1];
+    const target =
+      next?.querySelector<HTMLElement>("[data-toast-close]") ??
+      focusBefore.current;
+    if (target?.isConnected) target.focus();
+  };
 
   /* An open modal sits in the browser's top layer, above every z-index. As a popover the
 	   region joins that layer, and re-raising it on each toast lands it above the modal. */
@@ -227,18 +257,9 @@ export function Toaster({
   }, [shownIds]);
 
   if (shown.length === 0) {
-    /* The region stays mounted while empty: a live region announces changes to its
-		   contents, so it has to exist before the first toast arrives. */
-    return (
-      <div
-        ref={ref}
-        data-slot="toaster"
-        role="region"
-        aria-label={label}
-        aria-live="polite"
-        className="sr-only"
-      />
-    );
+    /* Each toast announces itself, so an empty stack needs no region: it stays an
+       unnamed box for the caller's ref, not an empty landmark in the reader's list. */
+    return <div ref={ref} data-slot="toaster" className="sr-only" />;
   }
 
   return (
@@ -248,10 +269,14 @@ export function Toaster({
       popover="manual"
       role="region"
       aria-label={label}
-      aria-live="polite"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
+      onFocusCapture={(event) => {
+        setPaused(true);
+        const from = event.relatedTarget;
+        if (from instanceof HTMLElement && !event.currentTarget.contains(from))
+          focusBefore.current = from;
+      }}
       onBlurCapture={() => setPaused(false)}
       className={cn(
         /* The popover UA sheet centers, frames and clips; every one is undone here. */
@@ -269,6 +294,7 @@ export function Toaster({
           paused={paused}
           closeLabel={closeLabel}
           onDismiss={close}
+          onLeaveWithFocus={keepFocus}
         />
       ))}
     </div>
@@ -281,12 +307,14 @@ function ToastItem({
   paused,
   closeLabel,
   onDismiss,
+  onLeaveWithFocus,
 }: {
   toast: Toast;
   duration: number;
   paused: boolean;
   closeLabel: string;
   onDismiss: (id: string) => void;
+  onLeaveWithFocus: (element: HTMLElement) => void;
 }) {
   const tone = item.tone ?? "neutral";
   /* No timer when the toast carries an action, so the action stays reachable. An
@@ -303,10 +331,22 @@ function ToastItem({
      onDismiss is read from a ref so the fallback timer starts once per exit. */
   const reported = useRef(false);
   const onDismissRef = useRef(onDismiss);
+  const onLeaveWithFocusRef = useRef(onLeaveWithFocus);
   useEffect(() => {
     onDismissRef.current = onDismiss;
+    onLeaveWithFocusRef.current = onLeaveWithFocus;
   });
   const id = item.id;
+
+  /* A layout cleanup runs before the toast leaves the page, while focus is still in it. */
+  const element = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = element.current;
+    return () => {
+      if (node?.contains(node.ownerDocument.activeElement))
+        onLeaveWithFocusRef.current(node);
+    };
+  }, []);
 
   /* The exit's fallback, as in @timonwa/react-hooks' useMountTransition: if the exit
      animation never runs, animationend never comes and the toast would never leave. */
@@ -333,6 +373,7 @@ function ToastItem({
   const isTitleOnly = !item.description && !item.action;
   return (
     <div
+      ref={element}
       role="status"
       data-slot="toast"
       /* The enter animation ends too, so the flag decides whether this is the exit. */
@@ -381,14 +422,21 @@ function ToastItem({
       </svg>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p data-slot="toast-title" className="font-semibold text-sm text-text">
-          {item.title}
-        </p>
-        {item.description && (
-          <p data-slot="toast-description" className="text-muted text-sm">
-            {item.description}
+        {/* Filled in after the toast mounts, so screen readers hear it; the stack
+            itself isn't live, so nothing is announced twice (4.1.3). */}
+        <LiveText>
+          <p
+            data-slot="toast-title"
+            className="font-semibold text-sm text-text"
+          >
+            {item.title}
           </p>
-        )}
+          {item.description && (
+            <p data-slot="toast-description" className="text-muted text-sm">
+              {item.description}
+            </p>
+          )}
+        </LiveText>
         {item.action && (
           <div data-slot="toast-actions" className="mt-1 flex gap-2">
             {item.action}
@@ -402,6 +450,7 @@ function ToastItem({
         tone="neutral"
         size="xs"
         onClick={() => onDismiss(item.id)}
+        data-toast-close=""
         className="shrink-0"
       >
         <svg

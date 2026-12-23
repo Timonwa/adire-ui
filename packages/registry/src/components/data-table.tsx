@@ -1,6 +1,12 @@
 "use client";
 
-import type { ComponentProps, ElementType, ReactNode, Ref } from "react";
+import type {
+  ComponentProps,
+  ElementType,
+  FocusEvent,
+  ReactNode,
+  Ref,
+} from "react";
 import { cn } from "@/lib/utils/cn";
 import {
   FOCUS_RING,
@@ -172,7 +178,10 @@ export interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
   loading?: boolean;
   loadingLabel?: string;
   empty?: ReactNode;
+  /** The empty state's title. Pass `empty` to replace the panel. */
   emptyLabel?: string;
+  /** The empty state's description. */
+  emptyDescriptionLabel?: string;
   /**
    * Pins the header row. Needs maxHeight: sticky positions against the nearest
    * scrolling ancestor, so without the table owning that scroll the header just
@@ -291,6 +300,7 @@ export function DataTable<Row>({
   loadingLabel = "Loading rows…",
   empty,
   emptyLabel = "No rows to show",
+  emptyDescriptionLabel = "Rows appear here once there is data.",
   stickyHeader = false,
   maxHeight,
   layout = "auto",
@@ -381,6 +391,7 @@ export function DataTable<Row>({
     rowsPerPage,
     onPageChange,
     onRowsPerPageChange,
+    rangeLabel,
   });
   const pageRows = paging.visible;
   const selectable = selectedIds !== undefined;
@@ -392,15 +403,25 @@ export function DataTable<Row>({
     pageRows.length > 0 && allIds.every((id) => selected.has(id));
   const someSelected = allIds.some((id) => selected.has(id));
 
+  /* Safari leaves a focused row behind the pinned header when the row is already inside
+     the scroll box, so the box scrolls it clear itself (2.4.11). */
+  const keepFocusClearOfHeader = (event: FocusEvent<HTMLDivElement>) => {
+    const region = event.currentTarget;
+    const row = event.target.closest("tbody tr, tfoot tr");
+    const header = region.querySelector("thead th");
+    if (!stickyHeader || !row || !header) return;
+    const hidden =
+      header.getBoundingClientRect().bottom - row.getBoundingClientRect().top;
+    if (hidden > 0) region.scrollTop -= hidden;
+  };
+
   /* With a list, loading and empty swap only the body: the toolbar and chips stay, so
 	   a search box never vanishes mid-typing. */
   const frame = (body: ReactNode) =>
     controls ? (
-      <section
-        data-slot="data-table-container"
-        aria-label={title ?? caption}
-        className="flex flex-col gap-3"
-      >
+      /* A div, not a named section: the scroll region inside is the table's one
+         landmark, and a second one with the same name is noise (1.3.1). */
+      <div data-slot="data-table-container" className="flex flex-col gap-3">
         {toolbar === undefined ? (
           <DataTableToolbar list={controls} title={title} titleAs={titleAs} />
         ) : (
@@ -413,7 +434,7 @@ export function DataTable<Row>({
         )}
         <DataTableAnnouncer list={controls} labels={labels} />
         {body}
-      </section>
+      </div>
     ) : (
       body
     );
@@ -433,7 +454,7 @@ export function DataTable<Row>({
           <EmptyState
             icon={EMPTY_ICON}
             title={emptyLabel}
-            description="Rows appear here once there is data."
+            description={emptyDescriptionLabel}
             live="polite"
           />
         ))
@@ -473,7 +494,12 @@ export function DataTable<Row>({
   );
 
   return frame(
-    <BusyWrap busy={busy} busyLabel={busyLabel} className="max-w-full">
+    <BusyWrap
+      busy={busy}
+      busyLabel={busyLabel}
+      announcement={paging.announcement}
+      className="max-w-full"
+    >
       {/* The rounded edge lives here rather than on the table: collapsed borders
 			    ignore border-radius, and the corners have to clip the header fill and the
 			    pagination bar as well as the rules. */}
@@ -493,6 +519,7 @@ export function DataTable<Row>({
           aria-label={caption}
           tabIndex={0}
           style={maxHeight ? { maxHeight } : undefined}
+          onFocus={keepFocusClearOfHeader}
           className={cn(
             "max-w-full overflow-x-auto",
             maxHeight && "overflow-y-auto",

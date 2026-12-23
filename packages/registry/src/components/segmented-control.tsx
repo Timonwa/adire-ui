@@ -247,8 +247,11 @@ export function SegmentedControl({
                   "peer-checked:bg-surface-raised peer-checked:shadow-1",
                   /* Ring on the label — the radio itself is sr-only. */
                   "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-border-focus",
-                  /* forced-colors drops the tone; borrow the system selection. */
-                  "peer-checked:forced-colors:bg-[Highlight] peer-checked:forced-colors:text-[HighlightText]",
+                  /* forced-colors drops the tone; borrow the system selection. Without
+                     forced-color-adjust: none the browser paints a Canvas backplate
+                     behind the HighlightText words, and they vanish; the ring then needs
+                     a system color of its own. */
+                  "peer-checked:forced-colors:bg-[Highlight] peer-checked:forced-colors:text-[HighlightText] peer-checked:forced-colors:forced-color-adjust-none forced-colors:peer-focus-visible:outline-[CanvasText]",
                   "peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
                   !disabled && !option.disabled && "cursor-pointer",
                   TONES[tone],

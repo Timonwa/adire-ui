@@ -546,7 +546,7 @@
     --link-hover: var(--accent-strong);
     --link-secondary: var(--secondary);
     --link-secondary-hover: var(--secondary-strong);
-    --muted: var(--color-base-700);
+    --muted: var(--color-base-800);
     --nav-item: var(--muted);
     --nav-item-current: var(--accent-strong);
     --nav-item-hover: var(--text);

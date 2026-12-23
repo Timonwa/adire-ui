@@ -250,8 +250,11 @@ export function Dialog({
                 variant={onConfirm ? "outline" : "solid"}
                 tone={onConfirm ? "neutral" : tone}
                 size={sizes.button}
-                disabled={busy}
-                onClick={onClose}
+                /* aria-disabled, so a focused Cancel keeps focus when the work starts (2.4.3). */
+                aria-disabled={busy || undefined}
+                onClick={() => {
+                  if (!busy) onClose();
+                }}
               >
                 {cancelLabel}
               </Button>

@@ -8,7 +8,7 @@ import { Skeleton } from "@/ui/base/skeleton";
 import { BusyWrap, type BusyProps } from "@/ui/components/busy-shared";
 import { cn } from "@/lib/utils/cn";
 import {
-  FOCUS_RING,
+  FOCUS_RING_INSET,
   GAP_PX,
   RADII,
   type Gap,
@@ -36,7 +36,10 @@ export interface Photo {
   /** Natural size. Required: the row partition is computed from the proportions. */
   width: number;
   height: number;
-  /** Shown over the foot of the tile on hover and focus. */
+  /**
+   * Shown over the foot of the tile: on hover and focus when the tile opens, and
+   * always when it doesn't, since then nothing on it takes focus.
+   */
   caption?: ReactNode;
   /** Wider sources for the browser to choose from. */
   srcSet?: { src: string; width: number; height: number }[];
@@ -81,7 +84,8 @@ export interface PhotoGridProps
   /**
    * A layer over each tile for your own controls. It ignores pointer events so the
    * tile stays openable; an interactive child opts back in with `pointer-events-auto`.
-   * Shown on hover and on focus over a scrim; `overlayVisible` holds it open.
+   * Shown on hover and on focus over a scrim; `overlayVisible` holds it open. Give
+   * each control a hit area of at least 24px (2.5.8): the tile under it is a target too.
    */
   renderOverlay?: (photo: Photo, index: number) => ReactNode;
   /** Bones in the same justified rows. */
@@ -198,14 +202,8 @@ export function PhotoGrid({
             render={{
               /* A picture with a caption and controls over it is a figure — and it has
 						   to be a flow element either way, since a span may hold no div. */
-              image: ({ alt, ...rest }, { photo, index }) => (
-                <figure
-                  data-slot="photo-grid-item"
-                  className={cn(
-                    "group relative m-0 size-full overflow-hidden",
-                    RADII[radius],
-                  )}
-                >
+              image: ({ alt, ...rest }, { photo, index }) => {
+                const image = (
                   <img
                     {...rest}
                     data-slot="photo-grid-image"
@@ -217,67 +215,87 @@ export function PhotoGrid({
                       photo.disabled && "opacity-50",
                     )}
                   />
-                  {photo.caption && (
-                    <figcaption
-                      data-slot="photo-grid-caption"
-                      className={cn(
-                        "pointer-events-none absolute inset-x-0 bottom-0 bg-media-scrim p-2 text-on-media text-xs",
-                        "transition-opacity duration-fast",
-                        overlayReveal(photo),
-                      )}
-                    >
-                      {photo.caption}
-                    </figcaption>
-                  )}
-                  {onPhotoClick && !photo.disabled && (
-                    /* A real button over the tile, so the gallery is walkable by Tab
-									   and openable by Enter. A pointer, not a zoom cursor: what `onPhotoClick`
-									   does is the caller's, and a route change is as valid an answer as
-									   a viewer. The image's alt carries the name; without one, its place does. */
-                    <button
-                      type="button"
-                      data-slot="photo-grid-trigger"
-                      onClick={() => onPhotoClick(index)}
-                      aria-label={
-                        alt || text.openPhoto(index + 1, photos.length)
-                      }
-                      className={cn(
-                        "absolute inset-0 cursor-pointer",
-                        FOCUS_RING,
-                        RADII[radius],
-                      )}
-                    />
-                  )}
-                  {renderOverlay && (
-                    <>
-                      {/* The controls sit over a picture of unknown color, so they
-										    get their own scrim rather than trusting it to be dark. */}
-                      <div
-                        aria-hidden="true"
-                        data-slot="photo-grid-backdrop"
+                );
+                const isOpenable = Boolean(onPhotoClick) && !photo.disabled;
+                return (
+                  <figure
+                    data-slot="photo-grid-item"
+                    className={cn(
+                      "group relative m-0 size-full overflow-hidden",
+                      RADII[radius],
+                    )}
+                  >
+                    {isOpenable ? (
+                      /* The button holds the image, so the alt is its name and is read
+                         once, not as an image and again as the button. A pointer, not a
+                         zoom cursor: what `onPhotoClick` does is the caller's, and a
+                         route change is as valid an answer as a viewer. The ring sits
+                         inside, since the tile clips anything outside its edge. */
+                      <button
+                        type="button"
+                        data-slot="photo-grid-trigger"
+                        onClick={() => onPhotoClick?.(index)}
+                        aria-label={
+                          alt
+                            ? undefined
+                            : text.openPhoto(index + 1, photos.length)
+                        }
                         className={cn(
-                          "pointer-events-none absolute inset-0 bg-gradient-to-t from-media-scrim to-transparent",
-                          "transition-opacity duration-fast",
-                          overlayReveal(photo),
-                        )}
-                      />
-                      {/* A sibling of the open button, never its parent: a control
-										    nested inside it would be a button within a button, which no
-										    browser exposes to the keyboard. */}
-                      <div
-                        data-slot="photo-grid-overlay"
-                        className={cn(
-                          "pointer-events-none absolute inset-0 z-10",
-                          "transition-opacity duration-fast",
-                          overlayReveal(photo),
+                          "block size-full cursor-pointer",
+                          FOCUS_RING_INSET,
+                          RADII[radius],
                         )}
                       >
-                        {renderOverlay(photo, index)}
-                      </div>
-                    </>
-                  )}
-                </figure>
-              ),
+                        {image}
+                      </button>
+                    ) : (
+                      image
+                    )}
+                    {photo.caption && (
+                      <figcaption
+                        data-slot="photo-grid-caption"
+                        className={cn(
+                          "pointer-events-none absolute inset-x-0 bottom-0 bg-media-scrim p-2 text-on-media text-xs",
+                          "transition-opacity duration-fast",
+                          /* Only a tile that takes focus can reveal it to the
+                             keyboard; any other tile shows its caption (2.1.1). */
+                          isOpenable ? overlayReveal(photo) : "opacity-100",
+                        )}
+                      >
+                        {photo.caption}
+                      </figcaption>
+                    )}
+                    {renderOverlay && (
+                      <>
+                        {/* The controls sit over a picture of unknown color, so they
+										    get their own scrim rather than trusting it to be dark. */}
+                        <div
+                          aria-hidden="true"
+                          data-slot="photo-grid-backdrop"
+                          className={cn(
+                            "pointer-events-none absolute inset-0 bg-gradient-to-t from-media-scrim to-transparent",
+                            "transition-opacity duration-fast",
+                            overlayReveal(photo),
+                          )}
+                        />
+                        {/* A sibling of the open button, never its parent: a control
+										    nested inside it would be a button within a button, which no
+										    browser exposes to the keyboard. */}
+                        <div
+                          data-slot="photo-grid-overlay"
+                          className={cn(
+                            "pointer-events-none absolute inset-0 z-10",
+                            "transition-opacity duration-fast",
+                            overlayReveal(photo),
+                          )}
+                        >
+                          {renderOverlay(photo, index)}
+                        </div>
+                      </>
+                    )}
+                  </figure>
+                );
+              },
             }}
           />
         </SSR>

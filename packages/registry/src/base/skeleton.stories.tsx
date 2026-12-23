@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { expect, within } from "storybook/test";
 import { Skeleton } from "@/ui/base/skeleton";
 
 const meta = {
@@ -68,5 +68,48 @@ export const CardPlaceholder: Story = {
     await expect(
       canvasElement.querySelector('[aria-busy="true"]'),
     ).toBeTruthy();
+  },
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behavior, setting only what that behavior needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** Every bone is hidden from assistive technology, so a screen reader reads nothing. */
+export const NothingIsRead: Story = {
+  render: (args) => (
+    <div data-testid="bones" style={{ width: "10rem" }}>
+      <Skeleton {...args} shape="text" lines={3} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const bones = within(canvasElement).getByTestId("bones");
+    await expect(bones.firstElementChild).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    /* Nothing in it can be reached by role either. */
+    await expect(within(bones).queryAllByRole("generic")).toHaveLength(0);
+  },
+};
+
+/** In right-to-left the shorter last line of text sits at the right, where lines start. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  render: (args) => (
+    <div style={{ width: "10rem" }}>
+      <Skeleton {...args} shape="text" lines={3} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const block = canvasElement.querySelector('[data-slot="skeleton"]')!;
+    const outer = block.getBoundingClientRect();
+    const last = block.lastElementChild!.getBoundingClientRect();
+    await expect(last.width).toBeLessThan(outer.width);
+    await expect(Math.abs(last.right - outer.right)).toBeLessThan(1);
   },
 };

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   cloneElement,
   isValidElement,
   useEffect,
@@ -169,7 +170,8 @@ function getNodeText(node: ReactNode): string {
  *
  * Arrow keys move, Home and End jump, typing jumps to a label, Enter and Space run
  * the item, Escape closes and hands focus back, and Tab closes rather than walking
- * into the page behind an open menu. Disabled items are skipped, not landed on.
+ * into the page behind an open menu. Disabled items take focus but don't run, so a
+ * reader moving through the menu learns the action exists.
  * A `groupLabel` heads its items as a named group; arrows and typing pass over it.
  */
 export function Menu({
@@ -201,11 +203,11 @@ export function Menu({
   useDismiss(open, close, [anchorRef, panelRef]);
   useReturnFocus(open, { containerRef: panelRef });
 
-  const enabled = actions
-    .map((action, index) => (action.disabled ? -1 : index))
-    .filter((index) => index >= 0);
-
-  const firstEnabled = enabled[0] ?? 0;
+  const lastIndex = actions.length - 1;
+  const firstEnabled = Math.max(
+    0,
+    actions.findIndex((action) => !action.disabled),
+  );
 
   // The roving index resets each time the menu opens — state adjusted on the
   // prop change during render (React's documented pattern), not in an effect.
@@ -227,12 +229,9 @@ export function Menu({
     itemsRef.current[to]?.focus();
   };
 
-  const step = (direction: 1 | -1) => {
-    const at = enabled.indexOf(activeIndex);
-    /* Wraps, which the menu pattern asks for — a list of actions is a loop. */
-    const next = enabled[(at + direction + enabled.length) % enabled.length];
-    move(next ?? activeIndex);
-  };
+  /* Wraps, which the menu pattern asks for — a list of actions is a loop. */
+  const step = (direction: 1 | -1) =>
+    move((activeIndex + direction + actions.length) % actions.length);
 
   const run = (action: MenuAction) => {
     if (action.disabled) return;
@@ -252,18 +251,33 @@ export function Menu({
         break;
       case "Home":
         event.preventDefault();
-        move(enabled[0] ?? 0);
+        move(0);
         break;
       case "End":
         event.preventDefault();
-        move(enabled.at(-1) ?? 0);
+        move(lastIndex);
         break;
       case "Escape":
         event.preventDefault();
         close();
         break;
       case "Tab":
+        /* The trigger is the stop before the menu, so Shift+Tab lands on it. Left to the
+           browser, focus returns to the trigger as the menu closes, then moves past it. */
+        if (event.shiftKey) {
+          event.preventDefault();
+          anchorRef.current
+            ?.querySelector<HTMLElement>("button, a[href], [tabindex]")
+            ?.focus();
+        }
         close();
+        break;
+      case " ":
+        /* A link has no Space activation of its own, and the pattern runs an item on Space. */
+        if (event.currentTarget instanceof HTMLAnchorElement) {
+          event.preventDefault();
+          event.currentTarget.click();
+        }
         break;
       default: {
         if (event.key.length !== 1 || event.metaKey || event.ctrlKey) return;
@@ -274,12 +288,10 @@ export function Menu({
             ? event.key.toLowerCase()
             : typed.current.query + event.key.toLowerCase();
         typed.current.at = now;
-        const match = actions.findIndex(
-          (action) =>
-            !action.disabled &&
-            getNodeText(action.label)
-              .toLowerCase()
-              .startsWith(typed.current.query),
+        const match = actions.findIndex((action) =>
+          getNodeText(action.label)
+            .toLowerCase()
+            .startsWith(typed.current.query),
         );
         if (match !== -1) move(match);
       }
@@ -295,7 +307,7 @@ export function Menu({
       "aria-disabled": action.disabled || undefined,
       /* On each item, not the menu: focus only ever sits on an item. */
       onKeyDown,
-      onMouseEnter: () => !action.disabled && move(index),
+      onMouseEnter: () => move(index),
       ref: (node: HTMLElement | null) => {
         itemsRef.current[index] = node;
       },
@@ -329,16 +341,21 @@ export function Menu({
     );
 
     return action.href ? (
-      <Link {...shared} href={action.href} onClick={() => close()}>
+      <Link
+        {...shared}
+        href={action.href}
+        onClick={(event) => {
+          if (action.disabled) {
+            event.preventDefault();
+            return;
+          }
+          close();
+        }}
+      >
         {body}
       </Link>
     ) : (
-      <button
-        {...shared}
-        type="button"
-        disabled={action.disabled}
-        onClick={() => run(action)}
-      >
+      <button {...shared} type="button" onClick={() => run(action)}>
         {body}
       </button>
     );
@@ -369,7 +386,9 @@ export function Menu({
         role="menu"
         aria-label={label}
         className={cn(
-          cn("absolute m-0", PANEL),
+          /* inset-auto clears the popover's own `inset: 0`, whose leftover `right: 0`
+             beats the placed `left` in right-to-left. */
+          cn("absolute inset-auto m-0", PANEL),
           sizes.panel,
           TEXT[size],
           RADII[radius],
@@ -386,18 +405,19 @@ export function Menu({
               className="my-1 h-px bg-border"
             />
           );
-          /* An ungrouped run is a single item. */
+          /* Fragments, not wrappers: items have to be the menu's or the group's own
+             children, or each is counted as a set of one ("1 of 1"). */
           if (group.groupLabel === undefined || !first) {
             return (
-              <div key={first?.id}>
+              <Fragment key={first?.id}>
                 {separator}
                 {first && renderItem(first, group.start)}
-              </div>
+              </Fragment>
             );
           }
           const headingId = `${id}-group-${first.id}`;
           return (
-            <div key={`group-${first.id}`}>
+            <Fragment key={`group-${first.id}`}>
               {separator}
               {/* The heading is plain text, never an item: it takes no focus and no typeahead. */}
               <div
@@ -416,12 +436,12 @@ export function Menu({
                   {group.groupLabel}
                 </div>
                 {group.items.map((action, offset) => (
-                  <div key={action.id}>
+                  <Fragment key={action.id}>
                     {renderItem(action, group.start + offset)}
-                  </div>
+                  </Fragment>
                 ))}
               </div>
-            </div>
+            </Fragment>
           );
         })}
       </div>

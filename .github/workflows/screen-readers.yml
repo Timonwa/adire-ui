@@ -1,0 +1,31 @@
+name: Screen readers
+
+# Run by hand from the Actions tab: drives real NVDA through every component story on
+# Windows and uploads what it said, for a person to read. Too slow and too noisy for
+# every pull request; VoiceOver runs on a Mac with the same script.
+on:
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  nvda:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install chromium
+      # Installs and configures NVDA so the script can drive it.
+      - run: npx --yes @guidepup/setup --ci
+      - run: pnpm build-storybook
+      - run: node apps/storybook/scripts/screen-reader.mjs nvda
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nvda
+          path: apps/storybook/storybook-screen-reader/

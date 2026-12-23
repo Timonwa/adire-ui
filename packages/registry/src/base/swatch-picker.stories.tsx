@@ -184,3 +184,66 @@ export const SubmitsWithAForm: Story = {
     );
   },
 };
+
+/**
+ * Below 24px a swatch's hit area still reaches 24px: the dot shrinks with density, the
+ * target doesn't. A press just past the drawn edge still picks it.
+ */
+export const HitAreaIsAtLeast24Pixels: Story = {
+  args: { size: "xs", onValueChange: fn() },
+  /* Padded, so every point around a swatch is on screen for elementFromPoint. */
+  render: (args) => (
+    <div style={{ padding: "1.5rem" }}>
+      <SwatchPicker {...args} />
+    </div>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const teal = within(canvasElement).getByRole("button", { name: "Teal" });
+    const rect = teal.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    /* 11.5px from the center is inside a 24px square around the swatch. */
+    for (const [x, y] of [
+      [centerX + 11.5, centerY],
+      [centerX, centerY + 11.5],
+      [centerX, centerY - 11.5],
+    ] as const) {
+      await expect(document.elementFromPoint(x, y)).toBe(teal);
+    }
+    await userEvent.click(document.elementFromPoint(centerX, centerY + 11.5)!);
+    await expect(args.onValueChange).toHaveBeenCalledWith("teal");
+  },
+};
+
+/**
+ * The colors are the content, so forced colors keeps them, and the chosen swatch keeps
+ * a ring the others don't have.
+ */
+export const ColorsAndChoiceSurviveForcedColors: Story = {
+  args: { value: "teal" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const style = (name: string) =>
+      getComputedStyle(canvas.getByRole("button", { name }));
+    await expect(style("Teal").boxShadow).not.toBe(style("Blue").boxShadow);
+    await expect(style("Red").backgroundColor).not.toBe(
+      style("Blue").backgroundColor,
+    );
+    /* Only forced colors reads the property; WebKit has no forced colors at all. */
+    if (window.matchMedia("(forced-colors: active)").matches) {
+      await expect(style("Teal").forcedColorAdjust).toBe("none");
+    }
+  },
+};
+
+/** In right to left the palette starts at the right: the first swatch is rightmost. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const [first, second] = within(canvasElement).getAllByRole("button");
+    await expect(first!.getBoundingClientRect().left).toBeGreaterThan(
+      second!.getBoundingClientRect().right,
+    );
+  },
+};

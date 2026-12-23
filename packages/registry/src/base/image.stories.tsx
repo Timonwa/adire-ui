@@ -259,3 +259,23 @@ export const FillModeStaysInTheFrame: Story = {
     await expect(inner.top).toBeCloseTo(outer.top);
   },
 };
+
+/** In right to left a frame narrower than its row starts at the right edge. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  render: (args) => (
+    <div data-testid="row" style={{ width: "30rem" }}>
+      <Image {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const row = canvas.getByTestId("row").getBoundingClientRect();
+    const frame = canvasElement
+      .querySelector('[data-slot="image-frame"]')!
+      .getBoundingClientRect();
+    await expect(frame.width).toBeLessThan(row.width);
+    await expect(Math.abs(frame.right - row.right)).toBeLessThan(1);
+  },
+};

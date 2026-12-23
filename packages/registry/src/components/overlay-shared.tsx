@@ -45,14 +45,13 @@ export function getComposedTriggerClick(
   };
 }
 
-/* Floating UI speaks left/right; the library speaks start/end, so RTL keeps working
-   without every component thinking about it. */
-const PLACEMENT: Record<AnchorSide, string> = {
-  top: "top",
-  bottom: "bottom",
-  start: "left",
-  end: "right",
-};
+/* Floating UI's sides are physical and only its alignment follows the direction, so
+   `start` and `end` swap here when the anchor reads right-to-left. */
+function getPlacementSide(side: AnchorSide, anchor: Element) {
+  if (side === "top" || side === "bottom") return side;
+  const isRightToLeft = anchor.matches(":dir(rtl)");
+  return (side === "start") !== isRightToLeft ? "left" : "right";
+}
 
 export interface AnchoredPanelOptions {
   open: boolean;
@@ -103,7 +102,7 @@ export function useAnchoredPanel<
     const place = () => {
       void computePosition(anchor, panel, {
         placement:
-          `${PLACEMENT[side]}${align === "center" ? "" : `-${align}`}` as
+          `${getPlacementSide(side, anchor)}${align === "center" ? "" : `-${align}`}` as
             "bottom" | "bottom-start" | "bottom-end",
         middleware: [
           offset(gap),

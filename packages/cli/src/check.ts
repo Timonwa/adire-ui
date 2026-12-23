@@ -165,6 +165,24 @@ export function checkContrast(
   return { failures, notes, measuredHighContrast: hasHighContrast };
 }
 
+/**
+ * After init or theme writes a theme, lists any pair below its ratio as a warning. It
+ * never fails the command: the theme still installs and works, and the app fixes the
+ * colors in its own file when it can.
+ */
+export function warnContrast(themePath: string, io: Io): void {
+  let failures: string[];
+  try {
+    ({ failures } = checkContrast(themePath));
+  } catch {
+    return;
+  }
+  if (failures.length === 0) return;
+  io.log(
+    `\nContrast warning: ${failures.length === 1 ? "one color pair" : `${failures.length} color pairs`} in ${basename(themePath)} ${failures.length === 1 ? "is" : "are"} below WCAG AA. The theme is installed and works; change these colors in that file when you can, then run npx adire check contrast.\n${failures.map((line) => `  - ${line}`).join("\n")}`,
+  );
+}
+
 /** The app's stylesheet and the files it imports beside it (Adire's own excepted), in the order they load. */
 function appStylesheets(
   root: string,

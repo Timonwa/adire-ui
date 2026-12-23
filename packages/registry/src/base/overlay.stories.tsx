@@ -119,3 +119,31 @@ export const ClickToDismiss: Story = {
     await expect(canvas.queryByTestId("scrim")).not.toBeInTheDocument();
   },
 };
+
+/** In right-to-left the page behind the scrim starts at the right; the scrim has no side. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    /* The text's own extent, not the block's, which spans the row either way. */
+    const textBox = (element: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return range.getBoundingClientRect();
+    };
+    const heading = textBox(canvas.getByRole("heading"));
+    const page = canvasElement.getBoundingClientRect();
+    await expect(page.right - heading.right).toBeLessThan(
+      heading.left - page.left,
+    );
+    await expect(
+      Math.abs(
+        textBox(canvas.getByText(/This text sits behind/)).right -
+          heading.right,
+      ),
+    ).toBeLessThan(1);
+    const scrim = canvasElement.querySelector('[role="presentation"]');
+    await expect(scrim?.getBoundingClientRect().width).toBe(window.innerWidth);
+  },
+};

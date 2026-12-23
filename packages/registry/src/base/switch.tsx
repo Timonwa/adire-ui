@@ -3,7 +3,7 @@
 import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import type { Size, Tone } from "@/lib/utils/scales";
+import { TARGET_FLOOR, type Size, type Tone } from "@/lib/utils/scales";
 
 export type SwitchTone = Tone;
 export type SwitchSize = Size;
@@ -15,7 +15,8 @@ const TONES: Record<SwitchTone, string> = {
   secondary: "peer-checked:bg-secondary",
   neutral: "peer-checked:bg-neutral-tone",
   success: "peer-checked:bg-success",
-  warning: "peer-checked:bg-warning",
+  /* The yellow can't hold the thumb at 3:1, so warning fills with its text color. */
+  warning: "peer-checked:bg-warning-text",
   danger: "peer-checked:bg-danger",
   info: "peer-checked:bg-info",
 };
@@ -134,8 +135,18 @@ export function Switch({
       .filter(Boolean)
       .join(" ") || undefined;
 
+  /* Bare, the track alone is the target, under 24px tall at the small sizes: a label
+     around it grows the hit area (2.5.8). With a visible label the row is the target. */
+  const Control = label ? "span" : "label";
   const control = (
-    <span className={cn("relative inline-flex shrink-0", sizes.track)}>
+    <Control
+      className={cn(
+        "relative inline-flex shrink-0",
+        !label && TARGET_FLOOR,
+        sizes.track,
+        !label && className,
+      )}
+    >
       <input
         data-slot="switch"
         type="checkbox"
@@ -175,7 +186,7 @@ export function Switch({
           "peer-disabled:opacity-70",
         )}
       />
-    </span>
+    </Control>
   );
 
   if (!label) return control;

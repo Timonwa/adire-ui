@@ -317,3 +317,46 @@ export const NumberedStepsAreAPlainList: Story = {
     await expect(separatorDisplay(items[2])).toBe("none");
   },
 };
+
+/**
+ * In right-to-left the first step sits at the right; stacked, each rule runs down from
+ * the middle of its marker, at the right beside the words.
+ */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "2rem" }}>
+      <Stepper {...args} label="Across" />
+      <Stepper {...args} label="Down" orientation="vertical" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const markers = (name: string) =>
+      Array.from(
+        canvas
+          .getByRole("list", { name })
+          .querySelectorAll('[data-slot="stepper-indicator"]'),
+      ).map((marker) => marker.getBoundingClientRect());
+
+    const across = markers("Across");
+    const left = across.map((rect) => rect.left);
+    await expect(left[0]).toBeGreaterThan(left[1]!);
+    await expect(left[1]).toBeGreaterThan(left[3]!);
+
+    const down = canvas.getByRole("list", { name: "Down" });
+    const marker = markers("Down")[0]!;
+    const rule = down
+      .querySelector('[data-slot="stepper-separator"]')!
+      .getBoundingClientRect();
+    const label = down
+      .querySelector('[data-slot="stepper-label"]')!
+      .getBoundingClientRect();
+    await expect(marker.left).toBeGreaterThan(label.right - 1);
+    /* Within a pixel of the marker's middle: the 1px rule starts there. */
+    const offset =
+      rule.left + rule.width / 2 - (marker.left + marker.width / 2);
+    await expect(Math.abs(offset)).toBeLessThanOrEqual(1);
+  },
+};

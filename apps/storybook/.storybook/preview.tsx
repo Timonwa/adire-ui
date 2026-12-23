@@ -1,21 +1,50 @@
 import type { Decorator, Preview } from "@storybook/react-vite";
+import { PASSES, isPassName, type Pass } from "./passes";
 import "./app.css";
 import "./preview-themes.css";
 
-/* Dark mode is attribute-driven ([data-mode="dark"] on <html>), so the
-   built-in backgrounds addon is disabled — it would fight the token model.
-   The toolbar toggle below drives the attribute instead. Every story renders
-   in the default theme, the one index.css imports. */
-const withMode: Decorator = (Story, context) => {
-  document.documentElement.setAttribute(
-    "data-mode",
-    context.globals.mode ?? "light",
-  );
-  document.documentElement.style.background = "var(--color-bg)";
+/* Set by vitest.config.ts for a test pass; absent in Storybook itself. */
+declare const __ADIRE_PASS__: string | undefined;
+const passName = typeof __ADIRE_PASS__ === "string" ? __ADIRE_PASS__ : "light";
+const pass: Pass = isPassName(passName) ? PASSES[passName] : PASSES.light;
+
+/* Mode, direction and style are attributes on <html>, the way an app sets them, so the
+   built-in backgrounds addon is disabled: it would fight the token model. The toolbar
+   drives the attributes, and a test pass sets their starting values. Every story
+   renders in the default theme, the one index.css imports. */
+const withPage: Decorator = (Story, context) => {
+  const root = document.documentElement;
+  root.setAttribute("data-mode", context.globals.mode ?? "light");
+  root.setAttribute("dir", context.globals.dir ?? "ltr");
+  const style = context.globals.style ?? "default";
+  if (style === "default") root.removeAttribute("data-style");
+  else root.setAttribute("data-style", style);
+  root.style.background = "var(--color-bg)";
   return <Story />;
 };
 
+/* A pass whose emulation didn't reach the browser would test light mode under another
+   name, so every story fails instead. */
+const checkPassMedia = () => {
+  const { colorScheme, contrast, forcedColors } = pass.context;
+  const expected: [string, boolean][] = [];
+  if (colorScheme)
+    expected.push(["(prefers-color-scheme: dark)", colorScheme === "dark"]);
+  if (contrast)
+    expected.push(["(prefers-contrast: more)", contrast === "more"]);
+  if (forcedColors)
+    expected.push(["(forced-colors: active)", forcedColors === "active"]);
+  for (const [query, on] of expected) {
+    if (window.matchMedia(query).matches !== on) {
+      throw new Error(
+        `The "${passName}" pass expects ${query} to be ${on}, but the browser says otherwise.`,
+      );
+    }
+  }
+};
+
 const preview: Preview = {
+  beforeAll: checkPassMedia,
   globalTypes: {
     mode: {
       description: "Light or dark",
@@ -26,9 +55,34 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    dir: {
+      description: "Reading direction",
+      toolbar: {
+        title: "Direction",
+        icon: "transfer",
+        items: [
+          { value: "ltr", title: "Left to right" },
+          { value: "rtl", title: "Right to left" },
+        ],
+        dynamicTitle: true,
+      },
+    },
+    style: {
+      description:
+        "The default theme's style, or Compact, the smallest density",
+      toolbar: {
+        title: "Style",
+        icon: "component",
+        items: [
+          { value: "default", title: "Default" },
+          { value: "compact", title: "Compact" },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
-  initialGlobals: { mode: "light" },
-  decorators: [withMode],
+  initialGlobals: { mode: pass.mode, dir: pass.dir, style: pass.style },
+  decorators: [withPage],
   parameters: {
     options: {
       /* Tiers in a fixed order, the groups under them alphabetical, and stories
@@ -76,8 +130,25 @@ const preview: Preview = {
       },
     },
     backgrounds: { disable: true },
-    /* Accessibility violations fail the test run — a11y is part of "done". */
-    a11y: { test: "error" },
+    /* Accessibility violations fail the test run. WCAG 2.2 is listed in full because
+       axe runs `target-size` only when `wcag22aa` is asked for. */
+    a11y: {
+      test: "error",
+      options: {
+        runOnly: [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa",
+          "wcag22a",
+          "wcag22aa",
+          "best-practice",
+        ],
+        rules: Object.fromEntries(
+          pass.skipRules.map((rule) => [rule, { enabled: false }]),
+        ),
+      },
+    },
   },
   tags: ["autodocs"],
 };

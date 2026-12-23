@@ -233,11 +233,119 @@ export const OnAndOffReadApart: Story = {
     };
     const off = parts("Off");
     const on = parts("On");
+    /* The thumb's side carries the state, so it never rests on hue alone. Forced colors
+       repaints every fill with system colors, so there the side is all that's checked. */
+    const towardEnd = document.documentElement.dir === "rtl" ? -1 : 1;
+    await expect((on.thumbLeft - off.thumbLeft) * towardEnd).toBeGreaterThan(8);
+    if (window.matchMedia("(forced-colors: active)").matches) return;
     await expect(off.track.backgroundColor).toBe(token("--border-strong"));
     await expect(on.track.backgroundColor).toBe(token("--accent"));
     await expect(off.thumb.backgroundColor).toBe(token("--surface-raised"));
     await expect(on.thumb.backgroundColor).toBe(token("--surface-raised"));
-    /* The thumb's side carries the state too, so it never rests on hue alone. */
-    await expect(on.thumbLeft).toBeGreaterThan(off.thumbLeft + 8);
+  },
+};
+
+/* Relative luminance of a computed color, read back through a canvas so any color
+   syntax the theme uses (oklch, color-mix) arrives as sRGB. */
+function luminance(color: string) {
+  const context = document.createElement("canvas").getContext("2d")!;
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((value) => {
+    const channel = value / 255;
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+}
+
+function contrast(one: string, two: string) {
+  const [light, dark] = [luminance(one), luminance(two)].sort((a, b) => b - a);
+  return (light! + 0.05) / (dark! + 0.05);
+}
+
+/**
+ * On, the thumb holds 3:1 against every tone's fill (1.4.11), in each mode the pass
+ * renders. Off is the thumb on the field, which `adire check contrast` measures.
+ */
+export const ThumbStandsOutFromEveryTone: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      {TONES.map((tone) => (
+        <Switch key={tone} tone={tone} aria-label={tone} defaultChecked />
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    /* Forced colors paints both with system colors; OnAndOffReadApart covers it. */
+    if (window.matchMedia("(forced-colors: active)").matches) return;
+    const low = within(canvasElement)
+      .getAllByRole("switch")
+      .map((control) => {
+        const wrapper = control.parentElement!;
+        const ratio = contrast(
+          getComputedStyle(wrapper.querySelector('[data-slot="switch-track"]')!)
+            .backgroundColor,
+          getComputedStyle(wrapper.querySelector('[data-slot="switch-thumb"]')!)
+            .backgroundColor,
+        );
+        return `${control.ariaLabel} ${ratio.toFixed(2)}:1`;
+      })
+      .filter((result) => Number.parseFloat(result.split(" ")[1]!) < 3);
+    await expect(low).toEqual([]);
+  },
+};
+
+/**
+ * A switch with no visible label is under 24px tall at the small sizes, so a label
+ * around the track grows the hit area: a press just above or below it still flips it.
+ */
+export const HitAreaIsAtLeast24Pixels: Story = {
+  /* Padded, so every point around the track is on screen for elementFromPoint. */
+  render: (args) => (
+    <div style={{ padding: "1.5rem" }}>
+      <Switch {...args} label={undefined} aria-label="Night market" size="xs" />
+    </div>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const control = within(canvasElement).getByRole("switch");
+    const rect = control.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    /* 11.5px from the center is inside a 24px square and outside the drawn track. */
+    for (const y of [centerY - 11.5, centerY + 11.5]) {
+      const hit = document.elementFromPoint(centerX, y);
+      await expect(hit).toBeInstanceOf(HTMLLabelElement);
+      await expect((hit as HTMLLabelElement).control).toBe(control);
+    }
+    await userEvent.click(document.elementFromPoint(centerX, centerY + 11.5)!);
+    await expect(control).toBeChecked();
+    await expect(args.onChange).toHaveBeenCalledOnce();
+  },
+};
+
+/** In right to left the thumb starts at the right edge and travels left when on. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  render: () => (
+    <div style={{ display: "flex", gap: "1rem" }}>
+      <Switch aria-label="Off" />
+      <Switch aria-label="On" defaultChecked />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const side = (name: string) => {
+      const control = within(canvasElement).getByRole("switch", { name });
+      const track = control.parentElement!.getBoundingClientRect();
+      const thumb = control
+        .parentElement!.querySelector('[data-slot="switch-thumb"]')!
+        .getBoundingClientRect();
+      const middle = (rect: DOMRect) => rect.left + rect.width / 2;
+      return middle(thumb) > middle(track) ? "right" : "left";
+    };
+    await expect(side("Off")).toBe("right");
+    await expect(side("On")).toBe("left");
   },
 };

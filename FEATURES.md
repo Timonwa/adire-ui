@@ -50,11 +50,13 @@ Every component takes a ref as a plain prop, and its text can be changed through
 
 ## Accessible by default
 
-Every component is built for the keyboard and screen readers first. Anything you can click is a real button, link or input.
+Every component meets WCAG 2.2 AA and is built for the keyboard and screen readers first. Anything you can click is a real button, link or input, and every target is at least 24 pixels.
 
-The build enforces it. Every story is checked with Axe, and every interactive component has a test that drives it by keyboard.
+Every component works right to left, mirroring its layout and its arrow keys, and stays readable in the system's forced colors mode.
 
-Your app can run the same contrast check on its own theme and overrides, so a change you make can't quietly drop below the standard.
+The build enforces it. Every story is checked with Axe in light, dark, high contrast, right to left, forced colors and the Compact style, and in Chrome, Safari and Firefox. Every interactive component has a test that drives it by keyboard, and a test of what a screen reader announces.
+
+Every color pair a component paints is measured against its contrast ratio. Installing or switching a theme warns you about any pair that falls short, and your app can run the same check on its own theme and overrides.
 
 ## Built on the browser
 

@@ -273,7 +273,7 @@
       "name": "refs",
       "type": "registry:lib",
       "title": "refs",
-      "description": "useMergedRefs: one ref for an element that both a component and its caller need.",
+      "description": "useMergedRefs: one ref for an element that both a component and its caller need. keepFocusNearby: a ref that moves focus to the neighboring control when a focused element is removed.",
       "files": [
         {
           "path": "src/lib/refs.ts",
@@ -577,7 +577,7 @@
       "type": "registry:ui",
       "title": "Tag",
       "description": "Categorical label — keywords, applied filters, assignees. Optional leading icon and remove button whose name includes the tag text.",
-      "registryDependencies": ["@adire/cn", "@adire/scales"],
+      "registryDependencies": ["@adire/cn", "@adire/refs", "@adire/scales"],
       "files": [
         {
           "path": "src/base/tag.tsx",
@@ -662,6 +662,7 @@
       "registryDependencies": [
         "@adire/cn",
         "@adire/icon-button",
+        "@adire/live-shared",
         "@adire/refs",
         "@adire/scales"
       ],
@@ -771,11 +772,12 @@
       "name": "announcement-banner",
       "type": "registry:ui",
       "title": "Announcement banner",
-      "description": "Site-wide notice bar — the first thing on the page, above the header or hero and in normal flow, never over the content. Full-bleed and square so it meets the viewport edges, rendered as a named aside. Text and one action is the whole shape: `href` and `action` are mutually exclusive at the type level, since a button inside an anchor is invalid HTML. `backgroundImage` adds a photo with a scrim and light text. Dismissal is a callback and `open` is the whole state — decide it server-side from a cookie so a dismissed bar never flashes.",
+      "description": "Site-wide notice bar — the first thing on the page, above the header or hero and in normal flow, never over the content. Full-bleed and square so it meets the viewport edges, rendered as a named aside. Text and one action is the whole shape: `href` excludes `action` and `onClose` at the type level, since a control inside an anchor is invalid HTML. `backgroundImage` adds a photo with a scrim and light text. Dismissal is a callback and `open` is the whole state — decide it server-side from a cookie so a dismissed bar never flashes. Closing with focus inside moves focus to the next control.",
       "registryDependencies": [
         "@adire/card",
         "@adire/cn",
-        "@adire/icon-button"
+        "@adire/icon-button",
+        "@adire/refs"
       ],
       "files": [
         {
@@ -821,8 +823,9 @@
       "name": "list-filter-menu",
       "type": "registry:ui",
       "title": "List filter menu",
-      "description": "A list's filters, sort field and sort order in one panel behind a single button. Takes any number of filter groups rather than a fixed one, so a list narrows by as many fields as it has, and the trigger carries a dot when anything is applied because the filters are out of sight inside it. Clearing shows only when there is something to clear. Every word it shows can be replaced.",
+      "description": "A list's filters, sort field and sort order in one panel behind a single button. Takes any number of filter groups rather than a fixed one, so a list narrows by as many fields as it has, and the trigger carries a dot when anything is applied because the filters are out of sight inside it. Clear stays in the same place and turns on once something is applied. Every word it shows can be replaced.",
       "registryDependencies": [
+        "@adire/busy-shared",
         "@adire/button",
         "@adire/checkbox",
         "@adire/field-group",
@@ -887,8 +890,7 @@
         "@adire/cn",
         "@adire/field",
         "@adire/icon-button",
-        "@adire/scales",
-        "@adire/spinner"
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1094,11 +1096,23 @@
       "name": "busy-shared",
       "type": "registry:ui",
       "title": "Busy overlay (shared)",
-      "description": "The busy state DataTable and DataGrid share, which is not loading: what is on screen stays, dimmed and inert, so a refetch or page change never empties the view or lets a reader act on data halfway replaced. Owns the inert subtree, the not-allowed cursor on the layer above it, and a live region that announces the wait from outside the inert content.",
-      "registryDependencies": ["@adire/cn", "@adire/spinner"],
+      "description": "The busy state DataTable and DataGrid share, which is not loading: what is on screen stays, dimmed and inert, so a refetch or page change never empties the view or lets a reader act on data halfway replaced. Owns the inert subtree, the not-allowed cursor on the layer above it, a live region that announces the wait from outside the inert content, and focus: when the control holding it turns inert, focus waits beside it and goes back once the wait ends.",
+      "registryDependencies": ["@adire/cn", "@adire/refs", "@adire/spinner"],
       "files": [
         {
           "path": "src/components/busy-shared.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "live-shared",
+      "type": "registry:ui",
+      "title": "Live text (shared)",
+      "description": "The text of a live region, put in one commit after the region mounts, so screen readers announce it: a region that arrives already full is often read by none of them. Installed with Alert, EmptyState, LoadingState, ErrorState and Toast; not meant to be used directly.",
+      "files": [
+        {
+          "path": "src/components/live-shared.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1108,7 +1122,11 @@
       "type": "registry:ui",
       "title": "State panel (shared)",
       "description": "The shape EmptyState, LoadingState and ErrorState share: media, title, description and actions in one stack, with the size, alignment, variant and radius vocabularies, and the live-region decision. Installed with any of the three; not meant to be used directly.",
-      "registryDependencies": ["@adire/cn", "@adire/scales"],
+      "registryDependencies": [
+        "@adire/cn",
+        "@adire/live-shared",
+        "@adire/scales"
+      ],
       "files": [
         {
           "path": "src/components/state-shared.tsx",
@@ -1171,10 +1189,11 @@
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
-      "description": "Brief messages in one polite live region in the top layer — never role=alert, which interrupts a screen reader mid-sentence. Call toast() from anywhere (no provider, no context, the shape Sonner and Chakra's toaster landed on) or drive it with `toasts` and `onDismiss` like every other block. Timers pause while the pointer or focus is inside, and a toast carrying an action waits indefinitely: a deadline on an undo is a trap.",
+      "description": "Brief messages in the top layer, each a polite status, never role=alert, which interrupts a screen reader mid-sentence. Call toast() from anywhere (no provider, no context) or drive it with `toasts` and `onDismiss` like every other component. Timers pause while the pointer or focus is inside, a toast carrying an action waits until dismissed, and closing one with the keyboard keeps focus in the stack or returns it where it was.",
       "registryDependencies": [
         "@adire/cn",
         "@adire/icon-button",
+        "@adire/live-shared",
         "@adire/refs"
       ],
       "files": [
@@ -1354,7 +1373,7 @@
       "name": "lightbox",
       "type": "registry:ui",
       "title": "Lightbox",
-      "description": "One photo at a time, full screen, with the set to arrow through. Built on yet-another-react-lightbox rather than hand-rolled: zoom, pinch, swipe, preloading and the focus trap are a long tail of behavior a viewer lives by, and none of it is design. What this adds is the library's tokens, so the chrome matches the app, and an index-driven API PhotoGrid can hand straight over.",
+      "description": "One photo at a time, full screen, with the set to arrow through. Built on yet-another-react-lightbox rather than hand-rolled: zoom, pinch, swipe, preloading and the focus trap are a long tail of behavior a viewer lives by, and none of it is design. What this adds is the library's tokens, so the chrome matches the app, an index-driven API PhotoGrid can hand straight over, and a labels prop for every word the viewer says.",
       "dependencies": ["yet-another-react-lightbox"],
       "registryDependencies": [],
       "files": [
@@ -1404,6 +1423,7 @@
         "@adire/cn",
         "@adire/icon-badge",
         "@adire/icon-button",
+        "@adire/scales",
         "@adire/state-shared"
       ],
       "files": [
@@ -1696,7 +1716,7 @@
       "type": "registry:item",
       "title": "Spinner — Storybook story",
       "description": "Optional: the Spinner story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": ["@adire/spinner"],
+      "registryDependencies": ["@adire/button", "@adire/spinner"],
       "files": [
         {
           "path": "src/base/spinner.stories.tsx",
@@ -1975,7 +1995,7 @@
       "type": "registry:item",
       "title": "Loading state — Storybook story",
       "description": "Optional: the LoadingState story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": ["@adire/loading-state"],
+      "registryDependencies": ["@adire/button", "@adire/loading-state"],
       "files": [
         {
           "path": "src/components/loading-state.stories.tsx",

@@ -12,10 +12,14 @@ const TONES: Record<ProgressBarTone, { track: string; fill: string }> = {
   secondary: { track: "bg-secondary-soft", fill: "bg-secondary" },
   neutral: { track: "bg-neutral-soft", fill: "bg-neutral-tone" },
   success: { track: "bg-success-soft", fill: "bg-success" },
-  warning: { track: "bg-warning-soft", fill: "bg-warning" },
+  /* The yellow can't reach 3:1 on its track, so warning fills with its text color. */
+  warning: { track: "bg-warning-soft", fill: "bg-warning-text" },
   danger: { track: "bg-danger-soft", fill: "bg-danger" },
   info: { track: "bg-info-soft", fill: "bg-info" },
 };
+
+/* Forced colors drops the fill's background, so it takes Highlight there (1.4.11). */
+const FORCED_FILL = "forced-colors:bg-[Highlight]";
 
 /* Bar thickness ladder. */
 const SIZES: Record<ProgressBarSize, string> = {
@@ -91,7 +95,10 @@ export function ProgressBar({
               "absolute inset-y-0 w-2/5",
               /* Sweeps with the reading direction in both writing modes. */
               "motion-safe:ltr:animate-progress-sweep motion-safe:rtl:animate-progress-sweep-rtl",
+              /* Held still, it sits in the middle: a fill from the start would read as 40% done. */
+              "motion-reduce:start-[30%]",
               tones.fill,
+              FORCED_FILL,
               RADII[radius],
             )}
           />
@@ -101,6 +108,7 @@ export function ProgressBar({
             className={cn(
               "block h-full transition-[width] duration-slow ease-out-expo",
               tones.fill,
+              FORCED_FILL,
               RADII[radius],
             )}
             style={{ width: `${percent}%` }}
@@ -112,7 +120,7 @@ export function ProgressBar({
           data-slot="progress-bar-value"
           className="shrink-0 text-sm text-muted tabular-nums"
         >
-          {percent}%
+          {`${percent}%`}
         </span>
       )}
     </div>

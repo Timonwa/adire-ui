@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef, useState, type ReactNode } from "react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import {
+  expect,
+  fireEvent,
+  fn,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 import { NativeSelect } from "@/ui/base/native-select";
 import { Select, type SelectOption } from "@/ui/components/select";
 import { SIZES } from "@/lib/utils/scales";
@@ -135,6 +142,10 @@ export const Loading: Story = {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox", { name: "Dye" });
     await expect(field).toHaveAttribute("aria-busy", "true");
+    /* Loading isn't disabled, so the label keeps full contrast (1.4.3). */
+    await expect(
+      getComputedStyle(canvas.getByText("Dye").parentElement!).opacity,
+    ).toBe("1");
     await userEvent.click(field);
     await expect(field).toHaveAttribute("aria-expanded", "false");
   },
@@ -276,8 +287,15 @@ export const WithIconsAndDescriptions: Story = {
     await userEvent.click(
       canvas.getByRole("combobox", { name: "Who sees the pattern" }),
     );
-    await waitFor(() =>
-      expect(canvas.getByText("Every dyer in the cooperative")).toBeVisible(),
+    /* The list fades in from opacity 0, which a slow browser may still be painting
+       after the default second; the description is checked inside the open list. */
+    const list = await canvas.findByRole("listbox");
+    await waitFor(
+      () =>
+        expect(
+          within(list).getByText("Every dyer in the cooperative"),
+        ).toBeVisible(),
+      { timeout: 3000 },
     );
   },
 };
@@ -686,5 +704,124 @@ export const FormResetRestoresTheDefault: Story = {
     await expect(field).toHaveTextContent("Turmeric");
     await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
     await waitFor(() => expect(field).toHaveTextContent("Indigo"));
+  },
+};
+
+/* Relative luminance of a computed color, read back through a canvas so any color
+   syntax the theme uses (oklch, color-mix) arrives as sRGB. */
+function luminance(color: string) {
+  const context = document.createElement("canvas").getContext("2d")!;
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((value) => {
+    const channel = value / 255;
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+}
+
+function contrast(one: string, two: string) {
+  const [light, dark] = [luminance(one), luminance(two)].sort((a, b) => b - a);
+  return (light! + 0.05) / (dark! + 0.05);
+}
+
+/**
+ * The active option is the keyboard's only focus indicator, so besides the tint it
+ * takes an inset ring at 3:1 against the list (1.4.11, 2.4.7), and only it does.
+ */
+export const ActiveOptionIsRinged: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox");
+    field.focus();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+    const active = canvas.getByRole("option", { name: "Camwood" });
+    const resting = canvas.getByRole("option", { name: "Kola nut" });
+    await expect(field).toHaveAttribute("aria-activedescendant", active.id);
+    await expect(getComputedStyle(active).outlineStyle).toBe("solid");
+    await expect(getComputedStyle(active).outlineWidth).toBe("2px");
+    await expect(getComputedStyle(resting).outlineStyle).toBe("none");
+    /* Forced colors paints the ring Highlight on Canvas; the style checks above hold there. */
+    if (window.matchMedia("(forced-colors: active)").matches) return;
+    const ratio = contrast(
+      getComputedStyle(active).outlineColor,
+      getComputedStyle(canvas.getByRole("listbox")).backgroundColor,
+    );
+    await expect(ratio).toBeGreaterThanOrEqual(3);
+  },
+};
+
+/**
+ * Safari doesn't focus a button on click, so the field may never blur. A press outside
+ * still closes the list; a press inside it doesn't.
+ */
+export const PressingOutsideCloses: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      <Select {...args} />
+      <p className="text-muted text-sm">Dyed cloth dries in the shade.</p>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    /* A click with no focus, as Safari delivers it. */
+    fireEvent.click(field);
+    await expect(field).not.toHaveFocus();
+    await expect(field).toHaveAttribute("aria-expanded", "true");
+    const list = canvas.getByRole("listbox");
+    fireEvent.pointerDown(canvas.getByRole("option", { name: "Camwood" }));
+    await expect(field).toHaveAttribute("aria-expanded", "true");
+    fireEvent.pointerDown(canvas.getByText("Dyed cloth dries in the shade."));
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() => expect(list).not.toBeVisible());
+  },
+};
+
+/** Every option is at least 24px tall at the smallest step, at any density (2.5.8). */
+export const OptionsAreAtLeast24Pixels: Story = {
+  args: { size: "xs" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("combobox"));
+    /* Waited on: the list scales in as it opens, which shrinks every box for a moment. */
+    await waitFor(() => {
+      const heights = canvas
+        .getAllByRole("option")
+        .map((option) => option.getBoundingClientRect().height);
+      expect(Math.min(...heights)).toBeGreaterThanOrEqual(24);
+    });
+  },
+};
+
+/**
+ * In right to left the value starts at the right and the chevron sits at the left, and
+ * the list's right edge meets the field's.
+ */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  /* Clear of the window's edge, so the list's alignment shows rather than the 8px clamp. */
+  render: (args) => (
+    <div style={{ width: "20rem", paddingInline: "1rem" }}>
+      <Select {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    const box = field.getBoundingClientRect();
+    const middle = box.left + box.width / 2;
+    const value = field.querySelector('[data-slot="select-value"]')!;
+    const chevron = field.querySelector('[data-slot="select-icon"]')!;
+    await expect(value.getBoundingClientRect().left).toBeGreaterThan(middle);
+    await expect(chevron.getBoundingClientRect().right).toBeLessThan(middle);
+    await userEvent.click(field);
+    const list = canvas.getByRole("listbox");
+    await waitFor(() =>
+      expect(list.getBoundingClientRect().right).toBeCloseTo(box.right, 0),
+    );
   },
 };

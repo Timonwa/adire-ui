@@ -54,11 +54,14 @@ function Fields() {
    other because its buttons are what `busy` blocks — so each brings its own. */
 function WithFooter({
   args,
+  applyingMs,
   ...rest
 }: {
   args: React.ComponentProps<typeof Drawer>;
+  applyingMs?: number;
 } & Partial<React.ComponentProps<typeof Drawer>>) {
   const [open, setOpen] = useState(false);
+  const [isApplying, setIsApplying] = useState(false);
   return (
     <>
       <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
@@ -68,6 +71,7 @@ function WithFooter({
         {...args}
         {...rest}
         open={open || Boolean(rest.open)}
+        busy={args.busy || isApplying}
         title="Edit Indigo Wax"
         onClose={() => setOpen(false)}
         footer={
@@ -79,7 +83,18 @@ function WithFooter({
             >
               Cancel
             </Button>
-            <Button onClick={() => setOpen(false)}>Apply</Button>
+            <Button
+              onClick={() => {
+                if (applyingMs === undefined) {
+                  setOpen(false);
+                  return;
+                }
+                setIsApplying(true);
+                setTimeout(() => setIsApplying(false), applyingMs);
+              }}
+            >
+              Apply
+            </Button>
           </>
         }
       >
@@ -87,6 +102,21 @@ function WithFooter({
       </Drawer>
     </>
   );
+}
+
+/* A press on the backdrop, on the side of the screen the drawer doesn't cover: a click
+   with no coordinates lands at 0,0, which is inside a drawer at the left. */
+async function clickBackdrop(panel: HTMLElement) {
+  await waitFor(() =>
+    expect(panel.getBoundingClientRect().left).toBeGreaterThanOrEqual(0),
+  );
+  const box = panel.getBoundingClientRect();
+  const clientX = box.left > 0 ? 4 : window.innerWidth - 4;
+  await userEvent.pointer({
+    keys: "[MouseLeft]",
+    target: panel,
+    coords: { clientX, clientY: box.top + box.height / 2 },
+  });
 }
 
 const meta = {
@@ -397,7 +427,7 @@ export const WithoutACloseButton: Story = {
     const panel = await canvas.findByRole("dialog");
     await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
     /* Still leaveable: hideClose takes the button away, not the ways out. */
-    await userEvent.click(panel);
+    await clickBackdrop(panel);
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
   },
 };
@@ -412,7 +442,7 @@ export const BackdropIgnoresStrayClicks: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Details" }));
     const panel = await canvas.findByRole("dialog");
-    await userEvent.click(panel);
+    await clickBackdrop(panel);
     await waitFor(() => expect(panel).toBeVisible());
     await waitFor(() =>
       expect(canvas.getByRole("button", { name: "Close" })).toBeVisible(),
@@ -455,7 +485,12 @@ export const Busy: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Details" }));
     const panel = await canvas.findByRole("dialog");
-    await expect(canvas.getByRole("button", { name: "Close" })).toBeDisabled();
+    /* aria-disabled, not disabled: focus on it stays when the work begins. */
+    const close = canvas.getByRole("button", { name: "Close" });
+    await expect(close).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(close);
+    await waitFor(() => expect(panel).toBeVisible());
+    await expect(panel).toHaveAttribute("closedby", "none");
     /* The footer sits inside the inert subtree, so its actions cannot be activated or
 		   tabbed to. Testing Library reads roles from the DOM rather than the real
 		   accessibility tree, so the button is still queryable — what proves the block is
@@ -523,5 +558,71 @@ export const PageBehindIsInert: Story = {
     await canvas.findByRole("dialog");
     await userEvent.click(trigger, { pointerEventsCheck: 0 });
     await waitFor(() => expect(canvas.getByRole("dialog")).toBeVisible());
+  },
+};
+
+/**
+ * The body is a named region that takes focus, so a keyboard reader can scroll a body
+ * with nothing focusable in it (2.1.1).
+ */
+export const BodyIsANamedScrollableRegion: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+    const body = await canvas.findByRole("region", { name: "Indigo Wax" });
+    await expect(body).toHaveAttribute("tabindex", "0");
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Close" })).toHaveFocus(),
+    );
+    await userEvent.tab();
+    await expect(body).toHaveFocus();
+  },
+};
+
+/** The description is read with the heading when the drawer opens. */
+export const DescribedByItsDescription: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+    const panel = await canvas.findByRole("dialog");
+    await expect(panel).toHaveAccessibleDescription(
+      "Twelve swatches, published in March.",
+    );
+  },
+};
+
+/**
+ * Pressing Apply makes the body and footer inert, which would drop focus to the page. It
+ * waits on the blocked area instead and goes back to Apply when the work ends (2.4.3).
+ */
+export const FocusStaysWhenWorkStarts: Story = {
+  render: (args) => <WithFooter args={args} applyingMs={600} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+    const apply = await canvas.findByRole("button", { name: "Apply" });
+    apply.focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(apply.closest("[inert]")).not.toBeNull());
+    await expect(
+      canvasElement.querySelector('[data-slot="busy-wrap"]'),
+    ).toHaveFocus();
+    await waitFor(() => expect(apply).toHaveFocus());
+  },
+};
+
+/** In right-to-left an `end` drawer opens at the left edge of the screen, fully on it. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+    const panel = await canvas.findByRole("dialog");
+    await waitFor(() => {
+      const box = panel.getBoundingClientRect();
+      expect(box.left).toBe(0);
+      expect(box.right).toBeLessThan(window.innerWidth);
+    });
   },
 };

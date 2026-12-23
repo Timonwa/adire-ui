@@ -5,6 +5,7 @@ import type { Ref } from "react";
 import { Button } from "@/ui/base/button";
 import { Checkbox } from "@/ui/base/checkbox";
 import { IconButton } from "@/ui/base/icon-button";
+import { BusyWrap } from "@/ui/components/busy-shared";
 import { Select } from "@/ui/components/select";
 import { FieldGroup } from "@/ui/components/field-group";
 import { Popover } from "@/ui/components/popover";
@@ -178,94 +179,98 @@ export function ListFilterMenu({
       }
     >
       {isOpen && (
-        <div
-          data-slot="list-filter-menu-content"
-          className="flex flex-col gap-4"
-        >
-          {filters.map((filter) =>
-            filter.multiple ? (
-              /* A fieldset, so each checkbox is announced with the filter it belongs to. */
-              <FieldGroup key={filter.key} legend={filter.label} size="sm">
-                {filter.options.map((option) => (
-                  <Checkbox
-                    key={option.value}
-                    label={option.label}
+        /* Inert while busy rather than each control disabled: a control disabled under
+           focus drops it to the page (2.4.3), and BusyWrap holds it instead. Silent and
+           without a spinner, since the list being refetched says it's waiting. */
+        <BusyWrap busy={busy} busyLabel="" spinner={false}>
+          <div
+            data-slot="list-filter-menu-content"
+            className="flex flex-col gap-4"
+          >
+            {filters.map((filter) =>
+              filter.multiple ? (
+                /* A fieldset, so each checkbox is announced with the filter it belongs to. */
+                <FieldGroup key={filter.key} legend={filter.label} size="sm">
+                  {filter.options.map((option) => (
+                    <Checkbox
+                      key={option.value}
+                      label={option.label}
+                      size="sm"
+                      checked={filter.values.includes(option.value)}
+                      onChange={(event) =>
+                        filter.onValueChange(
+                          event.target.checked
+                            ? [...filter.values, option.value]
+                            : filter.values.filter(
+                                (value) => value !== option.value,
+                              ),
+                        )
+                      }
+                    />
+                  ))}
+                </FieldGroup>
+              ) : (
+                <Select
+                  key={filter.key}
+                  label={filter.label}
+                  size="sm"
+                  options={[...filter.options]}
+                  value={filter.value}
+                  onValueChange={filter.onValueChange}
+                />
+              ),
+            )}
+            {sort && (
+              <>
+                {/* A choice of one is no choice: only the order control remains. */}
+                {sort.options.length > 1 && (
+                  <Select
+                    label={sortByLabel}
                     size="sm"
-                    checked={filter.values.includes(option.value)}
-                    disabled={busy}
-                    onChange={(event) =>
-                      filter.onValueChange(
-                        event.target.checked
-                          ? [...filter.values, option.value]
-                          : filter.values.filter(
-                              (value) => value !== option.value,
-                            ),
-                      )
+                    options={[...sort.options]}
+                    value={sort.sortBy}
+                    onValueChange={(value) =>
+                      sort.onValueChange(value, sort.sortOrder)
                     }
                   />
-                ))}
-              </FieldGroup>
-            ) : (
-              <Select
-                key={filter.key}
-                label={filter.label}
-                size="sm"
-                options={[...filter.options]}
-                value={filter.value}
-                disabled={busy}
-                onValueChange={filter.onValueChange}
-              />
-            ),
-          )}
-          {sort && (
-            <>
-              {/* A choice of one is no choice: only the order control remains. */}
-              {sort.options.length > 1 && (
-                <Select
-                  label={sortByLabel}
+                )}
+                <SegmentedControl
+                  label={orderLabel}
+                  name={`${controlName}-order`}
                   size="sm"
-                  options={[...sort.options]}
-                  value={sort.sortBy}
-                  disabled={busy}
+                  fullWidth
+                  options={[
+                    { value: "asc", label: ascendingLabel },
+                    { value: "desc", label: descendingLabel },
+                  ]}
+                  value={sort.sortOrder}
                   onValueChange={(value) =>
-                    sort.onValueChange(value, sort.sortOrder)
+                    sort.onValueChange(
+                      sort.sortBy,
+                      value === "desc" ? "desc" : "asc",
+                    )
                   }
                 />
-              )}
-              <SegmentedControl
-                label={orderLabel}
-                name={`${controlName}-order`}
+              </>
+            )}
+            {/* Always here, unavailable while nothing is applied, so it's found in the same
+              place. aria-disabled, so pressing it keeps focus as it turns off (2.4.3). */}
+            {onReset && (
+              <Button
                 size="sm"
-                fullWidth
-                options={[
-                  { value: "asc", label: ascendingLabel },
-                  { value: "desc", label: descendingLabel },
-                ]}
-                value={sort.sortOrder}
-                disabled={busy}
-                onValueChange={(value) =>
-                  sort.onValueChange(
-                    sort.sortBy,
-                    value === "desc" ? "desc" : "asc",
-                  )
-                }
-              />
-            </>
-          )}
-          {/* Always here, disabled while nothing is applied, so it's found in the same place. */}
-          {onReset && (
-            <Button
-              size="sm"
-              variant="ghost"
-              tone="neutral"
-              disabled={busy || !isDirty}
-              onClick={onReset}
-              className="self-start"
-            >
-              {resetLabel}
-            </Button>
-          )}
-        </div>
+                variant="ghost"
+                tone="neutral"
+                aria-disabled={!isDirty || undefined}
+                onClick={() => {
+                  if (isDirty) onReset();
+                }}
+                className="self-start"
+              >
+                {resetLabel}
+              </Button>
+            )}
+          </div>
+        </BusyWrap>
       )}
     </Popover>
   );

@@ -211,3 +211,54 @@ export const RefReachesTheCheckbox: Story = {
     await expect(box.indeterminate).toBe(true);
   },
 };
+
+/**
+ * A box with no visible label is smaller than 24px at the compact sizes, so a label
+ * around it grows the hit area: a press just outside the box still ticks it.
+ */
+export const HitAreaIsAtLeast24Pixels: Story = {
+  args: { label: undefined, "aria-label": "Select the indigo bolt" },
+  /* Padded, so every point around the box is on screen for elementFromPoint. */
+  render: (args) => (
+    <div style={{ padding: "1.5rem" }}>
+      <Checkbox {...args} />
+    </div>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const box = within(canvasElement).getByRole("checkbox");
+    const rect = box.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    /* 11.5px from the center is inside a 24px square and outside the drawn box. */
+    for (const [x, y] of [
+      [centerX + 11.5, centerY],
+      [centerX, centerY + 11.5],
+    ] as const) {
+      const hit = document.elementFromPoint(x, y);
+      await expect(hit).toBeInstanceOf(HTMLLabelElement);
+      await expect((hit as HTMLLabelElement).control).toBe(box);
+    }
+    await userEvent.click(document.elementFromPoint(centerX + 11.5, centerY)!);
+    await expect(box).toBeChecked();
+    await expect(args.onChange).toHaveBeenCalledOnce();
+  },
+};
+
+/** In right to left the box sits right of its label and description. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { description: "One message a week, never more." },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const box = canvas.getByRole("checkbox").getBoundingClientRect();
+    const label = canvas
+      .getByText("Email me when a palette is published")
+      .getBoundingClientRect();
+    const description = canvas
+      .getByText("One message a week, never more.")
+      .getBoundingClientRect();
+    await expect(box.left).toBeGreaterThanOrEqual(label.right);
+    await expect(Math.round(label.right)).toBe(Math.round(description.right));
+  },
+};

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { PasswordInput } from "@/ui/components/password-input";
 import { SIZES } from "@/lib/utils/scales";
@@ -33,7 +34,7 @@ const meta = {
     },
     loading: {
       control: "boolean",
-      description: "Spinner in place of the toggle",
+      description: "Spinner inside the toggle, which waits",
     },
     toggleLabel: { control: "text", description: "Name of the reveal toggle" },
     disabled: { control: "boolean" },
@@ -92,16 +93,22 @@ export const WithError: Story = {
   },
 };
 
-/** Being checked: the toggle gives way to a spinner and the field says it is busy. */
+/**
+ * Being checked: the field says it is busy, and the toggle shows a spinner and waits,
+ * still focusable but refusing a press.
+ */
 export const Loading: Story = {
   args: { loading: true, defaultValue: "correct horse" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByLabelText("Password")).toHaveAttribute(
-      "aria-busy",
-      "true",
-    );
-    await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
+    const field = canvas.getByLabelText("Password");
+    await expect(field).toHaveAttribute("aria-busy", "true");
+    const toggle = canvas.getByRole("button", { name: "Show password" });
+    await expect(toggle).toHaveAttribute("aria-disabled", "true");
+    await expect(toggle).not.toBeDisabled();
+    await userEvent.click(toggle);
+    await expect(field).toHaveAttribute("type", "password");
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
   },
 };
 
@@ -210,5 +217,60 @@ export const RevealsByKeyboard: Story = {
     await userEvent.keyboard(" ");
     await expect(field).toHaveAttribute("type", "text");
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  },
+};
+
+/* Checks the password when the reader leaves the field, as a sign-up form checking it
+   against known leaks might. */
+function CheckedOnLeave() {
+  const [loading, setLoading] = useState(false);
+  return (
+    <div style={{ width: "20rem" }}>
+      <PasswordInput
+        label="Password"
+        loading={loading}
+        onBlur={() => setLoading(true)}
+      />
+    </div>
+  );
+}
+
+/**
+ * Loading starting while the toggle has focus keeps focus on it: the toggle stays and
+ * shows the spinner, rather than unmounting and dropping focus to the page.
+ */
+export const FocusStaysWhenLoadingStarts: Story = {
+  render: () => <CheckedOnLeave />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await userEvent.keyboard("indigo");
+    await userEvent.tab();
+    const field = canvas.getByLabelText("Password");
+    await expect(field).toHaveAttribute("aria-busy", "true");
+    const toggle = canvas.getByRole("button", { name: "Show password" });
+    await expect(toggle).toHaveFocus();
+    await expect(toggle).toHaveAttribute("aria-disabled", "true");
+    await userEvent.keyboard(" ");
+    await expect(field).toHaveAttribute("type", "password");
+  },
+};
+
+/** In right to left the label starts at the right and the toggle sits at the field's left end. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const field = canvas.getByLabelText("Password").getBoundingClientRect();
+    const middle = field.left + field.width / 2;
+    const toggle = canvas.getByRole("button", { name: "Show password" });
+    await expect(toggle.getBoundingClientRect().right).toBeLessThan(middle);
+    const label = document.createRange();
+    label.selectNodeContents(canvas.getByText("Password"));
+    await expect(label.getBoundingClientRect().right).toBeCloseTo(
+      field.right,
+      0,
+    );
   },
 };

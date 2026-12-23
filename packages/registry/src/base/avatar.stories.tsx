@@ -29,6 +29,10 @@ const meta = {
       description: "Drives initials, auto tone, and alt text",
     },
     alt: { control: "text", description: "Image alt; defaults to the name" },
+    fallbackLabel: {
+      control: "text",
+      description: "Accessible name with neither a name nor an alt",
+    },
     size: {
       control: "select",
       options: [...SIZES],
@@ -205,5 +209,36 @@ export const OneAvatarOverrides: Story = {
     await expect(
       within(canvasElement).getByRole("img", { name: "Adunni Ige" }),
     ).toHaveAttribute("data-framework");
+  },
+};
+
+/** With neither a name nor an alt, `fallbackLabel` names the silhouette, so an app can translate it. */
+export const FallbackNameCanBeTranslated: Story = {
+  args: { name: undefined, fallbackLabel: "Àwòrán" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("img", { name: "Àwòrán" })).toBeVisible();
+    await expect(canvas.queryByRole("img", { name: "Avatar" })).toBeNull();
+  },
+};
+
+/** In right to left a row of avatars starts at the right, and the initials keep their order. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.5rem" }}>
+      <Avatar {...args} name="Ada Lovelace" />
+      <Avatar {...args} name="Grace Hopper" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const first = canvas.getByRole("img", { name: "Ada Lovelace" });
+    const second = canvas.getByRole("img", { name: "Grace Hopper" });
+    await expect(first).toHaveTextContent(/^AL$/);
+    await expect(first.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      second.getBoundingClientRect().right,
+    );
   },
 };

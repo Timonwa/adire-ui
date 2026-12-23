@@ -95,7 +95,10 @@
   select:focus,
   button[data-slot="select"]:focus,
   textarea:focus {
-    outline: none;
+    /* Transparent, not none: forced colors drops the border color and the shadow but
+       draws this outline, so the field still shows focus there. */
+    outline: 2px solid transparent;
+    outline-offset: 2px;
     border-color: var(--color-border-focus);
     box-shadow: 0 0 0 3px var(--color-accent-soft);
   }

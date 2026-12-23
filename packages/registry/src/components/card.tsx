@@ -60,7 +60,12 @@ export interface CardOwnProps extends CardAxes {
 export type CardProps = CardOwnProps &
   (
     | ({
-        /** Makes the whole card a link — the common "card opens a page" case. */
+        /**
+         * Makes the whole card a link — the common "card opens a page" case. A linking
+         * card holds no other control, since a button or link inside an anchor is
+         * invalid HTML (4.1.2); a card with its own buttons leaves `href` off and
+         * links its title instead.
+         */
         href: string;
         /** Swap in a router link (Next's `Link`) for client-side navigation. */
         linkAs?: ElementType;

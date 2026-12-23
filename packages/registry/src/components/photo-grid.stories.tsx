@@ -277,7 +277,7 @@ export const SelectableWithActions: Story = {
                   aria-label={`Select ${photo.alt}`}
                   onClick={() => toggle(photo.src)}
                   className={cn(
-                    "pointer-events-auto absolute start-2 top-2 flex size-5 items-center justify-center rounded-xs border-2 border-on-media",
+                    "pointer-events-auto absolute start-2 top-2 flex size-6 min-h-[24px] min-w-[24px] items-center justify-center rounded-xs border-2 border-on-media",
                     isSelected ? "bg-on-media text-heading" : "bg-media-scrim",
                   )}
                 >
@@ -289,7 +289,7 @@ export const SelectableWithActions: Story = {
                   onClick={() =>
                     setRemoved((current) => [...current, photo.src])
                   }
-                  className="pointer-events-auto absolute end-2 bottom-2 flex size-7 items-center justify-center rounded-xs bg-media-scrim text-on-media"
+                  className="pointer-events-auto absolute end-2 bottom-2 flex size-7 min-h-[24px] min-w-[24px] items-center justify-center rounded-xs bg-media-scrim text-on-media"
                 >
                   <TrashIcon />
                 </button>
@@ -384,7 +384,7 @@ export const OverlayControlsAreReachable: Story = {
       <button
         type="button"
         aria-label={`Remove ${photo.alt}`}
-        className="pointer-events-auto absolute end-2 bottom-2 bg-media-scrim p-1 text-on-media"
+        className="pointer-events-auto absolute end-2 bottom-2 flex size-7 min-h-[24px] min-w-[24px] items-center justify-center bg-media-scrim text-on-media"
       >
         <TrashIcon />
       </button>
@@ -430,5 +430,70 @@ export const UntitledPhotosStillHaveNames: Story = {
     await expect(
       canvas.getByRole("button", { name: "Open photo 2 of 3" }),
     ).toBeVisible();
+  },
+};
+
+/**
+ * A tile's button holds its image, so the alt text is the button's name and is read
+ * once, not as an image and then again as the button.
+ */
+export const TileIsNamedOnce: Story = {
+  args: { onPhotoClick: fn() },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tile = canvas.getByRole("button", { name: "Dye trays" });
+    await expect(tile).not.toHaveAttribute("aria-label");
+    await expect(within(tile).getByRole("img")).toHaveAttribute(
+      "alt",
+      "Dye trays",
+    );
+  },
+};
+
+/** The focus ring sits inside the tile's edge, where the tile's clipping can't cut it off. */
+export const FocusShowsInsideTheTile: Story = {
+  args: { onPhotoClick: fn() },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    const tile = canvas.getByRole("button", { name: "Indigo vat, wide" });
+    await expect(tile).toHaveFocus();
+    const ring = getComputedStyle(tile);
+    await expect(ring.outlineStyle).toBe("solid");
+    await expect(parseFloat(ring.outlineOffset)).toBeLessThanOrEqual(
+      -parseFloat(ring.outlineWidth),
+    );
+  },
+};
+
+/**
+ * With nothing on a tile to focus, its caption shows from the start: a keyboard can't
+ * hover, so a caption that waits for hover would never be seen without a mouse.
+ */
+export const CaptionsShowWithoutAPointer: Story = {
+  args: {
+    photos: PHOTOS.map((photo) => ({ ...photo, caption: photo.alt })),
+  },
+  play: async ({ canvasElement }) => {
+    const caption = canvasElement.querySelector<HTMLElement>(
+      '[data-slot="photo-grid-caption"]',
+    );
+    if (!caption) throw new Error("No caption");
+    await expect(getComputedStyle(caption).opacity).toBe("1");
+  },
+};
+
+/** In right-to-left the first photo sits at the right end of the first row. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const [first, second] = Array.from(
+      canvasElement.querySelectorAll('[data-slot="photo-grid-item"]'),
+      (item) => item.getBoundingClientRect(),
+    );
+    if (!first || !second) throw new Error("Two photos expected");
+    await expect(first.top).toBeCloseTo(second.top, 0);
+    await expect(first.left).toBeGreaterThan(second.right - 1);
   },
 };

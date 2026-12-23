@@ -13,7 +13,8 @@ const INDICATORS: Record<TabsTone, string> = {
   secondary: "border-secondary",
   neutral: "border-border-strong",
   success: "border-success",
-  warning: "border-warning",
+  /* The yellow underline can't reach 3:1 on the page, so it takes the text color. */
+  warning: "border-warning-text",
   danger: "border-danger",
   info: "border-info",
 };

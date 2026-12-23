@@ -225,7 +225,10 @@ export const WithALink: Story = {
   },
 };
 
-/** An action that cannot run right now stays in the list and is skipped by the arrows. */
+/**
+ * An action that cannot run right now stays in the list, and the arrows still land on
+ * it, so a reader learns it exists; pressing it does nothing.
+ */
 export const WithADisabledAction: Story = {
   args: {
     actions: [
@@ -535,5 +538,145 @@ export const TriggerKeepsItsOwnClick: Story = {
     await userEvent.click(trigger);
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     await expect(onTriggerClick).toHaveBeenCalledOnce();
+  },
+};
+
+const onUnpublish = fn();
+
+/**
+ * A disabled item takes focus in arrow order, as the menu pattern recommends, so a screen
+ * reader user hears it is there; Enter and a click leave it unrun and the menu open.
+ */
+export const DisabledActionsTakeFocusButDoNotRun: Story = {
+  args: {
+    actions: [
+      { id: "edit", label: "Edit palette", onSelect: fn() },
+      {
+        id: "unpublish",
+        label: "Unpublish",
+        disabled: true,
+        onSelect: onUnpublish,
+      },
+      { id: "archive", label: "Archive", onSelect: fn() },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    onUnpublish.mockClear();
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("menuitem", { name: "Edit palette" }),
+      ).toHaveFocus(),
+    );
+    await userEvent.keyboard("{ArrowDown}");
+    const unpublish = canvas.getByRole("menuitem", { name: "Unpublish" });
+    await expect(unpublish).toHaveFocus();
+    await expect(unpublish).toHaveAttribute("aria-disabled", "true");
+    await userEvent.keyboard("{Enter}");
+    await userEvent.click(unpublish);
+    await expect(onUnpublish).not.toHaveBeenCalled();
+    await expect(canvas.getByRole("menu")).toBeVisible();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(
+      canvas.getByRole("menuitem", { name: "Archive" }),
+    ).toHaveFocus();
+  },
+};
+
+/** Space runs a link item too, as the menu pattern asks, though a link has no Space of its own. */
+export const SpaceFollowsALink: Story = {
+  args: {
+    actions: [
+      { id: "edit", label: "Edit palette", onSelect: fn() },
+      { id: "view", label: "View palette", href: "#/palettes/indigo-wax" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const followed: string[] = [];
+    /* Stops the navigation, so the story keeps its page, and records it. */
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element).closest("a");
+      if (!link) return;
+      event.preventDefault();
+      followed.push(link.getAttribute("href") ?? "");
+    };
+    document.addEventListener("click", onClick);
+    try {
+      await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+      await canvas.findByRole("menu");
+      await userEvent.keyboard("{ArrowDown}");
+      await expect(
+        canvas.getByRole("menuitem", { name: "View palette" }),
+      ).toHaveFocus();
+      await userEvent.keyboard(" ");
+      await expect(followed).toEqual(["#/palettes/indigo-wax"]);
+      await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
+    } finally {
+      document.removeEventListener("click", onClick);
+    }
+  },
+};
+
+/**
+ * In right-to-left a start-aligned menu meets its trigger's right edge, and
+ * `side="start"` opens to the trigger's right. Up and Down don't change.
+ */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  render: function Render(args) {
+    const [openSide, setOpenSide] = useState<AnchorSide | null>(null);
+    return (
+      <div style={{ display: "flex", gap: "16rem", padding: "0 16rem" }}>
+        {(["bottom", "start"] as const).map((side) => (
+          <Menu
+            {...args}
+            key={side}
+            side={side}
+            label={`Actions to the ${side}`}
+            open={openSide === side}
+            onOpenChange={(next) => setOpenSide(next ? side : null)}
+            trigger={
+              <Button variant="outline" tone="neutral">
+                {side}
+              </Button>
+            }
+          />
+        ))}
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const below = canvas.getByRole("button", { name: "bottom" });
+    await userEvent.click(below);
+    const belowMenu = canvas.getByRole("menu", {
+      name: "Actions to the bottom",
+    });
+    await waitFor(() =>
+      expect(
+        Math.abs(
+          belowMenu.getBoundingClientRect().right -
+            below.getBoundingClientRect().right,
+        ),
+      ).toBeLessThan(1),
+    );
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(
+      within(belowMenu).getByRole("menuitem", { name: "Duplicate" }),
+    ).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    const start = canvas.getByRole("button", { name: "start" });
+    await userEvent.click(start);
+    const startMenu = canvas.getByRole("menu", {
+      name: "Actions to the start",
+    });
+    await waitFor(() =>
+      expect(startMenu.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+        start.getBoundingClientRect().right,
+      ),
+    );
   },
 };

@@ -97,7 +97,9 @@ export const Article: Story = {
     await expect(style(article.firstElementChild as Element).marginTop).toBe(
       "0px",
     );
-    /* Links take the theme's link color, the same as Link's primary variant. */
+    /* Links take the theme's link color, the same as Link's primary variant. Forced
+       colors paints every link in the system's link color instead. */
+    if (window.matchMedia("(forced-colors: active)").matches) return;
     const link = canvas.getByRole("link", { name: "dyer's notes" });
     const probe = document.createElement("span");
     probe.style.color = "var(--color-link)";

@@ -24,6 +24,9 @@ import {
 } from "@/ui/components/list-controls-shared";
 import { PAGINATION_VARIANTS } from "@/ui/components/pagination-firebase";
 
+/* The visible range line; the busy layer's live region says the same words after a move. */
+const COUNT_LINE = '[data-slot="page-bar-count"]';
+
 /* The ladder minus the step the table refuses, derived rather than typed out. */
 const TABLE_RADII = RADIUS_STEPS.filter(
   (step): step is DataTableRadius => step !== "full",
@@ -710,9 +713,13 @@ export const Paginated: Story = {
   args: { rowsPerPage: 2, borders: "all", headerFilled: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("1\u20132 of 4")).toBeVisible();
+    await expect(
+      canvas.getByText("1\u20132 of 4", { selector: COUNT_LINE }),
+    ).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
-    await expect(canvas.getByText("3\u20134 of 4")).toBeVisible();
+    await expect(
+      canvas.getByText("3\u20134 of 4", { selector: COUNT_LINE }),
+    ).toBeVisible();
     await expect(
       canvas.getByRole("rowheader", { name: "Kampala" }),
     ).toBeVisible();
@@ -730,12 +737,16 @@ export const RowsPerPageIsReset: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Last page" }));
-    await expect(canvas.getByText("4\u20134 of 4")).toBeVisible();
+    await expect(
+      canvas.getByText("4\u20134 of 4", { selector: COUNT_LINE }),
+    ).toBeVisible();
     await userEvent.click(
       canvas.getByRole("combobox", { name: "Rows per page" }),
     );
     await userEvent.click(canvas.getByRole("option", { name: "2" }));
-    await expect(canvas.getByText("1\u20132 of 4")).toBeVisible();
+    await expect(
+      canvas.getByText("1\u20132 of 4", { selector: COUNT_LINE }),
+    ).toBeVisible();
   },
 };
 
@@ -775,11 +786,15 @@ export const ServerPagedByCursor: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("3\u20134 of 4")).toBeVisible();
+    await expect(
+      canvas.getByText("3\u20134 of 4", { selector: COUNT_LINE }),
+    ).toBeVisible();
     await userEvent.click(
       canvas.getByRole("button", { name: "Previous page" }),
     );
-    await expect(canvas.getByText("1\u20132 of 4")).toBeVisible();
+    await expect(
+      canvas.getByText("1\u20132 of 4", { selector: COUNT_LINE }),
+    ).toBeVisible();
   },
 };
 
@@ -927,6 +942,22 @@ export const YourOwnToolbar: Story = {
 /** `false` drops a part: here the toolbar and the footer, leaving the table and its chips. */
 export const WithoutTheToolbarOrFooter: Story = {
   render: () => <ListTable parts={() => ({ toolbar: false, footer: false })} />,
+};
+
+/** The empty state in your own words, for an app that translates its copy. */
+export const EmptyInYourOwnWords: Story = {
+  args: {
+    rows: [],
+    emptyLabel: "No palettes yet",
+    emptyDescriptionLabel: "Palettes appear here once the first cloth is dyed.",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("No palettes yet")).toBeVisible();
+    await expect(
+      canvas.getByText("Palettes appear here once the first cloth is dyed."),
+    ).toBeVisible();
+  },
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
@@ -1117,7 +1148,9 @@ export const SortAndPagingGoThroughTheList: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
     await waitFor(() =>
       expect(
-        canvas.getByText(`6\u201310 of ${MANY_PALETTES.length}`),
+        canvas.getByText(`6\u201310 of ${MANY_PALETTES.length}`, {
+          selector: COUNT_LINE,
+        }),
       ).toBeInTheDocument(),
     );
   },
@@ -1197,5 +1230,158 @@ export const FooterCanBeDropped: Story = {
     await expect(canvas.queryByRole("navigation")).toBeNull();
     await expect(canvas.getByRole("search")).toBeVisible();
     await expect(canvas.getAllByRole("row")).toHaveLength(6);
+  },
+};
+
+/** The live region under the busy layer, outside its inert part. */
+const pagingRegion = (canvasElement: HTMLElement) => {
+  const region = canvasElement.querySelector<HTMLElement>(
+    'p[aria-live="polite"]',
+  );
+  if (!region) throw new Error("No paging region");
+  return region;
+};
+
+/**
+ * The table and its toolbar are one landmark, named once: the scroll region. A second
+ * landmark with the same name would make a screen reader's list of regions repeat itself.
+ */
+export const LandmarksHaveUniqueNames: Story = {
+  render: () => <ListTable />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getAllByRole("region", { name: "Palettes" }),
+    ).toHaveLength(1);
+    /* The search form and the pages keep their own landmarks beside it. */
+    await expect(canvas.getByRole("search")).toBeVisible();
+    await expect(
+      canvas.getByRole("navigation", { name: "Palettes pages" }),
+    ).toBeVisible();
+  },
+};
+
+/**
+ * Moving to another page or page size says which rows show now, through a region
+ * that was there, silent, before the move.
+ */
+export const MovingPagesIsAnnounced: Story = {
+  args: { rowsPerPage: 2, rowsPerPageOptions: [2, 4] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = pagingRegion(canvasElement);
+    await expect(region).toBeEmptyDOMElement();
+    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+    await expect(region).toHaveTextContent("3\u20134 of 4");
+    await userEvent.click(
+      canvas.getByRole("combobox", { name: "Rows per page" }),
+    );
+    await userEvent.click(canvas.getByRole("option", { name: "4" }));
+    await expect(region).toHaveTextContent("1\u20134 of 4");
+  },
+};
+
+/**
+ * A search is announced once, by the result count; the paging region stays out of it,
+ * since the reader never moved a page.
+ */
+export const SearchIsAnnouncedOnce: Story = {
+  render: () => <ListTable />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(
+      canvas.getByRole("searchbox", { name: "Search palettes" }),
+      "Resist{Enter}",
+    );
+    await waitFor(() =>
+      expect(canvas.getByRole("status")).toHaveTextContent("4 results"),
+    );
+    await waitFor(() =>
+      expect(pagingRegion(canvasElement)).toBeEmptyDOMElement(),
+    );
+  },
+};
+
+/**
+ * A row that focus scrolls into view stops below the pinned header, never under it,
+ * so the focused control stays in sight.
+ */
+export const FocusedRowClearsTheStickyHeader: Story = {
+  args: {
+    stickyHeader: true,
+    maxHeight: "12rem",
+    rows: [...PALETTES, ...PALETTES, ...PALETTES].map((palette, index) => ({
+      ...palette,
+      id: `${palette.id}-${index}`,
+    })),
+    selectedIds: [],
+    rowLabel: (palette: Palette) => `Select ${palette.name}`,
+    onSelectionChange: fn(),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Recent palettes" });
+    const box = canvas.getAllByRole("checkbox", { name: "Select Starch" })[0];
+    const row = box?.closest("tr");
+    if (!box || !row) throw new Error("No fourth row");
+    /* Scrolled so the row sits at the top of the box, behind the pinned header,
+       where a browser that ignores the header thinks it's already in view. */
+    region.scrollTop +=
+      row.getBoundingClientRect().top - region.getBoundingClientRect().top;
+    box.focus();
+    const header = region.querySelector("th")!.getBoundingClientRect();
+    await expect(row.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      header.bottom - 1,
+    );
+    /* Back to the top for Axe, which reads a row scrolled under the header as a
+       target crowded by the header's checkbox. */
+    region.scrollTop = 0;
+  },
+};
+
+/**
+ * A row link's focus ring is drawn on the whole row, as an outline, so it holds in
+ * every mode, forced colors included.
+ */
+export const RowLinkFocusShows: Story = {
+  args: { rowHref: (row) => `#palette-${row.id}` },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Indigo Wax" });
+    for (let step = 0; step < 10 && document.activeElement !== link; step++) {
+      await userEvent.tab();
+    }
+    await expect(link).toHaveFocus();
+    const ring = getComputedStyle(link.closest("tr")!);
+    await expect(ring.outlineStyle).toBe("solid");
+    await expect(ring.outlineWidth).toBe("2px");
+  },
+};
+
+/** In right-to-left the first column is rightmost, end-aligned numbers hug the left, and the pages sit at the left end of the bar. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { rowsPerPage: 2 },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const head = (name: string) =>
+      canvas.getByRole("columnheader", { name }).getBoundingClientRect();
+    await expect(head("Palette").right).toBeGreaterThan(head("Author").right);
+
+    const cell = canvas.getByRole("cell", { name: installs(24000) });
+    const text = document.createRange();
+    text.selectNodeContents(cell);
+    const textBox = text.getBoundingClientRect();
+    const cellBox = cell.getBoundingClientRect();
+    await expect(textBox.left - cellBox.left).toBeLessThan(
+      cellBox.right - textBox.right,
+    );
+
+    const pages = canvas.getByRole("navigation").getBoundingClientRect();
+    const count = canvasElement
+      .querySelector(COUNT_LINE)!
+      .getBoundingClientRect();
+    await expect(pages.right).toBeLessThanOrEqual(count.left);
   },
 };

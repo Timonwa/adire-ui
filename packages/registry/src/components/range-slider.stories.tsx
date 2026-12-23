@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
 import {
   RangeSlider,
   type RangeSliderProps,
@@ -170,13 +170,17 @@ export const Money: Story = {
   },
 };
 
-/** A unit after the number instead of a sign before it. */
+/**
+ * A unit after the number instead of a sign before it. `formatValue` carries it into the
+ * summary and each thumb's value text, so a screen reader hears "5 km", not "5".
+ */
 export const WithUnit: Story = {
   args: {
     label: "Distance",
     min: 0,
     max: 50,
     value: [5, 20],
+    formatValue: (km: number) => `${km} km`,
     fieldEnd: <span>km</span>,
   },
 };
@@ -258,7 +262,9 @@ export const OperatesByKeyboard: Story = {
     await userEvent.tab();
     const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
     await expect(minimum).toHaveFocus();
-    await userEvent.keyboard("{ArrowRight}");
+    /* The arrow toward the end follows the writing direction, as the slider does. */
+    const towardEnd = minimum.matches(":dir(rtl)") ? "ArrowLeft" : "ArrowRight";
+    await userEvent.keyboard(`{${towardEnd}}`);
     await expect(minimum).toHaveAttribute("aria-valuenow", "21");
     await userEvent.keyboard("{PageUp}");
     await expect(minimum).toHaveAttribute("aria-valuenow", "31");
@@ -304,5 +310,93 @@ export const SubmitsWithAForm: Story = {
     await expect(
       new FormData(form as HTMLFormElement).getAll("swatches"),
     ).toEqual(["20", "60"]);
+  },
+};
+
+/**
+ * Forced colors drops the track and fill backgrounds, so the track keeps an edge and the
+ * chosen span is painted in the system highlight; outside it the fill is the tone.
+ */
+export const SpanShowsInForcedColors: Story = {
+  args: { hideFields: true },
+  play: async ({ canvasElement }) => {
+    const track = getComputedStyle(
+      canvasElement.querySelector('[data-slot="range-slider-track"]')!,
+    );
+    const fill = getComputedStyle(
+      canvasElement.querySelector('[data-slot="range-slider-fill"]')!,
+    );
+    await expect(fill.backgroundColor).not.toBe(track.backgroundColor);
+    if (!window.matchMedia("(forced-colors: active)").matches) return;
+    await expect(track.borderTopWidth).not.toBe("0px");
+    /* A probe painted Highlight gives the color the fill must match. */
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "Highlight";
+    canvasElement.append(probe);
+    const highlight = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    await expect(fill.backgroundColor).toBe(highlight);
+  },
+};
+
+/**
+ * Without the typed fields there is no other way to set a bound, so each thumb's hit
+ * area is at least 24px across even at the smallest size: a press 11.5px from its
+ * center still lands on it.
+ */
+export const HitAreaIsAtLeast24Pixels: Story = {
+  args: { hideFields: true, size: "xs", value: [10, 90] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const name of ["Swatches minimum", "Swatches maximum"]) {
+      const thumb = canvas.getByRole("slider", { name });
+      const rect = thumb.getBoundingClientRect();
+      const [x, y] = [rect.left + rect.width / 2, rect.top + rect.height / 2];
+      await expect(rect.width).toBeLessThan(24);
+      for (const [dx, dy] of [
+        [0, -11.5],
+        [0, 11.5],
+        [-11.5, 0],
+        [11.5, 0],
+      ] as const) {
+        await expect(document.elementFromPoint(x + dx, y + dy)).toBe(thumb);
+      }
+    }
+  },
+};
+
+/**
+ * In right to left the low thumb sits right of the high one, ArrowLeft raises the
+ * value, and a press near the left end of the track moves the high thumb.
+ */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { hideFields: true },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const low = canvas.getByRole("slider", { name: "Swatches minimum" });
+    const high = canvas.getByRole("slider", { name: "Swatches maximum" });
+    await expect(low.getBoundingClientRect().left).toBeGreaterThan(
+      high.getBoundingClientRect().right,
+    );
+
+    low.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(low).toHaveAttribute("aria-valuenow", "21");
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    await expect(low).toHaveAttribute("aria-valuenow", "19");
+
+    const track = canvasElement.querySelector(
+      '[data-slot="range-slider-track"]',
+    )!;
+    const box = track.getBoundingClientRect();
+    fireEvent.pointerDown(track, {
+      clientX: box.left + box.width * 0.1,
+      clientY: box.top + box.height / 2,
+    });
+    /* 10% from the left in right to left is 90 on the span: the high thumb's side. */
+    await expect(high).toHaveAttribute("aria-valuenow", "90");
+    await expect(low).toHaveAttribute("aria-valuenow", "19");
   },
 };

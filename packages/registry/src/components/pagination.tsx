@@ -40,7 +40,9 @@ const SIZES: Record<
 > = {
   xs: {
     item: "min-h-6 min-w-6 px-1",
-    gap: "gap-0.5",
+    /* Not gap-0.5: on Compact the items are 21px, and only a 24px pitch meets 2.5.8's
+       spacing exception. */
+    gap: "gap-1",
     icon: "size-3",
   },
   sm: {
@@ -79,8 +81,12 @@ const ITEM_BASE = `flex shrink-0 items-center justify-center font-medium leading
 const ITEM_IDLE =
   "text-nav-item hover:bg-neutral-soft hover:text-nav-item-hover";
 /* The current page is filled, not merely tinted: it is the one item you cannot
-   navigate to, so it should not look like the others. */
-const ITEM_CURRENT = "bg-accent text-on-accent";
+   navigate to, so it should not look like the others. Forced colors drops the fill,
+   so it takes the system selection there. */
+const ITEM_CURRENT =
+  /* forced-color-adjust: none keeps the browser's Canvas backplate from hiding the
+     HighlightText number. */
+  "bg-accent text-on-accent forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none forced-colors:focus-visible:outline-[CanvasText]";
 /* Dimmed like every unavailable control, not only recolored: a theme's subtle text can
    sit too close to the live color to read as a dead end on its own. */
 const ITEM_DISABLED = `text-subtle ${DISABLED}`;
@@ -291,7 +297,9 @@ export function Pagination({
 
     /* A dead end is not a link. In link mode the disabled edge becomes a span with
 		   the link role, which is what aria-disabled is for; a hrefless <a> is not
-		   focusable. The role also makes aria-label valid: a bare span may not carry it. */
+		   focusable. The role also makes aria-label valid: a bare span may not carry it.
+		   A button stays focusable with aria-disabled and no handler, so Next pressed on
+		   the second-last page keeps focus as it turns dead (2.4.3). */
     if (disabled) {
       return href ? (
         <span
@@ -306,7 +314,7 @@ export function Pagination({
       ) : (
         <button
           type="button"
-          disabled
+          aria-disabled="true"
           aria-label={ariaLabel}
           data-slot="pagination-item"
           className={classes}

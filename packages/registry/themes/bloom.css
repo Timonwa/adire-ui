@@ -546,7 +546,7 @@
     --link-hover: var(--accent-strong);
     --link-secondary: var(--secondary);
     --link-secondary-hover: var(--secondary-strong);
-    --muted: var(--color-base-700);
+    --muted: var(--color-base-800);
     --nav-item: var(--muted);
     --nav-item-current: var(--accent-strong);
     --nav-item-hover: var(--text);
@@ -570,7 +570,7 @@
     --accent-strong: var(--color-primary-300);
     --accent-text: var(--color-primary-300);
     --border-focus: var(--color-primary-400);
-    --border-strong: var(--color-base-400);
+    --border-strong: var(--color-base-300);
     --danger: var(--color-danger-300);
     --danger-text: var(--color-danger-200);
     --glass-bg: rgba(2, 6, 24, 0.28);
@@ -609,7 +609,7 @@
     --accent-strong: var(--color-primary-300);
     --accent-text: var(--color-primary-300);
     --border-focus: var(--color-primary-400);
-    --border-strong: var(--color-base-400);
+    --border-strong: var(--color-base-300);
     --danger: var(--color-danger-300);
     --danger-text: var(--color-danger-200);
     --glass-bg: rgba(2, 6, 24, 0.28);

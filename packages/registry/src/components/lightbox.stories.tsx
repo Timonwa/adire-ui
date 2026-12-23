@@ -129,6 +129,38 @@ export const WithCaptions: Story = {
   },
 };
 
+/** Every word the viewer says can be replaced, for a UI that isn't in English. */
+export const CustomWording: Story = {
+  args: {
+    labels: {
+      previous: "Précédente",
+      next: "Suivante",
+      close: "Fermer",
+      lightbox: "Visionneuse",
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Cloth drying" }));
+    const viewer = await waitFor(() => {
+      const element = document.querySelector<HTMLElement>(".yarl__root");
+      expect(element).not.toBeNull();
+      return element as HTMLElement;
+    }, FIRST_OPEN);
+    const inViewer = within(viewer);
+    await expect(
+      inViewer.getByRole("button", { name: "Précédente" }),
+    ).toBeInTheDocument();
+    await expect(
+      inViewer.getByRole("button", { name: "Suivante" }),
+    ).toBeInTheDocument();
+    await expect(
+      inViewer.getByRole("button", { name: "Fermer" }),
+    ).toBeInTheDocument();
+    await expect(inViewer.queryByRole("button", { name: "Next" })).toBeNull();
+  },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -156,7 +188,7 @@ export const OpensOnThePhotoThatWasClicked: Story = {
   },
 };
 
-/** Arrow keys move through the set. */
+/** Arrow keys move through the set, in reading order. */
 export const KeyboardMovesThroughTheSet: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -166,8 +198,38 @@ export const KeyboardMovesThroughTheSet: Story = {
         expect(document.querySelector(".yarl__container")).toBeInTheDocument(),
       FIRST_OPEN,
     );
-    await userEvent.keyboard("{ArrowRight}");
+    /* Toward the end of the set: Left in right-to-left. */
+    const isRightToLeft = document.documentElement.dir === "rtl";
+    await userEvent.keyboard(isRightToLeft ? "{ArrowLeft}" : "{ArrowRight}");
     await waitFor(async () =>
+      expect(
+        document.querySelector('.yarl__slide_current img[alt="Cloth drying"]'),
+      ).toBeInTheDocument(),
+    );
+  },
+};
+
+/** In right-to-left ArrowLeft goes to the next photo, and Next sits on the left. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Indigo vat" }));
+    const viewer = await waitFor(() => {
+      const element = document.querySelector<HTMLElement>(".yarl__root");
+      expect(element).not.toBeNull();
+      return element as HTMLElement;
+    }, FIRST_OPEN);
+    const middle = (name: string) => {
+      const box = within(viewer)
+        .getByRole("button", { name })
+        .getBoundingClientRect();
+      return box.left + box.width / 2;
+    };
+    await expect(middle("Next")).toBeLessThan(middle("Previous"));
+    await userEvent.keyboard("{ArrowLeft}");
+    await waitFor(() =>
       expect(
         document.querySelector('.yarl__slide_current img[alt="Cloth drying"]'),
       ).toBeInTheDocument(),

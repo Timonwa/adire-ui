@@ -59,7 +59,7 @@ const meta = {
     },
     loading: {
       control: "boolean",
-      description: "Spinner in place of the clear button",
+      description: "Spinner, inside the clear button when there is one",
     },
     onClear: {
       control: false,
@@ -104,19 +104,22 @@ export const WithValue: Story = {
   },
 };
 
-/** Results on their way: a spinner where the clear button was, and the field says so. */
+/**
+ * Results on their way: the field says so, and the clear button shows a spinner and
+ * waits, still focusable but refusing a press.
+ */
 export const Loading: Story = {
   args: { loading: true },
   render: (args) => <ControlledSearch {...args} initialValue="jazz" />,
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("searchbox")).toHaveAttribute(
-      "aria-busy",
-      "true",
-    );
-    await expect(
-      canvas.queryByRole("button", { name: "Clear search" }),
-    ).not.toBeInTheDocument();
+    const field = canvas.getByRole("searchbox");
+    await expect(field).toHaveAttribute("aria-busy", "true");
+    const clear = canvas.getByRole("button", { name: "Clear search" });
+    await expect(clear).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(clear);
+    await expect(field).toHaveValue("jazz");
+    await expect(args.onClear).not.toHaveBeenCalled();
   },
 };
 
@@ -239,5 +242,69 @@ export const RefReachesTheField: Story = {
     await userEvent.type(field, "afro");
     await userEvent.click(canvas.getByRole("button", { name: "Clear search" }));
     await expect(field).toHaveFocus();
+  },
+};
+
+/* Searches when the reader leaves the field, so results start loading as Tab lands
+   on the clear button. */
+function SearchesOnLeave() {
+  const [value, setValue] = useState("");
+  const [loading, setLoading] = useState(false);
+  return (
+    <div style={{ width: "20rem" }}>
+      <SearchInput
+        label="Search"
+        value={value}
+        loading={loading}
+        onChange={(event) => setValue(event.target.value)}
+        onClear={() => setValue("")}
+        onBlur={() => setLoading(true)}
+      />
+    </div>
+  );
+}
+
+/**
+ * Loading starting while the clear button has focus keeps focus on it: the button stays
+ * and shows the spinner, rather than unmounting and dropping focus to the page.
+ */
+export const FocusStaysWhenLoadingStarts: Story = {
+  render: () => <SearchesOnLeave />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await userEvent.keyboard("indigo");
+    await userEvent.tab();
+    await expect(canvas.getByRole("searchbox")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    await expect(
+      canvas.getByRole("button", { name: "Clear search" }),
+    ).toHaveFocus();
+  },
+};
+
+/**
+ * In right to left the magnifier sits at the field's right end and the clear button at
+ * its left, and neither icon flips.
+ */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  render: (args) => <ControlledSearch {...args} initialValue="Indigo Wax" />,
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("searchbox").getBoundingClientRect();
+    const middle = field.left + field.width / 2;
+    const icon = canvasElement.querySelector(
+      '[data-slot="search-input-icon"]',
+    )!;
+    const clear = canvas.getByRole("button", { name: "Clear search" });
+    await expect(icon.getBoundingClientRect().left).toBeGreaterThan(middle);
+    await expect(clear.getBoundingClientRect().right).toBeLessThan(middle);
+    for (const svg of canvasElement.querySelectorAll("svg")) {
+      await expect(getComputedStyle(svg).transform).toBe("none");
+    }
   },
 };

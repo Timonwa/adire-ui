@@ -119,14 +119,16 @@ const LONG_NOTES = Array.from({ length: 24 }, (_, index) => (
 
 /** Header and footer stay put while the notes between them scroll. */
 function SlottedModal({
-  busy = false,
-  onSave,
+  busy: isBusyFromArgs = false,
+  savingMs,
 }: {
   busy?: boolean;
-  onSave?: () => void;
+  savingMs?: number;
 }) {
   const [open, setOpen] = useState(false);
   const [batch, setBatch] = useState(1);
+  const [isSaving, setIsSaving] = useState(false);
+  const busy = isBusyFromArgs || isSaving;
   return (
     <>
       <Button onClick={() => setOpen(true)}>Open modal</Button>
@@ -146,7 +148,15 @@ function SlottedModal({
             >
               Next batch
             </Button>
-            <Button onClick={onSave}>Save</Button>
+            <Button
+              onClick={() => {
+                if (savingMs === undefined) return;
+                setIsSaving(true);
+                setTimeout(() => setIsSaving(false), savingMs);
+              }}
+            >
+              Save
+            </Button>
           </div>
         }
       >
@@ -369,6 +379,8 @@ export const MustBeAnswered: Story = {
     await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(modal).toBeVisible());
+    /* Chrome closes on a second real Escape unless close requests are off. */
+    await expect(modal).toHaveAttribute("closedby", "none");
     await userEvent.click(modal);
     await waitFor(() => expect(modal).toBeVisible());
   },
@@ -384,9 +396,15 @@ export const Busy: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
     const modal = await canvas.findByRole("dialog");
-    await expect(canvas.getByRole("button", { name: "Close" })).toBeDisabled();
+    /* aria-disabled, not disabled: focus on it stays when the work begins. */
+    const close = canvas.getByRole("button", { name: "Close" });
+    await expect(close).toHaveAttribute("aria-disabled", "true");
+    await expect(close).toBeEnabled();
+    await userEvent.click(close);
+    await waitFor(() => expect(modal).toBeVisible());
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(modal).toBeVisible());
+    await expect(modal).toHaveAttribute("closedby", "none");
     await userEvent.click(modal);
     await waitFor(() => expect(modal).toBeVisible());
   },
@@ -644,6 +662,27 @@ export const FooterIsInertWhileBusy: Story = {
   },
 };
 
+/**
+ * Pressing Save makes the footer inert, which would drop focus to the page. It waits on
+ * the footer instead and goes back to Save when the work ends (2.4.3).
+ */
+export const FocusStaysWhenWorkStarts: Story = {
+  render: () => <SlottedModal savingMs={600} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const save = await canvas.findByRole("button", { name: "Save" });
+    save.focus();
+    await userEvent.keyboard("{Enter}");
+    const footer = canvasElement.querySelector('[data-slot="modal-footer"]');
+    await waitFor(() => expect(save.closest("[inert]")).not.toBeNull());
+    await expect(footer).toHaveFocus();
+    await expect(document.activeElement).not.toBe(document.body);
+    await waitFor(() => expect(save).toHaveFocus());
+    await expect(footer).not.toHaveAttribute("tabindex");
+  },
+};
+
 /** Changing `bodyKey` resets the body: what was typed is cleared, and it scrolls back to the top. */
 export const BodyKeyResetsTheBody: Story = {
   render: () => <SlottedModal />,
@@ -657,6 +696,27 @@ export const BodyKeyResetsTheBody: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Next batch" }));
     await waitFor(() =>
       expect(canvas.getByRole("textbox", { name: "Dyer" })).toHaveValue(""),
+    );
+  },
+};
+
+/** In right-to-left the close button hangs in the panel's top-left corner. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const modal = await canvas.findByRole("dialog");
+    await waitFor(() => expect(modal).toBeVisible());
+    const panel = modal.getBoundingClientRect();
+    const close = canvas.getByRole("button", { name: "Close" });
+    await expect(close.getBoundingClientRect().left - panel.left).toBeLessThan(
+      panel.width / 4,
+    );
+    const heading = canvas.getByRole("heading", { name: "Edit palette" });
+    await expect(heading.getBoundingClientRect().right).toBeGreaterThan(
+      panel.left + panel.width / 2,
     );
   },
 };

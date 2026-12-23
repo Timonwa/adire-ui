@@ -4,6 +4,7 @@ import {
   DISABLED,
   FOCUS_RING,
   RADII,
+  TARGET_FLOOR,
   type Radius,
   type Size,
   type Tone,
@@ -39,7 +40,7 @@ const SIZES: Record<ChipSize, string> = {
 export interface ChipProps extends ComponentProps<"button"> {
   /** Required: a chip with no content has no accessible name. */
   children: ReactNode;
-  /** Pressed/selected state — rendered and announced via aria-pressed. */
+  /** Pressed/selected state — shown with a check mark and announced via aria-pressed. */
   selected?: boolean;
   tone?: ChipTone;
   size?: ChipSize;
@@ -64,6 +65,12 @@ export function Chip({
       aria-pressed={selected}
       className={cn(
         "inline-flex items-center justify-center whitespace-nowrap border font-medium transition-colors",
+        /* xs is 21px tall on Compact; the floor holds the hit area at 24px (2.5.8). */
+        TARGET_FLOOR,
+        /* forced-colors drops the tone's fill; borrow the system selection. Without
+           forced-color-adjust: none the browser paints a Canvas backplate behind the
+           HighlightText words, and they vanish. */
+        "aria-pressed:forced-colors:border-[Highlight] aria-pressed:forced-colors:bg-[Highlight] aria-pressed:forced-colors:text-[HighlightText] aria-pressed:forced-colors:forced-color-adjust-none forced-colors:focus-visible:outline-[CanvasText]",
         FOCUS_RING,
         DISABLED,
         RADII[radius],
@@ -75,6 +82,22 @@ export function Chip({
       )}
       {...props}
     >
+      {/* The state in a shape as well as a tint, so it never rests on color alone (1.4.1). */}
+      {selected && (
+        <svg
+          data-slot="chip-check"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="shrink-0"
+        >
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      )}
       {children}
     </button>
   );

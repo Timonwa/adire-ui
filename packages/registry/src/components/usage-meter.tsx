@@ -1,9 +1,12 @@
-import type { ComponentProps, ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { clampNumber, formatNumberWithLocale } from "@/lib/utils/number";
 import { FILL_TONES, type Size, type Tone } from "@/lib/utils/scales";
 
 export type UsageMeterSize = Size;
+
+/* Forced colors drops the fill's background, so it takes Highlight there (1.4.11). */
+const FORCED_FILL = "forced-colors:bg-[Highlight]";
 
 /* The tones a resting meter takes. The meter applies success, warning and danger
    itself as usage crosses a threshold. `satisfies` checks each one is a real tone. */
@@ -55,11 +58,18 @@ export interface UsageMeterProps extends Omit<
   summary?: ReactNode;
   /** One line under the bar — what happens at the limit. */
   description?: ReactNode;
+  /** The used and limit amounts, already formatted, as one line ("8.2 GB of 10 GB"). */
+  amountLabel?: (used: string, limit: string) => string;
+  /** The amount over the limit, already formatted ("Over by 1.2 GB"). */
+  overLabel?: (amount: string) => string;
 }
 
 /* Module-level, not an inline default: the React Compiler can't reorder a function in a parameter list. */
 const formatAmount = (amount: number) =>
   formatNumberWithLocale(amount, { locale: "en-US" });
+const DEFAULT_AMOUNT_LABEL = (used: string, limit: string) =>
+  `${used} of ${limit}`;
+const DEFAULT_OVER_LABEL = (amount: string) => `Over by ${amount}`;
 
 /**
  * How much of a quota is spent: a labeled bar with the numbers beside it, which
@@ -82,9 +92,15 @@ export function UsageMeter({
   size = "md",
   summary,
   description,
+  amountLabel = DEFAULT_AMOUNT_LABEL,
+  overLabel = DEFAULT_OVER_LABEL,
   className,
   ...props
 }: UsageMeterProps) {
+  /* useId is one of the hooks a server component may call, so this stays server-safe. */
+  const id = useId();
+  const labelId = `${id}-label`;
+  const descriptionId = `${id}-description`;
   const sizes = SIZES[size];
   const safeLimit = limit > 0 ? limit : 0;
   /* A missing or non-finite value reads as nothing used, as in @timonwa/app-utilities. */
@@ -92,6 +108,7 @@ export function UsageMeter({
   const fraction =
     safeLimit === 0 ? 0 : clampNumber(used / safeLimit, { min: 0, max: 1 });
   const over = safeLimit > 0 && used > safeLimit;
+  const hasDescription = Boolean(description) || over;
 
   const level =
     thresholds === false
@@ -106,7 +123,7 @@ export function UsageMeter({
     level === "danger"
       ? "bg-danger"
       : level === "warning"
-        ? "bg-warning"
+        ? FILL_TONES.warning
         : FILL_TONES[tone];
 
   return (
@@ -117,6 +134,7 @@ export function UsageMeter({
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span
+          id={labelId}
           data-slot="usage-meter-label"
           className={cn("font-medium text-text", sizes.label)}
         >
@@ -134,22 +152,28 @@ export function UsageMeter({
                 : "text-muted",
           )}
         >
-          {summary ?? `${format(used)} of ${format(safeLimit)}`}
+          {summary ?? amountLabel(format(used), format(safeLimit))}
         </span>
       </div>
 
       <div
         role="meter"
         data-slot="usage-meter-track"
-        aria-valuenow={used}
+        /* Held inside the range, which a meter's value must be; the real figure,
+           over the limit too, is in aria-valuetext (4.1.2). */
+        aria-valuenow={clampNumber(used, { min: 0, max: safeLimit })}
         aria-valuemin={0}
         aria-valuemax={safeLimit}
         /* The numbers, not the percentage: "8.2 GB of 10 GB" is what the label
 				   says on screen, so it is what the meter should say out loud. */
-        aria-valuetext={`${format(used)} of ${format(safeLimit)}`}
-        aria-label={typeof label === "string" ? label : undefined}
+        aria-valuetext={amountLabel(format(used), format(safeLimit))}
+        /* Named by the visible label, whatever it holds, not only a string. */
+        aria-labelledby={labelId}
+        aria-describedby={hasDescription ? descriptionId : undefined}
         className={cn(
           "w-full overflow-hidden rounded-full bg-neutral-soft",
+          /* forced-colors strips background colors; the border keeps the track. */
+          "forced-colors:border forced-colors:border-[ButtonBorder]",
           sizes.track,
         )}
       >
@@ -158,19 +182,21 @@ export function UsageMeter({
           className={cn(
             "h-full rounded-full transition-[width] duration-base",
             bar,
+            FORCED_FILL,
           )}
           style={{ inlineSize: `${fraction * 100}%` }}
         />
       </div>
 
-      {(description || over) && (
+      {hasDescription && (
         <p
+          id={descriptionId}
           data-slot="usage-meter-description"
           className={cn(sizes.value, over ? "text-danger-text" : "text-muted")}
         >
           {/* Over the limit is a fact worth saying in words: the bar can only be
 					    full, so it cannot show by how much. */}
-          {over ? `Over by ${format(value - safeLimit)}` : description}
+          {over ? overLabel(format(value - safeLimit)) : description}
         </p>
       )}
     </div>

@@ -545,7 +545,7 @@
     --link-hover: var(--accent-strong);
     --link-secondary: var(--secondary);
     --link-secondary-hover: var(--secondary-strong);
-    --muted: var(--color-base-700);
+    --muted: var(--color-base-800);
     --nav-item: var(--muted);
     --nav-item-current: var(--accent-strong);
     --nav-item-hover: var(--text);
@@ -557,7 +557,7 @@
     --secondary: var(--color-secondary-800);
     --secondary-strong: var(--color-secondary-900);
     --secondary-text: var(--color-secondary-950);
-    --subtle: var(--color-base-600);
+    --subtle: var(--color-base-700);
     --success: var(--color-success-700);
     --success-text: var(--color-success-950);
     --text: var(--color-base-800);

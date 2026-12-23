@@ -10,6 +10,7 @@ import {
   PANEL_WIDTHS,
   RADII,
   SCRIM,
+  TARGET_FLOOR,
   type PanelWidth,
   type Radius,
   type Size,
@@ -198,9 +199,14 @@ export function PanelClose({
       variant="ghost"
       tone="neutral"
       size={size}
-      disabled={disabled}
-      onClick={onClose}
-      className={className}
+      /* aria-disabled, not disabled: a button disabled while focused drops focus to
+         the page (2.4.3), so it stays focusable and swallows the press instead. */
+      aria-disabled={disabled || undefined}
+      onClick={() => {
+        if (!disabled) onClose();
+      }}
+      /* The `xs` button falls under 24px below the Compact density (2.5.8). */
+      className={cn(TARGET_FLOOR, className)}
     >
       <svg
         viewBox="0 0 24 24"
@@ -296,6 +302,9 @@ export function ModalPanel({
       onCancel={(event) => {
         if (!dismissible || busy) event.preventDefault();
       }}
+      /* Chrome ignores a prevented cancel on a second Escape with no click between, and
+         closes anyway; `closedby="none"` stops the close request reaching it at all. */
+      closedby={!dismissible || busy ? "none" : undefined}
       data-slot="modal-panel"
       {...dialogProps}
       className={cn(

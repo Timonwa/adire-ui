@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { useState } from "react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { Button } from "@/ui/base/button";
 import { Spinner } from "@/ui/base/spinner";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
@@ -96,5 +98,73 @@ export const Decorative: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("status")).not.toBeInTheDocument();
+  },
+};
+
+/* Records every change under `root` from now on. A region whose text changed after it
+   was inserted got its words late, as screen readers need; one inserted already full
+   shows no change inside it. */
+function watchChanges(root: Element) {
+  const records: MutationRecord[] = [];
+  const observer = new MutationObserver((list) => records.push(...list));
+  observer.observe(root, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+  return (region: Element) => {
+    records.push(...observer.takeRecords());
+    observer.disconnect();
+    return records.some(
+      (record) => record.target === region || region.contains(record.target),
+    );
+  };
+}
+
+function ShowsOnPress() {
+  const [isLoading, setIsLoading] = useState(false);
+  return (
+    <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
+      <Button onClick={() => setIsLoading(true)}>Load swatches</Button>
+      {isLoading && <Spinner label="Loading swatches" />}
+    </div>
+  );
+}
+
+/**
+ * A labeled spinner's status region mounts empty and its label arrives one commit
+ * later: a region that arrives already full is often read by no screen reader.
+ */
+export const LabelArrivesAfterTheRegion: Story = {
+  render: () => <ShowsOnPress />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const changedInside = watchChanges(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Load swatches" }),
+    );
+    const status = await canvas.findByRole("status");
+    await waitFor(() => expect(status).toHaveTextContent("Loading swatches"));
+    await expect(changedInside(status)).toBe(true);
+  },
+};
+
+/** In right-to-left a spinner leading a line of text sits at its right, where it starts. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  render: (args) => (
+    <p style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+      <Spinner {...args} label="Loading swatches" />
+      <span>Fetching the indigo swatches</span>
+    </p>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const spinner = canvas.getByRole("status").getBoundingClientRect();
+    const text = canvas
+      .getByText("Fetching the indigo swatches")
+      .getBoundingClientRect();
+    await expect(spinner.left).toBeGreaterThanOrEqual(text.right);
   },
 };

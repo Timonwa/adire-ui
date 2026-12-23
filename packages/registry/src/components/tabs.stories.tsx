@@ -103,6 +103,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/* The arrows follow the reading order, so the key toward the end flips in right-to-left. */
+const towardEnd = (element: Element) =>
+  element.matches(":dir(rtl)") ? "{ArrowLeft}" : "{ArrowRight}";
+const towardStart = (element: Element) =>
+  element.matches(":dir(rtl)") ? "{ArrowRight}" : "{ArrowLeft}";
+
 /**
  * Panels in one place, with a roving tabindex so the list is one tab stop and the
  * arrows move within it.
@@ -133,13 +139,17 @@ export const ManualActivation: Story = {
   args: { activation: "manual" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const [first, second] = canvas.getAllByRole("tab");
+    const [first, second, third] = canvas.getAllByRole("tab");
     first?.focus();
-    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.keyboard(towardEnd(first!));
     await expect(second).toHaveFocus();
     await expect(second).toHaveAttribute("aria-selected", "false");
+    /* A second press moves on from the focused tab, not back to the selected one's neighbor. */
+    await userEvent.keyboard(towardEnd(first!));
+    await expect(third).toHaveFocus();
+    await expect(first).toHaveAttribute("aria-selected", "true");
     await userEvent.keyboard("{Enter}");
-    await expect(second).toHaveAttribute("aria-selected", "true");
+    await expect(third).toHaveAttribute("aria-selected", "true");
   },
 };
 
@@ -194,8 +204,9 @@ export const WithDisabledTab: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("tab", { name: "Activity" })).toBeDisabled();
     /* Arrows skip it rather than landing on a dead stop. */
-    canvas.getByRole("tab", { name: "Overview" }).focus();
-    await userEvent.keyboard("{ArrowRight}");
+    const overview = canvas.getByRole("tab", { name: "Overview" });
+    overview.focus();
+    await userEvent.keyboard(towardEnd(overview));
     await expect(canvas.getByRole("tab", { name: "Settings" })).toHaveFocus();
 
     /* No hover fill, which would make it look clickable. Checked on the classes:
@@ -339,13 +350,13 @@ export const KeyboardNavigation: Story = {
     await expect(second).toHaveAttribute("tabindex", "-1");
 
     first?.focus();
-    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.keyboard(towardEnd(first!));
     await expect(second).toHaveFocus();
     await expect(second).toHaveAttribute("aria-selected", "true");
 
     await userEvent.keyboard("{End}");
     await expect(third).toHaveFocus();
-    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.keyboard(towardEnd(first!));
     await expect(first).toHaveFocus();
   },
 };
@@ -375,9 +386,9 @@ export const ArrowsSkipTheActions: Story = {
     first?.focus();
     await userEvent.keyboard("{End}");
     await expect(third).toHaveFocus();
-    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.keyboard(towardEnd(first!));
     await expect(first).toHaveFocus();
-    await userEvent.keyboard("{ArrowLeft}");
+    await userEvent.keyboard(towardStart(first!));
     await expect(third).toHaveFocus();
     await expect(action).not.toHaveFocus();
 
@@ -399,5 +410,28 @@ export const BadgeIsReadWithTheName: Story = {
     await expect(canvas.getByRole("tabpanel")).toHaveAccessibleName(
       "Activity 3",
     );
+  },
+};
+
+/** In right-to-left the first tab sits at the right, and ArrowLeft moves on to the next. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const [first, second, third] = canvas.getAllByRole("tab");
+    const left = (element?: HTMLElement) =>
+      element!.getBoundingClientRect().left;
+    await expect(left(first)).toBeGreaterThan(left(second));
+    await expect(left(second)).toBeGreaterThan(left(third));
+
+    first?.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(second).toHaveFocus();
+    await expect(second).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(first).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(third).toHaveFocus();
   },
 };

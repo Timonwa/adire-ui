@@ -4,7 +4,12 @@ import { useEffect, useId, useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { useMergedRefs } from "@/lib/utils/refs";
-import { ACCENT_TONES, type Size, type Tone } from "@/lib/utils/scales";
+import {
+  ACCENT_TONES,
+  TARGET_FLOOR,
+  type Size,
+  type Tone,
+} from "@/lib/utils/scales";
 
 export type CheckboxTone = Tone;
 export type CheckboxSize = Size;
@@ -87,7 +92,8 @@ export function Checkbox({
       /* Only when the description actually renders — it lives in the label branch. */
       aria-describedby={describedBy}
       className={cn(
-        "mt-0.5",
+        /* Nudged to sit on the label's first line; bare, it centers in its hit area. */
+        label && "mt-0.5",
         SIZES[size].box,
         ACCENT_TONES[tone],
         !label && className,
@@ -96,7 +102,10 @@ export function Checkbox({
     />
   );
 
-  if (!label) return input;
+  /* Bare, the box alone is the target: a label around it grows the hit area to 24px
+     (2.5.8) and hands its clicks to the box. aria-label still names the control. */
+  if (!label)
+    return <label className={cn("inline-flex", TARGET_FLOOR)}>{input}</label>;
 
   /* The label wraps ONLY the label text, so the accessible name stays clean —
 	   the description reaches the control via aria-describedby, not the name. */

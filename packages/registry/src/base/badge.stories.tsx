@@ -155,3 +155,41 @@ export const DotIsNotAnnounced: Story = {
     await expect(badge.querySelector('[aria-hidden="true"]')).not.toBeNull();
   },
 };
+
+/**
+ * The dot is a background color, which forced colors drops, so it takes the system
+ * text color there rather than vanishing.
+ */
+export const DotShowsInForcedColors: Story = {
+  args: { dot: true },
+  play: async ({ canvasElement }) => {
+    const dot = canvasElement.querySelector('[data-slot="badge-indicator"]')!;
+    await expect(dot.getBoundingClientRect().width).toBeGreaterThan(0);
+    if (!window.matchMedia("(forced-colors: active)").matches) return;
+    /* A probe painted Canvas gives the page color the dot must differ from. */
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "Canvas";
+    canvasElement.append(probe);
+    const page = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    await expect(getComputedStyle(dot).backgroundColor).not.toBe(page);
+  },
+};
+
+/** In right to left the dot sits at the right of the words, where the badge starts. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { dot: true, children: "Dyed" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const badge = within(canvasElement).getByText("Dyed");
+    const dot = badge
+      .querySelector('[data-slot="badge-indicator"]')!
+      .getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(badge.lastChild!);
+    await expect(dot.left).toBeGreaterThanOrEqual(
+      range.getBoundingClientRect().right,
+    );
+  },
+};

@@ -133,10 +133,17 @@ export function Tooltip({
 	   child may be any component, and most do not pass a ref through to their DOM
 	   node — a tooltip that silently fails to position is worse than an extra span. */
   const tipAttribute = asLabel ? "aria-labelledby" : "aria-describedby";
+  /* Always, not only while open: a hidden tip still names and describes, so an
+     `asLabel` control is never nameless and browse mode reads the description (4.1.2). */
   const described = isValidElement(children)
     ? cloneElement(children, {
         ...aria,
-        [tipAttribute]: open ? tipId : aria[tipAttribute],
+        [tipAttribute]: [
+          aria[tipAttribute] ?? children.props[tipAttribute],
+          tipId,
+        ]
+          .filter(Boolean)
+          .join(" "),
         ...(onClick && {
           onClick: (event: MouseEvent<HTMLElement>) => {
             children.props.onClick?.(event);
@@ -172,7 +179,11 @@ export function Tooltip({
         onPointerEnter={keepOpen}
         onPointerLeave={hideSoon}
         className={cn(
-          "absolute m-0 max-w-64 rounded-md bg-neutral-strong text-on-neutral shadow-2",
+          /* inset-auto clears the popover's own `inset: 0`, whose leftover `right: 0`
+             beats the placed `left` in right-to-left. */
+          "absolute inset-auto m-0 max-w-64 rounded-md bg-neutral-strong text-on-neutral shadow-2",
+          /* Forced colors drop the fill, so a border keeps the tip's edge. */
+          "forced-colors:border forced-colors:border-[CanvasText]",
           SIZES[size],
           !open && "hidden",
         )}

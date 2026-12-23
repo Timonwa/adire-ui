@@ -1,4 +1,6 @@
-import type { ComponentProps } from "react";
+"use client";
+
+import { useEffect, useState, type ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { Size } from "@/lib/utils/scales";
 
@@ -54,6 +56,11 @@ export function Spinner({
   className,
   ...props
 }: SpinnerProps) {
+  /* The label arrives one commit after its status region mounts: a region that
+     arrives already full is often read by no screen reader (4.1.3). */
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => setIsMounted(true), []);
+
   const circle = (
     <svg
       data-slot="spinner"
@@ -87,7 +94,7 @@ export function Spinner({
 	   announced inconsistently (NVDA often skips it). */
   return (
     <span role="status" className="inline-flex">
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{isMounted ? label : ""}</span>
       {circle}
     </span>
   );

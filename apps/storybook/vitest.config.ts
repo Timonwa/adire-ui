@@ -2,19 +2,34 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import { playwright } from "@vitest/browser-playwright";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
+import { PASSES, PASS_NAMES, isPassName } from "./.storybook/passes.ts";
 
 const registry = (path: string) =>
   fileURLToPath(new URL(`../../packages/registry/${path}`, import.meta.url));
 
-const browser = () => ({
+const passName = process.env.ADIRE_PASS ?? "light";
+if (!isPassName(passName)) {
+  throw new Error(
+    `ADIRE_PASS="${passName}" is not a pass. Use one of: ${PASS_NAMES.join(", ")}.`,
+  );
+}
+const pass = PASSES[passName];
+
+const browser = (
+  name: (typeof pass)["browser"] = "chromium",
+  contextOptions: (typeof pass)["context"] = {},
+) => ({
   enabled: true,
-  provider: playwright(),
+  provider: playwright({ contextOptions }),
   headless: true,
-  instances: [{ browser: "chromium" as const }],
+  instances: [{ browser: name }],
 });
 
 /* Stories ARE the component tests: the storybook project renders every story
-   in a real browser and runs its play function; a11y violations fail the run. */
+   in a real browser and runs its play function; a11y violations fail the run.
+   ADIRE_PASS picks the mode, direction, style or browser it runs in (.storybook/passes.ts);
+   one project read from the environment, not one per pass, because Storybook's own
+   Run tests button fails on two storybook projects (storybookjs/storybook#37109). */
 export default defineConfig({
   test: {
     /* Coverage measures the components, not the stories that exercise them: a
@@ -44,10 +59,10 @@ export default defineConfig({
             configDir: fileURLToPath(new URL("./.storybook", import.meta.url)),
           }),
         ],
+        define: { __ADIRE_PASS__: JSON.stringify(passName) },
         test: {
           name: "storybook",
-          browser: browser(),
-          setupFiles: ["./.storybook/vitest.setup.ts"],
+          browser: browser(pass.browser, pass.context),
         },
       },
       {
@@ -65,6 +80,24 @@ export default defineConfig({
           name: "unit",
           dir: registry("src"),
           include: ["**/*.test.ts"],
+          browser: browser(),
+        },
+      },
+      {
+        /* What a screen reader says for each component, from its stories, through
+           Guidepup's virtual screen reader. Kept out of the stories so they don't ship. */
+        resolve: {
+          alias: {
+            "@/lib/utils/cn": registry("src/lib/cn.ts"),
+            "@/lib/utils/scales": registry("src/lib/scales.ts"),
+            "@/lib/utils/number": registry("src/lib/number.ts"),
+            "@/lib/utils/refs": registry("src/lib/refs.ts"),
+            "@/ui": registry("src"),
+          },
+        },
+        test: {
+          name: "screen-reader",
+          include: ["tests/screen-reader/**/*.test.tsx"],
           browser: browser(),
         },
       },

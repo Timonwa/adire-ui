@@ -2,7 +2,13 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkContrast, findThemeProblems, runCheck } from "./check.js";
+import {
+  checkContrast,
+  findThemeProblems,
+  runCheck,
+  warnContrast,
+} from "./check.js";
+import { measureThemeContrast } from "./contrast.js";
 import type { Io } from "./prompt.js";
 
 function write(files: Record<string, string>): string {
@@ -46,6 +52,7 @@ const COLORS = [
   "--bg-subtle",
   "--bg-inset",
   "--surface-raised",
+  "--field",
   "--card-bg",
   "--glass-bg",
   "--accent",
@@ -96,6 +103,7 @@ const COLORS = [
 ];
 const LIGHTS = new Set([
   "--bg",
+  "--field",
   "--neutral-soft",
   "--neutral-soft-hover",
   "--bg-subtle",
@@ -228,6 +236,26 @@ describe("checkContrast", () => {
   });
 });
 
+describe("warnContrast", () => {
+  it("lists the failing pairs as a warning, without throwing", () => {
+    const dir = write({ "themes/weak.css": theme({ "--muted": "#bbbbbb" }) });
+    const { io, logs } = makeIo();
+    warnContrast(join(dir, "themes/weak.css"), io);
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).toContain("Contrast warning");
+    expect(logs[0]).toContain("The theme is installed and works");
+    expect(logs[0]).toContain("weak/light muted text: 1.92 < 4.5");
+  });
+
+  it("says nothing for a theme that passes, or one it can't read", () => {
+    const dir = write({ "themes/good.css": theme() });
+    const { io, logs } = makeIo();
+    warnContrast(join(dir, "themes/good.css"), io);
+    warnContrast(join(dir, "themes/missing.css"), io);
+    expect(logs).toEqual([]);
+  });
+});
+
 describe("runCheck", () => {
   const project = (themeCss: string) =>
     write({
@@ -305,5 +333,20 @@ describe("runCheck", () => {
       ),
     ).toBe(1);
     expect(noList.logs[0]).toContain("theme-variables.json is missing");
+  });
+});
+
+describe("measureThemeContrast", () => {
+  it("measures theme CSS given as text, with no files, for the theme builder", () => {
+    const below = (css: string) =>
+      measureThemeContrast(css).filter(
+        (result) => result.kind !== "measured" || result.ratio < result.minimum,
+      );
+    expect(below(theme())).toEqual([]);
+    const muted = below(theme({ "--muted": "#bbbbbb" })).find(
+      (result) => result.kind === "measured" && result.label === "muted text",
+    );
+    expect(muted).toMatchObject({ scope: "light", minimum: 4.5 });
+    expect(muted?.kind === "measured" && muted.ratio.toFixed(2)).toBe("1.92");
   });
 });

@@ -14,7 +14,11 @@ const ROWS = [
 ];
 
 /* A control that owns no label of its own — which is what this component is for. */
-function RowsSelect(props: { id?: string; size?: SelectSize }) {
+function RowsSelect(props: {
+  id?: string;
+  size?: SelectSize;
+  "aria-describedby"?: string;
+}) {
   const [value, setValue] = useState("25");
   return (
     <Select
@@ -71,26 +75,33 @@ export const Required: Story = {
   args: { required: true, description: "We need this to size your pages." },
 };
 
-/** A control that already has an id or describedby of its own keeps them. */
+/**
+ * A control that already has an id or describedby of its own keeps them: its id stays,
+ * and its describedby is read first, then the field's description.
+ */
 export const RespectsExistingWiring: Story = {
   args: {
     description: "Applies everywhere.",
-    children: <RowsSelect id="my-own-id" />,
+    children: <RowsSelect id="my-own-id" aria-describedby="rows-note" />,
   },
+  render: (args) => (
+    <div>
+      <p id="rows-note" className="mb-2 text-muted text-sm">
+        Counted in bolts of cloth.
+      </p>
+      <Field {...args} />
+    </div>
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("combobox")).toHaveAttribute(
-      "id",
-      "my-own-id",
+    const control = canvas.getByRole("combobox");
+    await expect(control).toHaveAttribute("id", "my-own-id");
+    await expect(control).toHaveAccessibleDescription(
+      "Counted in bolts of cloth. Applies everywhere.",
     );
   },
 };
 
-/**
- * The size given to the field is given to the control too — this component sizes
- * only its own label and helper, since `size` on a native input means character
- * width and cannot be set for someone else's component.
- */
 /**
  * Both lines show when both are given: the hint states the rule, and that rule is
  * what a reader needs most while fixing the error it broke. `aria-describedby` points
@@ -232,5 +243,21 @@ export const ValidatedWithAPlainForm: Story = {
     await expect(
       canvas.getByRole("combobox", { name: "Base palette" }),
     ).toHaveFocus();
+  },
+};
+
+/** In right to left the label and the description start at the field's right edge. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { description: "Applies to every list of palettes." },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const field = canvasElement.querySelector('[data-slot="field"]')!;
+    const right = field.getBoundingClientRect().right;
+    for (const slot of ["field-label", "field-description"]) {
+      const text = document.createRange();
+      text.selectNodeContents(field.querySelector(`[data-slot="${slot}"]`)!);
+      await expect(text.getBoundingClientRect().right).toBeCloseTo(right, 0);
+    }
   },
 };

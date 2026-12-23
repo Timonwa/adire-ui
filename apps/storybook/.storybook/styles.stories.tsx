@@ -248,6 +248,8 @@ export const AllStyles: Story = {
  * and compiles, in the default look, so this is the story that notices.
  */
 export const ResolvesToRealValues: Story = {
+  /* About the default theme itself, so it keeps its style in the compact pass too. */
+  globals: { style: "default" },
   render: () => (
     <div className="flex flex-wrap gap-4 p-6">
       <Button>Default</Button>

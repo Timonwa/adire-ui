@@ -82,7 +82,10 @@ export function TabsNav({
               )}
             >
               {item.disabled ? (
+                /* The link role makes a reader say "link, disabled"; a hrefless <a>
+                   would be read as plain text, and isn't focusable either. */
                 <span
+                  role="link"
                   aria-disabled="true"
                   data-slot="tabs-nav-item"
                   className={cn(styles, "opacity-50")}

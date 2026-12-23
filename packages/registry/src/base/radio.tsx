@@ -3,7 +3,12 @@
 import { createContext, useContext, useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { ACCENT_TONES, type Size, type Tone } from "@/lib/utils/scales";
+import {
+  ACCENT_TONES,
+  TARGET_FLOOR,
+  type Size,
+  type Tone,
+} from "@/lib/utils/scales";
 
 export type RadioTone = Tone;
 export type RadioSize = Size;
@@ -48,6 +53,10 @@ export interface RadioGroupProps extends Omit<
    * radio group is announced as just "group".
    */
   label?: ReactNode;
+  /** Muted line under the legend, wired to the group through aria-describedby. */
+  description?: ReactNode;
+  /** Reads below the description, and marks the group invalid. */
+  error?: ReactNode;
   /** Shared input name; auto-generated when omitted. */
   name?: string;
   /** Controlled selection — pairs with onValueChange. */
@@ -66,6 +75,8 @@ export interface RadioGroupProps extends Omit<
 /** Fieldset-semantic radio set — the legend names the group for everyone. */
 export function RadioGroup({
   label,
+  description,
+  error,
   name,
   value,
   onValueChange,
@@ -76,21 +87,40 @@ export function RadioGroup({
   required,
   className,
   children,
+  "aria-describedby": consumerDescribedBy,
   ...props
 }: RadioGroupProps) {
   const autoName = useId();
+  const groupId = useId();
+  const descriptionId = `${groupId}-description`;
+  const errorId = `${groupId}-error`;
+  const sizes = SIZES[size];
+
+  /* Merge, never replace, as on every field: a screen reader reads these on entering
+     the group, so the rule and the error reach the radios the way a label's do. */
+  /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
+  const describedByIds = [
+    consumerDescribedBy,
+    description ? descriptionId : undefined,
+    error ? errorId : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const describedBy = describedByIds || undefined;
 
   return (
     <fieldset
       data-slot="radio-group"
       disabled={disabled}
+      aria-describedby={describedBy}
+      aria-invalid={error ? true : undefined}
       className={cn("min-w-0", className)}
       {...props}
     >
       {label && (
         <legend
           data-slot="radio-group-label"
-          className={cn("mb-2 font-medium text-text", SIZES[size].label)}
+          className={cn("mb-2 font-medium text-text", sizes.label)}
         >
           {label}
           {/* Visual echo only; `required` on the inputs is what gets announced. */}
@@ -101,6 +131,26 @@ export function RadioGroup({
             </span>
           )}
         </legend>
+      )}
+      {description && (
+        <span
+          data-slot="radio-group-description"
+          id={descriptionId}
+          className={cn("mb-2 block text-muted", sizes.description)}
+        >
+          {description}
+        </span>
+      )}
+      {error && (
+        <span
+          data-slot="radio-group-error"
+          id={errorId}
+          /* An error that appears after submit must announce itself. */
+          role="alert"
+          className={cn("mb-2 block text-danger-text", sizes.description)}
+        >
+          {error}
+        </span>
       )}
       <RadioGroupContext
         value={{
@@ -196,7 +246,8 @@ export function Radio({
       /* Only when the description actually renders — it lives in the label branch. */
       aria-describedby={describedBy}
       className={cn(
-        "mt-0.5",
+        /* Nudged to sit on the label's first line; bare, it centers in its hit area. */
+        label && "mt-0.5",
         sizes.control,
         ACCENT_TONES[tone ?? group.tone],
         !label && className,
@@ -205,7 +256,10 @@ export function Radio({
     />
   );
 
-  if (!label) return input;
+  /* Bare, the box alone is the target: a label around it grows the hit area to 24px
+     (2.5.8) and hands its clicks to the box. aria-label still names the control. */
+  if (!label)
+    return <label className={cn("inline-flex", TARGET_FLOOR)}>{input}</label>;
 
   /* Same clean-name pattern as Checkbox: the label wraps only the label text. */
   return (

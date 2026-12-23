@@ -89,9 +89,13 @@ export function Tabs({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    /* Horizontal arrows follow the reading order, so they swap in right-to-left. */
+    const reversed = event.currentTarget.matches(":dir(rtl)");
     const keys = vertical
       ? { prev: "ArrowUp", next: "ArrowDown" }
-      : { prev: "ArrowLeft", next: "ArrowRight" };
+      : reversed
+        ? { prev: "ArrowRight", next: "ArrowLeft" }
+        : { prev: "ArrowLeft", next: "ArrowRight" };
     if (![keys.prev, keys.next, "Home", "End"].includes(event.key)) return;
     event.preventDefault();
 
@@ -104,7 +108,8 @@ export function Tabs({
     );
     if (tabs.length === 0) return;
 
-    const from = tabs.findIndex((tab) => tab.dataset.value === selected);
+    /* From the focused tab, not the selected one: manual activation moves focus alone. */
+    const from = tabs.indexOf(event.currentTarget);
     let index: number;
     if (event.key === "Home") index = 0;
     else if (event.key === "End") index = tabs.length - 1;

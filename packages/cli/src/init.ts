@@ -30,6 +30,7 @@ import {
 } from "./registry.js";
 import { THEME_PARTS, composeTheme, type ThemePart } from "./custom-theme.js";
 import { PresetError, decodePreset, type Preset } from "./preset.js";
+import { warnContrast } from "./check.js";
 import {
   addImportAfterTailwind,
   addSourceAfterImport,
@@ -150,15 +151,15 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     overwrite: options.overwrite,
   });
   planProjectEdits(layout, config, stylesheet, pending);
-  if (preset && options.preset !== undefined) {
-    plan.writes.push(
-      await planPresetTheme(registry, layout.root, config, theme, preset, {
-        code: options.preset.trim(),
-        overwrite: options.overwrite === true,
-        parts,
-      }),
-    );
-  }
+  const presetWrite =
+    preset && options.preset !== undefined
+      ? await planPresetTheme(registry, layout.root, config, theme, preset, {
+          code: options.preset.trim(),
+          overwrite: options.overwrite === true,
+          parts,
+        })
+      : null;
+  if (presetWrite) plan.writes.push(presetWrite);
   const darkMode = appDir
     ? planDarkMode(
         appDir,
@@ -211,6 +212,7 @@ async function init(options: InitOptions, io: Io): Promise<number> {
       return 1;
     }
   }
+  if (presetWrite) warnContrast(presetWrite.path, io);
   io.log(
     `Adire is set up with the ${theme} theme. Add components with: npx adire add button${manual.length > 0 ? `\n\nLeft for you to do:\n${manual.map((step) => `  - ${step}`).join("\n")}` : ""}`,
   );

@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
 export type SeparatorOrientation = "horizontal" | "vertical";
@@ -10,9 +10,12 @@ export interface SeparatorProps extends ComponentProps<"div"> {
    * `label` is set, since hiding a labeled divider would hide visible text.
    */
   decorative?: boolean;
-  /** Centered text with a line each side — the "OR" divider. */
+  /** Centered text with a line each side — the "OR" divider. Horizontal only. */
   label?: ReactNode;
 }
+
+/* forced-colors drops background colors, which would erase the line itself. */
+const LINE = "bg-border forced-colors:bg-[CanvasText]";
 
 /** Token-colored dividing line — horizontal, vertical, or labeled. */
 export function Separator({
@@ -22,20 +25,23 @@ export function Separator({
   className,
   ...props
 }: SeparatorProps) {
+  /* useId is one of the hooks a server component may call, so this stays server-safe. */
+  const labelId = useId();
+  const isLabeled = Boolean(label) && orientation === "horizontal";
   /* A labeled divider is never hidden: its label is visible content, so
 	   aria-hidden would hide real text from assistive tech. */
-  const isDecorative = label ? false : (decorative ?? true);
+  const isDecorative = isLabeled ? false : (decorative ?? true);
   const a11y = isDecorative
     ? { "aria-hidden": true as const }
     : {
         role: "separator",
         "aria-orientation": orientation,
-        /* role="separator" takes no name from content, so the label is
-				   announced only if it is also the element's aria-label. */
-        ...(label && typeof label === "string" ? { "aria-label": label } : {}),
+        /* A separator's content is presentational, so the label names it through
+           aria-labelledby, whatever the label holds (4.1.2). */
+        ...(isLabeled ? { "aria-labelledby": labelId } : {}),
       };
 
-  if (label && orientation === "horizontal") {
+  if (isLabeled) {
     return (
       <div
         data-slot="separator"
@@ -43,14 +49,15 @@ export function Separator({
         {...a11y}
         {...props}
       >
-        <span className="h-px flex-1 bg-border" />
+        <span className={cn("h-px flex-1", LINE)} />
         <span
+          id={labelId}
           data-slot="separator-label"
           className="shrink-0 text-sm text-subtle"
         >
           {label}
         </span>
-        <span className="h-px flex-1 bg-border" />
+        <span className={cn("h-px flex-1", LINE)} />
       </div>
     );
   }
@@ -59,7 +66,8 @@ export function Separator({
     <div
       data-slot="separator"
       className={cn(
-        "shrink-0 bg-border",
+        "shrink-0",
+        LINE,
         orientation === "horizontal"
           ? "h-px w-full"
           : "h-full min-h-4 w-px self-stretch",

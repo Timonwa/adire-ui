@@ -57,9 +57,9 @@ export interface InputBaseProps extends Omit<
   description?: ReactNode;
   /** Error message — sets aria-invalid and danger styling, and reads below the description. */
   error?: ReactNode;
-  /** Adornment at the reading start (icon, prefix) — decorative to screen readers. */
+  /** Adornment at the reading start (icon, prefix); its text is read as part of the description. */
   start?: ReactNode;
-  /** Adornment at the reading end (icon, suffix). */
+  /** Adornment at the reading end (icon, suffix), read like `start`. */
   end?: ReactNode;
   /** Shows "n/maxLength" at the reading end of the helper row. */
   showCount?: boolean;
@@ -102,6 +102,8 @@ export function Input({
   const descriptionId = `${inputId}-description`;
   const errorId = `${inputId}-error`;
   const countId = `${inputId}-count`;
+  const startId = `${inputId}-start`;
+  const endId = `${inputId}-end`;
   const sizes = SIZES[size];
   const hasHelper = Boolean(error || description);
   const [typedLength, setTypedLength] = useState(
@@ -118,6 +120,9 @@ export function Input({
   /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
   const describedByIds = [
     consumerDescribedBy,
+    /* A prefix or suffix ("$", ".com") is part of the value; an icon reads as nothing. */
+    start ? startId : undefined,
+    end ? endId : undefined,
     description ? descriptionId : undefined,
     error ? errorId : undefined,
     showCount ? countId : undefined,
@@ -131,6 +136,7 @@ export function Input({
       {start && (
         <span
           data-slot="input-start"
+          id={startId}
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-subtle [&_svg]:size-[1.1em]"
         >
@@ -163,6 +169,7 @@ export function Input({
       {end && (
         <span
           data-slot="input-end"
+          id={endId}
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-subtle [&_svg]:size-[1.1em]"
         >

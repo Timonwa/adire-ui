@@ -68,6 +68,9 @@ export const PrimaryAndSecondary: Story = {
     const canvas = within(canvasElement);
     const color = (name: string) =>
       getComputedStyle(canvas.getByRole("link", { name })).color;
+    /* Forced colors paints every link in the system's link color, so the variants
+       differ only outside it. */
+    if (window.matchMedia("(forced-colors: active)").matches) return;
     await expect(color("Pricing")).not.toBe(color("Contact the dyers"));
   },
 };
@@ -133,5 +136,23 @@ export const WithLinkProvider: Story = {
     const link = canvas.getByRole("link", { name: "Pricing" });
     await expect(link).toHaveAttribute("data-router", "true");
     await expect(link).toHaveAttribute("href", "/pricing");
+  },
+};
+
+/** In right-to-left the text starts at the right edge of its line. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  render: (args) => (
+    <p style={{ inlineSize: "20rem" }}>
+      <Link {...args} variant="primary" />
+    </p>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const link = within(canvasElement).getByRole("link", { name: "Pricing" });
+    const line = link.parentElement!.getBoundingClientRect();
+    const text = document.createRange();
+    text.selectNodeContents(link);
+    await expect(text.getBoundingClientRect().right).toBeCloseTo(line.right, 0);
   },
 };

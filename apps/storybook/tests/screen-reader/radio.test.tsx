@@ -1,0 +1,66 @@
+import { virtual } from "@guidepup/virtual-screen-reader";
+import { composeStories } from "@storybook/react-vite";
+import type { ReactNode } from "react";
+import { afterEach, expect, it } from "vitest";
+import * as stories from "@/ui/base/radio.stories";
+import { cleanup, render } from "./render";
+
+const {
+  Default,
+  DisabledGroup,
+  WithDescriptionAndError,
+  HitAreaIsAtLeast24Pixels,
+} = composeStories(stories);
+
+afterEach(async () => {
+  await virtual.stop();
+  await cleanup();
+});
+
+/* Everything a reader hears walking the story once from the top, in order: moving on
+   from the last item wraps to the first, which is where the walk ends. */
+async function readStory(story: ReactNode): Promise<string[]> {
+  await virtual.start({ container: await render(story) });
+  const phrases = [await virtual.lastSpokenPhrase()];
+  for (let step = 0; step < 60; step++) {
+    await virtual.next();
+    const phrase = await virtual.lastSpokenPhrase();
+    if (phrase === phrases[0]) break;
+    phrases.push(phrase);
+  }
+  return phrases;
+}
+
+it("reads the group's name, then each radio with its place in the set", async () => {
+  await expect(readStory(<Default />)).resolves.toEqual([
+    "group, Workshop session",
+    "Workshop session",
+    "radio, Morning, checked, position 1, set size 2",
+    "Morning",
+    "radio, Afternoon, Two indigo dips instead of one., not checked, position 2, set size 2",
+    "Afternoon",
+    "Two indigo dips instead of one.",
+    "end of group, Workshop session",
+  ]);
+});
+
+it("reads the group's description and error on entering it", async () => {
+  const phrases = await readStory(<WithDescriptionAndError />);
+  await expect(phrases[0]).toBe(
+    "group, Workshop session, Each session dyes one length of cloth. Choose a session to book your place.",
+  );
+  await expect(phrases).toContain("alert");
+});
+
+it("reads a disabled group as unavailable", async () => {
+  const [group] = await readStory(<DisabledGroup />);
+  await expect(group).toBe("group, Workshop session, disabled");
+});
+
+it("reads a bare radio by its aria-label alone", async () => {
+  const phrases = await readStory(<HitAreaIsAtLeast24Pixels />);
+  await expect(phrases).toContain(
+    "radio, Indigo, not checked, position 1, set size 2",
+  );
+  await expect(phrases).not.toContain("Indigo");
+});

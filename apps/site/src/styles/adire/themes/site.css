@@ -428,7 +428,7 @@
 
   --text: #e8dfec;
   --heading: var(--color-base-50);
-  --muted: #9b8fa2;
+  --muted: #ab9fb2;
   --subtle: var(--color-base-400);
   --disabled: var(--color-base-700);
   --link: var(--accent);
@@ -541,7 +541,7 @@
 
     --text: #e8dfec;
     --heading: var(--color-base-50);
-    --muted: #9b8fa2;
+    --muted: #ab9fb2;
     --subtle: var(--color-base-400);
     --disabled: var(--color-base-700);
     --link: var(--accent);
@@ -651,6 +651,7 @@
    light one, which comes later in the file and would otherwise win in dark mode. */
 @media (prefers-contrast: more) {
   :root {
+    --border-focus: var(--color-primary-700);
     --accent: var(--color-primary-700);
     --accent-text: var(--color-primary-950);
     --border-strong: var(--color-base-600);
@@ -681,7 +682,7 @@
       transparent
     );
     --secondary-text: var(--color-secondary-950);
-    --subtle: var(--color-base-700);
+    --subtle: var(--color-base-800);
     --success: var(--color-success-700);
     --success-text: var(--color-success-950);
     --text: var(--color-base-950);

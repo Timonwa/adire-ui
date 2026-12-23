@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { useState } from "react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { EmptyState } from "@/ui/components/empty-state";
 import { LIVE_LEVELS, RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
@@ -188,4 +189,91 @@ export const Radii: Story = {
       ))}
     </div>
   ),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behavior, setting only what that behavior needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* Records every change under `root` from now on. A region whose text changed after it
+   was inserted got its words late, as screen readers need; one inserted already full
+   shows no change inside it. */
+function watchChanges(root: Element) {
+  const records: MutationRecord[] = [];
+  const observer = new MutationObserver((list) => records.push(...list));
+  observer.observe(root, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+  return (region: Element) => {
+    records.push(...observer.takeRecords());
+    observer.disconnect();
+    return records.some(
+      (record) => record.target === region || region.contains(record.target),
+    );
+  };
+}
+
+function SearchesOnPress() {
+  const [isSearched, setIsSearched] = useState(false);
+  return (
+    <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
+      <Button onClick={() => setIsSearched(true)}>Search swatches</Button>
+      {isSearched && (
+        <EmptyState
+          live="polite"
+          title="No swatches match"
+          description="Try a shorter search."
+          actions={<Button variant="outline">Clear search</Button>}
+        />
+      )}
+    </div>
+  );
+}
+
+/**
+ * An announcing panel mounts its status empty and its words arrive one commit later, so
+ * screen readers announce them; its actions stay out of the region.
+ */
+export const WordsArriveAfterTheRegion: Story = {
+  render: () => <SearchesOnPress />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const changedInside = watchChanges(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Search swatches" }),
+    );
+    const status = await canvas.findByRole("status");
+    await waitFor(() => expect(status).toHaveTextContent("No swatches match"));
+    await expect(changedInside(status)).toBe(true);
+    await expect(within(status).queryByRole("button")).toBeNull();
+  },
+};
+
+/** In right-to-left the panel's actions run from the right: the first sits right of the second. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: {
+    actions: (
+      <>
+        <Button>Add swatch</Button>
+        <Button variant="ghost" tone="neutral">
+          Import
+        </Button>
+      </>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const first = canvas.getByRole("button", { name: "Add swatch" });
+    const second = canvas.getByRole("button", { name: "Import" });
+    await expect(first.getBoundingClientRect().left).toBeGreaterThan(
+      second.getBoundingClientRect().right,
+    );
+  },
 };

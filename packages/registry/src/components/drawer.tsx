@@ -9,7 +9,7 @@ import {
   type PanelAxes,
 } from "@/ui/components/modal-shared";
 import { cn } from "@/lib/utils/cn";
-import { SCRIM, type Size } from "@/lib/utils/scales";
+import { FOCUS_RING_INSET, SCRIM, type Size } from "@/lib/utils/scales";
 
 export type DrawerEdge = "start" | "end" | "top" | "bottom";
 export type DrawerSize = Size;
@@ -118,6 +118,7 @@ export function Drawer({
   /* Per instance, not a fixed string: two drawers mounted at once would otherwise share
 	   one DOM id, and aria-labelledby would resolve to whichever rendered first. */
   const headingId = useId();
+  const descriptionId = `${headingId}-description`;
   const depths = DEPTHS[depth];
   const sizes = SIZES[size];
   const alongInline = edge === "start" || edge === "end";
@@ -131,6 +132,7 @@ export function Drawer({
       size={size}
       busy={busy}
       labelledBy={headingId}
+      describedBy={description ? descriptionId : undefined}
       /* Read by the stylesheet, which slides the drawer in from the edge it is pinned
 			   to — so it goes back the way it came rather than fading on the spot. */
       dialogProps={{ "data-slot": "drawer", "data-edge": edge }}
@@ -178,6 +180,7 @@ export function Drawer({
               {description && (
                 <p
                   data-slot="drawer-description"
+                  id={descriptionId}
                   className={cn("text-muted", sizes.description)}
                 >
                   {description}
@@ -203,10 +206,16 @@ export function Drawer({
             className="flex min-h-0 flex-1 flex-col"
             contentClassName="flex min-h-0 flex-1 flex-col"
           >
+            {/* Focusable so a keyboard reader can scroll a body with nothing focusable
+                in it (2.1.1), and named by the heading so it isn't announced bare. */}
             <div
               data-slot="drawer-body"
+              role="region"
+              aria-labelledby={headingId}
+              tabIndex={0}
               className={cn(
                 "min-h-0 flex-1 overflow-auto",
+                FOCUS_RING_INSET,
                 padBody && sizes.pad,
               )}
             >

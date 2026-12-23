@@ -100,10 +100,12 @@ export const Default: Story = {
 /** The edges are dead ends, so previous and next are disabled there. */
 export const FirstPage: Story = {
   args: { page: 1 },
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const previous = canvas.getByRole("button", { name: "Previous page" });
-    await expect(previous).toBeDisabled();
+    await expect(previous).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(previous);
+    await expect(args.onPageChange).not.toHaveBeenCalled();
     await expect(
       canvas.getByRole("button", { name: "Next page" }),
     ).toBeEnabled();
@@ -117,7 +119,7 @@ export const LastPage: Story = {
     const canvas = within(canvasElement);
     await expect(
       canvas.getByRole("button", { name: "Next page" }),
-    ).toBeDisabled();
+    ).toHaveAttribute("aria-disabled", "true");
   },
 };
 
@@ -301,10 +303,10 @@ export const EdgesAtTheStart: Story = {
     const canvas = within(canvasElement);
     await expect(
       canvas.getByRole("button", { name: "First page" }),
-    ).toBeDisabled();
+    ).toHaveAttribute("aria-disabled", "true");
     await expect(
       canvas.getByRole("button", { name: "Previous page" }),
-    ).toBeDisabled();
+    ).toHaveAttribute("aria-disabled", "true");
     await expect(
       canvas.getByRole("button", { name: "Last page" }),
     ).toBeVisible();
@@ -319,18 +321,130 @@ export const EdgesAtTheStart: Story = {
    ────────────────────────────────────────────────────────────────────────── */
 
 /**
- * Every page control is reachable by Tab in reading order, and fires on Enter. The
- * dead edge is skipped, because a disabled end takes no focus.
+ * Every page control is reachable by Tab in reading order, and fires on Enter. A dead
+ * edge keeps its tab stop, says it is unavailable, and does nothing when pressed.
  */
 export const KeyboardNavigates: Story = {
   args: { page: 1, onPageChange: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    /* Page one, so Previous is a dead end and takes no tab stop. */
+    const previous = canvas.getByRole("button", { name: "Previous page" });
+    await userEvent.tab();
+    await expect(previous).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onPageChange).not.toHaveBeenCalled();
+
     await userEvent.tab();
     const next = canvas.getByRole("button", { name: "Next page" });
     await expect(next).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await expect(args.onPageChange).toHaveBeenCalledWith(2);
+  },
+};
+
+/**
+ * Pressing Next onto the last page leaves focus on Next, now a dead end, rather than
+ * dropping it to the page.
+ */
+export const FocusStaysOnTheLastPage: Story = {
+  args: { onPageChange: fn() },
+  render: function Render(args) {
+    const [page, setPage] = useState(19);
+    return (
+      <Pagination
+        {...(args as ButtonMode)}
+        page={page}
+        pageCount={20}
+        onPageChange={(next) => {
+          args.onPageChange?.(next);
+          setPage(next);
+        }}
+      />
+    );
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const next = canvas.getByRole("button", { name: "Next page" });
+    next.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByText("Page 20 of 20")).toBeVisible();
+    await expect(next).toHaveFocus();
+    await expect(next).toHaveAttribute("aria-disabled", "true");
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onPageChange).toHaveBeenCalledOnce();
+  },
+};
+
+/**
+ * The current page is marked for a screen reader and drawn apart from the rest in
+ * every mode; forced colors drops the fill, so it takes the system selection there.
+ */
+export const CurrentPageStandsApart: Story = {
+  args: { variant: "numbers", page: 3, pageCount: 5 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const current = canvas.getByRole("button", { name: "Go to page 3" });
+    const other = canvas.getByRole("button", { name: "Go to page 2" });
+    await expect(current).toHaveAttribute("aria-current", "page");
+    await expect(other).not.toHaveAttribute("aria-current");
+
+    const fill = (element: Element) =>
+      getComputedStyle(element).backgroundColor;
+    await expect(fill(current)).not.toBe(fill(other));
+    if (window.matchMedia("(forced-colors: active)").matches) {
+      /* Forced colors repaints an author fill as the page's Canvas, which would hide it. */
+      const probe = document.createElement("div");
+      probe.style.backgroundColor = "Canvas";
+      canvasElement.append(probe);
+      const canvasColor = fill(probe);
+      probe.remove();
+      await expect(fill(current)).not.toBe(canvasColor);
+      /* Without it the browser paints a Canvas backplate behind the HighlightText
+         number, and it vanishes. */
+      await expect(getComputedStyle(current).forcedColorAdjust).toBe("none");
+    }
+  },
+};
+
+/**
+ * Even at the smallest size and density, neighboring pages are 24px apart center to
+ * center, which meets the spacing exception for a control under 24px.
+ */
+export const PagesAreSpacedForPointers: Story = {
+  args: { variant: "numbers", page: 3, pageCount: 5, size: "xs" },
+  play: async ({ canvasElement }) => {
+    const items = Array.from(
+      canvasElement.querySelectorAll('[data-slot="pagination-item"]'),
+    ).map((item) => item.getBoundingClientRect());
+    await expect(items.length).toBeGreaterThan(2);
+    for (const [index, rect] of items.entries()) {
+      const following = items[index + 1];
+      if (!following) break;
+      const centers = Math.abs(
+        following.left + following.width / 2 - (rect.left + rect.width / 2),
+      );
+      await expect(centers).toBeGreaterThanOrEqual(24);
+    }
+  },
+};
+
+/** In right-to-left Previous sits at the right with its chevron flipped to point right. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const previous = canvas.getByRole("button", { name: "Previous page" });
+    const next = canvas.getByRole("button", { name: "Next page" });
+    await expect(previous.getBoundingClientRect().left).toBeGreaterThan(
+      next.getBoundingClientRect().left,
+    );
+    const icon = previous.querySelector('[data-slot="pagination-icon"]')!;
+    await expect(getComputedStyle(icon).scale).toMatch(/^-1\b/);
+    /* The chevron sits before the word, so on the right of it. */
+    const word = previous.getBoundingClientRect();
+    await expect(icon.getBoundingClientRect().right).toBeGreaterThan(
+      word.left + word.width / 2,
+    );
   },
 };

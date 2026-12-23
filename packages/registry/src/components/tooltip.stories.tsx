@@ -226,6 +226,9 @@ export const DescribesTheControl: Story = {
     trigger.focus();
     const tip = await canvas.findByRole("tooltip");
     await expect(trigger).toHaveAttribute("aria-describedby", tip.id);
+    await expect(trigger).toHaveAccessibleDescription(
+      "Orders you have not shipped yet",
+    );
   },
 };
 
@@ -263,5 +266,107 @@ export const HoveringTheTipKeepsItOpen: Story = {
     /* Past the grace period: the tip is still there because the pointer is on it. */
     await new Promise((resolve) => setTimeout(resolve, 300));
     await expect(canvas.getByRole("tooltip")).toBeVisible();
+  },
+};
+
+/**
+ * The tip is wired while it is shut too: a control whose only name is the tip is never
+ * nameless, and a described control reads its description in browse mode (4.1.2).
+ */
+export const WiredWhileShut: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "1rem" }}>
+      <Tooltip {...args} />
+      <Tooltip {...args} asLabel content="Archive palette">
+        <button type="button" className="rounded-md p-2">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            className="size-5"
+            aria-hidden="true"
+          >
+            <rect width="20" height="5" x="2" y="3" rx="1" />
+            <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
+          </svg>
+        </button>
+      </Tooltip>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("tooltip")).toBeNull();
+    await expect(
+      canvas.getByRole("button", { name: "Pending" }),
+    ).toHaveAccessibleDescription("Orders you have not shipped yet");
+    await expect(
+      canvas.getByRole("button", { name: "Archive palette" }),
+    ).toBeInTheDocument();
+  },
+};
+
+/** Forced colors drop the tip's fill, so a border keeps its edge there. */
+export const KeepsItsEdgeInForcedColors: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole("button", { name: "Pending" }).focus();
+    const tip = await canvas.findByRole("tooltip");
+    const isForced = matchMedia("(forced-colors: active)").matches;
+    await expect(getComputedStyle(tip).borderTopWidth).toBe(
+      isForced ? "1px" : "0px",
+    );
+  },
+};
+
+/**
+ * In right-to-left a start-aligned tip meets its trigger's right edge, and `side="end"`
+ * opens to the trigger's left.
+ */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  render: (args) => (
+    <div style={{ display: "flex", gap: "8rem", padding: "0 20rem" }}>
+      <Tooltip
+        {...args}
+        side="bottom"
+        align="start"
+        content="Below, from the start"
+      >
+        <Button variant="outline" tone="neutral">
+          Below
+        </Button>
+      </Tooltip>
+      <Tooltip {...args} side="end" content="Toward the end">
+        <Button variant="outline" tone="neutral">
+          Toward the end
+        </Button>
+      </Tooltip>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const below = canvas.getByRole("button", { name: "Below" });
+    below.focus();
+    const belowTip = await canvas.findByRole("tooltip");
+    await waitFor(() =>
+      expect(
+        Math.abs(
+          belowTip.getBoundingClientRect().right -
+            below.getBoundingClientRect().right,
+        ),
+      ).toBeLessThan(1),
+    );
+    const end = canvas.getByRole("button", { name: "Toward the end" });
+    end.focus();
+    await waitFor(() =>
+      expect(canvas.getByRole("tooltip")).toHaveTextContent("Toward the end"),
+    );
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("tooltip").getBoundingClientRect().right,
+      ).toBeLessThanOrEqual(end.getBoundingClientRect().left),
+    );
   },
 };

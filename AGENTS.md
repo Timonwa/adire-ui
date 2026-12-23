@@ -16,17 +16,19 @@ pnpm build            # the CLI, then the registry: themes, tokens, theme variab
 pnpm lint             # ESLint in the website
 pnpm typecheck        # tsc in every package
 pnpm check:format     # Prettier check; pnpm format writes
+pnpm check:quick      # formatting, lint and types: what the pre-push hook runs
 pnpm check:css        # compile index.css and every theme with Tailwind
 pnpm check:theme      # every theme declares every variable (adire check theme)
 pnpm check:contrast   # every theme's color pairs pass WCAG AA (adire check contrast)
-pnpm test             # every package's Vitest projects: cli, integrity, storybook, unit, storybook-styles
+pnpm test             # every package's Vitest projects, then the stories in every pass
+pnpm test:passes      # the stories in every pass but light; name passes to run only those (pnpm test:passes rtl dark)
 pnpm serve:registry   # serve packages/registry/r at http://127.0.0.1:8765/r to test local changes
 pnpm generate:brand   # render the logo and icon rasters from packages/brand/svg
 pnpm changeset        # add a release note for this change
 pnpm verify           # every check above, the build, then the tests
 ```
 
-Run `pnpm verify` before every commit. After a change to `packages/registry/` or the CLI, run `pnpm build` and commit the rebuilt `src/css/themes/`, `r/` and `tokens/` in `packages/registry/` with that change; CI fails when they differ from the build.
+Before every commit, run `pnpm check:quick` and the tests for what you changed, such as one component's stories in the passes it touches; a pre-push hook in `.githooks/` runs `pnpm check:quick` again, and `pnpm install` turns it on. `pnpm verify` runs everything, every pass included, and CI runs the same on every pull request. After a change to `packages/registry/` or the CLI, run `pnpm build` and commit the rebuilt `src/css/themes/`, `r/` and `tokens/` in `packages/registry/` with that change; CI fails when they differ from the build.
 
 ## Structure
 
@@ -125,9 +127,12 @@ These are Adire's naming decisions.
 - Stories are CSF3 with `satisfies Meta<…>`, `component` and `argTypes`, titled `Base/<Group>/<Name>` or `Components/<Group>/<Name>`. The groups are Disclosure, Display, Feedback, Forms, Navigation and Overlay.
 - The first story is `Default`, and every story has a doc comment. Variation stories sit above the `Accessibility` divider and `play`-only behavior stories below it. Use the `scales.ts` ladders (`SIZES`, `TONES`, `RADIUS_STEPS`) rather than writing steps out. `packages/registry/tests/stories.test.ts` checks these rules.
 - A component's story and its `-story` registry item ship in the same change.
+- Every story runs in every pass in `apps/storybook/.storybook/passes.ts`: light, dark, increased contrast in light and dark, right-to-left, forced colors, the Compact style, WebKit and Firefox. Axe checks WCAG 2.2 AA in each, and a canary story fails on purpose first, so a setup where Axe stops running can't pass. An assertion that can't hold in one pass by design checks what holds there instead, with a comment.
+- Every story file ends with a `RightToLeft` story below the divider that asserts what mirrors, from element positions and keys; `stories.test.ts` checks it.
+- Every story file has a screen-reader test in `apps/storybook/tests/screen-reader/`: what Guidepup's virtual screen reader says for its stories as they first render. It reads attributes, so state that changes later through a DOM property stays with the play tests.
 - Back each behavior test with a negative check, so a broken component can't pass.
 - `packages/registry/tests/registry.test.ts` checks that the manifest matches the tree and that `r/` is current. It also fails on a missing or extra dependency, and on an `index.css` import that doesn't install beside it.
-- The browser tests (stories and the registry's `*.test.ts`) and coverage run from `apps/storybook/vitest.config.ts`; the integrity checks from `packages/registry/vitest.config.ts`; the CLI's tests from `packages/cli/vitest.config.ts`.
+- The browser tests (stories, screen-reader tests and the registry's `*.test.ts`) and coverage run from `apps/storybook/vitest.config.ts`; the integrity checks from `packages/registry/vitest.config.ts`; the CLI's tests from `packages/cli/vitest.config.ts`.
 
 ## Firebase twins
 
@@ -157,7 +162,7 @@ These are Adire's naming decisions.
 - Group a change into a few commits by purpose, never one per component. Keep each file whole in one commit, and a component with its story and registry entries.
 - Before grouping, run `git reset` and confirm `git diff --cached --name-only` prints nothing. Stage one group, show it, and commit only after the owner says yes.
 - A PR that changes `src/`, `styles/`, `themes/`, `registry.json` or `firebase/` in `packages/registry/`, or `packages/cli/src/`, adds a changeset (`pnpm changeset`); CI's `changeset` job checks it, and `pnpm changeset --empty` covers an internal-only change. Bump by semver: patch for a fix, minor for a feature, major for a breaking change, and minor instead of major while a package is below 1.0.
-- PR titles are Conventional Commits (`pr-title.yml`); bodies follow `.github/pull_request_template.md`. CI (`ci.yml`) runs `verify`, the committed-build check and the CLI tests on Windows.
+- PR titles are Conventional Commits (`pr-title.yml`); bodies follow `.github/pull_request_template.md`. CI (`ci.yml`) runs `verify` (every check, the build and every test once, with the canary), one `passes` job per extra pass side by side, the committed-build check and the CLI tests on Windows. On a pull request, its `changes` job (`scripts/ci-affected.mjs`) limits them to the packages and apps the change affects, through Turborepo's `--affected`: a change to Markdown alone runs none, and a change outside `packages/` and `apps/` runs everything. A push to `main` runs everything. `apps/storybook/tests/ci-passes.test.ts` fails when the `passes` matrix and `passes.ts` disagree.
 - Merge with a merge commit, `gh pr merge <n> --merge`, once CI passes and the branch is done. Never squash or rebase.
 - On `main`, `release.yml` opens a "chore(release): version packages" PR from the pending changesets. Merging it versions `adire-ui` (private, tagged `adire-ui@x.y.z`) and `adire` (published to npm through Trusted Publishing) separately. The version PR rebuilds `r/`, so the registry's index records the new `adire-ui` version, and a new `adire-ui` version moves the `release` branch to that commit. There are no per-release registry folders; from 1.0, each major gets its own. `scripts/release.mjs` publishes nothing while the CLI is still 0.0.0, so no push to `main` publishes before the first version PR merges.
 - When `release` moves, `release.yml` posts to the `VERCEL_SITE_DEPLOY_HOOK` secret (skipped while it's unset), so the website rebuilds and its demos show the new release.
