@@ -117,6 +117,8 @@ export interface AvatarProps extends ComponentProps<"span"> {
   name?: string;
   /** Image alt; defaults to the name. */
   alt?: string;
+  /** The accessible name when there's neither a name nor an alt ("Avatar"). */
+  fallbackLabel?: string;
   size?: AvatarSize;
   radius?: AvatarRadius;
   /** Initials-chip color; "auto" derives a stable tone from the name. */
@@ -133,6 +135,7 @@ export function Avatar({
   src,
   name,
   alt,
+  fallbackLabel = "Avatar",
   size = "md",
   radius = "full",
   tone = "auto",
@@ -163,7 +166,7 @@ export function Avatar({
         /* alt="" means decorative — hide it rather than expose an unnamed image. */
         (alt === ""
           ? { "aria-hidden": true as const }
-          : { role: "img", "aria-label": alt ?? name ?? "Avatar" }))}
+          : { role: "img", "aria-label": alt ?? name ?? fallbackLabel }))}
       {...props}
     >
       {showImage ? (

@@ -58,11 +58,18 @@ export interface UsageMeterProps extends Omit<
   summary?: ReactNode;
   /** One line under the bar — what happens at the limit. */
   description?: ReactNode;
+  /** The used and limit amounts, already formatted, as one line ("8.2 GB of 10 GB"). */
+  amountLabel?: (used: string, limit: string) => string;
+  /** The amount over the limit, already formatted ("Over by 1.2 GB"). */
+  overLabel?: (amount: string) => string;
 }
 
 /* Module-level, not an inline default: the React Compiler can't reorder a function in a parameter list. */
 const formatAmount = (amount: number) =>
   formatNumberWithLocale(amount, { locale: "en-US" });
+const DEFAULT_AMOUNT_LABEL = (used: string, limit: string) =>
+  `${used} of ${limit}`;
+const DEFAULT_OVER_LABEL = (amount: string) => `Over by ${amount}`;
 
 /**
  * How much of a quota is spent: a labeled bar with the numbers beside it, which
@@ -85,6 +92,8 @@ export function UsageMeter({
   size = "md",
   summary,
   description,
+  amountLabel = DEFAULT_AMOUNT_LABEL,
+  overLabel = DEFAULT_OVER_LABEL,
   className,
   ...props
 }: UsageMeterProps) {
@@ -143,7 +152,7 @@ export function UsageMeter({
                 : "text-muted",
           )}
         >
-          {summary ?? `${format(used)} of ${format(safeLimit)}`}
+          {summary ?? amountLabel(format(used), format(safeLimit))}
         </span>
       </div>
 
@@ -157,7 +166,7 @@ export function UsageMeter({
         aria-valuemax={safeLimit}
         /* The numbers, not the percentage: "8.2 GB of 10 GB" is what the label
 				   says on screen, so it is what the meter should say out loud. */
-        aria-valuetext={`${format(used)} of ${format(safeLimit)}`}
+        aria-valuetext={amountLabel(format(used), format(safeLimit))}
         /* Named by the visible label, whatever it holds, not only a string. */
         aria-labelledby={labelId}
         aria-describedby={hasDescription ? descriptionId : undefined}
@@ -187,7 +196,7 @@ export function UsageMeter({
         >
           {/* Over the limit is a fact worth saying in words: the bar can only be
 					    full, so it cannot show by how much. */}
-          {over ? `Over by ${format(value - safeLimit)}` : description}
+          {over ? overLabel(format(value - safeLimit)) : description}
         </p>
       )}
     </div>

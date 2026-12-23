@@ -170,9 +170,9 @@ export const KeyboardToggles: Story = {
 };
 
 /**
- * A selected chip differs from the rest by more than its pressed state: outside forced
- * colors its fill differs, and in forced colors, which drops the tone, it takes the
- * system's selection colors instead of the page's.
+ * A selected chip differs from the rest by more than its pressed state: it shows a check
+ * mark in every mode, its fill differs outside forced colors, and in forced colors,
+ * which drops the tone, it takes the system's selection colors instead of the page's.
  */
 export const SelectedStandsApart: Story = {
   render: (args) => (
@@ -191,6 +191,11 @@ export const SelectedStandsApart: Story = {
     const other = canvas.getByRole("button", { name: "Kola nut" });
     await expect(selected).toHaveAttribute("aria-pressed", "true");
     await expect(other).toHaveAttribute("aria-pressed", "false");
+    /* The check is a shape, so the state reads without color; screen readers get it from aria-pressed. */
+    const check = selected.querySelector('[data-slot="chip-check"]');
+    await expect(check).toBeVisible();
+    await expect(check).toHaveAttribute("aria-hidden", "true");
+    await expect(other.querySelector('[data-slot="chip-check"]')).toBeNull();
     const fill = (element: Element) =>
       getComputedStyle(element).backgroundColor;
     await expect(fill(selected)).not.toBe(fill(other));

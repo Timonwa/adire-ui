@@ -40,7 +40,7 @@ const SIZES: Record<ChipSize, string> = {
 export interface ChipProps extends ComponentProps<"button"> {
   /** Required: a chip with no content has no accessible name. */
   children: ReactNode;
-  /** Pressed/selected state — rendered and announced via aria-pressed. */
+  /** Pressed/selected state — shown with a check mark and announced via aria-pressed. */
   selected?: boolean;
   tone?: ChipTone;
   size?: ChipSize;
@@ -82,6 +82,22 @@ export function Chip({
       )}
       {...props}
     >
+      {/* The state in a shape as well as a tint, so it never rests on color alone (1.4.1). */}
+      {selected && (
+        <svg
+          data-slot="chip-check"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="shrink-0"
+        >
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      )}
       {children}
     </button>
   );

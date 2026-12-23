@@ -29,6 +29,10 @@ const meta = {
       description: "Drives initials, auto tone, and alt text",
     },
     alt: { control: "text", description: "Image alt; defaults to the name" },
+    fallbackLabel: {
+      control: "text",
+      description: "Accessible name with neither a name nor an alt",
+    },
     size: {
       control: "select",
       options: [...SIZES],
@@ -205,6 +209,16 @@ export const OneAvatarOverrides: Story = {
     await expect(
       within(canvasElement).getByRole("img", { name: "Adunni Ige" }),
     ).toHaveAttribute("data-framework");
+  },
+};
+
+/** With neither a name nor an alt, `fallbackLabel` names the silhouette, so an app can translate it. */
+export const FallbackNameCanBeTranslated: Story = {
+  args: { name: undefined, fallbackLabel: "Àwòrán" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("img", { name: "Àwòrán" })).toBeVisible();
+    await expect(canvas.queryByRole("img", { name: "Avatar" })).toBeNull();
   },
 };
 

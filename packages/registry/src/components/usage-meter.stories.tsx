@@ -34,6 +34,14 @@ const meta = {
       options: [...SIZES],
     },
     summary: { control: false, description: "Replaces the numbers line" },
+    amountLabel: {
+      control: false,
+      description: "Words around the two amounts, for translation",
+    },
+    overLabel: {
+      control: false,
+      description: "Words for the amount over the limit, for translation",
+    },
     description: { control: "text" },
   },
   parameters: { layout: "padded" },
@@ -227,6 +235,27 @@ const FILLS = [
   { name: "warning", tone: "primary" as const, value: 8.4 },
   { name: "danger", tone: "primary" as const, value: 9.8 },
 ];
+
+/**
+ * The words around the numbers come from `amountLabel` and `overLabel`, so an app can
+ * translate them; the bar's value and its description read the same words.
+ */
+export const LabelsCanBeTranslated: Story = {
+  args: {
+    label: "Stockage de la galerie",
+    value: 11.5,
+    amountLabel: (used: string, limit: string) => `${used} sur ${limit}`,
+    overLabel: (amount: string) => `Dépassé de ${amount}`,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const meter = canvas.getByRole("meter", { name: "Stockage de la galerie" });
+    await expect(meter).toHaveAttribute("aria-valuetext", "11.5 GB sur 10 GB");
+    await expect(meter).toHaveAccessibleDescription("Dépassé de 1.5 GB");
+    await expect(canvas.getByText("11.5 GB sur 10 GB")).toBeVisible();
+    await expect(canvas.queryByText(/ of |Over by/)).toBeNull();
+  },
+};
 
 /**
  * The fill is what shows how much is used, so it keeps 3:1 against the track in every
