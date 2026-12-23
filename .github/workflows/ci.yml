@@ -15,21 +15,58 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Which packages and apps a pull request touches (scripts/ci-affected.mjs): the jobs below
+  # run only for those. A push to main runs everything; a change to Markdown alone runs
+  # nothing. A job skipped by its `if` reports success, so required checks still pass.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      any: ${{ steps.affected.outputs.any }}
+      everything: ${{ steps.affected.outputs.everything }}
+      storybook: ${{ steps.affected.outputs.storybook }}
+      cli: ${{ steps.affected.outputs.cli }}
+    steps:
+      # Checkout must precede the LOCAL composite action — the runner reads it
+      # from the workspace, so it does not exist until this step has run.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history, so the pull request can be compared with the branch it merges into.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - id: affected
+        env:
+          EVENT: ${{ github.event_name }}
+          TURBO_SCM_BASE: origin/${{ github.base_ref }}
+        run: node scripts/ci-affected.mjs | tee -a "$GITHUB_OUTPUT"
+
   verify:
+    needs: changes
+    if: needs.changes.outputs.any == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     permissions:
       contents: read
     steps:
-      # Checkout must precede the LOCAL composite action — the runner reads it
-      # from the workspace, so it does not exist until this step has run.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: ./.github/actions/setup
-      # The story tests run in real browsers: Chromium for every mode, then WebKit and
-      # Firefox for their own passes (apps/storybook/.storybook/passes.ts).
-      - run: pnpm exec playwright install --with-deps chromium webkit firefox
-      # Types, formatting, CSS, themes, contrast, the registry build and every test.
-      - run: pnpm verify
+      # The browser tests here all run in Chromium; WebKit and Firefox have their own passes below.
+      - run: pnpm exec playwright install --with-deps chromium
+      # pnpm verify for the affected packages and apps: formatting, types, CSS, themes,
+      # contrast, the build and every test once, with the canary story. The other passes
+      # run side by side in the passes job.
+      - run: pnpm check:format
+      - run: pnpm exec turbo run lint typecheck check:css check:theme check:contrast build test --concurrency=2 $AFFECTED
+        env:
+          ADIRE_SKIP_PASSES: "1"
+          AFFECTED: ${{ needs.changes.outputs.everything != 'true' && '--affected' || '' }}
+          TURBO_SCM_BASE: origin/${{ github.base_ref }}
       # Apps install from the committed r/, so a change that was not rebuilt ships stale files.
       - name: The committed registry matches the build
         run: |
@@ -39,9 +76,46 @@ jobs:
             exit 1
           fi
 
+  # The stories in every pass but light (apps/storybook/.storybook/passes.ts), one job each,
+  # so they run side by side. verify's canary proves Axe runs, so a broken setup still fails CI.
+  passes:
+    needs: changes
+    if: needs.changes.outputs.storybook == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { pass: dark, browser: chromium }
+          - { pass: contrast, browser: chromium }
+          - { pass: contrast-dark, browser: chromium }
+          - { pass: rtl, browser: chromium }
+          - { pass: forced-colors, browser: chromium }
+          - { pass: compact, browser: chromium }
+          - { pass: webkit, browser: webkit }
+          - { pass: firefox, browser: firefox }
+    name: passes (${{ matrix.pass }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      # What pnpm test builds first: the CLI, then the registry it builds.
+      - run: pnpm exec turbo run build --filter=adire-ui
+      - run: node scripts/build-storybook-themes.mjs
+        working-directory: apps/storybook
+      - run: pnpm exec vitest run --project storybook
+        working-directory: apps/storybook
+        env:
+          ADIRE_PASS: ${{ matrix.pass }}
+
   # The CLI edits files and runs package managers in users' projects, so paths and
   # process spawning get checked on Windows too.
   cli-windows:
+    needs: changes
+    if: needs.changes.outputs.cli == 'true'
     runs-on: windows-latest
     timeout-minutes: 15
     permissions:

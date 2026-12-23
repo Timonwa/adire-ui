@@ -22,7 +22,9 @@ Storybook opens at `http://localhost:6006` with every component and story. The p
 
 ## Run the checks
 
-Run `pnpm verify` before every commit. It runs these scripts in order and stops at the first failure, as CI does:
+Before every commit, run `pnpm check:quick` (formatting, lint and types) and the tests for what you changed. A pre-push hook runs `pnpm check:quick` too; `pnpm install` turns it on, and `git push --no-verify` skips it once.
+
+`pnpm verify` runs everything. It runs these scripts in order and stops at the first failure. CI runs the same on every pull request for the packages and apps the change affects, with each extra pass in its own job, side by side. A pull request that changes only Markdown files runs no checks, and a push to `main` runs them all:
 
 | Script                | What it checks or does                                                                                                                        |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |

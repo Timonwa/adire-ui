@@ -29,7 +29,7 @@
     "check:contrast": { "dependsOn": ["^build"] },
     "test": {
       "dependsOn": ["^build", "build"],
-      "env": ["ADIRE_PASS"],
+      "env": ["ADIRE_PASS", "ADIRE_SKIP_PASSES"],
       "outputs": []
     },
     "@adire/site#fetch-release": {

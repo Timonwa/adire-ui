@@ -2,6 +2,7 @@
 // with any Vitest flags passed through (`--maxWorkers=2`).
 // With no names it runs every pass but `light`, which `vitest run` already covers.
 // It runs them all before failing, so one run lists every pass that broke.
+// ADIRE_SKIP_PASSES=1 runs only the canary: CI runs each pass in its own parallel job.
 import { spawnSync } from "node:child_process";
 import { PASS_NAMES as known } from "../.storybook/passes.ts";
 
@@ -42,6 +43,13 @@ if (canary.status === 0 || missing.length > 0) {
   process.exit(1);
 }
 console.log("The canary failed as expected: axe is running.");
+
+if (process.env.ADIRE_SKIP_PASSES === "1") {
+  console.log(
+    `\nSkipped the passes (ADIRE_SKIP_PASSES=1): ${passes.join(", ")}`,
+  );
+  process.exit(0);
+}
 
 const failed = [];
 for (const pass of passes) {
