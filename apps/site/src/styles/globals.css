@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import "./adire/index.css";
+
+/* Code highlighting: each token is a variable (lib/config/code-theme.ts) mapped to a
+   role here, so code takes the colors of the mode it sits in, dark panels included. */
+@layer base {
+  /* Declared on every mode scope too, so a dark island resolves them in its own colors. */
+  :root,
+  [data-mode] {
+    --code-foreground: var(--color-text);
+    --code-background: transparent;
+    --code-token-keyword: var(--color-subtle);
+    --code-token-comment: var(--color-subtle);
+    --code-token-string: var(--color-secondary-text);
+    --code-token-string-expression: var(--color-secondary-text);
+    --code-token-constant: var(--color-accent-text);
+    --code-token-function: var(--color-accent-text);
+    --code-token-parameter: var(--color-text);
+    --code-token-punctuation: var(--color-text);
+    --code-token-link: var(--color-link);
+    --code-ansi-black: var(--color-text);
+  }
+}
+
+/* The accent serif the landing page's headings use for one word (app/layout.tsx loads it). */
+@theme {
+  --font-serif: var(--font-accent), Georgia, serif;
+}
+
+/* The dotted stage previews sit on, as the design draws it. */
+@utility dot-field {
+  background-image: radial-gradient(var(--color-border) 1px, transparent 1.4px);
+  background-size: 20px 20px;
+}
+
+/* The design draws inline code as plain mono text in the text color, not Adire's chip. */
+@layer base {
+  :not(pre) > code {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: 1em;
+    color: var(--color-text);
+  }
+}

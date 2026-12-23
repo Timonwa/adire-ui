@@ -1,6 +1,0 @@
-/* The site's stylesheet, in an app's order: Tailwind, Adire, then the site's theme,
-   which replaces Adire's default. Adire's source is read in place, never copied. */
-@import "tailwindcss";
-@import "../../../../packages/registry/src/css/index.css";
-@import "./site-theme.css";
-@source "../../../../packages/registry/src";
