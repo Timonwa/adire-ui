@@ -81,14 +81,14 @@ For people working on Adire itself. Builds the registry files from a manifest, `
 | `-y`, `--yes`           | `init`, `add`, `update`, `remove`, `theme`                 | Applies the changes without asking.                                                                                                                                                                            |
 | `--dry-run`             | `init`, `add`, `update`, `remove`, `theme`                 | Lists the changes and writes nothing.                                                                                                                                                                          |
 | `--overwrite`           | `init`, `add`, `update`                                    | Replaces files that differ from Adire's current version instead of keeping or merging your edits, and deletes files an item no longer ships even when you've edited them, unless something still imports them. |
-| `--registry <location>` | `init`, `add`, `update`, `remove`, `theme`, `list`, `diff` | Reads items from another registry: a URL, or a folder on disk.                                                                                                                                                 |
+| `--registry <location>` | `init`, `add`, `update`, `remove`, `theme`, `list`, `diff` | Reads items from another copy of Adire's registry, such as a local build or a fork: a URL, or a folder on disk.                                                                                                |
 | `-o`, `--output <dir>`  | `build`                                                    | Writes the registry files to this folder instead of `r/`.                                                                                                                                                      |
 | `-h`, `--help`          | any                                                        | Shows the help.                                                                                                                                                                                                |
 | `-v`, `--version`       | any                                                        | Shows the CLI's version.                                                                                                                                                                                       |
 
 ## Registry and environment
 
-The CLI reads items from a registry: a URL, or a folder holding a built registry. It picks the first of these that's set:
+The CLI reads items from Adire's registry: a URL, or a folder holding a registry built with `adire build`, such as a local build or a fork. It reads only Adire's items, not another library's registry. It picks the first of these that's set:
 
 1. The `--registry` option.
 2. The `ADIRE_REGISTRY` environment variable.

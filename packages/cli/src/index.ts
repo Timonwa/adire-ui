@@ -45,7 +45,8 @@ Options for init, add and update:
   --dry-run            only show what would change
   --overwrite          replace files that differ from Adire's, instead of
                        keeping or merging your edits
-  --registry <url>     install from another registry (a URL or a folder)
+  --registry <url>     install from another copy of Adire's registry, such as
+                       a local build or a fork (a URL or a folder)
 
 Options:
   -h, --help     show this help
