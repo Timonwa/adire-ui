@@ -43,6 +43,9 @@ export function SiteMenu() {
         title="Menu"
         edge="top"
         size="md"
+        /* Sized to its content, not the depth ladder's cap, which cut the footer off on
+           phones; the screen's height still caps it, and the body scrolls under the header. */
+        className="max-h-dvh"
       >
         <nav aria-label="Site">
           <ul className="flex flex-col text-base">

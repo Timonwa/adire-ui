@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-/* The design's table: a rounded frame, a subtle header row and a rule between rows. MDX tables
+/* The design's table: a rounded frame, a subtle header row, raised rows and a rule between them. MDX tables
    and the generated props and exports tables all use these parts, so every table looks the same. */
 
 export function DocsTable({
@@ -36,7 +36,10 @@ export function DocsTableBody({
 }: ComponentProps<"tbody">) {
   return (
     <tbody
-      className={cn("divide-y divide-border align-top", className)}
+      className={cn(
+        "divide-y divide-border bg-surface-raised align-top",
+        className,
+      )}
       {...props}
     />
   );
