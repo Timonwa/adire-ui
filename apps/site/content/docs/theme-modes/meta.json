@@ -1,0 +1,11 @@
+{
+  "title": "Theme modes",
+  "pages": [
+    "index",
+    "theme-script",
+    "theme-mode-provider",
+    "theme-toggle",
+    "keep-the-choice",
+    "high-contrast"
+  ]
+}

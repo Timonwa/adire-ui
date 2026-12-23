@@ -1,0 +1,14 @@
+{
+  "title": "Guides",
+  "pages": [
+    "connect-your-router",
+    "images",
+    "forms",
+    "tables",
+    "style-parts",
+    "default-text",
+    "server-components",
+    "right-to-left",
+    "accessibility"
+  ]
+}

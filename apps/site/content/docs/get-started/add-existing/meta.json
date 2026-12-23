@@ -1,0 +1,10 @@
+{
+  "pages": [
+    "index",
+    "next-js",
+    "vite",
+    "react-router",
+    "tanstack-start",
+    "astro"
+  ]
+}

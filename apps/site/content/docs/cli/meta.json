@@ -1,0 +1,16 @@
+{
+  "title": "CLI",
+  "pages": [
+    "index",
+    "init",
+    "add",
+    "remove",
+    "theme",
+    "list",
+    "diff",
+    "check",
+    "build",
+    "adire-json",
+    "registry"
+  ]
+}

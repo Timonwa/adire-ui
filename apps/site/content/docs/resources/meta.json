@@ -1,0 +1,11 @@
+{
+  "title": "Resources",
+  "pages": [
+    "[Changelog](/changelog)",
+    "figma-tokens",
+    "external:[Storybook](https://adire-ui.vercel.app/)",
+    "external:[llms.txt](/llms.txt)",
+    "external:[Contributing](https://github.com/Timonwa/adire-ui/blob/main/CONTRIBUTING.md)",
+    "faq"
+  ]
+}
