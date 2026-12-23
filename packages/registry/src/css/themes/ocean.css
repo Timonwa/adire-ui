@@ -1,0 +1,862 @@
+/* Theme: ocean — the Calm style in #2f7186 (teal), #35755f (sea green) and
+   #6a8489 (sea-tinted gray), with Helvetica Neue throughout. Its theme builder
+   preset is AQcUUAQHAQYFHP8vcYb_NXVf_2qEif8OSGVsdmV0aWNhIE5ldWX_DkhlbHZldGljYSBOZXVl.
+   Suits calm, clear products: travel, health and finance.
+
+   Install and activate it with `npx adire theme ocean`; the file is then yours to
+   edit. Its layers follow the default theme, whose header explains each one. */
+
+/* ============================================================
+   Layer 1 — The brand, registered on top of Tailwind. Everything here is
+   additive except the font wiring (an override by design): Tailwind's own
+   palettes, radius, and scales all stay available. Utilities work for every
+   ramp: bg-primary-500, text-secondary-700, border-base-200, …
+   ============================================================ */
+@theme {
+  /* Fonts — set --font-family, --font-family-display and --font-family-mono
+	   from your font loader or your own CSS.
+	   --font-display exists so headings can take a display face; it falls back to
+	   the sans stack until an app sets one. */
+  --font-sans:
+    var(--font-family, "Helvetica Neue"), "Helvetica Neue", system-ui,
+    -apple-system, "Segoe UI", Roboto, ui-sans-serif, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-display:
+    var(--font-family-display, var(--font-family, "Helvetica Neue")),
+    "Helvetica Neue", system-ui, -apple-system, "Segoe UI", Roboto,
+    ui-sans-serif, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono:
+    var(--font-family-mono, ui-monospace), ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* Primary — the brand's leading hue. */
+  --color-primary-50: #f2f9fb;
+  --color-primary-100: #e2f2f7;
+  --color-primary-200: #c8e5f0;
+  --color-primary-300: #a2d4e6;
+  --color-primary-400: #75bbd3;
+  --color-primary-500: #56a5c0;
+  --color-primary-600: #3d8ba4;
+  --color-primary-700: #2f7186;
+  --color-primary-800: #285c6c;
+  --color-primary-900: #254c59;
+  --color-primary-950: #132c35;
+
+  /* Secondary — the supporting hue. */
+  --color-secondary-50: #f3f9f6;
+  --color-secondary-100: #e3f3ec;
+  --color-secondary-200: #cae8db;
+  --color-secondary-300: #a6d7c3;
+  --color-secondary-400: #7bc0a6;
+  --color-secondary-500: #5dab8f;
+  --color-secondary-600: #449076;
+  --color-secondary-700: #35755f;
+  --color-secondary-800: #2d5f4e;
+  --color-secondary-900: #294f41;
+  --color-secondary-950: #152e25;
+
+  /* Foundation — the brand's grays, a sea-tinted gray
+	   (Tailwind's own neutral/gray/slate/stone/zinc remain untouched). */
+  --color-base-50: #f9fafb;
+  --color-base-100: #f2f5f6;
+  --color-base-200: #e0e7e9;
+  --color-base-300: #ccd7d9;
+  --color-base-400: #8fa5aa;
+  --color-base-500: #6a8489;
+  --color-base-600: #40585d;
+  --color-base-700: #2e4549;
+  --color-base-800: #1a2b2e;
+  --color-base-900: #0b1b1e;
+  --color-base-950: #020b0d;
+
+  /* Status hues — consistent across all themes. */
+  --color-success-50: #f2f9f4;
+  --color-success-100: #e0f1e5;
+  --color-success-200: #c2e3cc;
+  --color-success-300: #94cda7;
+  --color-success-400: #5faf7b;
+  --color-success-500: #3a9159;
+  --color-success-600: #277946;
+  --color-success-700: #1f6139;
+  --color-success-800: #1c4e30;
+  --color-success-900: #184029;
+  --color-success-950: #0b2416;
+
+  --color-warning-50: #fdf8ed;
+  --color-warning-100: #f9edcc;
+  --color-warning-200: #f2d994;
+  --color-warning-300: #ecc35c;
+  --color-warning-400: #e5ab35;
+  --color-warning-500: #d18d1f;
+  --color-warning-600: #b06d17;
+  --color-warning-700: #8d4f16;
+  --color-warning-800: #743f19;
+  --color-warning-900: #603419;
+  --color-warning-950: #371a0a;
+
+  --color-danger-50: #fcf3f2;
+  --color-danger-100: #f9e5e3;
+  --color-danger-200: #f4cfcc;
+  --color-danger-300: #ecaca7;
+  --color-danger-400: #e07c74;
+  --color-danger-500: #d05348;
+  --color-danger-600: #b3261e;
+  --color-danger-700: #9e1b1b;
+  --color-danger-800: #83191c;
+  --color-danger-900: #6e1a1e;
+  --color-danger-950: #3c0a0c;
+
+  --color-info-50: #f1f7fb;
+  --color-info-100: #e1eef7;
+  --color-info-200: #c3ddee;
+  --color-info-300: #92c2e0;
+  --color-info-400: #5aa1cd;
+  --color-info-500: #3585b8;
+  --color-info-600: #256b9c;
+  --color-info-700: #1f567e;
+  --color-info-800: #1e4968;
+  --color-info-900: #1e3e57;
+  --color-info-950: #132837;
+
+  /* Decorative tints — for user-pickable color coding (labels, calendars,
+	   tags). Numbered, not color-named, and identical across themes so stored
+	   picks stay valid; consumed by swatch-picker. */
+  --color-tint-1: #a6a6ab;
+  --color-tint-2: #57575e;
+  --color-tint-3: #8f6a4e;
+  --color-tint-4: #c96f2f;
+  --color-tint-5: #d1a01f;
+  --color-tint-6: #3a9159;
+  --color-tint-7: #37918d;
+  --color-tint-8: #3585b8;
+  --color-tint-9: #8b5fa8;
+  --color-tint-10: #c05f8f;
+  --color-tint-11: #d05348;
+
+  /* ==== Style: Calm (corners, spacing, type, depth, motion) ==== */
+  /* ---- The look, one seed per group -------------------------------------------
+	   Each step below is calculated from a seed. Changing a seed moves its whole group;
+	   pinning a step to a literal takes that step out of the arithmetic.
+	   ---------------------------------------------------------------------------- */
+
+  /* ---- SEEDS ---- */
+
+  /* Multiplied by every radius step. */
+  --radius: 0.5rem;
+  /* The spacing unit inside Adire's components: every padding, gap and control
+     height there is a multiple of it (h-10 is ten). The app's own classes keep
+     Tailwind's 0.25rem. */
+  --density: 0.26rem;
+  /* Body size, and the ratio between neighboring type steps. */
+  --type-root: 1rem;
+  --type-ratio: 1.12;
+  /* Body line height, and the amount subtracted from it per step up. */
+  --prose-leading: 1.75;
+  --type-tighten: 0.07;
+  /* Offset, blur and opacity of a raised surface's shadow. */
+  --depth-y: 1px;
+  --depth-blur: 6px;
+  --depth-alpha: 0.05;
+  /* The base clock; fast and slow are multiples of it. */
+  --duration-base: 280ms;
+
+  /* The overlay's backdrop blur. */
+  --blur-sm: 8px;
+
+  /* Set directly rather than derived: the smallest text size this theme allows. */
+  --type-floor: 0.6875rem;
+
+  /* ---- DERIVED ---- */
+
+  /* Radius steps, as multiples of --radius. */
+  --radius-xs: calc(var(--radius) * 0.33);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.33);
+  --radius-xl: calc(var(--radius) * 1.67);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 2.67);
+
+  /* Type steps, as powers of --type-ratio; line height tightens one notch per step
+	   above the body size, floored at 1. */
+  --text-2xs: var(--type-floor);
+  --text-2xs--line-height: var(--prose-leading);
+  --text-xs: calc(var(--type-root) / (var(--type-ratio) * var(--type-ratio)));
+  --text-xs--line-height: var(--prose-leading);
+  --text-sm: calc(var(--type-root) / (var(--type-ratio)));
+  --text-sm--line-height: var(--prose-leading);
+  --text-base: var(--type-root);
+  --text-base--line-height: var(--prose-leading);
+  --text-lg: calc(var(--type-root) * var(--type-ratio));
+  --text-lg--line-height: max(
+    1,
+    calc(var(--prose-leading) - 1 * var(--type-tighten))
+  );
+  --text-xl: calc(var(--type-root) * var(--type-ratio) * var(--type-ratio));
+  --text-xl--line-height: max(
+    1,
+    calc(var(--prose-leading) - 2 * var(--type-tighten))
+  );
+  --text-2xl: calc(
+    var(--type-root) * var(--type-ratio) * var(--type-ratio) * var(--type-ratio)
+  );
+  --text-2xl--line-height: max(
+    1,
+    calc(var(--prose-leading) - 3 * var(--type-tighten))
+  );
+  --text-3xl: calc(
+    var(--type-root) * var(--type-ratio) * var(--type-ratio) *
+      var(--type-ratio) * var(--type-ratio)
+  );
+  --text-3xl--line-height: max(
+    1,
+    calc(var(--prose-leading) - 4 * var(--type-tighten))
+  );
+  --text-4xl: calc(
+    var(--type-root) * var(--type-ratio) * var(--type-ratio) *
+      var(--type-ratio) * var(--type-ratio) * var(--type-ratio)
+  );
+  --text-4xl--line-height: max(
+    1,
+    calc(var(--prose-leading) - 5 * var(--type-tighten))
+  );
+
+  /* Fast and slow, as multiples of --duration-base. */
+  --duration-fast: calc(var(--duration-base) * 0.6);
+  --duration-slow: calc(var(--duration-base) * 1.75);
+
+  /* The weights the library styles against. Tailwind's other five — thin,
+	   extralight, light, extrabold, black — keep their own values. */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Easing. Read by every animate-* utility and transition in the library, so the
+	   theme decides how movement feels, not only how long it takes. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* ==== End of style ==== */
+}
+
+/* ============================================================
+   Layer 2 — Semantics. The contract components style against.
+   Raw vars here; @theme inline below exposes them as utilities.
+   ============================================================ */
+:root {
+  /* What native scrollbars, pickers and popups render as. */
+  color-scheme: light;
+
+  /* Surfaces. */
+  --bg: var(--color-base-100);
+  /* A step down from raised surfaces: primary-50 was too close to them to show. */
+  --bg-subtle: var(--color-base-50);
+  /* One step further from the page than --bg-subtle, so a filled table
+	   header still reads apart from a striped row. Lighter in dark mode. */
+  --bg-inset: var(--color-base-200);
+  --surface: rgba(249, 250, 251, 0.18);
+  --surface-raised: var(--color-base-50);
+  --field: color-mix(in srgb, var(--color-base-600) 7%, transparent);
+  --overlay: rgba(2, 11, 13, 0.5);
+  --glass-bg: rgba(249, 250, 251, 0.14);
+  --glass-border: rgba(249, 250, 251, 0.45);
+  --card-bg: var(--surface);
+  --card-border: color-mix(in srgb, var(--color-base-600) 18%, transparent);
+
+  /* Text. */
+  --text: var(--color-base-800);
+  --heading: var(--color-base-950);
+  --muted: var(--color-base-700);
+  --subtle: var(--color-base-600);
+  --disabled: var(--color-base-400);
+  --link: var(--accent);
+  --link-hover: var(--accent-strong);
+  --link-secondary: var(--secondary);
+  --link-secondary-hover: var(--secondary-strong);
+
+  /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
+	   two components can never drift to different grays. */
+  --nav-item: var(--muted);
+  --nav-item-hover: var(--text);
+  --nav-item-current: var(--accent-strong);
+  /* Text over a photo: the scrim is what makes an unknown image safe. */
+  --media-scrim: rgba(0, 0, 0, 0.5);
+  --on-media: #ffffff;
+
+  /* Borders. */
+  --border: var(--color-base-300);
+  --border-strong: var(--color-base-500);
+  --border-focus: var(--color-primary-700);
+
+  /* Tone semantics — one slot set per tone so components (Button, Badge, Chip)
+	   speak variant × tone without touching primitives. Soft tints via
+	   color-mix so themes need no extra literals. */
+  --accent: var(--color-primary-700);
+  --accent-strong: var(--color-primary-800);
+  --accent-text: var(--color-primary-800);
+  --accent-soft: color-mix(in srgb, var(--color-primary-700) 14%, transparent);
+  --on-accent: #ffffff;
+
+  --secondary: var(--color-secondary-700);
+  --secondary-strong: var(--color-secondary-800);
+  --secondary-text: var(--color-secondary-800);
+  --secondary-soft: color-mix(
+    in srgb,
+    var(--color-secondary-700) 14%,
+    transparent
+  );
+  --on-secondary: #ffffff;
+
+  --neutral: var(--color-base-700);
+  --neutral-strong: var(--color-base-800);
+  --neutral-soft: color-mix(in srgb, var(--color-base-600) 14%, transparent);
+  --on-neutral: #ffffff;
+
+  --success: var(--color-success-600);
+  --success-strong: var(--color-success-700);
+  --success-soft: color-mix(in srgb, var(--color-success-600) 14%, transparent);
+  --on-success: #ffffff;
+
+  /* Warning solids take dark text — amber never carries white readably. */
+  --warning: var(--color-warning-400);
+  --warning-strong: var(--color-warning-500);
+  --warning-soft: color-mix(in srgb, var(--color-warning-500) 20%, transparent);
+  --on-warning: var(--color-warning-950);
+
+  --danger: var(--color-danger-600);
+  --danger-strong: var(--color-danger-700);
+  --danger-soft: color-mix(in srgb, var(--color-danger-600) 14%, transparent);
+  --on-danger: #ffffff;
+
+  --info: var(--color-info-600);
+  --info-strong: var(--color-info-700);
+  --info-soft: color-mix(in srgb, var(--color-info-600) 14%, transparent);
+  --on-info: #ffffff;
+
+  /* Status triads — what Alert, Badge, Toast, and form states share. */
+  --success-bg: var(--color-success-50);
+  --success-border: var(--color-success-300);
+  --success-text: var(--color-success-700);
+  --warning-bg: var(--color-warning-50);
+  --warning-border: var(--color-warning-300);
+  --warning-text: var(--color-warning-800);
+  --danger-bg: var(--color-danger-50);
+  --danger-border: var(--color-danger-300);
+  --danger-text: var(--color-danger-700);
+  --info-bg: var(--color-info-50);
+  --info-border: var(--color-info-300);
+  --info-text: var(--color-info-700);
+
+  /* Soft-variant hover tints — mixed from the live tone vars, so they adapt
+	   to dark automatically and need no per-mode overrides. */
+  --accent-soft-hover: color-mix(in srgb, var(--accent) 22%, transparent);
+  --secondary-soft-hover: color-mix(in srgb, var(--secondary) 22%, transparent);
+  --neutral-soft-hover: color-mix(in srgb, var(--neutral) 22%, transparent);
+  --success-soft-hover: color-mix(in srgb, var(--success) 22%, transparent);
+  --warning-soft-hover: color-mix(in srgb, var(--warning) 30%, transparent);
+  --danger-soft-hover: color-mix(in srgb, var(--danger) 22%, transparent);
+  --info-soft-hover: color-mix(in srgb, var(--info) 22%, transparent);
+
+  /* Shadows — elevation ramp + purpose shadows, tinted to the primary hue. Raw
+	   names differ from the utility names (--elevation-*, --*-shadow) so the
+	   @theme inline mapping below can't be circular. */
+  /* The hue every shadow in this scope is drawn in. */
+  --shadow-hue: 0, 0, 0;
+  --elevation-1: 0 calc(var(--depth-y) * 0.25) calc(var(--depth-blur) * 0.25)
+    rgba(var(--shadow-hue), calc(var(--depth-alpha) * 0.8));
+  --elevation-2: 0 calc(var(--depth-y) * 1) calc(var(--depth-blur) * 1)
+    rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1));
+  --elevation-3: 0 calc(var(--depth-y) * 2.5) calc(var(--depth-blur) * 2.67)
+    rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.2));
+  --elevation-4: 0 calc(var(--depth-y) * 4.5) calc(var(--depth-blur) * 3.83)
+    rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.8));
+  --glass-shadow: var(--elevation-3);
+  --hover-shadow: 0 calc(var(--depth-y) * 3.5) calc(var(--depth-blur) * 2.7)
+    rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.6));
+  --cta-shadow: 0 calc(var(--depth-y) * 1.5) calc(var(--depth-blur) * 1.5)
+    rgba(var(--shadow-hue), calc(var(--depth-alpha) * 2.4));
+  --cta-hover-shadow: 0 calc(var(--depth-y) * 3) calc(var(--depth-blur) * 2.2)
+    rgba(var(--shadow-hue), calc(var(--depth-alpha) * 3.2));
+
+  /* Ambient gradient — a slow-drifting tinted glow behind an element	   (consumed by the ambient-gradient utility); shared by light and dark. */
+  --gradient-ambient: linear-gradient(
+    135deg,
+    rgba(61, 139, 164, 0.35) 0%,
+    rgba(242, 249, 251, 0.2) 50%,
+    rgba(61, 139, 164, 0.3) 100%
+  );
+
+  /* ==== Style: Calm (headings, body leading, layering) ==== */
+  /* Headings. typography.css reads these, so the unstyled h1–h6 — what markdown and
+	   any CMS content renders as — is this theme's decision too. */
+  --heading-weight: 550;
+  --heading-leading: 1.3;
+  --heading-1: clamp(1.75rem, 1.45rem + 1.6vw, 2.375rem);
+  --heading-1-tracking: -0.02em;
+  --heading-2: clamp(1.375rem, 1.2rem + 1vw, 1.75rem);
+  --heading-2-tracking: -0.015em;
+  --heading-3: clamp(1.1875rem, 1.1rem + 0.5vw, 1.375rem);
+  --heading-3-tracking: -0.01em;
+  --heading-4: 1.0625rem;
+  --heading-5: 1rem;
+  /* Body copy's line height — the single biggest lever on how dense prose reads. */
+  --prose-leading: 1.75;
+
+  /* Z-index ramp — overlays never fight. */
+  --z-sticky: 100;
+  --z-dropdown: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-popover: 500;
+  --z-toast: 600;
+  /* ==== End of style ==== */
+}
+
+/* Dark mode — semantic remapping only; primitives and components never change. */
+[data-mode="dark"] {
+  color-scheme: dark;
+
+  --bg: #000607;
+  --bg-subtle: var(--color-base-950);
+  --bg-inset: var(--color-base-900);
+  --surface: rgba(11, 27, 30, 0.35);
+  --surface-raised: #071316;
+  --field: color-mix(in srgb, var(--color-base-400) 8%, transparent);
+  --overlay: rgba(0, 0, 0, 0.6);
+  --glass-bg: rgba(2, 11, 13, 0.3);
+  --glass-border: color-mix(in srgb, var(--color-base-400) 20%, transparent);
+  --card-bg: var(--surface);
+  --card-border: color-mix(in srgb, var(--color-base-400) 18%, transparent);
+
+  --text: var(--color-base-200);
+  --heading: var(--color-base-50);
+  --muted: var(--color-base-400);
+  --subtle: var(--color-base-400);
+  --disabled: var(--color-base-700);
+  --link: var(--accent);
+  --link-hover: var(--accent-strong);
+  --link-secondary: var(--secondary);
+  --link-secondary-hover: var(--secondary-strong);
+
+  /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
+	   two components can never drift to different grays. */
+  --nav-item: var(--muted);
+  --nav-item-hover: var(--text);
+  --nav-item-current: var(--accent-strong);
+  /* Text over a photo: the scrim is what makes an unknown image safe. */
+  --media-scrim: rgba(0, 0, 0, 0.5);
+  --on-media: #ffffff;
+
+  --border: var(--color-base-800);
+  --border-strong: var(--color-base-500);
+  --border-focus: var(--color-primary-400);
+
+  --accent: var(--color-primary-400);
+  --accent-strong: var(--color-primary-300);
+  --accent-text: var(--color-primary-300);
+  --accent-soft: color-mix(in srgb, var(--color-primary-400) 16%, transparent);
+  --on-accent: var(--color-primary-950);
+
+  --secondary: var(--color-secondary-400);
+  --secondary-strong: var(--color-secondary-300);
+  --secondary-text: var(--color-secondary-300);
+  --secondary-soft: color-mix(
+    in srgb,
+    var(--color-secondary-400) 16%,
+    transparent
+  );
+  --on-secondary: var(--color-secondary-950);
+
+  --neutral: var(--color-base-300);
+  --neutral-strong: var(--color-base-200);
+  --neutral-soft: color-mix(in srgb, var(--color-base-400) 16%, transparent);
+  --on-neutral: var(--color-base-950);
+
+  --success: var(--color-success-400);
+  --success-strong: var(--color-success-300);
+  --success-soft: color-mix(in srgb, var(--color-success-400) 16%, transparent);
+  --on-success: var(--color-success-950);
+
+  --warning: var(--color-warning-300);
+  --warning-strong: var(--color-warning-200);
+  --warning-soft: color-mix(in srgb, var(--color-warning-400) 16%, transparent);
+  --on-warning: var(--color-warning-950);
+
+  --danger: var(--color-danger-400);
+  --danger-strong: var(--color-danger-300);
+  --danger-soft: color-mix(in srgb, var(--color-danger-400) 16%, transparent);
+  --on-danger: #2b0908;
+
+  --info: var(--color-info-400);
+  --info-strong: var(--color-info-300);
+  --info-soft: color-mix(in srgb, var(--color-info-400) 16%, transparent);
+  --on-info: var(--color-info-950);
+
+  --success-bg: rgba(39, 121, 70, 0.15);
+  --success-border: var(--color-success-800);
+  --success-text: var(--color-success-300);
+  --warning-bg: rgba(176, 109, 23, 0.15);
+  --warning-border: var(--color-warning-800);
+  --warning-text: var(--color-warning-300);
+  --danger-bg: rgba(179, 38, 30, 0.15);
+  --danger-border: var(--color-danger-800);
+  --danger-text: var(--color-danger-300);
+  --info-bg: rgba(37, 107, 156, 0.15);
+  --info-border: var(--color-info-800);
+  --info-text: var(--color-info-300);
+
+  --shadow-hue: 0, 0, 0;
+  --elevation-1: 0 calc(var(--depth-y) * 0.25) calc(var(--depth-blur) * 0.25)
+    rgba(var(--shadow-hue), calc(var(--depth-alpha) * 0.8));
+  --elevation-2: 0 calc(var(--depth-y) * 1) calc(var(--depth-blur) * 1)
+    rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1));
+  --elevation-3: 0 calc(var(--depth-y) * 2.5) calc(var(--depth-blur) * 2.67)
+    rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.2));
+  --elevation-4: 0 calc(var(--depth-y) * 4.5) calc(var(--depth-blur) * 3.83)
+    rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.8));
+  --hover-shadow: 0 calc(var(--depth-y) * 3.5) calc(var(--depth-blur) * 2.7)
+    rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.6));
+  --cta-shadow: 0 calc(var(--depth-y) * 1.5) calc(var(--depth-blur) * 1.5)
+    rgba(var(--shadow-hue), calc(var(--depth-alpha) * 2.4));
+  --cta-hover-shadow: 0 calc(var(--depth-y) * 3) calc(var(--depth-blur) * 2.2)
+    rgba(var(--shadow-hue), calc(var(--depth-alpha) * 3.2));
+}
+
+/* No attribute set — follow the OS. Same declarations as the block above, because
+   CSS cannot share one body between a selector and a media query; the "dark twice"
+   test fails the build if the two ever drift. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode="light"]) {
+    color-scheme: dark;
+
+    --bg: #000607;
+    --bg-subtle: var(--color-base-950);
+    --bg-inset: var(--color-base-900);
+    --surface: rgba(11, 27, 30, 0.35);
+    --surface-raised: #071316;
+    --field: color-mix(in srgb, var(--color-base-400) 8%, transparent);
+    --overlay: rgba(0, 0, 0, 0.6);
+    --glass-bg: rgba(2, 11, 13, 0.3);
+    --glass-border: color-mix(in srgb, var(--color-base-400) 20%, transparent);
+    --card-bg: var(--surface);
+    --card-border: color-mix(in srgb, var(--color-base-400) 18%, transparent);
+
+    --text: var(--color-base-200);
+    --heading: var(--color-base-50);
+    --muted: var(--color-base-400);
+    --subtle: var(--color-base-400);
+    --disabled: var(--color-base-700);
+    --link: var(--accent);
+    --link-hover: var(--accent-strong);
+    --link-secondary: var(--secondary);
+    --link-secondary-hover: var(--secondary-strong);
+
+    /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
+			   two components can never drift to different grays. */
+    --nav-item: var(--muted);
+    --nav-item-hover: var(--text);
+    --nav-item-current: var(--accent-strong);
+    /* Text over a photo: the scrim is what makes an unknown image safe. */
+    --media-scrim: rgba(0, 0, 0, 0.5);
+    --on-media: #ffffff;
+
+    --border: var(--color-base-800);
+    --border-strong: var(--color-base-500);
+    --border-focus: var(--color-primary-400);
+
+    --accent: var(--color-primary-400);
+    --accent-strong: var(--color-primary-300);
+    --accent-text: var(--color-primary-300);
+    --accent-soft: color-mix(
+      in srgb,
+      var(--color-primary-400) 16%,
+      transparent
+    );
+    --on-accent: var(--color-primary-950);
+
+    --secondary: var(--color-secondary-400);
+    --secondary-strong: var(--color-secondary-300);
+    --secondary-text: var(--color-secondary-300);
+    --secondary-soft: color-mix(
+      in srgb,
+      var(--color-secondary-400) 16%,
+      transparent
+    );
+    --on-secondary: var(--color-secondary-950);
+
+    --neutral: var(--color-base-300);
+    --neutral-strong: var(--color-base-200);
+    --neutral-soft: color-mix(in srgb, var(--color-base-400) 16%, transparent);
+    --on-neutral: var(--color-base-950);
+
+    --success: var(--color-success-400);
+    --success-strong: var(--color-success-300);
+    --success-soft: color-mix(
+      in srgb,
+      var(--color-success-400) 16%,
+      transparent
+    );
+    --on-success: var(--color-success-950);
+
+    --warning: var(--color-warning-300);
+    --warning-strong: var(--color-warning-200);
+    --warning-soft: color-mix(
+      in srgb,
+      var(--color-warning-400) 16%,
+      transparent
+    );
+    --on-warning: var(--color-warning-950);
+
+    --danger: var(--color-danger-400);
+    --danger-strong: var(--color-danger-300);
+    --danger-soft: color-mix(in srgb, var(--color-danger-400) 16%, transparent);
+    --on-danger: #2b0908;
+
+    --info: var(--color-info-400);
+    --info-strong: var(--color-info-300);
+    --info-soft: color-mix(in srgb, var(--color-info-400) 16%, transparent);
+    --on-info: var(--color-info-950);
+
+    --success-bg: rgba(39, 121, 70, 0.15);
+    --success-border: var(--color-success-800);
+    --success-text: var(--color-success-300);
+    --warning-bg: rgba(176, 109, 23, 0.15);
+    --warning-border: var(--color-warning-800);
+    --warning-text: var(--color-warning-300);
+    --danger-bg: rgba(179, 38, 30, 0.15);
+    --danger-border: var(--color-danger-800);
+    --danger-text: var(--color-danger-300);
+    --info-bg: rgba(37, 107, 156, 0.15);
+    --info-border: var(--color-info-800);
+    --info-text: var(--color-info-300);
+
+    --shadow-hue: 0, 0, 0;
+    --elevation-1: 0 calc(var(--depth-y) * 0.25) calc(var(--depth-blur) * 0.25)
+      rgba(var(--shadow-hue), calc(var(--depth-alpha) * 0.8));
+    --elevation-2: 0 calc(var(--depth-y) * 1) calc(var(--depth-blur) * 1)
+      rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1));
+    --elevation-3: 0 calc(var(--depth-y) * 2.5) calc(var(--depth-blur) * 2.67)
+      rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.2));
+    --elevation-4: 0 calc(var(--depth-y) * 4.5) calc(var(--depth-blur) * 3.83)
+      rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.8));
+    --hover-shadow: 0 calc(var(--depth-y) * 3.5) calc(var(--depth-blur) * 2.7)
+      rgba(var(--shadow-hue), calc(var(--depth-alpha) * 1.6));
+    --cta-shadow: 0 calc(var(--depth-y) * 1.5) calc(var(--depth-blur) * 1.5)
+      rgba(var(--shadow-hue), calc(var(--depth-alpha) * 2.4));
+    --cta-hover-shadow: 0 calc(var(--depth-y) * 3) calc(var(--depth-blur) * 2.2)
+      rgba(var(--shadow-hue), calc(var(--depth-alpha) * 3.2));
+  }
+}
+
+/* Expose semantics as Tailwind utilities (bg-accent, text-muted, border-border,
+   shadow-cta, rounded-lg, …). `inline` because the values reference vars that
+   change with [data-mode]. */
+/* High contrast — the OS's "increase contrast" setting. Only the roles that carry
+   text, borders and solid labels change, each to a stronger step of its own ramp:
+   text reaches 7:1 and controls 4.5:1. The dark blocks set the same roles as the
+   light one, which comes later in the file and would otherwise win in dark mode. */
+@media (prefers-contrast: more) {
+  :root {
+    --accent: var(--color-primary-800);
+    --accent-strong: var(--color-primary-900);
+    --accent-text: var(--color-primary-950);
+    --border-focus: var(--color-primary-800);
+    --border-strong: var(--color-base-600);
+    --danger: var(--color-danger-700);
+    --danger-text: var(--color-danger-950);
+    --glass-bg: rgba(249, 250, 251, 0.12);
+    --info: var(--color-info-700);
+    --info-text: var(--color-info-950);
+    --link: var(--color-primary-900);
+    --link-hover: var(--accent-strong);
+    --link-secondary: var(--color-secondary-900);
+    --link-secondary-hover: var(--secondary-strong);
+    --muted: var(--color-base-700);
+    --nav-item: var(--muted);
+    --nav-item-current: var(--accent-strong);
+    --nav-item-hover: var(--text);
+    --neutral: var(--color-base-700);
+    --neutral-strong: var(--color-base-800);
+    --on-accent: #ffffff;
+    --on-neutral: #ffffff;
+    --on-secondary: #ffffff;
+    --secondary: var(--color-secondary-800);
+    --secondary-strong: var(--color-secondary-900);
+    --secondary-text: var(--color-secondary-950);
+    --subtle: var(--color-base-700);
+    --success: var(--color-success-700);
+    --success-text: var(--color-success-950);
+    --text: var(--color-base-800);
+    --warning-strong: var(--color-warning-400);
+    --warning-text: var(--color-warning-950);
+  }
+  [data-mode="dark"] {
+    --accent: var(--color-primary-300);
+    --accent-strong: var(--color-primary-200);
+    --accent-text: var(--color-primary-300);
+    --border-focus: var(--color-primary-300);
+    --border-strong: var(--color-base-500);
+    --danger: var(--color-danger-300);
+    --danger-text: var(--color-danger-200);
+    --glass-bg: rgba(2, 11, 13, 0.28);
+    --info: var(--color-info-300);
+    --info-text: var(--color-info-200);
+    --link: var(--accent);
+    --link-hover: var(--accent-strong);
+    --link-secondary: var(--secondary);
+    --link-secondary-hover: var(--secondary-strong);
+    --muted: var(--color-base-300);
+    --nav-item: var(--muted);
+    --nav-item-current: var(--accent-strong);
+    --nav-item-hover: var(--text);
+    --neutral: var(--color-base-300);
+    --neutral-strong: var(--color-base-200);
+    --on-accent: var(--color-primary-950);
+    --on-neutral: var(--color-base-950);
+    --on-secondary: var(--color-secondary-950);
+    --secondary: var(--color-secondary-300);
+    --secondary-strong: var(--color-secondary-200);
+    --secondary-text: var(--color-secondary-300);
+    --subtle: var(--color-base-400);
+    --success: var(--color-success-300);
+    --success-text: var(--color-success-200);
+    --text: var(--color-base-200);
+    --warning-strong: var(--color-warning-200);
+    --warning-text: var(--color-warning-100);
+  }
+}
+
+/* No attribute set — follow the OS, as for dark. Same declarations as the dark block
+   above; the "high contrast twice" test fails the build if the two ever drift. */
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-mode="light"]) {
+    --accent: var(--color-primary-300);
+    --accent-strong: var(--color-primary-200);
+    --accent-text: var(--color-primary-300);
+    --border-focus: var(--color-primary-300);
+    --border-strong: var(--color-base-500);
+    --danger: var(--color-danger-300);
+    --danger-text: var(--color-danger-200);
+    --glass-bg: rgba(2, 11, 13, 0.28);
+    --info: var(--color-info-300);
+    --info-text: var(--color-info-200);
+    --link: var(--accent);
+    --link-hover: var(--accent-strong);
+    --link-secondary: var(--secondary);
+    --link-secondary-hover: var(--secondary-strong);
+    --muted: var(--color-base-300);
+    --nav-item: var(--muted);
+    --nav-item-current: var(--accent-strong);
+    --nav-item-hover: var(--text);
+    --neutral: var(--color-base-300);
+    --neutral-strong: var(--color-base-200);
+    --on-accent: var(--color-primary-950);
+    --on-neutral: var(--color-base-950);
+    --on-secondary: var(--color-secondary-950);
+    --secondary: var(--color-secondary-300);
+    --secondary-strong: var(--color-secondary-200);
+    --secondary-text: var(--color-secondary-300);
+    --subtle: var(--color-base-400);
+    --success: var(--color-success-300);
+    --success-text: var(--color-success-200);
+    --text: var(--color-base-200);
+    --warning-strong: var(--color-warning-200);
+    --warning-text: var(--color-warning-100);
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-bg-inset: var(--bg-inset);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-field: var(--field);
+  --color-overlay: var(--overlay);
+  --color-glass-bg: var(--glass-bg);
+  --color-glass-border: var(--glass-border);
+  --color-card-bg: var(--card-bg);
+  --color-card-border: var(--card-border);
+
+  --color-text: var(--text);
+  --color-heading: var(--heading);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-disabled: var(--disabled);
+  --color-on-accent: var(--on-accent);
+  --color-on-danger: var(--on-danger);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-link-secondary: var(--link-secondary);
+  --color-link-secondary-hover: var(--link-secondary-hover);
+  --color-nav-item: var(--nav-item);
+  --color-nav-item-hover: var(--nav-item-hover);
+  --color-nav-item-current: var(--nav-item-current);
+  --color-media-scrim: var(--media-scrim);
+  --color-on-media: var(--on-media);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-focus: var(--border-focus);
+
+  --color-accent: var(--accent);
+  --color-secondary: var(--secondary);
+  --color-secondary-strong: var(--secondary-strong);
+  --color-secondary-text: var(--secondary-text);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-on-secondary: var(--on-secondary);
+  --color-neutral-tone: var(--neutral);
+  --color-neutral-strong: var(--neutral-strong);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-on-neutral: var(--on-neutral);
+  --color-success: var(--success);
+  --color-success-strong: var(--success-strong);
+  --color-success-soft: var(--success-soft);
+  --color-on-success: var(--on-success);
+  --color-warning: var(--warning);
+  --color-warning-strong: var(--warning-strong);
+  --color-warning-soft: var(--warning-soft);
+  --color-on-warning: var(--on-warning);
+  --color-danger-strong: var(--danger-strong);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-strong: var(--info-strong);
+  --color-info-soft: var(--info-soft);
+  --color-on-info: var(--on-info);
+  --color-accent-soft-hover: var(--accent-soft-hover);
+  --color-secondary-soft-hover: var(--secondary-soft-hover);
+  --color-neutral-soft-hover: var(--neutral-soft-hover);
+  --color-success-soft-hover: var(--success-soft-hover);
+  --color-warning-soft-hover: var(--warning-soft-hover);
+  --color-danger-soft-hover: var(--danger-soft-hover);
+  --color-info-soft-hover: var(--info-soft-hover);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-success-text: var(--success-text);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning-text: var(--warning-text);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger-text: var(--danger-text);
+  --color-info-bg: var(--info-bg);
+  --color-info-border: var(--info-border);
+  --color-info-text: var(--info-text);
+
+  --shadow-1: var(--elevation-1);
+  --shadow-2: var(--elevation-2);
+  --shadow-3: var(--elevation-3);
+  --shadow-4: var(--elevation-4);
+  --shadow-glass: var(--glass-shadow);
+  --shadow-hover: var(--hover-shadow);
+  --shadow-cta: var(--cta-shadow);
+  --shadow-cta-hover: var(--cta-hover-shadow);
+}

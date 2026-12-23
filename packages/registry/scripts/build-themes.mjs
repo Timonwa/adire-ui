@@ -4,7 +4,6 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const OUT = "src/css/themes";
-const SHIPPED = ["default.css"];
 
 /* The body of the first `selector {` block, which a style source holds exactly one of. */
 function body(css, selector, file) {
@@ -48,6 +47,5 @@ for (const file of readdirSync("themes")) {
       );
     out = out.replace(placeholder, section(part, what));
   }
-  /* Only the default theme ships; the others are built only to prove they still build. */
-  if (SHIPPED.includes(file)) writeFileSync(join(OUT, file), out);
+  writeFileSync(join(OUT, file), out);
 }

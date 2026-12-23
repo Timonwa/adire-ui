@@ -16,7 +16,7 @@ A theme is a style plus colors and fonts. The style sets corners, spacing, type 
 
 The styles start with Balanced in the middle, then come in opposite pairs: Compact and Roomy, Sharp and Soft, Plain and Bold, Crisp and Calm.
 
-Adire installs one theme, the default: the Soft style in cyan, yellow and slate. It works from the first install and is the starting point for your own theme.
+Adire ships ready-made themes, each a style with its own colors and fonts. Setup installs the default: the Soft style in cyan, yellow and slate. It works from the first install and is the starting point for your own theme. One command installs another of Adire's themes and makes it active.
 
 ## The theme builder
 

@@ -1,8 +1,11 @@
-/* Theme: default — the Soft style in cyan, yellow and slate, and a working start
-   for a theme of your own.
+/* Theme: default — the Soft style in #007595 (cyan), #a65f00 (yellow) and #62748e
+   (slate), with the system face throughout. Its theme builder preset is
+   AQAeRgQKBAwKFAgDBAAA.
+   Suits any app, as a neutral starting point.
 
-   Install and activate it with `npx adire theme default`, copy the file to a name
-   of your own, switch to the copy with `npx adire theme <name>`, then change values.
+   A working start for a theme of your own: install and activate it with
+   `npx adire theme default`, copy the file to a name of your own, switch to the
+   copy with `npx adire theme <name>`, then change values.
    It runs as-is: a cyan app with the library's full behavior, so every edit shows
    up immediately instead of arriving all at once at the end.
 

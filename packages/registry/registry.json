@@ -168,6 +168,71 @@
       ]
     },
     {
+      "name": "theme-bloom",
+      "type": "registry:item",
+      "title": "Theme: Bloom",
+      "description": "The Roomy style in green, pink and slate, with a rounded face for headings and a geometric one for body text. `adire theme bloom` installs it and makes it the active theme.",
+      "registryDependencies": ["@adire/css"],
+      "files": [
+        {
+          "path": "src/css/themes/bloom.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "theme-ember",
+      "type": "registry:item",
+      "title": "Theme: Ember",
+      "description": "The Bold style in terracotta, ochre and a warm sandstone gray, with a serif face for headings and the system face for body text. `adire theme ember` installs it and makes it the active theme.",
+      "registryDependencies": ["@adire/css"],
+      "files": [
+        {
+          "path": "src/css/themes/ember.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "theme-lilac",
+      "type": "registry:item",
+      "title": "Theme: Lilac",
+      "description": "The Soft style in muted purple, dusty rose and a lilac-tinted gray, with an old-style serif for headings and the system face for body text. `adire theme lilac` installs it and makes it the active theme.",
+      "registryDependencies": ["@adire/css"],
+      "files": [
+        {
+          "path": "src/css/themes/lilac.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "theme-ocean",
+      "type": "registry:item",
+      "title": "Theme: Ocean",
+      "description": "The Calm style in teal, sea green and a sea-tinted gray, with Helvetica Neue throughout. `adire theme ocean` installs it and makes it the active theme.",
+      "registryDependencies": ["@adire/css"],
+      "files": [
+        {
+          "path": "src/css/themes/ocean.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "theme-slate",
+      "type": "registry:item",
+      "title": "Theme: Slate",
+      "description": "The Compact style in steel blue, periwinkle and a cool graphite gray, with the system face throughout. `adire theme slate` installs it and makes it the active theme.",
+      "registryDependencies": ["@adire/css"],
+      "files": [
+        {
+          "path": "src/css/themes/slate.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
       "name": "cn",
       "type": "registry:lib",
       "title": "cn",

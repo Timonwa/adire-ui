@@ -1,12 +1,12 @@
 # Theming
 
-Your app's look comes from one theme file, `adire/themes/<name>.css`, which belongs to your app. This guide covers the styles, making your own theme, checking it, fonts, overrides, density and design tokens. Light, dark, system and high contrast at run time are in [Theme modes](theme-modes.md).
+Your app's look comes from one theme file, `adire/themes/<name>.css`, which belongs to your app. This guide covers the styles, the themes Adire ships, making your own theme, checking it, fonts, overrides, density and design tokens. Light, dark, system and high contrast at run time are in [Theme modes](theme-modes.md).
 
 ## How theming works
 
 A theme is a style plus your colors and fonts. The style sets the corners, spacing, type, depth and motion; the theme adds the colors and fonts. Every component reads these from CSS variables that the active theme sets, so changing a variable changes every component that reads it.
 
-You start on the default theme. `npx adire init` installs it as `adire/themes/default.css`: the Soft style in cyan, yellow and slate. It runs as it is, so your app works from the start, and it's the starting point for a theme of your own.
+You start on the default theme. `npx adire init` installs it as `adire/themes/default.css`: the Soft style in cyan, yellow and slate. It runs as it is, so your app works from the start, and it's the starting point for a theme of your own. Adire ships other themes too, as [Use a theme Adire ships](#use-a-theme-adire-ships) describes.
 
 ### What a theme sets
 
@@ -43,6 +43,29 @@ A style is the shape of the look: how round the corners are, how much room the s
   - **Calm:** gentle corners, a quiet type scale, barely-there shadows and slow motion.
 
 A style sets no colors, so any style works with any colors. The Styles page in the [live Storybook](https://adire-ui.vercel.app/) shows the same components in every style side by side.
+
+## Use a theme Adire ships
+
+Adire ships these themes, each a style with its own colors and fonts:
+
+| Theme     | Style   | Colors                                          | Fonts                                         | Suits                                                                  |
+| --------- | ------- | ----------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------- |
+| `default` | Soft    | cyan, yellow and slate                          | the system face throughout                    | any app, as a neutral starting point                                   |
+| `bloom`   | Roomy   | green, pink and slate                           | rounded headings, geometric body text         | playful consumer apps and communities                                  |
+| `ember`   | Bold    | terracotta, ochre and a warm sandstone gray     | serif headings, the system face for body text | warm brands: food, crafts and editorial                                |
+| `lilac`   | Soft    | muted purple, dusty rose and a lilac gray       | old-style serif headings, system body text    | gentle, elegant brands: wellness, beauty and boutiques                 |
+| `ocean`   | Calm    | teal, sea green and a sea-tinted gray           | Helvetica Neue throughout                     | calm, clear products: travel, health and finance                       |
+| `slate`   | Compact | steel blue, periwinkle and a cool graphite gray | the system face throughout                    | dense, practical screens: dashboards, admin panels and developer tools |
+
+`init` installs `default`. To use another, name it:
+
+```bash
+npx adire theme ember
+```
+
+The command installs `adire/themes/ember.css` if your app doesn't have it, then makes it the active theme. To install a theme's file without switching to it, add its item: `npx adire add theme-ember`. To start a new app on another theme, pass it to `init`: `npx adire init --theme ember`.
+
+Each file is an exact copy of Adire's, and from then on it's yours to edit like any theme. The header of each file names the theme builder preset it was made from, so you can open it in the builder and change it there.
 
 ## Make your own theme
 
@@ -96,7 +119,7 @@ Leave the `@theme inline` block at the end of the file as it is: it maps the rol
 
 ### Change which theme your app uses
 
-An app can keep more than one theme file of its own in `adire/themes/`. To see them, run `npx adire theme` with no name: it lists every theme and marks the active one.
+An app can keep more than one theme file in `adire/themes/`. To see them, run `npx adire theme` with no name: it lists the themes installed in your app, marks the active one, and then lists the themes Adire ships that your app doesn't have yet.
 
 To switch, name the theme:
 
@@ -106,7 +129,7 @@ npx adire theme indigo
 
 The command changes the one theme line at the top of `adire/index.css` and records the choice in `adire.json`. Nothing else changes, and your overrides still apply on top. Reinstalling Adire's stylesheets keeps your choice, because the theme line always follows `adire.json`.
 
-To go back to the default theme, run `npx adire theme default`. It installs `adire/themes/default.css` first if your app doesn't have it, such as an app set up from a preset.
+To go back to the default theme, run `npx adire theme default`. Naming any theme Adire ships installs its file first if your app doesn't have it, such as `default` in an app set up from a preset.
 
 ## Check a theme
 

@@ -58,9 +58,22 @@ const SEEDS = [
   "--shadow-hue",
 ];
 
-it("ships the default theme and no other", () => {
-  /* Ready-made themes live in themes/ as sources only; an app makes its own. */
-  expect(THEMES).toEqual(["default"]);
+it("ships every theme source, the default among them, each as a registry item", () => {
+  /* A source that builds but has no item is a theme no app can install. */
+  const sources = readdirSync("themes")
+    .filter((f) => f.endsWith(".css"))
+    .map((f) => f.replace(".css", ""));
+  const items = (
+    JSON.parse(readFileSync("registry.json", "utf8")) as {
+      items: { name: string }[];
+    }
+  ).items.map((item) => item.name);
+  expect(THEMES).toContain("default");
+  expect(THEMES.length).toBeGreaterThan(1);
+  expect(THEMES.sort()).toEqual(sources.sort());
+  expect(THEMES.filter((theme) => !items.includes(`theme-${theme}`))).toEqual(
+    [],
+  );
 });
 
 for (const theme of THEMES) {

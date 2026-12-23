@@ -24,7 +24,7 @@ Run `init` in your app's folder:
 npx adire init
 ```
 
-It installs the default theme: the Soft style in cyan, yellow and slate. It lists every file it will create or change, and asks once before writing anything.
+It installs the default theme: the Soft style in cyan, yellow and slate. To start on another theme Adire ships, pass its name, such as `npx adire init --theme ember`; [Use a theme Adire ships](theming.md#use-a-theme-adire-ships) lists them. It lists every file it will create or change, and asks once before writing anything.
 
 When it finishes, your project has these changes:
 
