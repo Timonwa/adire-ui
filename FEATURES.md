@@ -76,11 +76,11 @@ Your app keeps control of the data. The table reports what the reader asked for,
 
 ## You own the code
 
-Adire has its own command-line tool. It sets Adire up, adds components with everything they need, removes them, switches themes, and shows what changed.
+Adire has its own command-line tool. It sets Adire up, adds components with everything they need, updates them, removes them, switches themes, and shows what changed.
 
 Setup detects your framework, folders, import alias, stylesheet and package manager, including monorepos. It works in any React setup, such as a Next.js or Vite app.
 
-A file you've changed is kept. The tool won't overwrite your edits unless you ask it to.
+A file you've changed is kept. The tool won't overwrite your edits unless you ask it to. When Adire releases a new version, updating merges its changes into your edited files, and marks any line you both changed for you to settle.
 
 Links and images go through your own router and image component, so Adire fits any React setup without depending on one framework.
 
