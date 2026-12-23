@@ -26,6 +26,8 @@ export interface DocsPageSource {
   summary: string;
   /** Wide, with no On this page, as Fumadocs' `full` pages are. */
   full: boolean;
+  /** In a folder its meta.json marks unlisted: reachable by link only, kept out of the sidebar, search and sitemap. */
+  unlisted: boolean;
   /** The MDX after its frontmatter, for the compiler. */
   body: string;
   /** The page as plain Markdown, for Copy page and the /markdown copies. */
@@ -159,6 +161,7 @@ function readPage(
   return {
     slug,
     file: `${folder}/${file}`,
+    unlisted: dir === CONTENT_DIR && isUnlisted(slug),
     ...data,
     summary: data.description.replace(/`/g, ""),
     body,
@@ -187,10 +190,12 @@ export const toDocsHref = (slug: string) => (slug ? `/docs/${slug}` : "/docs");
 
 /* Each folder's meta.json orders its sidebar, as in Fumadocs: "title" names the group and
    "pages" lists files and folders by name, "..." for the rest, "[Text](url)" for a link,
-   and "external:[Text](url)" for one that leaves the site. */
+   and "external:[Text](url)" for one that leaves the site. "unlisted": true keeps a folder's
+   pages out of the sidebar, search, the sitemap and llms.txt, for pages shared by link only. */
 interface Meta {
   title?: string;
   pages?: string[];
+  unlisted?: boolean;
 }
 
 const LINK_ENTRY = /^(external:)?\[([^\]]+)\]\(([^)]+)\)$/;
@@ -204,6 +209,20 @@ function readMeta(slug: string): Meta {
     return {};
   }
 }
+
+/* The unlisted folder a page sits in, if any. */
+function findUnlistedFolder(slug: string): string | null {
+  const parts = slug.split("/");
+  for (let depth = 1; depth <= parts.length; depth++) {
+    const folder = parts.slice(0, depth).join("/");
+    if (readMeta(folder).unlisted === true) return folder;
+  }
+  return null;
+}
+
+/** Whether a docs page is shared by link only, from its folder's meta.json. */
+export const isUnlisted = (slug: string) =>
+  slug !== "" && findUnlistedFolder(slug) !== null;
 
 /* Slugs always join with /, whatever the platform's paths use. */
 const joinSlug = (folder: string, entry: string) =>
@@ -284,6 +303,13 @@ function getFolderLinks(folder: string): DocsLink[] {
   });
 }
 
+/** A folder's pages other than its index, in its meta.json's order: the entry points of an unlisted folder, which has no sidebar. */
+export function getFolderPages(folder: string): DocsLink[] {
+  return getFolderLinks(folder).filter(
+    (link) => !link.external && link.href !== toDocsHref(folder),
+  );
+}
+
 /** The sidebar, from the meta.json files: the root's lists the introduction and the groups in order. */
 export function getDocsNav(): DocsNav {
   let introduction: DocsLink | null = null;
@@ -292,6 +318,11 @@ export function getDocsNav(): DocsNav {
     if (entry === "index") {
       introduction = { title: getSidebarTitle(""), href: "/docs" };
     } else if (isFolder(entry)) {
+      if (readMeta(entry).unlisted) {
+        throw new Error(
+          `content/docs/meta.json lists "${entry}", whose meta.json marks it unlisted`,
+        );
+      }
       groups.push({
         id: entry,
         title: readMeta(entry).title ?? entry,
@@ -315,7 +346,20 @@ export interface PagePlace {
 
 /** Where a page sits in the sidebar: its group, its parent page, and its neighbors in reading order. */
 export function getPagePlace(href: string): PagePlace {
-  const { introduction, groups } = getDocsNav();
+  /* An unlisted folder is its own small group: its pages lead to each other, not into the sidebar's. */
+  const unlisted = findUnlistedFolder(href.replace(/^\/docs\/?/, ""));
+  const { introduction, groups } = unlisted
+    ? {
+        introduction: null,
+        groups: [
+          {
+            id: unlisted,
+            title: readMeta(unlisted).title ?? unlisted,
+            links: getFolderLinks(unlisted),
+          },
+        ],
+      }
+    : getDocsNav();
   const order: {
     link: DocsLink;
     group: DocsGroup | null;

@@ -8,6 +8,7 @@ import {
   isClientComponent,
   isReleased,
   getDocsPageContent,
+  toDocsHref,
 } from "@/lib/server";
 import type { DocsPageSource } from "@/lib/server/data/docs.data";
 import { DocsPage } from "@/ui/layouts/DocsPage";
@@ -52,11 +53,15 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
   const component = tier && name ? findComponent(tier, name) : null;
   const groupTitle = place.group?.title ?? "Docs";
   const breadcrumbs = [
-    { label: groupTitle },
+    /* An unlisted folder has no sidebar, so its name leads back to its index. */
+    source.unlisted && place.group && href !== toDocsHref(place.group.id)
+      ? { label: groupTitle, href: toDocsHref(place.group.id) }
+      : { label: groupTitle },
     ...(place.parent
       ? [{ label: place.parent.title, href: place.parent.href }]
       : []),
-    { label: source.title },
+    /* The page's name in the sidebar, so an overview reads "Components › Overview". */
+    { label: source.sidebarTitle || source.title },
   ];
   const components = getMDXComponents({
     ...DOCS_BLOCKS,
@@ -82,6 +87,7 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
       }
       searchGroup={place.group?.title}
       full={source.full}
+      unlisted={source.unlisted}
     >
       <DocsPageActions
         breadcrumbs={breadcrumbs}

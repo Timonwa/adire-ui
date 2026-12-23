@@ -1,14 +1,15 @@
 import type { MDXComponents } from "mdx/types";
 import { ExternalLink } from "@/ui/base/external-link";
-import { ComponentCard } from "@/ui/blocks/ComponentCard";
+import { CardGrid } from "@/ui/blocks/CardGrid";
 import { NotReleased } from "@/ui/blocks/NotReleased";
 import { Playground as PlaygroundBlock } from "@/ui/blocks/Playground";
 import { GITHUB_URL } from "@/lib/config";
 import { CARD_DESCRIPTIONS, UTILITY_DESCRIPTIONS } from "@/lib/data";
 import {
+  findComponent,
   getComponentDescription,
-  getDocsNav,
-  getComponentHref,
+  getDocsPageSource,
+  getFolderPages,
   getExports,
   getInstallDetails,
   getProps,
@@ -16,64 +17,39 @@ import {
   getRootElements,
   getStoryCode,
   isReleased,
-  listComponentPages,
 } from "@/lib/server";
-import type { ComponentEntry, Tier } from "@/lib/types";
+import type { ComponentEntry } from "@/lib/types";
 import { ReleaseList } from "@/components/changelog/ReleaseList";
 import { ComponentExports } from "@/components/docs/ComponentExports";
 import { ComponentInstall } from "@/components/docs/ComponentInstall";
 import { ComponentProps } from "@/components/docs/ComponentProps";
 import { ThemeList } from "@/components/docs/ThemeList";
 
-/** Every component in a tier as a card with its drawing, from the registry. */
-function ComponentGrid({ tier }: { tier: Tier }) {
-  const entries = listComponentPages().filter((entry) => entry.tier === tier);
+/**
+ * A folder's pages as cards, in its meta.json's order: every overview uses it, whatever the
+ * pages are. A card's line is the hand-written one when there is one, then the component's
+ * registry description, then the page's own.
+ */
+function PageGrid({ folder }: { folder: string }) {
   return (
-    <ul
-      role="list"
-      className="not-prose mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4"
-    >
-      {entries.map((entry) => (
-        <li key={entry.name} className="flex">
-          <ComponentCard
-            name={entry.name}
-            title={entry.title}
-            description={
-              CARD_DESCRIPTIONS[entry.name] ?? getComponentDescription(entry)
-            }
-            href={getComponentHref(entry)}
-          />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Every utility in the sidebar's Utilities group as a card with its drawing. */
-function UtilityGrid() {
-  const links =
-    getDocsNav().groups.find((group) => group.id === "utilities")?.links ?? [];
-  return (
-    <ul
-      role="list"
-      className="not-prose mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4"
-    >
-      {links
-        .filter((link) => link.href !== "/docs/utilities")
-        .map((link) => {
-          const slug = link.href.split("/").at(-1) ?? "";
-          return (
-            <li key={link.href} className="flex">
-              <ComponentCard
-                name={slug}
-                title={link.title}
-                description={UTILITY_DESCRIPTIONS[slug] ?? ""}
-                href={link.href}
-              />
-            </li>
-          );
-        })}
-    </ul>
+    <CardGrid
+      cards={getFolderPages(folder).map((link) => {
+        const slug = link.href.replace(/^\/docs\//, "");
+        const name = slug.split("/").at(-1) ?? "";
+        const component = findComponent(folder, name);
+        return {
+          name,
+          title: link.title,
+          description:
+            CARD_DESCRIPTIONS[name] ??
+            UTILITY_DESCRIPTIONS[name] ??
+            (component ? getComponentDescription(component) : null) ??
+            getDocsPageSource(slug)?.summary ??
+            "",
+          href: link.href,
+        };
+      })}
+    />
   );
 }
 
@@ -108,10 +84,9 @@ function Releases() {
 
 /** Blocks any page may use: data the site reads from the registry and the changelogs. */
 export const DOCS_BLOCKS: MDXComponents = {
-  ComponentGrid,
+  PageGrid,
   Releases,
   ThemeList,
-  UtilityGrid,
 };
 
 /** Blocks for a component's own page, bound to that component, as Fumadocs passes per-page components. */
