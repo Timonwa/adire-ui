@@ -23,6 +23,7 @@ import { ReleaseList } from "@/components/changelog/ReleaseList";
 import { ComponentExports } from "@/components/docs/ComponentExports";
 import { ComponentInstall } from "@/components/docs/ComponentInstall";
 import { ComponentProps } from "@/components/docs/ComponentProps";
+import { ThemeList } from "@/components/docs/ThemeList";
 
 /** Every component in a tier as a card with its drawing, from the registry. */
 function ComponentGrid({ tier }: { tier: Tier }) {
@@ -109,6 +110,7 @@ function Releases() {
 export const DOCS_BLOCKS: MDXComponents = {
   ComponentGrid,
   Releases,
+  ThemeList,
   UtilityGrid,
 };
 

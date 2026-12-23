@@ -1,4 +1,12 @@
 {
   "title": "Theming",
-  "pages": ["index", "styles", "make-your-own", "fonts", "overrides", "tokens"]
+  "pages": [
+    "index",
+    "styles",
+    "themes",
+    "make-your-own",
+    "fonts",
+    "overrides",
+    "tokens"
+  ]
 }

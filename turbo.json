@@ -28,13 +28,17 @@
     "check:theme": { "dependsOn": ["^build"] },
     "check:contrast": { "dependsOn": ["^build"] },
     "test": { "dependsOn": ["^build", "build"], "outputs": [] },
-    "@adire/site#build": {
+    "@adire/site#fetch-release": {
       "dependsOn": ["^build"],
+      "cache": false
+    },
+    "@adire/site#build": {
+      "dependsOn": ["^build", "fetch-release"],
       "cache": false,
       "outputs": ["out/**", ".next/**", "!.next/cache/**"]
     },
     "@adire/site#typecheck": {
-      "dependsOn": ["transit", "^build"],
+      "dependsOn": ["transit", "^build", "fetch-release"],
       "cache": false
     },
     "test:coverage": { "dependsOn": ["^build"], "outputs": ["coverage/**"] },

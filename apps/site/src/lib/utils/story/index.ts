@@ -2,7 +2,12 @@
    Not here: load.utils (browser-only, imported by path), render-code.utils (only
    scripts/build-story-code.mjs loads it) and storybook-test.utils (next.config's
    "storybook/test" alias). */
-export { toStoryId, getDemoUrl, getPreviewUrl } from "./ids.utils";
+export {
+  toStoryId,
+  getDemoUrl,
+  getPreviewUrl,
+  getThemePreviewUrl,
+} from "./ids.utils";
 export {
   toModule,
   getStoryArgs,

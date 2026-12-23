@@ -42,7 +42,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <ThemeScript />
       </head>
-      <body className="flex min-h-full flex-col bg-bg font-sans text-text">
+      {/* Browser extensions (Grammarly, ColorZilla) add attributes to <body> before hydration;
+          this covers <body>'s own attributes only, not its children. */}
+      <body
+        className="flex min-h-full flex-col bg-bg font-sans text-text"
+        suppressHydrationWarning
+      >
         {children}
       </body>
     </html>

@@ -7,33 +7,39 @@
 // ADIRE_DEMO_REGISTRY (a URL or a folder) overrides the source for local work.
 //
 // Pass --dev to reuse the last install when GitHub can't be reached.
+//
+// Turborepo runs it once as @adire/site#fetch-release before the site's build and typecheck.
+// It installs into a staging folder and renames it into place, so a reader never sees a half-written release.
 import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchIndex, fetchItem } from "adire/dist/registry.js";
 import { planInstall } from "adire/dist/install.js";
 
 const SITE = fileURLToPath(new URL("..", import.meta.url));
 const OUT = join(SITE, "src/generated/release");
+const STAGE = join(SITE, `src/generated/.release-${process.pid}`);
 const REPO = "https://github.com/Timonwa/adire-ui";
 const RAW = "https://raw.githubusercontent.com/Timonwa/adire-ui";
 const WORKSPACE_REGISTRY = join(SITE, "../../packages/registry/r");
 const isDev = process.argv.includes("--dev");
 
-/* Paths as the site's tsconfig maps them: "@adire/release/*" to "./src/generated/release/*". */
+/* Files land in STAGE; imports use the site's tsconfig alias, "@adire/release/*" for "./src/generated/release/*". */
+const STAGE_DIR = relative(SITE, STAGE);
 const CONFIG = {
   theme: "default",
   stylesheet: "src/styles/demo.css",
-  css: "src/generated/release/css",
-  ui: { dir: "src/generated/release/ui", import: "@adire/release/ui" },
-  lib: { dir: "src/generated/release/lib", import: "@adire/release/lib" },
+  css: join(STAGE_DIR, "css"),
+  ui: { dir: join(STAGE_DIR, "ui"), import: "@adire/release/ui" },
+  lib: { dir: join(STAGE_DIR, "lib"), import: "@adire/release/lib" },
   installed: {},
 };
 
@@ -139,7 +145,7 @@ for (const item of items) {
   }
 }
 
-rmSync(OUT, { recursive: true, force: true });
+rmSync(STAGE, { recursive: true, force: true });
 const plan = planInstall(items, SITE, CONFIG, { overwrite: true });
 if (plan.dependencies.length > 0) {
   throw new Error(
@@ -152,11 +158,11 @@ for (const change of plan.writes) {
 }
 
 /* Styles install no file in an app (init reads them to write a theme); the builder composes from them. */
-mkdirSync(join(OUT, "styles"), { recursive: true });
+mkdirSync(join(STAGE, "styles"), { recursive: true });
 for (const item of items) {
   for (const file of item.files) {
     if (file.path.startsWith("styles/")) {
-      writeFileSync(join(OUT, file.path), file.content);
+      writeFileSync(join(STAGE, file.path), file.content);
     }
   }
 }
@@ -165,7 +171,7 @@ const version = source.unreleased
   ? "unreleased"
   : (index.version ?? "unreleased");
 writeFileSync(
-  join(OUT, "manifest.json"),
+  join(STAGE, "manifest.json"),
   `${JSON.stringify(
     {
       items: items.map((item) => ({
@@ -183,9 +189,31 @@ writeFileSync(
   )}\n`,
 );
 writeFileSync(
-  join(OUT, "release.json"),
+  join(STAGE, "release.json"),
   `${JSON.stringify({ version, sha: source.sha, source: source.label }, null, 2)}\n`,
 );
+
+/* Two renames, retried because a concurrent run may put its own release in place between them; the last one wins. */
+const old = [];
+for (let attempt = 0; ; attempt++) {
+  try {
+    if (existsSync(OUT)) {
+      old.push(`${STAGE}.old-${attempt}`);
+      renameSync(OUT, old.at(-1));
+    }
+    renameSync(STAGE, OUT);
+    break;
+  } catch (error) {
+    if (
+      attempt >= 5 ||
+      !["ENOENT", "ENOTEMPTY", "EEXIST", "EPERM"].includes(error.code)
+    ) {
+      rmSync(STAGE, { recursive: true, force: true });
+      throw error;
+    }
+  }
+}
+for (const path of old) rmSync(path, { recursive: true, force: true });
 console.log(
   `Installed adire-ui ${version} from ${source.label}: ${items.length} items, ${plan.writes.length} files.`,
 );

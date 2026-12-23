@@ -35,5 +35,6 @@ export {
   type ReleaseInfo,
 } from "./data/release.data";
 export { getStyleSeeds } from "./data/styles.data";
+export { listReleaseThemes, readReleaseTheme } from "./data/themes.data";
 export { getStoryTitle, listStories } from "./data/stories.data";
 export { getStoryCode } from "./data/story-code.data";

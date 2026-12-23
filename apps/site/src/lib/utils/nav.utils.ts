@@ -4,7 +4,8 @@ import type { SiteNavLink } from "@/lib/types";
 export function getNavSection(pathname: string): SiteNavLink["section"] | null {
   if (pathname.startsWith("/docs/cli")) return "cli";
   if (pathname.startsWith("/builder")) return "create";
-  if (/^\/docs\/(base|components)(\/|$)/.test(pathname)) return "components";
+  if (/^\/docs\/(base|components|all-components)(\/|$)/.test(pathname))
+    return "components";
   if (pathname.startsWith("/docs")) return "docs";
   return null;
 }

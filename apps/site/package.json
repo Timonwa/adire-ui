@@ -6,10 +6,11 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/fetch-release.mjs --dev && node scripts/build-story-code.mjs && next dev",
-    "build": "node scripts/fetch-release.mjs && node scripts/build-story-code.mjs && next build && pagefind --site out",
-    "preview": "pnpm build && node scripts/serve.mjs",
+    "fetch-release": "node scripts/fetch-release.mjs && node scripts/build-story-code.mjs",
+    "build": "next build && pagefind --site out",
+    "preview": "pnpm fetch-release && pnpm build && node scripts/serve.mjs",
     "lint": "eslint --max-warnings 0",
-    "typecheck": "node scripts/fetch-release.mjs --dev && node scripts/build-story-code.mjs && next typegen && tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "check:theme": "node ../../packages/cli/dist/index.js check theme",
     "check:contrast": "node ../../packages/cli/dist/index.js check contrast",
     "test": "vitest run"

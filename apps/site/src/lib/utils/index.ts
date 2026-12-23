@@ -111,6 +111,7 @@ export {
   toStoryId,
   getDemoUrl,
   getPreviewUrl,
+  getThemePreviewUrl,
   toModule,
   getStoryArgs,
   mapArgs,
