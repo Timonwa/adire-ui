@@ -7,6 +7,7 @@
     "monorepo",
     "first-component",
     "install-and-update",
-    "ai-tools"
+    "ai-tools",
+    "mcp-server"
   ]
 }
