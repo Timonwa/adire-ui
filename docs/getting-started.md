@@ -24,7 +24,7 @@ Run `init` in your app's folder:
 npx adire init
 ```
 
-It installs the default theme: the Soft style in gray colors. It lists every file it will create or change, and asks once before writing anything.
+It installs the default theme: the Soft style in cyan, yellow and slate. It lists every file it will create or change, and asks once before writing anything.
 
 When it finishes, your project has these changes:
 

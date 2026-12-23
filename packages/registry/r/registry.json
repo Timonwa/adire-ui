@@ -159,7 +159,7 @@
       "name": "theme-default",
       "type": "registry:item",
       "title": "Theme: Default",
-      "description": "The default theme: the Soft style in gray colors, declaring every token a theme must. Edit it in place, or copy it under a new name and make the copy active with `adire theme <name>`.",
+      "description": "The default theme: the Soft style in cyan, yellow and slate, declaring every token a theme must. Edit it in place, or copy it under a new name and make the copy active with `adire theme <name>`.",
       "registryDependencies": [
         "@adire/css"
       ],

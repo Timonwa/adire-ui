@@ -6,7 +6,7 @@ Your app's look comes from one theme file, `adire/themes/<name>.css`, which belo
 
 A theme is a style plus your colors and fonts. The style sets the corners, spacing, type, depth and motion; the theme adds the colors and fonts. Every component reads these from CSS variables that the active theme sets, so changing a variable changes every component that reads it.
 
-You start on the default theme. `npx adire init` installs it as `adire/themes/default.css`: the Soft style in gray colors. It runs as it is, so your app works from the start, and it's the starting point for a theme of your own.
+You start on the default theme. `npx adire init` installs it as `adire/themes/default.css`: the Soft style in cyan, yellow and slate. It runs as it is, so your app works from the start, and it's the starting point for a theme of your own.
 
 ### What a theme sets
 
