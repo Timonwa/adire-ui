@@ -698,7 +698,8 @@
       "$value": "{color.base.700}"
     },
     "subtle": {
-      "$value": "{color.base.600}"
+      "$type": "color",
+      "$value": "color-mix( in srgb, #6b6b6b 70%, #545454 )"
     },
     "disabled": {
       "$value": "{color.base.400}"
@@ -1723,7 +1724,7 @@
     },
     "muted": {
       "$type": "color",
-      "$value": "#9d9d9d"
+      "$value": "#ababab"
     },
     "subtle": {
       "$value": "{color.base.400}"

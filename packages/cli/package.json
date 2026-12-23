@@ -24,6 +24,12 @@
   "bin": {
     "adire": "./dist/index.js"
   },
+  "exports": {
+    "./contrast": {
+      "types": "./dist/contrast.d.ts",
+      "default": "./dist/contrast.js"
+    }
+  },
   "files": [
     "dist"
   ],

@@ -18,6 +18,7 @@ import {
   fetchItem,
 } from "./registry.js";
 import { setActiveTheme } from "./stylesheet.js";
+import { warnContrast } from "./check.js";
 
 export interface ThemeOptions {
   cwd: string;
@@ -150,6 +151,7 @@ async function switchTheme(options: ThemeOptions, io: Io): Promise<number> {
     if (!(await io.confirm("Make these changes?"))) return 1;
   }
   applyWrites(writes);
+  warnContrast(join(themesDir, `${name}.css`), io);
   io.log(`The active theme is now ${name}.`);
   return 0;
 }

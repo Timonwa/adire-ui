@@ -209,8 +209,8 @@ export const GRAY_PRESETS: Readonly<Record<string, GrayPreset>> = {
     base: {
       light: { text: 800, muted: 700, subtle: 600, borderStrong: 500, neutral: 700, neutralStrong: 800 },
       dark: { text: 200, muted: 400, subtle: 400, borderStrong: 500, neutral: 300, neutralStrong: 200 },
-      contrastLight: { text: 800, muted: 700, subtle: 600, borderStrong: 600, neutral: 700, neutralStrong: 800 },
-      contrastDark: { text: 200, muted: 300, subtle: 400, borderStrong: 400, neutral: 300, neutralStrong: 200 },
+      contrastLight: { text: 800, muted: 800, subtle: 700, borderStrong: 600, neutral: 700, neutralStrong: 800 },
+      contrastDark: { text: 200, muted: 300, subtle: 400, borderStrong: 300, neutral: 300, neutralStrong: 200 },
     },
   },
   stone: {
@@ -226,8 +226,8 @@ export const GRAY_PRESETS: Readonly<Record<string, GrayPreset>> = {
     base: {
       light: { text: 800, muted: 700, subtle: 600, borderStrong: 500, neutral: 700, neutralStrong: 800 },
       dark: { text: 200, muted: 400, subtle: 400, borderStrong: 500, neutral: 300, neutralStrong: 200 },
-      contrastLight: { text: 800, muted: 700, subtle: 600, borderStrong: 600, neutral: 700, neutralStrong: 800 },
-      contrastDark: { text: 200, muted: 300, subtle: 400, borderStrong: 400, neutral: 300, neutralStrong: 200 },
+      contrastLight: { text: 800, muted: 800, subtle: 700, borderStrong: 600, neutral: 700, neutralStrong: 800 },
+      contrastDark: { text: 200, muted: 300, subtle: 400, borderStrong: 300, neutral: 300, neutralStrong: 200 },
     },
   },
   zinc: {
@@ -243,8 +243,8 @@ export const GRAY_PRESETS: Readonly<Record<string, GrayPreset>> = {
     base: {
       light: { text: 800, muted: 700, subtle: 600, borderStrong: 500, neutral: 700, neutralStrong: 800 },
       dark: { text: 200, muted: 400, subtle: 400, borderStrong: 500, neutral: 300, neutralStrong: 200 },
-      contrastLight: { text: 800, muted: 700, subtle: 600, borderStrong: 600, neutral: 700, neutralStrong: 800 },
-      contrastDark: { text: 200, muted: 300, subtle: 400, borderStrong: 400, neutral: 300, neutralStrong: 200 },
+      contrastLight: { text: 800, muted: 800, subtle: 700, borderStrong: 600, neutral: 700, neutralStrong: 800 },
+      contrastDark: { text: 200, muted: 300, subtle: 400, borderStrong: 300, neutral: 300, neutralStrong: 200 },
     },
   },
   gray: {
@@ -260,8 +260,8 @@ export const GRAY_PRESETS: Readonly<Record<string, GrayPreset>> = {
     base: {
       light: { text: 800, muted: 700, subtle: 600, borderStrong: 500, neutral: 700, neutralStrong: 800 },
       dark: { text: 200, muted: 400, subtle: 400, borderStrong: 500, neutral: 300, neutralStrong: 200 },
-      contrastLight: { text: 800, muted: 700, subtle: 700, borderStrong: 600, neutral: 700, neutralStrong: 800 },
-      contrastDark: { text: 200, muted: 300, subtle: 400, borderStrong: 400, neutral: 300, neutralStrong: 200 },
+      contrastLight: { text: 800, muted: 800, subtle: 700, borderStrong: 600, neutral: 700, neutralStrong: 800 },
+      contrastDark: { text: 200, muted: 300, subtle: 400, borderStrong: 300, neutral: 300, neutralStrong: 200 },
     },
   },
   slate: {
@@ -277,8 +277,8 @@ export const GRAY_PRESETS: Readonly<Record<string, GrayPreset>> = {
     base: {
       light: { text: 800, muted: 700, subtle: 600, borderStrong: 500, neutral: 700, neutralStrong: 800 },
       dark: { text: 200, muted: 400, subtle: 400, borderStrong: 500, neutral: 300, neutralStrong: 200 },
-      contrastLight: { text: 800, muted: 700, subtle: 700, borderStrong: 600, neutral: 700, neutralStrong: 800 },
-      contrastDark: { text: 200, muted: 300, subtle: 400, borderStrong: 400, neutral: 300, neutralStrong: 200 },
+      contrastLight: { text: 800, muted: 800, subtle: 700, borderStrong: 600, neutral: 700, neutralStrong: 800 },
+      contrastDark: { text: 200, muted: 300, subtle: 400, borderStrong: 300, neutral: 300, neutralStrong: 200 },
     },
   },
 };
@@ -707,6 +707,8 @@ export function measureBase(
     const bg = mode.bg;
     const alpha = softPercent(name) / 100;
     const neutralSoft = over(at(dark ? 4 : 6), alpha, bg);
+    /* As --field writes it: the base at 8% in dark, 7% in light, over the page. */
+    const field = over(at(dark ? 4 : 6), dark ? 0.08 : 0.07, bg);
     const normal = result[normalOf(name)];
     const neutral = tone(
       rgb,
@@ -746,11 +748,13 @@ export function measureBase(
       muted: stepAt(
         pick(
           walk(dark ? 4 : 7, mode),
-          readsOn([...pages, neutralSoft], mode.text),
+          readsOn([...pages, neutralSoft, neutral.softHover, field], mode.text),
         ),
       ),
-      subtle: stepAt(pick(walk(dark ? 4 : 6, mode), readsOn([bg], mode.text))),
-      borderStrong: stepAt(pick(walk(5, mode), readsOn([bg], mode.ui))),
+      subtle: stepAt(
+        pick(walk(dark ? 4 : 6, mode), readsOn([bg, field], mode.text)),
+      ),
+      borderStrong: stepAt(pick(walk(5, mode), readsOn([bg, field], mode.ui))),
       neutral: neutral.fill,
       neutralStrong: neutral.strong,
     };
