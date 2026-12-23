@@ -18,7 +18,12 @@ export async function generateMetadata({
   params,
 }: PageProps<"/docs/[[...slug]]">): Promise<Metadata> {
   const source = getDocsPageSource(await readSlug(params));
-  return source ? { title: source.title, description: source.summary } : {};
+  if (!source) return {};
+  return {
+    title: source.title,
+    description: source.summary,
+    ...(source.unlisted ? { robots: { index: false } } : {}),
+  };
 }
 
 export default async function DocsRoute({

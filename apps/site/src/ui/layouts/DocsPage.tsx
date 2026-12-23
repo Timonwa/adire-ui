@@ -13,6 +13,8 @@ export interface DocsPageProps {
   searchGroup?: string;
   /** Wide, with no On this page, for a page that is a grid rather than reading. */
   full?: boolean;
+  /** Left out of search: Pagefind indexes only articles marked as its body. */
+  unlisted?: boolean;
   children: ReactNode;
 }
 
@@ -23,6 +25,7 @@ export function DocsPage({
   searchSection,
   searchGroup,
   full = false,
+  unlisted = false,
   children,
 }: DocsPageProps) {
   return (
@@ -30,7 +33,7 @@ export function DocsPage({
       <PageBar groupTitle={groupTitle} headings={headings} />
       <div className="mx-auto flex max-w-[80rem] justify-center gap-10 px-5 py-8 sm:px-10 lg:px-16 lg:py-12">
         <article
-          data-pagefind-body
+          data-pagefind-body={unlisted ? undefined : true}
           className={full ? "min-w-0 flex-1" : "min-w-0 max-w-[46rem] flex-1"}
         >
           {/* What search groups a result under; hidden from the page itself. */}
