@@ -4,9 +4,12 @@ import type { ReactNode } from "react";
 import { Input } from "@/ui/base/input";
 import { Select, type SelectOption } from "@/ui/components/select";
 import {
+  cn,
   COLORS,
   FONTS,
   GRAYS,
+  GRAY_SWATCHES,
+  PRESET_SWATCHES,
   SLIDERS,
   type Preset,
   type PresetBaseColor,
@@ -68,17 +71,17 @@ const SLIDER_GROUPS: {
   sliders: { name: SliderName; label: string; unit: string }[];
 }[] = [
   {
-    title: "Shape and space",
-    sliders: [
-      { name: "radius", label: "Corner radius", unit: "rem" },
-      { name: "density", label: "Density", unit: "rem" },
-    ],
-  },
-  {
     title: "Type",
     sliders: [
       { name: "size", label: "Base size", unit: "px" },
       { name: "ratio", label: "Type ratio", unit: "" },
+    ],
+  },
+  {
+    title: "Shape and space",
+    sliders: [
+      { name: "radius", label: "Corner radius", unit: "rem" },
+      { name: "density", label: "Density", unit: "rem" },
     ],
   },
   {
@@ -95,6 +98,9 @@ const SLIDER_GROUPS: {
   },
 ];
 
+/* A control's width in the phone strip; from md up the column sets it. */
+const ITEM = "max-md:w-38 max-md:shrink-0";
+
 const title = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -104,7 +110,8 @@ function Swatch({ color }: { color: string | null }) {
       aria-hidden="true"
       className={
         color
-          ? "size-3 shrink-0 rounded-full ring-1 ring-border-strong"
+          ? /* A border, not a ring: the select's value clips anything drawn outside the dot. */
+            "size-3 shrink-0 rounded-full border border-border-strong"
           : "size-3 shrink-0 rounded-full border border-dashed border-border-strong"
       }
       style={color ? { background: color } : undefined}
@@ -112,9 +119,25 @@ function Swatch({ color }: { color: string | null }) {
   );
 }
 
+/* The option's color beside its name, in the list and in the closed field alike. */
+function SwatchLabel({
+  color,
+  children,
+}: {
+  color: string | null;
+  children: ReactNode;
+}) {
+  return (
+    <span className="flex items-center gap-2">
+      <Swatch color={color} />
+      {children}
+    </span>
+  );
+}
+
 function Heading({ children }: { children: ReactNode }) {
   return (
-    <h2 className="text-2xs font-semibold tracking-[0.08em] text-subtle uppercase">
+    <h2 className="text-2xs font-semibold tracking-[0.08em] text-subtle uppercase max-md:sr-only">
       {children}
     </h2>
   );
@@ -137,8 +160,13 @@ export function BuilderControls({
   onToggleLock,
 }: BuilderControlsProps) {
   /* The lock sits beside the field's label, not in it, so it stays out of the field's name. */
-  const withLock = (text: string, lock: LockName, field: ReactNode) => (
-    <div className="relative">
+  const withLock = (
+    text: string,
+    lock: LockName,
+    field: ReactNode,
+    className?: string,
+  ) => (
+    <div className={cn("relative", className)}>
       {field}
       <div className="absolute end-0 -top-1.5">
         <LockButton
@@ -156,18 +184,34 @@ export function BuilderControls({
     value: PresetColor | PresetBaseColor | null,
   ) => {
     const names: readonly string[] = family === "base" ? GRAYS : COLORS;
+    const swatches = family === "base" ? GRAY_SWATCHES : PRESET_SWATCHES;
     const current =
       value === null ? "none" : "hex" in value ? "custom" : value.tailwind;
     const hex = value && "hex" in value ? value.hex : null;
     const options: SelectOption[] = [
       ...(family === "secondary"
-        ? [{ value: "none", label: "None, uses Base" }]
+        ? [
+            {
+              value: "none",
+              label: <SwatchLabel color={null}>None, uses Base</SwatchLabel>,
+            },
+          ]
         : []),
-      { value: "custom", label: "Custom" },
-      ...names.map((name) => ({ value: name, label: title(name) })),
+      {
+        value: "custom",
+        label: <SwatchLabel color={hex}>Custom</SwatchLabel>,
+      },
+      ...names.map((name) => ({
+        value: name,
+        label: (
+          <SwatchLabel color={swatches[name] ?? null}>
+            {title(name)}
+          </SwatchLabel>
+        ),
+      })),
     ];
     return (
-      <div className="flex flex-col gap-1.5">
+      <div className={cn("flex flex-col gap-1.5", ITEM)}>
         {withLock(
           label,
           family,
@@ -179,7 +223,17 @@ export function BuilderControls({
             onValueChange={(next) => {
               if (next === "none") onChange({ secondary: null });
               else if (next === "custom")
-                onChange({ [family]: { hex: hex ?? "#556e89" } });
+                /* Custom starts from the color it replaces, not an unrelated hex. */
+                onChange({
+                  [family]: {
+                    hex:
+                      hex ??
+                      (value && "tailwind" in value
+                        ? swatches[value.tailwind]
+                        : undefined) ??
+                      "#0092b8",
+                  },
+                });
               else
                 onChange({ [family]: { tailwind: next } } as Partial<Preset>);
             }}
@@ -227,7 +281,7 @@ export function BuilderControls({
     label: string,
     font: PresetFont,
   ) => (
-    <div className="flex flex-col gap-1.5">
+    <div className={cn("flex flex-col gap-1.5", ITEM)}>
       {withLock(
         label,
         key,
@@ -270,9 +324,21 @@ export function BuilderControls({
   return (
     <form
       onSubmit={(event) => event.preventDefault()}
-      className="flex flex-col gap-7 p-5 text-sm"
+      /* Browsers can leave a partly shown field where it is on Tab, so the phone strip brings it
+         fully in; from md up nothing overflows sideways and this does nothing. */
+      onFocus={(event) => {
+        if (event.target.closest("[popover]")) return;
+        const strip = event.currentTarget.getBoundingClientRect();
+        const field = event.target.getBoundingClientRect();
+        if (field.left < strip.left)
+          event.currentTarget.scrollLeft -= strip.left - field.left + 16;
+        else if (field.right > strip.right)
+          event.currentTarget.scrollLeft += field.right - strip.right + 16;
+      }}
+      className="flex flex-col gap-7 p-5 text-sm max-md:flex-row max-md:items-start max-md:gap-3 max-md:overflow-x-auto max-md:px-4 max-md:py-3"
     >
-      <section className="flex flex-col gap-4">
+      {/* On phones the sections flatten into one sideways row of fixed-width items. */}
+      <section className="flex flex-col gap-4 max-md:contents">
         <Heading>Style and colors</Heading>
         {withLock(
           "Style",
@@ -284,6 +350,7 @@ export function BuilderControls({
             value={preset.style}
             onValueChange={(next) => onStyle(next as Preset["style"])}
           />,
+          ITEM,
         )}
         {colorField("primary", "Primary", preset.primary)}
         {colorField("secondary", "Secondary (optional)", preset.secondary)}
@@ -292,7 +359,7 @@ export function BuilderControls({
       {SLIDER_GROUPS.map((group) => (
         <section
           key={group.title}
-          className="flex flex-col gap-4 border-t border-border pt-6"
+          className="flex flex-col gap-4 border-t border-border pt-6 max-md:contents"
         >
           <Heading>{group.title}</Heading>
           {group.title === "Type" && (
@@ -308,6 +375,7 @@ export function BuilderControls({
               <Slider
                 key={name}
                 id={`builder-${name}`}
+                className={ITEM}
                 label={label}
                 min={range.min}
                 max={range.max}

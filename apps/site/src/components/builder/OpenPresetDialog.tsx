@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Input } from "@/ui/base/input";
 import { Dialog } from "@/ui/components/dialog";
-import { PresetError, decodePreset, type Preset } from "@/lib/utils";
+import { decodePreset, type Preset } from "@/lib/utils";
 
 /** Loads a preset code into every input. */
 export function OpenPresetDialog({
@@ -25,12 +25,9 @@ export function OpenPresetDialog({
       setCode("");
       setError(null);
       onClose();
-    } catch (problem) {
-      setError(
-        problem instanceof PresetError
-          ? problem.message
-          : "That isn't a preset code. Copy it again from the theme builder.",
-      );
+    } catch {
+      /* Why it failed is no use to the reader: a wrong code is wrong, whatever was changed. */
+      setError("That preset code isn't correct.");
     }
   }
 

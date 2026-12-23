@@ -1,9 +1,6 @@
 import "server-only";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { StyleSeeds } from "@/lib/types";
-
-const STYLES_DIR = join(process.cwd(), "../../packages/registry/styles");
+import { readReleaseStyle } from "@/lib/server/data/release.data";
 
 /* Listed as AGENTS.md orders them: Balanced, then the four opposite pairs. */
 const ORDER = [
@@ -22,10 +19,10 @@ function read(source: string, name: string): string {
   return source.match(new RegExp(`--${name}:\\s*([^;]+);`))?.[1]?.trim() ?? "";
 }
 
-/** Each style's corners, spacing unit and shadow drop, read from its file in packages/registry/styles. */
+/** Each style's corners, spacing unit and shadow drop, read from the release's style files. */
 export function getStyleSeeds(): StyleSeeds[] {
   return ORDER.map((id) => {
-    const source = readFileSync(join(STYLES_DIR, `${id}.css`), "utf8");
+    const source = readReleaseStyle(id);
     return {
       id,
       name: id.charAt(0).toUpperCase() + id.slice(1),

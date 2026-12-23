@@ -1,13 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { FolderOpen, Moon, Shuffle, Sun, Code } from "lucide-react";
+import {
+  Code,
+  FolderOpen,
+  Moon,
+  Pencil,
+  Shuffle,
+  Sun,
+  Tag,
+} from "lucide-react";
 import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
+import { DemoFrame } from "@/ui/blocks/DemoFrame";
 import { WidthPicker } from "@/ui/blocks/WidthPicker";
+import { Alert } from "@/ui/components/alert";
 import {
-  PresetError,
   composeTheme,
   decodePreset,
   encodePreset,
@@ -18,51 +27,54 @@ import {
   checkThemeContrast,
 } from "@/lib/utils";
 import { PREVIEW_WIDTHS, type PreviewWidth } from "@/lib/constants";
+import { ROUTES } from "@/lib/config";
 import type { BuilderSources, LockName } from "@/lib/types";
 import { BuilderControls } from "./BuilderControls";
-import { BuilderPreview } from "./BuilderPreview";
 import { ContrastStatus } from "./ContrastStatus";
 import { GetCodeDialog } from "./GetCodeDialog";
 import { OpenPresetDialog } from "./OpenPresetDialog";
 import { useThemeMode } from "@/ui/base/theme-mode-provider";
 import { Input } from "@/ui/base/input";
 
-const SCOPE = "[data-builder-preview]";
-
 /** The theme builder: a preset's inputs, a live preview of the theme they make, and the code. */
-export function ThemeBuilder({ sources }: { sources: BuilderSources }) {
+export function ThemeBuilder({
+  sources,
+  releaseVersion,
+}: {
+  sources: BuilderSources;
+  /** The adire-ui release the preview renders, or "unreleased". */
+  releaseVersion: string;
+}) {
   const searchParams = useSearchParams();
   const pageMode = useThemeMode().resolvedMode;
-  const [preset, setPreset] = useState<Preset>(() => defaultPreset(sources));
-  /* Until an input changes, the preview is the default theme itself, not a composed copy. */
-  const [isEdited, setIsEdited] = useState(false);
   const [locks, setLocks] = useState<ReadonlySet<LockName>>(new Set());
   const [name, setName] = useState("my-theme");
   const [dialog, setDialog] = useState<"open" | "code" | null>(null);
   const [width, setWidth] = useState<PreviewWidth>("desktop");
   const [chosenMode, setChosenMode] = useState<"light" | "dark" | null>(null);
-  const [status, setStatus] = useState("");
   const mode = chosenMode ?? pageMode;
+  const lastWriteRef = useRef(0);
 
-  const code = useMemo(() => encodePreset(preset), [preset]);
-  /* A shared link opens its preset: /builder?preset=<code>. */
+  /* The address is the one place the preset lives (/builder?preset=<code>), so a shared
+     link opens it and Back and Forward step through the presets made. */
   const linked = searchParams.get("preset");
-  const [openedLink, setOpenedLink] = useState<string | null>(null);
-  /* The builder writes its own code into the address too; that one isn't a new link. */
-  if (linked && linked !== openedLink && linked !== code) {
-    setOpenedLink(linked);
+  const opened = useMemo(() => {
+    if (!linked) return null;
     try {
-      setPreset(decodePreset(linked));
-      setIsEdited(true);
-      setStatus("Opened the preset from the link.");
-    } catch (problem) {
-      setStatus(
-        problem instanceof PresetError
-          ? `The link's preset didn't open: ${problem.message}`
-          : "The link's preset didn't open.",
-      );
+      return { preset: decodePreset(linked), problem: "" };
+    } catch {
+      return {
+        preset: null,
+        problem: "The preset code in this link isn't correct.",
+      };
     }
-  }
+  }, [linked]);
+  const fallback = useMemo(() => defaultPreset(sources), [sources]);
+  const preset = opened?.preset ?? fallback;
+  /* Until an input changes, the preview is the default theme itself, not a composed copy. */
+  const isEdited = Boolean(opened?.preset);
+  const status = opened?.problem ?? "";
+  const code = useMemo(() => encodePreset(preset), [preset]);
 
   const css = useMemo(
     () =>
@@ -75,25 +87,29 @@ export function ThemeBuilder({ sources }: { sources: BuilderSources }) {
         : sources.baseTheme,
     [isEdited, preset, sources],
   );
-  const scoped = useMemo(() => scopeTheme(css, SCOPE), [css]);
+  /* The frame's page is the release's own, so the theme applies to its :root. */
+  const scoped = useMemo(() => scopeTheme(css, ":root"), [css]);
   const failures = useMemo(() => checkThemeContrast(css), [css]);
 
-  /* The address carries the preset, so the page can be shared or reloaded as it is. */
-  useEffect(() => {
-    if (!isEdited) return;
+  /* Each change is a new history entry, except one within a second of the last, so a
+     slider drag or a typed hex code is one step back, not dozens. */
+  const setPreset = (next: Preset) => {
     const url = new URL(window.location.href);
-    url.searchParams.set("preset", code);
-    window.history.replaceState(null, "", url);
-  }, [code, isEdited]);
-
-  const change = (next: Partial<Preset>) => {
-    setPreset((current) => ({ ...current, ...next }));
-    setIsEdited(true);
+    url.searchParams.set("preset", encodePreset(next));
+    const now = Date.now();
+    if (now - lastWriteRef.current < 1000) {
+      window.history.replaceState(null, "", url);
+    } else {
+      window.history.pushState(null, "", url);
+    }
+    lastWriteRef.current = now;
   };
 
+  const change = (next: Partial<Preset>) => setPreset({ ...preset, ...next });
+
   return (
-    <div className="flex flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3 md:gap-3 md:px-6">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-4 py-3 md:gap-3 md:px-6">
         <div className="flex items-center gap-1.5">
           <h1 className="text-base font-semibold text-heading">
             Theme builder
@@ -104,18 +120,13 @@ export function ThemeBuilder({ sources }: { sources: BuilderSources }) {
           <Input
             aria-label="Theme name"
             value={name}
+            end={<Pencil aria-hidden="true" className="size-4! text-subtle" />}
             spellCheck={false}
             onChange={(event) => setName(event.currentTarget.value)}
             className="h-8 w-24 rounded-md border-transparent bg-transparent px-1.5 font-mono text-sm text-text hover:border-border md:w-32 md:px-2"
           />
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 md:ms-auto md:w-auto md:flex-nowrap">
-          <span
-            role="status"
-            className="text-xs text-muted empty:hidden max-md:order-last max-md:basis-full"
-          >
-            {status}
-          </span>
           <Button
             variant="ghost"
             size="sm"
@@ -130,11 +141,7 @@ export function ThemeBuilder({ sources }: { sources: BuilderSources }) {
             variant="soft"
             size="sm"
             start={<Shuffle />}
-            onClick={() => {
-              setPreset((current) => shufflePreset(current, locks, sources));
-              setIsEdited(true);
-              setStatus("");
-            }}
+            onClick={() => setPreset(shufflePreset(preset, locks, sources))}
           >
             <span className="max-md:sr-only">Shuffle</span>
           </Button>
@@ -148,8 +155,20 @@ export function ThemeBuilder({ sources }: { sources: BuilderSources }) {
           </Button>
         </div>
       </div>
-      <div className="grid border-b border-border md:grid-cols-[20rem_minmax(0,1fr)]">
-        <div className="border-border md:max-h-[calc(100vh-7.5rem)] md:overflow-y-auto md:border-e">
+      {status && (
+        <Alert
+          tone="danger"
+          size="sm"
+          radius="none"
+          className="shrink-0 px-4 md:px-6"
+        >
+          {status}
+        </Alert>
+      )}
+      {/* On phones the preview comes first and the controls sit under it in one sideways strip,
+          so a change and its result are on screen together. */}
+      <div className="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)]">
+        <div className="border-border max-md:order-last max-md:shrink-0 max-md:border-t md:min-h-0 md:overflow-y-auto md:border-e">
           <BuilderControls
             preset={preset}
             locks={locks}
@@ -180,10 +199,15 @@ export function ThemeBuilder({ sources }: { sources: BuilderSources }) {
             }
           />
         </div>
-        <div className="flex min-w-0 flex-col bg-bg-subtle">
-          <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2.5 text-xs">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg-subtle">
+          {/* Top-aligned, so opening the contrast list doesn't pull the rest of the bar down with it. */}
+          <div className="flex flex-wrap items-start gap-2 border-b border-border px-4 py-2.5 text-xs">
             <ContrastStatus failures={failures} />
-            <div className="ms-auto flex items-center gap-1">
+            <span className="flex h-7 items-center gap-1.5 text-subtle max-sm:hidden">
+              <Tag aria-hidden="true" className="size-3.5" />
+              adire-ui <span className="font-mono">{releaseVersion}</span>
+            </span>
+            <div className="ms-auto flex min-h-7 items-center gap-1">
               <WidthPicker value={width} onValueChange={setWidth} />
               <IconButton
                 label={
@@ -202,31 +226,29 @@ export function ThemeBuilder({ sources }: { sources: BuilderSources }) {
               </IconButton>
             </div>
           </div>
-          <div className="dot-field flex-1 overflow-auto p-4 md:p-6">
-            <style>{scoped}</style>
-            <div
-              data-builder-preview
-              data-mode={mode}
-              className={`mx-auto flex min-h-full flex-col overflow-hidden rounded-lg bg-bg [&>*]:flex-1 font-sans text-text ring-1 ring-border transition-[max-width] duration-300 ${PREVIEW_WIDTHS[width]}`}
-            >
-              <BuilderPreview />
-            </div>
+          <div className="dot-field flex min-h-0 flex-1 justify-center overflow-auto bg-surface-raised p-4 md:p-6">
+            {/* A frame of the release's own page, so the sample app meets real breakpoints and its drawer fits the width picked. */}
+            <DemoFrame
+              src={`${ROUTES.preview.builder}/`}
+              title="Indigo House, a sample app in your theme"
+              mode={mode}
+              themeCss={scoped}
+              className={`h-full rounded-lg ring-1 ring-border transition-[max-width] duration-300 ${PREVIEW_WIDTHS[width]}`}
+            />
           </div>
         </div>
       </div>
       <OpenPresetDialog
         open={dialog === "open"}
         onClose={() => setDialog(null)}
-        onOpen={(opened) => {
-          setPreset(opened);
-          setIsEdited(true);
-          setStatus("Opened the preset.");
-        }}
+        onOpen={setPreset}
       />
       <GetCodeDialog
         open={dialog === "code"}
         onClose={() => setDialog(null)}
         code={code}
+        css={css}
+        name={name}
       />
     </div>
   );

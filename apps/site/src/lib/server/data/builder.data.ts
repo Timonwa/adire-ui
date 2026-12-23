@@ -1,10 +1,10 @@
 import "server-only";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { SLIDERS, STYLES, type SliderName, type Style } from "@/lib/utils";
 import type { BuilderSources } from "@/lib/types";
-
-const REGISTRY = join(process.cwd(), "../../packages/registry");
+import {
+  readReleaseDefaultTheme,
+  readReleaseStyle,
+} from "@/lib/server/data/release.data";
 
 function seed(css: string, name: string): number {
   return (
@@ -21,14 +21,11 @@ function snap(name: SliderName, value: number): number {
   return Number(stepped.toFixed(range.decimals));
 }
 
-/** The default theme, each style's file and its seeds as slider values, for the theme builder. */
+/** The release's default theme, each style's file and its seeds as slider values, for the theme builder. */
 export function getBuilderSources(): BuilderSources {
   const styles = Object.fromEntries(
     STYLES.map((style): [Style, BuilderSources["styles"][Style]] => {
-      const css = readFileSync(
-        join(REGISTRY, "styles", `${style}.css`),
-        "utf8",
-      );
+      const css = readReleaseStyle(style);
       return [
         style,
         {
@@ -51,10 +48,7 @@ export function getBuilderSources(): BuilderSources {
     }),
   ) as BuilderSources["styles"];
   return {
-    baseTheme: readFileSync(
-      join(REGISTRY, "src/css/themes/default.css"),
-      "utf8",
-    ),
+    baseTheme: readReleaseDefaultTheme(),
     styles,
   };
 }

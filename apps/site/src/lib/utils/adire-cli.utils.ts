@@ -27,3 +27,9 @@ export {
   composeTheme,
   type ThemePart,
 } from "adire/dist/custom-theme.js";
+export {
+  GRAY_SWATCHES,
+  PRESET_SWATCHES,
+  STEPS,
+  colorRamp,
+} from "adire/dist/colors.js";

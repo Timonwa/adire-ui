@@ -4,7 +4,9 @@ import {
   GRAYS,
   SLIDERS,
   SLIDER_ORDER,
+  STEPS,
   STYLES,
+  colorRamp,
   type Preset,
   type SliderName,
 } from "./adire-cli.utils";
@@ -19,15 +21,39 @@ function themeHex(css: string, ramp: string, fallback: string): string {
   );
 }
 
-/** The builder opens on the default theme: the Soft style in grays, on the system fonts. */
+/* The named option whose whole ramp is the theme's, so the builder shows "Cyan", not
+   "Custom"; a theme off the CLI's lists (an older release) keeps its hex. */
+function themeColor<T extends string>(
+  css: string,
+  ramp: "primary" | "secondary" | "base",
+  names: readonly T[],
+): T | undefined {
+  const values = STEPS.map((step) => themeHex(css, `${ramp}-${step}`, ""));
+  return names.find((name) =>
+    colorRamp({ preset: name }, ramp === "base").every(
+      (hex, i) => hex.toLowerCase() === values[i],
+    ),
+  );
+}
+
+/** The builder opens on the default theme: the Soft style in cyan, yellow and slate, on the system fonts. */
 export function defaultPreset(sources: BuilderSources): Preset {
   const css = sources.baseTheme;
+  const primary = themeColor(css, "primary", COLORS);
+  const secondary = themeColor(css, "secondary", COLORS);
+  const base = themeColor(css, "base", GRAYS);
   return {
     style: "soft",
     sliders: sources.styles.soft.sliders,
-    primary: { hex: themeHex(css, "primary-600", "#556e89") },
-    secondary: { hex: themeHex(css, "secondary-600", "#82654d") },
-    base: { hex: themeHex(css, "base-500", "#848484") },
+    primary: primary
+      ? { tailwind: primary }
+      : { hex: themeHex(css, "primary-600", "#0092b8") },
+    secondary: secondary
+      ? { tailwind: secondary }
+      : { hex: themeHex(css, "secondary-600", "#d08700") },
+    base: base
+      ? { tailwind: base }
+      : { hex: themeHex(css, "base-500", "#62748e") },
     headingFont: { stack: "system" },
     bodyFont: { stack: "system" },
   };

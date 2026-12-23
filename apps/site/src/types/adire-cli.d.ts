@@ -7,3 +7,11 @@ declare module "adire/dist/preset.js" {
 declare module "adire/dist/custom-theme.js" {
   export * from "@adire/cli/custom-theme";
 }
+
+declare module "adire/dist/contrast.js" {
+  export * from "@adire/cli/contrast";
+}
+
+declare module "adire/dist/colors.js" {
+  export * from "@adire/cli/colors";
+}
