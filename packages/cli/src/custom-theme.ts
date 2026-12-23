@@ -7,22 +7,24 @@ import type {
   PresetFont,
 } from "./preset.js";
 
-/* The same stacks the theme builder offers: fonts the reader's device already has. */
+/* The same stacks the theme builder offers: fonts the reader's device already has.
+   Double quotes, as Prettier writes them, so a preset reproduces a theme file exactly. */
 export const FONT_STACKS: Record<Font, string> = {
-  system: "system-ui, sans-serif",
+  system:
+    'system-ui, -apple-system, "Segoe UI", Roboto, ui-sans-serif, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"',
   "clean-sans":
-    "Inter, Roboto, 'Helvetica Neue', 'Arial Nova', 'Nimbus Sans', Arial, sans-serif",
+    'Inter, Roboto, "Helvetica Neue", "Arial Nova", "Nimbus Sans", Arial, sans-serif',
   "humanist-sans":
-    "Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', source-sans-pro, sans-serif",
+    'Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", source-sans-pro, sans-serif',
   "geometric-sans":
-    "Avenir, Montserrat, Corbel, 'URW Gothic', source-sans-pro, sans-serif",
+    'Avenir, Montserrat, Corbel, "URW Gothic", source-sans-pro, sans-serif',
   "rounded-sans":
-    "ui-rounded, 'Hiragino Maru Gothic ProN', Quicksand, Comfortaa, Manjari, 'Arial Rounded MT', 'Arial Rounded MT Bold', Calibri, source-sans-pro, sans-serif",
-  serif: "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif",
+    'ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Comfortaa, Manjari, "Arial Rounded MT", "Arial Rounded MT Bold", Calibri, source-sans-pro, sans-serif',
+  serif: 'Charter, "Bitstream Charter", "Sitka Text", Cambria, serif',
   "old-style-serif":
-    "'Iowan Old Style', 'Palatino Linotype', 'URW Palladio L', P052, serif",
+    '"Iowan Old Style", "Palatino Linotype", "URW Palladio L", P052, serif',
   "slab-serif":
-    "Rockwell, 'Rockwell Nova', 'Roboto Slab', 'DejaVu Serif', 'Sitka Small', serif",
+    'Rockwell, "Rockwell Nova", "Roboto Slab", "DejaVu Serif", "Sitka Small", serif',
 };
 
 export type ThemePart = "style" | "colors" | "fonts";
@@ -122,11 +124,12 @@ function blockRange(css: string, opener: RegExp): [number, number] {
   throw new Error(`A block in the theme never closes.`);
 }
 
+/* color-scheme counts as a color: light and dark each set it, so native controls follow the theme. */
 function declarations(body: string): [string, string][] {
   return [
     ...body
       .replace(/\/\*[\s\S]*?\*\//g, "")
-      .matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g),
+      .matchAll(/(--[a-z0-9-]+|color-scheme)\s*:\s*([^;]+);/g),
   ].map((match) => [match[1] ?? "", match[2] ?? ""]);
 }
 
@@ -156,10 +159,10 @@ function applyColors(theme: string, preset: Preset): string {
   for (const [key, [start, end]] of ranges) {
     const kept = css
       .slice(start, end)
-      .replace(/^\s*(--[a-z0-9-]+)\s*:[^;]*;\n?/gm, (line, name: string) =>
-        names.has(name) ? "" : line,
-      )
-      .replace(/^\s*color-scheme:[^;]*;\n?/gm, "");
+      .replace(
+        /^\s*(--[a-z0-9-]+|color-scheme)\s*:[^;]*;\n?/gm,
+        (line, name: string) => (names.has(name) ? "" : line),
+      );
     const added = (generated.get(key) ?? [])
       .map(([name, value]) => `  ${name}: ${value};`)
       .join("\n");
@@ -170,19 +173,23 @@ function applyColors(theme: string, preset: Preset): string {
 
 function stack(font: PresetFont): string {
   return "custom" in font
-    ? `"${font.custom.replace(/["\\]/g, "")}", system-ui, sans-serif`
+    ? `"${font.custom.replace(/["\\]/g, "")}", ${FONT_STACKS.system}`
     : FONT_STACKS[font.stack];
 }
 
+/* The app's font comes first and the stack's first family stands in for it, as the theme
+   files write it; headings fall back to the app's body font before their own stack. */
 function applyFonts(theme: string, preset: Preset): string {
-  /* The app can still set --font-family; the preset's stack is the fallback. */
+  const body = stack(preset.bodyFont);
+  const heading = stack(preset.headingFont);
+  const first = (fonts: string) => fonts.slice(0, fonts.indexOf(","));
   let css = theme.replace(
     /--font-sans:\s*[^;]+;/,
-    `--font-sans: var(--font-family, ${stack(preset.bodyFont)});`,
+    `--font-sans: var(--font-family, ${first(body)}), ${body};`,
   );
   css = css.replace(
     /--font-display:\s*[^;]+;/,
-    `--font-display: var(--font-family-display, ${stack(preset.headingFont)});`,
+    `--font-display: var(--font-family-display, var(--font-family, ${first(heading)})), ${heading};`,
   );
   return css;
 }

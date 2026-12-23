@@ -77,8 +77,14 @@ async function switchTheme(options: ThemeOptions, io: Io): Promise<number> {
   for (const theme of local) if (!themes.includes(theme)) themes.push(theme);
 
   if (!options.name) {
+    const installed = themes.filter((theme) => local.includes(theme));
+    const more = themes.filter((theme) => !local.includes(theme));
     io.log(
-      `Themes: ${themes.map((theme) => (theme === config.theme ? `${theme} (active)` : theme)).join(", ")}\nSwitch with: npx adire theme <name>`,
+      [
+        `Installed: ${installed.map((theme) => (theme === config.theme ? `${theme} (active)` : theme)).join(", ") || "none"}`,
+        ...(more.length > 0 ? [`Not installed: ${more.join(", ")}`] : []),
+        "Switch with: npx adire theme <name>",
+      ].join("\n"),
     );
     return 0;
   }

@@ -119,7 +119,7 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     ? presetThemeName(
         options.name ?? (parts === null ? undefined : existing?.theme),
       )
-    : await chooseTheme(themes, options.theme ?? existing?.theme, io);
+    : chooseTheme(themes, options.theme ?? existing?.theme);
 
   const config: AdireConfig = {
     theme,
@@ -423,36 +423,19 @@ async function chooseStylesheet(
   );
 }
 
-async function chooseTheme(
-  themes: string[],
-  preset: string | undefined,
-  io: Io,
-): Promise<string> {
-  if (preset) {
-    if (!themes.includes(preset)) {
+/* init asks nothing about themes: it installs the default, and `adire theme <name>` switches later. */
+function chooseTheme(themes: string[], chosen: string | undefined): string {
+  if (chosen) {
+    if (!themes.includes(chosen)) {
       throw new InitError(
-        `There's no theme called "${preset}". Themes: ${themes.join(", ")}.`,
+        `There's no theme called "${chosen}". Themes: ${themes.join(", ")}.`,
       );
     }
-    return preset;
+    return chosen;
   }
-  const ordered = [
-    DEFAULT_THEME,
-    ...themes.filter((theme) => theme !== DEFAULT_THEME),
-  ].filter((theme) => themes.includes(theme));
-  /* Nothing to choose between: the default is the only theme Adire ships. */
-  if (!io.interactive || ordered.length < 2) return ordered[0] ?? DEFAULT_THEME;
-  return io.select(
-    "Which theme?",
-    ordered.map((theme) => ({
-      label:
-        theme === DEFAULT_THEME
-          ? `${theme} (the Soft style in cyan, yellow and slate)`
-          : theme,
-      value: theme,
-    })),
-    0,
-  );
+  return themes.includes(DEFAULT_THEME)
+    ? DEFAULT_THEME
+    : (themes[0] ?? DEFAULT_THEME);
 }
 
 async function ask<T>(
