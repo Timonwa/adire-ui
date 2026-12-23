@@ -1111,7 +1111,7 @@
       "name": "list-controls-shared",
       "type": "registry:ui",
       "title": "List controls (shared)",
-      "description": "The state a list's toolbar, chips, header and pager read from: search, single and multi-choice filters with removable chips, sort, paged or cursor pagination, the range line and a status for the empty states. Keeps its own state, or reads the app's (from the URL through its router, for example). Installed with DataTable; not meant to be used directly.",
+      "description": "The state a list's toolbar, chips, header and pager read from: search, single and multi-choice filters with removable chips, sort, paged or cursor pagination, the range line and a status for the empty states. Keeps its own state, or reads the app's (from the URL through its router, for example). Installed with DataTable, or on its own for a list you build yourself.",
       "registryDependencies": [
         "@adire/number"
       ],
