@@ -4,6 +4,7 @@ import { join, relative } from "node:path";
 import GithubSlugger from "github-slugger";
 import { parse as parseYaml } from "yaml";
 import { compileMdx } from "@/lib/server/utils/mdx.utils";
+import { listReleaseThemes } from "@/lib/server/data/themes.data";
 import type { DocsGroup, DocsLink, DocsNav, Heading } from "@/lib/types";
 
 export type { Heading };
@@ -67,12 +68,30 @@ function stripCode(source: string): string {
   return source.replace(/^```[\s\S]*?^```/gm, "");
 }
 
-/** The ## and ### headings, with the ids rehype-slug gives them. */
+/* A docs block that renders its own headings lists them here, under the id it gives each,
+   so On this page shows them where the block's tag sits. */
+const BLOCK_HEADINGS: Record<string, () => Heading[]> = {
+  ThemeList: () =>
+    listReleaseThemes().map((theme) => ({
+      id: theme.name,
+      title: theme.title,
+      level: 2,
+    })),
+};
+
+/** The ## and ### headings, with the ids rehype-slug gives them, and those of blocks that render their own. */
 export function getHeadings(source: string): Heading[] {
   const slugger = new GithubSlugger();
   const headings: Heading[] = [];
-  for (const match of stripCode(source).matchAll(/^(#{2,3})\s+(.+?)\s*$/gm)) {
-    const [, hashes = "", raw = ""] = match;
+  for (const match of stripCode(source).matchAll(
+    /^(?:(#{2,3})\s+(.+?)|<([A-Z]\w*)\b[^\n]*?\/>)\s*$/gm,
+  )) {
+    const [, hashes = "", raw = "", block] = match;
+    if (block) {
+      for (const heading of BLOCK_HEADINGS[block]?.() ?? [])
+        headings.push({ ...heading, id: slugger.slug(heading.id) });
+      continue;
+    }
     const title = raw.replace(/`/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
     headings.push({
       id: slugger.slug(title),

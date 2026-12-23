@@ -12,7 +12,7 @@ The repo is a pnpm 11 workspace (pinned through Corepack) on Node 22 or later, w
 pnpm install          # install dependencies
 pnpm storybook        # every component and story at localhost:6006
 pnpm dev:site         # the website at localhost:3000
-pnpm build            # the CLI, then the registry: themes, tokens, theme variables, r/ and r/firebase/; then the website's static export
+pnpm build            # the CLI, then the registry: themes, tokens, theme variables, r/ and r/firebase/; then the website's latest release and its static export
 pnpm lint             # ESLint in the website
 pnpm typecheck        # tsc in every package
 pnpm check:format     # Prettier check; pnpm format writes

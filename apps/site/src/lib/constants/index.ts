@@ -1,4 +1,4 @@
-/** Frozen values the site shares: navigation and preview widths. */
+/** Frozen values the site shares: navigation, preview widths and style notes. */
 export { MAIN_NAV, FOOTER_COLUMNS } from "./nav.constant";
 export {
   PREVIEW_WIDTHS,
@@ -6,3 +6,4 @@ export {
   type PreviewWidth,
   type PreviewMode,
 } from "./preview.constant";
+export { STYLE_NOTES } from "./theme.constant";

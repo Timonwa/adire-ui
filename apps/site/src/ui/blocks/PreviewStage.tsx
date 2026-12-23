@@ -23,6 +23,8 @@ export interface PreviewStageProps {
   /** Grows the frame to the height its demo reports, past the height the classes give it. */
   fitHeight?: boolean;
   onReport?: (report: Record<string, unknown>) => void;
+  /** -1 keeps the frame out of the Tab order, for a page of previews that are only to look at. */
+  tabIndex?: number;
   /** Sizes the stage; the frame fills it. */
   className?: string;
 }
@@ -38,6 +40,7 @@ export function PreviewStage({
   framed = false,
   fitHeight,
   onReport,
+  tabIndex,
   className,
 }: PreviewStageProps) {
   return (
@@ -50,6 +53,7 @@ export function PreviewStage({
         fitHeight={fitHeight}
         onReport={onReport}
         loading="lazy"
+        tabIndex={tabIndex}
         className={cn(
           "dot-field bg-surface-raised",
           PREVIEW_WIDTHS[width],

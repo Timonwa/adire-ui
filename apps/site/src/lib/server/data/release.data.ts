@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Tier } from "@/lib/types";
 
-/* Written by scripts/fetch-release.mjs before every dev, build and typecheck run: Adire's
+/* Written by scripts/fetch-release.mjs before dev, and once before build and typecheck: Adire's
    latest release, installed by the CLI's own code. Every demo on the site renders from it. */
 export const RELEASE_DIR = join(process.cwd(), "src/generated/release");
 

@@ -21,5 +21,7 @@ export const ROUTES = {
     root: route("/docs/"),
     installation: route("/docs/get-started/installation"),
     components: route("/docs/components"),
+    /* Every base part and component on one page, outside the sidebar. */
+    allComponents: route("/docs/all-components"),
   },
 } as const;
