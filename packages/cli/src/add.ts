@@ -1,8 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { join } from "node:path";
 import { type AdireConfig, CONFIG_FILE, readConfig } from "./config.js";
 import { detectProject } from "./detect.js";
 import {
+  applyDeletes,
   applyWrites,
   configChange,
   describePlan,
@@ -18,7 +19,6 @@ import {
 import type { Io } from "./prompt.js";
 import {
   DEFAULT_REGISTRY,
-  type FetchedItem,
   RegistryError,
   fetchIndex,
   resolveItems,
@@ -58,10 +58,6 @@ export function findConfigRoot(cwd: string): string | null {
   return only?.dir ?? null;
 }
 
-/* Adire's own items are recorded by name; another namespace's keep it, so names can't collide. */
-const recordedName = (item: FetchedItem) =>
-  item.id.startsWith("@adire/") ? item.name : item.id;
-
 /** Runs add; returns the exit code. Everything it says goes through `io`. */
 export async function runAdd(options: AddOptions, io: Io): Promise<number> {
   try {
@@ -98,29 +94,29 @@ async function add(options: AddOptions, io: Io): Promise<number> {
   const index = await fetchIndex(registry);
   const items = await resolveItems(registry, options.items);
 
-  const config: AdireConfig = {
-    ...existing,
-    installed: { ...existing.installed },
-  };
-  for (const item of items) {
-    config.installed[recordedName(item)] = index.version ?? "unreleased";
-  }
-
-  const plan = planInstall(items, root, config, {
+  const plan = planInstall(items, root, existing, {
+    version: index.version ?? "unreleased",
     overwrite: options.overwrite,
   });
+  const config: AdireConfig = {
+    ...existing,
+    installed: { ...existing.installed, ...plan.installed },
+  };
   const configWrite = configChange(root, config);
   if (configWrite.content !== configWrite.before) plan.writes.push(configWrite);
   if (plan.unplaced.length > 0) {
     io.log(`Skipped (add doesn't install these): ${plan.unplaced.join(", ")}`);
   }
   const fileWrites = plan.writes.filter((write) => write !== configWrite);
-  if (fileWrites.length === 0 && plan.dependencies.length === 0) {
-    io.log(
-      plan.conflicts.length > 0
-        ? `Nothing added: your copies differ from Adire's, so they were kept (--overwrite replaces them):\n${plan.conflicts.map((c) => `  ${show(root, c.path)}`).join("\n")}`
-        : `Already installed: ${options.items.join(", ")}.`,
-    );
+  if (
+    fileWrites.length === 0 &&
+    plan.deletes.length === 0 &&
+    plan.dependencies.length === 0
+  ) {
+    if (plan.conflicts.length > 0 || plan.leftovers.length > 0) {
+      describePlan(plan, options.cwd, io);
+      io.log(UPDATE_NOTE);
+    } else io.log(`Already installed: ${options.items.join(", ")}.`);
     if (configWrite.content !== configWrite.before && !options.dryRun) {
       applyWrites([configWrite]);
     }
@@ -128,6 +124,7 @@ async function add(options: AddOptions, io: Io): Promise<number> {
   }
 
   describePlan(plan, options.cwd, io);
+  if (plan.conflicts.length > 0) io.log(UPDATE_NOTE);
   if (options.dryRun) return 0;
   if (!options.yes) {
     if (!io.interactive) {
@@ -139,15 +136,9 @@ async function add(options: AddOptions, io: Io): Promise<number> {
   }
 
   applyWrites(plan.writes);
-  if (plan.dependencies.length > 0) {
-    const command = getInstallCommand(installTarget(root), plan.dependencies);
-    if (!(options.install ?? runInstall)(command)) {
-      io.log(
-        `Installing ${plan.dependencies.join(", ")} failed; run ${command.command} ${command.args.join(" ")} in ${command.cwd}.`,
-      );
-      return 1;
-    }
-  }
+  applyDeletes(plan.deletes);
+  if (!installDependencies(root, plan.dependencies, options.install, io))
+    return 1;
   const requested = new Set(options.items.map(toItemId));
   const named = items
     .filter((item) => requested.has(item.id))
@@ -159,8 +150,24 @@ async function add(options: AddOptions, io: Io): Promise<number> {
   return 0;
 }
 
-const show = (root: string, path: string) =>
-  relative(root, path).split(sep).join("/");
+const UPDATE_NOTE =
+  "add doesn't change files you already have: npx adire update brings them to Adire's current version, merging in your edits.";
+
+/** Installs the npm packages the items need, saying how to finish by hand when it fails. */
+export function installDependencies(
+  root: string,
+  dependencies: string[],
+  install: ((command: InstallCommand) => boolean) | undefined,
+  io: Io,
+): boolean {
+  if (dependencies.length === 0) return true;
+  const command = getInstallCommand(installTarget(root), dependencies);
+  if ((install ?? runInstall)(command)) return true;
+  io.log(
+    `Installing ${dependencies.join(", ")} failed; run ${command.command} ${command.args.join(" ")} in ${command.cwd}.`,
+  );
+  return false;
+}
 
 /* npm dependencies belong to the package holding the files: the UI package in a monorepo. */
 function installTarget(root: string): InstallTarget {

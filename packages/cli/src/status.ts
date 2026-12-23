@@ -3,7 +3,7 @@ import { join, sep } from "node:path";
 import { findConfigRoot } from "./add.js";
 import { type AdireConfig, readConfig } from "./config.js";
 import { toRegistryLocation } from "./init.js";
-import { rewriteImports, targetFor } from "./install.js";
+import { contentFor, targetFor } from "./install.js";
 import type { Io } from "./prompt.js";
 import {
   DEFAULT_REGISTRY,
@@ -11,9 +11,10 @@ import {
   RegistryError,
   fetchIndex,
   fetchItem,
+  recordedName,
   toItemId,
 } from "./registry.js";
-import { setActiveTheme } from "./stylesheet.js";
+import { diffLines } from "./diff.js";
 
 export interface StatusOptions {
   cwd: string;
@@ -42,14 +43,11 @@ export function compareItem(
   for (const file of item.files) {
     const target = targetFor(file.path, config);
     if (target === null) continue;
-    let latest = rewriteImports(file.content, config);
-    if (file.path === "src/css/index.css")
-      latest = setActiveTheme(latest, config.theme) ?? latest;
     const path = join(root, target);
     files.push({
       path: target.split(sep).join("/"),
       local: existsSync(path) ? readFileSync(path, "utf8") : null,
-      latest,
+      latest: contentFor(file, config),
     });
   }
   return files;
@@ -98,7 +96,8 @@ export function runList(options: StatusOptions, io: Io): Promise<number> {
     const latestVersion = (await fetchIndex(registry)).version;
     const rows: [string, string, string][] = [];
     for (const name of names) {
-      const installed = config.installed[name] ?? "";
+      const record = config.installed[name];
+      const installed = record?.version ?? "";
       let state: string;
       try {
         const files = compareItem(
@@ -110,16 +109,30 @@ export function runList(options: StatusOptions, io: Io): Promise<number> {
         const differing = files.filter(
           (file) => file.local !== null && file.local !== file.latest,
         ).length;
-        if (latestVersion && installed !== latestVersion)
-          state = `${latestVersion} available`;
-        else if (missing > 0)
-          state = `${missing} file${missing === 1 ? "" : "s"} missing`;
-        else if (differing > 0)
-          state = `differs from Adire's (adire diff ${name})`;
-        else state = "up to date";
+        const shipped = new Set(files.map((file) => file.path));
+        const leftover = Object.keys(record?.files ?? {}).filter(
+          (path) => !shipped.has(path) && existsSync(join(root, path)),
+        );
+        const states = [
+          ...(latestVersion && installed !== latestVersion
+            ? [`${latestVersion} available (adire update ${name})`]
+            : []),
+          ...(missing > 0
+            ? [`${missing} file${missing === 1 ? "" : "s"} missing`]
+            : []),
+          ...(differing > 0 && !(latestVersion && installed !== latestVersion)
+            ? [`differs from Adire's (adire diff ${name})`]
+            : []),
+          ...(leftover.length > 0
+            ? [
+                `no longer ships ${leftover.join(", ")} (adire update ${name} deletes ${leftover.length === 1 ? "it" : "them"})`,
+              ]
+            : []),
+        ];
+        state = states.join("; ") || "up to date";
       } catch (error) {
         if (!(error instanceof RegistryError)) throw error;
-        state = "no longer in the registry";
+        state = `no longer in the registry (adire remove ${name})`;
       }
       rows.push([name, installed, state]);
     }
@@ -146,10 +159,7 @@ export function runDiff(options: StatusOptions, io: Io): Promise<number> {
       : Object.keys(config.installed);
     let differences = 0;
     for (const name of names) {
-      const recorded = name.startsWith("@adire/")
-        ? name.slice("@adire/".length)
-        : name;
-      if (!(recorded in config.installed)) {
+      if (!(recordedName(name) in config.installed)) {
         throw new StatusError(
           `${name} isn't installed. Add it with: npx adire add ${name}`,
         );
@@ -171,45 +181,6 @@ export function runDiff(options: StatusOptions, io: Io): Promise<number> {
     if (differences === 0) io.log("No differences: your files match Adire's.");
     return 0;
   });
-}
-
-/* Longest common subsequence over lines; installed files are small enough for the table. */
-function diffLines(
-  a: string[],
-  b: string[],
-): { kind: " " | "-" | "+"; line: string }[] {
-  const rows = a.length + 1;
-  const cols = b.length + 1;
-  const table = new Uint32Array(rows * cols);
-  for (let i = a.length - 1; i >= 0; i--) {
-    for (let j = b.length - 1; j >= 0; j--) {
-      table[i * cols + j] =
-        a[i] === b[j]
-          ? (table[(i + 1) * cols + j + 1] ?? 0) + 1
-          : Math.max(
-              table[(i + 1) * cols + j] ?? 0,
-              table[i * cols + j + 1] ?? 0,
-            );
-    }
-  }
-  const out: { kind: " " | "-" | "+"; line: string }[] = [];
-  let i = 0;
-  let j = 0;
-  while (i < a.length && j < b.length) {
-    if (a[i] === b[j]) {
-      out.push({ kind: " ", line: a[i++] ?? "" });
-      j++;
-    } else if (
-      (table[(i + 1) * cols + j] ?? 0) >= (table[i * cols + j + 1] ?? 0)
-    ) {
-      out.push({ kind: "-", line: a[i++] ?? "" });
-    } else {
-      out.push({ kind: "+", line: b[j++] ?? "" });
-    }
-  }
-  while (i < a.length) out.push({ kind: "-", line: a[i++] ?? "" });
-  while (j < b.length) out.push({ kind: "+", line: b[j++] ?? "" });
-  return out;
 }
 
 /** A unified diff of the installed copy (-) against Adire's current version (+), three lines of context. */

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -7,6 +8,12 @@ export const CONFIG_FILE = "adire.json";
 export interface Location {
   dir: string;
   import: string;
+}
+
+/** What Adire installed for one item: its version, and a hash of each file as Adire wrote it, by path relative to adire.json. */
+export interface InstalledItem {
+  version: string;
+  files: Record<string, string>;
 }
 
 export interface AdireConfig {
@@ -19,8 +26,7 @@ export interface AdireConfig {
   lib: Location;
   /** Set only when installs come from somewhere other than the default registry. */
   registry?: string;
-  /** Item name to the registry version it was installed from. */
-  installed: Record<string, string>;
+  installed: Record<string, InstalledItem>;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -52,10 +58,22 @@ export function readConfig(dir: string): AdireConfig | null {
   ) {
     return null;
   }
-  const installed: Record<string, string> = {};
+  const installed: Record<string, InstalledItem> = {};
   if (isRecord(value.installed)) {
-    for (const [name, version] of Object.entries(value.installed)) {
-      if (typeof version === "string") installed[name] = version;
+    for (const [name, entry] of Object.entries(value.installed)) {
+      /* A bare version is an install from before files were recorded. */
+      if (typeof entry === "string")
+        installed[name] = { version: entry, files: {} };
+      else if (isRecord(entry) && typeof entry.version === "string") {
+        const files = isRecord(entry.files)
+          ? Object.fromEntries(
+              Object.entries(entry.files).filter(
+                (file): file is [string, string] => typeof file[1] === "string",
+              ),
+            )
+          : {};
+        installed[name] = { version: entry.version, files };
+      }
     }
   }
   return {
@@ -70,12 +88,31 @@ export function readConfig(dir: string): AdireConfig | null {
 }
 
 export function serializeConfig(config: AdireConfig): string {
+  const byName = ([a]: [string, unknown], [b]: [string, unknown]) =>
+    a.localeCompare(b);
   const installed = Object.fromEntries(
-    Object.entries(config.installed).sort(([a], [b]) => a.localeCompare(b)),
+    Object.entries(config.installed)
+      .sort(byName)
+      .map(([name, item]) => [
+        name,
+        {
+          version: item.version,
+          files: Object.fromEntries(Object.entries(item.files).sort(byName)),
+        },
+      ]),
   );
   return `${JSON.stringify({ ...config, installed }, null, 2)}\n`;
 }
 
 export function writeConfig(dir: string, config: AdireConfig): void {
   writeFileSync(join(dir, CONFIG_FILE), serializeConfig(config));
+}
+
+/** A file's fingerprint, to tell later whether it still holds what Adire wrote. */
+export function hashContent(content: string): string {
+  /* Line endings don't count as an edit: Git may check files out with CRLF on Windows. */
+  return createHash("sha256")
+    .update(content.replace(/\r\n/g, "\n"))
+    .digest("hex")
+    .slice(0, 16);
 }

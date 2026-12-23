@@ -1,7 +1,7 @@
-import { rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { findConfigRoot } from "./add.js";
-import { type AdireConfig, readConfig } from "./config.js";
+import { type AdireConfig, hashContent, readConfig } from "./config.js";
 import { applyWrites, configChange, toRegistryLocation } from "./init.js";
 import type { Io } from "./prompt.js";
 import {
@@ -9,7 +9,7 @@ import {
   type FetchedItem,
   RegistryError,
   fetchItem,
-  toItemId,
+  recordedName,
 } from "./registry.js";
 import { compareItem } from "./status.js";
 
@@ -23,17 +23,14 @@ export interface RemoveOptions {
 
 class RemoveError extends Error {}
 
-/* What adire.json records: Adire's own items by name, another namespace's by full id. */
-const recordedName = (id: string) =>
-  id.startsWith("@adire/") ? id.slice("@adire/".length) : id;
-
 /* Styles and themes are Adire's setup, not components; removing them would break every component. */
 const SETUP = new Set(["css"]);
 
 /**
- * Removes items and their files. A file is kept when an item still installed needs it, and
- * an item another installed item depends on is refused, naming who needs it. npm packages
- * are left alone: other code in the project may use them.
+ * Removes items and the files adire.json records for them, so an item the registry has
+ * since dropped can still go. A file is kept when an item still installed needs it, and an
+ * item another installed item depends on is refused, naming who needs it. npm packages are
+ * left alone: other code in the project may use them.
  */
 export async function runRemove(
   options: RemoveOptions,
@@ -71,9 +68,7 @@ async function remove(options: RemoveOptions, io: Io): Promise<number> {
     options.cwd,
   );
 
-  const removing = new Set(
-    options.items.map((name) => recordedName(toItemId(name))),
-  );
+  const removing = new Set(options.items.map(recordedName));
   for (const name of removing) {
     if (!(name in config.installed))
       throw new RemoveError(`${name} isn't installed.`);
@@ -84,18 +79,24 @@ async function remove(options: RemoveOptions, io: Io): Promise<number> {
     }
   }
 
-  /* Every installed item, fetched once, to know what each one needs and which files it owns. */
-  const installed = new Map<string, FetchedItem>();
+  /* Every installed item the registry still has, fetched once, to know what each one needs. */
+  const fetched = new Map<string, FetchedItem>();
   for (const name of Object.keys(config.installed)) {
-    installed.set(name, await fetchItem(registry, name));
+    try {
+      fetched.set(name, await fetchItem(registry, name));
+    } catch (error) {
+      if (!(error instanceof RegistryError)) throw error;
+    }
   }
-  const keeping = [...installed.keys()].filter((name) => !removing.has(name));
+  const keeping = Object.keys(config.installed).filter(
+    (name) => !removing.has(name),
+  );
   const neededBy = (name: string) =>
     keeping.filter((other) =>
-      installed
+      fetched
         .get(other)
         ?.registryDependencies.some(
-          (dependency) => recordedName(toItemId(dependency)) === name,
+          (dependency) => recordedName(dependency) === name,
         ),
     );
   for (const name of removing) {
@@ -107,23 +108,38 @@ async function remove(options: RemoveOptions, io: Io): Promise<number> {
     }
   }
 
+  /* An item installed before files were recorded falls back to the files the registry lists for it. */
+  const filesOf = (name: string): Record<string, string> => {
+    const recorded = config.installed[name]?.files ?? {};
+    if (Object.keys(recorded).length > 0) return recorded;
+    const item = fetched.get(name);
+    return Object.fromEntries(
+      item
+        ? compareItem(root, config, item).map((file) => [
+            file.path,
+            hashContent(file.latest),
+          ])
+        : [],
+    );
+  };
   const keptFiles = new Set(
-    keeping.flatMap((name) =>
-      compareItem(root, config, installed.get(name) as FetchedItem).map(
-        (file) => file.path,
-      ),
-    ),
+    keeping.flatMap((name) => Object.keys(filesOf(name))),
   );
-  const files = [...removing].flatMap((name) =>
-    compareItem(root, config, installed.get(name) as FetchedItem),
-  );
-  const deletable = files.filter(
-    (file) => file.local !== null && !keptFiles.has(file.path),
-  );
-  const edited = deletable.filter((file) => file.local !== file.latest);
+  const deletable: { path: string; edited: boolean }[] = [];
+  for (const name of removing) {
+    for (const [path, hash] of Object.entries(filesOf(name))) {
+      const full = join(root, path);
+      if (keptFiles.has(path) || !existsSync(full)) continue;
+      deletable.push({
+        path,
+        edited: hashContent(readFileSync(full, "utf8")) !== hash,
+      });
+    }
+  }
+  const edited = deletable.filter((file) => file.edited);
 
   io.log(
-    `Delete:\n${deletable.map((file) => `  ${file.path}${file.local !== file.latest ? " (edited by you)" : ""}`).join("\n") || "  nothing: every file is still needed"}`,
+    `Delete:\n${deletable.map((file) => `  ${file.path}${file.edited ? " (edited by you)" : ""}`).join("\n") || "  nothing: every file is still needed"}`,
   );
   if (options.dryRun) return 0;
   if (!options.yes) {

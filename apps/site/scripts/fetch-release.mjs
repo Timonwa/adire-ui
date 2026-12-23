@@ -146,7 +146,10 @@ for (const item of items) {
 }
 
 rmSync(STAGE, { recursive: true, force: true });
-const plan = planInstall(items, SITE, CONFIG, { overwrite: true });
+const plan = planInstall(items, SITE, CONFIG, {
+  version: index.version ?? "unreleased",
+  overwrite: true,
+});
 if (plan.dependencies.length > 0) {
   throw new Error(
     `The release needs packages the site doesn't declare: ${plan.dependencies.join(", ")}. Add them to apps/site/package.json.`,
