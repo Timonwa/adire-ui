@@ -3,5 +3,5 @@
   "framework": null,
   "buildCommand": "pnpm build-storybook",
   "outputDirectory": "apps/storybook/storybook-static",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- packages/registry apps/storybook package.json pnpm-workspace.yaml pnpm-lock.yaml vercel.json"
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- packages/registry packages/brand apps/storybook package.json pnpm-workspace.yaml pnpm-lock.yaml vercel.json"
 }

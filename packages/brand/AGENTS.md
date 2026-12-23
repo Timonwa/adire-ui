@@ -1,0 +1,16 @@
+# AGENTS.md: the brand
+
+This package, `@adire/brand`, holds Adire UI's logo and icon: the four authored SVGs in `svg/`, the rasters rendered from them in `rasters/`, and the `AdireLogo` component drawn from the same path data. The site and Storybook both use it. The rules are in the root [AGENTS.md](../../AGENTS.md), and the asset rules in the owner's `logos-and-icons` skill.
+
+Run these from the repo root:
+
+```bash
+pnpm generate:brand                     # rasters/ and src/adire-logo-paths.ts from svg/
+pnpm --filter @adire/brand typecheck    # tsc over src/
+```
+
+- The SVGs are the only files edited by hand. After a change, run `pnpm generate:brand` and commit `rasters/` and `src/adire-logo-paths.ts` with it; the generator fails when the four files stop sharing one mark.
+- A file's suffix names its artwork's color, not its background: `logo.svg` is dark artwork for light backgrounds, `logo-light.svg` light artwork for dark ones.
+- The colors are literal values from the website's lilac theme, never theme tokens, so the logo looks the same in every theme. Each SVG's comment records the font, weight, licence and the design nodes its values come from.
+- The wordmark is Geist SemiBold outlined to paths (SIL Open Font License). To change the name or the type, outline it again outside the repo and replace the `wordmark` path in both logo files.
+- The stories sit beside the component; the usage and rules pages are Storybook Foundations pages in `apps/storybook/.storybook/brand-*.stories.tsx`.

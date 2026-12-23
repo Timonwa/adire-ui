@@ -6,7 +6,7 @@ The CLI is published on npm as `adire` and installs from `https://raw.githubuser
 
 ## Commands
 
-The repo is a pnpm 11 workspace (pinned through Corepack) on Node 22 or later, with these packages: the registry in `packages/registry/` (`adire-ui`), the CLI in `packages/cli/` (`adire`), the shared tsconfig presets in `packages/typescript-config/` (`@adire/typescript-config`), Storybook in `apps/storybook/` (`@adire/storybook`) and the website in `apps/site/` (`@adire/site`). Each has a short `AGENTS.md` with its own commands and tests; the rules are all here. The root commands run each package's scripts through Turborepo (`turbo.json`), in dependency order and cached, so a repeat run with nothing changed is instant. Run these from the root:
+The repo is a pnpm 11 workspace (pinned through Corepack) on Node 22 or later, with these packages: the registry in `packages/registry/` (`adire-ui`), the CLI in `packages/cli/` (`adire`), the logo and icon in `packages/brand/` (`@adire/brand`), the shared tsconfig presets in `packages/typescript-config/` (`@adire/typescript-config`), Storybook in `apps/storybook/` (`@adire/storybook`) and the website in `apps/site/` (`@adire/site`). Each has a short `AGENTS.md` with its own commands and tests; the rules are all here. The root commands run each package's scripts through Turborepo (`turbo.json`), in dependency order and cached, so a repeat run with nothing changed is instant. Run these from the root:
 
 ```bash
 pnpm install          # install dependencies
@@ -21,6 +21,7 @@ pnpm check:theme      # every theme declares every variable (adire check theme)
 pnpm check:contrast   # every theme's color pairs pass WCAG AA (adire check contrast)
 pnpm test             # every package's Vitest projects: cli, integrity, storybook, unit, storybook-styles
 pnpm serve:registry   # serve packages/registry/r at http://127.0.0.1:8765/r to test local changes
+pnpm generate:brand   # render the logo and icon rasters from packages/brand/svg
 pnpm changeset        # add a release note for this change
 pnpm verify           # every check above, the build, then the tests
 ```
@@ -45,6 +46,7 @@ packages/registry/        the library, package adire-ui
   app.css                 a stand-in app stylesheet for pnpm check:css
   r/, tokens/             written by pnpm build
 packages/cli/             the adire CLI: TypeScript, no runtime dependencies
+packages/brand/           the logo and icon: authored SVGs, rasters rendered from them, AdireLogo
 packages/typescript-config/ the tsconfig presets every package extends, with the registry's import paths
 apps/site/                the website: Next.js, exported as static files, with Adire installed by its own CLI
 apps/storybook/           Storybook: .storybook/ config, the Foundations pages, browser tests and coverage
@@ -158,7 +160,7 @@ These are Adire's naming decisions.
 - PR titles are Conventional Commits (`pr-title.yml`); bodies follow `.github/pull_request_template.md`. CI (`ci.yml`) runs `verify`, the committed-build check and the CLI tests on Windows.
 - Merge with a merge commit, `gh pr merge <n> --merge`, once CI passes and the branch is done. Never squash or rebase.
 - On `main`, `release.yml` opens a "chore(release): version packages" PR from the pending changesets. Merging it versions `adire-ui` (private, tagged `adire-ui@x.y.z`) and `adire` (published to npm through Trusted Publishing) separately. The version PR rebuilds `r/`, so the registry's index records the new `adire-ui` version, and a new `adire-ui` version moves the `release` branch to that commit. There are no per-release registry folders; from 1.0, each major gets its own. `scripts/release.mjs` publishes nothing while the CLI is still 0.0.0, so no push to `main` publishes before the first version PR merges.
-- Vercel builds Storybook from `vercel.json` into `apps/storybook/storybook-static`. Its `ignoreCommand` skips the build when a commit touches none of `packages/registry`, `apps/storybook`, `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` or `vercel.json`; add a path there when Storybook starts reading it.
+- Vercel builds Storybook from `vercel.json` into `apps/storybook/storybook-static`. Its `ignoreCommand` skips the build when a commit touches none of `packages/registry`, `packages/brand`, `apps/storybook`, `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` or `vercel.json`; add a path there when Storybook starts reading it.
 - To test a local change in an app, run `pnpm serve:registry` and point the CLI at it with `ADIRE_REGISTRY=http://127.0.0.1:8765/r` or `--registry`. Copy a starter from `_private/install-tests/real/` and test on the copy.
 
 ## Never
