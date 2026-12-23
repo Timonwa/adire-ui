@@ -287,8 +287,15 @@ export const WithIconsAndDescriptions: Story = {
     await userEvent.click(
       canvas.getByRole("combobox", { name: "Who sees the pattern" }),
     );
-    await waitFor(() =>
-      expect(canvas.getByText("Every dyer in the cooperative")).toBeVisible(),
+    /* The list fades in from opacity 0, which a slow browser may still be painting
+       after the default second; the description is checked inside the open list. */
+    const list = await canvas.findByRole("listbox");
+    await waitFor(
+      () =>
+        expect(
+          within(list).getByText("Every dyer in the cooperative"),
+        ).toBeVisible(),
+      { timeout: 3000 },
     );
   },
 };
