@@ -1,0 +1,113 @@
+/* --- Prose ---
+   Long-form HTML nobody writes element by element — markdown, CMS output, a
+   rich-text editor's value. Opt in with class="prose" on the wrapper. It is an
+   @utility, so Tailwind emits it only where a page uses the class: shipping it
+   costs a project nothing until it does. Headings, paragraphs, inline code, kbd,
+   mark and hr already come from typography.css; this adds the rest. */
+
+@utility prose {
+  max-width: 65ch;
+  color: var(--color-text);
+  line-height: var(--prose-leading, 1.6);
+
+  /* :where() keeps every rule at zero specificity, so a utility on an element
+	   inside the prose still wins. Each rule reaching inside skips `.not-prose` and
+	   what it holds, for a component embedded in an article; the rhythm still spaces it. */
+  & > :where(* + *) {
+    margin-top: 1em;
+  }
+
+  /* More room above a heading than below it, so it reads as belonging to what follows. */
+  & > :where(h2, h3, h4, h5, h6) {
+    margin-top: 2em;
+  }
+  &
+    > :where(h2, h3, h4, h5, h6):not(:where(.not-prose, .not-prose *))
+    + :where(*):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 0.5em;
+  }
+  /* Last among the spacing rules, so a heading that opens the prose sits flush too. */
+  & > :where(:first-child) {
+    margin-top: 0;
+  }
+
+  & :where(ul):not(:where(.not-prose, .not-prose *)) {
+    list-style: disc;
+    padding-inline-start: 1.5em;
+  }
+  & :where(ol):not(:where(.not-prose, .not-prose *)) {
+    list-style: decimal;
+    padding-inline-start: 1.5em;
+  }
+  & :where(li + li, li > ul, li > ol):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 0.25em;
+  }
+  & :where(li):not(:where(.not-prose, .not-prose *))::marker {
+    color: var(--color-subtle);
+  }
+
+  /* Link's `primary` look, since prose is exactly where that variant is meant to be used. */
+  & :where(a):not(:where(.not-prose, .not-prose *)) {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-decoration-color: color-mix(
+      in srgb,
+      var(--color-link) 40%,
+      transparent
+    );
+    text-underline-offset: 2px;
+    transition: color var(--duration-fast) ease;
+  }
+  & :where(a:hover):not(:where(.not-prose, .not-prose *)) {
+    color: var(--color-link-hover);
+    text-decoration-color: currentColor;
+  }
+
+  & :where(blockquote):not(:where(.not-prose, .not-prose *)) {
+    border-inline-start: 3px solid var(--color-border-strong);
+    padding-inline-start: 1em;
+    color: var(--color-muted);
+  }
+
+  & :where(pre):not(:where(.not-prose, .not-prose *)) {
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-inset);
+    padding: 0.875em 1em;
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    line-height: 1.6;
+  }
+
+  & :where(img, video):not(:where(.not-prose, .not-prose *)) {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+  }
+  & :where(figcaption):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 0.5em;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  & :where(table):not(:where(.not-prose, .not-prose *)) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375em;
+  }
+  & :where(th, td):not(:where(.not-prose, .not-prose *)) {
+    border-bottom: 1px solid var(--color-border);
+    padding: 0.5em 0.75em;
+    text-align: start;
+  }
+  & :where(th):not(:where(.not-prose, .not-prose *)) {
+    border-bottom-color: var(--color-border-strong);
+    font-weight: var(--font-weight-semibold, 600);
+    color: var(--color-heading);
+  }
+
+  & > :where(hr) {
+    margin-block: 2em;
+  }
+}

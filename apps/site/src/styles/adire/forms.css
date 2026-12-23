@@ -1,0 +1,247 @@
+/* --- Forms ---
+   Native controls themed to the tokens, so a bare <input type="checkbox"> or
+   <progress> is on-brand before any component exists. Components refine these;
+   they never replace the native semantics. Checkboxes/radios stay native
+   (accent-color in base.css drives their checked/active states) because the
+   browser auto-contrasts the checkmark per theme and keeps indeterminate,
+   forced-colors, and print behavior — appearance:none would forfeit all that. */
+
+/* Shared by every theme: inline, so it reads each theme's own danger-soft in light and dark. */
+@theme inline {
+  --shadow-focus-danger: 0 0 0 3px var(--color-danger-soft);
+  /* Never under 16px: iOS Safari zooms into any field set smaller when it takes focus. */
+  --text-control: max(1rem, var(--text-base));
+  --text-control--line-height: var(--text-base--line-height);
+}
+
+@layer base {
+  /* Any unavailable control dims the same way; the cursor comes from base.css.
+	   aria-disabled is here too, for a field that stays focusable mid-request. */
+  input:disabled,
+  select:disabled,
+  button[data-slot="select"]:disabled,
+  textarea:disabled,
+  input[aria-disabled="true"],
+  select[aria-disabled="true"],
+  button[data-slot="select"][aria-disabled="true"],
+  textarea[aria-disabled="true"] {
+    opacity: 0.5;
+  }
+
+  /* Text fields — a bare input looks designed: token border, comfortable
+	   padding, hover feedback, and a soft focus ring replacing the generic
+	   outline. :where() keeps specificity at zero so the Input component and
+	   utilities override cleanly. */
+  input:where(
+    :not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="file"],
+      [type="button"],
+      [type="submit"],
+      [type="reset"],
+      [type="color"]
+    )
+  ),
+  select,
+  /* Select's field is a button, so it takes the same field look as a native select. */
+  button[data-slot="select"],
+  textarea {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    /* See-through: a solid fill vanishes on any surface that matches it. */
+    background: var(--color-field);
+    transition:
+      border-color var(--duration-fast) ease,
+      box-shadow var(--duration-fast) ease;
+  }
+
+  input:where(
+      :not([type="checkbox"], [type="radio"], [type="range"], [type="file"])
+    ):hover:not(:disabled, :focus, :read-only),
+  select:hover:not(:disabled, :focus),
+  button[data-slot="select"]:hover:not(
+      :disabled,
+      :focus,
+      [aria-disabled="true"]
+    ),
+  textarea:hover:not(:disabled, :focus, :read-only) {
+    border-color: var(--color-accent);
+  }
+
+  /* Read-only is set, not off: still focusable and selectable, but filled so it
+	   doesn't pass for a field waiting for input, and no hover invites typing. */
+  input:where(
+      :not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="file"],
+        [type="button"],
+        [type="submit"],
+        [type="reset"],
+        [type="color"]
+      )
+    ):read-only:not(:disabled),
+  textarea:read-only:not(:disabled) {
+    background: var(--color-bg-subtle);
+  }
+
+  input:where(
+      :not([type="checkbox"], [type="radio"], [type="range"], [type="file"])
+    ):focus,
+  select:focus,
+  button[data-slot="select"]:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 3px var(--color-accent-soft);
+  }
+
+  /* Checkboxes and radios — sized and aligned; color comes from accent-color.
+	   Hover gets a soft halo (box-shadow paints outside the native drawing, so
+	   it works without redrawing the control). */
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+    vertical-align: middle;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: box-shadow var(--duration-fast) ease;
+  }
+
+  input[type="radio"] {
+    border-radius: 50%;
+  }
+
+  input[type="checkbox"]:hover:not(:disabled),
+  input[type="radio"]:hover:not(:disabled) {
+    box-shadow: 0 0 0 3px var(--color-accent-soft);
+  }
+
+  /* Range — accent-color themes the thumb; the track needs doing by hand. */
+  input[type="range"] {
+    appearance: none;
+    height: 1.25rem;
+    background: transparent;
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 0.375rem;
+    border-radius: calc(infinity * 1px);
+    background: var(--color-accent-soft);
+  }
+
+  input[type="range"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: -0.375rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+    border: none;
+    transition:
+      background-color var(--duration-fast) ease,
+      box-shadow var(--duration-fast) ease;
+  }
+
+  input[type="range"]:hover:not(:disabled)::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px var(--color-accent-soft);
+  }
+
+  input[type="range"]:active::-webkit-slider-thumb {
+    background: var(--color-accent-strong);
+  }
+
+  input[type="range"]::-moz-range-track {
+    height: 0.375rem;
+    border-radius: calc(infinity * 1px);
+    background: var(--color-accent-soft);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+    border: none;
+    transition:
+      background-color var(--duration-fast) ease,
+      box-shadow var(--duration-fast) ease;
+  }
+
+  input[type="range"]:hover:not(:disabled)::-moz-range-thumb {
+    box-shadow: 0 0 0 4px var(--color-accent-soft);
+  }
+
+  input[type="range"]:active::-moz-range-thumb {
+    background: var(--color-accent-strong);
+  }
+
+  /* Progress — token track and brand fill. */
+  progress {
+    appearance: none;
+    height: 0.5rem;
+    border: none;
+    border-radius: calc(infinity * 1px);
+    overflow: hidden;
+    background: var(--color-accent-soft);
+  }
+
+  progress::-webkit-progress-bar {
+    background: var(--color-accent-soft);
+    border-radius: calc(infinity * 1px);
+  }
+
+  progress::-webkit-progress-value {
+    background: var(--color-accent);
+    border-radius: calc(infinity * 1px);
+    transition: width var(--duration-slow) var(--ease-out-expo);
+  }
+
+  progress::-moz-progress-bar {
+    background: var(--color-accent);
+    border-radius: calc(infinity * 1px);
+  }
+
+  /* Meter — status-colored by the browser's optimum buckets; theme the track. */
+  meter {
+    background: var(--color-accent-soft);
+    border-radius: calc(infinity * 1px);
+  }
+
+  /* The file input's button reads as a quiet secondary button. */
+  ::file-selector-button {
+    font: inherit;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    border: none;
+    border-radius: var(--radius-2xl);
+    padding: 0.375rem 0.875rem;
+    margin-inline-end: 0.75rem;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) ease;
+  }
+
+  ::file-selector-button:hover {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  ::file-selector-button:active {
+    background: var(--color-accent-strong);
+    color: var(--color-on-accent);
+  }
+
+  input[type="file"]:disabled::file-selector-button {
+    cursor: not-allowed;
+  }
+}
