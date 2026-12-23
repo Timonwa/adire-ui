@@ -6,12 +6,14 @@ The CLI is published on npm as `adire` and installs from `https://raw.githubuser
 
 ## Commands
 
-The repo is a pnpm 11 workspace (pinned through Corepack) on Node 22 or later, with three packages: the registry in `packages/registry/` (`adire-ui`), the CLI in `packages/cli/` (`adire`) and Storybook in `apps/storybook/` (`@adire/storybook`). Each has a short `AGENTS.md` with its own commands and tests; the rules are all here. The root commands run each package's scripts through Turborepo (`turbo.json`), in dependency order and cached, so a repeat run with nothing changed is instant. Run these from the root:
+The repo is a pnpm 11 workspace (pinned through Corepack) on Node 22 or later, with these packages: the registry in `packages/registry/` (`adire-ui`), the CLI in `packages/cli/` (`adire`), the logo and icon in `packages/brand/` (`@adire/brand`), the shared tsconfig presets in `packages/typescript-config/` (`@adire/typescript-config`), Storybook in `apps/storybook/` (`@adire/storybook`) and the website in `apps/site/` (`@adire/site`). Each has a short `AGENTS.md` with its own commands and tests; the rules are all here. The root commands run each package's scripts through Turborepo (`turbo.json`), in dependency order and cached, so a repeat run with nothing changed is instant. Run these from the root:
 
 ```bash
 pnpm install          # install dependencies
 pnpm storybook        # every component and story at localhost:6006
-pnpm build            # the CLI, then the registry: themes, tokens, theme variables, r/ and r/firebase/
+pnpm dev:site         # the website at localhost:3000
+pnpm build            # the CLI, then the registry: themes, tokens, theme variables, r/ and r/firebase/; then the website's static export
+pnpm lint             # ESLint in the website
 pnpm typecheck        # tsc in every package
 pnpm check:format     # Prettier check; pnpm format writes
 pnpm check:css        # compile index.css and every theme with Tailwind
@@ -19,6 +21,7 @@ pnpm check:theme      # every theme declares every variable (adire check theme)
 pnpm check:contrast   # every theme's color pairs pass WCAG AA (adire check contrast)
 pnpm test             # every package's Vitest projects: cli, integrity, storybook, unit, storybook-styles
 pnpm serve:registry   # serve packages/registry/r at http://127.0.0.1:8765/r to test local changes
+pnpm generate:brand   # render the logo and icon rasters from packages/brand/svg
 pnpm changeset        # add a release note for this change
 pnpm verify           # every check above, the build, then the tests
 ```
@@ -43,6 +46,9 @@ packages/registry/        the library, package adire-ui
   app.css                 a stand-in app stylesheet for pnpm check:css
   r/, tokens/             written by pnpm build
 packages/cli/             the adire CLI: TypeScript, no runtime dependencies
+packages/brand/           the logo and icon: authored SVGs, rasters rendered from them, AdireLogo
+packages/typescript-config/ the tsconfig presets every package extends, with the registry's import paths
+apps/site/                the website: Next.js, exported as static files, with Adire installed by its own CLI
 apps/storybook/           Storybook: .storybook/ config, the Foundations pages, browser tests and coverage
 docs/                     user guides, starting at docs/index.md
 scripts/                  repo tools: release.mjs, seed-labels.mjs
@@ -52,7 +58,7 @@ _private/                 gitignored notes and the install-test starters
 
 - The tiers are `base/` and `components/`. They stay separate in the repo, at install, in imports, in Storybook and in the docs. The names `blocks` (page sections) and `templates` (whole pages) are kept for later tiers.
 - A file installs by its manifest path's folder (`targetFor` in `packages/cli/src/install.ts`): `src/base/` to `<ui>/base/`, `src/components/` to `<ui>/components/`, `src/lib/` to `<lib>/utils/`, and `src/css/` to an `adire/` folder beside the app's stylesheet. Manifest paths are relative to `packages/registry/`. `adire.json` holds the app's folders and aliases.
-- Registry code imports `@/ui/…` and `@/lib/utils/…`; the CLI rewrites them to the app's aliases, and `packages/registry/tsconfig.json` maps them to `src/` here.
+- Registry code imports `@/ui/…` and `@/lib/utils/…`; the CLI rewrites them to the app's aliases, and `packages/typescript-config/registry.json` maps them to `packages/registry/src/` for the registry and Storybook. A preset is extended as one chain (`registry.json` and `nextjs.json` each extend `react.json`), because Next's bundler ignores an `extends` array.
 - `adire init` copies `adire-mode.js` into the public folder of an app rendered only in the browser; server-rendered apps use `ThemeScript`.
 - Files are kebab-case and flat in their tier. A `.test.ts` sits beside a component only when it has logic to test.
 
@@ -76,6 +82,7 @@ The project skills in `.claude/skills/` carry the detail behind these rules. Ope
 ## Code
 
 - TypeScript is strict with `noUncheckedIndexedAccess`, so the code passes the strictest setting an app might use. Prettier runs with its defaults.
+- A dependency more than one package uses is versioned once in the `catalog` in `pnpm-workspace.yaml`, and each package writes `"catalog:"`.
 - Adire works in any React setup: Next.js, React Router, Vite, TanStack Router or a custom one. In code, comments, registry descriptions and docs, a framework appears only as one example beside the general case.
 - Components are server-safe. Add `"use client"` only for hooks, context, browser APIs or an always-rendered event handler. Leave it off where a server page passes a function prop, such as `Pagination`'s `href`.
 - Every component takes a `ref`. Export every type an exported component, prop type or function uses.
@@ -106,7 +113,7 @@ These are Adire's naming decisions.
 ## Styling and themes
 
 - Style with theme tokens through utilities (`bg-accent`, `rounded-md`), never raw values. Write class names out in full, since `` `rounded-${size}` `` compiles to nothing; a class map used by more than one component goes in `packages/registry/src/lib/scales.ts`.
-- A theme is a style plus colors and fonts. In `packages/registry/`, a style is a file in `styles/`; a theme's colors and fonts are a file in `themes/`, which names its style on its first line (`/* @style soft */`) and holds two placeholders, and `scripts/build-themes.mjs` writes each style's `@theme` and `:root` blocks into them, marked `Style: <Name>`, to build `src/css/themes/`. `default.css` is the default theme (the Soft style in grays), what `init` installs and Storybook shows, and the starting point for a new theme. Each theme declares every variable in `src/css/theme-variables.json`, which `pnpm build` writes.
+- A theme is a style plus colors and fonts. In `packages/registry/`, a style is a file in `styles/`; a theme's colors and fonts are a file in `themes/`, which names its style on its first line (`/* @style soft */`) and holds two placeholders, and `scripts/build-themes.mjs` writes each style's `@theme` and `:root` blocks into them, marked `Style: <Name>`, to build `src/css/themes/`. `default.css` is the default theme (the Soft style in cyan, yellow and slate), what `init` installs and Storybook shows, and the starting point for a new theme. Each theme declares every variable in `src/css/theme-variables.json`, which `pnpm build` writes.
 - Modes are attribute-based (`data-mode`), set before first paint by `ThemeScript` or `adire-mode.js`. Each theme writes them as selector blocks: a dark block and its system-dark copy, and the same pair for high contrast.
 - Don't convert the themes to `light-dark()`: it was ruled out on 21 December 2026 because Tailwind v4 supports older browsers than `light-dark()` does. The data and when to revisit are in #9.
 - Themes load no fonts; apps bring their own through `--font-family`.
@@ -135,7 +142,7 @@ These are Adire's naming decisions.
 
 - Use American English everywhere: docs, story copy, default labels, comments and identifiers (color, gray, behavior, center).
 - Story and doc copy comes from the world of adire cloth: dyers, patterns, markets. Use sentence case, plain and direct, with no marketing adjectives.
-- Never mention other component libraries. Adire is described by what it does.
+- Never mention other component libraries. Adire is described by what it does, in plain words, in `FEATURES.md`; update it in the same change as a feature it describes.
 - Never name the owner's private or client projects in code, commits, PRs or docs; write "projects that test Adire".
 - Writing a file from scratch starts from a blank page, with the current file only as context; updating a file keeps what's still true and fixes the rest. Lead with what the reader needs, keep sentences short, and verify every command, prop and path against the code.
 - Write docs that stay true: no counts of things that grow, no hand-kept list of what a command already shows, no sample output with numbers that change, and no words that expire ("currently", "yet", "for now"). State a rule so it holds after the next release.
@@ -153,7 +160,8 @@ These are Adire's naming decisions.
 - PR titles are Conventional Commits (`pr-title.yml`); bodies follow `.github/pull_request_template.md`. CI (`ci.yml`) runs `verify`, the committed-build check and the CLI tests on Windows.
 - Merge with a merge commit, `gh pr merge <n> --merge`, once CI passes and the branch is done. Never squash or rebase.
 - On `main`, `release.yml` opens a "chore(release): version packages" PR from the pending changesets. Merging it versions `adire-ui` (private, tagged `adire-ui@x.y.z`) and `adire` (published to npm through Trusted Publishing) separately. The version PR rebuilds `r/`, so the registry's index records the new `adire-ui` version, and a new `adire-ui` version moves the `release` branch to that commit. There are no per-release registry folders; from 1.0, each major gets its own. `scripts/release.mjs` publishes nothing while the CLI is still 0.0.0, so no push to `main` publishes before the first version PR merges.
-- Vercel builds Storybook from `vercel.json` into `apps/storybook/storybook-static`. Its `ignoreCommand` skips the build when a commit touches none of `packages/registry`, `apps/storybook`, `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` or `vercel.json`; add a path there when Storybook starts reading it.
+- When `release` moves, `release.yml` posts to the `VERCEL_SITE_DEPLOY_HOOK` secret (skipped while it's unset), so the website rebuilds and its demos show the new release.
+- Vercel builds Storybook from `vercel.json` into `apps/storybook/storybook-static`. Its `ignoreCommand` skips the build when a commit touches none of `packages/registry`, `packages/brand`, `apps/storybook`, `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` or `vercel.json`; add a path there when Storybook starts reading it.
 - To test a local change in an app, run `pnpm serve:registry` and point the CLI at it with `ADIRE_REGISTRY=http://127.0.0.1:8765/r` or `--registry`. Copy a starter from `_private/install-tests/real/` and test on the copy.
 
 ## Never

@@ -103,7 +103,7 @@ Write story copy in the world of adire cloth: dyers, patterns, markets. `package
 
 ## Change a theme
 
-Each theme is built from a style in `packages/registry/styles/` (corners, spacing, type, depth, motion) and the theme's colors and fonts in `packages/registry/themes/`, which names its style on its first line. `pnpm build` writes the result to `packages/registry/src/css/themes/`; edit the sources, not the built files. Each theme declares every variable, with light, dark and high-contrast blocks, so a new variable goes into every theme. `packages/registry/themes/default.css` (the default theme: the Soft style in grays) is the starting point for a new theme, and its header describes the file's shape. A new theme also needs a `theme-<name>` item in `packages/registry/registry.json`.
+Each theme is built from a style in `packages/registry/styles/` (corners, spacing, type, depth, motion) and the theme's colors and fonts in `packages/registry/themes/`, which names its style on its first line. `pnpm build` writes the result to `packages/registry/src/css/themes/`; edit the sources, not the built files. Each theme declares every variable, with light, dark and high-contrast blocks, so a new variable goes into every theme. `packages/registry/themes/default.css` (the default theme: the Soft style in cyan, yellow and slate) is the starting point for a new theme, and its header describes the file's shape. A new theme also needs a `theme-<name>` item in `packages/registry/registry.json`.
 
 After a theme change, run `pnpm build` to regenerate the variable list and the tokens, then `pnpm verify`. `pnpm check:theme` and `pnpm check:contrast` run the same `adire check` that apps run on their own themes.
 

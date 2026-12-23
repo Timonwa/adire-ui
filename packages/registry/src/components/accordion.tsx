@@ -10,79 +10,123 @@ export type AccordionRadius = Radius;
 export type AccordionHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 /* Same variant × tone language as Badge and Card — a panel is read, not pressed,
-   so it gets the three passive variants. */
+   so it gets the three passive variants. A closed item is only its header, which is
+   pressed, so it takes Button's hover for the same variant; an open one takes none, so
+   the hover can't flicker off as the pointer moves from the header into the text. */
 const VARIANTS: Record<
   AccordionVariant,
   Record<AccordionTone, { panel: string; summary: string }>
 > = {
   solid: {
-    primary: { panel: "bg-accent text-on-accent", summary: "text-on-accent" },
+    primary: {
+      panel:
+        "bg-accent text-on-accent not-open:has-[>summary:hover]:bg-accent-strong",
+      summary: "text-on-accent",
+    },
     secondary: {
-      panel: "bg-secondary text-on-secondary",
+      panel:
+        "bg-secondary text-on-secondary not-open:has-[>summary:hover]:bg-secondary-strong",
       summary: "text-on-secondary",
     },
     neutral: {
-      panel: "bg-neutral-tone text-on-neutral",
+      panel:
+        "bg-neutral-tone text-on-neutral not-open:has-[>summary:hover]:bg-neutral-strong",
       summary: "text-on-neutral",
     },
     success: {
-      panel: "bg-success text-on-success",
+      panel:
+        "bg-success text-on-success not-open:has-[>summary:hover]:bg-success-strong",
       summary: "text-on-success",
     },
     warning: {
-      panel: "bg-warning text-on-warning",
+      panel:
+        "bg-warning text-on-warning not-open:has-[>summary:hover]:bg-warning-strong",
       summary: "text-on-warning",
     },
-    danger: { panel: "bg-danger text-on-danger", summary: "text-on-danger" },
-    info: { panel: "bg-info text-on-info", summary: "text-on-info" },
+    danger: {
+      panel:
+        "bg-danger text-on-danger not-open:has-[>summary:hover]:bg-danger-strong",
+      summary: "text-on-danger",
+    },
+    info: {
+      panel:
+        "bg-info text-on-info not-open:has-[>summary:hover]:bg-info-strong",
+      summary: "text-on-info",
+    },
   },
   soft: {
     primary: {
-      panel: "bg-accent-soft text-text",
+      panel:
+        "bg-accent-soft text-text not-open:has-[>summary:hover]:bg-accent-soft-hover",
       summary: "text-accent-text",
     },
     secondary: {
-      panel: "bg-secondary-soft text-text",
-      summary: "text-secondary-text",
-    },
-    neutral: { panel: "bg-neutral-soft text-text", summary: "text-text" },
-    success: {
-      panel: "bg-success-soft text-text",
-      summary: "text-success-text",
-    },
-    warning: {
-      panel: "bg-warning-soft text-text",
-      summary: "text-warning-text",
-    },
-    danger: { panel: "bg-danger-soft text-text", summary: "text-danger-text" },
-    info: { panel: "bg-info-soft text-text", summary: "text-info-text" },
-  },
-  outline: {
-    primary: {
-      panel: "border border-accent text-text",
-      summary: "text-accent-text",
-    },
-    secondary: {
-      panel: "border border-secondary text-text",
+      panel:
+        "bg-secondary-soft text-text not-open:has-[>summary:hover]:bg-secondary-soft-hover",
       summary: "text-secondary-text",
     },
     neutral: {
-      panel: "border border-border-strong text-text",
+      panel:
+        "bg-neutral-soft text-text not-open:has-[>summary:hover]:bg-neutral-soft-hover",
       summary: "text-text",
     },
     success: {
-      panel: "border border-success text-text",
+      panel:
+        "bg-success-soft text-text not-open:has-[>summary:hover]:bg-success-soft-hover",
       summary: "text-success-text",
     },
     warning: {
-      panel: "border border-warning-border text-text",
+      panel:
+        "bg-warning-soft text-text not-open:has-[>summary:hover]:bg-warning-soft-hover",
       summary: "text-warning-text",
     },
     danger: {
-      panel: "border border-danger text-text",
+      panel:
+        "bg-danger-soft text-text not-open:has-[>summary:hover]:bg-danger-soft-hover",
       summary: "text-danger-text",
     },
-    info: { panel: "border border-info text-text", summary: "text-info-text" },
+    info: {
+      panel:
+        "bg-info-soft text-text not-open:has-[>summary:hover]:bg-info-soft-hover",
+      summary: "text-info-text",
+    },
+  },
+  outline: {
+    primary: {
+      panel:
+        "border border-accent text-text not-open:has-[>summary:hover]:bg-accent-soft",
+      summary: "text-accent-text",
+    },
+    secondary: {
+      panel:
+        "border border-secondary text-text not-open:has-[>summary:hover]:bg-secondary-soft",
+      summary: "text-secondary-text",
+    },
+    neutral: {
+      panel:
+        "border border-border-strong text-text not-open:has-[>summary:hover]:bg-neutral-soft",
+      summary: "text-text",
+    },
+    success: {
+      panel:
+        "border border-success text-text not-open:has-[>summary:hover]:bg-success-soft",
+      summary: "text-success-text",
+    },
+    warning: {
+      panel:
+        "border border-warning-border text-text not-open:has-[>summary:hover]:bg-warning-soft",
+      summary: "text-warning-text",
+    },
+    danger: {
+      panel:
+        "border border-danger text-text not-open:has-[>summary:hover]:bg-danger-soft",
+      summary: "text-danger-text",
+    },
+    info: {
+      panel:
+        "border border-info text-text not-open:has-[>summary:hover]:bg-info-soft",
+      summary: "text-info-text",
+    },
   },
 };
 
@@ -178,7 +222,7 @@ export function AccordionItem({
       name={name}
       open={defaultOpen}
       className={cn(
-        "group details-reveal overflow-hidden",
+        "group details-reveal overflow-hidden transition-colors duration-fast",
         /* Ring on the panel, not the summary: overflow-hidden would crop a
 				   ring drawn inside it to a sliver. */
         "has-[>summary:focus-visible]:outline-2 has-[>summary:focus-visible]:outline-offset-2 has-[>summary:focus-visible]:outline-border-focus",

@@ -7,7 +7,7 @@ description: Change Adire's CLI (packages/cli/, the npm package adire) and test 
 
 The CLI is its own package in `packages/cli/`: TypeScript with no runtime dependencies. `packages/cli/README.md` documents its commands for users.
 
-**Find the code** in `packages/cli/src/`. `index.ts` parses arguments, and each command has a file (`init.ts`, `add.ts`, `remove.ts`, `theme.ts`, `check.ts`, `build.ts`, and `status.ts` for `list` and `diff`). `detect.ts` reads the project; `setup.ts` adds Tailwind, React or an import alias. `install.ts` places files and rewrites imports; `stylesheet.ts` and `dark-mode.ts` edit the app's own files. `registry.ts` fetches items, and `config.ts` reads and writes `adire.json`.
+**Find the code** in `packages/cli/src/`. `index.ts` parses arguments, and each command has a file (`init.ts`, `add.ts`, `remove.ts`, `theme.ts`, `check.ts`, `build.ts`, and `status.ts` for `list` and `diff`). `contrast.ts` holds the contrast check's pure parts, which the website imports, so it takes no Node imports. `detect.ts` reads the project; `setup.ts` adds Tailwind, React or an import alias. `install.ts` places files and rewrites imports; `stylesheet.ts` and `dark-mode.ts` edit the app's own files. `registry.ts` fetches items, and `config.ts` reads and writes `adire.json`.
 
 **Make the change:**
 

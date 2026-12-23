@@ -1,0 +1,59 @@
+import type { ReactNode } from "react";
+import type { Heading } from "@/lib/types";
+import { AiToolCard } from "@/ui/blocks/AiToolCard";
+import { OnThisPage } from "@/ui/blocks/OnThisPage";
+import { PageBar } from "@/ui/blocks/PageBar";
+
+export interface DocsPageProps {
+  /** The sidebar group the page belongs to, shown in the phone's bar. */
+  groupTitle: string;
+  headings: Heading[];
+  /** Search's grouping for the page: its section, and the group shown beside a result. */
+  searchSection: "Docs" | "Components" | "Guides";
+  searchGroup?: string;
+  /** Wide, with no On this page, for a page that is a grid rather than reading. */
+  full?: boolean;
+  children: ReactNode;
+}
+
+/** A docs page's frame, as Fumadocs' DocsPage: the phone's bar, the article, and On this page beside it. */
+export function DocsPage({
+  groupTitle,
+  headings,
+  searchSection,
+  searchGroup,
+  full = false,
+  children,
+}: DocsPageProps) {
+  return (
+    <>
+      <PageBar groupTitle={groupTitle} headings={headings} />
+      <div className="mx-auto flex max-w-[80rem] justify-center gap-10 px-5 py-8 sm:px-10 lg:px-16 lg:py-12">
+        <article
+          data-pagefind-body
+          className={full ? "min-w-0 flex-1" : "min-w-0 max-w-[46rem] flex-1"}
+        >
+          {/* What search groups a result under; hidden from the page itself. */}
+          <span hidden data-pagefind-filter="section">
+            {searchSection}
+          </span>
+          {searchGroup && (
+            <span hidden data-pagefind-filter="group">
+              {searchGroup}
+            </span>
+          )}
+          {children}
+        </article>
+        {!full && (
+          <aside
+            data-pagefind-ignore
+            className="sticky top-28 hidden w-60 shrink-0 self-start xl:flex xl:flex-col xl:gap-8"
+          >
+            <OnThisPage headings={headings} />
+            <AiToolCard />
+          </aside>
+        )}
+      </div>
+    </>
+  );
+}

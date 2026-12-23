@@ -15,7 +15,7 @@ AGENTS.md holds the rules (Naming, and Styling and themes). Edit `packages/regis
 2. When the token carries text, a border or a solid label, add it to both `prefers-contrast: more` blocks too.
 3. Point roles at ramp steps (`var(--color-base-700)`) or mixes of them, as the existing roles do, and leave the values derived from the seeds computed.
 4. When components need a utility class for it, map it in `@theme inline` (`--color-accent-text: var(--accent-text)`).
-5. When it's a text and background pair people read, add it to `PAIRS` in `packages/cli/src/check.ts` so `adire check contrast` tests it.
+5. When it's a text and background pair people read, add it to `PAIRS` in `packages/cli/src/contrast.ts` so `adire check contrast` tests it.
 
 **Add a theme.** Copy `packages/registry/themes/default.css` to `<name>.css`, set its `/* @style <style> */` line, then:
 

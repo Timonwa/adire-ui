@@ -352,8 +352,9 @@ export function Select({
   };
 
   /* Typeahead: printable keys find the next label that starts with what has been typed. */
-  const findTyped = (key: string) => {
-    const now = Date.now();
+  /* Timed by the key event's own timeStamp: Date.now() in a handler reads as impure to
+     React's purity lint, and the event already carries the time. */
+  const findTyped = (key: string, now: number) => {
     typed.current.query =
       now - typed.current.at > 700
         ? key.toLowerCase()
@@ -383,7 +384,7 @@ export function Select({
         event.preventDefault();
         openAt(event.key === "Home" ? firstEnabled() : lastEnabled());
       } else if (printable) {
-        const match = findTyped(event.key);
+        const match = findTyped(event.key, event.timeStamp);
         if (match !== -1) openAt(match);
       }
       return;
@@ -421,7 +422,7 @@ export function Select({
         break;
       default: {
         if (!printable) return;
-        const match = findTyped(event.key);
+        const match = findTyped(event.key, event.timeStamp);
         if (match !== -1) setActiveIndex(match);
       }
     }

@@ -1,0 +1,63 @@
+import "server-only";
+import { cache } from "react";
+import * as runtime from "react/jsx-runtime";
+import type { MDXContent } from "mdx/types";
+import { evaluate } from "@mdx-js/mdx";
+import rehypeShiki from "@shikijs/rehype";
+import rehypeSlug from "rehype-slug";
+import remarkGfm from "remark-gfm";
+import { createCssVariablesTheme, type ShikiTransformer } from "shiki";
+import { CODE_THEME_OPTIONS } from "@/lib/config";
+
+/* "{2,4-6}" in a fence's meta, as the lines to highlight. */
+function linesFrom(meta: string): Set<number> {
+  const ranges = meta.match(/\{([\d,\s-]+)\}/)?.[1] ?? "";
+  const lines = new Set<number>();
+  for (const part of ranges.split(",")) {
+    const [start = "", end = start] = part.trim().split("-");
+    for (let line = Number(start); line <= Number(end); line += 1)
+      lines.add(line);
+  }
+  return lines;
+}
+
+/* The fence's meta, as Fumadocs reads it: `title="src/app/globals.css"` names the file and
+   `{2}` highlights lines, so content needs no component for either. */
+const fenceMeta: ShikiTransformer = {
+  name: "adire:fence-meta",
+  pre(node) {
+    const meta = this.options.meta?.__raw ?? "";
+    node.properties["data-language"] = this.options.lang;
+    const title = meta.match(/title="([^"]+)"/)?.[1];
+    if (title) node.properties["data-title"] = title;
+  },
+  line(node, line) {
+    if (linesFrom(this.options.meta?.__raw ?? "").has(line))
+      this.addClassToHast(node, "highlighted");
+  },
+};
+
+/**
+ * One docs page's MDX, compiled here rather than by the bundler, as Fumadocs does: the
+ * bundler can only pass plain options to the compiler, so plugins with functions (the fence
+ * meta above) would be out of reach. Content therefore can't import anything; every
+ * component comes from the map the page renders it with.
+ */
+export const compileMdx = cache(async (source: string): Promise<MDXContent> => {
+  const { default: Content } = await evaluate(source, {
+    ...runtime,
+    remarkPlugins: [remarkGfm],
+    rehypePlugins: [
+      rehypeSlug,
+      [
+        rehypeShiki,
+        {
+          theme: createCssVariablesTheme(CODE_THEME_OPTIONS),
+          addLanguageClass: true,
+          transformers: [fenceMeta],
+        },
+      ],
+    ],
+  });
+  return Content;
+});

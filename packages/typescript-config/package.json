@@ -1,0 +1,6 @@
+{
+  "name": "@adire/typescript-config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The workspace's shared tsconfig presets, and the paths that point registry imports at packages/registry/src."
+}

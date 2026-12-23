@@ -1,0 +1,175 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, fn, userEvent, within } from "storybook/test";
+import { NativeSelect } from "@/ui/base/native-select";
+import { SIZES } from "@/lib/utils/scales";
+
+const meta = {
+  title: "Base/Forms/NativeSelect",
+  component: NativeSelect,
+  args: {
+    label: "Workshop city",
+    placeholder: "Choose a city…",
+    size: "md",
+    onChange: fn(),
+    children: (
+      <>
+        <option value="lagos">Lagos</option>
+        <option value="abuja">Abuja</option>
+        <option value="ibadan">Ibadan</option>
+      </>
+    ),
+  },
+  argTypes: {
+    label: {
+      control: "text",
+      description: "Visible label; omit + aria-label for bare fields",
+    },
+    description: { control: "text", description: "Muted helper line" },
+    error: {
+      control: "text",
+      description: "Error message — aria-invalid + danger styling",
+    },
+    placeholder: {
+      control: "text",
+      description: "Disabled empty first option",
+    },
+    size: {
+      control: "select",
+      options: [...SIZES],
+      description: "Field height (matches the Input/Button ladder)",
+    },
+    required: { control: "boolean" },
+    disabled: { control: "boolean" },
+    loading: {
+      control: "boolean",
+      description: "Options still arriving — disabled + spinner",
+    },
+  },
+} satisfies Meta<typeof NativeSelect>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/**
+ * The native select: the platform's own menu, which on a phone means the system
+ * picker.
+ */
+export const Default: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Workshop city" });
+    await userEvent.selectOptions(field, "abuja");
+    await expect(field).toHaveValue("abuja");
+    await expect(args.onChange).toHaveBeenCalled();
+  },
+};
+
+/** Guidance that is not an error, wired as a description so the name stays the label. */
+export const WithDescription: Story = {
+  args: { description: "Where you'll attend the workshop." },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("combobox", { name: "Workshop city" }),
+    ).toHaveAccessibleDescription("Where you'll attend the workshop.");
+  },
+};
+
+/** The message is announced and the control is marked invalid. */
+export const WithError: Story = {
+  args: { error: "Pick a city to continue." },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Workshop city" });
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription("Pick a city to continue.");
+  },
+};
+
+/** Grouped options — native optgroup works untouched. */
+export const Grouped: Story = {
+  args: {
+    label: "Reviewer",
+    placeholder: "Assign to…",
+    children: (
+      <>
+        <optgroup label="Dyers">
+          <option value="ada">Ada</option>
+          <option value="grace">Grace</option>
+        </optgroup>
+        <optgroup label="Curators">
+          <option value="alan">Alan</option>
+          <option value="kat">Katherine</option>
+        </optgroup>
+      </>
+    ),
+  },
+};
+
+/**
+ * Required on the control, with the asterisk as the visual echo. Pair it with a
+ * placeholder option that has an empty value, or the first real option counts as chosen.
+ */
+export const Required: Story = {
+  args: { required: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("combobox", { name: /Workshop city/ }),
+    ).toBeRequired();
+  },
+};
+
+/**
+ * Heights from the shared field ladder, so a select and an input at the same step
+ * match.
+ */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem", maxWidth: "20rem" }}>
+      {SIZES.map((size) => (
+        <NativeSelect {...args} key={size} size={size} label={`Size ${size}`} />
+      ))}
+    </div>
+  ),
+};
+
+/** Options still arriving — disabled, spinner in place of the chevron. */
+export const Loading: Story = {
+  args: { loading: true, placeholder: "Loading cities…" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Workshop city" });
+    /* Keyboard users must still reach the field while its options load. */
+    await expect(field).not.toBeDisabled();
+    await expect(field).toHaveAttribute("aria-disabled", "true");
+    await expect(field).toHaveAttribute("aria-busy", "true");
+  },
+};
+
+/** Not changeable and skipped by Tab, with the current choice still readable. */
+export const Disabled: Story = {
+  args: { disabled: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("combobox", { name: "Workshop city" }),
+    ).toBeDisabled();
+  },
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behavior, setting only what that behavior needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** A native select, so Tab reaches it and the platform's own list keys apply. */
+export const KeyboardReaches: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await expect(canvas.getByRole("combobox")).toHaveFocus();
+  },
+};

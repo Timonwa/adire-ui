@@ -206,7 +206,7 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * Balanced first, as the middle, then four pairs of opposite styles, each rendering
- * the same card in the default gray colors. A theme is a style plus colors and fonts;
+ * the same card in the default theme's colors. A theme is a style plus colors and fonts;
  * the style is the part that sets corners, spacing, type, depth and motion.
  */
 export const AllStyles: Story = {

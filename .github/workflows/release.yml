@@ -58,6 +58,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+      # The website's demos render the latest release, read at build time, so a new release
+      # rebuilds the site. Skipped until the VERCEL_SITE_DEPLOY_HOOK secret is set.
+      - if: contains(steps.changesets.outputs.publishedPackages, '"adire-ui"')
+        run: |
+          if [ -z "$VERCEL_SITE_DEPLOY_HOOK" ]; then
+            echo "VERCEL_SITE_DEPLOY_HOOK isn't set, so the site isn't rebuilt."
+          else
+            curl -fsS -X POST "$VERCEL_SITE_DEPLOY_HOOK"
+          fi
+        env:
+          VERCEL_SITE_DEPLOY_HOOK: ${{ secrets.VERCEL_SITE_DEPLOY_HOOK }}
+
       # GitHub starts no workflow from a PR the workflow token opened or updated,
       # so dispatch CI on the version branch.
       - if: steps.changesets.outputs.pr-number != ''

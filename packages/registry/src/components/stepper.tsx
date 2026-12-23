@@ -1,4 +1,10 @@
-import type { ElementType, HTMLAttributes, ReactNode, Ref } from "react";
+import type {
+  ComponentProps,
+  ElementType,
+  HTMLAttributes,
+  ReactNode,
+  Ref,
+} from "react";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import { FOCUS_RING, type Size } from "@/lib/utils/scales";
@@ -420,5 +426,65 @@ export function Stepper({
     >
       {list}
     </div>
+  );
+}
+
+export type StepperListProps = ComponentProps<"ol">;
+
+/**
+ * Numbered steps that hold any content: a heading, paragraphs, code, a list. A
+ * how-to's steps rather than a flow's progress, so no step is done or current.
+ * Write `StepperItem`s inside; each numbers itself, so the list works from MDX.
+ */
+export function StepperList({ className, ...props }: StepperListProps) {
+  return (
+    <ol
+      /* list-none drops the list role in Safari; the count is what a screen reader needs. */
+      role="list"
+      data-slot="stepper-list"
+      /* A CSS counter numbers the items, so an item needs no index from its parent.
+         No utility exists for counters. */
+      className={cn("list-none ps-0 [counter-reset:stepper-item]", className)}
+      {...props}
+    />
+  );
+}
+
+export type StepperItemProps = ComponentProps<"li">;
+
+/** One step of a `StepperList`: its number in a circle, joined to the next by a rule. */
+export function StepperItem({
+  className,
+  children,
+  ...props
+}: StepperItemProps) {
+  return (
+    <li
+      data-slot="stepper-item"
+      className={cn(
+        "group/stepper-item relative mt-0 ps-11 pb-12 [counter-increment:stepper-item] last:pb-0 sm:ps-12",
+        className,
+      )}
+      {...props}
+    >
+      {/* Hidden, since the list already gives its count and position. */}
+      <span
+        aria-hidden="true"
+        data-slot="stepper-indicator"
+        className="absolute start-0 top-0 flex size-8 items-center justify-center rounded-full border border-border-strong bg-surface-raised text-sm font-semibold text-heading before:content-[counter(stepper-item)]"
+      />
+      <span
+        aria-hidden="true"
+        data-slot="stepper-separator"
+        className="absolute start-4 top-9 bottom-0 w-px bg-border group-last/stepper-item:hidden"
+      />
+      {/* The first child sits level with the number; the rest keep a steady gap. */}
+      <div
+        data-slot="stepper-content"
+        className="[&>*+*]:mt-2 [&>:first-child]:mt-0"
+      >
+        {children}
+      </div>
+    </li>
   );
 }

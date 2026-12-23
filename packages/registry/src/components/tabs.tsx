@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils/cn";
 import {
   TAB_SIZES,
   TabBadge,
-  TabLabel,
   getTabClasses,
   getTabListClasses,
   type TabsAxes,
@@ -158,7 +157,7 @@ export function Tabs({
             )}
           >
             {item.icon}
-            <TabLabel>{item.label}</TabLabel>
+            <span data-slot="tab-label">{item.label}</span>
             <TabBadge>{item.badge}</TabBadge>
           </button>
         );
@@ -182,7 +181,7 @@ export function Tabs({
           {tabList}
           <div
             data-slot="tabs-actions"
-            className="ms-auto my-1.5 flex shrink-0 items-center gap-2 self-center border-s border-border ps-3"
+            className="ms-auto my-1.5 flex shrink-0 items-center gap-2 self-center"
           >
             {actions}
           </div>

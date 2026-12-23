@@ -40,6 +40,8 @@ const preview: Preview = {
         order: [
           "Foundations",
           [
+            "Brand",
+            ["AdireLogo", "Usage", "Rules"],
             "Styles",
             "Colors",
             "Typography",

@@ -1,24 +1,5 @@
 {
-  "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "jsx": "react-jsx",
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "skipLibCheck": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "resolveJsonModule": true,
-    "paths": {
-      "@/lib/utils/cn": ["../../packages/registry/src/lib/cn.ts"],
-      "@/lib/utils/scales": ["../../packages/registry/src/lib/scales.ts"],
-      "@/lib/utils/number": ["../../packages/registry/src/lib/number.ts"],
-      "@/lib/utils/refs": ["../../packages/registry/src/lib/refs.ts"],
-      "@/ui/*": ["../../packages/registry/src/*"]
-    }
-  },
+  "extends": "@adire/typescript-config/registry.json",
   "include": [
     ".storybook/**/*.ts",
     ".storybook/**/*.tsx",

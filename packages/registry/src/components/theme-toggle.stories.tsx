@@ -31,6 +31,7 @@ const meta = {
   args: {
     variant: "segmented",
     showLabel: false,
+    showNextMode: false,
     label: "Theme",
     showGroupLabel: false,
     size: "sm",
@@ -61,6 +62,10 @@ const meta = {
     showLabel: {
       control: "boolean",
       description: "Button shape: the mode's name beside the icon",
+    },
+    showNextMode: {
+      control: "boolean",
+      description: "Button shape: shows and names the mode a press switches to",
     },
     label: { control: "text", description: "Group name for assistive tech" },
     showGroupLabel: {
@@ -192,6 +197,32 @@ export const ButtonShapeWithLabel: Story = {
       canvas.getByRole("button", { name: "Theme: Dark. Switch to System" }),
     );
     await expect(args.onModeChange).toHaveBeenCalledWith("system");
+  },
+};
+
+/**
+ * The button drawn as its action: in light mode it shows a moon and "Dark mode", and its
+ * name says "Switch to Dark mode". For a menu, where a control reads as what it does.
+ */
+export const ButtonShowingTheNextMode: Story = {
+  args: {
+    variant: "button",
+    showLabel: true,
+    showNextMode: true,
+    modes: ["light", "dark"],
+    labels: { light: "Light mode", dark: "Dark mode" },
+    mode: "light",
+    onModeChange: fn(),
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Switch to Dark mode" });
+    await expect(button).toHaveTextContent("Dark mode");
+    /* The mode in force is neither shown nor named. */
+    await expect(button).not.toHaveTextContent("Light mode");
+    await expect(button).not.toHaveAccessibleName(/Light/);
+    await userEvent.click(button);
+    await expect(args.onModeChange).toHaveBeenCalledWith("dark");
   },
 };
 

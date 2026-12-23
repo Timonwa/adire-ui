@@ -446,7 +446,9 @@ async function chooseTheme(
     "Which theme?",
     ordered.map((theme) => ({
       label:
-        theme === DEFAULT_THEME ? `${theme} (the Soft style in grays)` : theme,
+        theme === DEFAULT_THEME
+          ? `${theme} (the Soft style in cyan, yellow and slate)`
+          : theme,
       value: theme,
     })),
     0,

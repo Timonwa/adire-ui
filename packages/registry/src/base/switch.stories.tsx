@@ -194,8 +194,8 @@ export const KeyboardToggles: Story = {
 };
 
 /**
- * Off is an outline on a faint fill and on is a solid fill, so the state reads at a
- * glance in any theme, not only by comparing hues.
+ * Off is a gray track and on is the tone's, and the thumb moves to the other side, so
+ * the state reads at a glance in any theme, not only by comparing hues.
  */
 export const OnAndOffReadApart: Story = {
   render: () => (
@@ -215,6 +215,11 @@ export const OnAndOffReadApart: Story = {
         thumb: getComputedStyle(
           wrapper.querySelector('[data-slot="switch-thumb"]')!,
         ),
+        thumbLeft:
+          wrapper
+            .querySelector('[data-slot="switch-thumb"]')!
+            .getBoundingClientRect().left -
+          wrapper.getBoundingClientRect().left,
       };
     };
     /* Resolves a token to the color the browser computes, to compare like with like. */
@@ -228,10 +233,11 @@ export const OnAndOffReadApart: Story = {
     };
     const off = parts("Off");
     const on = parts("On");
-    await expect(off.track.backgroundColor).toBe(token("--field"));
-    await expect(off.track.borderTopColor).toBe(token("--border-strong"));
-    await expect(off.thumb.backgroundColor).toBe(token("--border-strong"));
+    await expect(off.track.backgroundColor).toBe(token("--border-strong"));
     await expect(on.track.backgroundColor).toBe(token("--accent"));
+    await expect(off.thumb.backgroundColor).toBe(token("--surface-raised"));
     await expect(on.thumb.backgroundColor).toBe(token("--surface-raised"));
+    /* The thumb's side carries the state too, so it never rests on hue alone. */
+    await expect(on.thumbLeft).toBeGreaterThan(off.thumbLeft + 8);
   },
 };

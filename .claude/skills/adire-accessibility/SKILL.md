@@ -74,7 +74,7 @@ Adire's components are used with a screen reader, a keyboard alone, magnificatio
 
 ## Color and contrast
 
-- Colors come from theme roles only (AGENTS.md, Styling and themes). Contrast is checked on the tokens, not eyeballed: `PAIRS` in `packages/cli/src/check.ts` lists each text and background pair at 4.5:1 and each focus or input border at 3:1, in light, dark and both high-contrast blocks, where the minimums rise to 7:1 and 4.5:1. A new readable pair goes into `PAIRS` (the `adire-theme` skill).
+- Colors come from theme roles only (AGENTS.md, Styling and themes). Contrast is checked on the tokens, not eyeballed: `PAIRS` in `packages/cli/src/contrast.ts` lists each text and background pair at 4.5:1 and each focus or input border at 3:1, in light, dark and both high-contrast blocks, where the minimums rise to 7:1 and 4.5:1. A new readable pair goes into `PAIRS` (the `adire-theme` skill).
 - Nothing is shown by color alone. A tone also has an icon or words (`Alert`), the current step has `aria-current="step"` and a mark (`Stepper`), a link in prose is underlined (`LINK_VARIANTS`), an error has text.
 - Forced colors drop backgrounds, so anything that relies on one gets a system-color fallback, with a one-line comment saying why: `forced-colors:border forced-colors:border-[CanvasText]` on `Card` and `Alert`, `forced-colors:underline` on a selected tab (`tabs-shared.tsx`), `forced-colors:bg-[Highlight]` on a checked segment (`segmented-control.tsx`), a border on the `Switch` track and the `ProgressBar`.
 

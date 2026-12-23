@@ -1,0 +1,242 @@
+"use client";
+
+import { useId, useState } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import { cn } from "@/lib/utils/cn";
+import { FIELD_HEIGHT, FIELD_TEXT, type Size } from "@/lib/utils/scales";
+
+export type InputSize = Size;
+
+/* Field heights match the Button ladder, so input + button rows sit flush. */
+const SIZES: Record<
+  InputSize,
+  { field: string; label: string; helper: string }
+> = {
+  xs: {
+    field: `${FIELD_HEIGHT["xs"]} ${FIELD_TEXT["xs"]}`,
+    label: "text-xs",
+    helper: "text-2xs",
+  },
+  sm: {
+    field: `${FIELD_HEIGHT["sm"]} ${FIELD_TEXT["sm"]}`,
+    label: "text-xs",
+    helper: "text-xs",
+  },
+  md: {
+    field: `${FIELD_HEIGHT["md"]} ${FIELD_TEXT["md"]}`,
+    label: "text-sm",
+    helper: "text-xs",
+  },
+  lg: {
+    field: `${FIELD_HEIGHT["lg"]} ${FIELD_TEXT["lg"]}`,
+    label: "text-sm",
+    helper: "text-sm",
+  },
+  xl: {
+    field: `${FIELD_HEIGHT["xl"]} ${FIELD_TEXT["xl"]}`,
+    label: "text-base",
+    helper: "text-sm",
+  },
+  "2xl": {
+    field: `${FIELD_HEIGHT["2xl"]} ${FIELD_TEXT["2xl"]}`,
+    label: "text-lg",
+    helper: "text-base",
+  },
+  "3xl": {
+    field: `${FIELD_HEIGHT["3xl"]} ${FIELD_TEXT["3xl"]}`,
+    label: "text-xl",
+    helper: "text-lg",
+  },
+};
+
+export interface InputBaseProps extends Omit<
+  ComponentProps<"input">,
+  "size" | "aria-label"
+> {
+  /** Muted helper line, wired via aria-describedby. */
+  description?: ReactNode;
+  /** Error message — sets aria-invalid and danger styling, and reads below the description. */
+  error?: ReactNode;
+  /** Adornment at the reading start (icon, prefix) — decorative to screen readers. */
+  start?: ReactNode;
+  /** Adornment at the reading end (icon, suffix). */
+  end?: ReactNode;
+  /** Shows "n/maxLength" at the reading end of the helper row. */
+  showCount?: boolean;
+  size?: InputSize;
+}
+
+/**
+ * Requires either a visible `label` or an explicit `aria-label`: the type refuses a
+ * field with no accessible name.
+ */
+export type InputProps = InputBaseProps &
+  (
+    | { label: ReactNode; "aria-label"?: string }
+    | { label?: ReactNode; "aria-label": string }
+  );
+
+/**
+ * Text field with label, helper/error wiring, and start/end adornments. The
+ * base look comes from forms.css; error state also styles via aria-invalid, so
+ * form libraries that only set the attribute get the same treatment.
+ */
+export function Input({
+  label,
+  description,
+  error,
+  start,
+  end,
+  size = "md",
+  showCount = false,
+  className,
+  id,
+  disabled,
+  required,
+  onChange,
+  "aria-describedby": consumerDescribedBy,
+  ...props
+}: InputProps) {
+  const autoId = useId();
+  const inputId = id ?? autoId;
+  const descriptionId = `${inputId}-description`;
+  const errorId = `${inputId}-error`;
+  const countId = `${inputId}-count`;
+  const sizes = SIZES[size];
+  const hasHelper = Boolean(error || description);
+  const [typedLength, setTypedLength] = useState(
+    String(props.defaultValue ?? "").length,
+  );
+  /* A controlled value is counted as given, so a reset from outside moves the count. */
+  const length =
+    props.value !== undefined ? String(props.value).length : typedLength;
+
+  /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
+  const isAtLimit = Boolean(props.maxLength && length >= props.maxLength);
+
+  /* Merge, never replace: a form library may pass its own describedby. */
+  /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
+  const describedByIds = [
+    consumerDescribedBy,
+    description ? descriptionId : undefined,
+    error ? errorId : undefined,
+    showCount ? countId : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const describedBy = describedByIds || undefined;
+
+  const field = (
+    <span className="relative block">
+      {start && (
+        <span
+          data-slot="input-start"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-subtle [&_svg]:size-[1.1em]"
+        >
+          {start}
+        </span>
+      )}
+      <input
+        data-slot="input"
+        id={inputId}
+        disabled={disabled}
+        required={required}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+        onChange={(event) => {
+          if (showCount) setTypedLength(event.target.value.length);
+          onChange?.(event);
+        }}
+        className={cn(
+          "w-full",
+          sizes.field,
+          start && "ps-9",
+          end && "pe-9",
+          /* aria-invalid styling, not error-prop styling — form libraries that
+					   only set the attribute get the same treatment. */
+          "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
+          className,
+        )}
+        {...props}
+      />
+      {end && (
+        <span
+          data-slot="input-end"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-subtle [&_svg]:size-[1.1em]"
+        >
+          {end}
+        </span>
+      )}
+    </span>
+  );
+
+  if (!label && !hasHelper && !showCount) return field;
+
+  return (
+    <span className={cn("block", disabled && "opacity-70")}>
+      {label && (
+        <label
+          data-slot="input-label"
+          htmlFor={inputId}
+          className={cn("mb-1.5 block font-medium text-text", sizes.label)}
+        >
+          {label}
+          {required && (
+            <span aria-hidden="true" className="text-danger">
+              {" "}
+              *
+            </span>
+          )}
+        </label>
+      )}
+      {field}
+      {(hasHelper || showCount) && (
+        <span
+          className={cn(
+            "mt-1.5 flex items-baseline justify-between gap-3",
+            sizes.helper,
+          )}
+        >
+          <span className="flex flex-col gap-1">
+            {description && (
+              <span
+                data-slot="input-description"
+                id={descriptionId}
+                className="text-muted"
+              >
+                {description}
+              </span>
+            )}
+            {error && (
+              /* An error that appears after submit must announce itself. The
+							   hint stays put: the rule it states is what the reader needs
+							   most while fixing the error. */
+              <span
+                data-slot="input-error"
+                id={errorId}
+                role="alert"
+                className="text-danger-text"
+              >
+                {error}
+              </span>
+            )}
+          </span>
+          {showCount && (
+            <span
+              data-slot="input-count"
+              id={countId}
+              className={cn(
+                "shrink-0 tabular-nums",
+                isAtLimit ? "text-danger-text" : "text-subtle",
+              )}
+            >
+              {props.maxLength ? `${length}/${props.maxLength}` : length}
+            </span>
+          )}
+        </span>
+      )}
+    </span>
+  );
+}
