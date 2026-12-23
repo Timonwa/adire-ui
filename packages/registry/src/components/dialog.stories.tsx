@@ -609,8 +609,17 @@ export const RightToLeft: Story = {
     await expect(
       middle(canvas.getByRole("button", { name: "Publish palette" })),
     ).toBeLessThan(middle(canvas.getByRole("button", { name: "Cancel" })));
-    await expect(
-      middle(canvas.getByRole("button", { name: "Cancel" })),
-    ).toBeLessThan(panel);
+    /* Packed to the left edge: measured from the edges, not the middle, so wider type
+       on another machine can't move the result. */
+    const box = dialog.getBoundingClientRect();
+    const confirm = canvas
+      .getByRole("button", { name: "Publish palette" })
+      .getBoundingClientRect();
+    const cancel = canvas
+      .getByRole("button", { name: "Cancel" })
+      .getBoundingClientRect();
+    await expect(confirm.left - box.left).toBeLessThan(
+      box.right - cancel.right,
+    );
   },
 };
