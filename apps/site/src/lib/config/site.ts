@@ -2,9 +2,8 @@ export const SITE_NAME = "Adire UI";
 export const SITE_DESCRIPTION =
   "Accessible React components for Tailwind CSS v4 that install as source you own.";
 
-/* The site's address, for the sitemap, robots.txt and share links, with no trailing slash.
-   Replace it with the domain once it's chosen. */
-export const SITE_URL = "http://localhost:3000";
+/* The site's address, for the sitemap, robots.txt and share links, with no trailing slash. */
+export const SITE_URL = "https://adire-ui.vercel.app";
 
 /** For a Button or IconButton that leaves the site: it opens a new tab, as ExternalLink does. */
 export const NEW_TAB = {
@@ -14,7 +13,7 @@ export const NEW_TAB = {
 
 export const GITHUB_URL = "https://github.com/Timonwa/adire-ui";
 export const X_URL = "https://x.com/adire_ui";
-export const STORYBOOK_URL = "https://adire-ui.vercel.app/";
+export const STORYBOOK_URL = "https://adire-ui-storybook.vercel.app/";
 export const CONTRIBUTING_URL = `${GITHUB_URL}/blob/main/CONTRIBUTING.md`;
 export const DISCUSSIONS_URL = `${GITHUB_URL}/discussions`;
 export const AUTHOR_URL = "https://tech.timonwa.com";

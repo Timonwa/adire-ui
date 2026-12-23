@@ -18,7 +18,7 @@ pnpm install
 pnpm storybook
 ```
 
-Storybook opens at `http://localhost:6006` with every component and story. The published Storybook is at [adire-ui.vercel.app](https://adire-ui.vercel.app/).
+Storybook opens at `http://localhost:6006` with every component and story. The published Storybook is at [adire-ui-storybook.vercel.app](https://adire-ui-storybook.vercel.app/), and the website at [adire-ui.vercel.app](https://adire-ui.vercel.app/).
 
 ## Run the checks
 
