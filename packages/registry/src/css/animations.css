@@ -353,25 +353,26 @@
 }
 
 /* --- Overlays in right-to-left ---
-   `translate` is physical and the drawer's edges are logical, so `:dir()` flips the
-   pair, start-style values included, or a drawer arrives from the wrong side of the
-   screen. `:not([open])` keeps them off an open drawer: at the same weight and later
-   than `dialog[data-edge][open]`, they would hold it off-screen. */
+   `translate` is physical and the drawer's edges are logical, so the `dir` attribute
+   flips the pair, start-style values included, or a drawer arrives from the wrong side
+   of the screen. Not `:dir()`: the build rewrites it into a list of languages, which a
+   page that sets only `dir="rtl"` never matches. `:not([open])` keeps them off an open
+   drawer, which they would otherwise hold off-screen. */
 @layer base {
-  dialog[data-edge="start"]:dir(rtl):not([open]) {
+  dialog[data-edge="start"]:where([dir="rtl"], [dir="rtl"] *):not([open]) {
     translate: 100% 0;
   }
 
-  dialog[data-edge="end"]:dir(rtl):not([open]) {
+  dialog[data-edge="end"]:where([dir="rtl"], [dir="rtl"] *):not([open]) {
     translate: -100% 0;
   }
 
   @starting-style {
-    dialog[data-edge="start"][open]:dir(rtl) {
+    dialog[data-edge="start"][open]:where([dir="rtl"], [dir="rtl"] *) {
       translate: 100% 0;
     }
 
-    dialog[data-edge="end"][open]:dir(rtl) {
+    dialog[data-edge="end"][open]:where([dir="rtl"], [dir="rtl"] *) {
       translate: -100% 0;
     }
   }
