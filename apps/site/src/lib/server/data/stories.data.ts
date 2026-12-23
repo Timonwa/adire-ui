@@ -3,9 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { toStoryId } from "@/lib/utils";
 import type { ComponentEntry } from "@/lib/types";
-
-/* The stories installed with each component by `adire add <name>-story`. */
-const UI_DIR = join(process.cwd(), "src/ui");
+import { RELEASE_DIR } from "@/lib/server/data/release.data";
 
 export interface StoryRef {
   /** The export name in the stories file, such as "VariantsAndTones". */
@@ -14,8 +12,9 @@ export interface StoryRef {
   id: string;
 }
 
+/* The stories the release installs with each component, through its `<name>-story` item. */
 function storiesPath(entry: ComponentEntry): string {
-  return join(UI_DIR, entry.tier, `${entry.name}.stories.tsx`);
+  return join(RELEASE_DIR, "ui", entry.tier, `${entry.name}.stories.tsx`);
 }
 
 /** The meta's title, which also names the component's page in Storybook. */
@@ -27,7 +26,7 @@ export function getStoryTitle(entry: ComponentEntry): string | null {
   );
 }
 
-/** Every story a component's stories file exports, in file order. */
+/** Every story the release's stories file exports, in file order; none when the release lacks it. */
 export function listStories(entry: ComponentEntry): StoryRef[] {
   const path = storiesPath(entry);
   if (!existsSync(path)) return [];
@@ -35,4 +34,10 @@ export function listStories(entry: ComponentEntry): StoryRef[] {
   return [...source.matchAll(/^export const (\w+)\s*:\s*Story\b/gm)].flatMap(
     ([, name]) => (name ? [{ exportName: name, id: toStoryId(name) }] : []),
   );
+}
+
+/** The release's stories file, for counting what it tests. */
+export function readStoriesSource(entry: ComponentEntry): string | null {
+  const path = storiesPath(entry);
+  return existsSync(path) ? readFileSync(path, "utf8") : null;
 }

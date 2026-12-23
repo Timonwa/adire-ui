@@ -1,6 +1,7 @@
 import type { MDXComponents } from "mdx/types";
 import { ExternalLink } from "@/ui/base/external-link";
 import { ComponentCard } from "@/ui/blocks/ComponentCard";
+import { NotReleased } from "@/ui/blocks/NotReleased";
 import { Playground as PlaygroundBlock } from "@/ui/blocks/Playground";
 import { GITHUB_URL } from "@/lib/config";
 import { CARD_DESCRIPTIONS, UTILITY_DESCRIPTIONS } from "@/lib/data";
@@ -14,6 +15,7 @@ import {
   getReleases,
   getRootElements,
   getStoryCode,
+  isReleased,
   listComponentPages,
 } from "@/lib/server";
 import type { ComponentEntry, Tier } from "@/lib/types";
@@ -115,12 +117,16 @@ export function getComponentDocsBlocks(entry: ComponentEntry): MDXComponents {
   return {
     Playground: () => (
       <div className="not-prose" data-pagefind-ignore>
-        <PlaygroundBlock
-          tier={entry.tier}
-          name={entry.name}
-          title={entry.title}
-          staticCode={getStoryCode(entry.tier, entry.name, "Default") ?? ""}
-        />
+        {isReleased(entry) ? (
+          <PlaygroundBlock
+            tier={entry.tier}
+            name={entry.name}
+            title={entry.title}
+            staticCode={getStoryCode(entry.tier, entry.name, "Default") ?? ""}
+          />
+        ) : (
+          <NotReleased title={entry.title} heightClass="h-72" />
+        )}
       </div>
     ),
     Install: () => (

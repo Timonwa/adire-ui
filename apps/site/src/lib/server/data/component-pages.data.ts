@@ -1,18 +1,30 @@
 import "server-only";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import registry from "../../../../../../packages/registry/registry.json";
 import { COMPONENTS } from "@/lib/server/data/registry.data";
+import {
+  findReleaseItem,
+  getReleaseComponentPath,
+  isReleased,
+} from "@/lib/server/data/release.data";
+import { listStories } from "@/lib/server/data/stories.data";
 import type { ComponentEntry, Tier } from "@/lib/types";
 
-const UI_DIR = join(process.cwd(), "src/ui");
+const REGISTRY_DIR = join(process.cwd(), "../../packages/registry");
 
-const storiesPath = (entry: ComponentEntry) =>
-  join(UI_DIR, entry.tier, `${entry.name}.stories.tsx`);
-
-/** Every component with its stories installed, for the cards, thumbnails and preview frames. */
+/** Every documented component with stories, for the cards and thumbnails; the docs follow main. */
 export function listComponentPages(): ComponentEntry[] {
-  return COMPONENTS.filter((entry) => existsSync(storiesPath(entry)));
+  return COMPONENTS.filter((entry) =>
+    registry.items.some((item) => item.name === `${entry.name}-story`),
+  );
+}
+
+/** The components the latest release has, with its stories: the ones the site can demonstrate. */
+export function listReleasedComponents(): ComponentEntry[] {
+  return listComponentPages().filter(
+    (entry) => isReleased(entry) && listStories(entry).length > 0,
+  );
 }
 
 export function findComponent(
@@ -35,10 +47,11 @@ export function getComponentDescription(entry: ComponentEntry): string {
   return firstSentence(entry.description ?? "");
 }
 
-/** Whether the component's file starts with "use client", which the page's header shows. */
+/** Whether the component's file starts with "use client", which the page's header shows: the release's file, or main's before it ships. */
 export function isClientComponent(entry: ComponentEntry): boolean {
   const source = readFileSync(
-    join(UI_DIR, entry.tier, `${entry.name}.tsx`),
+    getReleaseComponentPath(entry.tier, `${entry.name}.tsx`) ??
+      join(REGISTRY_DIR, entry.path),
     "utf8",
   );
   return /^\s*["']use client["']/.test(source);
@@ -68,19 +81,31 @@ function toInstalledPath(path: string): string {
     : path;
 }
 
-/** What `npx adire add <name>` writes and brings, read from registry.json. */
-export function getInstallDetails(entry: ComponentEntry): InstallDetails {
-  const item = registry.items.find(
-    (candidate) => candidate.name === entry.name,
+interface ManifestItem {
+  name: string;
+  type: string;
+  registryDependencies?: string[];
+  files: { path: string }[];
+}
+
+/* The release's item, which is what `npx adire add` installs; main's until the item ships. */
+function findInstallItem(name: string): ManifestItem | null {
+  return (
+    findReleaseItem(name) ??
+    registry.items.find((candidate) => candidate.name === name) ??
+    null
   );
-  const dependencies =
-    (item && "registryDependencies" in item ? item.registryDependencies : []) ??
-    [];
+}
+
+/** What `npx adire add <name>` writes and brings. */
+export function getInstallDetails(entry: ComponentEntry): InstallDetails {
+  const item = findInstallItem(entry.name);
+  const dependencies = item?.registryDependencies ?? [];
   const components: InstallDetails["components"] = [];
   const helpers: string[] = [];
   for (const dependency of dependencies) {
     const name = dependency.replace(/^@adire\//, "");
-    const found = registry.items.find((candidate) => candidate.name === name);
+    const found = findInstallItem(name);
     if (!found) continue;
     if (found.type === "registry:lib") {
       helpers.push(name);

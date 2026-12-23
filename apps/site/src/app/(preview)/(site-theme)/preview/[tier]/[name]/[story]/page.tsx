@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { listComponentPages, listStories } from "@/lib/server";
+import { listReleasedComponents, listStories } from "@/lib/server";
 import { PreviewPageContent } from "@/components/preview/PreviewPageContent";
 
 export const dynamicParams = false;
@@ -7,9 +7,9 @@ export const dynamicParams = false;
 /* Previews are frames inside the docs, not pages to land on from search. */
 export const metadata: Metadata = { robots: { index: false } };
 
-/** A frame for every story, so any page can show any one of them. */
+/** A frame for every story in the latest release, so any page can show any one of them. */
 export function generateStaticParams() {
-  return listComponentPages().flatMap((entry) =>
+  return listReleasedComponents().flatMap((entry) =>
     listStories(entry).map((story) => ({
       tier: entry.tier,
       name: entry.name,

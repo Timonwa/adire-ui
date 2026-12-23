@@ -9,6 +9,7 @@ export {
   getInstallDetails,
   isClientComponent,
   listComponentPages,
+  listReleasedComponents,
 } from "./data/component-pages.data";
 export { getBuilderSources } from "./data/builder.data";
 export { getHighlightedCode } from "./data/code.data";
@@ -28,6 +29,11 @@ export { fetchStarCount } from "./data/github.data";
 export { getExports, getProps, getRootElements } from "./data/props.data";
 export { COMPONENTS, getComponentsInTier } from "./data/registry.data";
 export { getLibraryStats } from "./data/stats.data";
+export {
+  getReleaseInfo,
+  isReleased,
+  type ReleaseInfo,
+} from "./data/release.data";
 export { getStyleSeeds } from "./data/styles.data";
 export { getStoryTitle, listStories } from "./data/stories.data";
 export { getStoryCode } from "./data/story-code.data";

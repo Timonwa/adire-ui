@@ -1,18 +1,19 @@
 // Writes src/generated/story-code.json: the code for each story a component page shows, as a
-// reader would write it. It runs the stories in Node because the browser bundle minifies the
-// component names the code is written with.
+// reader would write it, from the latest release that scripts/fetch-release.mjs installed. It
+// runs the stories in Node because the browser bundle minifies the component names the code is
+// written with.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 const SITE = fileURLToPath(new URL("..", import.meta.url));
-const REGISTRY = join(SITE, "../../packages/registry");
+const RELEASE = join(SITE, "src/generated/release");
 const WORK = join(SITE, ".story-code");
 const OUT = join(SITE, "src/generated/story-code.json");
 
-const registry = JSON.parse(
-  readFileSync(join(REGISTRY, "registry.json"), "utf8"),
+const manifest = JSON.parse(
+  readFileSync(join(RELEASE, "manifest.json"), "utf8"),
 );
 
 /* Every story a stories file exports, in file order. */
@@ -22,8 +23,8 @@ function listStories(source) {
   );
 }
 
-/* Every story of every component, so any page can show any one of them. */
-const targets = registry.items
+/* Every story of every component in the release, so any page can show any one of them. */
+const targets = manifest.items
   .filter(
     (item) => item.type === "registry:ui" && !item.name.endsWith("-shared"),
   )
@@ -35,8 +36,8 @@ const targets = registry.items
         ? "components"
         : null;
     if (!tier) return [];
-    /* The stories installed into the site by `adire add <name>-story`. */
-    const stories = join(SITE, "src/ui", tier, `${item.name}.stories.tsx`);
+    /* The stories the release installs with `adire add <name>-story`. */
+    const stories = join(RELEASE, "ui", tier, `${item.name}.stories.tsx`);
     if (!existsSync(stories)) return [];
     return [
       {
@@ -84,6 +85,12 @@ await build({
     {
       name: "adire-paths",
       setup(builder) {
+        /* The release's alias, as the site's tsconfig maps it. */
+        builder.onResolve({ filter: /^@adire\/release\// }, (args) => ({
+          path: resolveSource(
+            join(RELEASE, args.path.slice("@adire/release/".length)),
+          ),
+        }));
         /* The site's own alias, @/* to src/*, as its tsconfig sets it. */
         builder.onResolve({ filter: /^@\// }, (args) => ({
           path: resolveSource(join(SITE, "src", args.path.slice("@/".length))),

@@ -7,12 +7,21 @@ import type {
   ExportKind,
   PropDoc,
 } from "@/lib/types";
+import {
+  getReleaseComponentPath,
+  RELEASE_DIR,
+} from "@/lib/server/data/release.data";
 
-/* The site's installed copies, read with the site's own tsconfig. */
+/* The latest release as the CLI installed it, read with the site's own tsconfig; a component
+   not released yet reads from the site's own copy, which matches main. */
 const SITE_DIR = process.cwd();
 /* TypeScript reports file names with forward slashes on every platform. */
-const UI_SRC = `${join(SITE_DIR, "src/ui").split(sep).join("/")}/`;
-const LIB_SRC = `${join(SITE_DIR, "src/lib").split(sep).join("/")}/`;
+const toPosixDir = (path: string) => `${path.split(sep).join("/")}/`;
+const ADIRE_SOURCES = [
+  toPosixDir(RELEASE_DIR),
+  toPosixDir(join(SITE_DIR, "src/ui")),
+  toPosixDir(join(SITE_DIR, "src/lib")),
+];
 
 /* One program over the whole registry, built once per build process and shared by every page. */
 let program: ts.Program | null = null;
@@ -34,11 +43,10 @@ function getProgram(): ts.Program {
 }
 
 function getSourceFile(entry: ComponentEntry): ts.SourceFile | null {
-  return (
-    getProgram().getSourceFile(
-      join(SITE_DIR, "src/ui", entry.tier, `${entry.name}.tsx`),
-    ) ?? null
-  );
+  const path =
+    getReleaseComponentPath(entry.tier, `${entry.name}.tsx`) ??
+    join(SITE_DIR, "src/ui", entry.tier, `${entry.name}.tsx`);
+  return getProgram().getSourceFile(path) ?? null;
 }
 
 function docOf(symbol: ts.Symbol, checker: ts.TypeChecker): string {
@@ -51,7 +59,7 @@ function docOf(symbol: ts.Symbol, checker: ts.TypeChecker): string {
 /* Props declared in the installed Adire files; the native element's attributes are summed up in one line instead. */
 function isAdireDeclaration(declaration: ts.Declaration): boolean {
   const fileName = declaration.getSourceFile().fileName;
-  return fileName.startsWith(UI_SRC) || fileName.startsWith(LIB_SRC);
+  return ADIRE_SOURCES.some((dir) => fileName.startsWith(dir));
 }
 
 /** The defaults a component destructures its props with, as written in the source. */

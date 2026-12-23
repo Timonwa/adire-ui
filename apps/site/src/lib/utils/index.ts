@@ -3,6 +3,8 @@ export {
   COLORS,
   FONTS,
   GRAYS,
+  GRAY_SWATCHES,
+  PRESET_SWATCHES,
   SLIDERS,
   SLIDER_ORDER,
   STYLES,
@@ -93,7 +95,21 @@ export {
 } from "./scales";
 export { scopeTheme } from "./scope-theme.utils";
 export {
+  PREVIEW_HEIGHT,
+  PREVIEW_READY,
+  PREVIEW_REPORT,
+  isPreviewHeight,
+  isPreviewMessage,
+  isPreviewReady,
+  isPreviewReport,
+  postPreviewMessage,
+  type PreviewHeightMessage,
+  type PreviewMessage,
+  type PreviewReportMessage,
+} from "./preview-message.utils";
+export {
   toStoryId,
+  getDemoUrl,
   getPreviewUrl,
   toModule,
   getStoryArgs,

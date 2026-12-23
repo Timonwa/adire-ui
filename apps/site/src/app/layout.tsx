@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { ThemeScript } from "@/ui/base/theme-script";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/config";
-import "@/styles/globals.css";
 
 // Themes load no fonts; the theme's font stacks read these variables.
 const geistSans = Geist({
@@ -30,6 +29,8 @@ export const metadata: Metadata = {
   openGraph: { siteName: SITE_NAME, type: "website" },
 };
 
+/* No stylesheet here: the site's pages load globals.css from the (site) layout, and the
+   preview frames load demo-site.css or demo.css, the release's own, so the two never share a page. */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // ThemeScript sets data-mode and color-scheme on <html> before React hydrates.

@@ -1,20 +1,12 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import { RotateCcw } from "lucide-react";
-import { Badge } from "@/ui/base/badge";
 import { Button } from "@/ui/base/button";
-import { Input } from "@/ui/base/input";
-import { Switch } from "@/ui/base/switch";
-import {
-  Card,
-  CardBody,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/ui/components/card";
 import type { StyleSeeds } from "@/lib/types";
 import { Slider } from "@/ui/components/Slider";
+import { PreviewStage } from "@/ui/blocks/PreviewStage";
+import { getDemoUrl } from "@/lib/utils";
 
 /* Balanced on its own row, then each opposite pair side by side after its caption. */
 const PAIRS: [string, string, string][] = [
@@ -23,28 +15,6 @@ const PAIRS: [string, string, string][] = [
   ["Presence", "plain", "bold"],
   ["Pace", "crisp", "calm"],
 ];
-
-/* The theme derives its corner and shadow steps on :root, so a scope that changes the
-   seeds restates the steps from them, as the theme file writes each one. */
-function scopeStyle(seeds: StyleSeeds): CSSProperties {
-  const radius = `${seeds.radius}rem`;
-  const step = (factor: number) => `calc(${radius} * ${factor})`;
-  const shadow = (y: number, blur: number, alpha: number) =>
-    `0 calc(${seeds.depth}px * ${y}) calc(var(--depth-blur) * ${blur}) rgba(var(--shadow-hue), calc(var(--depth-alpha) * ${alpha}))`;
-  return {
-    "--radius": radius,
-    "--radius-xs": step(0.33),
-    "--radius-sm": step(0.5),
-    "--radius-md": radius,
-    "--radius-lg": step(1.33),
-    "--radius-xl": step(1.67),
-    "--density": `${seeds.density}rem`,
-    "--depth-y": `${seeds.depth}px`,
-    "--elevation-1": shadow(0.25, 0.25, 0.8),
-    "--elevation-2": shadow(1, 1, 1),
-    "--elevation-3": shadow(2.5, 2.67, 1.2),
-  } as CSSProperties;
-}
 
 const round = (value: number, places: number) =>
   Number(value.toFixed(places)).toString();
@@ -60,6 +30,13 @@ export function DesignSystemDemo({
   const start = styles.find((style) => style.id === initial) ?? styles[0];
   const [chosen, setChosen] = useState(start?.id ?? "");
   const [seeds, setSeeds] = useState<StyleSeeds | undefined>(start);
+  const args = useMemo(
+    () =>
+      seeds
+        ? { radius: seeds.radius, density: seeds.density, depth: seeds.depth }
+        : undefined,
+    [seeds],
+  );
   if (!seeds || !start) return null;
 
   const choose = (id: string) => {
@@ -148,40 +125,14 @@ export function DesignSystemDemo({
           Reset
         </Button>
       </div>
-      <div className="dot-field flex items-center justify-center bg-bg-subtle p-8">
-        <div className="w-full max-w-sm" style={scopeStyle(seeds)}>
-          <Card
-            variant="outline"
-            className="bg-surface-raised shadow-2 transition-all duration-base"
-          >
-            <CardHeader>
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <CardTitle>New order</CardTitle>
-                  <p className="text-sm text-muted">Indigo Studio</p>
-                </div>
-                <Badge tone="success" variant="soft" className="shrink-0">
-                  Open
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardBody className="flex flex-col gap-4">
-              <Input label="Buyer" defaultValue="Tunde Okafor" size="md" />
-              <Switch
-                label="Text when ready"
-                defaultChecked
-                labelPlacement="start"
-              />
-            </CardBody>
-            <CardFooter className="flex justify-end gap-2">
-              <Button variant="ghost" tone="neutral">
-                Cancel
-              </Button>
-              <Button>Save order</Button>
-            </CardFooter>
-          </Card>
-        </div>
-      </div>
+      {/* The release's Card in its frame, in the seeds sent from here; it grows to the card's height. */}
+      <PreviewStage
+        src={getDemoUrl("style-card")}
+        title="Card preview, in the chosen style"
+        args={args}
+        fitHeight
+        className="min-h-80"
+      />
       <div className="flex flex-col border-t border-border lg:border-t-0 lg:border-s">
         <div className="border-b border-border px-5 py-3 font-mono text-xs text-muted">
           overrides.css

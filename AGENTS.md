@@ -113,7 +113,7 @@ These are Adire's naming decisions.
 ## Styling and themes
 
 - Style with theme tokens through utilities (`bg-accent`, `rounded-md`), never raw values. Write class names out in full, since `` `rounded-${size}` `` compiles to nothing; a class map used by more than one component goes in `packages/registry/src/lib/scales.ts`.
-- A theme is a style plus colors and fonts. In `packages/registry/`, a style is a file in `styles/`; a theme's colors and fonts are a file in `themes/`, which names its style on its first line (`/* @style soft */`) and holds two placeholders, and `scripts/build-themes.mjs` writes each style's `@theme` and `:root` blocks into them, marked `Style: <Name>`, to build `src/css/themes/`. `default.css` is the default theme (the Soft style in grays), what `init` installs and Storybook shows, and the starting point for a new theme. Each theme declares every variable in `src/css/theme-variables.json`, which `pnpm build` writes.
+- A theme is a style plus colors and fonts. In `packages/registry/`, a style is a file in `styles/`; a theme's colors and fonts are a file in `themes/`, which names its style on its first line (`/* @style soft */`) and holds two placeholders, and `scripts/build-themes.mjs` writes each style's `@theme` and `:root` blocks into them, marked `Style: <Name>`, to build `src/css/themes/`. `default.css` is the default theme (the Soft style in cyan, yellow and slate), what `init` installs and Storybook shows, and the starting point for a new theme. Each theme declares every variable in `src/css/theme-variables.json`, which `pnpm build` writes.
 - Modes are attribute-based (`data-mode`), set before first paint by `ThemeScript` or `adire-mode.js`. Each theme writes them as selector blocks: a dark block and its system-dark copy, and the same pair for high contrast.
 - Don't convert the themes to `light-dark()`: it was ruled out on 21 December 2026 because Tailwind v4 supports older browsers than `light-dark()` does. The data and when to revisit are in #9.
 - Themes load no fonts; apps bring their own through `--font-family`.
@@ -142,7 +142,7 @@ These are Adire's naming decisions.
 
 - Use American English everywhere: docs, story copy, default labels, comments and identifiers (color, gray, behavior, center).
 - Story and doc copy comes from the world of adire cloth: dyers, patterns, markets. Use sentence case, plain and direct, with no marketing adjectives.
-- Never mention other component libraries. Adire is described by what it does.
+- Never mention other component libraries. Adire is described by what it does, in plain words, in `FEATURES.md`; update it in the same change as a feature it describes.
 - Never name the owner's private or client projects in code, commits, PRs or docs; write "projects that test Adire".
 - Writing a file from scratch starts from a blank page, with the current file only as context; updating a file keeps what's still true and fixes the rest. Lead with what the reader needs, keep sentences short, and verify every command, prop and path against the code.
 - Write docs that stay true: no counts of things that grow, no hand-kept list of what a command already shows, no sample output with numbers that change, and no words that expire ("currently", "yet", "for now"). State a rule so it holds after the next release.
@@ -160,6 +160,7 @@ These are Adire's naming decisions.
 - PR titles are Conventional Commits (`pr-title.yml`); bodies follow `.github/pull_request_template.md`. CI (`ci.yml`) runs `verify`, the committed-build check and the CLI tests on Windows.
 - Merge with a merge commit, `gh pr merge <n> --merge`, once CI passes and the branch is done. Never squash or rebase.
 - On `main`, `release.yml` opens a "chore(release): version packages" PR from the pending changesets. Merging it versions `adire-ui` (private, tagged `adire-ui@x.y.z`) and `adire` (published to npm through Trusted Publishing) separately. The version PR rebuilds `r/`, so the registry's index records the new `adire-ui` version, and a new `adire-ui` version moves the `release` branch to that commit. There are no per-release registry folders; from 1.0, each major gets its own. `scripts/release.mjs` publishes nothing while the CLI is still 0.0.0, so no push to `main` publishes before the first version PR merges.
+- When `release` moves, `release.yml` posts to the `VERCEL_SITE_DEPLOY_HOOK` secret (skipped while it's unset), so the website rebuilds and its demos show the new release.
 - Vercel builds Storybook from `vercel.json` into `apps/storybook/storybook-static`. Its `ignoreCommand` skips the build when a commit touches none of `packages/registry`, `packages/brand`, `apps/storybook`, `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` or `vercel.json`; add a path there when Storybook starts reading it.
 - To test a local change in an app, run `pnpm serve:registry` and point the CLI at it with `ADIRE_REGISTRY=http://127.0.0.1:8765/r` or `--registry`. Copy a starter from `_private/install-tests/real/` and test on the copy.
 

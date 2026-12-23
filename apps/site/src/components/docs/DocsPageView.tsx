@@ -3,8 +3,10 @@ import { getEditUrl } from "@/lib/config";
 import {
   findComponent,
   getPagePlace,
+  getReleaseInfo,
   getStoryTitle,
   isClientComponent,
+  isReleased,
   getDocsPageContent,
 } from "@/lib/server";
 import type { DocsPageSource } from "@/lib/server/data/docs.data";
@@ -95,6 +97,8 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
           tierTitle={groupTitle}
           isClient={isClientComponent(component)}
           storyTitle={getStoryTitle(component)}
+          releaseVersion={getReleaseInfo().version}
+          isReleased={isReleased(component)}
         />
       )}
       <DocsBody>

@@ -12,6 +12,7 @@
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"],
+      "@adire/release/*": ["./src/generated/release/*"],
       "@adire/cli/*": ["../../packages/cli/src/*"]
     }
   }

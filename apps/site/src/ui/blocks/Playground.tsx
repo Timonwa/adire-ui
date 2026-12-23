@@ -14,6 +14,7 @@ import type { PreviewMode, PreviewWidth } from "@/lib/constants";
 import { CodePanel } from "@/ui/blocks/CodePanel";
 import {
   getCodeDefaults,
+  getPreviewUrl,
   mapArgs,
   type ArgType,
   type Args,
@@ -147,14 +148,13 @@ function Controls({ tier, name, title, staticCode }: PlaygroundProps) {
         <div className="flex min-w-0 flex-col">
           <div className="bg-bg-subtle p-3">
             <PreviewStage
-              tier={tier}
-              name={name}
-              exportName="Default"
+              src={getPreviewUrl(tier, name, "Default")}
               title={`${title} preview`}
               args={overrides}
               mode={mode}
               width={width}
-              heightClass="h-56 md:h-72"
+              framed
+              className="h-56 md:h-72"
             />
           </div>
           <CodePanel

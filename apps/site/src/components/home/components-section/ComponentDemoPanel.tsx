@@ -5,21 +5,26 @@ import {
   SegmentedControl,
   type SegmentedControlOption,
 } from "@/ui/components/segmented-control";
-import { cn } from "@/lib/utils";
+import { PreviewStage } from "@/ui/blocks/PreviewStage";
 
 export interface ComponentDemoPanelProps {
   bar: ReactNode;
-  children: ReactNode;
-  stageClassName?: string;
+  /** The demo's frame address (`getDemoUrl`) and name. */
+  src: string;
+  title: string;
+  args?: Record<string, unknown>;
+  onReport?: (report: Record<string, unknown>) => void;
   handles: string[];
   hears: ReactNode;
 }
 
-/** One component's demo: its control bar and stage, then what it handles and what a screen reader hears. */
+/** One component's demo: its control bar and framed stage, then what it handles and what a screen reader hears. */
 export function ComponentDemoPanel({
   bar,
-  children,
-  stageClassName,
+  src,
+  title,
+  args,
+  onReport,
   handles,
   hears,
 }: ComponentDemoPanelProps) {
@@ -29,15 +34,15 @@ export function ComponentDemoPanel({
         <div className="flex h-12 shrink-0 items-center gap-2 overflow-x-auto border-b border-border px-5 text-xs">
           {bar}
         </div>
-        {/* Scrolls rather than clips, so nothing focusable can sit out of reach at high zoom. */}
-        <div
-          className={cn(
-            "h-80 overflow-auto bg-bg-subtle p-5 text-sm text-text",
-            stageClassName,
-          )}
-        >
-          {children}
-        </div>
+        {/* The release's component in its frame, which scrolls rather than clips at high zoom;
+            an overlay it opens stays inside. */}
+        <PreviewStage
+          src={src}
+          title={title}
+          args={args}
+          onReport={onReport}
+          className="h-80"
+        />
       </div>
       <div className="flex h-64 flex-col gap-5 p-5 text-sm lg:h-auto">
         <div>
@@ -56,9 +61,6 @@ export function ComponentDemoPanel({
     </div>
   );
 }
-
-/** Wraps spoken text in curly quotes, as the panel shows it. */
-export const quote = (text: string) => `“${text}”`;
 
 export interface DemoStateSwitchProps {
   label: string;

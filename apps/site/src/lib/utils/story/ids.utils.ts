@@ -6,6 +6,11 @@ export function toStoryId(exportName: string): string {
     .toLowerCase();
 }
 
+/** The address of one of the landing page's demos, for the iframe that shows it. */
+export function getDemoUrl(name: string): string {
+  return `/preview/demo/${name}/`;
+}
+
 /** The address of one story on its own, for the iframe a preview loads. */
 export function getPreviewUrl(
   tier: string,

@@ -1,33 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/ui/base/button";
-import { Toaster, type Toast } from "@/ui/components/toast";
-import { ComponentDemoPanel, DemoHint, quote } from "./ComponentDemoPanel";
+import { getDemoUrl } from "@/lib/utils";
+import { quote } from "@/components/demo/home/landing-demo.data";
+import { ComponentDemoPanel, DemoHint } from "./ComponentDemoPanel";
 
-const FIRST_ORDER = 1041;
-
-/** Adire's Toaster, fed from this demo alone; toasts leave on their own and wait while hovered. */
+/** Adire's Toaster, fed from its demo alone; toasts leave on their own and wait while hovered. */
 export function ToastDemo() {
-  const [toasts, setToasts] = useState<Toast[]>([]);
-  const [count, setCount] = useState(0);
-  const latest =
-    count === 0 ? null : `Order A-${FIRST_ORDER + count - 1} is ready`;
-
-  const markReady = () => {
-    const title = `Order A-${FIRST_ORDER + count} is ready`;
-    setCount(count + 1);
-    setToasts((current) => [
-      ...current,
-      {
-        id: `order-${count}`,
-        tone: "success",
-        title,
-        description: "The buyer has been told.",
-      },
-    ]);
-  };
-
+  const [latest, setLatest] = useState<string | null>(null);
   return (
     <ComponentDemoPanel
       bar={
@@ -36,7 +16,11 @@ export function ToastDemo() {
           hover
         </DemoHint>
       }
-      stageClassName="flex items-start justify-center pt-8 sm:items-center sm:pt-5"
+      src={getDemoUrl("components-toast")}
+      title="Toast preview"
+      onReport={(report) =>
+        setLatest(typeof report.latest === "string" ? report.latest : null)
+      }
       handles={[
         "Stacking, newest last",
         "Leaving on a timer",
@@ -44,19 +28,6 @@ export function ToastDemo() {
         "A polite announcement",
       ]}
       hears={latest ? quote(latest) : "Nothing yet. Press the button."}
-    >
-      <Button className="shadow-cta" onClick={markReady}>
-        Mark an order ready
-      </Button>
-      <Toaster
-        label="Order updates"
-        max={3}
-        duration={4000}
-        toasts={toasts}
-        onDismiss={(id) =>
-          setToasts((current) => current.filter((item) => item.id !== id))
-        }
-      />
-    </ComponentDemoPanel>
+    />
   );
 }

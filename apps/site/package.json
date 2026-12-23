@@ -5,11 +5,11 @@
   "description": "Adire UI's website: the docs, every component, and the theme builder.",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/build-story-code.mjs && next dev",
-    "build": "node scripts/build-story-code.mjs && next build && pagefind --site out",
+    "dev": "node scripts/fetch-release.mjs --dev && node scripts/build-story-code.mjs && next dev",
+    "build": "node scripts/fetch-release.mjs && node scripts/build-story-code.mjs && next build && pagefind --site out",
     "preview": "pnpm build && node scripts/serve.mjs",
     "lint": "eslint --max-warnings 0",
-    "typecheck": "node scripts/build-story-code.mjs && next typegen && tsc --noEmit",
+    "typecheck": "node scripts/fetch-release.mjs --dev && node scripts/build-story-code.mjs && next typegen && tsc --noEmit",
     "check:theme": "node ../../packages/cli/dist/index.js check theme",
     "check:contrast": "node ../../packages/cli/dist/index.js check contrast",
     "test": "vitest run"

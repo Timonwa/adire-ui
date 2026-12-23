@@ -30,3 +30,31 @@ describe("the site's stylesheet", () => {
     expect(index).not.toMatch(/@import "\.\/themes\/default\.css";/);
   });
 });
+
+describe("the preview frames' stylesheets", () => {
+  const importsOf = (file: string) => {
+    const css = readFileSync(new URL(file, import.meta.url), "utf8");
+    expect(css).toMatch(/@import "tailwindcss" source\(none\);/);
+    return [...css.matchAll(/@import\s+"([^"]+)"[^;]*;/g)].map(
+      ([, path]) => path ?? "",
+    );
+  };
+
+  /* Frames render the latest release, so they load its CSS, never the site's copy of it. */
+  it("gives the builder's frame the release's CSS in its default theme", () => {
+    expect(importsOf("./demo.css")).toEqual([
+      "tailwindcss",
+      "../generated/release/css/index.css",
+      "./demo-shared.css",
+    ]);
+  });
+
+  it("gives the story and landing frames the release's CSS in the site's theme file", () => {
+    expect(importsOf("./demo-site.css")).toEqual([
+      "tailwindcss",
+      "../generated/release/css/index.css",
+      "./adire/themes/site.css",
+      "./demo-shared.css",
+    ]);
+  });
+});

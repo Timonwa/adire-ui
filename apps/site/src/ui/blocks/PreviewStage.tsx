@@ -1,99 +1,59 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { cn, getPreviewUrl, type Args } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import {
   PREVIEW_WIDTHS,
   type PreviewMode,
   type PreviewWidth,
 } from "@/lib/constants";
-import { PREVIEW_READY, type PreviewMessage } from "@/ui/blocks/StoryPreview";
-import type { Tier } from "@/lib/types";
-import { useThemeMode } from "@/ui/base/theme-mode-provider";
-
-function post(frame: HTMLIFrameElement | null, message: PreviewMessage) {
-  frame?.contentWindow?.postMessage(message, window.location.origin);
-}
+import { DemoFrame } from "@/ui/blocks/DemoFrame";
 
 export interface PreviewStageProps {
-  tier: Tier;
-  name: string;
-  exportName: string;
+  /** A frame page under /preview/: a story's (`getPreviewUrl`) or a landing demo's (`getDemoUrl`). */
+  src: string;
   /** Names the frame for screen readers, such as "Button, sizes". */
   title: string;
-  /** Args the reader changed in the playground; the story's own fill the rest. */
-  args?: Args;
+  /** Args or seeds for the demo; a story's own fill the rest. */
+  args?: Record<string, unknown>;
   /** Set for a preview with its own mode; otherwise it follows the page. */
   mode?: PreviewMode;
   width?: PreviewWidth;
-  /** The frame's fixed height, so changing a control never moves the page. */
-  heightClass?: string;
-  /** Off where the box around the stage already frames it. */
+  /** A ring and rounded corners, where no box around the stage already frames it. */
   framed?: boolean;
-  /** The surface the story sits on: the page's color, or the raised surface of a box. */
-  surface?: "page" | "raised";
+  /** Grows the frame to the height its demo reports, past the height the classes give it. */
+  fitHeight?: boolean;
+  onReport?: (report: Record<string, unknown>) => void;
+  /** Sizes the stage; the frame fills it. */
   className?: string;
 }
 
-/** A story in an iframe, so the component meets real breakpoints, on the dotted stage the design draws. */
+/** Every preview on the site: a demo from the latest release in its frame, on the white dotted stage.
+    The frame's page paints the stage itself (Stage); the iframe wears the same, so nothing else shows before it loads. */
 export function PreviewStage({
-  tier,
-  name,
-  exportName,
+  src,
   title,
   args,
-  mode: chosenMode,
+  mode,
   width = "desktop",
-  heightClass = "h-56",
-  framed = true,
-  surface = "page",
+  framed = false,
+  fitHeight,
+  onReport,
   className,
 }: PreviewStageProps) {
-  const pageMode = useThemeMode().resolvedMode;
-  const mode = chosenMode ?? pageMode;
-  const frameRef = useRef<HTMLIFrameElement>(null);
-  /* The frame's first address carries the mode; later changes go by message, without a reload. */
-  const [src] = useState(
-    () =>
-      `${getPreviewUrl(tier, name, exportName)}?mode=${mode}&surface=${surface}`,
-  );
-
-  useEffect(() => {
-    post(frameRef.current, { type: "adire:mode", mode });
-  }, [mode]);
-
-  useEffect(() => {
-    if (args) post(frameRef.current, { type: "adire:args", args });
-  }, [args]);
-
-  /* A frame that loads after the last change asks for the current state. */
-  useEffect(() => {
-    function onMessage(event: MessageEvent<unknown>) {
-      const isReady =
-        event.source === frameRef.current?.contentWindow &&
-        typeof event.data === "object" &&
-        event.data !== null &&
-        "type" in event.data &&
-        event.data.type === PREVIEW_READY;
-      if (!isReady) return;
-      post(frameRef.current, { type: "adire:mode", mode });
-      if (args) post(frameRef.current, { type: "adire:args", args });
-    }
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, [mode, args]);
-
   return (
-    <div className={cn("flex justify-center", heightClass, className)}>
-      <iframe
-        ref={frameRef}
+    <div className={cn("flex justify-center", className)}>
+      <DemoFrame
         src={src}
         title={title}
+        args={args}
+        mode={mode}
+        fitHeight={fitHeight}
+        onReport={onReport}
         loading="lazy"
         className={cn(
-          "h-full border-0 bg-transparent",
-          framed && "rounded-lg ring-1 ring-border",
+          "dot-field bg-surface-raised",
           PREVIEW_WIDTHS[width],
+          framed && "rounded-lg ring-1 ring-border",
         )}
       />
     </div>

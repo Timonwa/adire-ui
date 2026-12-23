@@ -1,10 +1,11 @@
-import type { ReactNode } from "react";
 import { getStoryCode } from "@/lib/server/data/story-code.data";
-import { getHighlightedCode } from "@/lib/server";
+import { findComponent, getHighlightedCode, isReleased } from "@/lib/server";
 import type { ComponentEntry } from "@/lib/types";
 import { CodePanel } from "@/ui/blocks/CodePanel";
 import type { CodeLang } from "@/lib/types";
+import { NotReleased } from "@/ui/blocks/NotReleased";
 import { PreviewStage } from "@/ui/blocks/PreviewStage";
+import { getPreviewUrl } from "@/lib/utils";
 import { Tabs } from "@/ui/components/tabs";
 import { CopyButton } from "@/ui/components/docs";
 
@@ -12,65 +13,60 @@ import { CopyButton } from "@/ui/components/docs";
 const PANEL_HEIGHT = "h-[19rem]";
 
 export interface PreviewProps {
-  /** A story of the page's component, such as "Sizes"; needs the component from getComponentMDXComponents. */
-  story?: string;
-  /** The code shown beside live `children`. */
-  code?: string;
-  lang?: CodeLang;
+  /** A story's export name, such as "Sizes". */
+  story: string;
+  /** The component whose story it is, as "base/button"; a component page's own by default. */
+  of?: string;
   /** Names the tabs and the story's frame for screen readers; defaults to the story's name. */
   title?: string;
-  children?: ReactNode;
+  /* Never set: every example is a story from the latest release, rendered in its frame. */
+  children?: never;
 }
 
 interface BoundPreviewProps extends PreviewProps {
   component?: ComponentEntry;
 }
 
-/** One rendered result beside its code, as Preview and Code tabs: a component's story, or live children. */
+function findOf(of: string): ComponentEntry {
+  const [tier, name] = of.split("/");
+  const found = tier && name ? findComponent(tier, name) : null;
+  if (!found) throw new Error(`<Preview of="${of}"> names no component.`);
+  return found;
+}
+
+/** One of the latest release's stories beside its code, as Preview and Code tabs. */
 export async function Preview({
-  component,
+  component: pageComponent,
   story,
-  code: ownCode,
-  lang = "tsx",
+  of,
   title,
   children,
 }: BoundPreviewProps) {
-  let code = ownCode;
-  let preview: ReactNode;
-  const name = title ?? story ?? "Example";
-
-  if (story) {
-    if (!component)
-      throw new Error(
-        `<Preview story="${story}" /> is only for component pages.`,
-      );
-    code = getStoryCode(component.tier, component.name, story) ?? undefined;
-    if (code === undefined)
-      throw new Error(
-        `No code for ${component.tier}/${component.name} ${story}. Run scripts/build-story-code.mjs.`,
-      );
-    preview = (
-      <PreviewStage
-        tier={component.tier}
-        name={component.name}
-        exportName={story}
-        title={`${component.title}, ${name}`}
-        heightClass={PANEL_HEIGHT}
-        framed={false}
-        surface="raised"
-      />
+  const lang: CodeLang = "tsx";
+  const name = title ?? story;
+  if (children !== undefined || !story)
+    throw new Error(
+      `<Preview> shows a story from the release: <Preview story="…" of="base/button" />, never live children.`,
     );
-  } else {
-    if (code === undefined)
-      throw new Error("<Preview> needs a story, or children and their code.");
-    preview = (
-      <div
-        className={`dot-field flex items-center justify-center overflow-auto p-6 ${PANEL_HEIGHT}`}
-      >
-        {children}
-      </div>
+  const component = of ? findOf(of) : pageComponent;
+  if (!component)
+    throw new Error(
+      `<Preview story="${story}" /> outside a component page needs of="<tier>/<name>".`,
     );
-  }
+  if (!isReleased(component))
+    return <NotReleased title={component.title} heightClass={PANEL_HEIGHT} />;
+  const code = getStoryCode(component.tier, component.name, story);
+  if (code === null)
+    throw new Error(
+      `No code for ${component.tier}/${component.name} ${story} in the release. Run scripts/fetch-release.mjs, then scripts/build-story-code.mjs.`,
+    );
+  const preview = (
+    <PreviewStage
+      src={getPreviewUrl(component.tier, component.name, story)}
+      title={`${component.title}, ${name}`}
+      className={PANEL_HEIGHT}
+    />
+  );
 
   const lines = await getHighlightedCode(code, lang);
   return (
@@ -103,7 +99,7 @@ export async function Preview({
   );
 }
 
-/** Preview bound to a component page's component, for its `story` examples. */
+/** Preview bound to a component page's component, for its `story` examples; `of` still names another. */
 export function bindPreview(component: ComponentEntry) {
   return function ComponentPreview(props: PreviewProps) {
     return <Preview component={component} {...props} />;

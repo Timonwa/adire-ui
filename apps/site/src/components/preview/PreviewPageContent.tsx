@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { findComponent, listStories } from "@/lib/server";
-import { StoryPreview } from "@/ui/blocks/StoryPreview";
+import { Stage } from "@/components/demo/Stage";
+import { StoryPreview } from "@/components/demo/StoryPreview";
 
 export interface PreviewPageContentProps {
   tier: string;
@@ -20,12 +21,12 @@ export function PreviewPageContent({
     : undefined;
   if (!entry || !ref) notFound();
   return (
-    <div className="dot-field flex min-h-screen flex-wrap items-center justify-center gap-3 bg-bg p-6 [[data-surface=raised]_&]:bg-surface-raised">
+    <Stage className="flex flex-wrap items-center justify-center gap-3 p-6">
       <StoryPreview
         tier={entry.tier}
         name={entry.name}
         exportName={ref.exportName}
       />
-    </div>
+    </Stage>
   );
 }

@@ -1,10 +1,6 @@
 import "server-only";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { listComponentPages } from "@/lib/server/data/component-pages.data";
-import { listStories } from "@/lib/server/data/stories.data";
-
-const UI_DIR = join(process.cwd(), "src/ui");
+import { listReleasedComponents } from "@/lib/server/data/component-pages.data";
+import { listStories, readStoriesSource } from "@/lib/server/data/stories.data";
 
 export interface LibraryStats {
   base: number;
@@ -15,22 +11,18 @@ export interface LibraryStats {
   playTests: number;
 }
 
-/** Counted from the installed parts and their stories at build time, so the landing page stays true. */
+/** Counted from the latest release and its stories at build time, so the landing page states what a reader gets. */
 export function getLibraryStats(): LibraryStats {
-  const pages = listComponentPages();
+  const released = listReleasedComponents();
   let stories = 0;
   let playTests = 0;
-  for (const entry of pages) {
+  for (const entry of released) {
     stories += listStories(entry).length;
-    const source = readFileSync(
-      join(UI_DIR, entry.tier, `${entry.name}.stories.tsx`),
-      "utf8",
-    );
-    playTests += source.match(/^\s+play: /gm)?.length ?? 0;
+    playTests += readStoriesSource(entry)?.match(/^\s+play: /gm)?.length ?? 0;
   }
   return {
-    base: pages.filter((entry) => entry.tier === "base").length,
-    components: pages.filter((entry) => entry.tier === "components").length,
+    base: released.filter((entry) => entry.tier === "base").length,
+    components: released.filter((entry) => entry.tier === "components").length,
     stories,
     playTests,
   };

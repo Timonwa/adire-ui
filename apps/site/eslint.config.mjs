@@ -49,6 +49,58 @@ const eslintConfig = defineConfig([
               group: ["@/components/*", "@/app/*"],
               message: "src/ui and src/lib sit below the page sections.",
             },
+            {
+              group: ["@adire/release/*"],
+              message:
+                "Only src/components/demo renders the release; the site's own UI imports @/ui/….",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Demos render the latest release (src/generated/release), never the site's own copies.
+    files: [
+      "src/components/demo/**",
+      "src/components/preview/**",
+      "src/app/(preview)/**",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/ui/base/*", "@/ui/components/*"],
+              message:
+                "Demos import Adire from @adire/release/…, the latest release, not the site's copies.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The site's own UI uses its installed copies; only demos may render the release.
+    files: ["src/**"],
+    ignores: [
+      "src/components/demo/**",
+      "src/components/preview/**",
+      "src/app/(preview)/**",
+      "src/ui/**",
+      "src/lib/**",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@adire/release/*"],
+              message:
+                "Only src/components/demo renders the release; the site's own UI imports @/ui/….",
+            },
           ],
         },
       ],
