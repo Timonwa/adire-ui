@@ -56,7 +56,7 @@ writeFileSync(
       (target, index) =>
         `import * as m${index} from ${JSON.stringify(target.stories)};`,
     ),
-    `export { renderStoryCode } from ${JSON.stringify(join(SITE, "src/lib/utils/render-story-code.utils.tsx"))};`,
+    `export { renderStoryCode } from ${JSON.stringify(join(SITE, "src/lib/utils/story/render-code.utils.tsx"))};`,
     `export const modules = { ${targets.map((target, index) => `${JSON.stringify(target.key)}: m${index}`).join(", ")} };`,
   ].join("\n"),
 );
@@ -98,7 +98,7 @@ await build({
           loader: "js",
         }));
         builder.onResolve({ filter: /^storybook\/test$/ }, () => ({
-          path: join(SITE, "src/lib/utils/storybook-test.utils.ts"),
+          path: join(SITE, "src/lib/utils/story/storybook-test.utils.ts"),
         }));
         /* Packages stay external and load from node_modules; a Windows drive path is a file, not a package. */
         builder.onResolve({ filter: /^[^./]/ }, (args) =>
