@@ -31,6 +31,9 @@ function write(root: string, files: Record<string, string>): string {
   return root;
 }
 
+/* An installed item's record, matched by version: its file hashes are checked where they matter. */
+const at = (version: string) => expect.objectContaining({ version });
+
 const fresh = (prefix: string) => mkdtempSync(join(tmpdir(), prefix));
 
 /** A small registry built the way the real one is: styles, three themes with the default, a component and a helper. */
@@ -162,9 +165,9 @@ describe("runInit", () => {
       lib: { dir: "src/lib", import: "@/lib" },
       registry,
       installed: {
-        css: "0.3.0",
-        "theme-river": "0.3.0",
-        "theme-script": "0.3.0",
+        css: at("0.3.0"),
+        "theme-river": at("0.3.0"),
+        "theme-script": at("0.3.0"),
       },
     });
   });
@@ -333,7 +336,7 @@ describe("planInstall", () => {
     const items = await resolveItems(registry, ["button"]);
     expect(items.map((item) => item.name)).toEqual(["cn", "button"]);
 
-    const plan = planInstall(items, app, config);
+    const plan = planInstall(items, app, config, { version: "0.3.0" });
     const relative = (path: string) =>
       path
         .slice(app.length + 1)
@@ -348,7 +351,10 @@ describe("planInstall", () => {
     expect(plan.conflicts[0]?.content).toMatch(/^\/\* kept \*\//);
     expect(plan.dependencies).toEqual(["clsx"]);
 
-    const overwrite = planInstall(items, app, config, { overwrite: true });
+    const overwrite = planInstall(items, app, config, {
+      version: "0.3.0",
+      overwrite: true,
+    });
     expect(overwrite.writes).toHaveLength(2);
     expect(overwrite.conflicts).toEqual([]);
   });
@@ -399,8 +405,11 @@ describe("runAdd", () => {
       { command: "npm", args: ["install", "clsx"], cwd: app },
     ]);
     expect(readConfig(app)?.installed).toMatchObject({
-      button: "0.3.0",
-      cn: "0.3.0",
+      button: {
+        version: "0.3.0",
+        files: { "src/ui/base/button.tsx": expect.any(String) },
+      },
+      cn: at("0.3.0"),
     });
     expect(logs.at(-1)).toBe("Added button, with 1 item it needs.");
   });
@@ -434,9 +443,7 @@ describe("runAdd", () => {
       kept.io,
     );
     expect(read(app, "src/ui/base/button.tsx")).toBe("mine\n");
-    expect(kept.logs.join("\n")).toContain(
-      "were kept (--overwrite replaces them)",
-    );
+    expect(kept.logs.join("\n")).toContain("npx adire update brings them");
 
     await runAdd(
       {
@@ -468,7 +475,7 @@ describe("runAdd", () => {
     );
     expect(readConfig(app)).toMatchObject({
       theme: "sand",
-      installed: { "theme-river": "0.3.0" },
+      installed: { "theme-river": at("0.3.0") },
     });
   });
 
@@ -517,7 +524,7 @@ describe("runTheme", () => {
     expect(read(app, "src/app/adire/themes/river.css")).toContain("teal");
     expect(readConfig(app)).toMatchObject({
       theme: "river",
-      installed: { "theme-river": "0.3.0" },
+      installed: { "theme-river": at("0.3.0") },
     });
     expect(logs.at(-1)).toBe("The active theme is now river.");
 
@@ -609,7 +616,7 @@ describe("runList and runDiff", () => {
   it("says when a newer release exists", async () => {
     const app = await setUp();
     const config = JSON.parse(read(app, "adire.json"));
-    config.installed.button = "0.2.0";
+    config.installed.button.version = "0.2.0";
     writeFileSync(join(app, "adire.json"), JSON.stringify(config));
     const { io, logs } = makeIo();
     await runList({ cwd: app, registry }, io);

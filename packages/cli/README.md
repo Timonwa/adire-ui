@@ -38,11 +38,17 @@ Sets Adire up in the project. It installs Adire's stylesheets and the default th
 
 ### `adire add <items...>`
 
-Installs one or more items, with every item they depend on, and adds the npm packages they need that your `package.json` doesn't list yet. Name an item by its registry name, such as `button` or `data-table`; `button` and `@adire/button` are the same item.
+Installs one or more items, with every item they depend on, and adds the npm packages they need that your `package.json` doesn't list yet. Name an item by its registry name, such as `button` or `data-table`; `button` and `@adire/button` are the same item. In a pnpm workspace, a package the workspace's catalog versions is added as `catalog:`, so it keeps the workspace's version.
+
+`add` only creates files that are missing. It never changes or deletes a file you already have, even one you haven't edited, unless you pass `--overwrite`; `adire update` brings installed items to Adire's current version.
 
 ### `adire remove <items...>`
 
-Deletes the items' files and removes them from `adire.json`. It keeps any file that another installed item still uses, and refuses to remove an item another installed item depends on, naming which one. It marks any file you've edited, and then its prompt defaults to no. It leaves npm packages alone, since other code may use them. The stylesheets and themes can't be removed: switch your theme with `adire theme`.
+Deletes the files `adire.json` records for the items and removes them from it, so it also removes an item Adire no longer ships. It keeps any file that another installed item still uses, and refuses to remove an item another installed item depends on, naming which one. It marks any file you've edited, and then its prompt defaults to no. It leaves npm packages alone, since other code may use them. The stylesheets and themes can't be removed: switch your theme with `adire theme`.
+
+### `adire update [items...]`
+
+Brings installed items to Adire's latest version, with any item they now depend on. With no items, it updates everything installed. A file you haven't edited is replaced. A file you've edited gets a three-way merge: the version you installed, your copy and the new version. Changes on different lines combine; where you and Adire changed the same or neighboring lines, the file gets conflict markers (`<<<<<<< yours`, `=======`, `>>>>>>> Adire <version>`) for you to resolve, and `update` lists those files. The version you installed is read from that release's tag, so an edited file installed from a registry without release tags, such as a folder, is kept as it is; `adire diff` shows the difference and `--overwrite` replaces it. Files an item no longer ships, such as the old copy of a file that moved, are deleted when you haven't edited them and nothing in your project still imports them; otherwise they're kept and listed with the reason, such as the files that import them.
 
 ### `adire theme [name]`
 
@@ -50,7 +56,7 @@ With no name, lists the themes in your `adire/themes/` folder and marks the acti
 
 ### `adire list`
 
-Shows each installed item, the version it was installed from, and its state: up to date, a newer version available, files missing, or different from Adire's current copy.
+Shows each installed item, the version it was installed from, and its state: up to date, a newer version available, files missing, different from Adire's current copy, files it installed that it no longer ships, or no longer in the registry.
 
 ### `adire diff [items...]`
 
@@ -66,23 +72,23 @@ For people working on Adire itself. Builds the registry files from a manifest, `
 
 ## Options
 
-| Option                  | Commands                                         | Effect                                                                                |
-| ----------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `--theme <name>`        | `init`                                           | The theme Adire ships to install, such as `ember`. Without it, `default`.             |
-| `--preset <code>`       | `init`                                           | Writes your own theme from a theme builder preset code, and makes it active.          |
-| `--name <name>`         | `init`                                           | The name for that theme's file, `adire/themes/<name>.css`. Without it, `custom`.      |
-| `--only <parts>`        | `init`                                           | With `--preset`, applies only `style`, `colors` or `fonts` to your active theme file. |
-| `-y`, `--yes`           | `init`, `add`, `remove`, `theme`                 | Applies the changes without asking.                                                   |
-| `--dry-run`             | `init`, `add`, `remove`, `theme`                 | Lists the changes and writes nothing.                                                 |
-| `--overwrite`           | `init`, `add`                                    | Replaces files that differ from Adire's current version.                              |
-| `--registry <location>` | `init`, `add`, `remove`, `theme`, `list`, `diff` | Reads items from another registry: a URL, or a folder on disk.                        |
-| `-o`, `--output <dir>`  | `build`                                          | Writes the registry files to this folder instead of `r/`.                             |
-| `-h`, `--help`          | any                                              | Shows the help.                                                                       |
-| `-v`, `--version`       | any                                              | Shows the CLI's version.                                                              |
+| Option                  | Commands                                                   | Effect                                                                                                                                                                                                         |
+| ----------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--theme <name>`        | `init`                                                     | The theme Adire ships to install, such as `ember`. Without it, `default`.                                                                                                                                      |
+| `--preset <code>`       | `init`                                                     | Writes your own theme from a theme builder preset code, and makes it active.                                                                                                                                   |
+| `--name <name>`         | `init`                                                     | The name for that theme's file, `adire/themes/<name>.css`. Without it, `custom`.                                                                                                                               |
+| `--only <parts>`        | `init`                                                     | With `--preset`, applies only `style`, `colors` or `fonts` to your active theme file.                                                                                                                          |
+| `-y`, `--yes`           | `init`, `add`, `update`, `remove`, `theme`                 | Applies the changes without asking.                                                                                                                                                                            |
+| `--dry-run`             | `init`, `add`, `update`, `remove`, `theme`                 | Lists the changes and writes nothing.                                                                                                                                                                          |
+| `--overwrite`           | `init`, `add`, `update`                                    | Replaces files that differ from Adire's current version instead of keeping or merging your edits, and deletes files an item no longer ships even when you've edited them, unless something still imports them. |
+| `--registry <location>` | `init`, `add`, `update`, `remove`, `theme`, `list`, `diff` | Reads items from another copy of Adire's registry, such as a local build or a fork: a URL, or a folder on disk.                                                                                                |
+| `-o`, `--output <dir>`  | `build`                                                    | Writes the registry files to this folder instead of `r/`.                                                                                                                                                      |
+| `-h`, `--help`          | any                                                        | Shows the help.                                                                                                                                                                                                |
+| `-v`, `--version`       | any                                                        | Shows the CLI's version.                                                                                                                                                                                       |
 
 ## Registry and environment
 
-The CLI reads items from a registry: a URL, or a folder holding a built registry. It picks the first of these that's set:
+The CLI reads items from Adire's registry: a URL, or a folder holding a registry built with `adire build`, such as a local build or a fork. It reads only Adire's items, not another library's registry. It picks the first of these that's set:
 
 1. The `--registry` option.
 2. The `ADIRE_REGISTRY` environment variable.
@@ -141,37 +147,44 @@ This is the `adire.json` that `init` and `add button` wrote in a Vite app, from 
     "import": "@/lib"
   },
   "installed": {
-    "button": "0.1.0",
-    "cn": "0.1.0",
-    "link": "0.1.0",
-    "scales": "0.1.0",
-    "spinner": "0.1.0",
-    "css": "0.1.0",
-    "theme-default": "0.1.0",
-    "theme-mode-script": "0.1.0"
+    "button": {
+      "version": "0.1.0",
+      "files": {
+        "src/ui/base/button.tsx": "3f2a9c41d07be815"
+      }
+    },
+    "cn": {
+      "version": "0.1.0",
+      "files": {
+        "src/lib/utils/cn.ts": "b81e0d5a6c34f972"
+      }
+    }
   }
 }
 ```
 
-| Field        | What it holds                                                                                                    |
-| ------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `theme`      | The active theme. The CLI writes it into the theme line of Adire's `index.css` whenever it writes that file.     |
-| `stylesheet` | Your app's stylesheet, which imports Adire's, relative to `adire.json`.                                          |
-| `css`        | The folder holding Adire's stylesheets and themes.                                                               |
-| `ui`         | Where components go (`dir`) and the path code imports them from (`import`).                                      |
-| `lib`        | The same for helpers, which install into `<dir>/utils/`.                                                         |
-| `registry`   | The registry to install from. Present only when it isn't the default.                                            |
-| `installed`  | Each installed item and the registry version it came from, or `unreleased` when the registry records no version. |
+The `installed` map is shortened here; it lists every item installed, including `css`, the theme and the mode script.
+
+| Field        | What it holds                                                                                                                                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `theme`      | The active theme. The CLI writes it into the theme line of Adire's `index.css` whenever it writes that file.                                                                                                              |
+| `stylesheet` | Your app's stylesheet, which imports Adire's, relative to `adire.json`.                                                                                                                                                   |
+| `css`        | The folder holding Adire's stylesheets and themes.                                                                                                                                                                        |
+| `ui`         | Where components go (`dir`) and the path code imports them from (`import`).                                                                                                                                               |
+| `lib`        | The same for helpers, which install into `<dir>/utils/`.                                                                                                                                                                  |
+| `registry`   | The registry to install from. Present only when it isn't the default.                                                                                                                                                     |
+| `installed`  | Each installed item: the registry version it came from (`unreleased` when the registry records no version), and a hash of each file as Adire wrote it, which tells `add`, `update` and `remove` whether you've edited it. |
 
 ## In a monorepo
 
 Run `init` in the app. Everything Adire installs goes into the workspace's shared UI package, which `adire.json` sits in. `init` picks the package named `ui` (or `@scope/ui`), or kept in a folder named `ui`, and asks when several fit. It adds `./base/*`, `./components/*` and `./lib/*` to the package's `exports`, so apps import components by the package's name. Dark mode is set up in the app you ran `init` from.
 
-Run `add`, `remove`, `theme`, `list` and `diff` from the app, the workspace root or the UI package; they find the package's `adire.json`. npm dependencies go into the UI package, with your package manager's workspace command.
+Run `add`, `update`, `remove`, `theme`, `list` and `diff` from the app, the workspace root or the UI package; they find the package's `adire.json`. npm dependencies go into the UI package, with your package manager's workspace command.
 
 ## What it never overwrites
 
-- **A file that differs from Adire's current version.** `init` and `add` keep it, list it under "Keep", and replace it only with `--overwrite`.
+- **A file you already have.** `init` and `add` keep it, list it under "Keep" when it differs from Adire's, and replace it only with `--overwrite`. `update` replaces it when you haven't edited it, and merges Adire's changes into it when you have, after asking.
+- **A file your code still imports.** `update` and `--overwrite` keep a file an item no longer ships while anything in your project imports it.
 - **Your stylesheet.** `init` only adds lines to it: Adire's import, Tailwind's when it sets Tailwind up, and in a monorepo an `@source` line for the UI package's folder.
 - **A theme file that's already installed.** `adire theme` writes a theme's file only when it's missing, and `init --preset` stops rather than replace a changed theme file, unless you pass `--overwrite`. With `--only`, `init --preset` changes only the parts you name in your active theme file.
 

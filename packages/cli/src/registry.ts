@@ -49,6 +49,24 @@ export function toItemId(name: string): string {
   return name.startsWith("@") ? name : `@adire/${name}`;
 }
 
+/** How adire.json names an item: Adire's own by name, another namespace's by full id, so names can't collide. */
+export function recordedName(name: string): string {
+  const id = toItemId(name);
+  return id.startsWith("@adire/") ? id.slice("@adire/".length) : id;
+}
+
+/**
+ * The registry as a release left it, for merging into files edited since: a registry read
+ * from a GitHub branch is read from that release's tag. Null when there's no such place.
+ */
+export function releaseRegistry(base: string, version: string): string | null {
+  if (version === "unreleased") return null;
+  const match = base.match(
+    /^(https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/)[^/]+(\/.*)$/,
+  );
+  return match ? `${match[1]}adire-ui@${version}${match[2]}` : null;
+}
+
 function locate(base: string, id: string): string {
   const match = id.match(/^(@[a-z0-9-]+)\/([a-z0-9-]+)$/);
   const folder = match?.[1] === undefined ? undefined : NAMESPACES[match[1]];

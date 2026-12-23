@@ -1,4 +1,10 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import {
   type AdireConfig,
@@ -144,12 +150,11 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     ...(preset ? [] : [`theme-${theme}`]),
     ...(appDir ? [modeItem] : []),
   ]);
-  for (const item of items)
-    config.installed[item.name] = index.version ?? "unreleased";
-
   const plan = planInstall(items, layout.root, config, {
+    version: index.version ?? "unreleased",
     overwrite: options.overwrite,
   });
+  Object.assign(config.installed, plan.installed);
   planProjectEdits(layout, config, stylesheet, pending);
   const presetWrite =
     preset && options.preset !== undefined
@@ -184,7 +189,11 @@ async function init(options: InitOptions, io: Io): Promise<number> {
   const configWrite = configChange(layout.root, config);
   if (configWrite.content !== configWrite.before) plan.writes.push(configWrite);
 
-  if (plan.writes.length === 0 && plan.dependencies.length === 0) {
+  if (
+    plan.writes.length === 0 &&
+    plan.deletes.length === 0 &&
+    plan.dependencies.length === 0
+  ) {
     io.log("Adire is already set up here; nothing to change.");
     return 0;
   }
@@ -200,6 +209,7 @@ async function init(options: InitOptions, io: Io): Promise<number> {
   }
 
   applyWrites(plan.writes);
+  applyDeletes(plan.deletes);
   if (plan.dependencies.length > 0) {
     const command = getInstallCommand(
       installTarget(project, layout),
@@ -529,19 +539,45 @@ function installTarget(project: ProjectInfo, layout: Layout): InstallTarget {
 
 export function describePlan(plan: InstallPlan, root: string, io: Io): void {
   const show = (path: string) => toPosix(relative(root, path)) || ".";
-  const created = plan.writes.filter((change) => change.before === null);
-  const changed = plan.writes.filter((change) => change.before !== null);
-  if (created.length > 0)
-    io.log(`Create:\n${created.map((c) => `  ${show(c.path)}`).join("\n")}`);
-  if (changed.length > 0)
-    io.log(`Change:\n${changed.map((c) => `  ${show(c.path)}`).join("\n")}`);
-  if (plan.conflicts.length > 0) {
-    io.log(
-      `Keep (yours differs from Adire's; --overwrite replaces it):\n${plan.conflicts.map((c) => `  ${show(c.path)}`).join("\n")}`,
-    );
-  }
+  const list = (heading: string, paths: string[]) => {
+    if (paths.length > 0)
+      io.log(`${heading}:\n${paths.map((path) => `  ${path}`).join("\n")}`);
+  };
+  const merged = new Set(plan.merged.map((file) => file.path));
+  list(
+    "Create",
+    plan.writes.filter((c) => c.before === null).map((c) => show(c.path)),
+  );
+  list(
+    "Change",
+    plan.writes
+      .filter((c) => c.before !== null && !merged.has(c.path))
+      .map((c) => show(c.path)),
+  );
+  list(
+    "Merge Adire's changes into your edits",
+    plan.merged.map(
+      (file) =>
+        `${show(file.path)}${file.conflicts > 0 ? ` (${file.conflicts} conflict${file.conflicts === 1 ? "" : "s"} to resolve between the <<<<<<< and >>>>>>> markers)` : ""}`,
+    ),
+  );
+  list("Delete (no longer part of Adire)", plan.deletes.map(show));
+  list(
+    "Keep (yours differs from Adire's; --overwrite replaces it)",
+    plan.conflicts.map((c) => show(c.path)),
+  );
+  list(
+    "Keep (no longer part of Adire)",
+    plan.leftovers.map(
+      (leftover) => `${show(leftover.path)}: ${leftover.reason}`,
+    ),
+  );
   if (plan.dependencies.length > 0)
     io.log(`Install: ${plan.dependencies.join(", ")}`);
+}
+
+export function applyDeletes(paths: string[]): void {
+  for (const path of paths) rmSync(path, { force: true });
 }
 
 export function applyWrites(writes: FileChange[]): void {

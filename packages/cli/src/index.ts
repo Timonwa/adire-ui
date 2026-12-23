@@ -9,6 +9,7 @@ import { runRemove } from "./remove.js";
 import { runCheck } from "./check.js";
 import { runDiff, runList } from "./status.js";
 import { runTheme } from "./theme.js";
+import { runUpdate } from "./update.js";
 import { createTerminalIo, type Io } from "./prompt.js";
 import { version } from "./version.js";
 
@@ -21,6 +22,9 @@ Usage:
   npx adire add <items...>  install components, for example: npx adire add button data-table
   npx adire remove <items...>
                             uninstall components, keeping files others still use
+  npx adire update [items...]
+                            bring installed items to Adire's latest version,
+                            merging it into files you edited
   npx adire theme [name]    switch the active theme, or list the themes
   npx adire list            what's installed, and what differs from Adire's current version
   npx adire diff [items...] how your installed files differ from Adire's current version
@@ -31,7 +35,7 @@ For maintainers:
   npx adire build [manifest] [--output r]
                             build the registry files from a manifest (default registry.json)
 
-Options for init and add:
+Options for init, add and update:
   --theme <name>       init: the theme to install (default: default)
   --preset <code>      init: write your own theme from a theme builder preset
   --name <name>        init: the name for that theme's file (default: custom)
@@ -39,8 +43,10 @@ Options for init and add:
                        to your theme file, such as --only colors,fonts
   -y, --yes            apply without asking
   --dry-run            only show what would change
-  --overwrite          replace files that differ from Adire's
-  --registry <url>     install from another registry (a URL or a folder)
+  --overwrite          replace files that differ from Adire's, instead of
+                       keeping or merging your edits
+  --registry <url>     install from another copy of Adire's registry, such as
+                       a local build or a fork (a URL or a folder)
 
 Options:
   -h, --help     show this help
@@ -152,6 +158,22 @@ export async function runCli(
           : {}),
         yes: values.yes === true,
         dryRun: values["dry-run"] === true,
+      },
+      io,
+    );
+    return { code, output: "" };
+  }
+  if (command === "update") {
+    const code = await runUpdate(
+      {
+        cwd: process.cwd(),
+        items: positionals.slice(1),
+        ...(typeof values.registry === "string"
+          ? { registry: values.registry }
+          : {}),
+        yes: values.yes === true,
+        dryRun: values["dry-run"] === true,
+        overwrite: values.overwrite === true,
       },
       io,
     );

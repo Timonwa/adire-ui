@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import { findConfigRoot } from "./add.js";
-import { type AdireConfig, readConfig } from "./config.js";
+import { type AdireConfig, hashContent, readConfig } from "./config.js";
 import {
   applyWrites,
   configChange,
@@ -112,19 +112,21 @@ async function switchTheme(options: ThemeOptions, io: Io): Promise<number> {
   /* Only the theme's own file is fetched: its dependency, the styles, is already installed. */
   const isLocal = local.includes(name);
   const item = isLocal ? null : await fetchItem(registry, `theme-${name}`);
+  const files: Record<string, string> = {};
   for (const file of item?.files ?? []) {
     const target = targetFor(file.path, config);
     if (target === null) continue;
+    const content = rewriteImports(file.content, config);
+    files[target] = hashContent(content);
     const path = join(root, target);
-    if (!existsSync(path)) {
-      writes.push({
-        path,
-        content: rewriteImports(file.content, config),
-        before: null,
-      });
-    }
+    if (!existsSync(path)) writes.push({ path, content, before: null });
   }
-  if (item) updated.installed[item.name] ??= index.version ?? "unreleased";
+  if (item) {
+    updated.installed[item.name] ??= {
+      version: index.version ?? "unreleased",
+      files,
+    };
+  }
 
   const styles = readFileSync(stylesPath, "utf8");
   const switched = setActiveTheme(styles, name);
@@ -135,6 +137,15 @@ async function switchTheme(options: ThemeOptions, io: Io): Promise<number> {
   }
   if (switched !== styles)
     writes.push({ path: stylesPath, content: switched, before: styles });
+  /* The theme line is Adire's to change, so an unedited index.css stays unedited after it. */
+  const css = updated.installed.css;
+  const stylesTarget = posix.join(config.css, "index.css");
+  if (css?.files[stylesTarget] === hashContent(styles)) {
+    updated.installed.css = {
+      ...css,
+      files: { ...css.files, [stylesTarget]: hashContent(switched) },
+    };
+  }
   const configWrite = configChange(root, updated);
   if (configWrite.content !== configWrite.before) writes.push(configWrite);
 
@@ -143,7 +154,16 @@ async function switchTheme(options: ThemeOptions, io: Io): Promise<number> {
     return 0;
   }
   describePlan(
-    { writes, conflicts: [], dependencies: [], unplaced: [] },
+    {
+      writes,
+      conflicts: [],
+      merged: [],
+      deletes: [],
+      leftovers: [],
+      dependencies: [],
+      unplaced: [],
+      installed: {},
+    },
     options.cwd,
     io,
   );

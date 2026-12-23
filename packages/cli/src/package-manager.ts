@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import type { PackageManager } from "./detect.js";
 
 export interface InstallCommand {
@@ -38,7 +40,14 @@ export function getInstallCommand(
     };
   }
   /* pnpm, bun and yarn outside a workspace all add to the package in the current folder. */
-  return { command: packageManager, args: ["add", ...packages], cwd: dir };
+  return {
+    command: packageManager,
+    args: [
+      "add",
+      ...(packageManager === "pnpm" ? useCatalogs(dir, packages) : packages),
+    ],
+    cwd: dir,
+  };
 }
 
 export function runInstall(command: InstallCommand): boolean {
@@ -48,4 +57,63 @@ export function runInstall(command: InstallCommand): boolean {
     shell: process.platform === "win32",
   });
   return result.status === 0;
+}
+
+/* The pnpm-workspace.yaml this package belongs to, from its folder up. */
+function findPnpmWorkspace(dir: string): string | null {
+  for (let current = dir; ; current = dirname(current)) {
+    const path = join(current, "pnpm-workspace.yaml");
+    if (existsSync(path)) return path;
+    if (dirname(current) === current) return null;
+  }
+}
+
+const unquote = (key: string) => key.trim().replace(/^(["'])(.*)\1$/, "$2");
+
+/**
+ * The packages a pnpm workspace's catalogs version, with the catalog that holds each: ""
+ * for the default `catalog` (or `catalogs.default`), else the named catalog. Reads only the
+ * `catalog` and `catalogs` maps, so no YAML parser is needed.
+ */
+export function readCatalogs(yaml: string): Map<string, string> {
+  const found = new Map<string, string>();
+  let block: string | null = null;
+  let childIndent: number | null = null;
+  let named: string | null = null;
+  for (const raw of yaml.split(/\r?\n/)) {
+    const line = raw.replace(/\s+#.*$/, "");
+    const text = line.trim();
+    if (text === "" || text.startsWith("#")) continue;
+    const indent = line.length - line.trimStart().length;
+    const key = unquote(
+      text.match(/^("[^"]+"|'[^']+'|[^:\s]+)\s*:/)?.[1] ?? "",
+    );
+    if (indent === 0) {
+      block = key;
+      childIndent = null;
+      continue;
+    }
+    if ((block !== "catalog" && block !== "catalogs") || key === "") continue;
+    childIndent ??= indent;
+    if (block === "catalog") {
+      if (indent === childIndent && !found.has(key)) found.set(key, "");
+    } else if (indent === childIndent) {
+      named = key;
+    } else if (named !== null && !found.has(key)) {
+      found.set(key, named === "default" ? "" : named);
+    }
+  }
+  return found;
+}
+
+/** Each package a workspace catalog versions as `name@catalog:<catalog>`, so the app takes the workspace's version. */
+export function useCatalogs(dir: string, packages: string[]): string[] {
+  const workspace = findPnpmWorkspace(dir);
+  if (!workspace) return packages;
+  const catalogs = readCatalogs(readFileSync(workspace, "utf8"));
+  return packages.map((spec) => {
+    const name = spec.replace(/(?!^)@.*$/, "");
+    const catalog = catalogs.get(name);
+    return catalog === undefined ? spec : `${name}@catalog:${catalog}`;
+  });
 }
