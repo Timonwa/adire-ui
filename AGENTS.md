@@ -46,7 +46,7 @@ packages/registry/        the library, package adire-ui
   r/, tokens/             written by pnpm build
 packages/cli/             the adire CLI: TypeScript, no runtime dependencies
 packages/typescript-config/ the tsconfig presets every package extends, with the registry's import paths
-apps/site/                the website: Next.js, exported as static files, built from the registry's source
+apps/site/                the website: Next.js, exported as static files, with Adire installed by its own CLI
 apps/storybook/           Storybook: .storybook/ config, the Foundations pages, browser tests and coverage
 docs/                     user guides, starting at docs/index.md
 scripts/                  repo tools: release.mjs, seed-labels.mjs
@@ -56,7 +56,7 @@ _private/                 gitignored notes and the install-test starters
 
 - The tiers are `base/` and `components/`. They stay separate in the repo, at install, in imports, in Storybook and in the docs. The names `blocks` (page sections) and `templates` (whole pages) are kept for later tiers.
 - A file installs by its manifest path's folder (`targetFor` in `packages/cli/src/install.ts`): `src/base/` to `<ui>/base/`, `src/components/` to `<ui>/components/`, `src/lib/` to `<lib>/utils/`, and `src/css/` to an `adire/` folder beside the app's stylesheet. Manifest paths are relative to `packages/registry/`. `adire.json` holds the app's folders and aliases.
-- Registry code imports `@/ui/…` and `@/lib/utils/…`; the CLI rewrites them to the app's aliases, and `packages/typescript-config/react.json` maps them to `packages/registry/src/` for every package here. A preset is extended as one chain (`nextjs.json` extends `react.json`), because Next's bundler ignores an `extends` array.
+- Registry code imports `@/ui/…` and `@/lib/utils/…`; the CLI rewrites them to the app's aliases, and `packages/typescript-config/registry.json` maps them to `packages/registry/src/` for the registry and Storybook. A preset is extended as one chain (`registry.json` and `nextjs.json` each extend `react.json`), because Next's bundler ignores an `extends` array.
 - `adire init` copies `adire-mode.js` into the public folder of an app rendered only in the browser; server-rendered apps use `ThemeScript`.
 - Files are kebab-case and flat in their tier. A `.test.ts` sits beside a component only when it has logic to test.
 

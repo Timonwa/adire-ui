@@ -1,5 +1,5 @@
 {
-  "extends": "@adire/typescript-config/react.json",
+  "extends": "@adire/typescript-config/registry.json",
   "include": [
     ".storybook/**/*.ts",
     ".storybook/**/*.tsx",
