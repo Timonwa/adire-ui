@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { ComponentProps, CSSProperties, Ref } from "react";
+import type { ComponentProps, CSSProperties, ReactNode, Ref } from "react";
 import { Label } from "@/ui/base/label";
 import { cn } from "@/lib/utils/cn";
 import { clampNumber, formatNumberWithLocale } from "@/lib/utils/number";
@@ -68,6 +68,8 @@ export interface SliderProps extends Omit<
   formatValue?: (value: number) => string;
   /** Hides the value beside the label; a screen reader still hears it. */
   hideValue?: boolean;
+  /** Beside the value, such as a lock or help button. */
+  end?: ReactNode;
   ref?: Ref<HTMLInputElement>;
 }
 
@@ -90,6 +92,7 @@ export function Slider({
   name,
   formatValue = defaultFormatValue,
   hideValue = false,
+  end,
   ref,
   className,
   ...props
@@ -115,23 +118,29 @@ export function Slider({
       )}
       {...props}
     >
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <Label htmlFor={inputId} size={size}>
           {label}
         </Label>
-        {!hideValue && (
-          <output
-            htmlFor={inputId}
-            /* Numbers are weak in bidi: without a direction of its own, an RTL page can
+        <div
+          data-slot="slider-end"
+          className="flex shrink-0 items-center gap-1.5"
+        >
+          {!hideValue && (
+            <output
+              htmlFor={inputId}
+              /* Numbers are weak in bidi: without a direction of its own, an RTL page can
                reorder a value with a unit or a sign. */
-            dir="auto"
-            data-slot="slider-value"
-            aria-hidden="true"
-            className={cn("tabular-nums text-muted", VALUE_SIZES[size])}
-          >
-            {text}
-          </output>
-        )}
+              dir="auto"
+              data-slot="slider-value"
+              aria-hidden="true"
+              className={cn("tabular-nums text-muted", VALUE_SIZES[size])}
+            >
+              {text}
+            </output>
+          )}
+          {end}
+        </div>
       </div>
       <input
         ref={ref}

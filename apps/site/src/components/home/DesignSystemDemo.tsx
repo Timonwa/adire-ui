@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import type { StyleSeeds } from "@/lib/types";
-import { Slider } from "@/ui/components/Slider";
+import { Slider } from "@/ui/components/slider";
 import { PreviewStage } from "@/ui/blocks/PreviewStage";
 import { getDemoUrl } from "@/lib/utils";
 
@@ -72,7 +72,6 @@ export function DesignSystemDemo({
     onValue: (value: number) => void,
   ) => (
     <Slider
-      id={`style-demo-${label}`}
       label={label}
       min={min}
       max={max}
