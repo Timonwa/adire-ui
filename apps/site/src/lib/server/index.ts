@@ -18,7 +18,7 @@ export {
   getDocsPageSource,
   getRootPageSource,
   getHeadings,
-  getLiveNav,
+  getDocsNav,
   getPagePlace,
   listDocsSlugs,
   toDocsHref,

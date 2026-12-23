@@ -5,7 +5,7 @@ const route = <T extends string>(path: Route<T>) => path;
 
 /**
  * The fixed pages code links to from many places. Docs pages aren't listed: each one's
- * address comes from its file under content/docs, as the sidebar data does.
+ * address comes from its file under content/docs, and the sidebar from their meta.json files.
  */
 export const ROUTES = {
   site: {
@@ -15,6 +15,7 @@ export const ROUTES = {
   },
   docs: {
     root: route("/docs/"),
-    allComponents: route("/docs/all-components"),
+    installation: route("/docs/get-started/installation"),
+    components: route("/docs/components"),
   },
 } as const;

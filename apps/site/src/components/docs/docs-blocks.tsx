@@ -3,13 +3,10 @@ import { ExternalLink } from "@/ui/base/external-link";
 import { ComponentCard } from "@/ui/blocks/ComponentCard";
 import { Playground as PlaygroundBlock } from "@/ui/blocks/Playground";
 import { GITHUB_URL } from "@/lib/config";
-import {
-  CARD_DESCRIPTIONS,
-  DOCS_GROUPS,
-  UTILITY_DESCRIPTIONS,
-} from "@/lib/data";
+import { CARD_DESCRIPTIONS, UTILITY_DESCRIPTIONS } from "@/lib/data";
 import {
   getComponentDescription,
+  getDocsNav,
   getComponentHref,
   getExports,
   getInstallDetails,
@@ -52,7 +49,7 @@ function ComponentGrid({ tier }: { tier: Tier }) {
 /** Every utility in the sidebar's Utilities group as a card with its drawing. */
 function UtilityGrid() {
   const links =
-    DOCS_GROUPS.find((group) => group.id === "utilities")?.links ?? [];
+    getDocsNav().groups.find((group) => group.id === "utilities")?.links ?? [];
   return (
     <ul
       role="list"

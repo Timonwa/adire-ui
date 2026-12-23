@@ -49,7 +49,7 @@ export function ComponentsSection() {
       </div>
       <p className="mt-8">
         <Link
-          href={ROUTES.docs.allComponents}
+          href={ROUTES.docs.components}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-heading underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-heading"
         >
           See every component, with more on the way

@@ -1,4 +1,4 @@
-import { getLiveNav } from "@/lib/server";
+import { getDocsNav } from "@/lib/server";
 import { ExternalLink } from "@/ui/base/external-link";
 import { Link } from "@/ui/base/link";
 import { GITHUB_URL, ROUTES } from "@/lib/config";
@@ -10,12 +10,12 @@ const POPULAR = [
   {
     title: "Get started",
     detail: "Installation guides for every framework.",
-    href: "/docs/installation",
+    href: ROUTES.docs.installation,
   },
   {
     title: "Components",
     detail: "Every base part and component.",
-    href: ROUTES.docs.allComponents,
+    href: ROUTES.docs.components,
   },
   {
     title: "Styles",
@@ -32,7 +32,7 @@ const REPORT_URL = `${GITHUB_URL}/issues/new?title=${encodeURIComponent("Broken 
 export function NotFoundPageContent() {
   return (
     <SiteLayout>
-      <DocsLayout nav={getLiveNav()}>
+      <DocsLayout nav={getDocsNav()}>
         <div className="mx-auto box-content max-w-[46rem] px-5 py-8 sm:px-10 lg:px-16 lg:py-12">
           <p className="inline-flex items-center rounded-md bg-neutral-soft px-2 py-0.5 font-mono text-xs font-medium text-muted">
             404

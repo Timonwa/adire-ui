@@ -1,6 +1,7 @@
 import { Link } from "@/ui/base/link";
 import { CopyCommand } from "./CopyCommand";
 import { SectionHeading } from "./SectionHeading";
+import { ROUTES } from "@/lib/config";
 
 /** The last word: the one command, and the guide. */
 export function StartSection() {
@@ -18,7 +19,7 @@ export function StartSection() {
           <div className="flex flex-wrap items-center justify-center gap-3">
             <CopyCommand command="npx adire init" className="bg-bg" />
             <Link
-              href="/docs/installation"
+              href={ROUTES.docs.installation}
               className="inline-flex h-11 items-center rounded-lg bg-heading px-5 text-sm font-medium text-bg transition-opacity hover:opacity-90"
             >
               Read the guide

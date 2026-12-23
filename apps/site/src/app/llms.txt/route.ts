@@ -1,4 +1,4 @@
-import { getDocsPageSource, getLiveNav } from "@/lib/server";
+import { getDocsPageSource, getDocsNav } from "@/lib/server";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/config";
 import type { DocsLink } from "@/lib/types";
 
@@ -18,7 +18,7 @@ function entry(link: DocsLink): string[] {
 }
 
 export function GET() {
-  const { introduction, groups } = getLiveNav();
+  const { introduction, groups } = getDocsNav();
   const sections = groups
     .map((group) => ({ title: group.title, lines: group.links.flatMap(entry) }))
     .filter((section) => section.lines.length > 0)

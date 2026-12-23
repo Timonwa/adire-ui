@@ -4,9 +4,7 @@ import { join, relative } from "node:path";
 import GithubSlugger from "github-slugger";
 import { parse as parseYaml } from "yaml";
 import { compileMdx } from "@/lib/server/utils/mdx.utils";
-import { DOCS_GROUPS, INTRODUCTION } from "@/lib/data";
-import { getComponentsInTier } from "@/lib/server/data/registry.data";
-import type { DocsGroup, DocsLink, Heading } from "@/lib/types";
+import type { DocsGroup, DocsLink, DocsNav, Heading } from "@/lib/types";
 
 export type { Heading };
 
@@ -21,6 +19,7 @@ export interface DocsPageSource {
   /** The file under content/, for "Edit this page on GitHub". */
   file: string;
   title: string;
+  sidebarTitle: string;
   description: string;
   /** The description as plain text, for metadata, which can't show code. */
   summary: string;
@@ -88,6 +87,8 @@ const FRONTMATTER = /^---\n([\s\S]*?)\n---\n?/;
 
 interface Frontmatter {
   title: string;
+  /** A shorter label for the sidebar, such as "Overview". */
+  sidebarTitle: string;
   description: string;
   full: boolean;
 }
@@ -104,6 +105,8 @@ function splitFrontmatter(source: string): {
   return {
     data: {
       title: typeof fields.title === "string" ? fields.title : "",
+      sidebarTitle:
+        typeof fields.sidebarTitle === "string" ? fields.sidebarTitle : "",
       description:
         typeof fields.description === "string" ? fields.description : "",
       full: fields.full === true,
@@ -160,50 +163,128 @@ export function getRootPageSource(slug: string): DocsPageSource | null {
   return readPage(PAGES_DIR, "pages", slug);
 }
 
-const slugOf = (href: string) => href.replace(/^\/docs\/?/, "");
-
 /** A docs page's address as the sidebar writes it, "/docs" for the introduction. */
 export const toDocsHref = (slug: string) => (slug ? `/docs/${slug}` : "/docs");
 
-/** A docs link points at a page that exists, or leaves the docs. */
-function isLive(link: DocsLink, slugs: Set<string>): boolean {
-  if (link.external || !link.href.startsWith("/docs")) return true;
-  return slugs.has(slugOf(link.href));
+/* Each folder's meta.json orders its sidebar, as in Fumadocs: "title" names the group and
+   "pages" lists files and folders by name, "..." for the rest, "[Text](url)" for a link,
+   and "external:[Text](url)" for one that leaves the site. */
+interface Meta {
+  title?: string;
+  pages?: string[];
 }
 
-function pruneLinks(links: DocsLink[], slugs: Set<string>): DocsLink[] {
-  return links.flatMap((link) => {
-    const children = link.children ? pruneLinks(link.children, slugs) : [];
-    if (!isLive(link, slugs) && children.length === 0) return [];
-    return [{ ...link, children: children.length ? children : undefined }];
+const LINK_ENTRY = /^(external:)?\[([^\]]+)\]\(([^)]+)\)$/;
+
+function readMeta(slug: string): Meta {
+  try {
+    return JSON.parse(
+      readFileSync(join(CONTENT_DIR, slug, "meta.json"), "utf8"),
+    ) as Meta;
+  } catch {
+    return {};
+  }
+}
+
+/* Slugs always join with /, whatever the platform's paths use. */
+const joinSlug = (folder: string, entry: string) =>
+  folder ? `${folder}/${entry}` : entry;
+
+function isFolder(slug: string): boolean {
+  try {
+    return statSync(join(CONTENT_DIR, slug)).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+/* A folder's pages and subfolders by name, as meta.json writes them. */
+function listEntries(slug: string): string[] {
+  return readdirSync(join(CONTENT_DIR, slug)).flatMap((entry) => {
+    if (entry.endsWith(".mdx")) return [entry.replace(/\.mdx$/, "")];
+    return isFolder(joinSlug(slug, entry)) ? [entry] : [];
   });
 }
 
-/* A tier's group lists its components from the registry, after its overview. */
-function withComponentLinks(group: DocsGroup): DocsLink[] {
-  if (group.id !== "base" && group.id !== "components") return group.links;
-  return [
-    ...group.links,
-    ...getComponentsInTier(group.id).map((entry) => ({
-      title: entry.title,
-      href: `/docs/${entry.tier}/${entry.name}`,
-    })),
-  ];
+/* The sidebar's label: the page's sidebarTitle, or its title. */
+function getSidebarTitle(slug: string): string {
+  const file = findFile(CONTENT_DIR, slug);
+  if (!file) {
+    throw new Error(
+      `content/docs/${slug || "index"}: a folder in the sidebar needs an index.mdx`,
+    );
+  }
+  const { data } = splitFrontmatter(
+    readFileSync(join(CONTENT_DIR, file), "utf8"),
+  );
+  return data.sidebarTitle || data.title;
 }
 
-/** The sidebar as a reader sees it: only pages that exist, and no empty groups. */
-export function getLiveNav(): {
-  introduction: DocsLink | null;
-  groups: DocsGroup[];
-} {
-  const slugs = new Set(listDocsSlugs());
+function toLink(folder: string, entry: string): DocsLink {
+  const slug = entry === "index" ? folder : joinSlug(folder, entry);
+  const href = toDocsHref(slug);
+  if (entry === "index" || !isFolder(slug)) {
+    return { title: getSidebarTitle(slug), href };
+  }
+  /* A folder inside a group is one link, its index, with its pages under it. */
+  const children = getFolderLinks(slug).filter((link) => link.href !== href);
   return {
-    introduction: isLive(INTRODUCTION, slugs) ? INTRODUCTION : null,
-    groups: DOCS_GROUPS.map((group) => ({
-      ...group,
-      links: pruneLinks(withComponentLinks(group), slugs),
-    })).filter((group) => group.links.length > 0),
+    title: getSidebarTitle(slug),
+    href,
+    children: children.length > 0 ? children : undefined,
   };
+}
+
+function getFolderLinks(folder: string): DocsLink[] {
+  const entries = listEntries(folder);
+  const pages = readMeta(folder).pages ?? ["index", "..."];
+  const listed = new Set(pages);
+  return pages.flatMap((entry): DocsLink[] => {
+    if (entry === "...") {
+      return entries
+        .filter((name) => name !== "index" && !listed.has(name))
+        .map((name) => toLink(folder, name))
+        .sort((a, b) => a.title.localeCompare(b.title));
+    }
+    const link = entry.match(LINK_ENTRY);
+    if (link?.[2] && link[3]) {
+      return [
+        {
+          title: link[2],
+          href: link[3],
+          ...(link[1] ? { external: true } : {}),
+        },
+      ];
+    }
+    if (!entries.includes(entry)) {
+      throw new Error(
+        `content/docs/${folder}/meta.json lists "${entry}", which isn't a page or folder there`,
+      );
+    }
+    return [toLink(folder, entry)];
+  });
+}
+
+/** The sidebar, from the meta.json files: the root's lists the introduction and the groups in order. */
+export function getDocsNav(): DocsNav {
+  let introduction: DocsLink | null = null;
+  const groups: DocsGroup[] = [];
+  for (const entry of readMeta("").pages ?? []) {
+    if (entry === "index") {
+      introduction = { title: getSidebarTitle(""), href: "/docs" };
+    } else if (isFolder(entry)) {
+      groups.push({
+        id: entry,
+        title: readMeta(entry).title ?? entry,
+        links: getFolderLinks(entry),
+      });
+    } else {
+      throw new Error(
+        `content/docs/meta.json lists "${entry}"; the root holds the index and the groups' folders`,
+      );
+    }
+  }
+  return { introduction, groups };
 }
 
 export interface PagePlace {
@@ -215,7 +296,7 @@ export interface PagePlace {
 
 /** Where a page sits in the sidebar: its group, its parent page, and its neighbors in reading order. */
 export function getPagePlace(href: string): PagePlace {
-  const { introduction, groups } = getLiveNav();
+  const { introduction, groups } = getDocsNav();
   const order: {
     link: DocsLink;
     group: DocsGroup | null;
