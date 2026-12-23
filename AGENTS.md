@@ -141,7 +141,7 @@ These are Adire's naming decisions.
 - The manifest is `packages/registry/firebase/registry.json`, built into `packages/registry/r/firebase/`. The sources sit in `packages/registry/src/components/` with a `-firebase` suffix and keep it when installed, because they import each other by those names. Item names drop it (`@adire-firebase/data-table`).
 - A change to one of the four, or to its stories, goes into its twin in the same commit, in both directions. `pagination-firebase` is a rewrite, so mirror its behavior, not its lines.
 - Firebase items depend on shared `@adire/…` items (`cn`, `scales`, `checkbox`) and never on the regular four; `packages/registry/tests/registry.test.ts` enforces it.
-- Firebase appears only in `packages/registry/firebase/README.md`, never in `README.md`, `CONTRIBUTING.md` or `docs/`. Update that README when the twins change in a way users notice.
+- Firebase appears only in `packages/registry/firebase/README.md` and the website's unlisted pages in `apps/site/content/docs/firebase/`, never in `README.md`, `CONTRIBUTING.md`, `docs/` or a listed page of the site. Update that README when the twins change in a way users notice.
 
 ## Copy and Markdown
 
