@@ -1,0 +1,12 @@
+{
+  "title": "Get started",
+  "pages": [
+    "installation",
+    "start-new",
+    "add-existing",
+    "monorepo",
+    "first-component",
+    "install-and-update",
+    "ai-tools"
+  ]
+}

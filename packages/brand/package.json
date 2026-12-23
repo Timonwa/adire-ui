@@ -1,0 +1,23 @@
+{
+  "name": "@adire/brand",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Adire UI's logo and icon: the authored SVGs, the rasters rendered from them, and the AdireLogo component.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./svg/*": "./svg/*",
+    "./rasters/*": "./rasters/*"
+  },
+  "scripts": {
+    "generate": "node scripts/generate-brand-assets.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@adire/typescript-config": "workspace:*",
+    "sharp": "catalog:"
+  }
+}

@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkContrast, findThemeProblems } from "./check.js";
-import { composeTheme } from "./custom-theme.js";
-import type { Preset } from "./preset.js";
+import { FONT_STACKS, composeTheme } from "./custom-theme.js";
+import { decodePreset, type Preset } from "./preset.js";
 
 const root = join(import.meta.dirname, "..", "..", "registry");
 const read = (path: string) =>
@@ -63,10 +63,29 @@ describe("composeTheme", () => {
   it("writes the colors and fonts", () => {
     expect(css).toContain("--color-primary-600: #155dfc;");
     expect(css).toContain(
-      '--font-sans: var(--font-family, "Inter", system-ui, sans-serif);',
+      `--font-sans: var(--font-family, "Inter"), "Inter", ${FONT_STACKS.system};`,
     );
+    /* Headings fall back to the app's body font before their own stack. */
     expect(css).toContain(
-      "--font-display: var(--font-family-display, Charter,",
+      `--font-display: var(--font-family-display, var(--font-family, Charter)), ${FONT_STACKS.serif};`,
+    );
+  });
+
+  it("keeps color-scheme in light, dark and the system-dark copy", () => {
+    const scheme = (body: string) =>
+      body.match(/color-scheme:\s*([a-z]+);/)?.[1];
+    const light = css.slice(css.indexOf("\n:root {"));
+    const dark = css.slice(css.indexOf('\n[data-mode="dark"] {'));
+    const copy = css.slice(
+      css.indexOf(
+        '@media (prefers-color-scheme: dark) {\n  :root:not([data-mode="light"])',
+      ),
+    );
+    expect(scheme(light)).toBe("light");
+    expect(scheme(dark)).toBe("dark");
+    expect(scheme(copy)).toBe("dark");
+    expect(css.match(/color-scheme:/g)).toHaveLength(
+      base.match(/color-scheme:/g)?.length ?? 0,
     );
   });
 
@@ -140,5 +159,65 @@ describe("composeTheme", () => {
         preset,
       }),
     ).toThrow(/two marked Style sections/);
+  });
+});
+
+describe("every theme Adire ships", () => {
+  /* Each theme's header names its preset; the preset writes the theme back exactly. */
+  const dir = join(root, "src", "css", "themes");
+  const themes = readdirSync(dir).filter((file) => file.endsWith(".css"));
+
+  /* Each block's declarations, in order, without comments or whitespace. */
+  const blocks = (css: string) => {
+    const out: string[] = [];
+    const path: string[] = [];
+    let text = "";
+    for (const char of css.replace(/\/\*[\s\S]*?\*\//g, "")) {
+      if (char === "{") {
+        path.push(text.trim().replace(/\s+/g, " "));
+        text = "";
+      } else if (char === "}") {
+        path.pop();
+        text = "";
+      } else if (char === ";") {
+        const declaration = text.trim().replace(/\s+/g, "");
+        if (declaration.includes(":"))
+          out.push(`${path.join(">")}|${declaration}`);
+        text = "";
+      } else text += char;
+    }
+    return out.sort();
+  };
+
+  it("has themes besides the default", () => {
+    expect(themes).toContain("default.css");
+    expect(themes.length).toBeGreaterThan(1);
+  });
+
+  for (const file of themes) {
+    it(`${file} is what its preset writes`, () => {
+      const theme = read(join(dir, file));
+      const code = theme.match(/preset\s+is\s+([A-Za-z0-9_-]+)\./)?.[1];
+      expect(code, `${file} names no preset`).toBeDefined();
+      const decoded = decodePreset(code ?? "");
+      const built = composeTheme({
+        base,
+        style: style(decoded.style),
+        preset: decoded,
+      });
+      expect(blocks(built)).toEqual(blocks(theme));
+    });
+  }
+
+  it("notices a theme that drifts from its preset", () => {
+    const decoded = decodePreset(
+      base.match(/preset\s+is\s+([A-Za-z0-9_-]+)\./)?.[1] ?? "",
+    );
+    const built = composeTheme({
+      base,
+      style: style(decoded.style),
+      preset: { ...decoded, headingFont: { stack: "serif" } },
+    });
+    expect(blocks(built)).not.toEqual(blocks(base));
   });
 });

@@ -360,6 +360,59 @@ export const RefReachesTheAlert: Story = {
   },
 };
 
+/* The vertical center of an element's first line of text, from its own line height. */
+const firstLineCenter = (element: Element) =>
+  element.getBoundingClientRect().top +
+  parseFloat(getComputedStyle(element).lineHeight) / 2;
+
+const centerOf = (element: Element) => {
+  const { top, height } = element.getBoundingClientRect();
+  return top + height / 2;
+};
+
+/**
+ * At every size the icon and the dismiss button center on the first line of text, and
+ * stay on it when the message wraps or a title leads.
+ */
+export const IconCentersOnTheFirstLine: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-3">
+      {SIZES.map((size) => (
+        <Alert {...args} key={size} size={size} onClose={fn()}>
+          {`Size ${size}`}
+        </Alert>
+      ))}
+      <Alert {...args} title="Indigo batch delayed" onClose={fn()}>
+        The dyers need two more days for the second dip. The market stall opens
+        on Saturday with the first batch only.
+      </Alert>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const alerts = canvasElement.querySelectorAll('[data-slot="alert"]');
+    await expect(alerts).toHaveLength(SIZES.length + 1);
+    for (const alert of alerts) {
+      const body = alert.querySelector('[data-slot="alert-body"]');
+      const firstLine = body?.firstElementChild;
+      const icon = alert.querySelector("svg");
+      const dismiss = alert.querySelector("button");
+      if (!body || !firstLine || !icon || !dismiss)
+        throw new Error("Alert parts missing");
+      const lineCenter = firstLineCenter(firstLine);
+      await expect(Math.abs(centerOf(icon) - lineCenter)).toBeLessThan(0.75);
+      await expect(Math.abs(centerOf(dismiss) - lineCenter)).toBeLessThan(0.75);
+    }
+    /* With a title and a wrapped message, the icon stays on the first line, not the middle. */
+    const tall = alerts[alerts.length - 1];
+    const tallBody = tall?.querySelector('[data-slot="alert-body"]');
+    const tallIcon = tall?.querySelector("svg");
+    if (!tallBody || !tallIcon) throw new Error("Alert parts missing");
+    await expect(
+      Math.abs(centerOf(tallIcon) - centerOf(tallBody)),
+    ).toBeGreaterThan(10);
+  },
+};
+
 /* Records every change under `root` from now on. A region whose text changed after it
    was inserted got its words late, as screen readers need; one inserted already full
    shows no change inside it. */

@@ -1,0 +1,92 @@
+---
+title: "Add Adire to an existing Next.js app"
+sidebarTitle: "Next.js"
+description: "Set Adire up in a Next.js app you already have, connect it to Next's router, and render your first component. `init` changes only what's missing, and shows you every file before it writes."
+---
+
+<Callout title="Before you start">
+
+- React 19.2 or later, with TypeScript
+- Node.js 22 or later
+- Tailwind CSS v4. If your app has none, `init` adds it; an app on v3 moves to v4 first.
+
+</Callout>
+
+<Steps>
+<Step>
+
+### Run init
+
+In your app's folder, run `init`. It installs the default theme, lists every file it will create or change, and asks once before writing anything. To start from your own theme instead, run `npx adire init --preset <code>` with the code from the theme builder.
+
+```bash
+npx adire init
+```
+
+</Step>
+<Step>
+
+### Check what changed
+
+Your stylesheet gains one line, right after Tailwind's import. Nothing else in it changes, and your own CSS goes after Adire's, so yours wins.
+
+```css title="src/app/globals.css" {2}
+@import "tailwindcss";
+@import "./adire/index.css";
+```
+
+- `src/app/adire/` holds Adire's stylesheets and your theme.
+- `src/app/layout.tsx` renders `ThemeScript` in the head, so dark mode never flashes.
+- `adire.json` records your theme, folders and aliases for every later command.
+
+</Step>
+<Step>
+
+### Connect Next's router
+
+Give Adire Next's `Link` once, in your root layout, and every component that links navigates without a reload.
+
+```bash
+npx adire add link
+```
+
+```tsx title="src/app/layout.tsx" {2,10}
+import NextLink from "next/link";
+import { LinkProvider } from "@/ui/base/link";
+import { ThemeScript } from "@/ui/base/theme-script";
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
+      <body>
+        <LinkProvider component={NextLink}>{children}</LinkProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+</Step>
+<Step>
+
+### Add your first component
+
+Add the button, then render it on any page. Because it has an `href`, it renders as a link.
+
+```sh
+npx adire add button
+```
+
+<Preview story="AsLink" of="base/button" title="First component" />
+
+</Step>
+</Steps>
+
+<Callout type="warning" title={`If init lists "Left for you to do"`}>
+
+A file that isn't shaped the way Next's starter makes it can't be changed safely, so init tells you what to add by hand. Make those changes, then run init again; it only changes what's still missing.
+
+</Callout>

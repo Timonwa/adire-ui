@@ -1,7 +1,7 @@
-/* The contrast measurement on its own, with no file system: the CLI's `check contrast`
-   runs it on theme files, and the website's theme builder on the CSS it is writing. */
+/* The contrast check's pure parts, with no node imports, so the website's theme builder runs the same check in the browser. */
 
-const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+export const stripComments = (css: string) =>
+  css.replace(/\/\*[\s\S]*?\*\//g, "");
 
 export type Rgba = [number, number, number, number];
 export interface Scopes {
@@ -75,7 +75,7 @@ function valuesFor(scope: Scope, theme: Scopes): Record<string, string> {
   }
 }
 
-function resolveColor(
+export function resolveColor(
   variable: string,
   scope: Scope,
   theme: Scopes,
@@ -158,7 +158,7 @@ function luminance([r, g, b]: [number, number, number]): number {
 }
 
 /** WCAG contrast after compositing anything translucent over the opaque page background. */
-function contrastRatio(fg: Rgba, bg: Rgba, base: Rgba): number {
+export function contrastRatio(fg: Rgba, bg: Rgba, base: Rgba): number {
   const solidBg = over(bg, base);
   const solidFg = over(fg, solidBg);
   const [high, low] = [luminance(solidFg), luminance(solidBg)].sort(
@@ -304,51 +304,65 @@ export const PAIRS: Pair[] = [
   ],
 ];
 
-export interface ContrastResult {
-  failures: string[];
-  notes: string[];
-  measuredHighContrast: boolean;
+/** One measurement: a pair's ratio, a pair whose fg or bg doesn't resolve, or a scope whose --bg isn't opaque. */
+export type ContrastResult =
+  | {
+      kind: "measured";
+      scope: Scope;
+      fg: string;
+      bg: string;
+      label: string;
+      minimum: number;
+      ratio: number;
+    }
+  | {
+      kind: "unresolved";
+      scope: Scope;
+      fg: string;
+      bg: string;
+      label: string;
+      minimum: number;
+      variable: string;
+    }
+  | { kind: "opaque-bg"; scope: Scope };
+
+/** Later stylesheets win over earlier ones, as an app's imports do. */
+export function mergeScopes(layers: Scopes[]): Scopes {
+  return layers.reduce(
+    (under, top) => ({
+      light: { ...under.light, ...top.light },
+      dark: { ...under.dark, ...top.dark },
+      contrastLight: { ...under.contrastLight, ...top.contrastLight },
+      contrastDark: { ...under.contrastDark, ...top.contrastDark },
+      hasHighContrast: under.hasHighContrast || top.hasHighContrast,
+    }),
+    {
+      light: {},
+      dark: {},
+      contrastLight: {},
+      contrastDark: {},
+      hasHighContrast: false,
+    },
+  );
 }
 
-/**
- * Every pair measured in light and dark, and in high contrast when the theme answers it;
- * a pair that doesn't resolve fails rather than being skipped. `sources` are the theme's
- * CSS and anything layered over it, in the order they load.
- */
+/** Every pair measured in light and dark, and in high contrast when the theme answers it. */
 export function measureContrast(
-  name: string,
-  sources: string[],
-  extra: {
-    pairs?: Pair[];
-    accept?: { fg: string; bg: string; reason: string }[];
-  } = {},
-): ContrastResult {
-  const accept = extra.accept ?? [];
-  /* Layers win over the theme in the order given, as the app's own imports do. */
-  const theme = sources.map(parseScopes).reduce((under, top) => ({
-    light: { ...under.light, ...top.light },
-    dark: { ...under.dark, ...top.dark },
-    contrastLight: { ...under.contrastLight, ...top.contrastLight },
-    contrastDark: { ...under.contrastDark, ...top.contrastDark },
-    hasHighContrast: under.hasHighContrast || top.hasHighContrast,
-  }));
+  theme: Scopes,
+  pairs: Pair[] = PAIRS,
+): ContrastResult[] {
   /* Only a theme that answers "increase contrast" is measured for it. */
-  const { hasHighContrast } = theme;
-  const scopes: Scope[] = hasHighContrast
+  const scopes: Scope[] = theme.hasHighContrast
     ? ["light", "dark", "high-contrast-light", "high-contrast-dark"]
     : ["light", "dark"];
-  const failures: string[] = [];
-  const notes: string[] = [];
+  const results: ContrastResult[] = [];
   for (const scope of scopes) {
     const base = resolveColor("--bg", scope, theme);
     if (!base || base[3] < 1) {
-      failures.push(`${name}/${scope}: --bg must resolve to an opaque color`);
+      results.push({ kind: "opaque-bg", scope });
       continue;
     }
-    for (const [fg, bg, normalMinimum, label] of [
-      ...PAIRS,
-      ...(extra.pairs ?? []),
-    ]) {
+    for (const [fg, bg, normalMinimum, label] of pairs) {
       /* With more contrast asked for, text goes to AAA (7:1) and UI to 4.5:1. */
       const minimum = scope.startsWith("high-contrast")
         ? normalMinimum >= 4.5
@@ -358,20 +372,26 @@ export function measureContrast(
       const fgColor = resolveColor(fg, scope, theme);
       const bgColor = resolveColor(bg, scope, theme);
       if (!fgColor || !bgColor) {
-        failures.push(
-          `${name}/${scope} ${label}: ${fgColor ? bg : fg} does not resolve`,
-        );
+        const variable = fgColor ? bg : fg;
+        results.push({
+          kind: "unresolved",
+          scope,
+          fg,
+          bg,
+          label,
+          minimum,
+          variable,
+        });
         continue;
       }
-      const measured = contrastRatio(fgColor, bgColor, base);
-      if (measured >= minimum) continue;
-      const accepted = accept.find(
-        (entry) => entry.fg === fg && entry.bg === bg,
-      );
-      const line = `${name}/${scope} ${label}: ${measured.toFixed(2)} < ${minimum}`;
-      if (accepted) notes.push(`accepted ${line} (${accepted.reason})`);
-      else failures.push(line);
+      const ratio = contrastRatio(fgColor, bgColor, base);
+      results.push({ kind: "measured", scope, fg, bg, label, minimum, ratio });
     }
   }
-  return { failures, notes, measuredHighContrast: hasHighContrast };
+  return results;
+}
+
+/** A theme file's text measured on its own, as the theme builder does. */
+export function measureThemeContrast(css: string): ContrastResult[] {
+  return measureContrast(parseScopes(css));
 }

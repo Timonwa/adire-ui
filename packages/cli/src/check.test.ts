@@ -8,7 +8,7 @@ import {
   runCheck,
   warnContrast,
 } from "./check.js";
-import { measureContrast } from "./contrast.js";
+import { measureThemeContrast } from "./contrast.js";
 import type { Io } from "./prompt.js";
 
 function write(files: Record<string, string>): string {
@@ -336,11 +336,17 @@ describe("runCheck", () => {
   });
 });
 
-describe("measureContrast", () => {
+describe("measureThemeContrast", () => {
   it("measures theme CSS given as text, with no files, for the theme builder", () => {
-    expect(measureContrast("inline", [theme()]).failures).toEqual([]);
-    expect(
-      measureContrast("inline", [theme({ "--muted": "#bbbbbb" })]).failures,
-    ).toContain("inline/light muted text: 1.92 < 4.5");
+    const below = (css: string) =>
+      measureThemeContrast(css).filter(
+        (result) => result.kind !== "measured" || result.ratio < result.minimum,
+      );
+    expect(below(theme())).toEqual([]);
+    const muted = below(theme({ "--muted": "#bbbbbb" })).find(
+      (result) => result.kind === "measured" && result.label === "muted text",
+    );
+    expect(muted).toMatchObject({ scope: "light", minimum: 4.5 });
+    expect(muted?.kind === "measured" && muted.ratio.toFixed(2)).toBe("1.92");
   });
 });

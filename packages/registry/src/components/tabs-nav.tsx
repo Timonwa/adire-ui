@@ -3,7 +3,6 @@ import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import {
   TabBadge,
-  TabLabel,
   getTabClasses,
   getTabListClasses,
   type TabsAxes,
@@ -92,7 +91,7 @@ export function TabsNav({
                   className={cn(styles, "opacity-50")}
                 >
                   {item.icon}
-                  <TabLabel>{item.label}</TabLabel>
+                  <span data-slot="tab-label">{item.label}</span>
                   <TabBadge>{item.badge}</TabBadge>
                 </span>
               ) : (
@@ -104,7 +103,7 @@ export function TabsNav({
                   className={cn(styles, "w-full")}
                 >
                   {item.icon}
-                  <TabLabel>{item.label}</TabLabel>
+                  <span data-slot="tab-label">{item.label}</span>
                   <TabBadge>{item.badge}</TabBadge>
                 </Link>
               )}

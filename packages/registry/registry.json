@@ -158,11 +158,76 @@
       "name": "theme-default",
       "type": "registry:item",
       "title": "Theme: Default",
-      "description": "The default theme: the Soft style in gray colors, declaring every token a theme must. Edit it in place, or copy it under a new name and make the copy active with `adire theme <name>`.",
+      "description": "The default theme: the Soft style in cyan, yellow and slate, declaring every token a theme must. Edit it in place, or copy it under a new name and make the copy active with `adire theme <name>`.",
       "registryDependencies": ["@adire/css"],
       "files": [
         {
           "path": "src/css/themes/default.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "theme-bloom",
+      "type": "registry:item",
+      "title": "Theme: Bloom",
+      "description": "The Roomy style in green, pink and slate, with a rounded face for headings and a geometric one for body text. `adire theme bloom` installs it and makes it the active theme.",
+      "registryDependencies": ["@adire/css"],
+      "files": [
+        {
+          "path": "src/css/themes/bloom.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "theme-ember",
+      "type": "registry:item",
+      "title": "Theme: Ember",
+      "description": "The Bold style in terracotta, ochre and a warm sandstone gray, with a serif face for headings and the system face for body text. `adire theme ember` installs it and makes it the active theme.",
+      "registryDependencies": ["@adire/css"],
+      "files": [
+        {
+          "path": "src/css/themes/ember.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "theme-lilac",
+      "type": "registry:item",
+      "title": "Theme: Lilac",
+      "description": "The Soft style in muted purple, dusty rose and a lilac-tinted gray, with an old-style serif for headings and the system face for body text. `adire theme lilac` installs it and makes it the active theme.",
+      "registryDependencies": ["@adire/css"],
+      "files": [
+        {
+          "path": "src/css/themes/lilac.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "theme-ocean",
+      "type": "registry:item",
+      "title": "Theme: Ocean",
+      "description": "The Calm style in teal, sea green and a sea-tinted gray, with Helvetica Neue throughout. `adire theme ocean` installs it and makes it the active theme.",
+      "registryDependencies": ["@adire/css"],
+      "files": [
+        {
+          "path": "src/css/themes/ocean.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "theme-slate",
+      "type": "registry:item",
+      "title": "Theme: Slate",
+      "description": "The Compact style in steel blue, periwinkle and a cool graphite gray, with the system face throughout. `adire theme slate` installs it and makes it the active theme.",
+      "registryDependencies": ["@adire/css"],
+      "files": [
+        {
+          "path": "src/css/themes/slate.css",
           "type": "registry:file"
         }
       ]
@@ -996,7 +1061,7 @@
       "name": "list-controls-shared",
       "type": "registry:ui",
       "title": "List controls (shared)",
-      "description": "The state a list's toolbar, chips, header and pager read from: search, single and multi-choice filters with removable chips, sort, paged or cursor pagination, the range line and a status for the empty states. Keeps its own state, or reads the app's (from the URL through its router, for example). Installed with DataTable; not meant to be used directly.",
+      "description": "The state a list's toolbar, chips, header and pager read from: search, single and multi-choice filters with removable chips, sort, paged or cursor pagination, the range line and a status for the empty states. Keeps its own state, or reads the app's (from the URL through its router, for example). Installed with DataTable, or on its own for a list you build yourself.",
       "registryDependencies": ["@adire/number"],
       "files": [
         {
@@ -1390,7 +1455,7 @@
       "name": "stepper",
       "type": "registry:ui",
       "title": "Stepper",
-      "description": "Progress through a flow: an ordered list of finished, current and upcoming steps, the current one marked aria-current=\"step\", every state announced in words so the tick and the ring are never the only cue. Horizontal or vertical, read-only by default; pass onStepChange or href and finished steps become controls and the list becomes a nav landmark.",
+      "description": "Progress through a flow: an ordered list of finished, current and upcoming steps, the current one marked aria-current=\"step\", every state announced in words so the tick and the ring are never the only cue. Horizontal or vertical, read-only by default; pass onStepChange or href and finished steps become controls and the list becomes a nav landmark. StepperList and StepperItem number steps that hold any content, such as a how-to's headings, paragraphs and code, with no progress state.",
       "registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
       "files": [
         {

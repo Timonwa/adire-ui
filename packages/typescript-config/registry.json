@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./react.json",
+  "compilerOptions": {
+    // The imports registry code writes, pointed at its source. Relative to this file.
+    "paths": {
+      "@/lib/utils/cn": ["../registry/src/lib/cn.ts"],
+      "@/lib/utils/scales": ["../registry/src/lib/scales.ts"],
+      "@/lib/utils/number": ["../registry/src/lib/number.ts"],
+      "@/lib/utils/refs": ["../registry/src/lib/refs.ts"],
+      "@/ui/*": ["../registry/src/*"]
+    }
+  }
+}

@@ -1,0 +1,94 @@
+import type { ComponentProps } from "react";
+import { cn } from "@/lib/utils/cn";
+import type { Size } from "@/lib/utils/scales";
+
+export type SpinnerTone =
+  | "auto"
+  | "primary"
+  | "secondary"
+  | "neutral"
+  | "success"
+  | "warning"
+  | "danger"
+  | "info";
+export type SpinnerSize = Size;
+
+/* Local: a spinner is a stroke, so its tone is a text color, and it adds `auto`
+   for the embedded case where the parent already knows the color. */
+const TONES: Record<SpinnerTone, string> = {
+  auto: "text-current",
+  primary: "text-accent",
+  secondary: "text-secondary",
+  neutral: "text-muted",
+  success: "text-success",
+  warning: "text-warning",
+  danger: "text-danger",
+  info: "text-info",
+};
+
+const SIZES: Record<SpinnerSize, string> = {
+  xs: "size-3",
+  sm: "size-4",
+  md: "size-5",
+  lg: "size-6",
+  xl: "size-8",
+  "2xl": "size-10",
+  "3xl": "size-12",
+};
+
+export interface SpinnerProps extends ComponentProps<"svg"> {
+  tone?: SpinnerTone;
+  size?: SpinnerSize;
+  /**
+   * Announce the wait ("Loading results") — renders role="status". Omit when
+   * embedded in a component that already announces (aria-busy on a button).
+   */
+  label?: string;
+}
+
+/** The one loading spinner — Button, IconButton, and Select all render this. */
+export function Spinner({
+  tone = "auto",
+  size = "md",
+  label,
+  className,
+  ...props
+}: SpinnerProps) {
+  const circle = (
+    <svg
+      data-slot="spinner"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className={cn("animate-spin", TONES[tone], SIZES[size], className)}
+      {...props}
+    >
+      {/* r=9 matches the arc, so track and arc sit on one circle. */}
+      <circle
+        className="opacity-25"
+        cx="12"
+        cy="12"
+        r="9"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <path
+        d="M21 12a9 9 0 1 1-6.219-8.56"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+
+  if (!label) return circle;
+
+  /* A live region needs a real text node — an aria-label-only SVG region is
+	   announced inconsistently (NVDA often skips it). */
+  return (
+    <span role="status" className="inline-flex">
+      <span className="sr-only">{label}</span>
+      {circle}
+    </span>
+  );
+}

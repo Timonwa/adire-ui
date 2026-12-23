@@ -2,7 +2,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
-import { Stepper, type StepperStep } from "@/ui/components/stepper";
+import {
+  Stepper,
+  StepperItem,
+  StepperList,
+  type StepperStep,
+} from "@/ui/components/stepper";
 import { SIZES } from "@/lib/utils/scales";
 
 const STEPS: StepperStep[] = [
@@ -11,6 +16,42 @@ const STEPS: StepperStep[] = [
   { id: "name", label: "Name", description: "What it will install as" },
   { id: "done", label: "Published" },
 ];
+
+/* Steps a how-to page writes out in full, as MDX would render them. */
+const numberedSteps = (
+  <StepperList aria-label="Dye a cloth">
+    <StepperItem>
+      <h3 className="text-xl font-semibold tracking-tight text-heading">
+        Draw the pattern
+      </h3>
+      <p className="text-muted">
+        Paint the design onto the cloth with cassava paste and let it dry.
+      </p>
+    </StepperItem>
+    <StepperItem>
+      <h3 className="text-xl font-semibold tracking-tight text-heading">
+        Dip in indigo
+      </h3>
+      <p className="text-muted">
+        Lower the cloth into the dye, lift it into the air, and dip again until
+        the blue is as deep as you want.
+      </p>
+      <ul className="list-disc ps-5 text-muted">
+        <li>Three dips for a pale blue</li>
+        <li>Ten or more for a near black</li>
+      </ul>
+    </StepperItem>
+    <StepperItem>
+      <h3 className="text-xl font-semibold tracking-tight text-heading">
+        Wash out the paste
+      </h3>
+      <p className="text-muted">
+        Scrape and rinse the paste away, and the pattern shows pale against the
+        blue.
+      </p>
+    </StepperItem>
+  </StepperList>
+);
 
 const meta = {
   title: "Components/Navigation/Stepper",
@@ -211,6 +252,14 @@ export const Sizes: Story = {
   ),
 };
 
+/**
+ * `StepperList` and `StepperItem` number steps that hold any content, for a how-to
+ * rather than a flow: no step is done or current, and each numbers itself.
+ */
+export const NumberedSteps: Story = {
+  render: () => numberedSteps,
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -229,6 +278,43 @@ export const StatesAreAnnounced: Story = {
     await expect(canvas.getByText(/, completed/)).toBeInTheDocument();
     const current = canvas.getByRole("listitem", { current: "step" });
     await expect(current).toHaveTextContent("Contrast");
+  },
+};
+
+/**
+ * Numbered steps are a list of three with real headings inside, and no step claims
+ * to be current. The circled numbers are hidden, since the list gives the count, and
+ * the rule stops at the last step.
+ */
+export const NumberedStepsAreAPlainList: Story = {
+  render: () => numberedSteps,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = canvas.getByRole("list", { name: "Dye a cloth" });
+    const items = within(list)
+      .getAllByRole("listitem")
+      .filter((item) => item.parentElement === list);
+    await expect(items).toHaveLength(3);
+    await expect(
+      canvas.getByRole("heading", { level: 3, name: "Dip in indigo" }),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole("listitem", { current: "step" }),
+    ).toBeNull();
+
+    const separatorDisplay = (item: HTMLElement | undefined) =>
+      getComputedStyle(
+        item?.querySelector("[data-slot='stepper-separator']") ?? document.body,
+      ).display;
+    const indicator = items[0]?.querySelector(
+      "[data-slot='stepper-indicator']",
+    );
+    await expect(indicator).toHaveAttribute("aria-hidden", "true");
+    await expect(
+      getComputedStyle(indicator ?? document.body, "::before").content,
+    ).toMatch(/counter\(stepper-item\)|"1"/);
+    await expect(separatorDisplay(items[0])).not.toBe("none");
+    await expect(separatorDisplay(items[2])).toBe("none");
   },
 };
 

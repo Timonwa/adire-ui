@@ -10,7 +10,7 @@ Adire works in any React setup, such as Next.js, React Router, TanStack Start, A
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Getting started](getting-started.md) | Set Adire up in a React app, render your first component, connect your router and add a light and dark switch.                                    |
 | [Components](components.md)           | See what's in the library, install and update components, and learn what every component shares: props, `className`, `ref`, `data-slot` and more. |
-| [Theming](theming.md)                 | Change how Adire looks: the styles, the default theme, making your own theme, fonts, overrides and density.                                       |
+| [Theming](theming.md)                 | Change how Adire looks: the styles, the themes Adire ships, making your own theme, fonts, overrides and density.                                  |
 | [Theme modes](theme-modes.md)         | Set up light, dark and system mode, use ThemeScript, ThemeModeProvider and the mode toggles, keep the reader's choice, and support high contrast. |
 
 ## Find a task

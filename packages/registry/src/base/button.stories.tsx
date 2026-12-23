@@ -1,19 +1,69 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Button, INTERACTIVE_VARIANTS } from "@/ui/base/button";
+import {
+  Button,
+  getButtonClasses,
+  INTERACTIVE_VARIANTS,
+} from "@/ui/base/button";
 import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
+
+/* Plain inline SVGs rather than an icon dependency: the rule under test is how
+   the button sizes and places a glyph, not which library drew it. */
+const PlusIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    aria-hidden="true"
+  >
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);
+
+const ChevronIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    aria-hidden="true"
+  >
+    <path d="m9 18 6-6-6-6" />
+  </svg>
+);
+
+const DownloadIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    aria-hidden="true"
+  >
+    <path d="M12 4v11m-5-5 5 5 5-5M5 20h14" />
+  </svg>
+);
+
+/* Named, so code generated from the args reads <PlusIcon /> even after minifying. */
+PlusIcon.displayName = "PlusIcon";
+ChevronIcon.displayName = "ChevronIcon";
+DownloadIcon.displayName = "DownloadIcon";
 
 const meta = {
   title: "Base/Forms/Button",
   component: Button,
   args: {
-    children: "Button",
+    children: "Dye the cloth",
     variant: "solid",
     tone: "primary",
     size: "md",
     radius: "md",
     loading: false,
+    disabled: false,
+    start: false,
+    end: false,
     fullWidth: false,
     onClick: fn(),
   },
@@ -42,12 +92,26 @@ const meta = {
       control: "boolean",
       description: "Shows a spinner and blocks interaction",
     },
+    disabled: {
+      control: "boolean",
+      description: "Dims it and takes it out of the tab order",
+    },
+    start: {
+      control: "boolean",
+      mapping: { true: <PlusIcon /> },
+      description: "An icon before the text",
+    },
+    end: {
+      control: "boolean",
+      mapping: { true: <ChevronIcon /> },
+      description: "An icon after the text",
+    },
     fullWidth: {
       control: "boolean",
       description: "Stretches to the container width",
     },
     href: {
-      control: "text",
+      control: false,
       description: "Renders an anchor instead of a button",
     },
     linkAs: {
@@ -59,32 +123,6 @@ const meta = {
   },
 } satisfies Meta<typeof Button>;
 
-/* Plain inline SVGs rather than an icon dependency: the rule under test is how
-   the button sizes and places a glyph, not which library drew it. */
-const PlusIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    aria-hidden="true"
-  >
-    <path d="M12 5v14M5 12h14" />
-  </svg>
-);
-
-const ChevronIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    aria-hidden="true"
-  >
-    <path d="m9 18 6-6-6-6" />
-  </svg>
-);
-
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -92,7 +130,9 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Button" }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Dye the cloth" }),
+    );
     await expect(args.onClick).toHaveBeenCalledOnce();
   },
 };
@@ -113,6 +153,32 @@ export const VariantsAndTones: Story = {
             </Button>
           ))}
         </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each variant in the primary tone, loudest first: one solid button per view leads. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+      {INTERACTIVE_VARIANTS.map((variant) => (
+        <Button {...args} key={variant} variant={variant}>
+          {variant.charAt(0).toUpperCase() + variant.slice(1)}
+        </Button>
+      ))}
+    </div>
+  ),
+};
+
+/** Each tone as a solid button: the color says what the action does. */
+export const Tones: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+      {TONES.map((tone) => (
+        <Button {...args} key={tone} tone={tone}>
+          {tone}
+        </Button>
       ))}
     </div>
   ),
@@ -244,10 +310,79 @@ export const AsLink: Story = {
   },
 };
 
+/**
+ * `linkAs="a"` swaps the router's link for a plain anchor on this one button, so the
+ * browser downloads the file instead of the router treating it as a page.
+ */
+export const DownloadLink: Story = {
+  args: {
+    href: "/patterns.pdf",
+    linkAs: "a",
+    download: true,
+    variant: "soft",
+    start: <DownloadIcon />,
+    children: "Download the patterns",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Download the patterns" });
+    await expect(link).toHaveAttribute("download");
+    await expect(link).toHaveAttribute("href", "/patterns.pdf");
+  },
+};
+
 /** Stretches to the container — a form's primary action, or a narrow column on a phone. */
 export const FullWidth: Story = {
   args: { fullWidth: true },
   parameters: { layout: "padded" },
+};
+
+/**
+ * `className` lands after Button's own classes and wins a clash, so `px-8` replaces the
+ * size's padding instead of fighting it.
+ */
+export const CustomClasses: Story = {
+  args: {
+    className: "px-8 tracking-wide uppercase",
+    children: "Start dyeing",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Start dyeing" });
+    await expect(button).toHaveClass("px-8");
+    /* The md size's own padding is gone, not left to fight px-8. */
+    await expect(button).not.toHaveClass("px-4");
+  },
+};
+
+/**
+ * `getButtonClasses` dresses an element that can't be a Button, such as the label of a
+ * file input, in the same variant, tone, size and radius.
+ */
+export const ButtonClassesOnALabel: Story = {
+  /* The rendered label would show the resolved class string; readers write the call. */
+  parameters: {
+    docs: {
+      source: {
+        code: `<label className={getButtonClasses({ variant: "soft" })}>
+  Upload a swatch
+  <input type="file" className="sr-only" />
+</label>`,
+      },
+    },
+  },
+  render: () => (
+    <label className={getButtonClasses({ variant: "soft" })}>
+      Upload a swatch
+      <input type="file" className="sr-only" />
+    </label>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByLabelText("Upload a swatch");
+    await expect(input).toHaveAttribute("type", "file");
+    await expect(input.closest("label")).toHaveClass("bg-accent-soft");
+  },
 };
 
 /** Beside a text field it shares the field's corners, so a search box and its button read as one row. */

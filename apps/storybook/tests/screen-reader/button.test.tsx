@@ -28,7 +28,9 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads the role and the label as the name", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual(["button, Button"]);
+  await expect(readStory(<Default />)).resolves.toEqual([
+    "button, Dye the cloth",
+  ]);
 });
 
 it("names a button by its words alone, leaving its icons out", async () => {
@@ -40,13 +42,13 @@ it("names a button by its words alone, leaving its icons out", async () => {
 
 it("reads a loading button as busy and unavailable", async () => {
   await expect(readStory(<Loading />)).resolves.toEqual([
-    "button, Button, busy, disabled",
+    "button, Dye the cloth, busy, disabled",
   ]);
 });
 
 it("reads a disabled button as unavailable", async () => {
   await expect(readStory(<Disabled />)).resolves.toEqual([
-    "button, Button, disabled",
+    "button, Dye the cloth, disabled",
   ]);
 });
 

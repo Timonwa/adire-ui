@@ -1,0 +1,18 @@
+/** Shapes the site shares that no schema or constant produces. */
+export { type BuilderSources, type LockName } from "./builder.type";
+export type { CodeLang, HighlightedLine, HighlightedToken } from "./code.type";
+export {
+  type ReleasePackage,
+  type ReleaseGroup,
+  type Release,
+} from "./changelog.type";
+export {
+  type DocsLink,
+  type Heading,
+  type DocsGroup,
+  type DocsNav,
+} from "./docs.type";
+export { type SiteNavLink, type FooterColumn } from "./nav.type";
+export { type PropDoc, type ExportKind, type ExportDoc } from "./props.type";
+export { type Tier, type ComponentEntry } from "./registry.type";
+export { type StyleSeeds } from "./style.type";

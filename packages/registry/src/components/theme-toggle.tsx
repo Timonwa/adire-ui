@@ -100,6 +100,8 @@ export interface ThemeToggleBaseProps {
   variant?: ThemeToggleVariant;
   /** `button` only: the mode's name beside the icon. Off, the button is the icon alone. */
   showLabel?: boolean;
+  /** `button` only: shows the mode a press switches to, not the one in force, and names the button for that action ("Switch to Dark"). */
+  showNextMode?: boolean;
   /** Group name for assistive tech ("Theme"). */
   label?: string;
   /** Shows the group's name ("Theme") as a visible legend; assistive tech hears it either way. */
@@ -169,6 +171,7 @@ export function ThemeToggle({
   modes = DEFAULT_MODES,
   variant = "segmented",
   showLabel = false,
+  showNextMode = false,
   label = "Theme",
   showGroupLabel = false,
   labels,
@@ -202,8 +205,12 @@ export function ThemeToggle({
   if (variant === "button") {
     const next = getNextMode(mode, modes);
     /* The name says where it is and where a press goes, so a screen reader is not
-		   left to infer the cycle from an icon. */
-    const name = `${label}: ${getNodeText(text[mode])}. Switch to ${getNodeText(text[next])}`;
+		   left to infer the cycle from an icon. Showing the next mode, the button reads as
+		   the action, so its name is that action and still holds the visible text. */
+    const name = showNextMode
+      ? `Switch to ${getNodeText(text[next])}`
+      : `${label}: ${getNodeText(text[mode])}. Switch to ${getNodeText(text[next])}`;
+    const shown = showNextMode ? next : mode;
     const press = () => {
       onModeChange(next);
       setAnnouncement(`${label}: ${getNodeText(text[next])}`);
@@ -234,9 +241,9 @@ export function ThemeToggle({
           data-slot="theme-toggle-icon"
           className="inline-flex size-[1.15em] shrink-0 [&_svg]:size-full"
         >
-          {ICONS[mode]}
+          {ICONS[shown]}
         </span>
-        {text[mode]}
+        {text[shown]}
       </Button>
     ) : (
       <IconButton
@@ -251,7 +258,7 @@ export function ThemeToggle({
         onClick={press}
         className={className}
       >
-        {ICONS[mode]}
+        {ICONS[shown]}
       </IconButton>
     );
     return (

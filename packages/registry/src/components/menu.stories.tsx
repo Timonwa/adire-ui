@@ -172,6 +172,43 @@ export const WithASeparator: Story = {
   },
 };
 
+/**
+ * A heading over a set of related actions. Items with the same `groupLabel` form one
+ * group, named by the heading, which is text and never an item.
+ */
+export const WithAGroupLabel: Story = {
+  args: {
+    actions: [
+      { id: "edit", label: "Edit palette", onSelect: fn() },
+      {
+        id: "indigo",
+        label: "Indigo",
+        groupLabel: "Dye the cloth in",
+        separatorBefore: true,
+        onSelect: fn(),
+      },
+      {
+        id: "kola",
+        label: "Kola nut",
+        groupLabel: "Dye the cloth in",
+        onSelect: fn(),
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const menu = await canvas.findByRole("menu");
+    const group = within(menu).getByRole("group", { name: "Dye the cloth in" });
+    await expect(within(group).getAllByRole("menuitem")).toHaveLength(2);
+    /* The heading is not one of the actions. */
+    await expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
+    await expect(
+      within(menu).queryByRole("menuitem", { name: /Dye the cloth in/ }),
+    ).toBeNull();
+  },
+};
+
 /** An action that is really a navigation is a link, so it can be opened in a tab. */
 export const WithALink: Story = {
   args: {
@@ -394,6 +431,50 @@ export const KeyboardJumpsToEnds: Story = {
     await userEvent.keyboard("{Home}");
     await expect(
       canvas.getByRole("menuitem", { name: /Edit palette/ }),
+    ).toHaveFocus();
+  },
+};
+
+/** Arrows and typing pass over a group's heading: it is text, never an item to land on. */
+export const KeyboardSkipsTheGroupLabel: Story = {
+  args: {
+    actions: [
+      { id: "edit", label: "Edit palette", onSelect: fn() },
+      {
+        id: "indigo",
+        label: "Indigo",
+        groupLabel: "Dye the cloth in",
+        separatorBefore: true,
+        onSelect: fn(),
+      },
+      {
+        id: "kola",
+        label: "Kola nut",
+        groupLabel: "Dye the cloth in",
+        onSelect: fn(),
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const heading = await canvas.findByText("Dye the cloth in");
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("menuitem", { name: "Edit palette" }),
+      ).toHaveFocus(),
+    );
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(
+      canvas.getByRole("menuitem", { name: "Indigo" }),
+    ).toHaveFocus();
+    await expect(heading).not.toHaveFocus();
+    await expect(heading).not.toHaveAttribute("tabindex");
+    /* Typing the heading's first letter finds no item, so focus stays put. */
+    await userEvent.keyboard("{End}");
+    await userEvent.keyboard("d");
+    await expect(
+      canvas.getByRole("menuitem", { name: "Kola nut" }),
     ).toHaveFocus();
   },
 };

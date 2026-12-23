@@ -10,7 +10,10 @@
         "r/**",
         "tokens/**",
         "src/css/themes/**",
-        "src/css/theme-variables.json"
+        "src/css/theme-variables.json",
+        "out/**",
+        ".next/**",
+        "!.next/cache/**"
       ]
     },
     "build-storybook": {
@@ -19,6 +22,7 @@
       "outputs": ["storybook-static/**"]
     },
     "transit": { "dependsOn": ["^transit"] },
+    "lint": { "dependsOn": ["transit"] },
     "typecheck": { "dependsOn": ["transit"] },
     "check:css": {},
     "check:theme": { "dependsOn": ["^build"] },
@@ -28,8 +32,18 @@
       "env": ["ADIRE_PASS"],
       "outputs": []
     },
+    "@adire/site#build": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": ["out/**", ".next/**", "!.next/cache/**"]
+    },
+    "@adire/site#typecheck": {
+      "dependsOn": ["transit", "^build"],
+      "cache": false
+    },
     "test:coverage": { "dependsOn": ["^build"], "outputs": ["coverage/**"] },
     "storybook": { "cache": false, "persistent": true },
+    "dev": { "cache": false, "persistent": true },
     "serve": { "cache": false, "persistent": true }
   }
 }

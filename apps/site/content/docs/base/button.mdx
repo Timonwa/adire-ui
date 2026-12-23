@@ -1,0 +1,160 @@
+---
+title: "Button"
+description: "Starts an action. Give it an href and it renders a link instead, so a link never wraps a button."
+---
+
+<Playground />
+
+## Install
+
+<Install />
+
+## Usage
+
+```tsx
+import { Button } from "@/ui/base/button";
+
+<Button onClick={startDye}>Dye the cloth</Button>
+<Button href="/patterns" variant="outline">See the patterns</Button>
+```
+
+## Examples
+
+One example for each prop, in the order of the props table, then the ways to change how it looks.
+
+### `variant`
+
+Loudest first. Use one `solid` button per view for the main action.
+
+<Preview story="Variants" />
+
+### `tone`
+
+A tone carries meaning: `danger` for an action that destroys something, `success` for one that confirms.
+
+<Preview story="Tones" />
+
+### `size`
+
+Buttons share the height ladder with Input and Select, so a button beside a field lines up with it.
+
+<Preview story="Sizes" />
+
+### `radius`
+
+Defaults to `md`, the step fields use, so a button beside an input shares its corners. Every step follows your theme's `--radius`.
+
+<Preview story="Radii" />
+
+### `loading`
+
+The spinner takes the start icon's place, so the button keeps its width. It stays focusable and ignores clicks until loading ends, so a form can't submit twice.
+
+<Preview story="Loading" />
+
+### `disabled`
+
+The native attribute: dimmed, skipped by Tab, and deaf to the pointer. While work is in progress, use `loading` instead, so focus stays where it was.
+
+<Preview story="Disabled" />
+
+### `start and end`
+
+An icon before or after the text, sized to match the button. Icons come from your own icon set, and the text names the button, so the icon needs no label.
+
+<Preview story="StartAndEndIcons" />
+
+### `href`
+
+Renders a link instead of a button. On its own that's a plain `<a>`, which loads the page fresh. Set your router's link once with `LinkProvider`, and every Button with `href` navigates without a reload.
+
+<Preview story="AsLink" />
+
+### `linkAs`
+
+Works only with `href`. It replaces the link from `LinkProvider` for this one button. Here `linkAs="a"` makes it a plain `<a>`, so the browser downloads the file instead of the router treating it as a page.
+
+<Preview story="DownloadLink" />
+
+### `fullWidth`
+
+Fills its container, as at the foot of a form or a card on a phone.
+
+<Preview story="FullWidth" />
+
+### Change how it looks
+
+For a change the props don't cover. To change every button at once, use [Styling](#styling) instead.
+
+### `className`
+
+Adds your classes after Button's own. Where two classes clash, yours wins, so `px-8` replaces the size's padding instead of fighting it.
+
+<Preview story="CustomClasses" />
+
+### `getButtonClasses`
+
+Returns Button's classes for an element that can't be a Button, such as the label of a file input. It takes the same `variant`, `tone`, `size` and `radius`.
+
+<Preview story="ButtonClassesOnALabel" />
+
+## Accessibility
+
+- Renders a native `<button type="button">`, or an `<a>` with `href`, so Enter, Space and the screen reader's role come from the browser.
+- While loading it sets `aria-busy` and `aria-disabled` but keeps focus, and ignores clicks, so a form can't submit twice.
+- `children` is required, because a button with no text has no name. For an icon on its own, use [IconButton](/docs/base/icon-button).
+- The focus ring uses `--border-focus`, which every theme checks at 3:1 against the page.
+
+### Keyboard
+
+| Key              | What it does                                                                            |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the button, and on to the next control.                                  |
+| <kbd>Enter</kbd> | Activates the button, or follows the link.                                              |
+| <kbd>Space</kbd> | Activates the button. A Button with `href` is a link, and links don't respond to Space. |
+
+## Styling
+
+Pass `className` to change one button. To change every button, target its slot in your `overrides.css`, which loads after Adire's CSS, so your rules win.
+
+```css
+[data-slot="button"] {
+  letter-spacing: 0.01em;
+}
+```
+
+### Tokens it reads
+
+Change these tokens in your theme and every button follows. Other tones read their own roles, such as `--danger` and `--on-danger`.
+
+| Token                            | Used for                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------- |
+| `--accent`, `--accent-strong`    | The solid fill, and its hover                                             |
+| `--on-accent`                    | Text on the solid fill                                                    |
+| `--accent-soft`, `--accent-text` | The soft fill, and the text of the soft, outline, ghost and link variants |
+| `--shadow-cta`                   | The shadow under a solid primary button                                   |
+| `--border-focus`                 | The focus ring                                                            |
+| `--radius`                       | The corner ladder every radius step reads                                 |
+| `--density`                      | Padding, and the gap between an icon and the text                         |
+
+## Props
+
+<PropsTable />
+
+## Types and exports
+
+<TypesAndExports />
+
+## Related
+
+<Cards>
+  <Card title="IconButton" href="/docs/base/icon-button">
+    A square button for one icon, with a required label for screen readers.
+  </Card>
+  <Card title="Link" href="/docs/base/link">
+    Every internal link, through the router you set with LinkProvider.
+  </Card>
+  <Card title="ExternalLink" href="/docs/base/external-link">
+    A link to another site, opened in a new tab.
+  </Card>
+</Cards>

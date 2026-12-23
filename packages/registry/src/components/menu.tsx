@@ -43,17 +43,45 @@ export const MENU_RADII = [
 ] as const satisfies readonly Radius[];
 export type MenuRadius = (typeof MENU_RADII)[number];
 
-const SIZES: Record<MenuSize, { item: string; panel: string }> = {
-  xs: { item: "px-2 py-1 gap-1.5", panel: "min-w-40 p-1" },
-  sm: { item: "px-2.5 py-1.5 gap-2", panel: "min-w-44 p-1" },
-  md: { item: "px-3 py-2 gap-2", panel: "min-w-48 p-1.5" },
+const SIZES: Record<
+  MenuSize,
+  { item: string; groupLabel: string; panel: string }
+> = {
+  xs: {
+    item: "px-2 py-1 gap-1.5",
+    groupLabel: "px-2 py-1",
+    panel: "min-w-40 p-1",
+  },
+  sm: {
+    item: "px-2.5 py-1.5 gap-2",
+    groupLabel: "px-2.5 py-1",
+    panel: "min-w-44 p-1",
+  },
+  md: {
+    item: "px-3 py-2 gap-2",
+    groupLabel: "px-3 py-1",
+    panel: "min-w-48 p-1.5",
+  },
   lg: {
     item: "px-3.5 py-2.5 gap-2.5",
+    groupLabel: "px-3.5 py-1.5",
     panel: "min-w-52 p-1.5",
   },
-  xl: { item: "px-4 py-3 gap-3", panel: "min-w-56 p-2" },
-  "2xl": { item: "px-5 py-3.5 gap-3", panel: "min-w-64 p-2" },
-  "3xl": { item: "px-6 py-4 gap-4", panel: "min-w-72 p-2.5" },
+  xl: {
+    item: "px-4 py-3 gap-3",
+    groupLabel: "px-4 py-1.5",
+    panel: "min-w-56 p-2",
+  },
+  "2xl": {
+    item: "px-5 py-3.5 gap-3",
+    groupLabel: "px-5 py-2",
+    panel: "min-w-64 p-2",
+  },
+  "3xl": {
+    item: "px-6 py-4 gap-4",
+    groupLabel: "px-6 py-2",
+    panel: "min-w-72 p-2.5",
+  },
 };
 
 /* Three by default. To add one, name it here and give it a class below. */
@@ -77,6 +105,8 @@ export interface MenuAction {
   tone?: MenuActionTone;
   /** A rule above this item, for grouping without a heading. */
   separatorBefore?: boolean;
+  /** A visible heading for a group: adjacent items with the same `groupLabel` form one named group under it. */
+  groupLabel?: string;
   onSelect?: () => void;
   /** Makes it a link instead of a button — for an action that is a navigation. */
   href?: string;
@@ -95,6 +125,30 @@ export interface MenuProps {
   size?: MenuSize;
   radius?: MenuRadius;
   className?: string;
+}
+
+/* Adjacent items with the same groupLabel run together, so each heading names one group. */
+function getActionRuns(actions: MenuAction[]) {
+  const runs: { groupLabel?: string; start: number; items: MenuAction[] }[] =
+    [];
+  actions.forEach((action, index) => {
+    const last = runs.at(-1);
+    if (
+      last &&
+      action.groupLabel !== undefined &&
+      last.groupLabel === action.groupLabel &&
+      !action.separatorBefore
+    ) {
+      last.items.push(action);
+    } else {
+      runs.push({
+        groupLabel: action.groupLabel,
+        start: index,
+        items: [action],
+      });
+    }
+  });
+  return runs;
 }
 
 /* A label may be an element, so typeahead matches its text rather than "[object Object]". */
@@ -118,6 +172,7 @@ function getNodeText(node: ReactNode): string {
  * the item, Escape closes and hands focus back, and Tab closes rather than walking
  * into the page behind an open menu. Disabled items take focus but don't run, so a
  * reader moving through the menu learns the action exists.
+ * A `groupLabel` heads its items as a named group; arrows and typing pass over it.
  */
 export function Menu({
   trigger,
@@ -226,7 +281,8 @@ export function Menu({
         break;
       default: {
         if (event.key.length !== 1 || event.metaKey || event.ctrlKey) return;
-        const now = Date.now();
+        /* The event's own time, so render-time purity rules never see a clock read. */
+        const now = event.timeStamp;
         typed.current.query =
           now - typed.current.at > 700
             ? event.key.toLowerCase()
@@ -240,6 +296,69 @@ export function Menu({
         if (match !== -1) move(match);
       }
     }
+  };
+
+  const renderItem = (action: MenuAction, index: number) => {
+    const shared = {
+      "data-slot": "menu-item",
+      role: "menuitem",
+      /* Roving tabindex: one stop for the menu, arrows for the rest. */
+      tabIndex: index === activeIndex ? 0 : -1,
+      "aria-disabled": action.disabled || undefined,
+      /* On each item, not the menu: focus only ever sits on an item. */
+      onKeyDown,
+      onMouseEnter: () => move(index),
+      ref: (node: HTMLElement | null) => {
+        itemsRef.current[index] = node;
+      },
+      className: cn(
+        "flex w-full cursor-pointer items-center text-start no-underline",
+        sizes.item,
+        RADII[radius === "none" ? "none" : "sm"],
+        FOCUS_RING_INSET,
+        ACTION_TONES[action.tone ?? "neutral"],
+        !action.disabled && "hover:bg-neutral-soft focus:bg-neutral-soft",
+        action.disabled && "cursor-not-allowed text-subtle",
+      ),
+    };
+
+    const body = (
+      <>
+        {action.icon}
+        <span data-slot="menu-item-label" className="flex-1 truncate">
+          {action.label}
+        </span>
+        {action.shortcut && (
+          <span
+            aria-hidden="true"
+            data-slot="menu-item-shortcut"
+            className="ps-3 text-subtle text-xs"
+          >
+            {action.shortcut}
+          </span>
+        )}
+      </>
+    );
+
+    return action.href ? (
+      <Link
+        {...shared}
+        href={action.href}
+        onClick={(event) => {
+          if (action.disabled) {
+            event.preventDefault();
+            return;
+          }
+          close();
+        }}
+      >
+        {body}
+      </Link>
+    ) : (
+      <button {...shared} type="button" onClick={() => run(action)}>
+        {body}
+      </button>
+    );
   };
 
   return (
@@ -277,78 +396,51 @@ export function Menu({
           className,
         )}
       >
-        {actions.map((action, index) => {
-          const shared = {
-            "data-slot": "menu-item",
-            role: "menuitem",
-            /* Roving tabindex: one stop for the menu, arrows for the rest. */
-            tabIndex: index === activeIndex ? 0 : -1,
-            "aria-disabled": action.disabled || undefined,
-            /* On each item, not the menu: focus only ever sits on an item. */
-            onKeyDown,
-            onMouseEnter: () => move(index),
-            ref: (node: HTMLElement | null) => {
-              itemsRef.current[index] = node;
-            },
-            className: cn(
-              "flex w-full cursor-pointer items-center text-start no-underline",
-              sizes.item,
-              RADII[radius === "none" ? "none" : "sm"],
-              FOCUS_RING_INSET,
-              ACTION_TONES[action.tone ?? "neutral"],
-              !action.disabled && "hover:bg-neutral-soft focus:bg-neutral-soft",
-              action.disabled && "cursor-not-allowed text-subtle",
-            ),
-          };
-
-          const body = (
-            <>
-              {action.icon}
-              <span data-slot="menu-item-label" className="flex-1 truncate">
-                {action.label}
-              </span>
-              {action.shortcut && (
-                <span
-                  aria-hidden="true"
-                  data-slot="menu-item-shortcut"
-                  className="ps-3 text-subtle text-xs"
-                >
-                  {action.shortcut}
-                </span>
-              )}
-            </>
+        {getActionRuns(actions).map((group) => {
+          const first = group.items[0];
+          const separator = first?.separatorBefore && (
+            <div
+              role="separator"
+              data-slot="menu-separator"
+              className="my-1 h-px bg-border"
+            />
           );
-
-          /* A fragment, not a wrapper: items have to be the menu's own children, or
-             each is counted as a set of one ("1 of 1"). */
+          /* Fragments, not wrappers: items have to be the menu's or the group's own
+             children, or each is counted as a set of one ("1 of 1"). */
+          if (group.groupLabel === undefined || !first) {
+            return (
+              <Fragment key={first?.id}>
+                {separator}
+                {first && renderItem(first, group.start)}
+              </Fragment>
+            );
+          }
+          const headingId = `${id}-group-${first.id}`;
           return (
-            <Fragment key={action.id}>
-              {action.separatorBefore && (
+            <Fragment key={`group-${first.id}`}>
+              {separator}
+              {/* The heading is plain text, never an item: it takes no focus and no typeahead. */}
+              <div
+                role="group"
+                aria-labelledby={headingId}
+                data-slot="menu-group"
+              >
                 <div
-                  role="separator"
-                  data-slot="menu-separator"
-                  className="my-1 h-px bg-border"
-                />
-              )}
-              {action.href ? (
-                <Link
-                  {...shared}
-                  href={action.href}
-                  onClick={(event) => {
-                    if (action.disabled) {
-                      event.preventDefault();
-                      return;
-                    }
-                    close();
-                  }}
+                  id={headingId}
+                  data-slot="menu-group-label"
+                  className={cn(
+                    "font-semibold text-[0.8em] text-subtle uppercase tracking-[0.08em]",
+                    sizes.groupLabel,
+                  )}
                 >
-                  {body}
-                </Link>
-              ) : (
-                <button {...shared} type="button" onClick={() => run(action)}>
-                  {body}
-                </button>
-              )}
+                  {group.groupLabel}
+                </div>
+                {group.items.map((action, offset) => (
+                  <Fragment key={action.id}>
+                    {renderItem(action, group.start + offset)}
+                  </Fragment>
+                ))}
+              </div>
             </Fragment>
           );
         })}

@@ -1,6 +1,6 @@
 # AGENTS.md: Storybook
 
-This app, `@adire/storybook`, renders every story in `packages/registry/src` and the Foundations pages in `.storybook/`. Vercel deploys it to [adire-ui.vercel.app](https://adire-ui.vercel.app/). The rules are in the root [AGENTS.md](../../AGENTS.md), and the steps for stories and tests are in the `adire-stories` skill.
+This app, `@adire/storybook`, renders every story in `packages/registry/src` and `packages/brand/src`, and the Foundations pages in `.storybook/`. Vercel deploys it to [adire-ui.vercel.app](https://adire-ui.vercel.app/). The rules are in the root [AGENTS.md](../../AGENTS.md), and the steps for stories and tests are in the `adire-stories` skill.
 
 Run these from the repo root:
 
@@ -19,4 +19,4 @@ pnpm --filter @adire/storybook screen-reader voiceover   # real VoiceOver throug
 - The toolbar's Mode, Direction and Style switches set `data-mode`, `dir` and `data-style` on `<html>`, as an app does; a pass sets their starting values.
 - `scripts/gallery.mjs` and `scripts/screen-reader.mjs` read `storybook-static/`, so run `pnpm build-storybook` first. The screen-reader script needs `npx @guidepup/setup` once per machine; the Screen readers workflow runs it with NVDA on Windows.
 - `scripts/build-storybook-themes.mjs` writes `.storybook/preview-themes.css` (gitignored) from `packages/registry/styles` before Storybook or its tests start.
-- The registry aliases (`@/ui`, `@/lib/utils/…`) are mapped in `.storybook/main.ts` and `vitest.config.ts`, as in `packages/registry/tsconfig.json`; a new `@/lib/utils/<file>` needs an entry in all three.
+- The registry aliases (`@/ui`, `@/lib/utils/…`) are mapped in `.storybook/main.ts` and `vitest.config.ts`, as in `packages/typescript-config/registry.json`; a new `@/lib/utils/<file>` needs an entry in all three.

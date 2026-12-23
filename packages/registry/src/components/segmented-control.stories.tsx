@@ -87,7 +87,7 @@ const meta = {
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Color of the selected segment",
+      description: "Color of the selected segment's text",
     },
     size: {
       control: "select",
@@ -266,7 +266,7 @@ export const ManyOptions: Story = {
   },
 };
 
-/** The color family of the selected segment. */
+/** The color of the selected segment's text. */
 export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>

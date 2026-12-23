@@ -1,10 +1,13 @@
 /* @style soft */
-/* Theme: default — the Soft style in gray colors, and a working start for a theme
-   of your own.
+/* Theme: default — the Soft style in #007595 (cyan), #a65f00 (yellow) and #62748e
+   (slate), with the system face throughout. Its theme builder preset is
+   AQAeRgQKBAwKFAgDBAAA.
+   Suits any app, as a neutral starting point.
 
-   Install and activate it with `npx adire theme default`, copy the file to a name
-   of your own, switch to the copy with `npx adire theme <name>`, then change values.
-   It runs as-is: a gray app with the library's full behavior, so every edit shows
+   A working start for a theme of your own: install and activate it with
+   `npx adire theme default`, copy the file to a name of your own, switch to the
+   copy with `npx adire theme <name>`, then change values.
+   It runs as-is: a cyan app with the library's full behavior, so every edit shows
    up immediately instead of arriving all at once at the end.
 
    Change things in this order — each group is independent, and the first two do
@@ -54,44 +57,44 @@
     Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
   /* Primary — the brand's leading hue. */
-  --color-primary-50: #f6f9fc;
-  --color-primary-100: #ecf1f8;
-  --color-primary-200: #d9e3ef;
-  --color-primary-300: #bfd0e2;
-  --color-primary-400: #92acc7;
-  --color-primary-500: #6b87a4;
-  --color-primary-600: #556e89;
-  --color-primary-700: #41566c;
-  --color-primary-800: #2f4052;
-  --color-primary-900: #202b38;
-  --color-primary-950: #121921;
+  --color-primary-50: #ecfeff;
+  --color-primary-100: #cefafe;
+  --color-primary-200: #a2f4fd;
+  --color-primary-300: #53eafd;
+  --color-primary-400: #00d3f2;
+  --color-primary-500: #00b8db;
+  --color-primary-600: #0092b8;
+  --color-primary-700: #007595;
+  --color-primary-800: #005f78;
+  --color-primary-900: #104e64;
+  --color-primary-950: #053345;
 
   /* Secondary — the supporting hue. */
-  --color-secondary-50: #fbf8f5;
-  --color-secondary-100: #f6efea;
-  --color-secondary-200: #ece0d6;
-  --color-secondary-300: #ddc9ba;
-  --color-secondary-400: #c1a28a;
-  --color-secondary-500: #9d7d63;
-  --color-secondary-600: #82654d;
-  --color-secondary-700: #664e3b;
-  --color-secondary-800: #4d3a2a;
-  --color-secondary-900: #35271c;
-  --color-secondary-950: #1f160f;
+  --color-secondary-50: #fefce8;
+  --color-secondary-100: #fef9c2;
+  --color-secondary-200: #fff085;
+  --color-secondary-300: #ffdf20;
+  --color-secondary-400: #fdc700;
+  --color-secondary-500: #f0b100;
+  --color-secondary-600: #d08700;
+  --color-secondary-700: #a65f00;
+  --color-secondary-800: #894b00;
+  --color-secondary-900: #733e0a;
+  --color-secondary-950: #432004;
 
-  /* Foundation — the brand's grays, visibly tinted toward the primary hue
+  /* Foundation — the brand's grays, a cool blue-gray
 	   (Tailwind's own neutral/gray/slate/stone/zinc remain untouched). */
-  --color-base-50: #f9f9f9;
-  --color-base-100: #f1f1f1;
-  --color-base-200: #e2e2e2;
-  --color-base-300: #cdcdcd;
-  --color-base-400: #a9a9a9;
-  --color-base-500: #848484;
-  --color-base-600: #6b6b6b;
-  --color-base-700: #545454;
-  --color-base-800: #3e3e3e;
-  --color-base-900: #2a2a2a;
-  --color-base-950: #181818;
+  --color-base-50: #f8fafc;
+  --color-base-100: #f1f5f9;
+  --color-base-200: #e2e8f0;
+  --color-base-300: #cad5e2;
+  --color-base-400: #90a1b9;
+  --color-base-500: #62748e;
+  --color-base-600: #45556c;
+  --color-base-700: #314158;
+  --color-base-800: #1d293d;
+  --color-base-900: #0f172b;
+  --color-base-950: #020618;
 
   /* Status hues — consistent across all themes. */
   --color-success-50: #f2f9f4;
@@ -169,33 +172,30 @@
   color-scheme: light;
 
   /* Surfaces. */
-  --bg: var(--color-primary-100);
-  --bg-subtle: var(--color-primary-50);
+  --bg: var(--color-base-100);
+  /* A step down from raised surfaces: primary-50 was too close to them to show. */
+  --bg-subtle: var(--color-base-50);
   /* One step further from the page than --bg-subtle, so a filled table
 	   header still reads apart from a striped row. Lighter in dark mode. */
-  --bg-inset: var(--color-primary-200);
-  --surface: rgba(250, 251, 252, 0.18);
+  --bg-inset: var(--color-base-200);
+  --surface: rgba(248, 250, 252, 0.18);
   --surface-raised: var(--color-base-50);
   --field: color-mix(in srgb, var(--color-base-600) 7%, transparent);
-  --overlay: rgba(22, 25, 29, 0.5);
-  --glass-bg: rgba(250, 251, 252, 0.14);
-  --glass-border: rgba(250, 251, 252, 0.45);
+  --overlay: rgba(2, 6, 24, 0.5);
+  --glass-bg: rgba(248, 250, 252, 0.14);
+  --glass-border: rgba(248, 250, 252, 0.45);
   --card-bg: var(--surface);
   --card-border: color-mix(in srgb, var(--color-base-600) 18%, transparent);
 
   /* Text. */
-  --text: #33383e;
+  --text: var(--color-base-800);
   --heading: var(--color-base-950);
   --muted: var(--color-base-700);
-  --subtle: color-mix(
-    in srgb,
-    var(--color-base-600) 70%,
-    var(--color-base-700)
-  );
+  --subtle: var(--color-base-600);
   --disabled: var(--color-base-400);
   --link: var(--accent);
   --link-hover: var(--accent-strong);
-  --link-secondary: var(--secondary);
+  --link-secondary: var(--color-secondary-800);
   --link-secondary-hover: var(--secondary-strong);
 
   /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
@@ -210,23 +210,23 @@
   /* Borders. */
   --border: var(--color-base-300);
   --border-strong: var(--color-base-500);
-  --border-focus: var(--color-primary-600);
+  --border-focus: var(--color-primary-700);
 
   /* Tone semantics — one slot set per tone so components (Button, Badge, Chip)
 	   speak variant × tone without touching primitives. Soft tints via
 	   color-mix so themes need no extra literals. */
-  --accent: var(--color-primary-600);
-  --accent-strong: var(--color-primary-700);
-  --accent-text: var(--color-primary-700);
-  --accent-soft: color-mix(in srgb, var(--color-primary-600) 14%, transparent);
+  --accent: var(--color-primary-700);
+  --accent-strong: var(--color-primary-800);
+  --accent-text: var(--color-primary-800);
+  --accent-soft: color-mix(in srgb, var(--color-primary-700) 14%, transparent);
   --on-accent: #ffffff;
 
-  --secondary: var(--color-secondary-600);
-  --secondary-strong: var(--color-secondary-700);
-  --secondary-text: var(--color-secondary-700);
+  --secondary: var(--color-secondary-700);
+  --secondary-strong: var(--color-secondary-800);
+  --secondary-text: var(--color-secondary-800);
   --secondary-soft: color-mix(
     in srgb,
-    var(--color-secondary-600) 14%,
+    var(--color-secondary-700) 14%,
     transparent
   );
   --on-secondary: #ffffff;
@@ -305,9 +305,9 @@
   /* Ambient gradient — a slow-drifting tinted glow behind an element	   (consumed by the ambient-gradient utility); shared by light and dark. */
   --gradient-ambient: linear-gradient(
     135deg,
-    rgba(71, 90, 107, 0.35) 0%,
-    rgba(244, 246, 248, 0.2) 50%,
-    rgba(71, 90, 107, 0.3) 100%
+    rgba(0, 146, 184, 0.35) 0%,
+    rgba(236, 254, 255, 0.2) 50%,
+    rgba(0, 146, 184, 0.3) 100%
   );
 
   /* @style root */
@@ -317,21 +317,21 @@
 [data-mode="dark"] {
   color-scheme: dark;
 
-  --bg: #0c141c;
+  --bg: #010312;
   --bg-subtle: var(--color-base-950);
   --bg-inset: var(--color-base-900);
-  --surface: rgba(21, 32, 45, 0.35);
-  --surface-raised: #172433;
+  --surface: rgba(15, 23, 43, 0.35);
+  --surface-raised: #090f22;
   --field: color-mix(in srgb, var(--color-base-400) 8%, transparent);
   --overlay: rgba(0, 0, 0, 0.6);
-  --glass-bg: rgba(16, 26, 37, 0.3);
+  --glass-bg: rgba(2, 6, 24, 0.3);
   --glass-border: color-mix(in srgb, var(--color-base-400) 20%, transparent);
   --card-bg: var(--surface);
   --card-border: color-mix(in srgb, var(--color-base-400) 18%, transparent);
 
-  --text: #e5e5e5;
+  --text: var(--color-base-200);
   --heading: var(--color-base-50);
-  --muted: #ababab;
+  --muted: var(--color-base-400);
   --subtle: var(--color-base-400);
   --disabled: var(--color-base-700);
   --link: var(--accent);
@@ -356,7 +356,7 @@
   --accent-strong: var(--color-primary-300);
   --accent-text: var(--color-primary-300);
   --accent-soft: color-mix(in srgb, var(--color-primary-400) 16%, transparent);
-  --on-accent: #0c141c;
+  --on-accent: var(--color-primary-950);
 
   --secondary: var(--color-secondary-400);
   --secondary-strong: var(--color-secondary-300);
@@ -430,21 +430,21 @@
   :root:not([data-mode="light"]) {
     color-scheme: dark;
 
-    --bg: #0c141c;
+    --bg: #010312;
     --bg-subtle: var(--color-base-950);
     --bg-inset: var(--color-base-900);
-    --surface: rgba(21, 32, 45, 0.35);
-    --surface-raised: #172433;
+    --surface: rgba(15, 23, 43, 0.35);
+    --surface-raised: #090f22;
     --field: color-mix(in srgb, var(--color-base-400) 8%, transparent);
     --overlay: rgba(0, 0, 0, 0.6);
-    --glass-bg: rgba(16, 26, 37, 0.3);
+    --glass-bg: rgba(2, 6, 24, 0.3);
     --glass-border: color-mix(in srgb, var(--color-base-400) 20%, transparent);
     --card-bg: var(--surface);
     --card-border: color-mix(in srgb, var(--color-base-400) 18%, transparent);
 
-    --text: #e5e5e5;
+    --text: var(--color-base-200);
     --heading: var(--color-base-50);
-    --muted: #ababab;
+    --muted: var(--color-base-400);
     --subtle: var(--color-base-400);
     --disabled: var(--color-base-700);
     --link: var(--accent);
@@ -473,7 +473,7 @@
       var(--color-primary-400) 16%,
       transparent
     );
-    --on-accent: #0c141c;
+    --on-accent: var(--color-primary-950);
 
     --secondary: var(--color-secondary-400);
     --secondary-strong: var(--color-secondary-300);
@@ -558,52 +558,70 @@
    light one, which comes later in the file and would otherwise win in dark mode. */
 @media (prefers-contrast: more) {
   :root {
-    --accent: var(--color-primary-700);
+    --accent: var(--color-primary-800);
+    --accent-strong: var(--color-primary-900);
     --accent-text: var(--color-primary-950);
-    --border-focus: var(--color-primary-700);
-    --border-strong: var(--color-base-700);
+    --border-focus: var(--color-primary-800);
+    --border-strong: var(--color-base-600);
     --danger: var(--color-danger-700);
     --danger-text: var(--color-danger-950);
-    --glass-bg: rgba(250, 251, 252, 0.12);
+    --glass-bg: rgba(248, 250, 252, 0.12);
     --info: var(--color-info-700);
     --info-text: var(--color-info-950);
-    --link: var(--color-primary-800);
-    --link-hover: var(--color-primary-800);
-    --link-secondary: var(--color-secondary-800);
-    --link-secondary-hover: var(--color-secondary-800);
-    --muted: var(--color-base-950);
-    --nav-item: var(--color-base-950);
-    --nav-item-current: var(--color-primary-800);
-    --secondary: var(--color-secondary-700);
+    --link: var(--color-primary-900);
+    --link-hover: var(--accent-strong);
+    --link-secondary: var(--secondary);
+    --link-secondary-hover: var(--secondary-strong);
+    --muted: var(--color-base-800);
+    --nav-item: var(--muted);
+    --nav-item-current: var(--accent-strong);
+    --nav-item-hover: var(--text);
+    --neutral: var(--color-base-700);
+    --neutral-strong: var(--color-base-800);
+    --on-accent: #ffffff;
+    --on-neutral: #ffffff;
+    --on-secondary: #ffffff;
+    --secondary: var(--color-secondary-900);
+    --secondary-strong: var(--color-secondary-950);
     --secondary-text: var(--color-secondary-950);
-    --subtle: var(--color-base-800);
+    --subtle: var(--color-base-700);
     --success: var(--color-success-700);
     --success-text: var(--color-success-950);
+    --text: var(--color-base-800);
     --warning-strong: var(--color-warning-400);
     --warning-text: var(--color-warning-950);
   }
   [data-mode="dark"] {
     --accent: var(--color-primary-400);
+    --accent-strong: var(--color-primary-300);
     --accent-text: var(--color-primary-300);
-    --border-focus: var(--color-primary-300);
-    --border-strong: var(--color-base-400);
+    --border-focus: var(--color-primary-400);
+    --border-strong: var(--color-base-300);
     --danger: var(--color-danger-300);
     --danger-text: var(--color-danger-200);
-    --glass-bg: rgba(16, 26, 37, 0.28);
+    --glass-bg: rgba(2, 6, 24, 0.28);
     --info: var(--color-info-300);
     --info-text: var(--color-info-200);
     --link: var(--accent);
     --link-hover: var(--accent-strong);
     --link-secondary: var(--secondary);
     --link-secondary-hover: var(--secondary-strong);
-    --muted: var(--color-base-50);
-    --nav-item: var(--color-base-100);
+    --muted: var(--color-base-300);
+    --nav-item: var(--muted);
     --nav-item-current: var(--accent-strong);
+    --nav-item-hover: var(--text);
+    --neutral: var(--color-base-300);
+    --neutral-strong: var(--color-base-200);
+    --on-accent: var(--color-primary-950);
+    --on-neutral: var(--color-base-950);
+    --on-secondary: var(--color-secondary-950);
     --secondary: var(--color-secondary-400);
+    --secondary-strong: var(--color-secondary-300);
     --secondary-text: var(--color-secondary-300);
-    --subtle: var(--color-base-300);
+    --subtle: var(--color-base-400);
     --success: var(--color-success-300);
     --success-text: var(--color-success-200);
+    --text: var(--color-base-200);
     --warning-strong: var(--color-warning-200);
     --warning-text: var(--color-warning-100);
   }
@@ -614,26 +632,35 @@
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
   :root:not([data-mode="light"]) {
     --accent: var(--color-primary-400);
+    --accent-strong: var(--color-primary-300);
     --accent-text: var(--color-primary-300);
-    --border-focus: var(--color-primary-300);
-    --border-strong: var(--color-base-400);
+    --border-focus: var(--color-primary-400);
+    --border-strong: var(--color-base-300);
     --danger: var(--color-danger-300);
     --danger-text: var(--color-danger-200);
-    --glass-bg: rgba(16, 26, 37, 0.28);
+    --glass-bg: rgba(2, 6, 24, 0.28);
     --info: var(--color-info-300);
     --info-text: var(--color-info-200);
     --link: var(--accent);
     --link-hover: var(--accent-strong);
     --link-secondary: var(--secondary);
     --link-secondary-hover: var(--secondary-strong);
-    --muted: var(--color-base-50);
-    --nav-item: var(--color-base-100);
+    --muted: var(--color-base-300);
+    --nav-item: var(--muted);
     --nav-item-current: var(--accent-strong);
+    --nav-item-hover: var(--text);
+    --neutral: var(--color-base-300);
+    --neutral-strong: var(--color-base-200);
+    --on-accent: var(--color-primary-950);
+    --on-neutral: var(--color-base-950);
+    --on-secondary: var(--color-secondary-950);
     --secondary: var(--color-secondary-400);
+    --secondary-strong: var(--color-secondary-300);
     --secondary-text: var(--color-secondary-300);
-    --subtle: var(--color-base-300);
+    --subtle: var(--color-base-400);
     --success: var(--color-success-300);
     --success-text: var(--color-success-200);
+    --text: var(--color-base-200);
     --warning-strong: var(--color-warning-200);
     --warning-text: var(--color-warning-100);
   }

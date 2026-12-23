@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30" width="120" height="120" role="img" aria-labelledby="adire-icon-title">
+  <!-- Adire UI icon: the logo's mark on its own, the same geometry. Light artwork, for dark backgrounds: tile and name in lilac dark heading (base-50 #faf7fb), rings in lilac dark bg (#15101a).
+       Mark and colors: Sharpner file "Adire UI", Website/Shell header (9e0654e1) and Lilac tokens (4e16a1db). -->
+  <title id="adire-icon-title">Adire UI</title>
+  <rect id="tile" width="30" height="30" rx="8" fill="#faf7fb"/>
+  <g id="rings" fill="none" stroke="#15101a" stroke-width="1.8">
+    <circle cx="15" cy="15" r="8"/>
+    <circle cx="15" cy="15" r="4.25"/>
+  </g>
+</svg>

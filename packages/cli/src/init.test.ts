@@ -33,11 +33,12 @@ function write(root: string, files: Record<string, string>): string {
 
 const fresh = (prefix: string) => mkdtempSync(join(tmpdir(), prefix));
 
-/** A small registry built the way the real one is: styles, two themes, a component and a helper. */
+/** A small registry built the way the real one is: styles, three themes with the default, a component and a helper. */
 function makeRegistry(): string {
   const root = write(fresh("adire-registry-"), {
     "src/css/index.css": `/* The active theme */\n@import "./themes/sand.css";\n@import "./base.css";\n`,
     "src/css/base.css": "body {}\n",
+    "src/css/themes/default.css": ":root { --accent: cyan; }\n",
     "src/css/themes/sand.css": ":root { --accent: purple; }\n",
     "src/css/themes/river.css": ":root { --accent: teal; }\n",
     "src/base/button.tsx": `/* kept */\nimport { cn } from "@/lib/utils/cn";\nexport const Button = () => null;\n`,
@@ -57,7 +58,7 @@ function makeRegistry(): string {
             type: "registry:file",
           })),
         },
-        ...["sand", "river"].map((theme) => ({
+        ...["default", "sand", "river"].map((theme) => ({
           name: `theme-${theme}`,
           type: "registry:item",
           title: theme,
@@ -104,17 +105,19 @@ const registry = makeRegistry();
 
 function makeIo(answers: { select?: number; confirm?: boolean } = {}) {
   const logs: string[] = [];
+  const questions: string[] = [];
   const io: Io = {
     interactive: true,
     log: (message) => logs.push(message),
-    select: async (_question, choices) => {
+    select: async (question, choices) => {
+      questions.push(question);
       const choice = choices[answers.select ?? 0];
       if (!choice) throw new Error("no such choice");
       return choice.value;
     },
     confirm: async () => answers.confirm ?? true,
   };
-  return { io, logs };
+  return { io, logs, questions };
 }
 
 const nextApp = (extra: Record<string, string> = {}) =>
@@ -135,9 +138,10 @@ const read = (root: string, path: string) =>
 describe("runInit", () => {
   it("sets up a single app: stylesheets beside the app's, the import after Tailwind, and adire.json", async () => {
     const app = nextApp();
-    /* The second theme offered. */
-    const { io } = makeIo({ select: 1 });
-    expect(await runInit({ cwd: app, registry, yes: true }, io)).toBe(0);
+    const { io } = makeIo();
+    expect(
+      await runInit({ cwd: app, registry, yes: true, theme: "river" }, io),
+    ).toBe(0);
 
     expect(read(app, "src/app/globals.css")).toBe(
       `@import "tailwindcss";\n@import "./adire/index.css";\n@import "./overrides.css";\n`,
@@ -188,6 +192,16 @@ describe("runInit", () => {
     const { io } = makeIo({ confirm: false });
     expect(await runInit({ cwd: app, registry }, io)).toBe(1);
     expect(readConfig(app)).toBeNull();
+  });
+
+  it("installs the default theme without asking when no theme is named", async () => {
+    const app = nextApp();
+    const { io, questions } = makeIo();
+    expect(await runInit({ cwd: app, registry, yes: true }, io)).toBe(0);
+    expect(questions).toEqual([]);
+    expect(readConfig(app)?.theme).toBe("default");
+    expect(read(app, "src/app/adire/themes/default.css")).toContain("cyan");
+    expect(existsSync(join(app, "src/app/adire/themes/river.css"))).toBe(false);
   });
 
   it("rejects a theme that doesn't exist", async () => {
@@ -438,6 +452,26 @@ describe("runAdd", () => {
     expect(read(app, "src/ui/base/button.tsx")).toContain("/* kept */");
   });
 
+  it("adds a theme as an exact copy of its file, leaving the active theme alone", async () => {
+    const app = await setUp();
+    expect(
+      await runAdd(
+        { cwd: app, registry, items: ["theme-river"], yes: true },
+        makeIo().io,
+      ),
+    ).toBe(0);
+    expect(read(app, "src/app/adire/themes/river.css")).toBe(
+      ":root { --accent: teal; }\n",
+    );
+    expect(read(app, "src/app/adire/index.css")).toContain(
+      `@import "./themes/sand.css";`,
+    );
+    expect(readConfig(app)).toMatchObject({
+      theme: "sand",
+      installed: { "theme-river": "0.3.0" },
+    });
+  });
+
   it("asks for init first, and names an item that doesn't exist", async () => {
     const bare = makeIo();
     expect(
@@ -498,7 +532,7 @@ describe("runTheme", () => {
     const list = makeIo();
     await runTheme({ cwd: app, registry }, list.io);
     expect(list.logs[0]).toBe(
-      "Themes: sand (active), river, indigo\nSwitch with: npx adire theme <name>",
+      "Installed: sand (active), indigo\nNot installed: default, river\nSwitch with: npx adire theme <name>",
     );
     await runTheme(
       { cwd: app, registry, name: "indigo", yes: true },

@@ -240,29 +240,32 @@ export function Alert({
       )}
       {...props}
     >
+      {/* One line tall, so the icon centers on the first line of text, however many follow. */}
       {showIcon ? (
-        icon ? (
-          <span
-            data-slot="alert-icon"
-            aria-hidden="true"
-            className={cn("shrink-0", sizes.icon)}
-          >
-            {icon}
-          </span>
-        ) : (
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className={cn("shrink-0", sizes.icon)}
-          >
-            {defaultIcon}
-          </svg>
-        )
+        <span className="flex h-lh shrink-0 items-center">
+          {icon ? (
+            <span
+              data-slot="alert-icon"
+              aria-hidden="true"
+              className={cn("shrink-0", sizes.icon)}
+            >
+              {icon}
+            </span>
+          ) : (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className={cn("shrink-0", sizes.icon)}
+            >
+              {defaultIcon}
+            </svg>
+          )}
+        </span>
       ) : null}
 
       <div
@@ -282,32 +285,35 @@ export function Alert({
         )}
       </div>
 
+      {/* The button is taller than a line; it overflows this box into the padding, centered. */}
       {onClose && (
-        <IconButton
-          label={closeLabel}
-          onClick={onClose}
-          variant="ghost"
-          tone="neutral"
-          size={sizes.dismiss}
-          /* currentColor — a fixed tone disappears on a solid surface. */
-          className={cn(
-            "shrink-0 text-current hover:bg-current/10 focus-visible:outline-current",
-            sizes.dismissIcon,
-          )}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+        <span className="flex h-lh shrink-0 items-center">
+          <IconButton
+            label={closeLabel}
+            onClick={onClose}
+            variant="ghost"
+            tone="neutral"
+            size={sizes.dismiss}
+            /* currentColor — a fixed tone disappears on a solid surface. */
+            className={cn(
+              "shrink-0 text-current hover:bg-current/10 focus-visible:outline-current",
+              sizes.dismissIcon,
+            )}
           >
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
-        </IconButton>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </IconButton>
+        </span>
       )}
     </div>
   );

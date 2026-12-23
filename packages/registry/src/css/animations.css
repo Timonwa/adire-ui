@@ -301,6 +301,32 @@
     }
   }
 
+  /* A drawer travels a whole edge, so it takes the slow step: at the base step the move
+	   is over in a few frames and reads as a jump. It slides without fading, since a fade
+	   makes it vanish on the spot; the scrim alone fades. In on an ease-out, so it lands
+	   softly; out on an ease-in-out, so it visibly leaves rather than blinking away. */
+  dialog[data-edge] {
+    opacity: 1;
+    transition:
+      translate var(--duration-slow, 350ms) var(--ease-in-out-soft, ease-in-out),
+      display var(--duration-slow, 350ms) allow-discrete,
+      overlay var(--duration-slow, 350ms) allow-discrete;
+  }
+
+  dialog[data-edge][open] {
+    transition-timing-function: var(--ease-out-quint, ease-out);
+  }
+
+  dialog[data-edge]::backdrop {
+    transition-duration: var(--duration-slow, 350ms);
+  }
+
+  @starting-style {
+    dialog[data-edge][open] {
+      opacity: 1;
+    }
+  }
+
   /* A popover: popover, menu, select list and tooltip. Anchored to a trigger, so it grows
 	   from where it is rather than sliding. */
   [popover] {

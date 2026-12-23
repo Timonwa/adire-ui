@@ -2,7 +2,14 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { findConfigRoot } from "./add.js";
 import { readConfig } from "./config.js";
-import { measureContrast, type ContrastResult, type Pair } from "./contrast.js";
+import {
+  PAIRS,
+  measureContrast,
+  mergeScopes,
+  parseScopes,
+  stripComments,
+  type Pair,
+} from "./contrast.js";
 import type { Io } from "./prompt.js";
 
 export type CheckKind = "theme" | "contrast";
@@ -17,7 +24,8 @@ export interface CheckOptions {
 
 class CheckError extends Error {}
 
-const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+export { PAIRS, parseScopes, type Pair } from "./contrast.js";
+
 const declaredIn = (css: string) =>
   new Set(
     [...stripComments(css).matchAll(/(--[a-z0-9-]+)\s*:/g)].map(
@@ -117,15 +125,44 @@ export function checkContrast(
   themePath: string,
   /* The app's own stylesheets, which load after Adire's and so win over the theme. */
   appLayers: string[] = [],
-): ContrastResult {
+): {
+  failures: string[];
+  notes: string[];
+  measuredHighContrast: boolean;
+} {
+  const name = basename(themePath, ".css");
   const options = readContrastOptions(themePath);
-  return measureContrast(
-    basename(themePath, ".css"),
+  /* Layers win over the theme in the order given, as the app's own imports do. */
+  const theme = mergeScopes(
     [themePath, ...options.layers, ...appLayers].map((path) =>
-      readFileSync(path, "utf8"),
+      parseScopes(readFileSync(path, "utf8")),
     ),
-    { pairs: options.pairs, accept: options.accept },
   );
+  const { hasHighContrast } = theme;
+  const failures: string[] = [];
+  const notes: string[] = [];
+  for (const result of measureContrast(theme, [...PAIRS, ...options.pairs])) {
+    const { scope } = result;
+    if (result.kind === "opaque-bg") {
+      failures.push(`${name}/${scope}: --bg must resolve to an opaque color`);
+      continue;
+    }
+    const { fg, bg, label, minimum } = result;
+    if (result.kind === "unresolved") {
+      failures.push(
+        `${name}/${scope} ${label}: ${result.variable} does not resolve`,
+      );
+      continue;
+    }
+    if (result.ratio >= minimum) continue;
+    const accepted = options.accept.find(
+      (entry) => entry.fg === fg && entry.bg === bg,
+    );
+    const line = `${name}/${scope} ${label}: ${result.ratio.toFixed(2)} < ${minimum}`;
+    if (accepted) notes.push(`accepted ${line} (${accepted.reason})`);
+    else failures.push(line);
+  }
+  return { failures, notes, measuredHighContrast: hasHighContrast };
 }
 
 /**

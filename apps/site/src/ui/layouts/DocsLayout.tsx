@@ -1,0 +1,69 @@
+"use client";
+
+import { createContext, use, useState, type ReactNode } from "react";
+import { PanelLeftOpen } from "lucide-react";
+import { IconButton } from "@/ui/base/icon-button";
+import { Drawer } from "@/ui/components/drawer";
+import type { DocsNav } from "@/lib/types";
+import { DocsSidebar } from "@/ui/blocks/DocsSidebar";
+
+interface DocsLayoutValue {
+  openSidebar: () => void;
+}
+
+const DocsLayoutContext = createContext<DocsLayoutValue | null>(null);
+
+/** Opens the phone's docs sidebar, from the bar each docs page renders under the header. */
+export function useDocsLayout(): DocsLayoutValue {
+  const value = use(DocsLayoutContext);
+  if (!value) throw new Error("useDocsLayout must be used inside DocsLayout.");
+  return value;
+}
+
+export function DocsLayout({
+  nav,
+  children,
+}: {
+  nav: DocsNav;
+  children: ReactNode;
+}) {
+  const [isHidden, setIsHidden] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  return (
+    <DocsLayoutContext value={{ openSidebar: () => setIsDrawerOpen(true) }}>
+      <div className="flex">
+        {!isHidden && (
+          <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[17rem] shrink-0 self-start overflow-y-auto border-e border-border px-4 pt-4 pb-8 lg:block">
+            <DocsSidebar nav={nav} onHide={() => setIsHidden(true)} />
+          </aside>
+        )}
+        <div className="relative min-w-0 flex-1">
+          {isHidden && (
+            <IconButton
+              label="Show the sidebar"
+              variant="outline"
+              tone="neutral"
+              size="sm"
+              onClick={() => setIsHidden(false)}
+              className="fixed start-4 top-20 z-20 hidden bg-surface-raised shadow-2 lg:inline-flex"
+            >
+              <PanelLeftOpen />
+            </IconButton>
+          )}
+          {children}
+        </div>
+      </div>
+      <Drawer
+        open={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        title="Docs"
+        edge="start"
+        depth="sm"
+        size="sm"
+      >
+        <DocsSidebar nav={nav} onNavigate={() => setIsDrawerOpen(false)} />
+      </Drawer>
+    </DocsLayoutContext>
+  );
+}

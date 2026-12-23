@@ -194,8 +194,8 @@ export const KeyboardToggles: Story = {
 };
 
 /**
- * Off is an outline on a faint fill and on is a solid fill, so the state reads at a
- * glance in any theme, not only by comparing hues.
+ * Off is a gray track and on is the tone's, and the thumb moves to the other side, so
+ * the state reads at a glance in any theme, not only by comparing hues.
  */
 export const OnAndOffReadApart: Story = {
   render: () => (
@@ -215,6 +215,11 @@ export const OnAndOffReadApart: Story = {
         thumb: getComputedStyle(
           wrapper.querySelector('[data-slot="switch-thumb"]')!,
         ),
+        thumbLeft:
+          wrapper
+            .querySelector('[data-slot="switch-thumb"]')!
+            .getBoundingClientRect().left -
+          wrapper.getBoundingClientRect().left,
       };
     };
     /* Resolves a token to the color the browser computes, to compare like with like. */
@@ -228,15 +233,14 @@ export const OnAndOffReadApart: Story = {
     };
     const off = parts("Off");
     const on = parts("On");
-    /* Forced colors repaints every fill with system colors, so there the state reads
-       by the thumb's place and size alone; check those in every mode. */
-    await expect(on.thumb.translate).not.toBe(off.thumb.translate);
-    await expect(on.thumb.scale).not.toBe(off.thumb.scale);
+    /* The thumb's side carries the state, so it never rests on hue alone. Forced colors
+       repaints every fill with system colors, so there the side is all that's checked. */
+    const towardEnd = document.documentElement.dir === "rtl" ? -1 : 1;
+    await expect((on.thumbLeft - off.thumbLeft) * towardEnd).toBeGreaterThan(8);
     if (window.matchMedia("(forced-colors: active)").matches) return;
-    await expect(off.track.backgroundColor).toBe(token("--field"));
-    await expect(off.track.borderTopColor).toBe(token("--border-strong"));
-    await expect(off.thumb.backgroundColor).toBe(token("--border-strong"));
+    await expect(off.track.backgroundColor).toBe(token("--border-strong"));
     await expect(on.track.backgroundColor).toBe(token("--accent"));
+    await expect(off.thumb.backgroundColor).toBe(token("--surface-raised"));
     await expect(on.thumb.backgroundColor).toBe(token("--surface-raised"));
   },
 };
