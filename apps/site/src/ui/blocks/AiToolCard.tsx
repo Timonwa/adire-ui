@@ -1,0 +1,29 @@
+import { Link } from "@/ui/base/link";
+import { Card, CardDescription, CardTitle } from "@/ui/components/card";
+
+/** Points an AI tool at the site's plain-text copies, beside On this page. */
+export function AiToolCard() {
+  return (
+    <Card
+      variant="outline"
+      tone="neutral"
+      size="sm"
+      radius="xl"
+      className="bg-surface-raised text-sm"
+    >
+      <CardTitle headingLevel={2} className="text-heading">
+        Using an AI tool?
+      </CardTitle>
+      <CardDescription className="mt-1">
+        Point it at{" "}
+        <Link
+          href="/llms.txt"
+          className="font-mono text-text underline decoration-border-strong underline-offset-2 transition-colors hover:text-heading hover:decoration-heading"
+        >
+          /llms.txt
+        </Link>
+        , or copy this page as Markdown.
+      </CardDescription>
+    </Card>
+  );
+}
