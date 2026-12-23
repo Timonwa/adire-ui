@@ -1,0 +1,285 @@
+{
+  "name": "pagination",
+  "components": [
+    {
+      "name": "Pagination",
+      "description": "Page navigation: a `nav` landmark around a list of pages, with the current one marked `aria-current=\"page\"`. Pass `href` for real links — pages are addresses, and links keep them bookmarkable — or `onPageChange` for buttons when the list lives in component state. Never both: the type will not allow it. The component paginates nothing itself. It reports which page was asked for.",
+      "props": [
+        {
+          "name": "page",
+          "type": "number",
+          "required": true,
+          "description": "Current page, counting from one"
+        },
+        {
+          "name": "pageCount",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "siblingCount",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Pages either side of the current one"
+        },
+        {
+          "name": "boundaryCount",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Pages pinned at each end"
+        },
+        {
+          "name": "size",
+          "type": "PaginationSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "radius",
+          "type": "PaginationRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "\"Pagination\"",
+          "description": "Names the nav landmark"
+        },
+        {
+          "name": "variant",
+          "type": "PaginationVariant",
+          "values": [
+            "summary",
+            "worded",
+            "numbers",
+            "edges"
+          ],
+          "required": false,
+          "default": "\"worded\"",
+          "description": "Which shape the control takes"
+        },
+        {
+          "name": "summary",
+          "type": "(page: number, pageCount: number) => string",
+          "required": false,
+          "default": "defaultSummary",
+          "description": "Wording for the compact summary"
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Previous page\"",
+          "description": "Accessible names for the steps, in every shape."
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Next page\""
+        },
+        {
+          "name": "firstLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"First page\"",
+          "description": "Edges shape"
+        },
+        {
+          "name": "lastLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Last page\"",
+          "description": "Edges shape"
+        },
+        {
+          "name": "previousWord",
+          "type": "string",
+          "required": false,
+          "default": "\"Previous\"",
+          "description": "Wording in the worded shape"
+        },
+        {
+          "name": "nextWord",
+          "type": "string",
+          "required": false,
+          "default": "\"Next\""
+        },
+        {
+          "name": "pageLabel",
+          "type": "(page: number) => string",
+          "required": false,
+          "default": "defaultPageLabel",
+          "description": "Names one page's control"
+        },
+        {
+          "name": "hideSummary",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Drop it when something beside the control already says the page"
+        },
+        {
+          "name": "onPageChange",
+          "type": "(page: number) => void",
+          "required": false
+        },
+        {
+          "name": "href",
+          "type": "(page: number) => string",
+          "required": false,
+          "description": "Renders real links instead of buttons"
+        },
+        {
+          "name": "linkAs",
+          "type": "ElementType",
+          "required": false
+        }
+      ],
+      "passesThrough": [
+        "nav"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "The default: worded edges around the summary, in a nav landmark.",
+      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const nav = canvas.getByRole(\"navigation\", { name: \"Pagination\" });\n    await expect(within(nav).getByText(\"Page 4 of 20\")).toBeVisible();\n\n    /* The word is what a reader sees; the accessible name says which page. */\n    await userEvent.click(\n      within(nav).getByRole(\"button\", { name: \"Next page\" }),\n    );\n    await expect(args.onPageChange).toHaveBeenCalledWith(5);\n  },\n}"
+    },
+    {
+      "name": "FirstPage",
+      "kind": "example",
+      "description": "The edges are dead ends, so previous and next are disabled there.",
+      "code": "{\n  args: { page: 1 },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const previous = canvas.getByRole(\"button\", { name: \"Previous page\" });\n    await expect(previous).toHaveAttribute(\"aria-disabled\", \"true\");\n    await userEvent.click(previous);\n    await expect(args.onPageChange).not.toHaveBeenCalled();\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Next page\" }),\n    ).toBeEnabled();\n  },\n}"
+    },
+    {
+      "name": "LastPage",
+      "kind": "example",
+      "description": "At the end, next is disabled — a dead end that still reports itself.",
+      "code": "{\n  args: { page: 20 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Next page\" }),\n    ).toHaveAttribute(\"aria-disabled\", \"true\");\n  },\n}"
+    },
+    {
+      "name": "RealLinks",
+      "kind": "example",
+      "description": "With `href`, pages become real links: bookmarkable, crawlable, and openable in a new tab. Point `linkAs` at your router's link to keep navigation client-side.",
+      "code": "{\n  args: { href: (page: number) => `?page=${page}`, onPageChange: undefined },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const next = canvas.getByRole(\"link\", { name: \"Next page\" });\n    await expect(next).toHaveAttribute(\"href\", \"?page=5\");\n  },\n}"
+    },
+    {
+      "name": "DrivenByState",
+      "kind": "example",
+      "description": "The component paginates nothing — it reports the page asked for.",
+      "code": "{\n  render: function Render(args) {\n    const [page, setPage] = useState(1);\n    const rows = Array.from(\n      { length: 3 },\n      (_, index) => (page - 1) * 3 + index + 1,\n    );\n    return (\n      <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n        <p className=\"text-muted text-sm\">Items {rows.join(\", \")}</p>\n        <Pagination\n          {...(args as ButtonMode)}\n          variant=\"numbers\"\n          page={page}\n          pageCount={8}\n          onPageChange={setPage}\n        />\n      </div>\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const next = canvas.getByRole(\"button\", { name: \"Next page\" });\n    await userEvent.click(next);\n    await userEvent.click(next);\n    await expect(canvas.getByText(\"Items 7, 8, 9\")).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Control height and text together, on the dense ladder so the bar stays subordinate to the data.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {SIZES.map((size) => (\n        <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">size={size}</p>\n          <Pagination\n            {...(args as ButtonMode)}\n            size={size}\n            label={`Pagination ${size}`}\n          />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "Rounding of each control; `full` suits a bar, `none` suits a control flush in a table.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <div key={radius} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">radius={radius}</p>\n          <Pagination\n            {...(args as ButtonMode)}\n            radius={radius}\n            label={`Pagination ${radius}`}\n          />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "WithoutSummary",
+      "kind": "example",
+      "description": "Without the summary, the worded shape is two buttons and nothing between them — for a bar that already says which page you are on, which is how the table and grid use it.",
+      "code": "{\n  args: { hideSummary: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.queryByText(\"Page 4 of 20\")).toBeNull();\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Next page\" }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "Shapes",
+      "kind": "example",
+      "description": "The three shapes together, at one width, so the choice is a comparison.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"34rem\" }}>\n      {PAGINATION_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">variant={variant}</p>\n          <Pagination\n            {...(args as ButtonMode)}\n            variant={variant}\n            label={`Pagination ${variant}`}\n          />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "SummaryShape",
+      "kind": "example",
+      "description": "Chevrons around a summary — the same idea as worded, in less room.",
+      "code": "{\n  args: { variant: \"summary\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"Page 4 of 20\")).toBeVisible();\n    await expect(\n      canvas.queryByRole(\"button\", { name: \"Go to page 5\" }),\n    ).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "NumbersEveryPageFits",
+      "kind": "example",
+      "description": "Every page is shown while they fit — no ellipsis appears until one is needed.",
+      "code": "{\n  args: { variant: \"numbers\", page: 2, pageCount: 5 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const nav = canvas.getByRole(\"navigation\");\n    await expect(within(nav).getAllByRole(\"listitem\")).toHaveLength(7);\n  },\n}"
+    },
+    {
+      "name": "NumbersLongRunIsElided",
+      "kind": "example",
+      "description": "Numbered pages: every page in one click, at the cost of the room they take and the page count the server has to produce. A long run keeps the first and last pages reachable and elides the rest, so the control never grows past its container.",
+      "code": "{\n  args: { variant: \"numbers\", page: 50, pageCount: 100 },\n}"
+    },
+    {
+      "name": "NumbersMoreSiblings",
+      "kind": "example",
+      "description": "More neighbors around the current page, for a wide container.",
+      "code": "{\n  args: { variant: \"numbers\", page: 50, pageCount: 100, siblingCount: 3 },\n}"
+    },
+    {
+      "name": "EdgesShape",
+      "kind": "example",
+      "description": "First and last as double chevrons outside the steps, around the summary — for a long list where the ends matter more than any page between.",
+      "code": "{\n  args: { variant: \"edges\" },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Last page\" }));\n    await expect(args.onPageChange).toHaveBeenCalledWith(20);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"First page\" }));\n    await expect(args.onPageChange).toHaveBeenCalledWith(1);\n  },\n}"
+    },
+    {
+      "name": "EdgesAtTheStart",
+      "kind": "example",
+      "description": "At an end, the control for that end is a dead end too.",
+      "code": "{\n  args: { variant: \"edges\", page: 1 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"First page\" }),\n    ).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Previous page\" }),\n    ).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Last page\" }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "KeyboardNavigates",
+      "kind": "behavior",
+      "description": "Every page control is reachable by Tab in reading order, and fires on Enter. A dead edge keeps its tab stop, says it is unavailable, and does nothing when pressed."
+    },
+    {
+      "name": "FocusStaysOnTheLastPage",
+      "kind": "behavior",
+      "description": "Pressing Next onto the last page leaves focus on Next, now a dead end, rather than dropping it to the page."
+    },
+    {
+      "name": "CurrentPageStandsApart",
+      "kind": "behavior",
+      "description": "The current page is marked for a screen reader and drawn apart from the rest in every mode; forced colors drops the fill, so it takes the system selection there."
+    },
+    {
+      "name": "PagesAreSpacedForPointers",
+      "kind": "behavior",
+      "description": "Even at the smallest size and density, neighboring pages are 24px apart center to center, which meets the spacing exception for a control under 24px."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left Previous sits at the right with its chevron flipped to point right."
+    }
+  ]
+}

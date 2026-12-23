@@ -1,0 +1,256 @@
+{
+  "name": "range-slider",
+  "components": [
+    {
+      "name": "RangeSlider",
+      "description": "Two thumbs on one track with the bounds typed beside them, inside a real fieldset. The thumbs are custom because two native ranges cannot share a track; each still carries the slider role, its bounds, and a value text a person would say.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Legend; prefixes each thumb's name"
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": true,
+          "description": "Lower bound"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": true,
+          "description": "Upper bound"
+        },
+        {
+          "name": "value",
+          "type": "RangeSliderValue",
+          "required": true,
+          "description": "[low, high]"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: RangeSliderValue) => void",
+          "required": true,
+          "description": "Receives the new pair"
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "description": "Units per arrow key; ~1% of the span by default"
+        },
+        {
+          "name": "size",
+          "type": "RangeSliderSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Track, thumb and field ladder"
+        },
+        {
+          "name": "tone",
+          "type": "RangeSliderTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "Fill and thumb color"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "defaultFormatValue",
+          "description": "How a value reads in the summary and to a screen reader"
+        },
+        {
+          "name": "formatFieldValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "defaultFormatFieldValue",
+          "description": "The typed field's text for a value"
+        },
+        {
+          "name": "parseFieldValue",
+          "type": "(text: string) => number | null",
+          "required": false,
+          "default": "parseRangeFieldValue",
+          "description": "The value for the typed field's text"
+        },
+        {
+          "name": "hideFields",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Drops the typed bounds under the track"
+        },
+        {
+          "name": "fieldLabels",
+          "type": "{ low: ReactNode; high: ReactNode }",
+          "required": false,
+          "default": "{ low: \"Minimum\", high: \"Maximum\" }",
+          "description": "Labels of the typed bounds"
+        },
+        {
+          "name": "fieldStart",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Adornment at the start of each field"
+        },
+        {
+          "name": "fieldEnd",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Adornment at the end of each field"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "Submits both bounds with a form under this name, low then high: `FormData.getAll(name)`."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Muted line under the legend"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Marks the whole group invalid"
+        },
+        {
+          "name": "layout",
+          "type": "FieldGroupLayout",
+          "values": [
+            "stack",
+            "row",
+            "columns"
+          ],
+          "required": false,
+          "description": "\"stack\" runs down, \"row\" wraps along, \"columns\" fills a responsive grid — for\naddress lines and the like, where four short fields on one line read better\nthan four rows."
+        },
+        {
+          "name": "minColumnWidth",
+          "type": "string",
+          "required": false,
+          "description": "Narrowest a column may get in the \"columns\" layout before one drops."
+        }
+      ],
+      "passesThrough": [
+        "fieldset"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Drag a thumb or type a bound; the two stay in step, and the group reads as one field.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"group\", { name: \"Swatches\" })).toBeVisible();\n    await expect(\n      canvas.getByRole(\"slider\", { name: \"Swatches minimum\" }),\n    ).toHaveAttribute(\"aria-valuetext\", \"20\");\n  },\n}"
+    },
+    {
+      "name": "TrackOnly",
+      "kind": "example",
+      "description": "Without the typed bounds — the compact form for a filter rail.",
+      "code": "{\n  args: { hideFields: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.queryByRole(\"textbox\")).not.toBeInTheDocument();\n  },\n}"
+    },
+    {
+      "name": "FullSpan",
+      "kind": "example",
+      "description": "The whole span selected — the state a filter opens in.",
+      "code": "{\n  args: { value: [0, 100] },\n}"
+    },
+    {
+      "name": "Money",
+      "kind": "example",
+      "description": "Money, stored in minor units: the summary and screen readers get the formatted amount, the typed fields work in the major unit, and a currency sign sits in each field.",
+      "code": "{\n  args: {\n    label: \"Price\",\n    min: 0,\n    max: 10_000_000,\n    step: 50_000,\n    value: [500_000, 2_500_000],\n    formatValue: (kobo: number) => NAIRA.format(kobo / 100),\n    formatFieldValue: (kobo: number) => String(kobo / 100),\n    parseFieldValue: (text: string) => {\n      const naira = Number(text.replace(/[^\\d.]/g, \"\"));\n      return text.trim() === \"\" || Number.isNaN(naira)\n        ? null\n        : Math.round(naira * 100);\n    },\n    fieldStart: <span>₦</span>,\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"slider\", { name: \"Price minimum\" }),\n    ).toHaveAttribute(\"aria-valuetext\", \"₦5,000.00\");\n    await expect(canvas.getByRole(\"textbox\", { name: \"Minimum\" })).toHaveValue(\n      \"5000\",\n    );\n  },\n}"
+    },
+    {
+      "name": "WithUnit",
+      "kind": "example",
+      "description": "A unit after the number instead of a sign before it. `formatValue` carries it into the summary and each thumb's value text, so a screen reader hears \"5 km\", not \"5\".",
+      "code": "{\n  args: {\n    label: \"Distance\",\n    min: 0,\n    max: 50,\n    value: [5, 20],\n    formatValue: (km: number) => `${km} km`,\n    fieldEnd: <span>km</span>,\n  },\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Every tone the fill and thumbs can take.",
+      "code": "{\n  args: { hideFields: true },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {TONES.map((tone) => (\n        <ControlledRange\n          {...args}\n          key={tone}\n          tone={tone}\n          label={`Swatches (${tone})`}\n          initial={args.value}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Track height, thumb size and the fields step together.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"2rem\" }}>\n      {SIZES.map((size) => (\n        <ControlledRange\n          {...args}\n          key={size}\n          size={size}\n          label={`Swatches (${size})`}\n          initial={args.value}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "WithDescriptionAndError",
+      "kind": "example",
+      "description": "Guidance and a group-level error, wired through the fieldset.",
+      "code": "{\n  args: {\n    description: \"Palettes with this many swatches are shown.\",\n    error: \"Choose a range that includes at least one palette.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"alert\")).toHaveTextContent(\n      /at least one palette/,\n    );\n  },\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Nothing moves and nothing takes focus.",
+      "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"slider\", { name: \"Swatches minimum\" }),\n    ).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(\n      canvas.getByRole(\"textbox\", { name: \"Minimum\" }),\n    ).toBeDisabled();\n  },\n}"
+    },
+    {
+      "name": "OperatesByKeyboard",
+      "kind": "behavior",
+      "description": "Arrows step, Page keys leap, Home and End reach the bounds; a thumb never crosses the other."
+    },
+    {
+      "name": "TypedBoundMovesThumb",
+      "kind": "behavior",
+      "description": "Typing a bound moves its thumb; an out-of-range entry is clamped, never rejected."
+    },
+    {
+      "name": "SubmitsWithAForm",
+      "kind": "behavior",
+      "description": "Given a `name`, both bounds are submitted with the form, low then high."
+    },
+    {
+      "name": "SpanShowsInForcedColors",
+      "kind": "behavior",
+      "description": "Forced colors drops the track and fill backgrounds, so the track keeps an edge and the chosen span is painted in the system highlight; outside it the fill is the tone."
+    },
+    {
+      "name": "HitAreaIsAtLeast24Pixels",
+      "kind": "behavior",
+      "description": "Without the typed fields there is no other way to set a bound, so each thumb's hit area is at least 24px across even at the smallest size: a press 11.5px from its center still lands on it."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the low thumb sits right of the high one, ArrowLeft raises the value, and a press near the left end of the track moves the high thumb."
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "name": "dual-toggle",
+  "components": [
+    {
+      "name": "DualToggle",
+      "description": "Two labeled values with a switch-style track between them (Monthly ⟷ Yearly). It looks like a Switch but is a two-option CHOICE, so it is built from real radios: arrow keys move between them, both labels are clickable, and screen readers announce a named group with a selected option instead of an ambiguous \"switch, off\". For on/off of a single setting, use Switch.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Group name for assistive tech"
+        },
+        {
+          "name": "options",
+          "type": "[DualToggleOption, DualToggleOption]",
+          "required": true,
+          "description": "Exactly two options — reading-start side first."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "Selected value; defaults to the first option."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": true,
+          "description": "Required — the control is always controlled, so without it nothing moves."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "Shared radio name; auto-generated when omitted."
+        },
+        {
+          "name": "tone",
+          "type": "DualToggleTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "Track color when the end option is selected"
+        },
+        {
+          "name": "size",
+          "type": "DualToggleSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Track, thumb, and label size"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Click either label or the track — all three select.",
+      "code": "{\n  render: (args) => <BillingDemo tone={args.tone} size={args.size} />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByText(\"List\"));\n    await expect(canvas.getByText(\"Selected: list\")).toBeVisible();\n    await userEvent.click(canvas.getByText(\"Grid\"));\n    await expect(canvas.getByText(\"Selected: grid\")).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "The tone paints the selected half only; the unselected half stays neutral so the choice reads at a glance.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n      {TONES.map((tone) => (\n        <DualToggle\n          {...args}\n          key={tone}\n          tone={tone}\n          value=\"list\"\n          label={`${tone} billing period`}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Both halves scale as one control, which keeps the switch from splitting into two buttons.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n      {SIZES.map((size) => (\n        <DualToggle\n          {...args}\n          key={size}\n          size={size}\n          value=\"list\"\n          label={`${size} billing period`}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Neither half can be chosen, and both stay announced so the current one is still readable.",
+      "code": "{\n  args: { disabled: true, value: \"list\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    for (const radio of canvas.getAllByRole(\"radio\")) {\n      await expect(radio).toBeDisabled();\n    }\n  },\n}"
+    },
+    {
+      "name": "AnnouncedAsARadioGroup",
+      "kind": "behavior",
+      "description": "It is a choice, not a switch: a named radiogroup with two radios."
+    },
+    {
+      "name": "KeyboardMovesSelection",
+      "kind": "behavior",
+      "description": "Arrow keys move between options, like any radio group."
+    },
+    {
+      "name": "ChoiceReadsWithoutColor",
+      "kind": "behavior",
+      "description": "The choice reads from the thumb's side, not only from color. Forced colors drops both fills, so there the thumb takes a system color and the track an outline."
+    },
+    {
+      "name": "ThumbStandsOutFromTheTrack",
+      "kind": "behavior",
+      "description": "The thumb is what shows the choice, so it holds 3:1 against the track (1.4.11) on the neutral track and on every tone's fill, in each mode the pass renders."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the first option sits at the right, and the thumb moves left for the second."
+    }
+  ]
+}

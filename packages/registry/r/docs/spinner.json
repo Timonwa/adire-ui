@@ -1,0 +1,93 @@
+{
+  "name": "spinner",
+  "components": [
+    {
+      "name": "Spinner",
+      "description": "The one loading spinner — Button, IconButton, and Select all render this.",
+      "props": [
+        {
+          "name": "tone",
+          "type": "SpinnerTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info",
+            "auto"
+          ],
+          "required": false,
+          "default": "\"auto\"",
+          "description": "current inherits the surrounding text color (embedding default)"
+        },
+        {
+          "name": "size",
+          "type": "SpinnerSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Announce the wait (role=status); omit when embedded"
+        }
+      ],
+      "passesThrough": [
+        "svg"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "The bare spinner. On its own it is decoration — pass a label, or put it in a region that announces the wait.",
+      "code": "{}"
+    },
+    {
+      "name": "Labeled",
+      "kind": "example",
+      "description": "Standalone with a label — announced as a status region.",
+      "code": "{\n  args: { label: \"Loading results\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* A live region announces its CONTENT, not a name — the sr-only text is\n\t\t   what assistive tech reads when the spinner appears. */\n    await expect(canvas.getByRole(\"status\")).toHaveTextContent(\n      \"Loading results\",\n    );\n  },\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Every tone, plus current inheriting from a colored parent.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1rem\", alignItems: \"center\" }}>\n      {TONES.map((tone) => (\n        <Spinner {...args} key={tone} tone={tone} />\n      ))}\n      <span style={{ color: \"var(--color-accent-strong)\" }}>\n        <Spinner {...args} tone=\"auto\" />\n      </span>\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Diameter and stroke together, so the circle stays even at every step.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <Spinner {...args} key={size} size={size} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Decorative",
+      "kind": "behavior",
+      "description": "Unlabeled — decorative, invisible to assistive tech (the embedded case)."
+    },
+    {
+      "name": "LabelArrivesAfterTheRegion",
+      "kind": "behavior",
+      "description": "A labeled spinner's status region mounts empty and its label arrives one commit later: a region that arrives already full is often read by no screen reader."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left a spinner leading a line of text sits at its right, where it starts."
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "name": "scales",
+  "wordSets": {
+    "SIZES": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "2xl",
+      "3xl"
+    ],
+    "Size": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "2xl",
+      "3xl"
+    ],
+    "TONES": [
+      "primary",
+      "secondary",
+      "neutral",
+      "success",
+      "warning",
+      "danger",
+      "info"
+    ],
+    "Tone": [
+      "primary",
+      "secondary",
+      "neutral",
+      "success",
+      "warning",
+      "danger",
+      "info"
+    ],
+    "SwatchKey": [
+      "light-gray",
+      "gray",
+      "brown",
+      "orange",
+      "amber",
+      "green",
+      "teal",
+      "blue",
+      "purple",
+      "pink",
+      "red"
+    ],
+    "SwatchToken": [
+      "var(--color-tint-1)",
+      "var(--color-tint-2)",
+      "var(--color-tint-3)",
+      "var(--color-tint-4)",
+      "var(--color-tint-5)",
+      "var(--color-tint-6)",
+      "var(--color-tint-7)",
+      "var(--color-tint-8)",
+      "var(--color-tint-9)",
+      "var(--color-tint-10)",
+      "var(--color-tint-11)"
+    ],
+    "RADIUS_STEPS": [
+      "none",
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "2xl",
+      "3xl",
+      "full"
+    ],
+    "Radius": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "2xl",
+      "3xl",
+      "none",
+      "full"
+    ],
+    "Gap": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "2xl",
+      "3xl",
+      "none"
+    ],
+    "LIVE_LEVELS": [
+      "off",
+      "polite",
+      "assertive"
+    ],
+    "Live": [
+      "off",
+      "polite",
+      "assertive"
+    ],
+    "PanelWidth": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "2xl",
+      "3xl"
+    ],
+    "PASSIVE_VARIANTS": [
+      "solid",
+      "soft",
+      "outline"
+    ],
+    "PassiveVariant": [
+      "solid",
+      "soft",
+      "outline"
+    ],
+    "LinkVariant": [
+      "primary",
+      "secondary",
+      "none"
+    ]
+  }
+}

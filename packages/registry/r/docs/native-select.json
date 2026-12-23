@@ -1,0 +1,126 @@
+{
+  "name": "native-select",
+  "components": [
+    {
+      "name": "NativeSelect",
+      "description": "The browser's own select with Input's anatomy — label, helper/error wiring, the height ladder — plus its own chevron (the native arrow can't be styled). Options are native children and the open list is the platform's, which on a phone is its own picker; for a list drawn from the theme, use Select.",
+      "props": [
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Muted helper line"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Error message — aria-invalid + danger styling"
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Disabled empty first option"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Options still arriving — ignores changes + spinner"
+        },
+        {
+          "name": "size",
+          "type": "NativeSelectSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Field height (matches the Input/Button ladder)"
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Visible label; omit + aria-label for bare fields"
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "passesThrough": [
+        "select"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "The native select: the platform's own menu, which on a phone means the system picker.",
+      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"combobox\", { name: \"Workshop city\" });\n    await userEvent.selectOptions(field, \"abuja\");\n    await expect(field).toHaveValue(\"abuja\");\n    await expect(args.onChange).toHaveBeenCalled();\n  },\n}"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "Guidance that is not an error, wired as a description so the name stays the label.",
+      "code": "{\n  args: { description: \"Where you'll attend the workshop.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"combobox\", { name: \"Workshop city\" }),\n    ).toHaveAccessibleDescription(\"Where you'll attend the workshop.\");\n  },\n}"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "The message is announced and the control is marked invalid.",
+      "code": "{\n  args: { error: \"Pick a city to continue.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"combobox\", { name: \"Workshop city\" });\n    await expect(field).toHaveAttribute(\"aria-invalid\", \"true\");\n    await expect(field).toHaveAccessibleDescription(\"Pick a city to continue.\");\n  },\n}"
+    },
+    {
+      "name": "Grouped",
+      "kind": "example",
+      "description": "Grouped options — native optgroup works untouched.",
+      "code": "{\n  args: {\n    label: \"Reviewer\",\n    placeholder: \"Assign to…\",\n    children: (\n      <>\n        <optgroup label=\"Dyers\">\n          <option value=\"ada\">Ada</option>\n          <option value=\"grace\">Grace</option>\n        </optgroup>\n        <optgroup label=\"Curators\">\n          <option value=\"alan\">Alan</option>\n          <option value=\"kat\">Katherine</option>\n        </optgroup>\n      </>\n    ),\n  },\n}"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "Required on the control, with the asterisk as the visual echo. Pair it with a placeholder option that has an empty value, or the first real option counts as chosen.",
+      "code": "{\n  args: { required: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"combobox\", { name: /Workshop city/ }),\n    ).toBeRequired();\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Heights from the shared field ladder, so a select and an input at the same step match.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n      {SIZES.map((size) => (\n        <NativeSelect {...args} key={size} size={size} label={`Size ${size}`} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Loading",
+      "kind": "example",
+      "description": "Options still arriving: a spinner in place of the chevron, and the field stays in the tab order but opens on no press or key and keeps its value.",
+      "code": "{\n  args: { loading: true, placeholder: \"Loading cities…\", onChange: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"combobox\", { name: \"Workshop city\" });\n    /* Keyboard users must still reach the field while its options load. */\n    await expect(field).not.toBeDisabled();\n    await expect(field).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(field).toHaveAttribute(\"aria-busy\", \"true\");\n    await userEvent.tab();\n    await expect(field).toHaveFocus();\n    /* fireEvent returns false when the component prevented the default. */\n    await expect(fireEvent.keyDown(field, { key: \"ArrowDown\" })).toBe(false);\n    await expect(fireEvent.keyDown(field, { key: \" \" })).toBe(false);\n    await expect(fireEvent.mouseDown(field)).toBe(false);\n    await expect(fireEvent.keyDown(field, { key: \"Tab\" })).toBe(true);\n    await userEvent.selectOptions(field, \"abuja\");\n    await expect(field).toHaveValue(\"\");\n    await expect(args.onChange).not.toHaveBeenCalled();\n  },\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Not changeable and skipped by Tab, with the current choice still readable.",
+      "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"combobox\", { name: \"Workshop city\" }),\n    ).toBeDisabled();\n  },\n}"
+    },
+    {
+      "name": "KeyboardReaches",
+      "kind": "behavior",
+      "description": "A native select, so Tab reaches it and the platform's own list keys apply."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the label and the chosen option start at the right, and the chevron sits at the left end without flipping."
+    }
+  ]
+}

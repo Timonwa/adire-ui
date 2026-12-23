@@ -1,0 +1,180 @@
+{
+  "name": "data-table-shared",
+  "components": [
+    {
+      "name": "DataTableToolbar",
+      "description": "The row above a list: its title, then its controls — by default a search form and one menu for filters and sort, or whichever parts are passed as children. It sits outside the scrolling table and outside the busy layer, and stays while the list is loading or empty, so a search box never vanishes mid-typing. Controls wrap when space runs out.",
+      "props": [
+        {
+          "name": "list",
+          "type": "DataTableListControls",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "titleAs",
+          "type": "DataTableTitleLevel",
+          "values": [
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "required": false,
+          "default": "\"h2\""
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The controls, in order. Leave it out for search and the filter menu."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "passesThrough": []
+    },
+    {
+      "name": "DataTableSearch",
+      "description": "The list's search box, as a search landmark; Enter submits. Nothing when the list has no search.",
+      "props": [
+        {
+          "name": "list",
+          "type": "DataTableListControls",
+          "required": true
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "passesThrough": []
+    },
+    {
+      "name": "DataTableFilterMenu",
+      "description": "Every filter and the sort in one panel behind an icon button. Nothing when the list has neither.",
+      "props": [
+        {
+          "name": "list",
+          "type": "DataTableListControls",
+          "required": true
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "passesThrough": []
+    },
+    {
+      "name": "DataTableFilter",
+      "description": "One filter behind a button carrying its name, for a toolbar that shows each filter on its own.",
+      "props": [
+        {
+          "name": "filter",
+          "type": "string",
+          "required": true,
+          "description": "The key of the filter to show, as configured in `useListControls`."
+        },
+        {
+          "name": "list",
+          "type": "DataTableListControls",
+          "required": true
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "passesThrough": []
+    },
+    {
+      "name": "DataTableSortMenu",
+      "description": "The sort alone, behind a \"Sort\" button. Nothing when the list has one fixed order.",
+      "props": [
+        {
+          "name": "list",
+          "type": "DataTableListControls",
+          "required": true
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "\"Sort\""
+        }
+      ],
+      "passesThrough": []
+    },
+    {
+      "name": "DataTableChips",
+      "description": "One removable tag per applied filter value, and a way to clear them all. Nothing when none apply.",
+      "props": [
+        {
+          "name": "list",
+          "type": "DataTableListControls",
+          "required": true
+        },
+        {
+          "name": "labels",
+          "type": "Partial<DataTableListLabels>",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "passesThrough": []
+    },
+    {
+      "name": "DataTableNoMatches",
+      "description": "The body when a search or filter matches nothing — with the way out beside it.",
+      "props": [
+        {
+          "name": "onClear",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "labels",
+          "type": "Partial<DataTableListLabels>",
+          "required": false
+        }
+      ],
+      "passesThrough": []
+    },
+    {
+      "name": "DataTableAnnouncer",
+      "description": "A polite status line, out of sight, that says how many results there are after a search, filter or page change (WCAG 4.1.3), so the reader hears the outcome without leaving the search box.",
+      "props": [
+        {
+          "name": "list",
+          "type": "DataTableListControls",
+          "required": true
+        },
+        {
+          "name": "labels",
+          "type": "Partial<DataTableListLabels>",
+          "required": false
+        }
+      ],
+      "passesThrough": []
+    }
+  ]
+}

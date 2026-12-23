@@ -1,0 +1,161 @@
+{
+  "name": "avatar-group",
+  "components": [
+    {
+      "name": "AvatarGroup",
+      "description": "Overlapping row of faces with a count for the rest. A real list, so a screen reader announces every name it shows and how many it did not — the overlap is decoration and must not cost anyone the names. The ring around each face is the group's job, not the avatar's: it only exists to cut the one behind it.",
+      "props": [
+        {
+          "name": "people",
+          "type": "AvatarGroupPerson[]",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name for the list"
+        },
+        {
+          "name": "maxVisible",
+          "type": "number",
+          "required": false,
+          "default": "4",
+          "description": "Faces shown; anyone past this becomes the count"
+        },
+        {
+          "name": "size",
+          "type": "AvatarSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Face diameter; the overlap follows it"
+        },
+        {
+          "name": "radius",
+          "type": "AvatarRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"full\""
+        },
+        {
+          "name": "tone",
+          "type": "AvatarTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info",
+            "auto"
+          ],
+          "required": false,
+          "default": "\"auto\"",
+          "description": "Initials color; auto derives it from the name"
+        },
+        {
+          "name": "remainingLabel",
+          "type": "(count: number) => string",
+          "required": false,
+          "default": "defaultRemainingLabel",
+          "description": "Wording for the count of people not shown — read aloud in place of \"+3\"."
+        },
+        {
+          "name": "ringClassName",
+          "type": "string",
+          "required": false,
+          "default": "\"ring-bg\"",
+          "description": "Ring color — match the surface the group sits on"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Four faces and a count for the rest.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const list = canvas.getByRole(\"list\", { name: \"Attendees\" });\n    /* Four faces plus the count, each its own list item. */\n    await expect(within(list).getAllByRole(\"listitem\")).toHaveLength(5);\n  },\n}"
+    },
+    {
+      "name": "CustomRemainingLabel",
+      "kind": "example",
+      "description": "Translate or reword the count without replacing the component.",
+      "code": "{\n  args: { maxVisible: 3, remainingLabel: (count) => `and ${count} others` },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"and 3 others\")).toBeInTheDocument();\n  },\n}"
+    },
+    {
+      "name": "FewerThanMaxVisible",
+      "kind": "example",
+      "description": "Fewer people than maxVisible, so there is no count to show.",
+      "code": "{\n  args: { people: PEOPLE.slice(0, 3) },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const list = canvas.getByRole(\"list\", { name: \"Attendees\" });\n    await expect(within(list).getAllByRole(\"listitem\")).toHaveLength(3);\n  },\n}"
+    },
+    {
+      "name": "SinglePerson",
+      "kind": "example",
+      "description": "One person still renders as a group, so a list that grows does not change component.",
+      "code": "{\n  args: { people: PEOPLE.slice(0, 1) },\n}"
+    },
+    {
+      "name": "OnACard",
+      "kind": "example",
+      "description": "On a card the ring has to match that surface, not the page — otherwise the cut-out is a visible halo in the wrong color.",
+      "code": "{\n  args: { ringClassName: \"ring-card-bg\" },\n  render: (args) => (\n    <Card size=\"lg\">\n      <CardTitle headingLevel={3}>Saturday workshop</CardTitle>\n      <CardDescription>Six places taken, two left.</CardDescription>\n      <AvatarGroup {...args} />\n    </Card>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Every avatar and the overflow chip scale as one, and the overlap scales with them.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {SIZES.map((size) => (\n        <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">size={size}</p>\n          <AvatarGroup {...args} size={size} label={`Attendees at ${size}`} />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "Rounding of every avatar in the stack; full is the shape a stack usually takes.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <div key={radius} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">radius={radius}</p>\n          <AvatarGroup\n            {...args}\n            radius={radius}\n            label={`Attendees with ${radius} corners`}\n          />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Initials-only members take a tone. With auto, each name keeps its own color.",
+      "code": "{\n  args: { people: PEOPLE.filter((person) => !person.src) },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {(\n        [\n          \"auto\",\n          \"primary\",\n          \"secondary\",\n          \"neutral\",\n          \"success\",\n          \"warning\",\n          \"danger\",\n          \"info\",\n        ] as const\n      ).map((tone) => (\n        <div key={tone} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">tone={tone}</p>\n          <AvatarGroup {...args} tone={tone} label={`Attendees in ${tone}`} />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "NamesAreAnnounced",
+      "kind": "behavior",
+      "description": "Every visible name is announced — the overlap is decoration, not a cost."
+    },
+    {
+      "name": "RemainingCountIsLabeled",
+      "kind": "behavior",
+      "description": "The circle showing \"+2\" is announced as \"2 more\": a plus sign read aloud is punctuation, and the number of people left out is information."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the first face is rightmost and each next one overlaps it from the left, since the overlap is a logical margin."
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "name": "announcement-banner",
+  "components": [
+    {
+      "name": "AnnouncementBanner",
+      "description": "Site-wide notice bar: the first thing on the page, above the header or hero and in normal flow, never over the content. Full-bleed and square so it meets the viewport edges. Holds text and one action, and renders as a named `aside`, since it is complementary to the page rather than part of it. `open` is the whole state and dismissal is a callback, so visibility is decided before render — read a cookie server-side and pass `open`. Deciding it from localStorage after mount flashes the banner on every load, then shifts the page down when it hides. For a message about the page's own content or a form, use alert. For a promotional block inside the content, compose a Card.",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Render nothing when false"
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Close announcement\""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "\"Announcement\"",
+          "description": "Accessible name for the region"
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "backgroundImage",
+          "type": "string",
+          "required": false,
+          "description": "Photo behind the bar. Comes with a scrim and light text, because contrast\nover an image you have not seen cannot be guaranteed any other way."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "CardVariant",
+          "values": [
+            "solid",
+            "soft",
+            "outline"
+          ],
+          "required": false,
+          "default": "\"soft\""
+        },
+        {
+          "name": "tone",
+          "type": "CardTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\""
+        },
+        {
+          "name": "size",
+          "type": "CardSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "radius",
+          "type": "CardRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"none\""
+        },
+        {
+          "name": "elevation",
+          "type": "CardElevation",
+          "values": [
+            "none",
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "required": false,
+          "default": "\"none\"",
+          "description": "Drop shadow from the elevation ramp. The house panel carries its own."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "Makes the whole bar one link"
+        },
+        {
+          "name": "linkAs",
+          "type": "ElementType",
+          "required": false,
+          "description": "Overrides the router component for this one link — see Base/Link"
+        },
+        {
+          "name": "action",
+          "type": "never",
+          "required": false
+        },
+        {
+          "name": "onClose",
+          "type": "never",
+          "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLElement>",
+          "required": false,
+          "description": "Lands on the link, or the `aside` when there is no `href`."
+        }
+      ],
+      "passesThrough": [
+        "HTMLElement"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Square and full-bleed, so it sits flush above a header.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Complementary to the page, and named, so it can be skipped or found. */\n    const region = canvas.getByRole(\"complementary\", { name: \"Announcement\" });\n    await expect(region).toHaveTextContent(\"Workshops are now running\");\n  },\n}"
+    },
+    {
+      "name": "WithIconAndAction",
+      "kind": "example",
+      "description": "An icon to catch the eye and one link out — the shape most product announcements take.",
+      "code": "{\n  args: {\n    icon: <SparkIcon />,\n    action: (\n      <Link href=\"/workshops\" className=\"font-semibold underline\">\n        See dates\n      </Link>\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"link\", { name: \"See dates\" })).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "WithExternalAction",
+      "kind": "example",
+      "description": "An offsite announcement uses ExternalLink, which warns about the new tab.",
+      "code": "{\n  args: {\n    tone: \"info\",\n    children: \"Read how the indigo is made.\",\n    action: <ExternalLink href=\"https://example.com\">Full story</ExternalLink>,\n  },\n}"
+    },
+    {
+      "name": "Dismissible",
+      "kind": "example",
+      "description": "A close button, for an announcement the reader should be able to be rid of.",
+      "code": "{\n  args: { onClose: fn(), icon: <SparkIcon /> },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Close announcement\" }),\n    );\n    await expect(args.onClose).toHaveBeenCalledOnce();\n  },\n}"
+    },
+    {
+      "name": "Closed",
+      "kind": "example",
+      "description": "`open` is the whole state: false renders nothing at all, not a hidden node.",
+      "code": "{\n  args: { open: false },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.queryByRole(\"complementary\")).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "DismissingHidesIt",
+      "kind": "example",
+      "description": "What the app owns: whether it comes back. Here it does not, for this session.",
+      "code": "{\n  args: { icon: <SparkIcon /> },\n  render: function Render(args) {\n    const [open, setOpen] = useState(true);\n    return (\n      <AnnouncementBanner\n        {...args}\n        /* A bar that closes never links, so the story's args can't make it one. */\n        href={undefined}\n        linkAs={undefined}\n        open={open}\n        onClose={() => setOpen(false)}\n      />\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Close announcement\" }),\n    );\n    await expect(canvas.queryByRole(\"complementary\")).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "The tone says what kind of news it is. Keep brand tones for announcements and semantic ones for incidents.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\" }}>\n      {TONES.map((tone) => (\n        <AnnouncementBanner\n          {...args}\n          key={tone}\n          tone={tone}\n          label={`${tone} announcement`}\n        >\n          {`${tone} announcement`}\n        </AnnouncementBanner>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Solid shouts, soft sits in the page, outline barely interrupts.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\" }}>\n      {PASSIVE_VARIANTS.map((variant) => (\n        <AnnouncementBanner\n          {...args}\n          key={variant}\n          variant={variant}\n          label={`${variant} announcement`}\n        >\n          {`${variant} announcement`}\n        </AnnouncementBanner>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "The bar's height and text. Bigger steps take real space from the page below.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\" }}>\n      {SIZES.map((size) => (\n        <AnnouncementBanner\n          {...args}\n          key={size}\n          size={size}\n          label={`${size} announcement`}\n        >\n          {`Size ${size}`}\n        </AnnouncementBanner>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "Rounding, for a bar inset in a page rather than run full-bleed across the top.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", padding: \"1rem\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <AnnouncementBanner\n          {...args}\n          key={radius}\n          radius={radius}\n          label={`${radius} announcement`}\n        >\n          {`Radius ${radius}`}\n        </AnnouncementBanner>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Elevations",
+      "kind": "example",
+      "description": "Lifts the bar off the page — for one inset in content, not flush at the top.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.25rem\", padding: \"1rem\" }}>\n      {ELEVATION_STEPS.map((elevation) => (\n        <AnnouncementBanner\n          {...args}\n          key={elevation}\n          elevation={elevation}\n          radius=\"lg\"\n          label={`elevation ${elevation}`}\n        >\n          {`Elevation ${elevation}`}\n        </AnnouncementBanner>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "AbovePageContent",
+      "kind": "example",
+      "description": "Where it belongs: first in the flow, above the hero, pushing content down.",
+      "code": "{\n  args: { icon: <SparkIcon /> },\n  render: (args) => (\n    <div>\n      <AnnouncementBanner {...args} />\n      <header\n        style={{\n          padding: \"1rem\",\n          display: \"flex\",\n          justifyContent: \"space-between\",\n        }}\n      >\n        <strong>Adire</strong>\n        <nav>Workshops · Shop · About</nav>\n      </header>\n      <section style={{ padding: \"2rem 1rem\" }}>\n        <h1 style={{ margin: 0 }}>Cloth, dyed by hand</h1>\n        <p>The hero sits below the notice, never under it.</p>\n      </section>\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "ClickableBar",
+      "kind": "example",
+      "description": "The whole bar as one link. `action` and `onClose` are compile errors here: a control inside an anchor is invalid HTML, and pressing it would follow the link too. A bar that links and can be closed puts its link in `action`.",
+      "code": "{\n  args: {\n    href: \"/launch\",\n    icon: <SparkIcon />,\n    children: \"Adire UI 1.0 is out — read the notes\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Named by what it shows, so a speech-input user can say the words they see. */\n    const link = canvas.getByRole(\"link\", {\n      name: \"Adire UI 1.0 is out — read the notes\",\n    });\n    await expect(link).toHaveAttribute(\"href\", \"/launch\");\n    /* One stop for the strip, and no control nested inside it. */\n    await expect(canvas.queryAllByRole(\"button\")).toHaveLength(0);\n  },\n}"
+    },
+    {
+      "name": "WithBackgroundImage",
+      "kind": "example",
+      "description": "A photo behind the bar gets a scrim and light text, since the image is unknown.",
+      "code": "{\n  args: {\n    href: \"/workshops\",\n    backgroundImage: PHOTO,\n    size: \"lg\",\n    children: \"Two dates left for the December workshop\",\n  },\n}"
+    },
+    {
+      "name": "KeyboardDismisses",
+      "kind": "behavior",
+      "description": "The dismiss control is a real button, so the banner can be cleared by keyboard."
+    },
+    {
+      "name": "ClosingKeepsFocusNearby",
+      "kind": "behavior",
+      "description": "Closing the bar takes its close button with it, so focus moves on to the first control after the bar rather than falling to the top of the page."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the close button sits at the bar's left edge, after the words."
+    }
+  ]
+}

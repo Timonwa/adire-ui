@@ -1,0 +1,91 @@
+{
+  "name": "label",
+  "components": [
+    {
+      "name": "Label",
+      "description": "Field caption for custom layouts — Input/Checkbox embed their own; use this when composing fields by hand so captions stay identical. Always pair with htmlFor, which ties it to that control.",
+      "props": [
+        {
+          "name": "size",
+          "type": "LabelSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Caption text size"
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Visual * marker"
+        },
+        {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Muted note at the reading end"
+        },
+        {
+          "name": "hintId",
+          "type": "string",
+          "required": false,
+          "description": "id for the hint, so the control can reference it with aria-describedby."
+        },
+        {
+          "name": "htmlFor",
+          "type": "string",
+          "required": false,
+          "description": "Always pair with a control id"
+        }
+      ],
+      "passesThrough": [
+        "label"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Composed by hand with a bare input — clicking the label focuses the field.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.375rem\", maxWidth: \"20rem\" }}>\n      <Label {...args} />\n      <input id=\"demo-field\" aria-label=\"Display name\" />\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByText(\"Display name\"));\n    await expect(canvas.getByRole(\"textbox\")).toHaveFocus();\n  },\n}"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "The asterisk marks it visually. Set required on the control too, or only sighted users learn it.",
+      "code": "{\n  args: { required: true },\n}"
+    },
+    {
+      "name": "WithHint",
+      "kind": "example",
+      "description": "A hint sits at the reading end and is wired as a description, so it never becomes part of the field's name.",
+      "code": "{\n  args: { hint: \"Optional\", hintId: \"demo-hint\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.375rem\", maxWidth: \"20rem\" }}>\n      <Label {...args} />\n      <input id=\"demo-field\" aria-describedby=\"demo-hint\" />\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"textbox\");\n    /* The hint must NOT join the name — it is a description. */\n    await expect(field).toHaveAccessibleName(\"Display name\");\n    await expect(field).toHaveAccessibleDescription(\"Optional\");\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "The caption's own text size. Pair it with a control at the same step.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <Label {...args} key={size} size={size} htmlFor={`f-${size}`}>\n          Size {size}\n        </Label>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "RequiredMarkerIsNotAnnounced",
+      "kind": "behavior",
+      "description": "The asterisk is a visual marker only: the field's name stays the label's words and never gains a stray \"*\". What makes a field required for assistive tech is `required` on the control itself, which is why the marker alone is not enough."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the caption starts at the right and the hint sits at the left."
+    }
+  ]
+}

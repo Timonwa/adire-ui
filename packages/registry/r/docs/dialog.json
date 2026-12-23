@@ -1,0 +1,282 @@
+{
+  "name": "dialog",
+  "components": [
+    {
+      "name": "Dialog",
+      "description": "A question that has to be answered before anything else can happen: a header with the question, a body with its consequence, and a footer with the two answers. Its shape is fixed: use `modal` instead for the same top layer with no shape at all. A real `<dialog>` opened with `showModal()`, so the platform gives the focus trap, the backdrop, the inert page behind and Escape. Focus starts on cancel, so Enter dismisses rather than confirms. Mark another control `data-initial-focus` to move it. `dismissible={false}` takes away every exit but the answers themselves — no close button, no backdrop click, no Escape — for a decision that cannot be deferred. Write the confirm button as the verb — \"Delete order\", not \"OK\" — so it can be read on its own by someone who tabs to it without hearing the question.",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The question, as a heading. It names the dialog for assistive tech too."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "What confirming will do — the consequence, not a restatement of the title."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "More than the description needs"
+        },
+        {
+          "name": "confirmLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Confirm\""
+        },
+        {
+          "name": "cancelLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Cancel\"",
+          "description": "Text on the button that closes. Say \"Got it\" when it is the only button."
+        },
+        {
+          "name": "onConfirm",
+          "type": "() => void",
+          "required": false
+        },
+        {
+          "name": "confirmDisabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Holds the confirm back until something inside is done"
+        },
+        {
+          "name": "busyLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Working…\"",
+          "description": "Announced while `busy`. The confirm button carries the spinner, so the content is\nblocked without one of its own."
+        },
+        {
+          "name": "tone",
+          "type": "DialogTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\""
+        },
+        {
+          "name": "width",
+          "type": "PanelWidth",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "description": "How wide the panel may get — independent of size"
+        },
+        {
+          "name": "radius",
+          "type": "PanelRadius",
+          "values": [
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "none"
+          ],
+          "required": false,
+          "description": "The panel's rounding, from the theme's ladder"
+        },
+        {
+          "name": "size",
+          "type": "Size",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Padding and the close button — everything about the panel that has a size."
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "required": false,
+          "description": "Set false when the panel must be finished rather than dismissed: no close button,\nno backdrop click, and Escape does nothing. What is inside then owns the only way\nout, so give it one."
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Something inside is running. Locks every way out — the close button, the backdrop\nand Escape — so the panel cannot be dismissed out from under work already started."
+        },
+        {
+          "name": "hideClose",
+          "type": "boolean",
+          "required": false,
+          "description": "Takes the close button away; a panel that isn't dismissible has none anyway."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "closeOnBackdrop",
+          "type": "boolean",
+          "required": false,
+          "description": "Off for a panel that should only be left through a control inside it."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDialogElement>",
+          "required": false,
+          "description": "Lands on the `<dialog>` element."
+        }
+      ],
+      "passesThrough": []
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A question with two answers. Focus starts on the safe one, so Enter never confirms a destruction by accident.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = await canvas.findByRole(\"dialog\", {\n      name: \"Publish the “Indigo Wax” palette?\",\n    });\n    await waitFor(() => expect(dialog).toBeVisible());\n  },\n}"
+    },
+    {
+      "name": "Widths",
+      "kind": "example",
+      "description": "How wide the panel may get, at every step, with the type held at md throughout: room to explain is not the same as bigger words. `full` is the viewport less a modal's margin.",
+      "code": "{\n  render: function Render(args) {\n    const [openWidth, setOpenWidth] = useState<DialogWidth | null>(null);\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n        {DIALOG_WIDTHS.map((width) => (\n          <Button\n            key={width}\n            variant=\"outline\"\n            tone=\"neutral\"\n            onClick={() => setOpenWidth(width)}\n          >\n            {width}\n          </Button>\n        ))}\n        {openWidth && (\n          <Dialog\n            {...args}\n            open\n            width={openWidth}\n            size=\"md\"\n            title={`Publish the “Indigo Wax” palette? (${openWidth})`}\n            onClose={() => setOpenWidth(null)}\n            onConfirm={() => setOpenWidth(null)}\n          />\n        )}\n      </div>\n    );\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Type and padding, at every step — the panel's width is `width` and does not move with it. One at a time, since a dialog owns the top layer.",
+      "code": "{\n  render: function Render(args) {\n    const [openSize, setOpenSize] = useState<DialogSize | null>(null);\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n        {SIZES.map((size) => (\n          <Button\n            key={size}\n            variant=\"outline\"\n            tone=\"neutral\"\n            onClick={() => setOpenSize(size)}\n          >\n            {size}\n          </Button>\n        ))}\n        {openSize && (\n          <Dialog\n            {...args}\n            open\n            size={openSize}\n            title={`Publish the “Indigo Wax” palette? (${openSize})`}\n            onClose={() => setOpenSize(null)}\n            onConfirm={() => setOpenSize(null)}\n          />\n        )}\n      </div>\n    );\n  },\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The rounding the panel accepts — a dialog never goes fully round, so the ladder stops short of it. The theme decides what each step is worth.",
+      "code": "{\n  render: function Render(args) {\n    const [openRadius, setOpenRadius] = useState<\n      (typeof DIALOG_RADII)[number] | null\n    >(null);\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n        {DIALOG_RADII.map((radius) => (\n          <Button\n            key={radius}\n            variant=\"outline\"\n            tone=\"neutral\"\n            onClick={() => setOpenRadius(radius)}\n          >\n            {radius}\n          </Button>\n        ))}\n        {openRadius && (\n          <Dialog\n            {...args}\n            open\n            radius={openRadius}\n            title={`Publish the “Indigo Wax” palette? (${openRadius})`}\n            onClose={() => setOpenRadius(null)}\n            onConfirm={() => setOpenRadius(null)}\n          />\n        )}\n      </div>\n    );\n  },\n}"
+    },
+    {
+      "name": "WithBody",
+      "kind": "example",
+      "description": "More than a sentence: what the answer actually covers.",
+      "code": "{\n  args: {\n    children: (\n      <ul className=\"list-disc space-y-1 ps-5 text-muted\">\n        <li>12 swatches</li>\n        <li>The dark-mode overrides</li>\n        <li>A contrast report for every pairing</li>\n      </ul>\n    ),\n  },\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Every tone, since the difference is the point. The brand tones carry no icon at all; success, info, warning and danger each say what kind of answer is being asked for before a word of it is read. Which to reach for: **primary** for an ordinary question, **secondary** for a lesser one beside it, **neutral** for a change that costs nothing, **success** for a dialog that reports rather than asks, **info** for a consequence worth stating that is not a risk, **warning** for a loss that is not destruction — unsaved work, a dropped draft — and **danger** for the one that cannot be taken back. Say the noun in the confirm button either way: \"Delete palette\", never \"OK\". Opened one at a time, since a dialog owns the top layer.",
+      "code": "{\n  render: function Render(args) {\n    const [tone, setTone] = useState<DialogTone | null>(null);\n    const COPY: Record<\n      DialogTone,\n      { title: string; description: string; confirm: string }\n    > = {\n      primary: {\n        title: \"Publish the “Indigo Wax” palette?\",\n        description:\n          \"Anyone installing from your registry gets it as the default.\",\n        confirm: \"Publish palette\",\n      },\n      secondary: {\n        title: \"Duplicate this palette?\",\n        description:\n          \"The copy opens as a draft, so the published one keeps its swatches.\",\n        confirm: \"Duplicate\",\n      },\n      neutral: {\n        title: \"Archive the “Indigo Wax” palette?\",\n        description:\n          \"It leaves the listing. Apps that already installed it keep working.\",\n        confirm: \"Archive\",\n      },\n      success: {\n        title: \"Palette published\",\n        description:\n          \"Indigo Wax is live, and installs as @adire/indigo-wax. Nothing left to do.\",\n        confirm: \"View it in the registry\",\n      },\n      info: {\n        title: \"Rebuild the registry?\",\n        description:\n          \"Every installed component is regenerated. Your source is untouched.\",\n        confirm: \"Rebuild\",\n      },\n      warning: {\n        title: \"Leave without saving?\",\n        description: \"Twelve swatches and the contrast pass are unsaved.\",\n        confirm: \"Leave without saving\",\n      },\n      danger: {\n        title: \"Delete the “Indigo Wax” palette?\",\n        description: \"This cannot be undone. Nobody can install it again.\",\n        confirm: \"Delete palette\",\n      },\n    };\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n        {DIALOG_TONES.map((each) => (\n          <Button\n            key={each}\n            variant=\"outline\"\n            tone=\"neutral\"\n            onClick={() => setTone(each)}\n          >\n            {each}\n          </Button>\n        ))}\n        {tone && (\n          <Dialog\n            {...args}\n            open\n            tone={tone}\n            title={COPY[tone].title}\n            description={COPY[tone].description}\n            confirmLabel={COPY[tone].confirm}\n            onClose={() => setTone(null)}\n            onConfirm={() => setTone(null)}\n          />\n        )}\n      </div>\n    );\n  },\n}"
+    },
+    {
+      "name": "Acknowledgement",
+      "kind": "example",
+      "description": "A dialog that reports rather than asks. There is no such thing as a dialog with no button: with nothing to confirm, the one that closes is the answer, so it takes the tone and is worded as an acknowledgement rather than a cancellation.",
+      "code": "{\n  args: {\n    title: \"Palette published\",\n    description: \"Find it in the registry whenever you need it.\",\n    onConfirm: undefined,\n    confirmLabel: undefined,\n    cancelLabel: \"Got it\",\n    tone: \"success\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = await canvas.findByRole(\"dialog\");\n    /* One answer, and it is the acknowledgement. */\n    await waitFor(() =>\n      expect(\n        within(dialog).getByRole(\"button\", { name: \"Got it\" }),\n      ).toBeVisible(),\n    );\n    await expect(\n      within(dialog).queryByRole(\"button\", { name: /Confirm|Publish/ }),\n    ).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "WithoutACloseButton",
+      "kind": "example",
+      "description": "No close button, but still dismissible by the backdrop and Escape — for a question whose answers are the way out, so a third control in the corner only adds noise.",
+      "code": "{\n  args: { hideClose: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = await canvas.findByRole(\"dialog\");\n    await expect(canvas.queryByRole(\"button\", { name: \"Close\" })).toBeNull();\n    /* Still leaveable: hideClose takes the button away, not the ways out. */\n    await userEvent.click(dialog);\n    await waitFor(() => expect(canvas.queryByRole(\"dialog\")).toBeNull());\n  },\n}"
+    },
+    {
+      "name": "BackdropIgnoresStrayClicks",
+      "kind": "example",
+      "description": "A stray click on the backdrop no longer discards the question. The close button and Escape still work — this prop guards against the accident, not against leaving. For a dialog that must not be left at all, use `dismissible`.",
+      "code": "{\n  args: { closeOnBackdrop: false },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = await canvas.findByRole(\"dialog\");\n    await userEvent.click(dialog);\n    await waitFor(() => expect(dialog).toBeVisible());\n    await waitFor(() =>\n      expect(canvas.getByRole(\"button\", { name: \"Close\" })).toBeVisible(),\n    );\n  },\n}"
+    },
+    {
+      "name": "MustBeAnswered",
+      "kind": "example",
+      "description": "A decision with no way around it: no close button, no backdrop click, and Escape does nothing. The two answers in the footer are the only exits, which is the point — use it where deferring the choice would leave the app in a state it cannot render.",
+      "code": "{\n  args: {\n    dismissible: false,\n    title: \"Two themes claim the same name\",\n    description:\n      \"“Indigo Wax” already exists in this registry. Replace it, or keep both and rename.\",\n    confirmLabel: \"Replace it\",\n    cancelLabel: \"Keep both\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = canvas.getByRole(\"dialog\");\n    /* No close button offered, and Escape leaves it standing. */\n    await expect(canvas.queryByRole(\"button\", { name: \"Close\" })).toBeNull();\n    await userEvent.keyboard(\"{Escape}\");\n    await waitFor(() => expect(dialog).toBeVisible());\n    /* Real Escape, pressed twice, was checked separately: Chrome closes a dialog on\n\t\t   the second press unless close requests are off. */\n    await expect(dialog).toHaveAttribute(\"closedby\", \"none\");\n  },\n}"
+    },
+    {
+      "name": "Confirming",
+      "kind": "example",
+      "description": "The confirm button waits while the action runs, and cannot be pressed again.",
+      "code": "{\n  args: { busy: true },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = await canvas.findByRole(\"dialog\");\n\n    /* Every way out is shut while the action runs: dismissing mid-flight would\n\t\t   abandon work the caller has already started. aria-disabled, not disabled, so\n\t\t   either keeps focus if it had it when the work began. */\n    const cancel = canvas.getByRole(\"button\", { name: \"Cancel\" });\n    const close = canvas.getByRole(\"button\", { name: \"Close\" });\n    await expect(cancel).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(close).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(cancel).toBeEnabled();\n    await userEvent.click(cancel);\n    await userEvent.click(close);\n    /* No close request reaches it: Chrome would close on a second Escape otherwise. */\n    await expect(dialog).toHaveAttribute(\"closedby\", \"none\");\n\n    /* Escape leaves it standing, and so does a click on the backdrop — which is the\n\t\t   dialog element itself, since the backdrop is not an element of its own. */\n    await userEvent.keyboard(\"{Escape}\");\n    await waitFor(() => expect(dialog).toBeVisible());\n    await userEvent.click(dialog);\n    await waitFor(() => expect(dialog).toBeVisible());\n    await expect(args.onClose).not.toHaveBeenCalled();\n  },\n}"
+    },
+    {
+      "name": "ConfirmWaits",
+      "kind": "example",
+      "description": "The confirm waits on something inside — a phrase typed, a box ticked — while cancel stays live: waiting is not the same as running.",
+      "code": "{\n  args: { confirmDisabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    await canvas.findByRole(\"dialog\");\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Publish palette\" }),\n    ).toBeDisabled();\n    await expect(canvas.getByRole(\"button\", { name: \"Cancel\" })).toBeEnabled();\n  },\n}"
+    },
+    {
+      "name": "FocusStartsOnTheSafeAnswer",
+      "kind": "behavior",
+      "description": "Focus starts on cancel, so pressing Enter on open dismisses rather than confirms. Mark another control `data-initial-focus` to start somewhere else."
+    },
+    {
+      "name": "NamedForAssistiveTech",
+      "kind": "behavior",
+      "description": "Named by its own heading and described by its consequence — so a screen reader reads the question and what busy does, without hunting for either."
+    },
+    {
+      "name": "ClosingSyncsStateAndReturnsFocus",
+      "kind": "behavior",
+      "description": "Escape is the platform's: a modal `<dialog>` closes itself, and no JS here duplicates that. What this library owns is keeping React's state in step with it and putting focus back — so the test fires the `close` event the platform would fire, because a synthetic Escape cannot trigger a browser behavior reserved for real input. (Verified with real key input separately: Escape closes and focus returns.)"
+    },
+    {
+      "name": "PageBehindIsInert",
+      "kind": "behavior",
+      "description": "The page behind is inert while it is open — that is what modal means."
+    },
+    {
+      "name": "PanelPaddingKeepsItOpen",
+      "kind": "behavior",
+      "description": "A press on the panel's own padding — starting to select the title, say — is not the backdrop, so the dialog stays open."
+    },
+    {
+      "name": "RefReachesTheDialog",
+      "kind": "behavior",
+      "description": "A ref reaches the `<dialog>` element, and the panel's own ref still opens it."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left the close button sits at the panel's left, and the answers at its left end."
+    }
+  ]
+}

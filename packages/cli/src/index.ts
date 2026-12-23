@@ -10,6 +10,7 @@ import { runCheck } from "./check.js";
 import { runDiff, runList } from "./status.js";
 import { runTheme } from "./theme.js";
 import { runUpdate } from "./update.js";
+import { runMcp } from "./mcp.js";
 import { createTerminalIo, type Io } from "./prompt.js";
 import { version } from "./version.js";
 
@@ -30,6 +31,8 @@ Usage:
   npx adire diff [items...] how your installed files differ from Adire's current version
   npx adire check [theme|contrast] [files...]
                             check your themes: every variable declared, contrast at WCAG AA
+  npx adire mcp             serve Adire's components, props and tokens to AI coding
+                            tools, as an MCP server over stdio
 
 For maintainers:
   npx adire build [manifest] [--output r]
@@ -177,6 +180,16 @@ export async function runCli(
       },
       io,
     );
+    return { code, output: "" };
+  }
+  if (command === "mcp") {
+    /* stdout carries the protocol, so the server prints nothing else there. */
+    const code = await runMcp({
+      cwd: process.cwd(),
+      ...(typeof values.registry === "string"
+        ? { registry: values.registry }
+        : {}),
+    });
     return { code, output: "" };
   }
   if (command === "add") {

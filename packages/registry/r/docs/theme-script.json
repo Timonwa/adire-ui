@@ -1,0 +1,47 @@
+{
+  "name": "theme-script",
+  "components": [
+    {
+      "name": "ThemeScript",
+      "description": "Sets [data-mode] and color-scheme on <html> BEFORE first paint, so a dark-mode visitor never sees a white flash, and native scrollbars and form controls match. Render it in <head> — anything that runs after hydration is already too late. In a client-only app, React renders after the first paint, so inline this script in index.html's <head> instead. The toggle itself is app state; this only resolves the initial value.",
+      "props": [
+        {
+          "name": "defaultMode",
+          "type": "ThemeMode",
+          "values": [
+            "light",
+            "dark",
+            "system"
+          ],
+          "required": false,
+          "default": "\"system\"",
+          "description": "Used when nothing is stored yet — \"system\" follows the OS setting."
+        },
+        {
+          "name": "mode",
+          "type": "ThemeMode",
+          "values": [
+            "light",
+            "dark",
+            "system"
+          ],
+          "required": false,
+          "description": "The choice, when the server already knows it (from a cookie or the reader's\naccount). Stored values are then ignored; \"system\" still resolves here."
+        },
+        {
+          "name": "storageKey",
+          "type": "string",
+          "required": false,
+          "default": "MODE_KEY"
+        },
+        {
+          "name": "nonce",
+          "type": "string",
+          "required": false,
+          "description": "For a strict Content-Security-Policy that only runs inline scripts carrying it."
+        }
+      ],
+      "passesThrough": []
+    }
+  ]
+}

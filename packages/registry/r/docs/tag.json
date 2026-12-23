@@ -1,0 +1,177 @@
+{
+  "name": "tag",
+  "components": [
+    {
+      "name": "Tag",
+      "description": "Categorical label — keywords, filters applied, assignees. Optionally removable. Read, not pressed: for a pressable label use Chip; for status or counts use Badge.",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Required: a tag with no content has no accessible name."
+        },
+        {
+          "name": "variant",
+          "type": "TagVariant",
+          "values": [
+            "solid",
+            "soft",
+            "outline"
+          ],
+          "required": false,
+          "default": "\"soft\"",
+          "description": "How the tag is painted"
+        },
+        {
+          "name": "tone",
+          "type": "TagTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"neutral\"",
+          "description": "Which color family it speaks"
+        },
+        {
+          "name": "size",
+          "type": "TagSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Height and text size"
+        },
+        {
+          "name": "radius",
+          "type": "TagRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"lg\"",
+          "description": "Corner rounding"
+        },
+        {
+          "name": "start",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Leading content — an icon or avatar."
+        },
+        {
+          "name": "onRemove",
+          "type": "() => void",
+          "required": false,
+          "description": "Passing it renders the remove button"
+        },
+        {
+          "name": "removeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Remove\"",
+          "description": "Remove button name prefix"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The tag's text for the remove button's name. Required when children are\nnot a plain string, or a row of removes all announce as just \"Remove\"."
+        }
+      ],
+      "passesThrough": [
+        "span"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A label for a thing the reader chose — a topic, a person, a saved filter.",
+      "code": "{}"
+    },
+    {
+      "name": "VariantsAndTones",
+      "kind": "example",
+      "description": "The full variant × tone matrix.",
+      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {PASSIVE_VARIANTS.map((variant) => (\n        <div\n          key={variant}\n          style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}\n        >\n          {TONES.map((tone) => (\n            <Tag {...args} key={tone} variant={variant} tone={tone}>\n              {tone}\n            </Tag>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Height and text together. Tags usually sit in a row, so match the row rather than the page.",
+      "code": "{\n  render: (args) => (\n    <div\n      style={{\n        display: \"flex\",\n        gap: \"0.5rem\",\n        alignItems: \"center\",\n        flexWrap: \"wrap\",\n      }}\n    >\n      {SIZES.map((size) => (\n        <Tag {...args} key={size} size={size}>\n          {size}\n        </Tag>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "Rounding; the theme moves every step except `full`, which is always a stadium.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <Tag {...args} key={radius} radius={radius}>\n          {radius}\n        </Tag>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Removable",
+      "kind": "example",
+      "description": "Removable — the remove button's name includes the tag text.",
+      "code": "{\n  args: { onRemove: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Remove indigo\" }),\n    );\n    await expect(args.onRemove).toHaveBeenCalledOnce();\n  },\n}"
+    },
+    {
+      "name": "WithStartContent",
+      "kind": "example",
+      "description": "Leading icon or avatar.",
+      "code": "{\n  args: {\n    children: \"Ada Lovelace\",\n    tone: \"neutral\",\n    start: (\n      <svg viewBox=\"0 0 24 24\" fill=\"currentColor\">\n        <path d=\"M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2.25c-4.14 0-7.5 2.52-7.5 5.625 0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125 0-3.105-3.36-5.625-7.5-5.625Z\" />\n      </svg>\n    ),\n  },\n}"
+    },
+    {
+      "name": "Truncated",
+      "kind": "example",
+      "description": "Long text truncates instead of breaking the layout.",
+      "code": "{\n  args: {\n    children: \"a very long tag value that will not fit in its container\",\n  },\n  render: (args) => (\n    <div style={{ width: \"12rem\" }}>\n      <Tag {...args} />\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "RemovingOneFromASet",
+      "kind": "example",
+      "description": "The real use: applied filters, each removable.",
+      "code": "{\n  render: () => <FilterListDemo />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Remove resist\" }),\n    );\n    await expect(canvas.queryByText(\"resist\")).not.toBeInTheDocument();\n    await expect(canvas.getByText(\"indigo\")).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "KeyboardRemoves",
+      "kind": "behavior",
+      "description": "The remove control is its own button, so a tag is dismissible without a mouse."
+    },
+    {
+      "name": "RemovingKeepsFocusNearby",
+      "kind": "behavior",
+      "description": "Removing a tag takes its button with it, so focus moves on to the next tag's remove button rather than falling to the page, and a keyboard user can clear a row in turn."
+    },
+    {
+      "name": "RemoveHitAreaIsAtLeast24Pixels",
+      "kind": "behavior",
+      "description": "The remove glyph is small, so its hit area is held at 24px at any density: a press just above or below the drawn button still removes the tag."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the remove button sits at the left end of the tag, after the words."
+    }
+  ]
+}

@@ -34,7 +34,7 @@ Every command that changes files lists the changes first and asks once. Without 
 
 ### `adire init`
 
-Sets Adire up in the project. It installs Adire's stylesheets and the default theme, or writes your own theme from a theme builder preset with `--preset`. A preset's theme is installed even when a color pair falls short of WCAG AA; `init` lists those pairs as a warning, for you to fix in the theme file. It puts the dark-mode script where it runs before the page paints, adds one import to your stylesheet, and writes `adire.json`. Run it again and it adds only what's missing.
+Sets Adire up in the project. It installs Adire's stylesheets and the default theme, or writes your own theme from a theme builder preset with `--preset`. A preset's theme is installed even when a color pair falls short of WCAG AA; `init` lists those pairs as a warning, for you to fix in the theme file. It puts the dark-mode script where it runs before the page paints, adds one import to your stylesheet, and writes `adire.json`. When the project uses Claude Code, Cursor or VS Code, it adds Adire's MCP server to that tool's project file too, keeping the servers already there. Run it again and it adds only what's missing.
 
 ### `adire add <items...>`
 
@@ -66,25 +66,63 @@ Shows, line by line, how your copies differ from Adire's current version: your l
 
 Checks theme files. `theme` checks that every variable Adire needs is declared. `contrast` checks text and controls against WCAG AA in light and dark, including the pairs components paint inside fields, menus, selected rows and bar tracks. Where the theme has a high-contrast block, it also checks 7:1 for text and 4.5:1 for controls. With neither, it runs both. With no files, it checks every theme in your project's `adire/themes/`, without reporting a variable the theme reads that your own stylesheets declare, such as a font. It exits with code 1 when a check fails.
 
+### `adire mcp`
+
+Runs Adire's MCP server over stdio, for AI coding tools. The tool starts it; you don't run it yourself. It answers with three tools:
+
+- **`list_components`:** every item in the registry, with its tier, what it is, and whether your app has it installed.
+- **`get_component`:** an item's props (type, allowed values, default and what each does), its examples, the behavior its tests guarantee, the install command and the import path in your app. Example code and the source come on request.
+- **`get_tokens`:** your theme's CSS variables with their values in light, dark or high contrast, read from your own theme file when it's installed, and the word sets props take, such as sizes and tones.
+
+It reads the same registry as `add`, so its answers match what installs. To add it by hand, use your tool's MCP settings with the command `npx -y adire mcp`. In Claude Code:
+
+```bash
+claude mcp add adire -- npx -y adire mcp
+```
+
+In Cursor's `.cursor/mcp.json`, or `.mcp.json` for Claude Code:
+
+```json
+{
+  "mcpServers": {
+    "adire": { "command": "npx", "args": ["-y", "adire", "mcp"] }
+  }
+}
+```
+
+In VS Code's `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "adire": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "adire", "mcp"]
+    }
+  }
+}
+```
+
 ### `adire build [manifest]`
 
 For people working on Adire itself. Builds the registry files from a manifest, `registry.json` by default, into `r/`, and records the version of the nearest `package.json` in the registry's index.
 
 ## Options
 
-| Option                  | Commands                                                   | Effect                                                                                                                                                                                                         |
-| ----------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--theme <name>`        | `init`                                                     | The theme Adire ships to install, such as `ember`. Without it, `default`.                                                                                                                                      |
-| `--preset <code>`       | `init`                                                     | Writes your own theme from a theme builder preset code, and makes it active.                                                                                                                                   |
-| `--name <name>`         | `init`                                                     | The name for that theme's file, `adire/themes/<name>.css`. Without it, `custom`.                                                                                                                               |
-| `--only <parts>`        | `init`                                                     | With `--preset`, applies only `style`, `colors` or `fonts` to your active theme file.                                                                                                                          |
-| `-y`, `--yes`           | `init`, `add`, `update`, `remove`, `theme`                 | Applies the changes without asking.                                                                                                                                                                            |
-| `--dry-run`             | `init`, `add`, `update`, `remove`, `theme`                 | Lists the changes and writes nothing.                                                                                                                                                                          |
-| `--overwrite`           | `init`, `add`, `update`                                    | Replaces files that differ from Adire's current version instead of keeping or merging your edits, and deletes files an item no longer ships even when you've edited them, unless something still imports them. |
-| `--registry <location>` | `init`, `add`, `update`, `remove`, `theme`, `list`, `diff` | Reads items from another copy of Adire's registry, such as a local build or a fork: a URL, or a folder on disk.                                                                                                |
-| `-o`, `--output <dir>`  | `build`                                                    | Writes the registry files to this folder instead of `r/`.                                                                                                                                                      |
-| `-h`, `--help`          | any                                                        | Shows the help.                                                                                                                                                                                                |
-| `-v`, `--version`       | any                                                        | Shows the CLI's version.                                                                                                                                                                                       |
+| Option                  | Commands                                                          | Effect                                                                                                                                                                                                         |
+| ----------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--theme <name>`        | `init`                                                            | The theme Adire ships to install, such as `ember`. Without it, `default`.                                                                                                                                      |
+| `--preset <code>`       | `init`                                                            | Writes your own theme from a theme builder preset code, and makes it active.                                                                                                                                   |
+| `--name <name>`         | `init`                                                            | The name for that theme's file, `adire/themes/<name>.css`. Without it, `custom`.                                                                                                                               |
+| `--only <parts>`        | `init`                                                            | With `--preset`, applies only `style`, `colors` or `fonts` to your active theme file.                                                                                                                          |
+| `-y`, `--yes`           | `init`, `add`, `update`, `remove`, `theme`                        | Applies the changes without asking.                                                                                                                                                                            |
+| `--dry-run`             | `init`, `add`, `update`, `remove`, `theme`                        | Lists the changes and writes nothing.                                                                                                                                                                          |
+| `--overwrite`           | `init`, `add`, `update`                                           | Replaces files that differ from Adire's current version instead of keeping or merging your edits, and deletes files an item no longer ships even when you've edited them, unless something still imports them. |
+| `--registry <location>` | `init`, `add`, `update`, `remove`, `theme`, `list`, `diff`, `mcp` | Reads items from another copy of Adire's registry, such as a local build or a fork: a URL, or a folder on disk.                                                                                                |
+| `-o`, `--output <dir>`  | `build`                                                           | Writes the registry files to this folder instead of `r/`.                                                                                                                                                      |
+| `-h`, `--help`          | any                                                               | Shows the help.                                                                                                                                                                                                |
+| `-v`, `--version`       | any                                                               | Shows the CLI's version.                                                                                                                                                                                       |
 
 ## Registry and environment
 
@@ -130,6 +168,7 @@ In a single app with an `@/*` alias pointing at `src/`, `init` and `add` write:
 - **`src/ui/base/`** and **`src/ui/components/`**: the components, imported as `@/ui/base/...` and `@/ui/components/...`.
 - **`src/lib/utils/`**: helpers such as `cn`, imported as `@/lib/utils/...`.
 - **One line in your stylesheet**, after Tailwind's import: `@import "./adire/index.css";`.
+- **Adire's MCP server** in `.mcp.json`, `.cursor/mcp.json` or `.vscode/mcp.json`, for each of Claude Code, Cursor and VS Code the project already uses. A file with comments is left for you to edit, and `init` says what to add.
 
 This is the `adire.json` that `init` and `add button` wrote in a Vite app, from the default registry:
 

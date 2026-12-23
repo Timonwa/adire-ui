@@ -1,0 +1,53 @@
+{
+  "name": "theme-mode-provider",
+  "components": [
+    {
+      "name": "ThemeModeProvider",
+      "description": "Owns the `data-mode` attribute the stylesheets read, so an app does not have to. `ThemeScript` has already painted the right mode before hydration; this keeps it current and gives a toggle something to call. The stored choice and the OS preference are both external stores, so each is read through `useSyncExternalStore` and the resolved mode is derived — there is no state to fall out of sync. Pass `mode` to keep the choice yourself.",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "defaultMode",
+          "type": "ThemeMode",
+          "values": [
+            "light",
+            "dark",
+            "system"
+          ],
+          "required": false,
+          "default": "\"system\"",
+          "description": "Used when nothing is stored yet. Must match the `<ThemeScript>` in `<head>`."
+        },
+        {
+          "name": "storageKey",
+          "type": "string",
+          "required": false,
+          "default": "MODE_KEY",
+          "description": "localStorage key. Defaults to the same one `ThemeScript` reads."
+        },
+        {
+          "name": "mode",
+          "type": "ThemeMode",
+          "values": [
+            "light",
+            "dark",
+            "system"
+          ],
+          "required": false,
+          "description": "The choice, for an app that stores it itself (a cookie, the reader's account).\nGiven, nothing is read from or written to localStorage; save it in `onModeChange`."
+        },
+        {
+          "name": "onModeChange",
+          "type": "(mode: ThemeMode) => void",
+          "required": false,
+          "description": "Called with every new choice, stored or not."
+        }
+      ],
+      "passesThrough": []
+    }
+  ]
+}

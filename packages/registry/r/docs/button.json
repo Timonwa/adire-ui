@@ -1,0 +1,252 @@
+{
+  "name": "button",
+  "components": [
+    {
+      "name": "Button",
+      "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows a spinner and blocks interaction"
+        },
+        {
+          "name": "start",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon before the text"
+        },
+        {
+          "name": "end",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon after the text"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Required: a button with no content has no accessible name."
+        },
+        {
+          "name": "variant",
+          "type": "ButtonVariant",
+          "values": [
+            "solid",
+            "soft",
+            "outline",
+            "link",
+            "ghost"
+          ],
+          "required": false,
+          "default": "\"solid\"",
+          "description": "How the button is painted"
+        },
+        {
+          "name": "tone",
+          "type": "ButtonTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "containerTone ?? \"primary\"",
+          "description": "Which color family it speaks"
+        },
+        {
+          "name": "size",
+          "type": "ButtonSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Height and padding preset"
+        },
+        {
+          "name": "radius",
+          "type": "ButtonRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Corner rounding"
+        },
+        {
+          "name": "fullWidth",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Stretches to the container width"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Dims it and takes it out of the tab order"
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "Renders an anchor instead of a button"
+        },
+        {
+          "name": "linkAs",
+          "type": "ElementType",
+          "required": false,
+          "description": "Overrides the router component for this one link — see Base/Link"
+        }
+      ],
+      "passesThrough": [
+        "button",
+        "a"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "The house default: a solid primary button at md.",
+      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Dye the cloth\" }),\n    );\n    await expect(args.onClick).toHaveBeenCalledOnce();\n  },\n}"
+    },
+    {
+      "name": "VariantsAndTones",
+      "kind": "example",
+      "description": "The full variant × tone matrix — every combination the API can express.",
+      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {INTERACTIVE_VARIANTS.map((variant) => (\n        <div\n          key={variant}\n          style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}\n        >\n          {TONES.map((tone) => (\n            <Button {...args} key={tone} variant={variant} tone={tone}>\n              {`${variant} ${tone}`}\n            </Button>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each variant in the primary tone, loudest first: one solid button per view leads.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {INTERACTIVE_VARIANTS.map((variant) => (\n        <Button {...args} key={variant} variant={variant}>\n          {variant.charAt(0).toUpperCase() + variant.slice(1)}\n        </Button>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone as a solid button: the color says what the action does.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {TONES.map((tone) => (\n        <Button {...args} key={tone} tone={tone}>\n          {tone}\n        </Button>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Height, padding and text together. A button and a field at the same step line up in one row, which is what makes forms sit straight.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <Button {...args} key={size} size={size}>\n          {size}\n        </Button>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "StartAndEndIcons",
+      "kind": "example",
+      "description": "`start` and `end` take the icon, and the size decides how big it is — as icon-button does. A caller passing its own width is what put a 16px glyph in a button whose label was 20px.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n      <Button {...args} start={<PlusIcon />}>\n        New event\n      </Button>\n      <Button {...args} variant=\"outline\" tone=\"neutral\" end={<ChevronIcon />}>\n        Continue\n      </Button>\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "IconSizesWithTheButton",
+      "kind": "example",
+      "description": "The glyph grows with the label, rather than holding one hard-coded size.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <Button {...args} key={size} size={size} start={<PlusIcon />}>\n          {size}\n        </Button>\n      ))}\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* A missing glyph measures NaN, which fails the comparison below. */\n    const glyphOf = (name: string) =>\n      canvas\n        .getByRole(\"button\", { name })\n        .querySelector(\"svg\")\n        ?.getBoundingClientRect().width ?? Number.NaN;\n    await expect(glyphOf(\"xs\")).toBeLessThan(glyphOf(\"3xl\"));\n  },\n}"
+    },
+    {
+      "name": "LoadingReplacesTheStartIcon",
+      "kind": "example",
+      "description": "Loading puts the spinner where the start icon was, so the button keeps its width and the label does not jump when a click starts work.",
+      "code": "{\n  args: { loading: true, start: <PlusIcon />, children: \"Saving\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* One glyph, not two: the spinner stands in for the icon. */\n    await expect(\n      canvas.getByRole(\"button\").querySelectorAll(\"svg\"),\n    ).toHaveLength(1);\n  },\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "Every corner the radius axis can take.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <Button {...args} key={radius} radius={radius}>\n          {radius}\n        </Button>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Loading",
+      "kind": "example",
+      "description": "Announced as busy and inert to clicks while it works, without dropping focus.",
+      "code": "{\n  args: { loading: true },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const button = canvas.getByRole(\"button\");\n    /* Stays focusable and announced while loading — a disabled button would\n\t\t   drop focus to <body> and silence aria-busy — but activation is inert. */\n    await expect(button).not.toBeDisabled();\n    await expect(button).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(button).toHaveAttribute(\"aria-busy\", \"true\");\n    await userEvent.click(button);\n    await expect(args.onClick).not.toHaveBeenCalled();\n  },\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Unavailable and skipped by Tab, while staying in the accessibility tree so it is still reported.",
+      "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"button\")).toBeDisabled();\n  },\n}"
+    },
+    {
+      "name": "AsLink",
+      "kind": "example",
+      "description": "With href it renders an anchor, which brings Enter, the context menu and open-in-new-tab with it.",
+      "code": "{\n  args: { href: \"https://example.com\", children: \"Visit site\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Visit site\" });\n    await expect(link).toHaveAttribute(\"href\", \"https://example.com\");\n  },\n}"
+    },
+    {
+      "name": "DownloadLink",
+      "kind": "example",
+      "description": "`linkAs=\"a\"` swaps the router's link for a plain anchor on this one button, so the browser downloads the file instead of the router treating it as a page.",
+      "code": "{\n  args: {\n    href: \"/patterns.pdf\",\n    linkAs: \"a\",\n    download: true,\n    variant: \"soft\",\n    start: <DownloadIcon />,\n    children: \"Download the patterns\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Download the patterns\" });\n    await expect(link).toHaveAttribute(\"download\");\n    await expect(link).toHaveAttribute(\"href\", \"/patterns.pdf\");\n  },\n}"
+    },
+    {
+      "name": "FullWidth",
+      "kind": "example",
+      "description": "Stretches to the container — a form's primary action, or a narrow column on a phone.",
+      "code": "{\n  args: { fullWidth: true },\n  parameters: { layout: \"padded\" },\n}"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` lands after Button's own classes and wins a clash, so `px-8` replaces the size's padding instead of fighting it.",
+      "code": "{\n  args: {\n    className: \"px-8 tracking-wide uppercase\",\n    children: \"Start dyeing\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const button = canvas.getByRole(\"button\", { name: \"Start dyeing\" });\n    await expect(button).toHaveClass(\"px-8\");\n    /* The md size's own padding is gone, not left to fight px-8. */\n    await expect(button).not.toHaveClass(\"px-4\");\n  },\n}"
+    },
+    {
+      "name": "ButtonClassesOnALabel",
+      "kind": "example",
+      "description": "`getButtonClasses` dresses an element that can't be a Button, such as the label of a file input, in the same variant, tone, size and radius.",
+      "code": "{\n  /* The rendered label would show the resolved class string; readers write the call. */\n  parameters: {\n    docs: {\n      source: {\n        code: `<label className={getButtonClasses({ variant: \"soft\" })}>\n  Upload a swatch\n  <input type=\"file\" className=\"sr-only\" />\n</label>`,\n      },\n    },\n  },\n  render: () => (\n    <label className={getButtonClasses({ variant: \"soft\" })}>\n      Upload a swatch\n      <input type=\"file\" className=\"sr-only\" />\n    </label>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const input = canvas.getByLabelText(\"Upload a swatch\");\n    await expect(input).toHaveAttribute(\"type\", \"file\");\n    await expect(input.closest(\"label\")).toHaveClass(\"bg-accent-soft\");\n  },\n}"
+    },
+    {
+      "name": "BesideAField",
+      "kind": "example",
+      "description": "Beside a text field it shares the field's corners, so a search box and its button read as one row.",
+      "code": "{\n  /* Unset, so the story checks the default rather than the meta's own `md`. */\n  args: { children: \"Search\", radius: undefined },\n  render: (args) => (\n    <div className=\"flex items-center gap-2\">\n      <input type=\"search\" aria-label=\"Search the dye works\" />\n      <Button {...args} />\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const radius = (element: HTMLElement) =>\n      getComputedStyle(element).borderTopLeftRadius;\n    const field = canvas.getByRole(\"searchbox\");\n    await expect(radius(field)).not.toBe(\"0px\");\n    await expect(radius(canvas.getByRole(\"button\"))).toBe(radius(field));\n  },\n}"
+    },
+    {
+      "name": "KeyboardActivates",
+      "kind": "behavior",
+      "description": "Operable from the keyboard alone, by the platform's own rules: a button takes focus in document order and fires on both Enter and Space."
+    },
+    {
+      "name": "RefReachesTheButton",
+      "kind": "behavior",
+      "description": "A ref reaches the button element."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the start icon sits right of the label and the end icon left of it."
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "name": "empty-state",
+  "components": [
+    {
+      "name": "EmptyState",
+      "description": "Stands in for content that isn't there — an unfiled list, a search with no matches, a feature not started yet. Say what is missing and give the one action that fills it; \"No results\" alone leaves the reader with nowhere to go. Ships generic wording, so <EmptyState /> alone is already usable — override both, and pass `description={null}` for a title on its own. Pass `media` instead of `icon` for an illustration that shouldn't sit in a badge.",
+      "props": [
+        {
+          "name": "icon",
+          "type": "ReactNode | false",
+          "required": false,
+          "description": "Icon inside the badge, or false"
+        },
+        {
+          "name": "media",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Replaces the badge entirely"
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "default": "\"Nothing to show yet\""
+        },
+        {
+          "name": "headingLevel",
+          "type": "StateHeadingLevel",
+          "required": false,
+          "description": "Promotes the title into a real heading, putting it in the outline a screen\nreader navigates by. Set it when the panel is the page or the section and\nnothing else heads it; leave it unset inside a section that already has a\nheading, or every empty list adds another entry to that outline."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "default": "\"Anything added will appear here.\""
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links under the description."
+        },
+        {
+          "name": "size",
+          "type": "StateSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "variant",
+          "type": "StateVariant",
+          "values": [
+            "outline",
+            "plain",
+            "dashed"
+          ],
+          "required": false
+        },
+        {
+          "name": "radius",
+          "type": "StateRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "description": "Applies to the outline and dashed variants"
+        },
+        {
+          "name": "live",
+          "type": "StateLive",
+          "values": [
+            "off",
+            "polite",
+            "assertive"
+          ],
+          "required": false,
+          "description": "Announcement behavior when the panel appears"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "What the component ships: an icon and wording, with nothing of your own.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"Nothing to show yet\")).toBeVisible();\n    /* Plain text by default — no heading is added to the page outline. */\n    await expect(canvas.queryByRole(\"heading\")).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "CustomMessageAndIcon",
+      "kind": "example",
+      "description": "Name what is missing and match the icon to it — the shipped wording and inbox can't know your domain. Any Lucide path works; the badge sets its tone and size.",
+      "code": "{\n  args: {\n    title: \"No matches\",\n    description: \"Try a shorter search, or clear the filters.\",\n    icon: (\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"m21 21-4.34-4.34\" />\n        <circle cx=\"11\" cy=\"11\" r=\"8\" />\n      </svg>\n    ),\n  },\n}"
+    },
+    {
+      "name": "WithAction",
+      "kind": "example",
+      "description": "Give the reader the one action that fills the emptiness.",
+      "code": "{\n  args: {\n    actions: (\n      <>\n        <Button>Add item</Button>\n        <Button variant=\"ghost\" tone=\"neutral\">\n          Import\n        </Button>\n      </>\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Add item\" }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "TitleInThePageOutline",
+      "kind": "example",
+      "description": "`headingLevel` puts the title in the page outline — the list of headings a screen-reader user jumps between. Set it when the panel *is* the page or the section, with nothing else heading it: an empty inbox route, a whole dashboard tile. Leave it off inside a section that already has a heading, or every empty list in a dashboard adds another \"Nothing to show yet\" to that outline.",
+      "code": "{\n  args: { headingLevel: 3 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"heading\", { level: 3, name: \"Nothing to show yet\" }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "WithoutBadge",
+      "kind": "example",
+      "description": "Without the badge, for an empty region small enough that an icon would crowd it.",
+      "code": "{\n  args: { icon: false },\n}"
+    },
+    {
+      "name": "Outlined",
+      "kind": "example",
+      "description": "A bordered box, so the empty region still reads as the shape of the thing that will fill it.",
+      "code": "{\n  args: { variant: \"outline\" },\n}"
+    },
+    {
+      "name": "DashedBox",
+      "kind": "example",
+      "description": "A dashed box reads as a placeholder waiting to be filled.",
+      "code": "{\n  args: { variant: \"dashed\" },\n}"
+    },
+    {
+      "name": "AnnouncedWhenItReplacesContent",
+      "kind": "example",
+      "description": "Set `live` when the panel replaces content after a fetch — the reader needs to hear that the search returned nothing, not sit in silence.",
+      "code": "{\n  args: { live: \"polite\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"status\")).toHaveTextContent(\n      \"Nothing to show yet\",\n    );\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Icon, text and padding together. Match the region the panel is standing in for.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {SIZES.map((size) => (\n        <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">size={size}</p>\n          <EmptyState {...args} size={size} variant=\"outline\" />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "Rounding of the box, so a panel matches the card or table it stands in for.",
+      "code": "{\n  render: (args) => (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"1rem\",\n        gridTemplateColumns: \"repeat(auto-fit, minmax(14rem, 1fr))\",\n      }}\n    >\n      {RADIUS_STEPS.map((radius) => (\n        <EmptyState\n          {...args}\n          key={radius}\n          radius={radius}\n          variant=\"outline\"\n          title={`radius=${radius}`}\n          description={undefined}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "WordsArriveAfterTheRegion",
+      "kind": "behavior",
+      "description": "An announcing panel mounts its status empty and its words arrive one commit later, so screen readers announce them; its actions stay out of the region."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left the panel's actions run from the right: the first sits right of the second."
+    }
+  ]
+}

@@ -1,0 +1,296 @@
+{
+  "name": "card",
+  "components": [
+    {
+      "name": "Card",
+      "description": "Surface panel every content card is built from. With `href` the whole card becomes one link, which keeps a card's title, image and metadata inside a single tab stop instead of three. A card is not interactive by itself: without `href` it takes no click handler of its own, since a clickable div is invisible to a keyboard.",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "CardVariant",
+          "values": [
+            "solid",
+            "soft",
+            "outline"
+          ],
+          "required": false,
+          "default": "\"soft\"",
+          "description": "How the surface is painted"
+        },
+        {
+          "name": "tone",
+          "type": "CardTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"neutral\"",
+          "description": "Which color family it speaks"
+        },
+        {
+          "name": "size",
+          "type": "CardSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Padding"
+        },
+        {
+          "name": "radius",
+          "type": "CardRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"lg\"",
+          "description": "Corner rounding"
+        },
+        {
+          "name": "elevation",
+          "type": "CardElevation",
+          "values": [
+            "none",
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "required": false,
+          "default": "\"none\"",
+          "description": "Drop shadow from the elevation ramp"
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "Makes the whole card one link"
+        },
+        {
+          "name": "linkAs",
+          "type": "ElementType",
+          "required": false,
+          "description": "Overrides the router component for this one link — see Base/Link"
+        },
+        {
+          "name": "as",
+          "type": "ElementType",
+          "required": false,
+          "default": "\"div\"",
+          "description": "Semantic element — `article` for standalone content, `li` inside a list."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLElement>",
+          "required": false
+        }
+      ],
+      "passesThrough": [
+        "a",
+        "HTMLElement"
+      ]
+    },
+    {
+      "name": "CardImage",
+      "description": "Full-bleed media at the top of a card: it cancels the card's padding through --card-pad, and the card's overflow-hidden trims it to the corner radius.",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    },
+    {
+      "name": "CardHeader",
+      "props": [
+        {
+          "name": "action",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Sits at the reading end of the row — a badge, a menu button."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    },
+    {
+      "name": "CardTitle",
+      "props": [
+        {
+          "name": "headingLevel",
+          "type": "CardHeadingLevel",
+          "required": false,
+          "default": "3",
+          "description": "Match the page outline; cards in a list usually sit at the same level."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        }
+      ],
+      "passesThrough": [
+        "h3"
+      ]
+    },
+    {
+      "name": "CardDescription",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    },
+    {
+      "name": "CardBody",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    },
+    {
+      "name": "CardFooter",
+      "props": [
+        {
+          "name": "divided",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Adds a rule that spans the card's full width, not just the padded box."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "soft + neutral is the house panel — the default a bare `<Card>` gives you.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(/A plain card/)).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "SemanticElement",
+      "kind": "example",
+      "description": "`as` picks the element: `article` for standalone content, `li` inside a list.",
+      "code": "{\n  args: { as: \"article\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"article\")).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "AsLink",
+      "kind": "example",
+      "description": "One link for the whole card, so a title, image and metadata share one tab stop.",
+      "code": "{\n  args: {\n    href: \"/posts/typography\",\n    children: (\n      <>\n        <CardTitle>Type at small sizes</CardTitle>\n        <CardDescription>\n          What changes below 14px, and which of the usual rules stop applying.\n        </CardDescription>\n      </>\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\");\n    await expect(link).toHaveAttribute(\"href\", \"/posts/typography\");\n    /* Everything inside is one stop, not three. */\n    await expect(canvas.getAllByRole(\"link\")).toHaveLength(1);\n  },\n}"
+    },
+    {
+      "name": "VariantsAndTones",
+      "kind": "example",
+      "description": "The full variant × tone matrix. soft + neutral is the house panel.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {PASSIVE_VARIANTS.map((variant) => (\n        <div\n          key={variant}\n          style={{\n            display: \"grid\",\n            gap: \"0.75rem\",\n            gridTemplateColumns: \"repeat(auto-fit, minmax(9rem, 1fr))\",\n          }}\n        >\n          {TONES.map((tone) => (\n            <Card {...args} key={tone} variant={variant} tone={tone}>\n              {`${variant} · ${tone}`}\n            </Card>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    for (const tone of TONES) {\n      const card = canvas.getByText(`outline · ${tone}`);\n      await expect(getComputedStyle(card).backgroundColor).not.toBe(\n        \"rgba(0, 0, 0, 0)\",\n      );\n    }\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Padding, and the inset every section bleeds against, so an image can still reach the card's edge.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <Card {...args} key={size} size={size}>\n          {`Size ${size}`}\n        </Card>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "Rounding of the card and of anything clipped to its edge.",
+      "code": "{\n  render: (args) => (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n        gridTemplateColumns: \"repeat(auto-fit, minmax(9rem, 1fr))\",\n      }}\n    >\n      {RADIUS_STEPS.map((radius) => (\n        <Card {...args} key={radius} radius={radius}>\n          {radius}\n        </Card>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Elevations",
+      "kind": "example",
+      "description": "The elevation ramp, on a flat outline card so the shadow is the only variable.",
+      "code": "{\n  args: { variant: \"outline\" },\n  render: (args) => (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"1.5rem\",\n        gridTemplateColumns: \"repeat(auto-fit, minmax(8rem, 1fr))\",\n      }}\n    >\n      {ELEVATION_STEPS.map((elevation) => (\n        <Card {...args} key={elevation} elevation={elevation}>\n          {elevation}\n        </Card>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Composed",
+      "kind": "example",
+      "description": "The composable shape: media that reaches the card's edge, a header with an action slot, a body, and a footer with a full-width rule.",
+      "code": "{\n  args: { size: \"md\", children: undefined },\n  render: (args) => (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Card {...axes(args)} as=\"article\">\n        <CardImage>\n          <Image\n            src={PHOTO}\n            alt=\"Indigo-dyed cloth drying on a line\"\n            aspect=\"video\"\n            radius=\"none\"\n          />\n        </CardImage>\n        <CardHeader action={<Badge tone=\"success\">New</Badge>}>\n          <CardTitle>Adire workshop</CardTitle>\n          <CardDescription>Lagos · Saturday, 10am</CardDescription>\n        </CardHeader>\n        <CardBody>\n          Learn resist-dyeing from scratch: folding, tying, and two indigo dips.\n          Materials included.\n        </CardBody>\n        <CardFooter divided>\n          <Button size=\"sm\">Reserve a place</Button>\n          <Button size=\"sm\" variant=\"ghost\" tone=\"neutral\">\n            Details\n          </Button>\n        </CardFooter>\n      </Card>\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* A real article with a real heading, not a div of styled text. */\n    await expect(canvas.getByRole(\"article\")).toBeVisible();\n    await expect(\n      canvas.getByRole(\"heading\", { level: 3, name: \"Adire workshop\" }),\n    ).toBeVisible();\n    await expect(canvas.getByRole(\"img\")).toHaveAccessibleName(\n      \"Indigo-dyed cloth drying on a line\",\n    );\n  },\n}"
+    },
+    {
+      "name": "ComposedAsLink",
+      "kind": "example",
+      "description": "The whole composed card as one link — still a single tab stop.",
+      "code": "{\n  args: { href: \"/workshops/adire\", children: undefined },\n  render: (args) => (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Card {...axes(args)} href=\"/workshops/adire\">\n        <CardImage>\n          <Image src={PHOTO} alt=\"\" aspect=\"video\" radius=\"none\" />\n        </CardImage>\n        <CardHeader>\n          <CardTitle>Adire workshop</CardTitle>\n          <CardDescription>Lagos · Saturday, 10am</CardDescription>\n        </CardHeader>\n      </Card>\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const card = canvas.getByRole(\"link\");\n    await expect(canvas.getAllByRole(\"link\")).toHaveLength(1);\n    /* A display class in the link branch would win the class merge against the\n\t\t   flex layout and silently collapse every section gap. */\n    await expect(getComputedStyle(card).display).toBe(\"flex\");\n    await expect(getComputedStyle(card).rowGap).not.toBe(\"normal\");\n  },\n}"
+    },
+    {
+      "name": "ComposedSizes",
+      "kind": "example",
+      "description": "Sections keep their spacing at every size, because they bleed against a token.",
+      "code": "{\n  args: { children: undefined },\n  render: (args) => (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"1rem\",\n        gridTemplateColumns: \"repeat(auto-fit, minmax(13rem, 1fr))\",\n      }}\n    >\n      {SIZES.map((size) => (\n        <Card {...axes(args)} key={size} size={size}>\n          <CardImage>\n            <Image src={PHOTO} alt=\"\" aspect=\"video\" radius=\"none\" />\n          </CardImage>\n          <CardHeader>\n            <CardTitle>Size {size}</CardTitle>\n          </CardHeader>\n          <CardFooter divided>\n            <Button size=\"xs\">Action</Button>\n          </CardFooter>\n        </Card>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "KeyboardFollowsALinkedCard",
+      "kind": "behavior",
+      "description": "A linked card is one link, not a clickable box: one tab stop, followed by Enter, with the focus ring drawn around the whole card."
+    },
+    {
+      "name": "LiftHoldsThroughAViewTransition",
+      "kind": "behavior",
+      "description": "During a view transition the browser's overlay takes the pointer, so a hovered card loses `:hover`. Its lift holds until the transition ends, so it doesn't dip and rise under a still cursor."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left a header's action sits at the card's left, after the title."
+    }
+  ]
+}

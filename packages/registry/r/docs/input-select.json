@@ -1,0 +1,202 @@
+{
+  "name": "input-select",
+  "components": [
+    {
+      "name": "InputSelect",
+      "description": "An input and a select in one frame — amount + currency, phone + dial code. The frame carries the border and focus ring; the input and Adire's Select inside are bare, so they read as one field while each stays a real control.",
+      "props": [
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Muted helper line under the frame"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Error message — aria-invalid + danger styling"
+        },
+        {
+          "name": "size",
+          "type": "InputSelectSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Height (Input's ladder)"
+        },
+        {
+          "name": "selectOptions",
+          "type": "InputSelectOption[]",
+          "required": true,
+          "description": "Options of the flanking select"
+        },
+        {
+          "name": "selectValue",
+          "type": "string",
+          "required": false,
+          "description": "Controlled select value"
+        },
+        {
+          "name": "selectDefaultValue",
+          "type": "string",
+          "required": false,
+          "description": "Uncontrolled select value"
+        },
+        {
+          "name": "onSelectChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Receives the new select value"
+        },
+        {
+          "name": "selectLabel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the select"
+        },
+        {
+          "name": "selectName",
+          "type": "string",
+          "required": false,
+          "description": "Submits the select's value with a form under this name"
+        },
+        {
+          "name": "selectPlaceholder",
+          "type": "string",
+          "required": false,
+          "description": "Disabled empty first option"
+        },
+        {
+          "name": "selectPosition",
+          "type": "InputSelectPosition",
+          "values": [
+            "start",
+            "end"
+          ],
+          "required": false,
+          "default": "\"end\"",
+          "description": "Which end the select sits at (logical, flips in RTL)"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Select waits with a spinner"
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Visible label; omit + aria-label for bare fields"
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "passesThrough": [
+        "input"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Amount and currency in one frame; each is still a real form control.",
+      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const amount = canvas.getByRole(\"textbox\", { name: \"Price\" });\n    await userEvent.type(amount, \"5000\");\n    await expect(amount).toHaveValue(\"5000\");\n    await expect(args.onChange).toHaveBeenCalled();\n    await pickCurrency(canvasElement, \"USD\");\n    await expect(args.onSelectChange).toHaveBeenCalledWith(\"USD\");\n  },\n}"
+    },
+    {
+      "name": "SelectAtStart",
+      "kind": "example",
+      "description": "The select at the reading start — a phone number's dial code.",
+      "code": "{\n  args: {\n    label: \"Phone number\",\n    placeholder: \"555 0100\",\n    inputMode: \"tel\",\n    autoComplete: \"tel-national\",\n    selectOptions: DIAL_CODES,\n    selectDefaultValue: \"+1\",\n    selectLabel: \"Dial code\",\n    selectPosition: \"start\",\n  },\n}"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "Guidance that is not an error, reaching the input as its description.",
+      "code": "{\n  args: { description: \"Charged in this currency at checkout.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"textbox\", { name: \"Price\" }),\n    ).toHaveAccessibleDescription(\"Charged in this currency at checkout.\");\n  },\n}"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "The frame turns danger, the input is marked invalid, the message is announced.",
+      "code": "{\n  args: { error: \"Enter a price above zero.\", defaultValue: \"0\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"textbox\", { name: \"Price\" }),\n    ).toHaveAttribute(\"aria-invalid\", \"true\");\n    await expect(canvas.getByRole(\"alert\")).toHaveTextContent(\n      \"Enter a price above zero.\",\n    );\n    await expect(\n      canvas.getByRole(\"combobox\", { name: \"Currency\" }),\n    ).toHaveAttribute(\"aria-invalid\", \"true\");\n  },\n}"
+    },
+    {
+      "name": "Loading",
+      "kind": "example",
+      "description": "Options still arriving: the select shows a spinner and cannot be opened, the input still works.",
+      "code": "{\n  args: { loading: true, selectOptions: [], selectPlaceholder: \"…\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"combobox\", { name: \"Currency\" }),\n    ).toHaveAttribute(\"aria-busy\", \"true\");\n  },\n}"
+    },
+    {
+      "name": "LoadingIgnoresAChange",
+      "kind": "example",
+      "description": "While its options load, the select won't open, so no change can be reported.",
+      "code": "{\n  args: {\n    loading: true,\n    selectValue: \"USD\",\n    selectDefaultValue: undefined,\n    onSelectChange: fn(),\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const currency = canvas.getByRole(\"combobox\", { name: \"Currency\" });\n    await userEvent.click(currency);\n    await expect(currency).toHaveAttribute(\"aria-expanded\", \"false\");\n    currency.focus();\n    await userEvent.keyboard(\"{ArrowDown}{Enter}\");\n    await expect(args.onSelectChange).not.toHaveBeenCalled();\n  },\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Both controls disabled together.",
+      "code": "{\n  args: { disabled: true, defaultValue: \"2500\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"textbox\", { name: \"Price\" })).toBeDisabled();\n    await expect(\n      canvas.getByRole(\"combobox\", { name: \"Currency\" }),\n    ).toBeDisabled();\n  },\n}"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "Required on the input, which is what assistive tech reports.",
+      "code": "{\n  args: { required: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"textbox\", { name: /Price/ })).toBeRequired();\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Every step of the ladder; the frame matches an Input at the same step.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n      {SIZES.map((size) => (\n        <InputSelect {...args} key={size} size={size} label={`Size ${size}`} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Controlled",
+      "kind": "example",
+      "description": "Both halves controlled and read back as one value — the usual form wiring.",
+      "code": "{\n  render: () => <ControlledPrice />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.type(\n      canvas.getByRole(\"textbox\", { name: \"Price\" }),\n      \"1500\",\n    );\n    await pickCurrency(canvasElement, \"GBP\");\n    await expect(canvas.getByText(\"1500 GBP\")).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "SubmitsBothWithAForm",
+      "kind": "example",
+      "description": "With `name` on the input and `selectName` on the select, a plain form submits both: the amount and its currency.",
+      "code": "{\n  args: { name: \"price\", selectName: \"currency\", defaultValue: \"5000\" },\n  render: (args) => (\n    <form aria-label=\"Price\">\n      <InputSelect {...args} />\n    </form>\n  ),\n  play: async ({ canvasElement }) => {\n    const form = within(canvasElement).getByRole(\"form\") as HTMLFormElement;\n    await expect(new FormData(form).get(\"price\")).toBe(\"5000\");\n    await expect(new FormData(form).get(\"currency\")).toBe(\"USD\");\n    await pickCurrency(canvasElement, \"NGN\");\n    await expect(new FormData(form).get(\"currency\")).toBe(\"NGN\");\n  },\n}"
+    },
+    {
+      "name": "NamedByAriaLabel",
+      "kind": "example",
+      "description": "Bare frame — no visible label, the input named via aria-label.",
+      "code": "{\n  args: { label: undefined, \"aria-label\": \"Amount\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"textbox\", { name: \"Amount\" })).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "KeyboardReachesBoth",
+      "kind": "behavior",
+      "description": "Tab reaches the input, then the select — two stops, in reading order."
+    },
+    {
+      "name": "FocusShowsOnEachPart",
+      "kind": "behavior",
+      "description": "Tabbing from the amount to the currency rings the currency on its own, so the reader sees where focus went inside the shared frame."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the select sits at the frame's left end, with its divider on its right side, facing the input."
+    }
+  ]
+}

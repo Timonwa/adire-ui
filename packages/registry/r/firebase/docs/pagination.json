@@ -1,0 +1,228 @@
+{
+  "name": "pagination",
+  "components": [
+    {
+      "name": "Pagination",
+      "description": "Page navigation for a cursor-paged list: a `nav` landmark around the steps, with dead ends that are disabled, not removed. Pass `href` for real links — a direction is an address when the cursor is in the URL — or `onNavigate` for buttons when the list lives in component state. Never both: the type will not allow it. The component paginates nothing itself. It reports which way was asked for.",
+      "props": [
+        {
+          "name": "hasPrevious",
+          "type": "boolean",
+          "required": true,
+          "description": "The API says a page exists behind"
+        },
+        {
+          "name": "hasNext",
+          "type": "boolean",
+          "required": true,
+          "description": "The API says a page exists ahead"
+        },
+        {
+          "name": "summary",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Read between the steps; the host formats it"
+        },
+        {
+          "name": "size",
+          "type": "PaginationSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "radius",
+          "type": "PaginationRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "\"Pagination\"",
+          "description": "Names the nav landmark"
+        },
+        {
+          "name": "variant",
+          "type": "PaginationVariant",
+          "values": [
+            "summary",
+            "worded",
+            "edges"
+          ],
+          "required": false,
+          "default": "\"worded\"",
+          "description": "Which shape the control takes"
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Previous page\"",
+          "description": "Accessible names for the steps, in every shape."
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Next page\""
+        },
+        {
+          "name": "firstLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"First page\"",
+          "description": "Edges shape"
+        },
+        {
+          "name": "lastLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Last page\"",
+          "description": "Edges shape"
+        },
+        {
+          "name": "previousWord",
+          "type": "string",
+          "required": false,
+          "default": "\"Previous\"",
+          "description": "Wording in the worded shape"
+        },
+        {
+          "name": "nextWord",
+          "type": "string",
+          "required": false,
+          "default": "\"Next\""
+        },
+        {
+          "name": "onNavigate",
+          "type": "(direction: CursorDirection) => void",
+          "required": false,
+          "description": "Which way was asked for"
+        },
+        {
+          "name": "href",
+          "type": "(direction: CursorDirection) => string",
+          "required": false,
+          "description": "Renders real links instead of buttons"
+        },
+        {
+          "name": "linkAs",
+          "type": "ElementType",
+          "required": false
+        }
+      ],
+      "passesThrough": [
+        "nav"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "The default: worded steps around the summary, in a nav landmark, reporting a direction.",
+      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"navigation\", { name: \"Pagination\" }),\n    ).toBeVisible();\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Next page\" }));\n    await expect(args.onNavigate).toHaveBeenCalledWith(\"next\");\n  },\n}"
+    },
+    {
+      "name": "FirstPage",
+      "kind": "example",
+      "description": "On the first page nothing lies behind, so previous is a dead end that still reports itself.",
+      "code": "{\n  args: { hasPrevious: false, summary: \"Page 1\" },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const previous = canvas.getByRole(\"button\", { name: \"Previous page\" });\n    await expect(previous).toHaveAttribute(\"aria-disabled\", \"true\");\n    await userEvent.click(previous);\n    await expect(args.onNavigate).not.toHaveBeenCalled();\n  },\n}"
+    },
+    {
+      "name": "LastPage",
+      "kind": "example",
+      "description": "At the end, next is disabled.",
+      "code": "{\n  args: { hasNext: false, summary: \"Page 62\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Next page\" }),\n    ).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Previous page\" }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "RealLinks",
+      "kind": "example",
+      "description": "Real links: with the cursor in the URL, a direction is an address, so the steps can be bookmarked and cmd-clicked.",
+      "code": "{\n  args: {\n    href: (direction: CursorDirection) => `?page=${direction}`,\n    onNavigate: undefined,\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"link\", { name: \"Next page\" }),\n    ).toHaveAttribute(\"href\", \"?page=next\");\n  },\n}"
+    },
+    {
+      "name": "DrivenByState",
+      "kind": "example",
+      "description": "The list-page configuration: the host holds the cursor, the control only asks for a direction.",
+      "code": "{\n  render: () => <CursorList />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"1–10 of 47\")).toBeVisible();\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Last page\" }));\n    await expect(canvas.getByText(\"41–47 of 47\")).toBeVisible();\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Next page\" }),\n    ).toHaveAttribute(\"aria-disabled\", \"true\");\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Every step of the ladder.",
+      "code": "{\n  render: (args) => (\n    <div className=\"grid gap-4\">\n      {SIZES.map((size) => (\n        <Pagination\n          {...(args as ButtonMode)}\n          key={size}\n          size={size}\n          label={`Pagination ${size}`}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "Rounding of each control; `full` suits a bar, `none` suits a control flush in a table.",
+      "code": "{\n  args: { variant: \"summary\" },\n  render: (args) => (\n    <div className=\"grid gap-4\">\n      {RADIUS_STEPS.map((radius) => (\n        <Pagination\n          {...(args as ButtonMode)}\n          key={radius}\n          radius={radius}\n          label={`Pagination ${radius}`}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "WithoutSummary",
+      "kind": "example",
+      "description": "No summary — for a bar that already says where the reader is.",
+      "code": "{\n  args: { summary: undefined },\n}"
+    },
+    {
+      "name": "Shapes",
+      "kind": "example",
+      "description": "The three shapes together, at one width, so the choice is a comparison.",
+      "code": "{\n  render: (args) => (\n    <div className=\"grid w-96 max-w-full gap-4\">\n      {PAGINATION_VARIANTS.map((variant) => (\n        <Pagination\n          {...(args as ButtonMode)}\n          key={variant}\n          variant={variant}\n          label={`Pagination ${variant}`}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "SummaryShape",
+      "kind": "example",
+      "description": "Chevrons around the summary — the same idea as worded, in less room.",
+      "code": "{\n  args: { variant: \"summary\" },\n}"
+    },
+    {
+      "name": "EdgesShape",
+      "kind": "example",
+      "description": "First and last as double chevrons outside the steps.",
+      "code": "{\n  args: { variant: \"edges\" },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"First page\" }));\n    await expect(args.onNavigate).toHaveBeenCalledWith(\"first\");\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Last page\" }));\n    await expect(args.onNavigate).toHaveBeenCalledWith(\"last\");\n  },\n}"
+    },
+    {
+      "name": "KeyboardNavigates",
+      "kind": "behavior",
+      "description": "Tab reaches each step in order; Enter presses the one with focus."
+    },
+    {
+      "name": "FocusStaysOnTheLastPage",
+      "kind": "behavior",
+      "description": "Pressing Next onto the last page leaves focus on Next, now a dead end, rather than dropping it to the page."
+    },
+    {
+      "name": "StepsAreSpacedForPointers",
+      "kind": "behavior",
+      "description": "Even at the smallest size and density, neighboring steps are 24px apart center to center, which meets the spacing exception for a control under 24px."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left Previous sits at the right with its chevron flipped to point right."
+    }
+  ]
+}

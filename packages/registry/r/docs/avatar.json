@@ -1,0 +1,170 @@
+{
+  "name": "avatar",
+  "components": [
+    {
+      "name": "Avatar",
+      "description": "Identity fallback ladder: image → initials → generic silhouette. A failed image falls back to initials automatically instead of a broken-image glyph.",
+      "props": [
+        {
+          "name": "src",
+          "type": "string | null",
+          "required": false,
+          "description": "Image URL — wins over initials"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "Drives initials, auto tone, and alt text"
+        },
+        {
+          "name": "alt",
+          "type": "string",
+          "required": false,
+          "description": "Image alt; defaults to the name"
+        },
+        {
+          "name": "fallbackLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Avatar\"",
+          "description": "Accessible name with neither a name nor an alt"
+        },
+        {
+          "name": "size",
+          "type": "AvatarSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Diameter and initials text size"
+        },
+        {
+          "name": "radius",
+          "type": "AvatarRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"full\"",
+          "description": "Corner rounding"
+        },
+        {
+          "name": "tone",
+          "type": "AvatarTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info",
+            "auto"
+          ],
+          "required": false,
+          "default": "\"auto\"",
+          "description": "Initials-chip color; auto derives a stable tone from the name"
+        },
+        {
+          "name": "imageAs",
+          "type": "ElementType",
+          "required": false,
+          "description": "Overrides the ImageProvider's image component for this avatar's picture."
+        }
+      ],
+      "passesThrough": [
+        "span"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "With no image, the name becomes an initials chip in a tone derived from it.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const avatar = canvas.getByRole(\"img\", { name: \"Ada Lovelace\" });\n    /* First + last word initials — middle names never leak in. */\n    await expect(avatar).toHaveTextContent(\"AL\");\n  },\n}"
+    },
+    {
+      "name": "WithImage",
+      "kind": "example",
+      "description": "A real portrait wins over the initials.",
+      "code": "{\n  args: {\n    src: PORTRAIT,\n    name: \"Ada Lovelace\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByAltText(\"Ada Lovelace\")).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "NoNameSilhouette",
+      "kind": "example",
+      "description": "Without a name there is nothing to abbreviate, so a silhouette stands in.",
+      "code": "{\n  args: { name: undefined },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"img\", { name: \"Avatar\" })).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Every size on the ladder, which is also every avatar diameter.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <Avatar {...args} key={size} size={size} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "AutoTones",
+      "kind": "example",
+      "description": "With tone=\"auto\" the chip color is derived from the name, so the same person keeps the same color everywhere without anyone storing one.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {[\n        \"Ada Lovelace\",\n        \"Grace Hopper\",\n        \"Alan Turing\",\n        \"Katherine Johnson\",\n        \"Tim Berners-Lee\",\n        \"Margaret Hamilton\",\n      ].map((name) => (\n        <Avatar {...args} key={name} name={name} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "The seven explicit tones (auto derives one of these from the name).",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {TONES.map((tone) => (\n        <Avatar {...args} key={tone} tone={tone} name={tone} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "Every corner the radius axis can take.",
+      "code": "{\n  args: { size: \"xl\" },\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <Avatar {...args} key={radius} radius={radius} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "BrokenImageFallsBack",
+      "kind": "behavior",
+      "description": "A portrait that fails to load falls back to the initials, never a broken glyph."
+    },
+    {
+      "name": "Decorative",
+      "kind": "behavior",
+      "description": "alt=\"\" marks it decorative — hidden from assistive tech, not unnamed."
+    },
+    {
+      "name": "RendersThroughTheProvider",
+      "kind": "behavior",
+      "description": "Inside an ImageProvider, the portrait renders through the app's image component."
+    },
+    {
+      "name": "OneAvatarOverrides",
+      "kind": "behavior",
+      "description": "`imageAs` swaps the image component for one avatar."
+    },
+    {
+      "name": "FallbackNameCanBeTranslated",
+      "kind": "behavior",
+      "description": "With neither a name nor an alt, `fallbackLabel` names the silhouette, so an app can translate it."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left a row of avatars starts at the right, and the initials keep their order."
+    }
+  ]
+}

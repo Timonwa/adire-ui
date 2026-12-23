@@ -1,0 +1,125 @@
+{
+  "name": "swatch-picker",
+  "components": [
+    {
+      "name": "SwatchPicker",
+      "description": "A row of color swatches picking one decorative tint. Values are keys, which read plainly in a database and survive a re-theme — paint a stored one with `SWATCH_TOKENS[key]`. Clicking the selected swatch again clears it.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Group name for assistive tech"
+        },
+        {
+          "name": "value",
+          "type": "SwatchKey | \"\"",
+          "values": [
+            "",
+            "light-gray",
+            "gray",
+            "brown",
+            "orange",
+            "amber",
+            "green",
+            "teal",
+            "blue",
+            "purple",
+            "pink",
+            "red"
+          ],
+          "required": false,
+          "default": "\"\"",
+          "description": "Selected swatch key; empty = none"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: SwatchKey | \"\") => void",
+          "required": true,
+          "description": "Picked key, or \"\" when the selected swatch is toggled off."
+        },
+        {
+          "name": "size",
+          "type": "SwatchSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Swatch diameter"
+        },
+        {
+          "name": "getSwatchLabel",
+          "type": "(label: string) => string",
+          "required": false,
+          "description": "Rewords each swatch's accessible name"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "Submits the selected key with a form, under this name, through a hidden input."
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Pick, see the key it hands back painted with its token, toggle off by clicking again.",
+      "code": "{\n  render: () => <PickerDemo />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const teal = canvas.getByRole(\"button\", { name: \"Teal\" });\n    await userEvent.click(teal);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Teal\", pressed: true }),\n    ).toBeVisible();\n    await expect(canvas.getByText(\"teal\")).toBeVisible();\n    /* Clicking the selected swatch clears the choice. */\n    await userEvent.click(teal);\n    await expect(canvas.getByText(\"none\")).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Swatch diameter. Larger steps are easier to hit on a touch screen.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {SIZES.map((size) => (\n        <SwatchPicker\n          {...args}\n          key={size}\n          size={size}\n          label={`Swatches ${size}`}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "CustomSwatchLabels",
+      "kind": "example",
+      "description": "`getSwatchLabel` rewrites each swatch's accessible name — for a picker whose colors mean something in your app, or a UI that isn't in English. The hue name is passed in, so the wording stays tied to the color.",
+      "code": "{\n  args: { getSwatchLabel: (label: string) => `${label} label` },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Teal label\" }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "EverySwatchIsNamed",
+      "kind": "behavior",
+      "description": "The group is named; every swatch has a hue name."
+    },
+    {
+      "name": "KeyboardPicks",
+      "kind": "behavior",
+      "description": "Every swatch is a button, so the palette is walkable by Tab and pressed by Enter."
+    },
+    {
+      "name": "SubmitsWithAForm",
+      "kind": "behavior",
+      "description": "Given a `name`, the selected key is submitted with the form."
+    },
+    {
+      "name": "HitAreaIsAtLeast24Pixels",
+      "kind": "behavior",
+      "description": "Below 24px a swatch's hit area still reaches 24px: the dot shrinks with density, the target doesn't. A press just past the drawn edge still picks it."
+    },
+    {
+      "name": "ColorsAndChoiceSurviveForcedColors",
+      "kind": "behavior",
+      "description": "The colors are the content, so forced colors keeps them, and the chosen swatch keeps a ring the others don't have."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the palette starts at the right: the first swatch is rightmost."
+    }
+  ]
+}

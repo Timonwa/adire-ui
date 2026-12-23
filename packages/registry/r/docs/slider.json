@@ -1,0 +1,203 @@
+{
+  "name": "slider",
+  "components": [
+    {
+      "name": "Slider",
+      "description": "One value on a track that fills up to the thumb, such as a volume or an opacity. It's a native range, so the keys, form submission and what a screen reader says come from the browser; the fill is drawn from the value and starts at the end in right to left.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Names the slider"
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Lower bound"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "100",
+          "description": "Upper bound"
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Units per arrow key"
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "description": "The value, when controlled"
+        },
+        {
+          "name": "defaultValue",
+          "type": "number",
+          "required": false,
+          "description": "The starting value, when uncontrolled"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: number) => void",
+          "required": false,
+          "description": "Receives the new value"
+        },
+        {
+          "name": "size",
+          "type": "SliderSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Track, thumb and label ladder"
+        },
+        {
+          "name": "tone",
+          "type": "SliderTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "Fill and thumb color"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "Submits the value under this name"
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "defaultFormatValue",
+          "description": "How the value reads, shown and spoken"
+        },
+        {
+          "name": "hideValue",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Hides the value beside the label"
+        },
+        {
+          "name": "end",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Beside the value, such as a button"
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLInputElement>",
+          "required": false,
+          "description": "Allows getting a ref to the component instance.\nOnce the component unmounts, React will set `ref.current` to `null`\n(or call the ref with `null` if you passed a callback ref)."
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "One value on a track that fills up to the thumb.",
+      "code": "{}"
+    },
+    {
+      "name": "Controlled",
+      "kind": "example",
+      "description": "Controlled by the app, with the value read as a percentage.",
+      "code": "{\n  render: () => <ControlledSlider />,\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Every tone, each filling up to its thumb.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {TONES.map((tone) => (\n        <Slider {...args} key={tone} tone={tone} label={tone} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Every size on the ladder, from the track and thumb to the label.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {SIZES.map((size) => (\n        <Slider {...args} key={size} size={size} label={size} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "WithoutTheValue",
+      "kind": "example",
+      "description": "The value beside the label left out, for a row that shows it elsewhere.",
+      "code": "{\n  args: { hideValue: true },\n}"
+    },
+    {
+      "name": "WithSomethingBesideTheValue",
+      "kind": "example",
+      "description": "Something beside the value, here a button that keeps the depth from changing.",
+      "code": "{\n  args: {\n    end: (\n      <button type=\"button\" aria-pressed=\"false\">\n        Lock\n      </button>\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const lock = canvas.getByRole(\"button\", { name: \"Lock\" });\n    const value = canvasElement\n      .querySelector('[data-slot=\"slider-value\"]')!\n      .getBoundingClientRect();\n    /* After the value in reading order, on the same line above the track. */\n    const box = lock.getBoundingClientRect();\n    if (lock.matches(\":dir(rtl)\")) {\n      await expect(box.right).toBeLessThanOrEqual(value.left);\n    } else {\n      await expect(box.left).toBeGreaterThanOrEqual(value.right);\n    }\n    await expect(box.bottom).toBeLessThanOrEqual(\n      canvas.getByRole(\"slider\").getBoundingClientRect().top + 1,\n    );\n  },\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Disabled: dimmed, and neither the keys nor a press move it.",
+      "code": "{\n  args: { disabled: true },\n}"
+    },
+    {
+      "name": "FillFollowsTheValue",
+      "kind": "behavior",
+      "description": "The fill follows the value, from empty at the start to full at the end. The keys come from the browser's own range; `tests/screen-reader/slider.test.tsx` presses them for real."
+    },
+    {
+      "name": "ReadsTheFormattedValue",
+      "kind": "behavior",
+      "description": "The value a screen reader hears is the formatted one, the same as the one shown."
+    },
+    {
+      "name": "SubmitsWithAForm",
+      "kind": "behavior",
+      "description": "Given a `name`, the value is submitted with the form."
+    },
+    {
+      "name": "FillShowsInForcedColors",
+      "kind": "behavior",
+      "description": "Forced colors would drop the drawn fill, so the range paints itself in system colors: the fill in Highlight, the rest of the track with an edge."
+    },
+    {
+      "name": "HitAreaIsAtLeast24Pixels",
+      "kind": "behavior",
+      "description": "Even at the smallest size the input is 24px tall, so a press just off the track still moves it."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the slider runs from the right: the label sits at the right with the value at the left, and the fill starts at the right."
+    }
+  ]
+}

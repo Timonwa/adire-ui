@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import { buildDocs, DOCS_BUILDS } from "../scripts/build-docs.mjs";
 
 /* What breaks a consumer's `adire add` is invisible locally: a file the manifest names
    but nobody wrote, a dependency that resolves to nothing, an import the manifest never
@@ -205,6 +206,65 @@ describe("the built output is current", () => {
       }
     }
     expect(stale).toEqual([]);
+  });
+});
+
+describe("the MCP server's docs", () => {
+  const { output, unmatchedArgs } = buildDocs();
+
+  it("are current, with none missing or left over", () => {
+    /* The MCP server answers from these, so a stale file tells an AI tool about props that changed. */
+    const problems: string[] = [];
+    for (const [path, content] of output) {
+      if (!existsSync(path)) problems.push(`missing ${path}`);
+      else if (readFileSync(path, "utf8") !== content)
+        problems.push(`stale ${path}`);
+    }
+    for (const { out } of DOCS_BUILDS) {
+      for (const name of existsSync(out) ? readdirSync(out) : []) {
+        if (!output.has(`${out}/${name}`))
+          problems.push(`left over ${out}/${name}`);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it("list every exported component with its props", () => {
+    const missing: string[] = [];
+    for (const item of items) {
+      const names = (item.files ?? [])
+        .filter(
+          (file) =>
+            /\.tsx$/.test(file.path) && !file.path.includes(".stories."),
+        )
+        .flatMap((file) =>
+          [
+            ...readFileSync(file.path, "utf8").matchAll(
+              /^export function ([A-Z]\w*)/gm,
+            ),
+          ].map((match) => match[1]),
+        );
+      if (names.length === 0) continue;
+      const path = `${item.out}/docs/${item.name}.json`;
+      const docs = existsSync(path)
+        ? (JSON.parse(readFileSync(path, "utf8")) as {
+            components?: { name: string; props: unknown[] }[];
+          })
+        : {};
+      for (const name of names) {
+        const found = docs.components?.some(
+          (component) =>
+            component.name === name && Array.isArray(component.props),
+        );
+        if (!found) missing.push(`${item.id}: ${name}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("describe only props that exist", () => {
+    /* An argTypes entry left behind by a renamed prop would describe nothing. */
+    expect(unmatchedArgs).toEqual([]);
   });
 });
 

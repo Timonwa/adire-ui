@@ -1,13 +1,13 @@
 ---
 name: adire-cli
-description: Change Adire's CLI (packages/cli/, the npm package adire) and test it on real app starters. Use when changing init, add, update, remove, theme, list, diff, check or build, or how the CLI detects or edits a project.
+description: Change Adire's CLI (packages/cli/, the npm package adire) and test it on real app starters. Use when changing init, add, update, remove, theme, list, diff, check, mcp or build, or how the CLI detects or edits a project.
 ---
 
 # Change the CLI
 
 The CLI is its own package in `packages/cli/`: TypeScript with no runtime dependencies. `packages/cli/README.md` documents its commands for users.
 
-**Find the code** in `packages/cli/src/`. `index.ts` parses arguments, and each command has a file (`init.ts`, `add.ts`, `update.ts`, `remove.ts`, `theme.ts`, `check.ts`, `build.ts`, and `status.ts` for `list` and `diff`). `contrast.ts` holds the contrast check's pure parts, which the website imports, so it takes no Node imports. `detect.ts` reads the project; `setup.ts` adds Tailwind, React or an import alias. `install.ts` places files, rewrites imports and plans what to keep, replace, merge or delete from the hashes `adire.json` records; `diff.ts` holds the line diff and three-way merge; `stylesheet.ts` and `dark-mode.ts` edit the app's own files. `registry.ts` fetches items, and `config.ts` reads and writes `adire.json`.
+**Find the code** in `packages/cli/src/`. `index.ts` parses arguments, and each command has a file (`init.ts`, `add.ts`, `update.ts`, `remove.ts`, `theme.ts`, `check.ts`, `build.ts`, and `status.ts` for `list` and `diff`). `contrast.ts` holds the contrast check's pure parts, which the website imports, so it takes no Node imports. `detect.ts` reads the project; `setup.ts` adds Tailwind, React or an import alias. `install.ts` places files, rewrites imports and plans what to keep, replace, merge or delete from the hashes `adire.json` records; `diff.ts` holds the line diff and three-way merge; `stylesheet.ts` and `dark-mode.ts` edit the app's own files. `registry.ts` fetches items and their docs, and `config.ts` reads and writes `adire.json`. `mcp.ts` is the MCP server: JSON-RPC over stdio, written by hand to keep the CLI free of dependencies, answering from the registry and the docs `packages/registry/scripts/build-docs.mjs` writes into `r/docs/`; `mcp-config.ts` adds it to an AI tool's project file during `init`. Nothing but protocol messages may go to stdout while it runs.
 
 **Make the change:**
 

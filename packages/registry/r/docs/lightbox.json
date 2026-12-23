@@ -1,0 +1,164 @@
+{
+  "name": "lightbox",
+  "components": [
+    {
+      "name": "Lightbox",
+      "description": "One photo at a time, full screen, with the set to arrow through. Wraps `yet-another-react-lightbox`, which supplies zoom, pinch, swipe, preloading and the focus trap. Adds the library's tokens, so the chrome matches the app, and an index-driven API: pass the index to open on and `undefined` to close, which is what `photo-grid`'s `onPhotoClick` hands over. Arrow keys move, in reading order (Left is next in right-to-left), Escape closes, and focus returns to whatever opened it.",
+      "props": [
+        {
+          "name": "photos",
+          "type": "LightboxPhoto[]",
+          "required": true
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "required": false,
+          "description": "Undefined when closed"
+        },
+        {
+          "name": "onIndexChange",
+          "type": "(index: number) => void",
+          "required": false
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "thumbnails",
+          "type": "boolean",
+          "required": false,
+          "description": "A strip of thumbnails along the foot, for a set worth browsing."
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "description": "Pinch, scroll and double-click to zoom."
+        },
+        {
+          "name": "counter",
+          "type": "boolean",
+          "required": false,
+          "description": "\"3 of 12\" in the corner."
+        },
+        {
+          "name": "labels",
+          "type": "LightboxLabels",
+          "required": false
+        }
+      ],
+      "passesThrough": []
+    },
+    {
+      "name": "LightboxViewer",
+      "description": "Lightbox's viewer, in a file of its own so the library and its styles load only when a photo is first opened, not with every page that has a gallery.",
+      "props": [
+        {
+          "name": "photos",
+          "type": "LightboxPhoto[]",
+          "required": true
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "required": false,
+          "description": "Index of the photo being viewed, or undefined when closed. Driving it by index\nrather than a boolean is what lets a grid open straight onto a chosen photo."
+        },
+        {
+          "name": "onIndexChange",
+          "type": "(index: number) => void",
+          "required": false
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "thumbnails",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "A strip of thumbnails along the foot, for a set worth browsing."
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Pinch, scroll and double-click to zoom."
+        },
+        {
+          "name": "counter",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "\"3 of 12\" in the corner."
+        },
+        {
+          "name": "labels",
+          "type": "LightboxLabels",
+          "required": false,
+          "default": "{}"
+        }
+      ],
+      "passesThrough": []
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Driven by index, not a boolean, which is what lets a grid open straight onto the photo that was clicked rather than always onto the first.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Cloth drying\" }));\n    await waitFor(\n      () =>\n        expect(document.querySelector(\".yarl__container\")).toBeInTheDocument(),\n      FIRST_OPEN,\n    );\n  },\n}"
+    },
+    {
+      "name": "WithThumbnails",
+      "kind": "example",
+      "description": "A strip of thumbnails, for a set worth browsing rather than stepping through.",
+      "code": "{\n  args: { thumbnails: true },\n}"
+    },
+    {
+      "name": "WithoutZoom",
+      "kind": "example",
+      "description": "Zoom off, for photos that carry no detail worth magnifying.",
+      "code": "{\n  args: { zoom: false },\n}"
+    },
+    {
+      "name": "WithoutCounter",
+      "kind": "example",
+      "description": "Without the counter, for a set small enough that position is obvious.",
+      "code": "{\n  args: { counter: false },\n}"
+    },
+    {
+      "name": "WithCaptions",
+      "kind": "example",
+      "description": "Captions ride under the picture.",
+      "code": "{\n  args: {\n    photos: PHOTOS.map((photo, index) => ({\n      ...photo,\n      caption: `Plate ${index + 1} — ${photo.alt}`,\n    })),\n  },\n}"
+    },
+    {
+      "name": "CustomWording",
+      "kind": "example",
+      "description": "Every word the viewer says can be replaced, for a UI that isn't in English.",
+      "code": "{\n  args: {\n    labels: {\n      previous: \"Précédente\",\n      next: \"Suivante\",\n      close: \"Fermer\",\n      lightbox: \"Visionneuse\",\n    },\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Cloth drying\" }));\n    const viewer = await waitFor(() => {\n      const element = document.querySelector<HTMLElement>(\".yarl__root\");\n      expect(element).not.toBeNull();\n      return element as HTMLElement;\n    }, FIRST_OPEN);\n    const inViewer = within(viewer);\n    await expect(\n      inViewer.getByRole(\"button\", { name: \"Précédente\" }),\n    ).toBeInTheDocument();\n    await expect(\n      inViewer.getByRole(\"button\", { name: \"Suivante\" }),\n    ).toBeInTheDocument();\n    await expect(\n      inViewer.getByRole(\"button\", { name: \"Fermer\" }),\n    ).toBeInTheDocument();\n    await expect(inViewer.queryByRole(\"button\", { name: \"Next\" })).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "OpensOnThePhotoThatWasClicked",
+      "kind": "behavior",
+      "description": "Opening reports the index it opened on, so the caller stays the source of truth."
+    },
+    {
+      "name": "KeyboardMovesThroughTheSet",
+      "kind": "behavior",
+      "description": "Arrow keys move through the set, in reading order."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left ArrowLeft goes to the next photo, and Next sits on the left."
+    }
+  ]
+}

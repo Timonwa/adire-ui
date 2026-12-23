@@ -1,0 +1,118 @@
+{
+  "name": "icon-badge",
+  "components": [
+    {
+      "name": "IconBadge",
+      "description": "Tinted tile wrapping an icon — feature lists, stat cards, empty states. Decorative by default (hidden from screen readers); pass `label` when the icon means something on its own.",
+      "props": [
+        {
+          "name": "variant",
+          "type": "IconBadgeVariant",
+          "values": [
+            "solid",
+            "soft",
+            "outline"
+          ],
+          "required": false,
+          "default": "\"soft\"",
+          "description": "How the tile is painted"
+        },
+        {
+          "name": "tone",
+          "type": "IconBadgeTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "Which color family it speaks"
+        },
+        {
+          "name": "size",
+          "type": "IconBadgeSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Tile and icon size together"
+        },
+        {
+          "name": "radius",
+          "type": "IconBadgeRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"lg\"",
+          "description": "Corner rounding"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name; omit when purely decorative"
+        }
+      ],
+      "passesThrough": [
+        "span"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "An icon in a tinted box — for a status or category marker that carries no text of its own.",
+      "code": "{}"
+    },
+    {
+      "name": "VariantsAndTones",
+      "kind": "example",
+      "description": "The full variant × tone matrix.",
+      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {PASSIVE_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"flex\", gap: \"0.75rem\" }}>\n          {TONES.map((tone) => (\n            <IconBadge {...args} key={tone} variant={variant} tone={tone} />\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "The box and the icon inside it scale together.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <IconBadge {...args} key={size} size={size} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "From a square tile to a circle. A circle reads as an avatar, so prefer it when the badge stands for a person.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <IconBadge {...args} key={radius} radius={radius} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "OnlyLabeledIsAnnounced",
+      "kind": "behavior",
+      "description": "Decorative by default — invisible to screen readers unless labeled."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left a badge that leads a line of text sits at the right, before the words."
+    }
+  ]
+}

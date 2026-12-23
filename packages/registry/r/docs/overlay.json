@@ -1,0 +1,74 @@
+{
+  "name": "overlay",
+  "components": [
+    {
+      "name": "Overlay",
+      "description": "Fixed full-viewport scrim behind modals, dialogs, and drawers. Presentation only — the overlay never carries semantics or focus; the dialog on top owns both. Sits on the z-overlay rung so it can never fight other layers.",
+      "props": [
+        {
+          "name": "visible",
+          "type": "boolean",
+          "required": true,
+          "description": "Controls render"
+        },
+        {
+          "name": "blur",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Backdrop blur behind the scrim"
+        },
+        {
+          "name": "opacity",
+          "type": "OverlayOpacity",
+          "values": [
+            "light",
+            "medium",
+            "dark"
+          ],
+          "required": false,
+          "default": "\"medium\"",
+          "description": "Scrim strength over the theme's --overlay color"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A scrim over the page: dims, blurs, and carries no semantics of its own.",
+      "code": "{}"
+    },
+    {
+      "name": "Opacities",
+      "kind": "example",
+      "description": "All three scrim strengths.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gridTemplateColumns: \"repeat(3, 1fr)\" }}>\n      {([\"light\", \"medium\", \"dark\"] as const).map((opacity) => (\n        <div\n          key={opacity}\n          style={{ position: \"relative\", height: \"10rem\", overflow: \"hidden\" }}\n        >\n          <div style={{ padding: \"1rem\" }}>\n            <strong>{opacity}</strong>\n            <p>Content behind the scrim.</p>\n          </div>\n          {/* Contained for the demo — real overlays are viewport-fixed. */}\n          <Overlay {...args} opacity={opacity} className=\"absolute\" />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Hidden",
+      "kind": "example",
+      "description": "visible=false renders nothing at all.",
+      "code": "{\n  args: { visible: false },\n  play: async ({ canvasElement }) => {\n    await expect(\n      canvasElement.querySelector('[role=\"presentation\"]'),\n    ).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "NotAnnounced",
+      "kind": "behavior",
+      "description": "The scrim is presentational: it dims the page without becoming a thing a screen reader has to walk past. Whatever it covers is made unreachable by the dialog or drawer above it, not by the overlay."
+    },
+    {
+      "name": "ClickToDismiss",
+      "kind": "behavior",
+      "description": "Click-to-dismiss — the standard pairing with modals and drawers."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left the page behind the scrim starts at the right; the scrim has no side."
+    }
+  ]
+}

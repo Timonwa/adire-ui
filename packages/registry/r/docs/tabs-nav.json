@@ -1,0 +1,149 @@
+{
+  "name": "tabs-nav",
+  "components": [
+    {
+      "name": "TabsNav",
+      "description": "Tabs that navigate: same strip as tabs, but a nav landmark of links with `aria-current=\"page\"` instead of the ARIA tabs pattern. A link that changes the route is navigation, and role=\"tab\" would promise a panel that never appears. Needs no client boundary, so it can sit in a server layout.",
+      "props": [
+        {
+          "name": "items",
+          "type": "TabsNavItem[]",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name for the landmark"
+        },
+        {
+          "name": "current",
+          "type": "string",
+          "required": true,
+          "description": "value of the open route"
+        },
+        {
+          "name": "linkAs",
+          "type": "ElementType",
+          "required": false,
+          "description": "Router link component"
+        },
+        {
+          "name": "tone",
+          "type": "TabsTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "Color of the current tab and its indicator"
+        },
+        {
+          "name": "size",
+          "type": "TabsSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "orientation",
+          "type": "TabsOrientation",
+          "values": [
+            "vertical",
+            "horizontal"
+          ],
+          "required": false,
+          "default": "\"horizontal\""
+        },
+        {
+          "name": "fullWidth",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Tabs share the full width evenly instead of hugging their labels."
+        }
+      ],
+      "passesThrough": [
+        "nav"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Links in a nav landmark, not the ARIA tabs pattern — selecting one changes the route, so there is no panel for role=\"tab\" to promise.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const nav = canvas.getByRole(\"navigation\", { name: \"Palette sections\" });\n    await expect(within(nav).getAllByRole(\"link\")).toHaveLength(4);\n    await expect(canvas.queryByRole(\"tablist\")).toBeNull();\n    await expect(canvas.queryAllByRole(\"tab\")).toHaveLength(0);\n    await expect(\n      canvas.getByRole(\"link\", { name: \"Swatches\" }),\n    ).toHaveAttribute(\"aria-current\", \"page\");\n  },\n}"
+    },
+    {
+      "name": "WithDisabledItem",
+      "kind": "example",
+      "description": "A disabled entry is read as a disabled link, so a screen reader still learns it exists, but it has no address, takes no tab stop and does nothing when pressed.",
+      "code": "{\n  args: {\n    items: ITEMS.slice(0, 4).map((item, index) =>\n      index === 3 ? { ...item, disabled: true } : item,\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getAllByRole(\"link\")).toHaveLength(4);\n    const disabled = canvas.getByRole(\"link\", { name: \"Settings\" });\n    await expect(disabled).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(disabled).not.toHaveAttribute(\"href\");\n    await expect(disabled).not.toHaveAttribute(\"tabindex\");\n    await expect(\n      canvas.getByRole(\"link\", { name: \"Reviewers\" }),\n    ).not.toHaveAttribute(\"aria-disabled\");\n\n    /* No hover fill, which would make it look clickable. Checked on the classes:\n\t\t   a synthetic hover never matches :hover, so the painted color proves nothing. */\n    await expect(disabled?.className).not.toMatch(\n      /(^|\\s)hover:(?!not-disabled:not-aria-disabled:)/,\n    );\n  },\n}"
+    },
+    {
+      "name": "Vertical",
+      "kind": "example",
+      "description": "A column of links, for a settings sidebar.",
+      "code": "{\n  args: { orientation: \"vertical\" },\n}"
+    },
+    {
+      "name": "FullWidth",
+      "kind": "example",
+      "description": "The links share the container's width evenly.",
+      "code": "{\n  args: { fullWidth: true },\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "The color family of the current link and its indicator.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {TONES.map((tone) => (\n        <TabsNav {...args} key={tone} tone={tone} label={`${tone} nav`} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Link padding and text together.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {SIZES.map((size) => (\n        <TabsNav {...args} key={size} size={size} label={`${size} nav`} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "WithBadges",
+      "kind": "example",
+      "description": "A count or status after a link's label, read as part of the link's name.",
+      "code": "{\n  args: { items: BADGED_ITEMS },\n}"
+    },
+    {
+      "name": "CurrentIsMarkedOnce",
+      "kind": "behavior",
+      "description": "Only the open route is marked; every other tab is an ordinary link."
+    },
+    {
+      "name": "KeyboardWalksTheLinks",
+      "kind": "behavior",
+      "description": "Links, not tabs: each takes its own tab stop and Enter follows it. Arrow keys do nothing, since they belong to a tablist — use `tabs` for panels on one page, and this for navigation between routes."
+    },
+    {
+      "name": "BadgeIsReadWithTheName",
+      "kind": "behavior",
+      "description": "The badge joins the link's name with a space, so a screen reader says \"Reviewers 2\"."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left the first link sits at the right, and the row runs leftward."
+    }
+  ]
+}
