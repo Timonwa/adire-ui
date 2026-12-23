@@ -177,6 +177,9 @@ export function InputSelect({
         aria-describedby={describedBy}
         className={cn(
           bareControl,
+          /* The frame shows focus for the pair, so the select also rings itself when the
+             keyboard reaches it: otherwise only the caret's absence says focus moved. */
+          "focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-border-focus",
           "text-text",
           selectAtStart
             ? "border-e border-border-strong"

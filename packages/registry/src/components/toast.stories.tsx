@@ -244,7 +244,10 @@ export const LeavesOnItsOwn: Story = {
   },
 };
 
-/** Closing one toast by keyboard leaves the rest on their timers. */
+/**
+ * Closing one toast by keyboard hands focus to the other, which holds while focus is
+ * on it and leaves on its timer once focus moves on.
+ */
 export const OthersLeaveAfterOneIsClosed: Story = {
   args: { toasts: undefined, onDismiss: undefined, duration: 600 },
   render: function Render(args) {
@@ -265,7 +268,13 @@ export const OthersLeaveAfterOneIsClosed: Story = {
     firstClose.focus();
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(canvas.getAllByRole("status")).toHaveLength(1));
-    /* The focused button went with its toast, so nothing holds the other's timer now. */
+    const otherClose = canvas.getByRole("button", { name: "Close" });
+    await expect(otherClose).toHaveFocus();
+    /* Well past the duration: focus on it holds its timer. */
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    await expect(canvas.getByText("Swatch updated")).toBeVisible();
+    /* Once focus leaves the stack, nothing holds the timer. */
+    otherClose.blur();
     await waitFor(() => expect(canvas.queryByRole("status")).toBeNull(), {
       timeout: 3000,
     });
@@ -304,16 +313,17 @@ export const NextLeavesAfterTheLastIsClosed: Story = {
    ────────────────────────────────────────────────────────────────────────── */
 
 /**
- * A named region that is polite, holding a `status` per toast — never `alert`, which
- * interrupts whatever a screen reader is mid-sentence on. Something that must
- * interrupt belongs in the page beside what failed, not in a corner that leaves.
+ * A named region holding a `status` per toast, never `alert`, which interrupts whatever
+ * a screen reader is mid-sentence on. Something that must interrupt belongs in the page
+ * beside what failed, not in a corner that leaves. The region itself isn't live, so no
+ * toast is announced twice.
  */
 export const AnnouncedPolitely: Story = {
   args: { duration: 0 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const region = canvas.getByRole("region", { name: "Notifications" });
-    await expect(region).toHaveAttribute("aria-live", "polite");
+    await expect(region).not.toHaveAttribute("aria-live");
     await expect(within(region).getAllByRole("status")).toHaveLength(2);
     await expect(canvas.queryByRole("alert")).toBeNull();
   },
@@ -376,5 +386,117 @@ export const LeavesWithoutAnAnimation: Story = {
     await waitFor(() => expect(canvas.queryByText("Swatch saved")).toBeNull(), {
       timeout: 3000,
     });
+  },
+};
+
+/* Records every change under `root` from now on. A region whose text changed after it
+   was inserted got its words late, as screen readers need; one inserted already full
+   shows no change inside it. */
+function watchChanges(root: Element) {
+  const records: MutationRecord[] = [];
+  const observer = new MutationObserver((list) => records.push(...list));
+  observer.observe(root, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+  return (region: Element) => {
+    records.push(...observer.takeRecords());
+    observer.disconnect();
+    return records.some(
+      (record) => record.target === region || region.contains(record.target),
+    );
+  };
+}
+
+/**
+ * Each toast's status mounts empty and its words arrive one commit later, so screen
+ * readers announce them; its close button isn't part of what is read.
+ */
+export const WordsArriveAfterTheToast: Story = {
+  args: { toasts: undefined, onDismiss: undefined, duration: 0 },
+  render: function Render(args) {
+    useEffect(() => () => toast.dismiss(), []);
+    return (
+      <div style={{ padding: "1rem" }}>
+        <Button onClick={() => toast({ title: "Palette published" })}>
+          Publish palette
+        </Button>
+        <Toaster {...args} />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const changedInside = watchChanges(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Publish palette" }),
+    );
+    const status = await canvas.findByRole("status");
+    await waitFor(() => expect(status).toHaveTextContent("Palette published"));
+    const words = status.querySelector(
+      '[data-slot="toast-title"]',
+    )!.parentElement!;
+    await expect(changedInside(words)).toBe(true);
+  },
+};
+
+/**
+ * Closing a toast by keyboard moves focus to the next toast's close button, and closing
+ * the last returns it to where it was before the stack, never to the page.
+ */
+export const ClosingKeepsFocus: Story = {
+  args: { toasts: undefined, onDismiss: undefined, duration: 0 },
+  render: function Render(args) {
+    useEffect(() => () => toast.dismiss(), []);
+    return (
+      <div style={{ padding: "1rem" }}>
+        <Button
+          onClick={() => {
+            toast({ id: "first", title: "Draft saved" });
+            toast({ id: "second", title: "Swatch updated" });
+          }}
+        >
+          Save swatches
+        </Button>
+        <Toaster {...args} />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const opener = canvas.getByRole("button", { name: "Save swatches" });
+    await userEvent.click(opener);
+    await waitFor(() =>
+      expect(canvas.getAllByRole("button", { name: "Close" })).toHaveLength(2),
+    );
+    await userEvent.tab();
+    const [firstClose] = canvas.getAllByRole("button", { name: "Close" });
+    await expect(firstClose).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(canvas.queryByText("Draft saved")).toBeNull());
+    await expect(canvas.getByRole("button", { name: "Close" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(canvas.queryByRole("status")).toBeNull());
+    await expect(opener).toHaveFocus();
+  },
+};
+
+/** In right-to-left `bottom-end` sits at the left of the screen, with the close button at each toast's left. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { duration: 0, toasts: SAMPLE.slice(0, 1) },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Notifications" });
+    const box = region.getBoundingClientRect();
+    const viewport = canvasElement.ownerDocument.documentElement.clientWidth;
+    await expect(box.left).toBeLessThan(viewport - box.right);
+    const title = canvas.getByText("Palette published").getBoundingClientRect();
+    const close = canvas
+      .getByRole("button", { name: "Close" })
+      .getBoundingClientRect();
+    await expect(close.right).toBeLessThanOrEqual(title.left);
   },
 };

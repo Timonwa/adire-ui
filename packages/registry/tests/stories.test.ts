@@ -174,4 +174,21 @@ describe("the accessibility section", () => {
     }
     expect(above).toEqual([]);
   });
+
+  /* Every story already runs in the rtl pass; this story is where a component proves
+     what mirrors, from element positions and keys, rather than only that it renders. */
+  it("has a RightToLeft story below the divider", () => {
+    const wrong: string[] = [];
+    for (const path of files) {
+      const src = read(path);
+      const story = src.search(/export const RightToLeft: Story = \{/);
+      const divider = src.search(/\/\*\s*─{2,}/);
+      if (story === -1) wrong.push(`${path}: no RightToLeft story`);
+      else if (divider === -1 || story < divider)
+        wrong.push(`${path}: RightToLeft is above the divider`);
+      else if (!/globals:\s*\{[^}]*dir:\s*"rtl"/.test(src.slice(story)))
+        wrong.push(`${path}: RightToLeft doesn't set globals: { dir: "rtl" }`);
+    }
+    expect(wrong).toEqual([]);
+  });
 });

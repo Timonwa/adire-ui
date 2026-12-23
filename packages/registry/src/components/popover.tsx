@@ -17,6 +17,7 @@ import {
   FOCUS_RING,
   PANEL,
   RADII,
+  TARGET_FLOOR,
   TEXT,
   type Radius,
   type Size,
@@ -155,7 +156,10 @@ export function Popover({
         aria-label={label}
         tabIndex={-1}
         className={cn(
-          cn("absolute m-0", PANEL),
+          /* inset-auto clears the popover's own `inset: 0`, whose leftover `right: 0`
+             beats the placed `left` in right-to-left. The cap keeps a wide step on a
+             320px screen (1.4.10), inside the 8px the placement keeps from each edge. */
+          cn("absolute inset-auto m-0 max-w-[calc(100vw-1rem)]", PANEL),
           FOCUS_RING,
           sizes.panel,
           TEXT[size],
@@ -178,6 +182,8 @@ export function Popover({
               tone="neutral"
               size={sizes.close}
               onClick={close}
+              /* `xs` falls under 24px below the Compact density (2.5.8). */
+              className={TARGET_FLOOR}
             >
               <svg
                 viewBox="0 0 24 24"

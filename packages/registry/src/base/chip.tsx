@@ -4,6 +4,7 @@ import {
   DISABLED,
   FOCUS_RING,
   RADII,
+  TARGET_FLOOR,
   type Radius,
   type Size,
   type Tone,
@@ -64,6 +65,12 @@ export function Chip({
       aria-pressed={selected}
       className={cn(
         "inline-flex items-center justify-center whitespace-nowrap border font-medium transition-colors",
+        /* xs is 21px tall on Compact; the floor holds the hit area at 24px (2.5.8). */
+        TARGET_FLOOR,
+        /* forced-colors drops the tone's fill; borrow the system selection. Without
+           forced-color-adjust: none the browser paints a Canvas backplate behind the
+           HighlightText words, and they vanish. */
+        "aria-pressed:forced-colors:border-[Highlight] aria-pressed:forced-colors:bg-[Highlight] aria-pressed:forced-colors:text-[HighlightText] aria-pressed:forced-colors:forced-color-adjust-none forced-colors:focus-visible:outline-[CanvasText]",
         FOCUS_RING,
         DISABLED,
         RADII[radius],

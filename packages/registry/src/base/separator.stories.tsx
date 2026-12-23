@@ -92,3 +92,61 @@ export const Decorative: Story = {
     await expect(canvas.queryByRole("separator")).not.toBeInTheDocument();
   },
 };
+
+/**
+ * A separator's content is presentational, so a label with markup in it would be lost;
+ * the divider takes its name from the label on screen instead.
+ */
+export const RichLabelNamesIt: Story = {
+  args: {
+    label: (
+      <>
+        <strong>Or</strong> pay at the market
+      </>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("separator", { name: "Or pay at the market" }),
+    ).toBeVisible();
+  },
+};
+
+/**
+ * Forced colors drops background colors, and the line is one, so it takes the system
+ * text color there instead of vanishing into the page.
+ */
+export const LineShowsInForcedColors: Story = {
+  args: { decorative: false },
+  play: async ({ canvasElement }) => {
+    const line = within(canvasElement).getByRole("separator");
+    await expect(line.getBoundingClientRect().height).toBeGreaterThan(0);
+    if (!window.matchMedia("(forced-colors: active)").matches) return;
+    /* A probe painted Canvas gives the page color the line must differ from. */
+    const probe = document.createElement("div");
+    probe.style.backgroundColor = "Canvas";
+    canvasElement.append(probe);
+    const page = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    await expect(getComputedStyle(line).backgroundColor).not.toBe(page);
+  },
+};
+
+/** In right to left the text around the rule starts at the right, and the rule spans the width. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { label: "OR" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const paragraph = within(canvasElement).getByText(
+      "Sign in with your email and password.",
+    );
+    const range = document.createRange();
+    range.selectNodeContents(paragraph);
+    const words = range.getBoundingClientRect();
+    const box = paragraph.getBoundingClientRect();
+    await expect(Math.abs(words.right - box.right)).toBeLessThan(1);
+    await expect(words.left).toBeGreaterThan(box.left);
+  },
+};

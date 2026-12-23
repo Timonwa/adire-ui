@@ -72,6 +72,8 @@ export interface Paging<Item> {
   visible: Item[];
   /** Local paging only; a cursor-paged host writes its own range line. */
   rangeLabel?: string;
+  /** The range, said once the reader has moved to another page or page size. */
+  announcement: ReactNode;
   navigate: (direction: CursorDirection) => void;
   setPerPage: (perPage: number) => void;
 }
@@ -93,10 +95,17 @@ export function usePaging<Item>(
     onRowsPerPageChange,
     page,
     totalRows,
+    rangeLabel,
   }: PagingProps,
 ): Paging<Item> {
   const [ownPage, setOwnPage] = useState(1);
   const [ownPerPage, setOwnPerPage] = useState(rowsPerPage);
+  /* Where the reader asked to move from, until the new items arrive. */
+  const [move, setMove] = useState<{
+    first: Item | undefined;
+    perPage: number;
+  }>();
+  const [announcement, setAnnouncement] = useState<ReactNode>("");
 
   const controlled =
     hasPreviousPage !== undefined ||
@@ -105,26 +114,51 @@ export function usePaging<Item>(
     pageHref !== undefined;
   const perPage = onRowsPerPageChange ? rowsPerPage : ownPerPage;
 
-  if (controlled) {
-    return {
-      hasPrevious: hasPreviousPage ?? false,
-      hasNext: hasNextPage ?? false,
-      perPage,
-      visible: items,
-      rangeLabel:
-        page !== undefined && totalRows !== undefined
-          ? describeRows(page, perPage, totalRows)
-          : undefined,
-      navigate: (direction) => onNavigate?.(direction),
-      setPerPage: (next) => onRowsPerPageChange?.(next),
-    };
-  }
-
   const total = items.length;
   const pageCount = Math.max(1, Math.ceil(total / Math.max(perPage, 1)));
   /* A filter that shrinks the list can leave the page past the end, and an empty
      table with "page 7 of 3" under it is a bug the reader cannot fix. */
   const current = clampNumber(ownPage, { min: 1, max: pageCount });
+
+  const visible = controlled
+    ? items
+    : items.slice((current - 1) * perPage, current * perPage);
+  const range = !controlled
+    ? describeRows(current, perPage, total)
+    : page !== undefined && totalRows !== undefined
+      ? describeRows(page, perPage, totalRows)
+      : undefined;
+
+  /* Announced when the items change, not when the request is made: a cursor host
+     fetches before its rows arrive, and the range should be said once they have (4.1.3).
+     With no range line there is nothing to say; the busy label covers the wait. */
+  const first = visible[0];
+  if (move && (move.first !== first || move.perPage !== perPage)) {
+    setMove(undefined);
+    setAnnouncement(
+      rangeLabel === false ? (range ?? "") : (rangeLabel ?? range ?? ""),
+    );
+  }
+  const remember = () => setMove({ first, perPage });
+
+  if (controlled) {
+    return {
+      hasPrevious: hasPreviousPage ?? false,
+      hasNext: hasNextPage ?? false,
+      perPage,
+      visible,
+      rangeLabel: range,
+      announcement,
+      navigate: (direction) => {
+        remember();
+        onNavigate?.(direction);
+      },
+      setPerPage: (next) => {
+        remember();
+        onRowsPerPageChange?.(next);
+      },
+    };
+  }
 
   const targets: Record<CursorDirection, number> = {
     first: 1,
@@ -137,10 +171,15 @@ export function usePaging<Item>(
     hasPrevious: current > 1,
     hasNext: current < pageCount,
     perPage,
-    visible: items.slice((current - 1) * perPage, current * perPage),
-    rangeLabel: describeRows(current, perPage, total),
-    navigate: (direction) => setOwnPage(targets[direction]),
+    visible,
+    rangeLabel: range,
+    announcement,
+    navigate: (direction) => {
+      remember();
+      setOwnPage(targets[direction]);
+    },
     setPerPage: (next) => {
+      remember();
       setOwnPerPage(next);
       /* Page four of a ten-a-page list is off the end at fifty a page. */
       setOwnPage(1);

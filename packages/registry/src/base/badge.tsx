@@ -60,7 +60,8 @@ export function Badge({
         <span
           data-slot="badge-indicator"
           aria-hidden="true"
-          className="size-1.5 shrink-0 rounded-full bg-current"
+          /* forced-colors drops background colors, which would erase the dot. */
+          className="size-1.5 shrink-0 rounded-full bg-current forced-colors:bg-[CanvasText]"
         />
       )}
       {children}

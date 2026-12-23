@@ -304,3 +304,29 @@ export const RefReachesTheButton: Story = {
     await expect(buttonRef.current).toBe(canvas.getByRole("button"));
   },
 };
+
+/** In right to left the start icon sits right of the label and the end icon left of it. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  render: (args) => (
+    <Button {...args} start={<PlusIcon />} end={<ChevronIcon />}>
+      New pattern
+    </Button>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const button = within(canvasElement).getByRole("button", {
+      name: "New pattern",
+    });
+    const [start, end] = [...button.querySelectorAll("svg")].map((icon) =>
+      icon.getBoundingClientRect(),
+    );
+    const label = document.createRange();
+    label.selectNodeContents(
+      [...button.childNodes].find((node) => node.nodeType === Node.TEXT_NODE)!,
+    );
+    const text = label.getBoundingClientRect();
+    await expect(start!.left).toBeGreaterThanOrEqual(text.right);
+    await expect(end!.right).toBeLessThanOrEqual(text.left);
+  },
+};

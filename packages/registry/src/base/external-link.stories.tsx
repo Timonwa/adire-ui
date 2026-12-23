@@ -94,3 +94,22 @@ export const KeyboardReaches: Story = {
     await expect(canvas.getAllByRole("link")[0]).toHaveFocus();
   },
 };
+
+/**
+ * In right-to-left the arrow trails at the left of the text and flips to point up and
+ * left, outward in the reading direction, as platform icon sets mirror it.
+ */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const link = within(canvasElement).getByRole("link");
+    const icon = link.querySelector('[data-slot="external-link-icon"]')!;
+    const text = document.createRange();
+    text.selectNodeContents(link.firstChild!);
+    await expect(icon.getBoundingClientRect().right).toBeLessThanOrEqual(
+      text.getBoundingClientRect().left,
+    );
+    await expect(getComputedStyle(icon).scale).toMatch(/^-1\b/);
+  },
+};

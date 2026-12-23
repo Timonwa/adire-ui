@@ -313,3 +313,46 @@ export const SystemNotOnOffer: Story = {
     await expect(toggle).not.toHaveAccessibleName(/System/);
   },
 };
+
+/**
+ * A press on the button says the new mode through a polite status region that was on
+ * the page from the start, since a changed name isn't read on its own (4.1.3).
+ */
+export const ButtonAnnouncesTheNewMode: Story = {
+  args: { variant: "button", modes: ["light", "dark"] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const status = canvas.getByRole("status");
+    /* Silent until pressed, so nothing is read when the page loads. */
+    await expect(status).toBeEmptyDOMElement();
+    const toggle = canvas.getByRole("button");
+    const [, next] = toggle.ariaLabel!.match(/Switch to (\w+)$/)!;
+    await userEvent.click(toggle);
+    await expect(status).toHaveTextContent(`Theme: ${next}`);
+    await expect(toggle).toHaveFocus();
+  },
+};
+
+/**
+ * In right to left the first option sits at the right and the icons don't flip. The
+ * arrow keys are the native radios' own, which the browser reverses.
+ */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { mode: "light", onModeChange: fn() },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const [light, dark, system] = ["Light", "Dark", "System"].map((name) => {
+      const radio = canvas.getByRole("radio", { name });
+      return canvasElement
+        .querySelector(`label[for="${radio.id}"]`)!
+        .getBoundingClientRect();
+    });
+    await expect(light!.left).toBeGreaterThanOrEqual(dark!.right - 1);
+    await expect(dark!.left).toBeGreaterThanOrEqual(system!.right - 1);
+    for (const icon of canvasElement.querySelectorAll("svg")) {
+      await expect(getComputedStyle(icon).transform).toBe("none");
+    }
+  },
+};

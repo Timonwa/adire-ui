@@ -424,6 +424,9 @@ export const MustBeAnswered: Story = {
     await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(dialog).toBeVisible());
+    /* Real Escape, pressed twice, was checked separately: Chrome closes a dialog on
+		   the second press unless close requests are off. */
+    await expect(dialog).toHaveAttribute("closedby", "none");
   },
 };
 
@@ -436,9 +439,17 @@ export const Confirming: Story = {
     const dialog = await canvas.findByRole("dialog");
 
     /* Every way out is shut while the action runs: dismissing mid-flight would
-		   abandon work the caller has already started. */
-    await expect(canvas.getByRole("button", { name: "Cancel" })).toBeDisabled();
-    await expect(canvas.getByRole("button", { name: "Close" })).toBeDisabled();
+		   abandon work the caller has already started. aria-disabled, not disabled, so
+		   either keeps focus if it had it when the work began. */
+    const cancel = canvas.getByRole("button", { name: "Cancel" });
+    const close = canvas.getByRole("button", { name: "Close" });
+    await expect(cancel).toHaveAttribute("aria-disabled", "true");
+    await expect(close).toHaveAttribute("aria-disabled", "true");
+    await expect(cancel).toBeEnabled();
+    await userEvent.click(cancel);
+    await userEvent.click(close);
+    /* No close request reaches it: Chrome would close on a second Escape otherwise. */
+    await expect(dialog).toHaveAttribute("closedby", "none");
 
     /* Escape leaves it standing, and so does a click on the backdrop — which is the
 		   dialog element itself, since the backdrop is not an element of its own. */
@@ -486,6 +497,8 @@ export const FocusStartsOnTheSafeAnswer: Story = {
     await waitFor(() =>
       expect(canvas.getByRole("button", { name: "Cancel" })).toHaveFocus(),
     );
+    /* Dismissible, so Escape is the platform's as usual. */
+    await expect(canvas.getByRole("dialog")).not.toHaveAttribute("closedby");
   },
 };
 
@@ -569,5 +582,35 @@ export const RefReachesTheDialog: Story = {
   play: async () => {
     await waitFor(() => expect(dialogRef.current?.open).toBe(true));
     await expect(dialogRef.current?.tagName).toBe("DIALOG");
+  },
+};
+
+/** In right-to-left the close button sits at the panel's left, and the answers at its left end. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+    const dialog = await canvas.findByRole("dialog");
+    await waitFor(() => expect(dialog).toBeVisible());
+    const middle = (element: Element) => {
+      const box = element.getBoundingClientRect();
+      return box.left + box.width / 2;
+    };
+    const panel = middle(dialog);
+    const title = canvas.getByRole("heading").getBoundingClientRect();
+    const close = canvas.getByRole("button", { name: "Close" });
+    await expect(middle(close)).toBeLessThan(panel);
+    await expect(close.getBoundingClientRect().right).toBeLessThanOrEqual(
+      title.left,
+    );
+    /* The footer packs to the end: Cancel comes first, so it sits right of the confirm. */
+    await expect(
+      middle(canvas.getByRole("button", { name: "Publish palette" })),
+    ).toBeLessThan(middle(canvas.getByRole("button", { name: "Cancel" })));
+    await expect(
+      middle(canvas.getByRole("button", { name: "Cancel" })),
+    ).toBeLessThan(panel);
   },
 };

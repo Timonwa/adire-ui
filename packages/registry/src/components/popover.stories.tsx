@@ -455,3 +455,91 @@ export const TriggerKeepsItsOwnClick: Story = {
     await expect(onTriggerClick).toHaveBeenCalledOnce();
   },
 };
+
+/**
+ * However wide its step, the panel stays inside a narrow screen, short of each edge by
+ * the 8px the placement keeps, so at 320px nothing scrolls sideways (1.4.10).
+ */
+export const FitsANarrowScreen: Story = {
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <Popover {...args} size="3xl" open={open} onOpenChange={setOpen}>
+        <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+      </Popover>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+    const panel = canvas.getByRole("group", { name: "Filter palettes" });
+    await waitFor(() => expect(panel).toBeVisible());
+    const viewport = document.documentElement.clientWidth;
+    await expect(getComputedStyle(panel).maxWidth).toBe(
+      `${window.innerWidth - 16}px`,
+    );
+    await expect(panel.getBoundingClientRect().width).toBeLessThanOrEqual(
+      viewport - 16,
+    );
+  },
+};
+
+/**
+ * In right-to-left a start-aligned panel meets its trigger's right edge, and
+ * `side="start"` opens to the trigger's right.
+ */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  render: function Render(args) {
+    const [openSide, setOpenSide] = useState<AnchorSide | null>(null);
+    return (
+      <div style={{ display: "flex", gap: "8rem", padding: "0 20rem" }}>
+        {(["bottom", "start"] as const).map((side) => (
+          <Popover
+            {...args}
+            key={side}
+            side={side}
+            label={`Filter to the ${side}`}
+            open={openSide === side}
+            onOpenChange={(next) => setOpenSide(next ? side : null)}
+            trigger={
+              <Button variant="outline" tone="neutral">
+                {side}
+              </Button>
+            }
+          >
+            <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+          </Popover>
+        ))}
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const below = canvas.getByRole("button", { name: "bottom" });
+    await userEvent.click(below);
+    const belowPanel = canvas.getByRole("group", {
+      name: "Filter to the bottom",
+    });
+    await waitFor(() =>
+      expect(
+        Math.abs(
+          belowPanel.getBoundingClientRect().right -
+            below.getBoundingClientRect().right,
+        ),
+      ).toBeLessThan(1),
+    );
+    await userEvent.keyboard("{Escape}");
+    const start = canvas.getByRole("button", { name: "start" });
+    await userEvent.click(start);
+    const startPanel = canvas.getByRole("group", {
+      name: "Filter to the start",
+    });
+    await waitFor(() =>
+      expect(startPanel.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+        start.getBoundingClientRect().right,
+      ),
+    );
+  },
+};

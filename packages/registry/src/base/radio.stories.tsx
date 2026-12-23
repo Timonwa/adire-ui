@@ -156,6 +156,34 @@ export const DisabledGroup: Story = {
   },
 };
 
+/**
+ * The group carries the rule and the error, read when a screen reader enters it; the
+ * error marks the group invalid and announces itself when it appears.
+ */
+export const WithDescriptionAndError: Story = {
+  args: {
+    description: "Each session dyes one length of cloth.",
+    error: "Choose a session to book your place.",
+  },
+  render: (args) => (
+    <RadioGroup {...args}>
+      <Radio value="morning" label="Morning" />
+      <Radio value="afternoon" label="Afternoon" />
+    </RadioGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole("group", { name: "Workshop session" });
+    await expect(group).toHaveAccessibleDescription(
+      "Each session dyes one length of cloth. Choose a session to book your place.",
+    );
+    await expect(group).toHaveAttribute("aria-invalid", "true");
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "Choose a session to book your place.",
+    );
+  },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -182,5 +210,55 @@ export const KeyboardMovesWithinTheGroup: Story = {
     const afternoon = canvas.getByRole("radio", { name: "Afternoon" });
     await expect(afternoon).toHaveFocus();
     await expect(afternoon).toBeChecked();
+  },
+};
+
+/**
+ * A radio with no visible label is smaller than 24px at the compact sizes, so a label
+ * around it grows the hit area: a press just outside the dot still selects it.
+ */
+export const HitAreaIsAtLeast24Pixels: Story = {
+  /* Padded, so every point around the dot is on screen for elementFromPoint. */
+  render: (args) => (
+    <div style={{ padding: "1.5rem" }}>
+      <RadioGroup {...args} orientation="horizontal">
+        <Radio value="indigo" aria-label="Indigo" />
+        <Radio value="kola" aria-label="Kola nut brown" />
+      </RadioGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const dot = within(canvasElement).getByRole("radio", { name: "Indigo" });
+    const rect = dot.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    /* 11.5px from the center is inside a 24px square and outside the drawn dot. */
+    for (const [x, y] of [
+      [centerX - 11.5, centerY],
+      [centerX, centerY + 11.5],
+    ] as const) {
+      const hit = document.elementFromPoint(x, y);
+      await expect(hit).toBeInstanceOf(HTMLLabelElement);
+      await expect((hit as HTMLLabelElement).control).toBe(dot);
+    }
+    await userEvent.click(document.elementFromPoint(centerX - 11.5, centerY)!);
+    await expect(dot).toBeChecked();
+  },
+};
+
+/** In right to left each dot sits right of its label, and the first option is rightmost. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { orientation: "horizontal" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const rect = (element: Element) => element.getBoundingClientRect();
+    const morning = rect(canvas.getByRole("radio", { name: "Morning" }));
+    const afternoon = rect(canvas.getByRole("radio", { name: "Afternoon" }));
+    await expect(morning.left).toBeGreaterThanOrEqual(
+      rect(canvas.getByText("Morning")).right,
+    );
+    await expect(morning.left).toBeGreaterThan(afternoon.right);
   },
 };

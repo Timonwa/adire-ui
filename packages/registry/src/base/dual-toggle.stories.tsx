@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { DualToggle } from "@/ui/base/dual-toggle";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
@@ -156,5 +156,142 @@ export const KeyboardMovesSelection: Story = {
     await expect(canvas.getByRole("radio", { name: "Grid" })).toHaveFocus();
     await userEvent.keyboard("{ArrowRight}");
     await expect(canvas.getByText("Selected: list")).toBeVisible();
+  },
+};
+
+/* Which half of its track a toggle's thumb sits in, from element positions. */
+function thumbSide(group: HTMLElement) {
+  const track = group.querySelector('[data-slot="dual-toggle-track"]')!;
+  const thumb = group.querySelector('[data-slot="dual-toggle-thumb"]')!;
+  const middle = (rect: DOMRect) => rect.left + rect.width / 2;
+  return middle(thumb.getBoundingClientRect()) >
+    middle(track.getBoundingClientRect())
+    ? "right"
+    : "left";
+}
+
+/**
+ * The choice reads from the thumb's side, not only from color. Forced colors drops
+ * both fills, so there the thumb takes a system color and the track an outline.
+ */
+export const ChoiceReadsWithoutColor: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "1rem", justifyItems: "start" }}>
+      <DualToggle
+        label="First"
+        options={BILLING}
+        value="grid"
+        onValueChange={fn()}
+      />
+      <DualToggle
+        label="Second"
+        options={BILLING}
+        value="list"
+        onValueChange={fn()}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const first = canvas.getByRole("radiogroup", { name: "First" });
+    const second = canvas.getByRole("radiogroup", { name: "Second" });
+    /* The first option sits at the reading start, so its side follows the direction. */
+    const isRtl = getComputedStyle(first).direction === "rtl";
+    await expect(thumbSide(first)).toBe(isRtl ? "right" : "left");
+    await expect(thumbSide(second)).toBe(isRtl ? "left" : "right");
+    if (!window.matchMedia("(forced-colors: active)").matches) return;
+    for (const group of [first, second]) {
+      const track = getComputedStyle(
+        group.querySelector('[data-slot="dual-toggle-track"]')!,
+      );
+      const thumb = getComputedStyle(
+        group.querySelector('[data-slot="dual-toggle-thumb"]')!,
+      );
+      await expect(track.outlineStyle).toBe("solid");
+      await expect(thumb.backgroundColor).not.toBe(track.backgroundColor);
+    }
+  },
+};
+
+/* Relative luminance of a computed color, read back through a canvas so any color
+   syntax the theme uses (oklch, color-mix) arrives as sRGB. */
+function luminance(color: string) {
+  const context = document.createElement("canvas").getContext("2d")!;
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((value) => {
+    const channel = value / 255;
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+}
+
+function contrast(one: string, two: string) {
+  const [light, dark] = [luminance(one), luminance(two)].sort((a, b) => b - a);
+  return (light! + 0.05) / (dark! + 0.05);
+}
+
+/**
+ * The thumb is what shows the choice, so it holds 3:1 against the track (1.4.11) on
+ * the neutral track and on every tone's fill, in each mode the pass renders.
+ */
+export const ThumbStandsOutFromTheTrack: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
+      <DualToggle
+        label="Neutral"
+        options={BILLING}
+        value="grid"
+        onValueChange={fn()}
+      />
+      {TONES.map((tone) => (
+        <DualToggle
+          key={tone}
+          label={tone}
+          tone={tone}
+          options={BILLING}
+          value="list"
+          onValueChange={fn()}
+        />
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    /* Forced colors paints both with system colors; ChoiceReadsWithoutColor covers it. */
+    if (window.matchMedia("(forced-colors: active)").matches) return;
+    const low = within(canvasElement)
+      .getAllByRole("radiogroup")
+      .map((group) => {
+        const track = group.querySelector('[data-slot="dual-toggle-track"]')!;
+        const thumb = group.querySelector('[data-slot="dual-toggle-thumb"]')!;
+        const ratio = contrast(
+          getComputedStyle(track).backgroundColor,
+          getComputedStyle(thumb).backgroundColor,
+        );
+        return `${group.ariaLabel} ${ratio.toFixed(2)}:1`;
+      })
+      .filter((result) => Number.parseFloat(result.split(" ")[1]!) < 3);
+    await expect(low).toEqual([]);
+  },
+};
+
+/** In right to left the first option sits at the right, and the thumb moves left for the second. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  render: () => <BillingDemo />,
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole("radiogroup", { name: "View" });
+    await expect(
+      canvas.getByText("Grid").getBoundingClientRect().left,
+    ).toBeGreaterThan(canvas.getByText("List").getBoundingClientRect().right);
+    await expect(thumbSide(group)).toBe("right");
+    await userEvent.click(canvas.getByText("List"));
+    await expect(canvas.getByText("Selected: list")).toBeVisible();
+    /* The thumb slides there, so wait for the transition to settle. */
+    await waitFor(() => expect(thumbSide(group)).toBe("left"));
   },
 };

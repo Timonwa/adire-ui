@@ -2,6 +2,7 @@
 
 import type { ElementType, HTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/lib/utils/cn";
+import { keepFocusNearby, useMergedRefs } from "@/lib/utils/refs";
 import { TEXT_DENSE } from "@/lib/utils/scales";
 import { Card, type CardAxes } from "@/ui/components/card";
 import { IconButton } from "@/ui/base/icon-button";
@@ -22,8 +23,6 @@ const SIZES: Record<
 export interface AnnouncementBannerOwnProps extends CardAxes {
   /** Render nothing when false — see the note on persisting a dismissal. */
   open?: boolean;
-  /** Shows the dismiss button. Remembering the choice is the app's job. */
-  onClose?: () => void;
   closeLabel?: string;
   /** Accessible name for the region — translate it. A linking bar is named by its text. */
   label?: string;
@@ -37,9 +36,10 @@ export interface AnnouncementBannerOwnProps extends CardAxes {
 }
 
 /**
- * `href` and `action` are mutually exclusive at the type level: a button inside
- * an anchor is invalid HTML, and a keyboard user cannot reach the inner control
- * predictably. Either the whole bar links, or it carries an action.
+ * `href` excludes `action` and `onClose` at the type level: a control inside an
+ * anchor is invalid HTML, and pressing it would follow the link too. Either the
+ * whole bar links, or it carries an action and a close button; a dismissible bar
+ * that links puts the link in `action`.
  */
 export type AnnouncementBannerProps = AnnouncementBannerOwnProps &
   (
@@ -48,12 +48,18 @@ export type AnnouncementBannerProps = AnnouncementBannerOwnProps &
         href: string;
         linkAs?: ElementType;
         action?: never;
+        onClose?: never;
       }
     | {
         href?: undefined;
         linkAs?: never;
         /** One link or button at the reading end. */
         action?: ReactNode;
+        /**
+         * Shows the dismiss button. Remembering the choice is the app's job; when the
+         * bar goes with focus inside, focus moves to the next control after it.
+         */
+        onClose?: () => void;
       }
   ) &
   Omit<HTMLAttributes<HTMLElement>, "children"> & {
@@ -77,7 +83,6 @@ export type AnnouncementBannerProps = AnnouncementBannerOwnProps &
  */
 export function AnnouncementBanner({
   open = true,
-  onClose,
   closeLabel = "Close announcement",
   label = "Announcement",
   icon,
@@ -91,14 +96,19 @@ export function AnnouncementBanner({
   children,
   ...rest
 }: AnnouncementBannerProps) {
-  if (!open) return null;
-
-  const sizes = SIZES[size];
-  const { href, linkAs, action, ref, ...regionProps } = rest as {
+  const { href, linkAs, action, onClose, ref, ...regionProps } = rest as {
     href?: string;
     linkAs?: ElementType;
     action?: ReactNode;
+    onClose?: () => void;
   } & HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> };
+  /* Called before the early return: a hook can't follow one. */
+  const asideRef = useMergedRefs(keepFocusNearby, ref);
+  if (!open) return null;
+
+  const sizes = SIZES[size];
+  /* Never inside the linking bar, where it would be a control in a link (4.1.2). */
+  const showClose = Boolean(onClose) && href === undefined;
 
   const shell = cn(
     TEXT_DENSE[size],
@@ -129,7 +139,7 @@ export function AnnouncementBanner({
           {action}
         </span>
       )}
-      {onClose && (
+      {showClose && (
         <IconButton
           label={closeLabel}
           onClick={onClose}
@@ -211,7 +221,7 @@ export function AnnouncementBanner({
       aria-label={label}
       className={shell}
       {...regionProps}
-      ref={ref}
+      ref={asideRef}
       style={style}
     >
       {body}

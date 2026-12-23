@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, spyOn, userEvent, within } from "storybook/test";
+import { useState } from "react";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { ErrorState } from "@/ui/components/error-state";
 import { LIVE_LEVELS, RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
@@ -252,7 +253,114 @@ export const CopyingIsAnnounced: Story = {
     if (!box) throw new Error("The copy button has no container");
     const status = within(box).getByRole("status");
     await expect(status).toHaveTextContent("");
+    /* Not inside the panel's own region, so "Copied" is announced once. */
+    await expect(
+      status.parentElement?.closest(
+        '[role="status"], [role="alert"], [aria-live]',
+      ),
+    ).toBeNull();
     await userEvent.click(copyButton);
     await expect(status).toHaveTextContent("Copied");
+  },
+};
+
+/* Records every change under `root` from now on. A region whose text changed after it
+   was inserted got its words late, as screen readers need; one inserted already full
+   shows no change inside it. */
+function watchChanges(root: Element) {
+  const records: MutationRecord[] = [];
+  const observer = new MutationObserver((list) => records.push(...list));
+  observer.observe(root, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+  return (region: Element) => {
+    records.push(...observer.takeRecords());
+    observer.disconnect();
+    return records.some(
+      (record) => record.target === region || region.contains(record.target),
+    );
+  };
+}
+
+const STACK =
+  "TypeError: dye vat 7 reported no indigo (batch 2024-03)\n  at mixBatch (vat.ts:88:11)\n  at dyeCloth (cloth.ts:41:5)";
+
+function FailsOnPress() {
+  const [isFailed, setIsFailed] = useState(false);
+  return (
+    <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
+      <Button onClick={() => setIsFailed(true)}>Load the dye log</Button>
+      {isFailed && (
+        <ErrorState
+          title="The dye log didn't load"
+          onRetry={() => {}}
+          details={STACK}
+        />
+      )}
+    </div>
+  );
+}
+
+/**
+ * Only the title and description are the live region, and they arrive one commit after
+ * it mounts, so screen readers announce the failure without the retry button or the
+ * details.
+ */
+export const OnlyTheWordsAreAnnounced: Story = {
+  render: () => <FailsOnPress />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const changedInside = watchChanges(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Load the dye log" }),
+    );
+    /* The panel's own status; the details hold the copy button's. */
+    await waitFor(() =>
+      expect(canvas.getAllByRole("status")[0]).toHaveTextContent(
+        "The dye log didn't load",
+      ),
+    );
+    const status = canvas.getAllByRole("status")[0]!;
+    await expect(changedInside(status)).toBe(true);
+    await expect(within(status).queryByRole("button")).toBeNull();
+    await expect(status).not.toHaveTextContent("Error details");
+  },
+};
+
+/**
+ * The details box is a named stop in the tab order, so a long stack scrolls by keyboard
+ * as well as by pointer, with a visible focus ring.
+ */
+export const DetailsScrollByKeyboard: Story = {
+  args: { details: STACK.repeat(6) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("Error details"));
+    await userEvent.tab();
+    const box = canvas.getByRole("region", { name: "Error details" });
+    await expect(box).toHaveFocus();
+    await expect(box.scrollHeight).toBeGreaterThan(box.clientHeight);
+    await expect(getComputedStyle(box).outlineStyle).toBe("solid");
+  },
+};
+
+/** In right-to-left the copy button sits at the left of the details box, its end. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { details: STACK },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("Error details"));
+    const box = canvas
+      .getByRole("region", { name: "Error details" })
+      .getBoundingClientRect();
+    const copy = canvas
+      .getByRole("button", { name: "Copy" })
+      .getBoundingClientRect();
+    await expect(copy.left - box.left).toBeLessThan(box.right - copy.right);
+    await expect(copy.right).toBeLessThan(box.left + box.width / 2);
   },
 };

@@ -2,9 +2,11 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { keepFocusNearby, useMergedRefs } from "@/lib/utils/refs";
 import {
   LABEL_TONES,
   RADII,
+  TARGET_FLOOR,
   type Radius,
   type Size,
   type Tone,
@@ -34,7 +36,11 @@ export interface TagProps extends ComponentProps<"span"> {
   radius?: TagRadius;
   /** Leading content — an icon or avatar. */
   start?: ReactNode;
-  /** Passing this renders a remove button; the tag stays a label either way. */
+  /**
+   * Passing this renders a remove button; the tag stays a label either way. Removing
+   * the tag is the caller's to do; when it goes with focus inside, focus moves to the
+   * next control after it, or the one before.
+   */
   onRemove?: () => void;
   /** Accessible name for the remove button; the tag text is appended. */
   removeLabel?: string;
@@ -61,12 +67,15 @@ export function Tag({
   name,
   className,
   children,
+  ref,
   ...props
 }: TagProps) {
   const sizes = SIZES[size];
+  const mergedRef = useMergedRefs(keepFocusNearby, ref);
 
   return (
     <span
+      ref={mergedRef}
       data-slot="tag"
       className={cn(
         "inline-flex max-w-full items-center whitespace-nowrap font-medium",
@@ -95,8 +104,9 @@ export function Tag({
           /* The tag text joins the name, so a row of removes stays distinguishable. */
           aria-label={`${removeLabel} ${name ?? (typeof children === "string" ? children : "")}`.trim()}
           className={cn(
-            /* box-content + padding pushes the hit area to 24px without
-						   growing the glyph (WCAG 2.5.8 target size). */
+            /* Padding gives the glyph room to sit in; TARGET_FLOOR keeps the hit area
+               24px at any density, where the padding alone is 21px on Compact (2.5.8). */
+            TARGET_FLOOR,
             "-me-1.5 box-content flex shrink-0 items-center justify-center rounded-full p-1.5 opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current",
             sizes.close,
           )}

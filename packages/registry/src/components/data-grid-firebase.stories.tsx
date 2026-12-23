@@ -13,6 +13,9 @@ import { Skeleton } from "@/ui/base/skeleton";
 import { GAPS } from "@/lib/utils/scales";
 import { PAGINATION_VARIANTS } from "@/ui/components/pagination-firebase";
 
+/* The visible range line; the busy layer's live region says the same words after a move. */
+const COUNT_LINE = '[data-slot="page-bar-count"]';
+
 interface Palette {
   id: string;
   name: string;
@@ -262,11 +265,15 @@ export const Paginated: Story = {
   args: { rowsPerPage: 2 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("1\u20132 of 5")).toBeVisible();
+    await expect(
+      canvas.getByText("1\u20132 of 5", { selector: COUNT_LINE }),
+    ).toBeVisible();
     const next = canvas.getByRole("button", { name: "Next page" });
     await userEvent.click(next);
     await userEvent.click(next);
-    await expect(canvas.getByText("5\u20135 of 5")).toBeVisible();
+    await expect(
+      canvas.getByText("5\u20135 of 5", { selector: COUNT_LINE }),
+    ).toBeVisible();
   },
 };
 
@@ -323,11 +330,15 @@ export const ServerPagedByCursor: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("3\u20134 of 5")).toBeVisible();
+    await expect(
+      canvas.getByText("3\u20134 of 5", { selector: COUNT_LINE }),
+    ).toBeVisible();
     await userEvent.click(
       canvas.getByRole("button", { name: "Previous page" }),
     );
-    await expect(canvas.getByText("1\u20132 of 5")).toBeVisible();
+    await expect(
+      canvas.getByText("1\u20132 of 5", { selector: COUNT_LINE }),
+    ).toBeVisible();
   },
 };
 
@@ -346,6 +357,22 @@ export const Busy: Story = {
     await expect(
       canvas.getByRole("list", { name: "Orders" }).closest("[inert]"),
     ).not.toBeNull();
+  },
+};
+
+/** The empty state in your own words, for an app that translates its copy. */
+export const EmptyInYourOwnWords: Story = {
+  args: {
+    items: [],
+    emptyLabel: "No palettes yet",
+    emptyDescriptionLabel: "Palettes appear here once the first cloth is dyed.",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("No palettes yet")).toBeVisible();
+    await expect(
+      canvas.getByText("Palettes appear here once the first cloth is dyed."),
+    ).toBeVisible();
   },
 };
 
@@ -380,6 +407,53 @@ export const KeyboardOperatesThePageBar: Story = {
     next.focus();
     await expect(next).toHaveFocus();
     await userEvent.keyboard("{Enter}");
-    await expect(canvas.getByText("3\u20134 of 5")).toBeVisible();
+    await expect(
+      canvas.getByText("3\u20134 of 5", { selector: COUNT_LINE }),
+    ).toBeVisible();
+  },
+};
+
+/**
+ * Moving to another page or page size says which items show now, through a region
+ * that was there, silent, before the move: the cards change with no other word.
+ */
+export const MovingPagesIsAnnounced: Story = {
+  args: { rowsPerPage: 2, rowsPerPageOptions: [2, 5] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvasElement.querySelector<HTMLElement>(
+      'p[aria-live="polite"]',
+    );
+    if (!region) throw new Error("No paging region");
+    await expect(region).toBeEmptyDOMElement();
+    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+    await expect(region).toHaveTextContent("3\u20134 of 5");
+    await userEvent.click(
+      canvas.getByRole("combobox", { name: "Items per page" }),
+    );
+    await userEvent.click(canvas.getByRole("option", { name: "5" }));
+    await expect(region).toHaveTextContent("1\u20135 of 5");
+  },
+};
+
+/** In right-to-left the first card sits at the right, and the pages at the left end of the bar. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { rowsPerPage: 2, minItemWidth: "8rem" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const [first, second] = canvas
+      .getAllByRole("listitem")
+      .map((item) => item.getBoundingClientRect());
+    if (!first || !second) throw new Error("Two cards expected");
+    await expect(first.top).toBeCloseTo(second.top, 0);
+    await expect(first.left).toBeGreaterThan(second.right);
+
+    const pages = canvas.getByRole("navigation").getBoundingClientRect();
+    const count = canvasElement
+      .querySelector(COUNT_LINE)!
+      .getBoundingClientRect();
+    await expect(pages.right).toBeLessThanOrEqual(count.left);
   },
 };

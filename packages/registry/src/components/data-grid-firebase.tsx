@@ -62,6 +62,8 @@ export interface DataGridProps<Row>
   empty?: ReactNode;
   /** Replaces the empty state's title. Pass `empty` to replace the panel. */
   emptyLabel?: string;
+  /** Replaces the empty state's description. */
+  emptyDescriptionLabel?: string;
   /**
    * Off for a list the host grows in place — a "load more" or an infinite
    * scroll: every item shows, and there is no page bar.
@@ -89,6 +91,7 @@ export function DataGrid<Row>({
   loadingLabel = "Loading items…",
   empty,
   emptyLabel = "No items to show",
+  emptyDescriptionLabel = "Items appear here once there is data.",
   paged = true,
   rowsPerPage = 12,
   rowsPerPageOptions,
@@ -117,6 +120,7 @@ export function DataGrid<Row>({
     onRowsPerPageChange,
     page,
     totalRows,
+    rangeLabel,
   });
   /* min() caps the track: without it a 16rem minimum overflows a 12rem
 	   container instead of collapsing to one column. */
@@ -131,7 +135,7 @@ export function DataGrid<Row>({
           <EmptyState
             icon={EMPTY_ICON}
             title={emptyLabel}
-            description="Items appear here once there is data."
+            description={emptyDescriptionLabel}
             live="polite"
           />
         )}
@@ -157,6 +161,7 @@ export function DataGrid<Row>({
       data-slot="data-grid"
       busy={busy}
       busyLabel={busyLabel}
+      announcement={paged ? paging.announcement : undefined}
       className={className}
       {...props}
     >

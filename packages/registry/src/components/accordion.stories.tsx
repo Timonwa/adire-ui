@@ -266,3 +266,25 @@ export const KeyboardFocus: Story = {
     await expect(summary).not.toHaveAttribute("tabindex");
   },
 };
+
+/** In right-to-left the title starts at the right and the chevron sits at the left. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const summary = summaryOf(canvas, "How does installing work?");
+    const title = canvas
+      .getByRole("heading", { name: "How does installing work?" })
+      .getBoundingClientRect();
+    const chevron = summary
+      .querySelector('[data-slot="accordion-icon"]')!
+      .getBoundingClientRect();
+    await expect(chevron.right).toBeLessThanOrEqual(title.left);
+    await expect(title.right).toBeCloseTo(
+      summary.getBoundingClientRect().right -
+        parseFloat(getComputedStyle(summary).paddingInlineStart),
+      0,
+    );
+  },
+};

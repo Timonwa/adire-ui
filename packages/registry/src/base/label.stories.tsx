@@ -112,3 +112,24 @@ export const RequiredMarkerIsNotAnnounced: Story = {
     await expect(field).toBeRequired();
   },
 };
+
+/** In right to left the caption starts at the right and the hint sits at the left. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { hint: "Optional", hintId: "demo-hint" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.375rem", maxWidth: "20rem" }}>
+      <Label {...args} />
+      <input id="demo-field" aria-describedby="demo-hint" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox").getBoundingClientRect();
+    const caption = canvas.getByText("Display name").getBoundingClientRect();
+    const hint = canvas.getByText("Optional").getBoundingClientRect();
+    await expect(Math.abs(caption.right - field.right)).toBeLessThan(1);
+    await expect(Math.abs(hint.left - field.left)).toBeLessThan(1);
+  },
+};

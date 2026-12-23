@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { useMergedRefs } from "@/lib/utils/refs";
+import { keepFocusNearby, useMergedRefs } from "@/lib/utils/refs";
 import {
   LIVE_ROLES,
   MESSAGE_TONES,
@@ -15,6 +15,7 @@ import {
 } from "@/lib/utils/scales";
 import { ButtonToneContext } from "@/ui/base/button";
 import { IconButton, type IconButtonSize } from "@/ui/base/icon-button";
+import { LiveText } from "@/ui/components/live-shared";
 
 export type AlertVariant = "solid" | "soft" | "outline";
 export type AlertTone = Tone;
@@ -140,7 +141,10 @@ export interface AlertProps extends Omit<ComponentProps<"div">, "title"> {
   icon?: ReactNode | false;
   /** Buttons or links, rendered under the message. Buttons take the alert's tone unless they set their own. */
   actions?: ReactNode;
-  /** Shows a dismiss button. Removing the alert is the caller's to do. */
+  /**
+   * Shows a dismiss button. Removing the alert is the caller's to do; when it goes with
+   * focus inside it, focus moves to the next control after it, or the one before.
+   */
   onClose?: () => void;
   /** Accessible name for the dismiss button. */
   closeLabel?: string;
@@ -151,6 +155,11 @@ export interface AlertProps extends Omit<ComponentProps<"div">, "title"> {
 function scrollIntoViewOnMount(node: HTMLDivElement | null) {
   if (node && "scrollIntoView" in node)
     node.scrollIntoView({ block: "nearest", behavior: "instant" });
+}
+
+function revealAndKeepFocusNearby(node: HTMLDivElement | null) {
+  scrollIntoViewOnMount(node);
+  return keepFocusNearby(node);
 }
 
 /**
@@ -182,13 +191,35 @@ export function Alert({
   const isUrgent = tone === "danger" && reveal;
   const live = liveProp ?? (isUrgent ? "assertive" : "off");
   const mergedRef = useMergedRefs(
-    reveal ? scrollIntoViewOnMount : undefined,
+    reveal ? revealAndKeepFocusNearby : keepFocusNearby,
     ref,
   );
   const sizes = SIZES[size];
   const defaultIcon = ICON_PATHS[tone];
   const showIcon = icon !== false && (icon || defaultIcon);
   const Title = headingLevel ? (`h${headingLevel}` as const) : "p";
+
+  const words = (
+    <>
+      {title && (
+        <Title
+          data-slot="alert-title"
+          className="font-semibold text-inherit [font-size:inherit]"
+        >
+          {title}
+        </Title>
+      )}
+      {children && (
+        /* Links take the alert's own text color, so they meet its contrast too. */
+        <div
+          data-slot="alert-description"
+          className="min-w-0 [&_a]:text-current [&_a]:decoration-current"
+        >
+          {children}
+        </div>
+      )}
+    </>
+  );
 
   return (
     <div
@@ -238,23 +269,9 @@ export function Alert({
         data-slot="alert-body"
         className={cn("flex min-w-0 flex-1 flex-col", sizes.gap)}
       >
-        {title && (
-          <Title
-            data-slot="alert-title"
-            className="font-semibold text-inherit [font-size:inherit]"
-          >
-            {title}
-          </Title>
-        )}
-        {children && (
-          /* Links take the alert's own text color, so they meet its contrast too. */
-          <div
-            data-slot="alert-description"
-            className="min-w-0 [&_a]:text-current [&_a]:decoration-current"
-          >
-            {children}
-          </div>
-        )}
+        {/* An announcing alert fills its words in after the region mounts, so screen
+            readers hear them; one at rest renders them at once. */}
+        {live === "off" ? words : <LiveText>{words}</LiveText>}
         {actions && (
           <div
             data-slot="alert-actions"

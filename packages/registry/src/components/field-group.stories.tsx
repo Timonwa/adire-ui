@@ -53,6 +53,34 @@ export const WithError: Story = {
   args: { error: "Enter a street and a city." },
 };
 
+/**
+ * A describedby of the app's own is kept and read first, then the group's description
+ * and error.
+ */
+export const WithItsOwnDescribedBy: Story = {
+  args: {
+    "aria-describedby": "delivery-note",
+    description: "Where the palette gets published.",
+    error: "Enter a street and a city.",
+  },
+  render: (args) => (
+    <div>
+      <p id="delivery-note" className="mb-2 text-muted text-sm">
+        Bolts ship from the Abeokuta market.
+      </p>
+      <FieldGroup {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("group", { name: "Delivery address" }),
+    ).toHaveAccessibleDescription(
+      "Bolts ship from the Abeokuta market. Where the palette gets published. Enter a street and a city.",
+    );
+  },
+};
+
 /** Short fields read better along a line than down a column. */
 export const RowLayout: Story = {
   args: {
@@ -144,5 +172,22 @@ export const LegendNamesTheGroup: Story = {
     await expect(
       canvas.getByRole("group", { name: /Delivery address/ }),
     ).toBeVisible();
+  },
+};
+
+/** In right to left the legend and the field labels start at the group's right edge. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const right = canvas
+      .getByRole("group", { name: "Delivery address" })
+      .getBoundingClientRect().right;
+    for (const text of ["Delivery address", "Street", "City"]) {
+      const range = document.createRange();
+      range.selectNodeContents(canvas.getByText(text));
+      await expect(range.getBoundingClientRect().right).toBeCloseTo(right, 0);
+    }
   },
 };

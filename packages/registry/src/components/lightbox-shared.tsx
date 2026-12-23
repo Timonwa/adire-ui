@@ -9,7 +9,31 @@ import "yet-another-react-lightbox/styles.css";
 import "yet-another-react-lightbox/plugins/captions.css";
 import "yet-another-react-lightbox/plugins/counter.css";
 import "yet-another-react-lightbox/plugins/thumbnails.css";
-import type { LightboxProps } from "@/ui/components/lightbox";
+import type { LightboxLabels, LightboxProps } from "@/ui/components/lightbox";
+
+/* The library's own keys. A key left out keeps its English default, so an unset one is
+   dropped rather than passed as undefined. */
+function getLibraryLabels(labels: LightboxLabels) {
+  const entries = Object.entries({
+    Previous: labels.previous,
+    Next: labels.next,
+    Close: labels.close,
+    Lightbox: labels.lightbox,
+    "Photo gallery": labels.gallery,
+    Carousel: labels.carousel,
+    Slide: labels.slide,
+    "{index} of {total}": labels.position,
+    "Zoom in": labels.zoomIn,
+    "Zoom out": labels.zoomOut,
+    Thumbnails: labels.thumbnails,
+    "Show thumbnails": labels.showThumbnails,
+    "Hide thumbnails": labels.hideThumbnails,
+    Caption: labels.caption,
+    "Show captions": labels.showCaptions,
+    "Hide captions": labels.hideCaptions,
+  });
+  return Object.fromEntries(entries.filter((entry) => entry[1] !== undefined));
+}
 
 /**
  * Lightbox's viewer, in a file of its own so the library and its styles load only
@@ -23,6 +47,7 @@ export function LightboxViewer({
   thumbnails = false,
   zoom = true,
   counter = true,
+  labels = {},
 }: LightboxProps) {
   /* Captions load from the data rather than a flag: the library renders a slide's
 	   description only when this plugin is present, so a caption with no plugin is a
@@ -43,6 +68,7 @@ export function LightboxViewer({
       close={onClose}
       on={{ view: ({ index: next }) => onIndexChange?.(next) }}
       plugins={plugins}
+      labels={getLibraryLabels(labels)}
       slides={photos.map((photo) => ({
         src: photo.src,
         alt: photo.alt,

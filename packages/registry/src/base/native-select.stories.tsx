@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
 import { NativeSelect } from "@/ui/base/native-select";
 import { SIZES } from "@/lib/utils/scales";
 
@@ -42,7 +42,7 @@ const meta = {
     disabled: { control: "boolean" },
     loading: {
       control: "boolean",
-      description: "Options still arriving — disabled + spinner",
+      description: "Options still arriving — ignores changes + spinner",
     },
   },
 } satisfies Meta<typeof NativeSelect>;
@@ -134,16 +134,29 @@ export const Sizes: Story = {
   ),
 };
 
-/** Options still arriving — disabled, spinner in place of the chevron. */
+/**
+ * Options still arriving: a spinner in place of the chevron, and the field stays in the
+ * tab order but opens on no press or key and keeps its value.
+ */
 export const Loading: Story = {
-  args: { loading: true, placeholder: "Loading cities…" },
-  play: async ({ canvasElement }) => {
+  args: { loading: true, placeholder: "Loading cities…", onChange: fn() },
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox", { name: "Workshop city" });
     /* Keyboard users must still reach the field while its options load. */
     await expect(field).not.toBeDisabled();
     await expect(field).toHaveAttribute("aria-disabled", "true");
     await expect(field).toHaveAttribute("aria-busy", "true");
+    await userEvent.tab();
+    await expect(field).toHaveFocus();
+    /* fireEvent returns false when the component prevented the default. */
+    await expect(fireEvent.keyDown(field, { key: "ArrowDown" })).toBe(false);
+    await expect(fireEvent.keyDown(field, { key: " " })).toBe(false);
+    await expect(fireEvent.mouseDown(field)).toBe(false);
+    await expect(fireEvent.keyDown(field, { key: "Tab" })).toBe(true);
+    await userEvent.selectOptions(field, "abuja");
+    await expect(field).toHaveValue("");
+    await expect(args.onChange).not.toHaveBeenCalled();
   },
 };
 
@@ -171,5 +184,36 @@ export const KeyboardReaches: Story = {
     const canvas = within(canvasElement);
     await userEvent.tab();
     await expect(canvas.getByRole("combobox")).toHaveFocus();
+  },
+};
+
+/**
+ * In right to left the label and the chosen option start at the right, and the chevron
+ * sits at the left end without flipping.
+ */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Workshop city" });
+    const box = field.getBoundingClientRect();
+    const icon = canvasElement.querySelector(
+      '[data-slot="native-select-icon"]',
+    )!;
+    const chevron = icon.getBoundingClientRect();
+    await expect(chevron.right - box.left).toBeLessThan(box.width / 4);
+    await expect(getComputedStyle(icon).scale).toBe("none");
+    await expect(getComputedStyle(field).paddingLeft).not.toBe(
+      getComputedStyle(field).paddingRight,
+    );
+    await expect(getComputedStyle(field).paddingLeft).toBe(
+      getComputedStyle(field).paddingInlineEnd,
+    );
+    const label = document.createRange();
+    label.selectNodeContents(canvas.getByText("Workshop city"));
+    await expect(
+      Math.abs(label.getBoundingClientRect().right - box.right),
+    ).toBeLessThan(1);
   },
 };

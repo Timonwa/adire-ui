@@ -61,6 +61,7 @@ export function FieldGroup({
   minColumnWidth = "12rem",
   className,
   children,
+  "aria-describedby": consumerDescribedBy,
   ...props
 }: FieldGroupProps) {
   const id = useId();
@@ -68,11 +69,12 @@ export function FieldGroup({
   const errorId = `${id}-error`;
   const sizes = SIZES[size];
 
-  /* Both, in order, never one instead of the other: the description carries the rule
-	   the group answers to, and an error appears exactly when a reader needs that rule
-	   in front of them. */
+  /* The caller's ids first, then both lines, never one instead of the other: the
+	   description carries the rule the group answers to, and an error appears exactly
+	   when a reader needs that rule in front of them. */
   /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
   const describedByIds = [
+    consumerDescribedBy,
     description ? descriptionId : undefined,
     error ? errorId : undefined,
   ]

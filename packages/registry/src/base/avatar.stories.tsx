@@ -207,3 +207,24 @@ export const OneAvatarOverrides: Story = {
     ).toHaveAttribute("data-framework");
   },
 };
+
+/** In right to left a row of avatars starts at the right, and the initials keep their order. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.5rem" }}>
+      <Avatar {...args} name="Ada Lovelace" />
+      <Avatar {...args} name="Grace Hopper" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const first = canvas.getByRole("img", { name: "Ada Lovelace" });
+    const second = canvas.getByRole("img", { name: "Grace Hopper" });
+    await expect(first).toHaveTextContent(/^AL$/);
+    await expect(first.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      second.getBoundingClientRect().right,
+    );
+  },
+};

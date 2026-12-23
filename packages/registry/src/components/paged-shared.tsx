@@ -72,6 +72,10 @@ export interface Paging<Item> {
   total: number;
   from: number;
   to: number;
+  /** The rows this page shows ("11–20 of 41"), as the bar's count line writes it. */
+  rangeLabel: string;
+  /** The range, said once the reader has moved to another page or page size. */
+  announcement: ReactNode;
   setPage: (page: number) => void;
   setPerPage: (perPage: number) => void;
 }
@@ -95,10 +99,17 @@ export function usePaging<Item>(
     rowsPerPage = 10,
     onPageChange,
     onRowsPerPageChange,
+    rangeLabel,
   }: PagingProps,
 ): Paging<Item> {
   const [ownPage, setOwnPage] = useState(1);
   const [ownPerPage, setOwnPerPage] = useState(rowsPerPage);
+  /* Where the reader asked to move from, until the new items arrive. */
+  const [move, setMove] = useState<{
+    first: Item | undefined;
+    perPage: number;
+  }>();
+  const [announcement, setAnnouncement] = useState<ReactNode>("");
 
   const controlled = page !== undefined;
   const perPage = onRowsPerPageChange ? rowsPerPage : ownPerPage;
@@ -121,6 +132,21 @@ export function usePaging<Item>(
   const visible = controlled
     ? items
     : items.slice((current - 1) * perPage, current * perPage);
+  const from = !totalKnown || total > 0 ? (current - 1) * perPage + 1 : 0;
+  const to = controlled
+    ? (current - 1) * perPage + items.length
+    : Math.min(current * perPage, total);
+  const range = totalKnown
+    ? `${formatCount(from)}\u2013${formatCount(to)} of ${formatCount(total)}`
+    : `${formatCount(from)}\u2013${formatCount(to)}`;
+
+  /* Announced when the items change, not when the page number does: a server host sets
+     the page before its rows arrive, and the range should be said once they have (4.1.3). */
+  const first = visible[0];
+  if (move && (move.first !== first || move.perPage !== perPage)) {
+    setMove(undefined);
+    setAnnouncement(rangeLabel === false ? range : (rangeLabel ?? range));
+  }
 
   return {
     page: current,
@@ -129,15 +155,17 @@ export function usePaging<Item>(
     perPage,
     visible,
     total,
-    from: !totalKnown || total > 0 ? (current - 1) * perPage + 1 : 0,
-    to: controlled
-      ? (current - 1) * perPage + items.length
-      : Math.min(current * perPage, total),
+    from,
+    to,
+    rangeLabel: range,
+    announcement,
     setPage: (next) => {
+      setMove({ first, perPage });
       if (!controlled) setOwnPage(next);
       onPageChange?.(next);
     },
     setPerPage: (next) => {
+      setMove({ first, perPage });
       /* One event, one callback. A host that owns the size owns the page with it,
 			   and firing both would make a host that writes them to the same place
 			   apply the second over the first. */
@@ -212,10 +240,7 @@ export function PageBar<Item>({
         )}
         {rangeLabel === false ? null : (
           <p data-slot="page-bar-count" className="tabular-nums">
-            {rangeLabel ??
-              (paging.totalKnown
-                ? `${formatCount(paging.from)}\u2013${formatCount(paging.to)} of ${formatCount(paging.total)}`
-                : `${formatCount(paging.from)}\u2013${formatCount(paging.to)}`)}
+            {rangeLabel ?? paging.rangeLabel}
           </p>
         )}
       </div>

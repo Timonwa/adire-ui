@@ -74,7 +74,8 @@ export function Field({
   /* The one control is cloned rather than wrapped: a label has to point at the
 	   real control's id, and aria-describedby has to sit on the control itself —
 	   neither survives being put on a div around it. Anything the caller set
-	   explicitly wins, since they know their control better than this does. */
+	   explicitly wins, since they know their control better than this does; its
+	   describedby is the exception, joined with the description and error. */
   const only = Children.toArray(children).find(isValidElement) as
     | ReactElement<
         Pick<
@@ -83,18 +84,19 @@ export function Field({
         >
       >
     | undefined;
+  /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
+  const describedByIds = [
+    only?.props["aria-describedby"],
+    description ? descriptionId : undefined,
+    error ? errorId : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const describedBy = describedByIds || undefined;
   const control = only
     ? cloneElement(only, {
         id: only.props.id ?? controlId,
-        "aria-describedby":
-          (only.props["aria-describedby"] ??
-            [
-              description ? descriptionId : undefined,
-              error ? errorId : undefined,
-            ]
-              .filter(Boolean)
-              .join(" ")) ||
-          undefined,
+        "aria-describedby": describedBy,
         "aria-invalid":
           only.props["aria-invalid"] ?? (error ? true : undefined),
         "aria-required": only.props["aria-required"] ?? (required || undefined),

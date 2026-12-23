@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AnnouncementBanner } from "@/ui/components/announcement-banner";
 import { ExternalLink } from "@/ui/base/external-link";
 import { Link } from "@/ui/base/link";
@@ -151,6 +151,9 @@ export const DismissingHidesIt: Story = {
     return (
       <AnnouncementBanner
         {...args}
+        /* A bar that closes never links, so the story's args can't make it one. */
+        href={undefined}
+        linkAs={undefined}
         open={open}
         onClose={() => setOpen(false)}
       />
@@ -284,8 +287,9 @@ export const AbovePageContent: Story = {
 };
 
 /**
- * The whole bar as one link. `action` is a compile error here: a button inside an
- * anchor is invalid HTML and unreachable by keyboard in a predictable way.
+ * The whole bar as one link. `action` and `onClose` are compile errors here: a control
+ * inside an anchor is invalid HTML, and pressing it would follow the link too. A bar
+ * that links and can be closed puts its link in `action`.
  */
 export const ClickableBar: Story = {
   args: {
@@ -331,5 +335,58 @@ export const KeyboardDismisses: Story = {
     dismiss.focus();
     await userEvent.keyboard("{Enter}");
     await expect(args.onClose).toHaveBeenCalled();
+  },
+};
+
+/**
+ * Closing the bar takes its close button with it, so focus moves on to the first
+ * control after the bar rather than falling to the top of the page.
+ */
+export const ClosingKeepsFocusNearby: Story = {
+  render: function Render(args) {
+    const [open, setOpen] = useState(true);
+    return (
+      <div>
+        <AnnouncementBanner
+          {...args}
+          /* A bar that closes never links, so the story's args can't make it one. */
+          href={undefined}
+          linkAs={undefined}
+          open={open}
+          onClose={() => setOpen(false)}
+        />
+        <nav aria-label="Main" style={{ padding: "1rem" }}>
+          <Link href="/workshops">Workshops</Link>
+        </nav>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole("button", { name: "Close announcement" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.queryByRole("complementary")).toBeNull();
+    await waitFor(() =>
+      expect(canvas.getByRole("link", { name: "Workshops" })).toHaveFocus(),
+    );
+  },
+};
+
+/** In right to left the close button sits at the bar's left edge, after the words. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { onClose: fn() },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const bar = canvas.getByRole("complementary").getBoundingClientRect();
+    const words = canvas
+      .getByText("Workshops are now running in Abuja, every other Saturday.")
+      .getBoundingClientRect();
+    const close = canvas
+      .getByRole("button", { name: "Close announcement" })
+      .getBoundingClientRect();
+    await expect(close.right).toBeLessThanOrEqual(words.left);
+    await expect(close.left - bar.left).toBeLessThan(bar.width / 4);
   },
 };

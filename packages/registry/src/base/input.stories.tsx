@@ -175,6 +175,16 @@ export const WithStartAndEndContent: Story = {
       />
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* A prefix or suffix is part of the value, so it's read with the field. */
+    await expect(
+      canvas.getByRole("spinbutton", { name: "Price" }),
+    ).toHaveAccessibleDescription("$");
+    await expect(
+      canvas.getByRole("textbox", { name: "Domain" }),
+    ).toHaveAccessibleDescription(".com");
+  },
 };
 
 /**
@@ -274,5 +284,34 @@ export const RefReachesTheInput: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(inputRef.current).toBe(canvas.getByRole("textbox"));
+  },
+};
+
+/** In right to left the start adornment sits at the right edge and the end one at the left. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  render: (args) => (
+    <div style={{ maxWidth: "20rem" }}>
+      <Input
+        {...args}
+        label="Domain"
+        placeholder="adire"
+        start={<MailIcon />}
+        end={<span>.com</span>}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const field = within(canvasElement)
+      .getByRole("textbox", { name: "Domain" })
+      .getBoundingClientRect();
+    const part = (slot: string) =>
+      canvasElement
+        .querySelector(`[data-slot="${slot}"]`)!
+        .getBoundingClientRect();
+    const middle = field.left + field.width / 2;
+    await expect(part("input-start").left).toBeGreaterThan(middle);
+    await expect(part("input-end").right).toBeLessThan(middle);
   },
 };

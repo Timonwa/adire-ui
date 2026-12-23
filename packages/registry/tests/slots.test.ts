@@ -25,6 +25,7 @@ const NO_SLOT: Record<string, string> = {
   DataTableFilter: "renders ListFilterMenu",
   DataTableSortMenu: "renders ListFilterMenu",
   DataTableAnnouncer: "a visually hidden live region",
+  LiveText: "text inside its host's live region",
 };
 
 const toKebab = (name: string) =>

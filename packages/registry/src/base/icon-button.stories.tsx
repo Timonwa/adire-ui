@@ -216,3 +216,22 @@ export const KeyboardActivates: Story = {
     await expect(args.onClick).toHaveBeenCalled();
   },
 };
+
+/**
+ * In right to left the icon stays centered in its square and isn't mirrored: a close
+ * mark means the same either way, and a glyph that points is the caller's to flip.
+ */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const button = within(canvasElement).getByRole("button", { name: "Close" });
+    const icon = button.querySelector("svg")!;
+    const box = button.getBoundingClientRect();
+    const glyph = icon.getBoundingClientRect();
+    const middle = (rect: DOMRect) => rect.left + rect.width / 2;
+    await expect(Math.abs(middle(glyph) - middle(box))).toBeLessThan(1);
+    await expect(getComputedStyle(icon).transform).toBe("none");
+    await expect(getComputedStyle(icon).scale).toBe("none");
+  },
+};

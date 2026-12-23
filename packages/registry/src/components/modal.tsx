@@ -1,7 +1,8 @@
 "use client";
 
+import { useRef } from "react";
 import type { Key, ReactNode } from "react";
-import { BusyWrap } from "@/ui/components/busy-shared";
+import { BusyWrap, useFocusHeldWhileInert } from "@/ui/components/busy-shared";
 import {
   ModalPanel,
   PANEL_RADII,
@@ -75,6 +76,9 @@ export function Modal({
   children,
   ...panel
 }: ModalProps) {
+  const footerRef = useRef<HTMLDivElement>(null);
+  const footerFocus = useFocusHeldWhileInert(Boolean(panel.busy), footerRef);
+
   if (header !== undefined || footer !== undefined) {
     const pad = padded ? PANEL_SIZE[panel.size ?? "md"].pad : undefined;
     return (
@@ -130,17 +134,22 @@ export function Modal({
             </div>
             {footer !== undefined && (
               <div
-                /* Inert like the body: an action pressed mid-flight would start the
-								   same work twice. */
-                inert={panel.busy || undefined}
+                ref={footerRef}
                 data-slot="modal-footer"
-                className={cn(
-                  "shrink-0 border-t border-border transition-opacity duration-fast",
-                  panel.busy && "pointer-events-none opacity-50",
-                  pad,
-                )}
+                className={cn("shrink-0 border-t border-border", pad)}
               >
-                {footer}
+                <div
+                  /* Inert like the body: an action pressed mid-flight would start the
+									   same work twice. */
+                  inert={panel.busy || undefined}
+                  {...footerFocus}
+                  className={cn(
+                    "transition-opacity duration-fast",
+                    panel.busy && "pointer-events-none opacity-50",
+                  )}
+                >
+                  {footer}
+                </div>
               </div>
             )}
           </>

@@ -252,3 +252,136 @@ export const KeyboardWalksTheTrail: Story = {
     await expect(links[1]).toHaveFocus();
   },
 };
+
+/**
+ * Expanding removes the … button, so focus moves to the first crumb it revealed rather
+ * than falling to the page.
+ */
+export const ExpandingKeepsFocus: Story = {
+  args: { items: DEEP, maxItems: 3 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(
+      canvas.getByRole("button", { name: "Show 4 hidden levels" }),
+    ).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(
+      canvas.getByRole("link", { name: "Documentation" }),
+    ).toHaveFocus();
+    await expect(document.activeElement).not.toBe(document.body);
+  },
+};
+
+/** The … button takes a press anywhere in a 24px square, even at the smallest size. */
+export const ExpandHitAreaIsAtLeast24Pixels: Story = {
+  args: { items: DEEP, maxItems: 3, size: "xs" },
+  render: (args) => (
+    <div style={{ padding: "1.5rem" }}>
+      <Breadcrumbs {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const expand = canvas.getByRole("button", { name: /hidden levels/ });
+    const rect = expand.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    /* 11.5px from the center is inside a 24px square. */
+    for (const [x, y] of [
+      [centerX, centerY - 11.5],
+      [centerX, centerY + 11.5],
+      [centerX - 11.5, centerY],
+      [centerX + 11.5, centerY],
+    ] as const) {
+      await expect(document.elementFromPoint(x, y)).toBe(expand);
+    }
+    await userEvent.click(document.elementFromPoint(centerX, centerY + 11.5)!);
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(6);
+  },
+};
+
+/**
+ * On a 320px screen a long trail wraps and a long label breaks, so nothing runs off the
+ * side; wrapped rows sit at least 24px apart, so each crumb stays easy to press.
+ */
+export const LongTrailFitsANarrowScreen: Story = {
+  args: {
+    /* The smallest size, where the crumbs are shortest. */
+    size: "xs",
+    items: [
+      { label: "Home", href: "/" },
+      { label: "Market", href: "/market" },
+      { label: "Dyers", href: "/dyers" },
+      { label: "Cloth", href: "/cloth" },
+      { label: "Indigo", href: "/indigo" },
+      { label: "Kola nut", href: "/kola" },
+      { label: "Indigo and kola nut dye recipes", href: "/recipes" },
+      {
+        label: "Adire eleko starch resist patterns from the Itoku market",
+        href: "/recipes/eleko",
+      },
+      { label: "Olokun" },
+    ],
+  },
+  render: (args) => (
+    <div style={{ inlineSize: "320px" }}>
+      <Breadcrumbs {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nav = canvas.getByRole("navigation");
+    const box = nav.getBoundingClientRect();
+    for (const item of canvas.getAllByRole("listitem")) {
+      const rect = item.getBoundingClientRect();
+      await expect(rect.right).toBeLessThanOrEqual(box.right + 0.5);
+      await expect(rect.left).toBeGreaterThanOrEqual(box.left - 0.5);
+    }
+    await expect(nav.scrollWidth).toBeLessThanOrEqual(nav.clientWidth);
+
+    /* Links stacked on wrapped rows: centers at least 24px apart. */
+    const links = canvas.getAllByRole("link").map((link) => {
+      const rect = link.getBoundingClientRect();
+      return { rect, middle: rect.top + rect.height / 2 };
+    });
+    let stacked = 0;
+    for (const [index, upper] of links.entries()) {
+      for (const lower of links.slice(index + 1)) {
+        const overlaps =
+          lower.rect.left < upper.rect.right &&
+          lower.rect.right > upper.rect.left;
+        if (!overlaps || lower.rect.top < upper.rect.bottom) continue;
+        stacked++;
+        await expect(lower.middle - upper.middle).toBeGreaterThanOrEqual(24);
+      }
+    }
+    await expect(stacked).toBeGreaterThan(0);
+  },
+};
+
+/** In right-to-left the trail starts at the right and each chevron flips to point left. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const [home, library] = canvas.getAllByRole("link");
+    await expect(home!.getBoundingClientRect().left).toBeGreaterThan(
+      library!.getBoundingClientRect().left,
+    );
+    const separator = canvasElement.querySelector(
+      '[data-slot="breadcrumbs-separator"]',
+    )!;
+    await expect(getComputedStyle(separator).scale).toMatch(/^-1\b/);
+    /* The separator sits between the two crumbs. */
+    const between = separator.getBoundingClientRect();
+    await expect(between.left).toBeGreaterThanOrEqual(
+      library!.getBoundingClientRect().right,
+    );
+    await expect(between.right).toBeLessThanOrEqual(
+      home!.getBoundingClientRect().left,
+    );
+  },
+};

@@ -169,3 +169,37 @@ export const AsSection: Story = {
     </Gradient>
   ),
 };
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behavior, setting only what that behavior needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * The gradient is decoration and CSS has no logical gradient keywords, so it stays
+ * physical on purpose: in right to left it runs the same way as in left to right.
+ */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { direction: "to right" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      <Gradient {...args} data-testid="rtl" style={{ height: "4rem" }} />
+      <div dir="ltr">
+        <Gradient {...args} data-testid="ltr" style={{ height: "4rem" }} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const background = (id: string) =>
+      getComputedStyle(canvas.getByTestId(id)).backgroundImage;
+    await expect(background("rtl")).toBe(background("ltr"));
+    /* Forced colors drops a gradient background; it is decoration, so that's sound. */
+    if (window.matchMedia("(forced-colors: active)").matches) return;
+    await expect(background("rtl")).toContain("to right");
+  },
+};

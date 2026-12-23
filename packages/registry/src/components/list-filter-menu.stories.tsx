@@ -72,7 +72,7 @@ const meta = {
       description:
         "Anything narrowed or re-sorted — shows the dot and enables Clear",
     },
-    busy: { control: "boolean", description: "Disables every control inside" },
+    busy: { control: "boolean", description: "Blocks every control inside" },
     trigger: {
       control: "inline-radio",
       options: ["icon", "text"],
@@ -125,12 +125,27 @@ const DYES = [
 ];
 
 /** A filter that takes several values at once — checkboxes under the filter's name. */
-function MultiChoiceMenu(args: Parameters<typeof ListFilterMenu>[0]) {
+function MultiChoiceMenu({
+  fetchingMs,
+  ...args
+}: Parameters<typeof ListFilterMenu>[0] & { fetchingMs?: number }) {
   const [dyes, setDyes] = useState<string[]>([]);
+  const [isFetching, setIsFetching] = useState(false);
+  const onDyesChange = (next: string[]) => {
+    setDyes(next);
+    if (fetchingMs === undefined) return;
+    setIsFetching(true);
+    setTimeout(() => setIsFetching(false), fetchingMs);
+  };
   return (
     <ListFilterMenu
       {...args}
+      busy={args.busy || isFetching}
       isDirty={dyes.length > 0}
+      onReset={() => {
+        args.onReset?.();
+        setDyes([]);
+      }}
       filters={[
         ...FILTERS.slice(0, 1),
         {
@@ -139,7 +154,7 @@ function MultiChoiceMenu(args: Parameters<typeof ListFilterMenu>[0]) {
           multiple: true,
           options: DYES,
           values: dyes,
-          onValueChange: setDyes,
+          onValueChange: onDyesChange,
         },
       ]}
     />
@@ -300,19 +315,66 @@ export const TriggerNameIsReadOnce: Story = {
 };
 
 /**
- * Clear is always in the panel, disabled while nothing is applied, so it is found in
+ * Clear is always in the panel, unavailable while nothing is applied, so it is found in
  * the same place every time.
  */
 export const ClearStaysInPlace: Story = {
-  args: { isDirty: false },
+  args: { isDirty: false, onReset: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: /filter and sort/i }),
+    );
+    const clear = await canvas.findByRole("button", { name: "Clear filters" });
+    await expect(clear).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(clear);
+    await expect(args.onReset).not.toHaveBeenCalled();
+  },
+};
+
+/** Clearing turns Clear off under the reader's focus, and focus stays on it (2.4.3). */
+export const ClearingKeepsFocus: Story = {
+  render: (args) => <MultiChoiceMenu {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
       canvas.getByRole("button", { name: /filter and sort/i }),
     );
+    const dye = await canvas.findByRole("group", { name: "Dye" });
+    await userEvent.click(
+      within(dye).getByRole("checkbox", { name: "Indigo" }),
+    );
+    const clear = canvas.getByRole("button", { name: "Clear filters" });
+    await expect(clear).not.toHaveAttribute("aria-disabled");
+    clear.focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(clear).toHaveAttribute("aria-disabled", "true"));
+    await expect(clear).toHaveFocus();
+  },
+};
+
+/**
+ * While the list refetches, the panel's controls are inert; focus waits on the panel's
+ * content instead of falling to the page, and goes back to the checkbox after (2.4.3).
+ */
+export const FocusStaysWhileBusy: Story = {
+  render: (args) => <MultiChoiceMenu {...args} fetchingMs={600} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: /filter and sort/i }),
+    );
+    const dye = await canvas.findByRole("group", { name: "Dye" });
+    const indigo = within(dye).getByRole("checkbox", { name: "Indigo" });
+    indigo.focus();
+    await userEvent.keyboard(" ");
+    await waitFor(() => expect(indigo.closest("[inert]")).not.toBeNull());
+    await expect(document.activeElement).not.toBe(document.body);
     await expect(
-      await canvas.findByRole("button", { name: "Clear filters" }),
-    ).toBeDisabled();
+      canvasElement.ownerDocument.querySelector('[data-slot="busy-wrap"]'),
+    ).toHaveFocus();
+    await waitFor(() => expect(indigo).toHaveFocus());
+    await expect(indigo).toBeChecked();
   },
 };
 
@@ -357,5 +419,33 @@ export const TextTriggerSaysWhatItHolds: Story = {
       name: "Status, filters applied",
     });
     await expect(trigger).toHaveTextContent("Status");
+  },
+};
+
+/** In right-to-left the panel, aligned to the end, meets its trigger's left edge. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  /* Room on both sides, so the panel sits where it's placed rather than shifted. */
+  decorators: [
+    (Story) => (
+      <div style={{ padding: "0 20rem" }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Filter and sort" });
+    await userEvent.click(trigger);
+    const panel = await canvas.findByRole("group", { name: "Filter and sort" });
+    await waitFor(() =>
+      expect(
+        Math.abs(
+          panel.getBoundingClientRect().left -
+            trigger.getBoundingClientRect().left,
+        ),
+      ).toBeLessThan(1),
+    );
   },
 };

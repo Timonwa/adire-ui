@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Tag } from "@/ui/base/tag";
 import {
   PASSIVE_VARIANTS,
@@ -195,5 +195,67 @@ export const KeyboardRemoves: Story = {
     await expect(remove).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await expect(args.onRemove).toHaveBeenCalled();
+  },
+};
+
+/**
+ * Removing a tag takes its button with it, so focus moves on to the next tag's remove
+ * button rather than falling to the page, and a keyboard user can clear a row in turn.
+ */
+export const RemovingKeepsFocusNearby: Story = {
+  render: () => <FilterListDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole("button", { name: "Remove resist" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.queryByText("resist")).toBeNull();
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("button", { name: "Remove starch" }),
+      ).toHaveFocus(),
+    );
+  },
+};
+
+/**
+ * The remove glyph is small, so its hit area is held at 24px at any density: a press
+ * just above or below the drawn button still removes the tag.
+ */
+export const RemoveHitAreaIsAtLeast24Pixels: Story = {
+  args: { onRemove: fn(), size: "xs" },
+  /* Padded, so every point around the button is on screen for elementFromPoint. */
+  render: (args) => (
+    <div style={{ padding: "1.5rem" }}>
+      <Tag {...args} />
+    </div>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const remove = within(canvasElement).getByRole("button", {
+      name: "Remove indigo",
+    });
+    const rect = remove.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    /* 11.5px from the center is inside a 24px square and outside the drawn button. */
+    for (const y of [centerY - 11.5, centerY + 11.5]) {
+      await expect(document.elementFromPoint(centerX, y)).toBe(remove);
+    }
+    await userEvent.click(document.elementFromPoint(centerX, centerY + 11.5)!);
+    await expect(args.onRemove).toHaveBeenCalledOnce();
+  },
+};
+
+/** In right to left the remove button sits at the left end of the tag, after the words. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { onRemove: fn() },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const words = canvas.getByText("indigo").getBoundingClientRect();
+    const remove = canvas
+      .getByRole("button", { name: "Remove indigo" })
+      .getBoundingClientRect();
+    await expect(remove.right).toBeLessThanOrEqual(words.left);
   },
 };

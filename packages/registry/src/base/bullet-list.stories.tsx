@@ -123,3 +123,38 @@ export const MarkersAreNotAnnounced: Story = {
     await expect(first).toHaveAccessibleName("");
   },
 };
+
+/**
+ * The markers are background colors, which forced colors drops, so they take the
+ * system text color there and the list still looks like a list.
+ */
+export const MarkersShowInForcedColors: Story = {
+  play: async ({ canvasElement }) => {
+    const marker = canvasElement.querySelector(
+      '[data-slot="bullet-list-item-indicator"]',
+    )!;
+    await expect(marker.getBoundingClientRect().width).toBeGreaterThan(0);
+    if (!window.matchMedia("(forced-colors: active)").matches) return;
+    /* A probe painted Canvas gives the page color the marker must differ from. */
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "Canvas";
+    canvasElement.append(probe);
+    const page = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    await expect(getComputedStyle(marker).backgroundColor).not.toBe(page);
+  },
+};
+
+/** In right to left each marker sits at the right of its line, before the words. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const [first] = within(canvasElement).getAllByRole("listitem");
+    const marker = first!
+      .querySelector('[data-slot="bullet-list-item-indicator"]')!
+      .getBoundingClientRect();
+    const words = first!.lastElementChild!.getBoundingClientRect();
+    await expect(marker.left).toBeGreaterThanOrEqual(words.right);
+  },
+};

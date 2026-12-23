@@ -98,6 +98,8 @@ export function BulletListItem({
           "shrink-0 rounded-full",
           sizes.dot,
           FILL_TONES[tone ?? list.tone],
+          /* forced-colors drops background colors, which would erase the marker. */
+          "forced-colors:bg-[CanvasText]",
         )}
       />
       <span className="min-w-0">{children}</span>

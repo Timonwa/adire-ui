@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { createRef } from "react";
-import { expect, fn, spyOn, userEvent, within } from "storybook/test";
+import { createRef, useState } from "react";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import { Alert } from "@/ui/components/alert";
 import { Button } from "@/ui/base/button";
 import {
@@ -266,6 +266,8 @@ export const KeyboardDismisses: Story = {
     await expect(dismiss).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await expect(args.onClose).toHaveBeenCalled();
+    /* The caller kept the alert, so focus stays where it was. */
+    await expect(dismiss).toHaveFocus();
   },
 };
 
@@ -355,5 +357,115 @@ export const RefReachesTheAlert: Story = {
   play: async ({ canvasElement }) => {
     await expect(alertRef.current).toBe(canvasElement.firstElementChild);
     await expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
+  },
+};
+
+/* Records every change under `root` from now on. A region whose text changed after it
+   was inserted got its words late, as screen readers need; one inserted already full
+   shows no change inside it. */
+function watchChanges(root: Element) {
+  const records: MutationRecord[] = [];
+  const observer = new MutationObserver((list) => records.push(...list));
+  observer.observe(root, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+  return (region: Element) => {
+    records.push(...observer.takeRecords());
+    observer.disconnect();
+    return records.some(
+      (record) => record.target === region || region.contains(record.target),
+    );
+  };
+}
+
+function SavesOnPress() {
+  const [isSaved, setIsSaved] = useState(false);
+  return (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      <Button onClick={() => setIsSaved(true)}>Save palette</Button>
+      {isSaved && (
+        <Alert live="polite" tone="success">
+          Indigo Wax was saved.
+        </Alert>
+      )}
+    </div>
+  );
+}
+
+/**
+ * An announcing alert mounts its region empty and its words arrive one commit later:
+ * a region that arrives already full is often read by no screen reader.
+ */
+export const WordsArriveAfterTheRegion: Story = {
+  render: () => <SavesOnPress />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const changedInside = watchChanges(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Save palette" }));
+    const status = await canvas.findByRole("status");
+    await waitFor(() =>
+      expect(status).toHaveTextContent("Indigo Wax was saved."),
+    );
+    await expect(changedInside(status)).toBe(true);
+  },
+};
+
+function ClosesItself() {
+  const [isOpen, setIsOpen] = useState(true);
+  return (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      <Button variant="outline" tone="neutral">
+        Earlier swatch
+      </Button>
+      {isOpen && (
+        <Alert tone="warning" onClose={() => setIsOpen(false)}>
+          Two swatches share a name.
+        </Alert>
+      )}
+      <Button variant="outline" tone="neutral">
+        Rename swatches
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * Closing the alert takes its focused button with it, so focus moves to the next
+ * control after it rather than falling to the page.
+ */
+export const ClosingKeepsFocusNearby: Story = {
+  render: () => <ClosesItself />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole("button", { name: "Close" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.queryByText("Two swatches share a name.")).toBeNull();
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("button", { name: "Rename swatches" }),
+      ).toHaveFocus(),
+    );
+  },
+};
+
+/** In right-to-left the icon sits at the right of the words and the close button at the left. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { onClose: fn(), tone: "info" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const alert = canvasElement.querySelector('[data-slot="alert"]')!;
+    const icon = alert.querySelector("svg")!.getBoundingClientRect();
+    const words = canvas
+      .getByText("Your changes were saved.")
+      .getBoundingClientRect();
+    const close = canvas
+      .getByRole("button", { name: "Close" })
+      .getBoundingClientRect();
+    await expect(icon.left).toBeGreaterThanOrEqual(words.right);
+    await expect(close.right).toBeLessThanOrEqual(words.left);
   },
 };

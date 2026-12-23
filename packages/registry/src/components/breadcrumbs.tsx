@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { ComponentProps, ElementType, ReactNode } from "react";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import {
   FOCUS_RING,
+  TARGET_FLOOR,
   TEXT_DENSE,
   type Size,
   type Tone,
@@ -81,6 +83,13 @@ const SIZES: Record<
   },
 };
 
+/* In wrap mode each crumb is at least 24px tall, so wrapped rows sit 24px apart center
+   to center: 2.5.8's spacing exception for links shorter than 24px. */
+const ITEM_ROW = "min-h-[24px]";
+/* A label longer than a 320px screen breaks rather than running off it (1.4.10). The
+   list still wraps whole crumbs first, since flex lines break at each crumb's full width. */
+const LABEL_WRAP = "min-w-0 wrap-anywhere";
+
 export interface BreadcrumbEntry {
   label: ReactNode;
   /** Omit on the last entry — the page you are on is not a place to navigate to. */
@@ -136,7 +145,20 @@ export function Breadcrumbs({
   ...props
 }: BreadcrumbsProps) {
   const [expanded, setExpanded] = useState(false);
+  const listRef = useRef<HTMLOListElement>(null);
   const sizes = SIZES[size];
+  const wrap = overflow === "wrap";
+
+  const expand = () => {
+    /* The … button unmounts, so focus moves to the first crumb it revealed (2.4.3);
+       past a run of crumbs with no href, to the next link. */
+    flushSync(() => setExpanded(true));
+    const crumbs = Array.from(listRef.current?.children ?? []).slice(keepStart);
+    crumbs
+      .map((crumb) => crumb.querySelector<HTMLElement>("a[href]"))
+      .find(Boolean)
+      ?.focus();
+  };
 
   const collapsed =
     !expanded &&
@@ -190,11 +212,12 @@ export function Breadcrumbs({
     >
       {/* role="list" survives list-none — Safari drops list semantics without it. */}
       <ol
+        ref={listRef}
         data-slot="breadcrumbs-list"
         role="list"
         className={cn(
           "flex list-none items-center",
-          overflow === "wrap" ? "flex-wrap" : "overflow-x-auto scrollbar-none",
+          wrap ? "flex-wrap" : "overflow-x-auto scrollbar-none",
           sizes.gap,
         )}
       >
@@ -206,13 +229,13 @@ export function Breadcrumbs({
               <li
                 data-slot="breadcrumbs-item"
                 key="collapsed"
-                className={cn("flex items-center", sizes.gap)}
+                className={cn("flex items-center", wrap && ITEM_ROW, sizes.gap)}
               >
                 <Separator />
                 <button
                   data-slot="breadcrumbs-expand"
                   type="button"
-                  onClick={() => setExpanded(true)}
+                  onClick={expand}
                   aria-expanded={false}
                   aria-label={
                     expandLabel ?? `Show ${hiddenCount} hidden levels`
@@ -221,6 +244,8 @@ export function Breadcrumbs({
                     "flex shrink-0 items-center justify-center rounded-xs leading-none text-nav-item",
                     "hover:bg-neutral-soft hover:text-nav-item-hover",
                     FOCUS_RING,
+                    /* Its min-h-6 is 21px on Compact (2.5.8). */
+                    TARGET_FLOOR,
                     sizes.ellipsis,
                   )}
                 >
@@ -243,7 +268,7 @@ export function Breadcrumbs({
             <li
               data-slot="breadcrumbs-item"
               key={`${index}-${item.href ?? ""}`}
-              className={cn("flex items-center", sizes.gap)}
+              className={cn("flex items-center", wrap && ITEM_ROW, sizes.gap)}
             >
               {index > 0 && <Separator />}
 
@@ -252,7 +277,8 @@ export function Breadcrumbs({
                   data-slot="breadcrumbs-text"
                   aria-current={isLast ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-1.5 whitespace-nowrap font-medium",
+                    "flex items-center gap-1.5 font-medium",
+                    wrap ? LABEL_WRAP : "whitespace-nowrap",
                     isLast ? CURRENT_TONES[tone] : "text-nav-item",
                     sizes.icon,
                   )}
@@ -265,7 +291,8 @@ export function Breadcrumbs({
                   as={linkAs}
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-1.5 whitespace-nowrap rounded-xs text-nav-item underline-offset-2",
+                    "flex items-center gap-1.5 rounded-xs text-nav-item underline-offset-2",
+                    wrap ? LABEL_WRAP : "whitespace-nowrap",
                     "hover:text-nav-item-hover hover:underline",
                     FOCUS_RING,
                     sizes.icon,

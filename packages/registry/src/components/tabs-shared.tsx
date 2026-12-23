@@ -14,7 +14,8 @@ const TONES: Record<TabsTone, { selected: string; indicator: string }> = {
   },
   neutral: { selected: "text-text", indicator: "border-border-strong" },
   success: { selected: "text-success-text", indicator: "border-success" },
-  warning: { selected: "text-warning-text", indicator: "border-warning" },
+  /* The yellow underline can't reach 3:1 on the page, so it takes the text color. */
+  warning: { selected: "text-warning-text", indicator: "border-warning-text" },
   danger: { selected: "text-danger-text", indicator: "border-danger" },
   info: { selected: "text-info-text", indicator: "border-info" },
 };

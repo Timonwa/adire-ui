@@ -232,3 +232,28 @@ export const RefReachesTheTextarea: Story = {
     await expect(field.clientHeight).toBeGreaterThan(before);
   },
 };
+
+/** In right to left the label and description start at the right and the count sits at the left. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { description: "One line per change.", showCount: true, maxLength: 80 },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const field = canvas
+      .getByRole("textbox", { name: "Release notes" })
+      .getBoundingClientRect();
+    const text = (content: string) => {
+      const range = document.createRange();
+      range.selectNodeContents(canvas.getByText(content));
+      return range.getBoundingClientRect();
+    };
+    await expect(
+      Math.abs(text("Release notes").right - field.right),
+    ).toBeLessThan(1);
+    await expect(
+      Math.abs(text("One line per change.").right - field.right),
+    ).toBeLessThan(1);
+    await expect(Math.abs(text("0/80").left - field.left)).toBeLessThan(1);
+  },
+};

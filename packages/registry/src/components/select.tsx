@@ -301,6 +301,23 @@ export function Select({
     }
   }, [open, activeIndex]);
 
+  /* Safari doesn't focus a button on click, so the field may never blur: a press
+     anywhere outside the field and its list closes it too. */
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (triggerRef.current?.contains(target)) return;
+      if (panelRef.current?.contains(target)) return;
+      setOpen(false);
+      const panel = panelRef.current;
+      if (panel && "hidePopover" in panel) panel.hidePopover();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open]);
+
   /* A form reset puts the field back to where it started, as a native select does. */
   useEffect(() => {
     const owner = nativeRef.current?.form;
@@ -448,11 +465,14 @@ export function Select({
         onClick={() => choose(index)}
         onMouseEnter={() => !item.disabled && setActiveIndex(index)}
         className={cn(
-          "flex cursor-pointer items-center gap-2 rounded-sm",
+          /* In px, so the smallest step stays a 24px target at any density (2.5.8). */
+          "flex min-h-[24px] cursor-pointer items-center gap-2 rounded-sm",
           sizes.option,
+          /* The tint alone is under 3:1 on the list, and this is the keyboard's only
+             focus indicator, so an inset ring in the focus color marks it too. */
           index === activeIndex &&
             !item.disabled &&
-            "bg-neutral-soft forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]",
+            "bg-neutral-soft outline-2 -outline-offset-2 outline-border-focus forced-colors:outline-[Highlight]",
           isSelected && "font-semibold text-accent-text",
           item.disabled && "cursor-not-allowed text-subtle",
         )}
@@ -588,10 +608,14 @@ export function Select({
         id={panelId}
         data-slot="select-list"
         role="listbox"
-        aria-labelledby={label ? labelId : undefined}
+        /* Named only while shown: the label then names nothing but a disabled field,
+           which is what exempts it from contrast (1.4.3). */
+        aria-labelledby={label && open ? labelId : undefined}
         aria-label={label ? undefined : ariaLabel}
+        /* inset-auto clears the popover's own `inset: 0`: in right to left the leftover
+           `right: 0` beats the placed `left`, pinning the list to the window's edge. */
         className={cn(
-          "absolute m-0 overflow-y-auto p-1 rounded-md",
+          "absolute inset-auto m-0 overflow-y-auto p-1 rounded-md",
           PANEL,
           TEXT[size],
           !open && "hidden",
@@ -625,7 +649,8 @@ export function Select({
   if (!label && !description && !shownError) return field;
 
   return (
-    <span className={cn("block", (disabled || loading) && "opacity-70")}>
+    /* Only disabled dims: a loading field is still in use, so its label keeps full contrast. */
+    <span className={cn("block", disabled && "opacity-70")}>
       {label && (
         <span
           id={labelId}

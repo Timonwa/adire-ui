@@ -3,7 +3,6 @@
 import { useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { IconButton } from "@/ui/base/icon-button";
-import { Spinner } from "@/ui/base/spinner";
 import { Field } from "@/ui/components/field";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -58,7 +57,7 @@ export interface PasswordInputBaseProps extends Omit<
   /** Error message — sets aria-invalid and danger styling, and reads below the description. */
   error?: ReactNode;
   size?: PasswordInputSize;
-  /** Being checked — a spinner takes the toggle's place and the field waits. */
+  /** Being checked: the toggle shows a spinner and waits, and the field says it is busy. */
   loading?: boolean;
   /** Name of the reveal toggle; it reports its state through aria-pressed. */
   toggleLabel?: string;
@@ -108,22 +107,21 @@ function PasswordControl({
         )}
         {...props}
       />
-      {loading ? (
-        <Spinner className={cn(END_SLOT, "end-3 size-[1em] text-subtle")} />
-      ) : (
-        <IconButton
-          label={toggleLabel}
-          aria-pressed={isRevealed}
-          size={FIELD_BUTTON_SIZES[size]}
-          variant="ghost"
-          tone="neutral"
-          disabled={disabled}
-          onClick={() => setIsRevealed((revealed) => !revealed)}
-          className={END_SLOT}
-        >
-          {isRevealed ? EYE_OFF_ICON : EYE_ICON}
-        </IconButton>
-      )}
+      {/* The toggle stays while loading, with the spinner inside it: swapping it for a
+          spinner would drop a focused toggle's focus to the page (2.4.3). */}
+      <IconButton
+        label={toggleLabel}
+        aria-pressed={isRevealed}
+        size={FIELD_BUTTON_SIZES[size]}
+        variant="ghost"
+        tone="neutral"
+        loading={loading}
+        disabled={disabled}
+        onClick={() => setIsRevealed((revealed) => !revealed)}
+        className={END_SLOT}
+      >
+        {isRevealed ? EYE_OFF_ICON : EYE_ICON}
+      </IconButton>
     </span>
   );
 }

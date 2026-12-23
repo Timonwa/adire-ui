@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { FIELD_HEIGHT, type Size } from "@/lib/utils/scales";
@@ -60,7 +60,7 @@ export interface NativeSelectBaseProps extends Omit<
   error?: ReactNode;
   /** Renders a disabled empty first option ("Choose a country…"). */
   placeholder?: string;
-  /** Options still arriving — disables the field and swaps the chevron for a spinner. */
+  /** Options still arriving — the field stays focusable but ignores changes, and the chevron becomes a spinner. */
   loading?: boolean;
   size?: NativeSelectSize;
 }
@@ -94,6 +94,10 @@ export function NativeSelect({
   required,
   defaultValue,
   children,
+  onChange,
+  onKeyDown,
+  onMouseDown,
+  onFocus,
   "aria-describedby": consumerDescribedBy,
   ...props
 }: NativeSelectProps) {
@@ -105,6 +109,8 @@ export function NativeSelect({
   const errorId = `${selectId}-error`;
   const sizes = SIZES[size];
   const hasHelper = Boolean(error || description);
+  /* The value before a change, to put back one that slips through while loading. */
+  const settledValue = useRef("");
 
   /* Merge, never replace: a form library may pass its own describedby. */
   /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
@@ -131,6 +137,33 @@ export function NativeSelect({
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         defaultValue={defaultValue ?? (showsPlaceholder ? "" : undefined)}
+        /* aria-disabled alone leaves the native control working, so while loading it
+           opens on no press or key, and a change a touch picker still makes is undone. */
+        onMouseDown={(event) => {
+          if (loading) event.preventDefault();
+          onMouseDown?.(event);
+        }}
+        onKeyDown={(event) => {
+          const passes =
+            event.key === "Tab" ||
+            event.key === "Escape" ||
+            event.metaKey ||
+            event.ctrlKey;
+          if (loading && !passes) event.preventDefault();
+          onKeyDown?.(event);
+        }}
+        onFocus={(event) => {
+          settledValue.current = event.currentTarget.value;
+          onFocus?.(event);
+        }}
+        onChange={(event) => {
+          if (loading) {
+            event.currentTarget.value = settledValue.current;
+            return;
+          }
+          settledValue.current = event.currentTarget.value;
+          onChange?.(event);
+        }}
         className={cn(
           "w-full appearance-none pe-9",
           sizes.field,
@@ -170,7 +203,9 @@ export function NativeSelect({
   if (!label && !hasHelper) return field;
 
   return (
-    <span className={cn("block", (disabled || loading) && "opacity-70")}>
+    /* Dimmed only when disabled: a loading field is still in use, and its label keeps
+       full contrast (1.4.3). */
+    <span className={cn("block", disabled && "opacity-70")}>
       {label && (
         <label
           data-slot="native-select-label"

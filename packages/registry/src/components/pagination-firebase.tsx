@@ -36,7 +36,9 @@ const SIZES: Record<
   PaginationSize,
   { item: string; gap: string; icon: string }
 > = {
-  xs: { item: "min-h-6 min-w-6 px-1", gap: "gap-0.5", icon: "size-3" },
+  /* Not gap-0.5: on Compact the items are 21px, and only a 24px pitch meets 2.5.8's
+     spacing exception. */
+  xs: { item: "min-h-6 min-w-6 px-1", gap: "gap-1", icon: "size-3" },
   sm: { item: "min-h-7 min-w-7 px-1.5", gap: "gap-1", icon: "size-3.5" },
   md: { item: "min-h-9 min-w-9 px-2", gap: "gap-1", icon: "size-4" },
   lg: { item: "min-h-10 min-w-10 px-2.5", gap: "gap-1.5", icon: "size-4" },
@@ -184,9 +186,10 @@ export function Pagination({
       enabled ? ITEM_IDLE : ITEM_DISABLED,
     );
 
-    /* A dead end stays in the row, says it is unavailable, and takes no focus. In link
-		   mode it is a span with the link role, since a hrefless <a> is not focusable; the
-		   role also makes aria-label valid, which a bare span may not carry. */
+    /* A dead end stays in the row and says it is unavailable. In link mode it is a span
+		   with the link role, since a hrefless <a> is not focusable; the role also makes
+		   aria-label valid, which a bare span may not carry. A button stays focusable with
+		   aria-disabled and no handler, so Next keeps focus as the last page arrives (2.4.3). */
     if (!enabled) {
       return href ? (
         <span
@@ -201,7 +204,7 @@ export function Pagination({
       ) : (
         <button
           type="button"
-          disabled
+          aria-disabled="true"
           aria-label={ariaLabel}
           data-slot="pagination-item"
           className={classes}

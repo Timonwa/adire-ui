@@ -1,6 +1,6 @@
 "use client";
 
-import { isValidElement, useId } from "react";
+import { isValidElement, useId, useState } from "react";
 import type { ReactNode, Ref } from "react";
 import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
@@ -184,6 +184,8 @@ export function ThemeToggle({
   const text = { ...DEFAULT_LABELS, ...labels };
   /* Unique per toggle: a copy hidden for another breakpoint must not join this radio group. */
   const autoName = useId();
+  /* What the button's live region says; empty until a press, so nothing reads on load. */
+  const [announcement, setAnnouncement] = useState("");
   const provided = useOptionalThemeMode();
   if (!(ownMode && onOwnModeChange) && !provided) {
     throw new Error(
@@ -202,8 +204,18 @@ export function ThemeToggle({
     /* The name says where it is and where a press goes, so a screen reader is not
 		   left to infer the cycle from an icon. */
     const name = `${label}: ${getNodeText(text[mode])}. Switch to ${getNodeText(text[next])}`;
-    const press = () => onModeChange(next);
-    return showLabel ? (
+    const press = () => {
+      onModeChange(next);
+      setAnnouncement(`${label}: ${getNodeText(text[next])}`);
+    };
+    /* A changed aria-label isn't spoken on press, so a polite region already on the
+       page says the new mode (4.1.3). */
+    const status = (
+      <span role="status" data-slot="theme-toggle-status" className="sr-only">
+        {announcement}
+      </span>
+    );
+    const button = showLabel ? (
       <Button
         /* Sound: React only ever writes this button into the ref. */
         ref={ref as Ref<HTMLButtonElement>}
@@ -241,6 +253,12 @@ export function ThemeToggle({
       >
         {ICONS[mode]}
       </IconButton>
+    );
+    return (
+      <>
+        {button}
+        {status}
+      </>
     );
   }
 

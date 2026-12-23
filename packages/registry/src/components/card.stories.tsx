@@ -325,13 +325,20 @@ export const ComposedSizes: Story = {
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
-/** A linked card is one link, not a clickable box: one tab stop, followed by Enter. */
+/**
+ * A linked card is one link, not a clickable box: one tab stop, followed by Enter, with
+ * the focus ring drawn around the whole card.
+ */
 export const KeyboardFollowsALinkedCard: Story = {
   args: { href: "/posts/typography" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const card = canvas.getByRole("link");
+    await expect(getComputedStyle(card).outlineStyle).toBe("none");
     await userEvent.tab();
-    await expect(canvas.getByRole("link")).toHaveFocus();
+    await expect(card).toHaveFocus();
+    await expect(getComputedStyle(card).outlineStyle).not.toBe("none");
+    await expect(getComputedStyle(card).outlineWidth).not.toBe("0px");
   },
 };
 
@@ -365,5 +372,30 @@ export const LiftHoldsThroughAViewTransition: Story = {
     await expect(delays()).toEqual(new Set(["1s"]));
     await transition.finished;
     await expect(delays()).toEqual(new Set(["0s"]));
+  },
+};
+
+/** In right to left a header's action sits at the card's left, after the title. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { children: undefined },
+  render: (args) => (
+    <div style={{ maxWidth: "22rem" }}>
+      <Card {...axes(args)}>
+        <CardHeader action={<Badge tone="success">New</Badge>}>
+          <CardTitle>Adire workshop</CardTitle>
+          <CardDescription>Lagos · Saturday, 10am</CardDescription>
+        </CardHeader>
+      </Card>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const title = canvas
+      .getByRole("heading", { name: "Adire workshop" })
+      .getBoundingClientRect();
+    const action = canvas.getByText("New").getBoundingClientRect();
+    await expect(action.right).toBeLessThanOrEqual(title.left);
   },
 };

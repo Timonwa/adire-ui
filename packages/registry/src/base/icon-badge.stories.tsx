@@ -134,3 +134,25 @@ export const OnlyLabeledIsAnnounced: Story = {
     await expect(canvas.getByRole("img", { name: "Fast setup" })).toBeVisible();
   },
 };
+
+/** In right to left a badge that leads a line of text sits at the right, before the words. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  render: (args) => (
+    <p style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+      <IconBadge {...args} label="New" />
+      <span>Fresh indigo in the market</span>
+    </p>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const badge = canvas
+      .getByRole("img", { name: "New" })
+      .getBoundingClientRect();
+    const words = canvas
+      .getByText("Fresh indigo in the market")
+      .getBoundingClientRect();
+    await expect(badge.left).toBeGreaterThanOrEqual(words.right);
+  },
+};

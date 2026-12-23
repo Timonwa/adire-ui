@@ -90,10 +90,12 @@ export function LoadingState({
       live="polite"
       size={size}
       media={<Spinner tone="primary" size={SPINNER_SIZES[size]} />}
-      description={labelHidden ? undefined : label}
+      /* Hidden or shown, the label is the panel's description, so it's announced the
+         same way. */
+      description={
+        labelHidden ? <span className="sr-only">{label}</span> : label
+      }
       {...props}
-    >
-      {labelHidden && <span className="sr-only">{label}</span>}
-    </StatePanel>
+    />
   );
 }

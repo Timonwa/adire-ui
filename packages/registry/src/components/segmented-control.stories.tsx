@@ -334,3 +334,48 @@ export const KeyboardSelection: Story = {
     await expect(canvas.getByRole("radio", { name: "Popular" })).toBeChecked();
   },
 };
+
+/**
+ * In forced colors the chosen segment takes the system's selection colors and keeps its
+ * words: the browser's backplate would otherwise hide the HighlightText label.
+ */
+export const SelectionReadsInForcedColors: Story = {
+  play: async ({ canvasElement }) => {
+    const checked =
+      canvasElement.querySelector<HTMLInputElement>("input:checked")!;
+    const segment = checked.nextElementSibling!;
+    const style = getComputedStyle(segment);
+    if (!window.matchMedia("(forced-colors: active)").matches) {
+      await expect(style.forcedColorAdjust).not.toBe("none");
+      return;
+    }
+    await expect(style.forcedColorAdjust).toBe("none");
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "Highlight";
+    probe.style.color = "HighlightText";
+    canvasElement.append(probe);
+    const system = getComputedStyle(probe);
+    await expect(style.backgroundColor).toBe(system.backgroundColor);
+    await expect(style.color).toBe(system.color);
+    probe.remove();
+  },
+};
+
+/**
+ * In right-to-left the first segment sits at the right. The native radios also swap
+ * ArrowLeft and ArrowRight there, but a story's key presses go through user-event,
+ * which doesn't model that, so the real key is checked in the screen-reader tests.
+ */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const left = (text: string) =>
+      within(canvasElement)
+        .getByText(text)
+        .closest("label")!
+        .getBoundingClientRect().left;
+    await expect(left("Newest")).toBeGreaterThan(left("Popular"));
+    await expect(left("Popular")).toBeGreaterThan(left("Price"));
+  },
+};

@@ -56,7 +56,7 @@ export interface SearchInputBaseProps extends Omit<
   /** Error message — sets aria-invalid and danger styling, and reads below the description. */
   error?: ReactNode;
   size?: SearchInputSize;
-  /** Results still arriving — a spinner takes the clear button's place. */
+  /** Results still arriving: a spinner shows, inside the clear button when there is one. */
   loading?: boolean;
   /** Shows the clear button while there is text; called when it is pressed. */
   onClear?: () => void;
@@ -93,7 +93,7 @@ function SearchControl({
   ...props
 }: SearchControlProps) {
   const hasValue = value !== undefined && String(value).length > 0;
-  const showClear = Boolean(onClear) && hasValue && !loading;
+  const showClear = Boolean(onClear) && hasValue;
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMergedRefs(inputRef, ref);
 
@@ -125,15 +125,18 @@ function SearchControl({
         )}
         {...props}
       />
-      {loading && (
+      {loading && !showClear && (
         <Spinner className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle" />
       )}
       {showClear && (
+        /* While loading the button stays and shows the spinner, so a focused clear
+           button keeps its focus (2.4.3). */
         <IconButton
           label={clearLabel}
           size={FIELD_BUTTON_SIZES[size]}
           variant="ghost"
           tone="neutral"
+          loading={loading}
           disabled={disabled}
           onClick={() => {
             onClear?.();

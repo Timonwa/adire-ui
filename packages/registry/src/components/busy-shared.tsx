@@ -1,7 +1,56 @@
-import type { ComponentProps, ReactNode } from "react";
+"use client";
+
+import { useLayoutEffect, useRef } from "react";
+import type { ComponentProps, FocusEvent, ReactNode, RefObject } from "react";
 import { Spinner } from "@/ui/base/spinner";
 import { cn } from "@/lib/utils/cn";
+import { useMergedRefs } from "@/lib/utils/refs";
 import type { Size } from "@/lib/utils/scales";
+
+/**
+ * Keeps focus off the page body when `inert` lands on the subtree holding it (2.4.3):
+ * focus waits on `holder` and goes back to the control it left once the subtree wakes.
+ * Spread the returned handlers on the subtree that turns inert.
+ */
+export function useFocusHeldWhileInert(
+  inert: boolean,
+  holderRef: RefObject<HTMLElement | null>,
+) {
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
+
+  /* Remembered as it happens: once inert lands, browsers differ on whether the
+     focused element still reports as active. */
+  const onFocus = (event: FocusEvent<HTMLElement>) => {
+    lastFocusedRef.current = event.target;
+  };
+  const onBlur = (event: FocusEvent<HTMLElement>) => {
+    const next = event.relatedTarget;
+    if (next instanceof Node && !event.currentTarget.contains(next)) {
+      lastFocusedRef.current = null;
+    }
+  };
+
+  useLayoutEffect(() => {
+    const holder = holderRef.current;
+    const last = lastFocusedRef.current;
+    if (!inert || !holder || !last) return;
+    const { activeElement } = document;
+    const isFocusLeaving =
+      activeElement === last ||
+      activeElement === null ||
+      activeElement === document.body;
+    if (!isFocusLeaving) return;
+    holder.tabIndex = -1;
+    holder.focus({ preventScroll: true });
+    return () => {
+      const isStillHeld = document.activeElement === holder;
+      if (isStillHeld && last.isConnected) last.focus();
+      holder.removeAttribute("tabindex");
+    };
+  }, [inert, holderRef]);
+
+  return { onFocus, onBlur };
+}
 
 export interface BusyProps {
   /**
@@ -25,6 +74,8 @@ export interface BusyProps {
 
 export interface BusyWrapProps extends BusyProps, ComponentProps<"div"> {
   children: ReactNode;
+  /** Said once the wait is over: what the content changed to, such as the rows a page shows. */
+  announcement?: ReactNode;
 }
 
 /**
@@ -41,11 +92,23 @@ export function BusyWrap({
   className,
   contentClassName,
   children,
+  announcement = "",
+  ref,
   ...props
 }: BusyWrapProps) {
+  const holderRef = useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRefs(holderRef, ref);
+  const focusTracking = useFocusHeldWhileInert(busy, holderRef);
+
   return (
-    <div data-slot="busy-wrap" className={cn("relative", className)} {...props}>
+    <div
+      ref={mergedRef}
+      data-slot="busy-wrap"
+      className={cn("relative", className)}
+      {...props}
+    >
       <div
+        {...focusTracking}
         /* React passes inert straight through; it is what aria-disabled cannot
 				   do — remove the subtree from the tab order and swallow its clicks. */
         inert={busy || undefined}
@@ -73,7 +136,7 @@ export function BusyWrap({
 			    with aria-live rather than role="status", so a host that has a status of
 			    its own (a table announcing its selection count) still owns that role. */}
       <p aria-live="polite" aria-atomic="true" className="sr-only">
-        {busy ? busyLabel : ""}
+        {busy ? busyLabel : announcement}
       </p>
     </div>
   );

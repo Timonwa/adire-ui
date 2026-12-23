@@ -171,6 +171,15 @@ export const DISABLED =
   "disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50";
 
 /**
+ * Grows a control's hit area to at least 24 by 24 CSS px (WCAG 2.5.8) without changing
+ * how it looks: an invisible `::before`, centered, never smaller than the element and
+ * stacked under its content. Fixed in px, so it holds at any density. Goes on an element
+ * whose clicks reach the control: the control itself, or a label around it.
+ */
+export const TARGET_FLOOR =
+  "relative isolate before:absolute before:-z-10 before:inset-[min(0px,calc(50%-12px))]";
+
+/**
  * Text size per size step, in two ladders — pick by what a size step should buy.
  *
  * `TEXT` grows the text with the step, for components read one at a time: fields,
@@ -385,13 +394,16 @@ export const SURFACE_TONES: Record<PassiveVariant, Record<Tone, string>> = {
   },
 };
 
-/** The tone as a plain fill, for a dot or a track with no text of its own. */
+/**
+ * The tone as a plain fill, for a dot or a track with no text of its own. Warning fills
+ * with its text color: the yellow can't reach 3:1 against a light track or page.
+ */
 export const FILL_TONES: Record<Tone, string> = {
   primary: "bg-accent",
   secondary: "bg-secondary",
   neutral: "bg-neutral-tone",
   success: "bg-success",
-  warning: "bg-warning",
+  warning: "bg-warning-text",
   danger: "bg-danger",
   info: "bg-info",
 };

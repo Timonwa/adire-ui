@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { FOCUS_RING, FOCUS_RING_INSET } from "@/lib/utils/scales";
 import { Button } from "@/ui/base/button";
 import { IconBadge } from "@/ui/base/icon-badge";
 import { IconButton } from "@/ui/base/icon-button";
@@ -93,6 +94,10 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
  * and what to do next when you know. `details` is for the stack or request id —
  * kept behind a disclosure so it helps a bug report without shouting at everyone,
  * and copyable in one click when it is text, since it is written to be passed on.
+ *
+ * Pressing Retry usually replaces this panel, and the focused button with it. Put focus
+ * on what renders next (its heading with `tabIndex={-1}`, or its first control), so a
+ * keyboard user isn't sent back to the top of the page.
  */
 export function ErrorState({
   icon,
@@ -172,7 +177,8 @@ export function ErrorState({
           <summary
             className={cn(
               "flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-xs text-muted text-sm",
-              "hover:underline focus-visible:outline-2 focus-visible:outline-border-focus focus-visible:outline-offset-2",
+              "hover:underline",
+              FOCUS_RING,
               /* Safari draws its own triangle without this. */
               "[&::-webkit-details-marker]:hidden",
               "mx-auto",
@@ -193,7 +199,17 @@ export function ErrorState({
             </svg>
           </summary>
           <div className="relative mt-2">
-            <pre className="max-h-40 overflow-auto rounded-md bg-bg-inset p-3 pe-10 text-start font-mono text-muted text-xs whitespace-pre-wrap">
+            {/* A named stop, so a long stack scrolls by keyboard too (2.1.1). */}
+            <pre
+              data-slot="error-state-details-text"
+              role="region"
+              aria-label={detailsLabel}
+              tabIndex={0}
+              className={cn(
+                "max-h-40 overflow-auto rounded-md bg-bg-inset p-3 pe-10 text-start font-mono text-muted text-xs whitespace-pre-wrap",
+                FOCUS_RING_INSET,
+              )}
+            >
               {details}
             </pre>
             {/* Only text can be put on the clipboard; a `details` of nodes

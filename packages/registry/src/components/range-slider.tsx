@@ -18,6 +18,7 @@ import {
 import {
   FILL_TONES,
   FOCUS_RING,
+  TARGET_FLOOR,
   type Size,
   type Tone,
 } from "@/lib/utils/scales";
@@ -46,7 +47,8 @@ const THUMB_TONES: Record<Tone, string> = {
   secondary: "border-secondary",
   neutral: "border-neutral-tone",
   success: "border-success",
-  warning: "border-warning",
+  /* As FILL_TONES: the yellow edge can't reach 3:1 against the page. */
+  warning: "border-warning-text",
   danger: "border-danger",
   info: "border-info",
 };
@@ -289,7 +291,11 @@ export function RangeSlider({
           insetInlineStart: `${toPercent(amount)}%`,
           zIndex: activeHandle === handle ? 2 : 1,
         }}
+        /* The floor grows the small thumbs' hit area to 24px; with hideFields there are
+           no typed fields to count as the equivalent (2.5.8). Its `relative` gives way
+           to `absolute`. */
         className={cn(
+          TARGET_FLOOR,
           "absolute top-1/2 -translate-y-1/2 touch-none rounded-full border-2 bg-surface-raised shadow-1 transition-transform",
           "ltr:-translate-x-1/2 rtl:translate-x-1/2",
           FOCUS_RING,
@@ -336,14 +342,21 @@ export function RangeSlider({
       >
         <div
           data-slot="range-slider-track"
+          /* Forced colors drops both fills, so the track keeps an edge and the
+             span between the thumbs is painted Highlight. */
           className={cn(
             "absolute inset-x-0 rounded-full bg-neutral-soft",
+            "forced-colors:border forced-colors:border-[CanvasText]",
             sizes.track,
           )}
         />
         <div
           data-slot="range-slider-fill"
-          className={cn("absolute rounded-full", sizes.track, FILL_TONES[tone])}
+          className={cn(
+            "absolute rounded-full forced-colors:bg-[Highlight]",
+            sizes.track,
+            FILL_TONES[tone],
+          )}
           style={{
             insetInlineStart: `${toPercent(low)}%`,
             insetInlineEnd: `${100 - toPercent(high)}%`,

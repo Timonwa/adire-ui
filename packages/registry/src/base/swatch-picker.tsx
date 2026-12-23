@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils/cn";
 import {
   FOCUS_RING,
   SWATCHES,
+  TARGET_FLOOR,
   SWATCH_TOKENS,
   type Size,
   type SwatchKey,
@@ -18,8 +19,8 @@ export type SwatchSize = Size;
 export { SWATCHES, SWATCH_TOKENS };
 export type { SwatchKey, SwatchToken };
 
-/* Dot size plus padding, so every size clears the 24px target minimum
-   (WCAG 2.5.8) even when the visible dot is smaller. */
+/* Dot size plus padding; TARGET_FLOOR keeps the hit area at 24px (WCAG 2.5.8) where
+   density shrinks the box below it. */
 const SIZES: Record<SwatchSize, string> = {
   xs: "size-4 p-1",
   sm: "size-5 p-0.5",
@@ -87,7 +88,11 @@ export function SwatchPicker({
 							   the lightest tint alone is ~2.4:1 on a light background. */
               "box-content rounded-full ring-1 ring-border-strong ring-inset transition-[box-shadow,transform] duration-fast",
               SIZES[size],
+              TARGET_FLOOR,
               FOCUS_RING,
+              /* The color is the content, so forced colors keeps it; the rings and the
+                 focus outline take system colors to stay visible on any contrast theme. */
+              "forced-color-adjust-none forced-colors:ring-[CanvasText] forced-colors:ring-offset-[Canvas] forced-colors:focus-visible:outline-[Highlight]",
               selected
                 ? "ring-2 ring-border-focus ring-offset-2 ring-offset-bg"
                 : "hover:scale-110",

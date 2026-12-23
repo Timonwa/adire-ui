@@ -169,6 +169,9 @@ export function DualToggle({
         }
         className={cn(
           "relative shrink-0 rounded-full transition-colors duration-base",
+          /* Forced colors drops both fills, so the track keeps an edge (an outline, which
+             moves nothing) and the thumb a system color: its side shows the choice. */
+          "forced-colors:outline forced-colors:outline-[CanvasText]",
           sizes.track,
           isEnd ? FILL_TONES[tone] : "bg-border-strong",
           !disabled && "cursor-pointer",
@@ -178,6 +181,7 @@ export function DualToggle({
           data-slot="dual-toggle-thumb"
           className={cn(
             "absolute start-0.5 top-0.5 rounded-full bg-surface-raised shadow-1 transition-transform duration-base ease-out-expo",
+            "forced-colors:bg-[CanvasText]",
             sizes.thumb,
             isEnd && sizes.travel,
           )}

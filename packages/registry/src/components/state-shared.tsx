@@ -7,6 +7,7 @@ import {
   type Radius,
   type Size,
 } from "@/lib/utils/scales";
+import { LiveText } from "@/ui/components/live-shared";
 
 export type StateSize = Size;
 
@@ -132,10 +133,33 @@ export function StatePanel({
   const sizes = STATE_SIZES[size];
   const Title = headingLevel ? (`h${headingLevel}` as const) : "p";
 
+  const hasWords = Boolean(title || description);
+  const text = (
+    <>
+      {title && (
+        <Title
+          data-slot="state-panel-title"
+          className={cn("font-semibold text-heading", sizes.title)}
+        >
+          {title}
+        </Title>
+      )}
+      {description && (
+        /* Capped for readability — a centered line running the full width
+           of a table or grid is hard to track back to. */
+        <p
+          data-slot="state-panel-description"
+          className={cn("max-w-[46ch] text-muted", sizes.body)}
+        >
+          {description}
+        </p>
+      )}
+    </>
+  );
+
   return (
     <div
       data-slot="state-panel"
-      role={LIVE_ROLES[live]}
       className={cn(
         "flex flex-col",
         /* Always centered and full width: a panel standing in for content
@@ -150,26 +174,16 @@ export function StatePanel({
       {...props}
     >
       {media}
-      {(title || description) && (
-        <div className={cn("flex flex-col items-center", sizes.textGap)}>
-          {title && (
-            <Title
-              data-slot="state-panel-title"
-              className={cn("font-semibold text-heading", sizes.title)}
-            >
-              {title}
-            </Title>
-          )}
-          {description && (
-            /* Capped for readability — a centered line running the full width
-						   of a table or grid is hard to track back to. */
-            <p
-              data-slot="state-panel-description"
-              className={cn("max-w-[46ch] text-muted", sizes.body)}
-            >
-              {description}
-            </p>
-          )}
+      {/* Only the words are the live region, so the actions and `children` (ErrorState's
+          details and its Copied status) aren't read with them. An announcing panel fills
+          them in after the region mounts, so screen readers hear them (4.1.3). */}
+      {hasWords && (
+        <div
+          data-slot="state-panel-text"
+          role={LIVE_ROLES[live]}
+          className={cn("flex flex-col items-center", sizes.textGap)}
+        >
+          {live === "off" ? text : <LiveText>{text}</LiveText>}
         </div>
       )}
       {children}

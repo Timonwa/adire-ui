@@ -13,6 +13,29 @@ export interface LightboxPhoto {
   caption?: ReactNode;
 }
 
+/**
+ * The viewer's words, for a UI that isn't in English. `position` is a template:
+ * `{index}` and `{total}` are replaced, as in "{index} of {total}".
+ */
+export interface LightboxLabels {
+  previous?: string;
+  next?: string;
+  close?: string;
+  lightbox?: string;
+  gallery?: string;
+  carousel?: string;
+  slide?: string;
+  position?: string;
+  zoomIn?: string;
+  zoomOut?: string;
+  thumbnails?: string;
+  showThumbnails?: string;
+  hideThumbnails?: string;
+  caption?: string;
+  showCaptions?: string;
+  hideCaptions?: string;
+}
+
 export interface LightboxProps {
   photos: LightboxPhoto[];
   /**
@@ -28,6 +51,7 @@ export interface LightboxProps {
   zoom?: boolean;
   /** "3 of 12" in the corner. */
   counter?: boolean;
+  labels?: LightboxLabels;
 }
 
 const LightboxViewer = lazy(() =>
@@ -42,8 +66,8 @@ const LightboxViewer = lazy(() =>
  *
  * Adds the library's tokens, so the chrome matches the app, and an index-driven API:
  * pass the index to open on and `undefined` to close, which is what `photo-grid`'s
- * `onPhotoClick` hands over. Arrow keys move, Escape closes, and focus returns to whatever
- * opened it.
+ * `onPhotoClick` hands over. Arrow keys move, in reading order (Left is next in
+ * right-to-left), Escape closes, and focus returns to whatever opened it.
  */
 export function Lightbox(props: LightboxProps) {
   /* Mounted on first open and kept after, so the library's close animation still

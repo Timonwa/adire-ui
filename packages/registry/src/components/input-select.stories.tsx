@@ -274,7 +274,21 @@ export const SubmitsBothWithAForm: Story = {
   },
 };
 
-/* ── Accessibility ─────────────────────────────────────────────────────────── */
+/** Bare frame — no visible label, the input named via aria-label. */
+export const NamedByAriaLabel: Story = {
+  args: { label: undefined, "aria-label": "Amount" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("textbox", { name: "Amount" })).toBeVisible();
+  },
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behavior, setting only what that behavior needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
 
 /** Tab reaches the input, then the select — two stops, in reading order. */
 export const KeyboardReachesBoth: Story = {
@@ -289,11 +303,40 @@ export const KeyboardReachesBoth: Story = {
   },
 };
 
-/** Bare frame — no visible label, the input named via aria-label. */
-export const NamedByAriaLabel: Story = {
-  args: { label: undefined, "aria-label": "Amount" },
+/**
+ * Tabbing from the amount to the currency rings the currency on its own, so the reader
+ * sees where focus went inside the shared frame.
+ */
+export const FocusShowsOnEachPart: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("textbox", { name: "Amount" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("textbox", { name: "Price" }));
+    await userEvent.tab();
+    const currency = canvas.getByRole("combobox");
+    await expect(currency).toHaveFocus();
+    const outline = getComputedStyle(currency);
+    await expect(outline.outlineStyle).not.toBe("none");
+    await expect(outline.outlineWidth).toBe("2px");
+    await expect(outline.outlineColor).not.toBe("rgba(0, 0, 0, 0)");
+  },
+};
+
+/**
+ * In right to left the select sits at the frame's left end, with its divider on its
+ * right side, facing the input.
+ */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole("textbox", { name: "Price" });
+    const select = canvas.getByRole("combobox", { name: "Currency" });
+    await expect(select.getBoundingClientRect().right).toBeLessThanOrEqual(
+      input.getBoundingClientRect().left + 1,
+    );
+    const divider = getComputedStyle(select);
+    await expect(divider.borderRightWidth).not.toBe("0px");
+    await expect(divider.borderLeftWidth).toBe("0px");
   },
 };

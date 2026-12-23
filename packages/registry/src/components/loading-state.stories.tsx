@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { Button } from "@/ui/base/button";
 import { LoadingState } from "@/ui/components/loading-state";
 import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 import { STATE_VARIANTS } from "@/ui/components/state-shared";
@@ -166,5 +167,78 @@ export const DelayDroppedToZeroShowsAtOnce: Story = {
     await expect(canvas.queryByRole("status")).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "Show it now" }));
     await expect(canvas.getByRole("status")).toBeVisible();
+  },
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behavior, setting only what that behavior needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* Records every change under `root` from now on. A region whose text changed after it
+   was inserted got its words late, as screen readers need; one inserted already full
+   shows no change inside it. */
+function watchChanges(root: Element) {
+  const records: MutationRecord[] = [];
+  const observer = new MutationObserver((list) => records.push(...list));
+  observer.observe(root, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+  return (region: Element) => {
+    records.push(...observer.takeRecords());
+    observer.disconnect();
+    return records.some(
+      (record) => record.target === region || region.contains(record.target),
+    );
+  };
+}
+
+/**
+ * The panel's status region mounts empty when the delay ends and the label arrives one
+ * commit later, so screen readers announce it; the spinner is not part of it.
+ */
+export const AnnouncedAfterTheDelay: Story = {
+  args: { delay: 300, label: "Loading palettes…" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const changedInside = watchChanges(canvasElement);
+    const status = await canvas.findByRole("status", {}, { timeout: 2000 });
+    await waitFor(() => expect(status).toHaveTextContent("Loading palettes…"));
+    await expect(changedInside(status)).toBe(true);
+    await expect(
+      status.querySelector('[data-slot="spinner"]'),
+    ).not.toBeInTheDocument();
+  },
+};
+
+/** In right-to-left the panel's actions run from the right: the first sits right of the second. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: {
+    delay: 0,
+    label: "Dyeing the sample cloth…",
+    actions: (
+      <>
+        <Button variant="outline" tone="neutral">
+          Cancel
+        </Button>
+        <Button variant="ghost" tone="neutral">
+          Keep working
+        </Button>
+      </>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const first = canvas.getByRole("button", { name: "Cancel" });
+    const second = canvas.getByRole("button", { name: "Keep working" });
+    await expect(first.getBoundingClientRect().left).toBeGreaterThan(
+      second.getBoundingClientRect().right,
+    );
   },
 };

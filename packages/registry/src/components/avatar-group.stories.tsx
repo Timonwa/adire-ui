@@ -210,3 +210,20 @@ export const RemainingCountIsLabeled: Story = {
     await expect(canvas.getByText("2 more")).toBeInTheDocument();
   },
 };
+
+/**
+ * In right to left the first face is rightmost and each next one overlaps it from the
+ * left, since the overlap is a logical margin.
+ */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const [first, second] = within(canvasElement)
+      .getAllByRole("listitem")
+      .map((item) => item.getBoundingClientRect());
+    await expect(second!.left).toBeLessThan(first!.left);
+    /* Overlapping: the second reaches past the first's left edge. */
+    await expect(second!.right).toBeGreaterThan(first!.left);
+  },
+};
