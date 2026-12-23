@@ -3,7 +3,11 @@ import { ExternalLink } from "@/ui/base/external-link";
 import { ComponentCard } from "@/ui/blocks/ComponentCard";
 import { Playground as PlaygroundBlock } from "@/ui/blocks/Playground";
 import { GITHUB_URL } from "@/lib/config";
-import { CARD_DESCRIPTIONS } from "@/lib/data";
+import {
+  CARD_DESCRIPTIONS,
+  DOCS_GROUPS,
+  UTILITY_DESCRIPTIONS,
+} from "@/lib/data";
 import {
   getComponentDescription,
   getComponentHref,
@@ -21,7 +25,7 @@ import { ComponentExports } from "@/components/docs/ComponentExports";
 import { ComponentInstall } from "@/components/docs/ComponentInstall";
 import { ComponentProps } from "@/components/docs/ComponentProps";
 
-/** Every component in a tier as a card with a live thumbnail, from the registry. */
+/** Every component in a tier as a card with its drawing, from the registry. */
 function ComponentGrid({ tier }: { tier: Tier }) {
   const entries = listComponentPages().filter((entry) => entry.tier === tier);
   return (
@@ -32,7 +36,6 @@ function ComponentGrid({ tier }: { tier: Tier }) {
       {entries.map((entry) => (
         <li key={entry.name} className="flex">
           <ComponentCard
-            tier={entry.tier}
             name={entry.name}
             title={entry.title}
             description={
@@ -42,6 +45,34 @@ function ComponentGrid({ tier }: { tier: Tier }) {
           />
         </li>
       ))}
+    </ul>
+  );
+}
+
+/** Every utility in the sidebar's Utilities group as a card with its drawing. */
+function UtilityGrid() {
+  const links =
+    DOCS_GROUPS.find((group) => group.id === "utilities")?.links ?? [];
+  return (
+    <ul
+      role="list"
+      className="not-prose mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4"
+    >
+      {links
+        .filter((link) => link.href !== "/docs/utilities")
+        .map((link) => {
+          const slug = link.href.split("/").at(-1) ?? "";
+          return (
+            <li key={link.href} className="flex">
+              <ComponentCard
+                name={slug}
+                title={link.title}
+                description={UTILITY_DESCRIPTIONS[slug] ?? ""}
+                href={link.href}
+              />
+            </li>
+          );
+        })}
     </ul>
   );
 }
@@ -76,7 +107,11 @@ function Releases() {
 }
 
 /** Blocks any page may use: data the site reads from the registry and the changelogs. */
-export const DOCS_BLOCKS: MDXComponents = { ComponentGrid, Releases };
+export const DOCS_BLOCKS: MDXComponents = {
+  ComponentGrid,
+  Releases,
+  UtilityGrid,
+};
 
 /** Blocks for a component's own page, bound to that component, as Fumadocs passes per-page components. */
 export function getComponentDocsBlocks(entry: ComponentEntry): MDXComponents {

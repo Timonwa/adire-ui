@@ -126,6 +126,23 @@ export const DOCS_GROUPS: DocsGroup[] = [
     links: [{ title: "Overview", href: "/docs/components" }],
   },
   {
+    id: "utilities",
+    title: "Utilities",
+    links: [
+      { title: "Overview", href: "/docs/utilities" },
+      { title: "cn", href: "/docs/utilities/cn" },
+      { title: "scales", href: "/docs/utilities/scales" },
+      { title: "number", href: "/docs/utilities/number" },
+      { title: "refs", href: "/docs/utilities/refs" },
+      { title: "useListControls", href: "/docs/utilities/use-list-controls" },
+      { title: "useAnchoredPanel", href: "/docs/utilities/use-anchored-panel" },
+      { title: "useDismiss", href: "/docs/utilities/use-dismiss" },
+      { title: "useEscapeKey", href: "/docs/utilities/use-escape-key" },
+      { title: "useReturnFocus", href: "/docs/utilities/use-return-focus" },
+      { title: "useModalDialog", href: "/docs/utilities/use-modal-dialog" },
+    ],
+  },
+  {
     id: "resources",
     title: "Resources",
     links: [
