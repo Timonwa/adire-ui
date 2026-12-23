@@ -28,6 +28,8 @@ export interface DemoFrameProps {
   /** Called with what the demo reports about itself (`useReportToPage`), for the page around it. */
   onReport?: (report: Record<string, unknown>) => void;
   loading?: "eager" | "lazy";
+  /** -1 keeps a frame out of the Tab order, for a page of previews that are only to look at. */
+  tabIndex?: number;
   className?: string;
 }
 
@@ -41,6 +43,7 @@ export function DemoFrame({
   fitHeight = false,
   onReport,
   loading,
+  tabIndex,
   className,
 }: DemoFrameProps) {
   const pageMode = useThemeMode().resolvedMode;
@@ -94,6 +97,7 @@ export function DemoFrame({
       src={src}
       title={title}
       loading={loading}
+      tabIndex={tabIndex}
       style={
         contentHeight === undefined ? undefined : { minHeight: contentHeight }
       }

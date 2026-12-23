@@ -1,0 +1,18 @@
+---
+title: "Themes"
+description: "A theme is a style plus colors and fonts, and each one here is shown on the same sample app."
+---
+
+Install any of them with one command, or make your own in the [theme builder](/builder).
+
+<ThemeList />
+
+## Install a theme
+
+```bash
+npx adire theme <name>
+```
+
+The command installs the theme's file if your app doesn't have it yet, then makes it active by rewriting the theme line in Adire's `index.css`. The file is then yours to edit, and the CLI never overwrites a file you've changed.
+
+Themes load no fonts. Each theme's fonts are stacks of faces already on the reader's device, and your app can load its own through `--font-family`; see [Use your own fonts](/docs/theming/fonts).
