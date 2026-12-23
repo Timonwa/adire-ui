@@ -1,0 +1,86 @@
+{
+  "name": "external-link",
+  "components": [
+    {
+      "name": "ExternalLink",
+      "description": "Anchor for offsite destinations: new tab, `rel` hardened against tab-napping, and warning that it leaves the page — the arrow says so on screen, the sr-only note says so aloud. Both are on by default: an external link is otherwise indistinguishable from an internal one, and its cursor is the same pointer. Internal routes use Link instead, which is the seam a router plugs into. A router has nothing to offer a destination on another origin.",
+      "props": [
+        {
+          "name": "href",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "hideIcon",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Drops the trailing ↗ arrow that marks it external"
+        },
+        {
+          "name": "announceNewTab",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Screen-reader '(opens in new tab)' suffix"
+        },
+        {
+          "name": "variant",
+          "type": "LinkVariant",
+          "values": [
+            "primary",
+            "secondary",
+            "none"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "The same ranking Link uses; primary by default"
+        }
+      ],
+      "passesThrough": [
+        "a"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Offsite by default: a new tab, a hardened rel, a trailing arrow, and \"opens in new tab\" said out loud in the accessible name.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* The accessible name includes the new-tab note; the visible text doesn't. */\n    const link = canvas.getByRole(\"link\", {\n      name: \"Visit the docs (opens in new tab)\",\n    });\n    await expect(link).toHaveAttribute(\"target\", \"_blank\");\n    await expect(link).toHaveAttribute(\"rel\", \"noopener noreferrer\");\n  },\n}"
+    },
+    {
+      "name": "WithoutIcon",
+      "kind": "example",
+      "description": "Without the arrow, for a row where every link is external and repeating it turns the marker into noise. The accessible name still says where the link goes.",
+      "code": "{\n  args: { hideIcon: true },\n}"
+    },
+    {
+      "name": "Inline",
+      "kind": "example",
+      "description": "Inside a sentence — inherits surrounding text size, underlines on hover.",
+      "code": "{\n  render: (args) => (\n    <p>\n      The full changelog lives on{\" \"}\n      <ExternalLink {...args}>the releases page</ExternalLink> alongside\n      migration notes for every version.\n    </p>\n  ),\n}"
+    },
+    {
+      "name": "Secondary",
+      "kind": "example",
+      "description": "The alternative ranking, the same one Link offers.",
+      "code": "{\n  args: { variant: \"secondary\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"link\", { name: \"Visit the docs (opens in new tab)\" }),\n    ).toHaveClass(\"underline\", \"text-link-secondary\");\n  },\n}"
+    },
+    {
+      "name": "KeyboardReaches",
+      "kind": "behavior",
+      "description": "A real anchor, so Tab reaches it and Enter follows it."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left the arrow trails at the left of the text and flips to point up and left, outward in the reading direction, as platform icon sets mirror it."
+    }
+  ]
+}

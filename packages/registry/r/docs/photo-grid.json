@@ -1,0 +1,308 @@
+{
+  "name": "photo-grid",
+  "components": [
+    {
+      "name": "PhotoGrid",
+      "description": "A gallery in justified rows: photos keep their own proportions, and each row's height is computed so the row fills the width exactly. Nothing is cropped — the height gives, not the picture. The partition comes from `react-photo-album`, which solves it properly. Doing it in CSS alone means fixing every row to one height and cropping the difference, which is a tiled grid wearing a gallery's clothes. This component adds what that library leaves to you: the region's name, the tile's radius and captions, keyboard-openable tiles, a per-tile slot for your own controls, and the tokens. It shows pictures and reports which one was opened. Viewing one full-screen is Lightbox's job; a gallery that opens into one is the two of them together. Its parent needs a width of its own. The rows are laid out from the measured width, so inside a parent sized by its content — an `inline-block`, or a centring flex row with no width — it measures 0 and renders nothing. Give that parent a width.",
+      "props": [
+        {
+          "name": "photos",
+          "type": "Photo[]",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name for the list"
+        },
+        {
+          "name": "rowHeight",
+          "type": "number",
+          "required": false,
+          "default": "200",
+          "description": "Target height for a row, in px"
+        },
+        {
+          "name": "gap",
+          "type": "PhotoGridGap",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none"
+          ],
+          "required": false,
+          "default": "\"sm\""
+        },
+        {
+          "name": "radius",
+          "type": "PhotoGridRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "none"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "onPhotoClick",
+          "type": "(index: number) => void",
+          "required": false,
+          "description": "Makes each tile a button"
+        },
+        {
+          "name": "renderOverlay",
+          "type": "(photo: Photo, index: number) => ReactNode",
+          "required": false,
+          "description": "Your controls, per tile"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Bones in the same justified rows."
+        },
+        {
+          "name": "empty",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Shown when there are no photos"
+        },
+        {
+          "name": "breakpoints",
+          "type": "readonly number[]",
+          "required": false,
+          "default": "DEFAULT_BREAKPOINTS",
+          "description": "Container widths to lay the rows out at on the server. Each gets its own layout,\nshown by a media query until the browser measures the real width, so photos\ndon't pop into place on hydration."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<PhotoGridLabels>",
+          "required": false
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Data on screen is being replaced — a page change, a filter, a refetch. Not\n`loading`: what is already there stays, dimmed and inert, because taking it\naway and putting it back is what makes a list flicker and jump."
+        },
+        {
+          "name": "busyLabel",
+          "type": "string",
+          "required": false,
+          "description": "Announced while busy, and the title on the blocking layer."
+        },
+        {
+          "name": "spinner",
+          "type": "boolean",
+          "required": false,
+          "description": "The spinner over the dimmed content. Off where something else already says work is\nrunning — a confirm button that is itself spinning — so the wait is stated once."
+        },
+        {
+          "name": "contentClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the blocked subtree, where its own layout has to survive being wrapped."
+        },
+        {
+          "name": "spinnerSize",
+          "type": "Size",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "description": "Size of the spinner, for a host whose own size it should follow."
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    },
+    {
+      "name": "PhotoGridSkeleton",
+      "description": "The same justified rows while the set loads. Announce loading on the page, not here.",
+      "props": [
+        {
+          "name": "rowHeight",
+          "type": "number",
+          "required": false,
+          "default": "200"
+        },
+        {
+          "name": "gap",
+          "type": "PhotoGridGap",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none"
+          ],
+          "required": false,
+          "default": "\"sm\""
+        },
+        {
+          "name": "radius",
+          "type": "PhotoGridRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "none"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false
+        }
+      ],
+      "passesThrough": []
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Each row's height is computed so the row fills the width; nothing is cropped.",
+      "code": "{}"
+    },
+    {
+      "name": "TallerRows",
+      "kind": "example",
+      "description": "Taller rows show fewer, larger photos per row.",
+      "code": "{\n  args: { rowHeight: 260 },\n}"
+    },
+    {
+      "name": "TightGap",
+      "kind": "example",
+      "description": "No gap and no rounding, for a mosaic that reads as one surface.",
+      "code": "{\n  args: { gap: \"none\", radius: \"none\" },\n}"
+    },
+    {
+      "name": "WithCaptions",
+      "kind": "example",
+      "description": "Captions surface on hover and on keyboard focus, over a scrim.",
+      "code": "{\n  args: {\n    onPhotoClick: fn(),\n    photos: PHOTOS.map((photo) => ({ ...photo, caption: photo.alt })),\n  },\n}"
+    },
+    {
+      "name": "ClickingReportsTheIndex",
+      "kind": "example",
+      "description": "Each tile is a button reporting its index; what that means is the caller's.",
+      "code": "{\n  args: { onPhotoClick: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Folded wrapper\" }),\n    );\n    await expect(args.onPhotoClick).toHaveBeenCalledWith(2);\n    await expect(canvas.getByText(\"Clicked Folded wrapper\")).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "SinglePhoto",
+      "kind": "example",
+      "description": "One photo still lays out as a row rather than stretching to fill the width.",
+      "code": "{\n  args: { photos: PHOTOS.slice(0, 1) },\n}"
+    },
+    {
+      "name": "Loading",
+      "kind": "example",
+      "description": "Bones in the same justified rows, so nothing shifts when the photos arrive.",
+      "code": "{ args: { loading: true } }"
+    },
+    {
+      "name": "Busy",
+      "kind": "example",
+      "description": "Refetching, where `loading` is a first load. The photos stay where they are, dimmed and inert — swapping a measured grid for bones and back is what makes an album jump on every filter.",
+      "code": "{\n  args: { busy: true, busyLabel: \"Updating the album\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Still rendered, unlike `loading` — that is the whole difference. */\n    await expect(canvas.getAllByRole(\"img\").length).toBeGreaterThan(0);\n  },\n}"
+    },
+    {
+      "name": "Empty",
+      "kind": "example",
+      "description": "Nothing to show: your own empty state stands in for the rows.",
+      "code": "{\n  args: {\n    photos: [],\n    empty: (\n      <EmptyState\n        title=\"No photos yet\"\n        description=\"Upload the first one to start the gallery.\"\n      />\n    ),\n  },\n}"
+    },
+    {
+      "name": "LockedTile",
+      "kind": "example",
+      "description": "A locked tile dims; `overlayVisible` keeps its reason on screen without a hover.",
+      "code": "{\n  args: {\n    onPhotoClick: fn(),\n    photos: PHOTOS.map((photo, index) =>\n      index === 1 ? { ...photo, disabled: true, overlayVisible: true } : photo,\n    ),\n    renderOverlay: (photo) =>\n      photo.disabled ? (\n        <span className=\"absolute inset-x-0 bottom-0 bg-media-scrim p-2 text-center text-on-media text-xs\">\n          Working…\n        </span>\n      ) : null,\n  },\n}"
+    },
+    {
+      "name": "SelectableWithActions",
+      "kind": "example",
+      "description": "Clicking a tile ticks it, and `renderOverlay` carries the rest of its controls.",
+      "code": "{\n  args: { onPhotoClick: fn() },\n  render: function Render(args) {\n    const [selected, setSelected] = useState<string[]>([]);\n    const [removed, setRemoved] = useState<string[]>([]);\n    const photos = PHOTOS.filter((photo) => !removed.includes(photo.src)).map(\n      (photo) => ({ ...photo, overlayVisible: selected.includes(photo.src) }),\n    );\n    const toggle = (src: string) =>\n      setSelected((current) =>\n        current.includes(src)\n          ? current.filter((item) => item !== src)\n          : [...current, src],\n      );\n\n    return (\n      <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n        <p className=\"text-muted text-sm\">\n          {selected.length === 0\n            ? \"Nothing selected\"\n            : `${selected.length} selected`}\n        </p>\n        <PhotoGrid\n          {...args}\n          photos={photos}\n          onPhotoClick={(index) => {\n            const photo = photos[index];\n            if (photo) toggle(photo.src);\n            args.onPhotoClick?.(index);\n          }}\n          renderOverlay={(photo) => {\n            const isSelected = selected.includes(photo.src);\n            return (\n              <>\n                <button\n                  type=\"button\"\n                  aria-pressed={isSelected}\n                  aria-label={`Select ${photo.alt}`}\n                  onClick={() => toggle(photo.src)}\n                  className={cn(\n                    \"pointer-events-auto absolute start-2 top-2 flex size-6 min-h-[24px] min-w-[24px] items-center justify-center rounded-xs border-2 border-on-media\",\n                    isSelected ? \"bg-on-media text-heading\" : \"bg-media-scrim\",\n                  )}\n                >\n                  {isSelected && <CheckIcon />}\n                </button>\n                <button\n                  type=\"button\"\n                  aria-label={`Remove ${photo.alt}`}\n                  onClick={() =>\n                    setRemoved((current) => [...current, photo.src])\n                  }\n                  className=\"pointer-events-auto absolute end-2 bottom-2 flex size-7 min-h-[24px] min-w-[24px] items-center justify-center rounded-xs bg-media-scrim text-on-media\"\n                >\n                  <TrashIcon />\n                </button>\n              </>\n            );\n          }}\n        />\n      </div>\n    );\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n\n    // A control in the overlay wins the click, rather than the open button under it.\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Select Folded wrapper\" }),\n    );\n    await expect(canvas.getByText(\"1 selected\")).toBeVisible();\n    await expect(args.onPhotoClick).not.toHaveBeenCalled();\n\n    // And the tile underneath is a target too, so the whole photo ticks.\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Dye trays\" }));\n    await expect(args.onPhotoClick).toHaveBeenCalledWith(6);\n    await expect(canvas.getByText(\"2 selected\")).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "PairedWithALightbox",
+      "kind": "example",
+      "description": "The grid ships no viewer; this is what pairing it with Lightbox looks like.",
+      "code": "{\n  args: { onPhotoClick: fn() },\n  render: function Render(args) {\n    const [opened, setOpened] = useState<number>();\n    return (\n      <>\n        <PhotoGrid\n          {...args}\n          onPhotoClick={(index) => {\n            setOpened(index);\n            args.onPhotoClick?.(index);\n          }}\n        />\n        <Lightbox\n          photos={PHOTOS}\n          index={opened}\n          onIndexChange={setOpened}\n          onClose={() => setOpened(undefined)}\n        />\n      </>\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Dye trays\" }));\n    /* The viewer loads lazily on first open, which under a busy test run can take\n\t\t   longer than waitFor's one-second default. */\n    await waitFor(\n      () => expect(document.querySelector(\".yarl__container\")).toBeTruthy(),\n      { timeout: 5000 },\n    );\n  },\n}"
+    },
+    {
+      "name": "NamedGalleryRegion",
+      "kind": "behavior",
+      "description": "A named region rather than a list: the rows are a layout, not an ordered set, and each photo carries its own alt text. The name is what a screen reader offers when skipping between regions of the page."
+    },
+    {
+      "name": "OverlayControlsAreReachable",
+      "kind": "behavior",
+      "description": "An overlay control is the tile button's sibling, so both are reachable by Tab."
+    },
+    {
+      "name": "KeyboardActivatesATile",
+      "kind": "behavior",
+      "description": "Clickable tiles are real buttons: walkable by Tab, fired by Enter."
+    },
+    {
+      "name": "UntitledPhotosStillHaveNames",
+      "kind": "behavior",
+      "description": "A photo with no alt text still opens from a named button: its place in the gallery names it, so a screen reader never meets a button called nothing."
+    },
+    {
+      "name": "TileIsNamedOnce",
+      "kind": "behavior",
+      "description": "A tile's button holds its image, so the alt text is the button's name and is read once, not as an image and then again as the button."
+    },
+    {
+      "name": "FocusShowsInsideTheTile",
+      "kind": "behavior",
+      "description": "The focus ring sits inside the tile's edge, where the tile's clipping can't cut it off."
+    },
+    {
+      "name": "CaptionsShowWithoutAPointer",
+      "kind": "behavior",
+      "description": "With nothing on a tile to focus, its caption shows from the start: a keyboard can't hover, so a caption that waits for hover would never be seen without a mouse."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left the first photo sits at the right end of the first row."
+    }
+  ]
+}

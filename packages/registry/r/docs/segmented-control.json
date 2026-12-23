@@ -1,0 +1,220 @@
+{
+  "name": "segmented-control",
+  "components": [
+    {
+      "name": "SegmentedControl",
+      "description": "A row of mutually exclusive options — sort orders, filters, view modes. Built from real radios in a fieldset, so arrow keys move between options, the group is announced with its legend, and it submits inside a plain form. The selected styling is `peer-checked:`, which means the uncontrolled version needs no JavaScript and no client boundary. For exactly two options with a switch-style track, use dual-toggle. For switching between panels of content, use tabs.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Legend — what is being chosen"
+        },
+        {
+          "name": "hideLabel",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keeps the legend for AT only"
+        },
+        {
+          "name": "hideOptionLabels",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Each option shows its icon alone, named by its label"
+        },
+        {
+          "name": "options",
+          "type": "SegmentedControlOption[]",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Radio group name; also the form key"
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "Uncontrolled starting value"
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "Controlled value — pair with onValueChange"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
+          "name": "tone",
+          "type": "SegmentedControlTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "Color of the selected segment's text"
+        },
+        {
+          "name": "size",
+          "type": "SegmentedControlSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Segment height, padding and text size"
+        },
+        {
+          "name": "radius",
+          "type": "SegmentedControlRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Corner rounding of the track"
+        },
+        {
+          "name": "fullWidth",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Stretch to fill the container, splitting the width evenly."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        }
+      ],
+      "passesThrough": [
+        "fieldset"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Uncontrolled: real radios in a fieldset, working with no JavaScript.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const group = canvas.getByRole(\"group\", { name: \"Sort by\" });\n    await expect(group).toBeVisible();\n    const radios = canvas.getAllByRole(\"radio\");\n    await expect(radios).toHaveLength(3);\n    await expect(canvas.getByRole(\"radio\", { name: \"Newest\" })).toBeChecked();\n\n    await userEvent.click(canvas.getByText(\"Price\"));\n    await expect(canvas.getByRole(\"radio\", { name: \"Price\" })).toBeChecked();\n    await expect(\n      canvas.getByRole(\"radio\", { name: \"Newest\" }),\n    ).not.toBeChecked();\n  },\n}"
+    },
+    {
+      "name": "Controlled",
+      "kind": "example",
+      "description": "The caller owns the value, for a choice that has to survive a route change or drive a fetch.",
+      "code": "{\n  args: { onValueChange: fn() },\n  render: function Render(args) {\n    const [value, setValue] = useState(\"popular\");\n    return (\n      <SegmentedControl\n        {...args}\n        value={value}\n        onValueChange={(next) => {\n          setValue(next);\n          args.onValueChange?.(next);\n        }}\n      />\n    );\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByText(\"Price\"));\n    await expect(args.onValueChange).toHaveBeenCalledWith(\"price\");\n    await expect(canvas.getByRole(\"radio\", { name: \"Price\" })).toBeChecked();\n  },\n}"
+    },
+    {
+      "name": "HiddenLabel",
+      "kind": "example",
+      "description": "The legend can be hidden visually — never removed.",
+      "code": "{\n  args: { hideLabel: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"group\", { name: \"Sort by\" })).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "WithIcons",
+      "kind": "example",
+      "description": "Icons beside the words. The words stay, because an icon alone rarely names a view.",
+      "code": "{\n  args: {\n    label: \"View\",\n    name: \"view\",\n    defaultValue: \"grid\",\n    options: [\n      { value: \"grid\", label: \"Grid\", icon: <GridIcon /> },\n      { value: \"list\", label: \"List\", icon: <ListIcon /> },\n    ],\n  },\n}"
+    },
+    {
+      "name": "IconsOnly",
+      "kind": "example",
+      "description": "Icons alone, for a toolbar with no room for words. Each label stays on as the option's accessible name and its hover tooltip.",
+      "code": "{\n  args: {\n    label: \"View\",\n    hideLabel: true,\n    hideOptionLabels: true,\n    name: \"icons-only\",\n    defaultValue: \"grid\",\n    options: [\n      { value: \"grid\", label: \"Grid\", icon: <GridIcon /> },\n      { value: \"list\", label: \"List\", icon: <ListIcon /> },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const list = canvas.getByRole(\"radio\", { name: \"List\" });\n    await expect(\n      canvasElement.querySelector(`label[for=\"${list.id}\"]`),\n    ).toHaveAttribute(\"title\", \"List\");\n    await userEvent.click(list);\n    await expect(list).toBeChecked();\n    await expect(canvas.getByRole(\"radio\", { name: \"Grid\" })).not.toBeChecked();\n  },\n}"
+    },
+    {
+      "name": "IconsOnlyMissingIcon",
+      "kind": "example",
+      "description": "An option given no icon keeps its text, rather than drawing a blank segment.",
+      "code": "{\n  args: {\n    label: \"View\",\n    hideLabel: true,\n    hideOptionLabels: true,\n    name: \"icons-only-missing\",\n    defaultValue: \"grid\",\n    options: [\n      { value: \"grid\", label: \"Grid\", icon: <GridIcon /> },\n      { value: \"table\", label: \"Table\" },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"Table\")).not.toHaveClass(\"sr-only\");\n    await expect(canvas.getByText(\"Grid\")).toHaveClass(\"sr-only\");\n  },\n}"
+    },
+    {
+      "name": "FullWidth",
+      "kind": "example",
+      "description": "Fills its container, splitting the width evenly — the usual mobile filter bar.",
+      "code": "{\n  args: { fullWidth: true },\n  render: (args) => (\n    <div style={{ maxWidth: \"24rem\" }}>\n      <SegmentedControl {...args} />\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "SingleOptionDisabled",
+      "kind": "example",
+      "description": "One option unavailable while the rest stay pickable.",
+      "code": "{\n  args: {\n    options: [\n      { value: \"newest\", label: \"Newest\" },\n      { value: \"popular\", label: \"Popular\", disabled: true },\n      { value: \"price\", label: \"Price\" },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"radio\", { name: \"Popular\" })).toBeDisabled();\n  },\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "The whole control is locked, with the current choice still readable.",
+      "code": "{\n  args: { disabled: true },\n}"
+    },
+    {
+      "name": "ManyOptions",
+      "kind": "example",
+      "description": "A longer set — the shape a date-range picker takes.",
+      "code": "{\n  args: {\n    label: \"Period\",\n    name: \"period\",\n    defaultValue: \"1m\",\n    options: [\"1d\", \"1w\", \"1m\", \"3m\", \"1y\", \"All\"].map((v) => ({\n      value: v.toLowerCase(),\n      label: v,\n    })),\n  },\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "The color of the selected segment's text.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {TONES.map((tone) => (\n        <SegmentedControl\n          {...args}\n          key={tone}\n          tone={tone}\n          name={`tone-${tone}`}\n          label={tone}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Segment padding and text together.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <SegmentedControl\n          {...args}\n          key={size}\n          size={size}\n          name={`size-${size}`}\n          label={size}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "Rounding of the track and the selected segment inside it.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <SegmentedControl\n          {...args}\n          key={radius}\n          radius={radius}\n          name={`radius-${radius}`}\n          label={radius}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "KeyboardSelection",
+      "kind": "behavior",
+      "description": "Arrow keys move the selection, because a radio group already does that."
+    },
+    {
+      "name": "SelectionReadsInForcedColors",
+      "kind": "behavior",
+      "description": "In forced colors the chosen segment takes the system's selection colors and keeps its words: the browser's backplate would otherwise hide the HighlightText label."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left the first segment sits at the right. The native radios also swap ArrowLeft and ArrowRight there, but a story's key presses go through user-event, which doesn't model that, so the real key is checked in the screen-reader tests."
+    }
+  ]
+}

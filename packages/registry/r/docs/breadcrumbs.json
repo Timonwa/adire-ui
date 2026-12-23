@@ -1,0 +1,205 @@
+{
+  "name": "breadcrumbs",
+  "components": [
+    {
+      "name": "Breadcrumbs",
+      "description": "Navigation trail: a `nav` landmark around an ordered list, with the current page marked `aria-current=\"page\"` and carrying the tone. The chevron mirrors in RTL, separators are hidden from assistive tech, and a long trail either wraps or collapses behind a … button rather than running off the screen.",
+      "props": [
+        {
+          "name": "items",
+          "type": "BreadcrumbEntry[]",
+          "required": true,
+          "description": "Trail, root first"
+        },
+        {
+          "name": "tone",
+          "type": "BreadcrumbsTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "Color family for the current page"
+        },
+        {
+          "name": "size",
+          "type": "BreadcrumbsSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Text, icon and separator size"
+        },
+        {
+          "name": "separator",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Replaces the chevron"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "\"Breadcrumb\"",
+          "description": "Accessible name for the nav landmark"
+        },
+        {
+          "name": "linkAs",
+          "type": "ElementType",
+          "required": false,
+          "description": "Router link component"
+        },
+        {
+          "name": "overflow",
+          "type": "BreadcrumbsOverflow",
+          "values": [
+            "wrap",
+            "scroll"
+          ],
+          "required": false,
+          "default": "\"wrap\"",
+          "description": "What a too-wide trail does"
+        },
+        {
+          "name": "maxItems",
+          "type": "number",
+          "required": false,
+          "description": "Collapse past this many entries behind a … button"
+        },
+        {
+          "name": "keepStart",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Entries always shown at the start of a collapsed trail."
+        },
+        {
+          "name": "keepEnd",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Entries always shown at the end of a collapsed trail."
+        },
+        {
+          "name": "expandLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name for the … button."
+        }
+      ],
+      "passesThrough": [
+        "nav"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "The trail to here, with the current page as plain text rather than a link to itself.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* A nav landmark with a real list inside — the structure screen readers use. */\n    const nav = canvas.getByRole(\"navigation\", { name: \"Breadcrumb\" });\n    await expect(nav).toBeVisible();\n    await expect(within(nav).getByRole(\"list\")).toBeVisible();\n    await expect(within(nav).getAllByRole(\"listitem\")).toHaveLength(3);\n  },\n}"
+    },
+    {
+      "name": "WithIcon",
+      "kind": "example",
+      "description": "An icon on the first crumb, which is almost always home.",
+      "code": "{\n  args: {\n    items: [\n      { label: \"Home\", href: \"/\", icon: <HomeIcon /> },\n      { label: \"Settings\", href: \"/settings\" },\n      { label: \"Billing\" },\n    ],\n  },\n}"
+    },
+    {
+      "name": "CustomSeparator",
+      "kind": "example",
+      "description": "Any node works as a separator — keep it direction-neutral, as a slash is.",
+      "code": "{\n  args: { separator: \"/\" },\n}"
+    },
+    {
+      "name": "Wrapping",
+      "kind": "example",
+      "description": "Wrapping is the default — a narrow container gets more lines, never a cut-off path.",
+      "code": "{\n  args: { items: DEEP },\n  render: (args) => (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Breadcrumbs {...args} />\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Scrolling",
+      "kind": "example",
+      "description": "The alternative: one line that scrolls sideways.",
+      "code": "{\n  args: { items: DEEP, overflow: \"scroll\" },\n  render: (args) => (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Breadcrumbs {...args} />\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Collapsed",
+      "kind": "example",
+      "description": "Past `maxItems` the middle collapses behind a … button that says how many levels it hides. Clicking it restores the full trail in place.",
+      "code": "{\n  args: { items: DEEP, maxItems: 3, keepStart: 1, keepEnd: 1 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getAllByRole(\"listitem\")).toHaveLength(3);\n    const expand = canvas.getByRole(\"button\", {\n      name: \"Show 4 hidden levels\",\n    });\n    await userEvent.click(expand);\n    await expect(canvas.getAllByRole(\"listitem\")).toHaveLength(6);\n    await expect(\n      canvas.queryByRole(\"button\", { name: /hidden levels/ }),\n    ).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "CollapsedKeepingMore",
+      "kind": "example",
+      "description": "Keep two levels of parent context instead of one.",
+      "code": "{\n  args: { items: DEEP, maxItems: 4, keepStart: 1, keepEnd: 2 },\n}"
+    },
+    {
+      "name": "SingleItem",
+      "kind": "example",
+      "description": "One crumb, for a page with nothing above it — the trail renders rather than disappearing.",
+      "code": "{\n  args: { items: [{ label: \"Dashboard\" }] },\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "The links' color family. Neutral is the usual choice, since a trail is not the page's subject.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {TONES.map((tone) => (\n        <Breadcrumbs\n          {...args}\n          key={tone}\n          tone={tone}\n          label={`Breadcrumb ${tone}`}\n          items={[\n            { label: tone, href: \"/\" },\n            { label: \"Section\", href: \"/section\" },\n            { label: \"Current\" },\n          ]}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Text and separator together, on the dense ladder — a trail sits above content and should not compete with it.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <Breadcrumbs\n          {...args}\n          key={size}\n          size={size}\n          label={`Breadcrumb ${size}`}\n          items={[\n            { label: \"Home\", href: \"/\", icon: <HomeIcon /> },\n            { label: size, href: \"/size\" },\n            { label: \"Current\" },\n          ]}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "CurrentPageIsNotALink",
+      "kind": "behavior",
+      "description": "The page you are on is marked, and is not a link."
+    },
+    {
+      "name": "SeparatorsAreNotAnnounced",
+      "kind": "behavior",
+      "description": "Separators are decoration — they must never reach the accessible name."
+    },
+    {
+      "name": "KeyboardWalksTheTrail",
+      "kind": "behavior",
+      "description": "Each ancestor is a real link, so the trail is walkable by Tab; the current page is not a link and takes no tab stop, because it goes nowhere."
+    },
+    {
+      "name": "ExpandingKeepsFocus",
+      "kind": "behavior",
+      "description": "Expanding removes the … button, so focus moves to the first crumb it revealed rather than falling to the page."
+    },
+    {
+      "name": "ExpandHitAreaIsAtLeast24Pixels",
+      "kind": "behavior",
+      "description": "The … button takes a press anywhere in a 24px square, even at the smallest size."
+    },
+    {
+      "name": "LongTrailFitsANarrowScreen",
+      "kind": "behavior",
+      "description": "On a 320px screen a long trail wraps and a long label breaks, so nothing runs off the side; wrapped rows sit at least 24px apart, so each crumb stays easy to press."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left the trail starts at the right and each chevron flips to point left."
+    }
+  ]
+}

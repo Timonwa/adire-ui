@@ -334,6 +334,9 @@ importers:
       adire:
         specifier: workspace:*
         version: link:../cli
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
 
   packages/typescript-config: {}
 

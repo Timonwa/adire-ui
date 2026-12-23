@@ -1,0 +1,171 @@
+{
+  "name": "input",
+  "components": [
+    {
+      "name": "Input",
+      "description": "Text field with label, helper/error wiring, and start/end adornments. The base look comes from forms.css; error state also styles via aria-invalid, so form libraries that only set the attribute get the same treatment.",
+      "props": [
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Muted helper line under the field"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Error message — aria-invalid + danger styling"
+        },
+        {
+          "name": "start",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Adornment at the reading start (icon, prefix); its text is read as part of the description."
+        },
+        {
+          "name": "end",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Adornment at the reading end (icon, suffix), read like `start`."
+        },
+        {
+          "name": "showCount",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Counts what is typed against maxLength"
+        },
+        {
+          "name": "size",
+          "type": "InputSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Field height (matches the Button ladder)"
+        },
+        {
+          "name": "type",
+          "type": "HTMLInputTypeAttribute",
+          "required": false,
+          "description": "Any native input type"
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "description": "Adds the * marker and native required"
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Visible label; omit + aria-label for bare fields"
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "passesThrough": [
+        "input"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Label, control and message in one field, wired together — nothing to connect by hand.",
+      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"textbox\", { name: \"Email\" });\n    await userEvent.type(field, \"ada@lovelace.dev\");\n    await expect(field).toHaveValue(\"ada@lovelace.dev\");\n    await expect(args.onChange).toHaveBeenCalled();\n  },\n}"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "Guidance that is not an error. It reaches the control as a description, so the name stays the label.",
+      "code": "{\n  args: { description: \"We never share your email.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"textbox\", { name: \"Email\" }),\n    ).toHaveAccessibleDescription(\"We never share your email.\");\n  },\n}"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "The message is announced and the control is marked invalid, so the failure is not color alone.",
+      "code": "{\n  args: {\n    error: \"That email address is already in use.\",\n    defaultValue: \"taken@example.com\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"textbox\", { name: \"Email\" });\n    /* Invalid state is announced, and the message is the field's description. */\n    await expect(field).toHaveAttribute(\"aria-invalid\", \"true\");\n    await expect(field).toHaveAccessibleDescription(\n      \"That email address is already in use.\",\n    );\n  },\n}"
+    },
+    {
+      "name": "WithDescriptionAndError",
+      "kind": "example",
+      "description": "Both lines, when both are given: an error says what went wrong, the hint still says what the rule is. `aria-describedby` points at both.",
+      "code": "{\n  args: {\n    description: \"We never share your email.\",\n    error: \"Enter a valid email address.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(/never share/)).toBeVisible();\n    await expect(canvas.getByRole(\"alert\")).toHaveTextContent(\n      \"Enter a valid email address.\",\n    );\n    const described = canvas\n      .getByRole(\"textbox\")\n      .getAttribute(\"aria-describedby\");\n    await expect(described?.split(\" \")).toHaveLength(2);\n  },\n}"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "Required on the control, which is what assistive tech reports; the asterisk is only the visual echo.",
+      "code": "{\n  args: { required: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"textbox\", { name: /Email/ })).toBeRequired();\n  },\n}"
+    },
+    {
+      "name": "ReadOnly",
+      "kind": "example",
+      "description": "Read-only, not disabled: the value still reaches the form and stays reachable by Tab and selectable for copying. Reach for it when a field is derived rather than locked.",
+      "code": "{\n  args: { readOnly: true, defaultValue: \"ada@example.com\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"textbox\", { name: /Email/ });\n    await expect(field).toHaveAttribute(\"readonly\");\n    /* Still focusable, which is what separates it from disabled. */\n    field.focus();\n    await expect(field).toHaveFocus();\n  },\n}"
+    },
+    {
+      "name": "WithStartAndEndContent",
+      "kind": "example",
+      "description": "Start/end adornments — logical positions, so they mirror in RTL.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n      <Input {...args} label=\"Email\" start={<MailIcon />} />\n      <Input\n        {...args}\n        label=\"Price\"\n        type=\"number\"\n        placeholder=\"0.00\"\n        start={<span>$</span>}\n      />\n      <Input\n        {...args}\n        label=\"Domain\"\n        placeholder=\"acme\"\n        end={<span>.com</span>}\n      />\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* A prefix or suffix is part of the value, so it's read with the field. */\n    await expect(\n      canvas.getByRole(\"spinbutton\", { name: \"Price\" }),\n    ).toHaveAccessibleDescription(\"$\");\n    await expect(\n      canvas.getByRole(\"textbox\", { name: \"Domain\" }),\n    ).toHaveAccessibleDescription(\".com\");\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Field heights come from the shared ladder, so an input, a select and a button at the same step line up.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n      {SIZES.map((size) => (\n        <Input {...args} key={size} size={size} label={`Size ${size}`} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Not editable and skipped by Tab, with the value still readable.",
+      "code": "{\n  args: { disabled: true, defaultValue: \"Locked value\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"textbox\", { name: \"Email\" })).toBeDisabled();\n  },\n}"
+    },
+    {
+      "name": "NamedByAriaLabel",
+      "kind": "example",
+      "description": "Bare field — no visible label, named via aria-label.",
+      "code": "{\n  args: { label: undefined, \"aria-label\": \"Search\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"textbox\", { name: \"Search\" })).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "KeyboardReaches",
+      "kind": "behavior",
+      "description": "Reachable by Tab, and typing lands in it."
+    },
+    {
+      "name": "WithCount",
+      "kind": "behavior",
+      "description": "The limit is stated before it is reached, not only once it is broken."
+    },
+    {
+      "name": "CountFollowsAControlledValue",
+      "kind": "behavior",
+      "description": "A controlled value is counted as given, so a reset from outside moves the count too."
+    },
+    {
+      "name": "RefReachesTheInput",
+      "kind": "behavior",
+      "description": "A ref reaches the input itself, so an app can focus the field after a failed submit."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the start adornment sits at the right edge and the end one at the left."
+    }
+  ]
+}

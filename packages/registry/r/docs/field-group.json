@@ -1,0 +1,137 @@
+{
+  "name": "field-group",
+  "components": [
+    {
+      "name": "FieldGroup",
+      "description": "A real `<fieldset>` with a `<legend>` around controls that answer one question together — the lines of an address, a date's three boxes, a set of radios. That pairing is the only way to give several controls one shared name: a screen reader announces the legend with each control inside it, which no heading or bold paragraph can do. For a single control that needs a label wired to it, use `field`.",
+      "props": [
+        {
+          "name": "legend",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Names the group — the question its controls answer together."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Muted line under the legend, wired to the group through aria-describedby."
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Reads below the description, and marks the whole group invalid."
+        },
+        {
+          "name": "size",
+          "type": "FieldGroupSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "layout",
+          "type": "FieldGroupLayout",
+          "values": [
+            "stack",
+            "row",
+            "columns"
+          ],
+          "required": false,
+          "default": "\"stack\"",
+          "description": "\"stack\" runs down, \"row\" wraps along, \"columns\" fills a responsive grid — for\naddress lines and the like, where four short fields on one line read better\nthan four rows."
+        },
+        {
+          "name": "minColumnWidth",
+          "type": "string",
+          "required": false,
+          "default": "\"12rem\"",
+          "description": "Narrowest a column may get in the \"columns\" layout before one drops."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ],
+      "passesThrough": [
+        "fieldset"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A fieldset and legend, which is how a screen reader learns that several controls are one question.",
+      "code": "{}"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "Guidance for the whole group, above the controls.",
+      "code": "{\n  args: { description: \"Where the palette gets published.\" },\n}"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "An error on the group, for a rule that spans its controls rather than one.",
+      "code": "{\n  args: { error: \"Enter a street and a city.\" },\n}"
+    },
+    {
+      "name": "WithItsOwnDescribedBy",
+      "kind": "example",
+      "description": "A describedby of the app's own is kept and read first, then the group's description and error.",
+      "code": "{\n  args: {\n    \"aria-describedby\": \"delivery-note\",\n    description: \"Where the palette gets published.\",\n    error: \"Enter a street and a city.\",\n  },\n  render: (args) => (\n    <div>\n      <p id=\"delivery-note\" className=\"mb-2 text-muted text-sm\">\n        Bolts ship from the Abeokuta market.\n      </p>\n      <FieldGroup {...args} />\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"group\", { name: \"Delivery address\" }),\n    ).toHaveAccessibleDescription(\n      \"Bolts ship from the Abeokuta market. Where the palette gets published. Enter a street and a city.\",\n    );\n  },\n}"
+    },
+    {
+      "name": "RowLayout",
+      "kind": "example",
+      "description": "Short fields read better along a line than down a column.",
+      "code": "{\n  args: {\n    legend: \"Date of birth\",\n    layout: \"row\",\n    children: (\n      <>\n        <Input label=\"Day\" placeholder=\"04\" className=\"w-20\" />\n        <Input label=\"Month\" placeholder=\"08\" className=\"w-20\" />\n        <Input label=\"Year\" placeholder=\"1994\" className=\"w-24\" />\n      </>\n    ),\n  },\n}"
+    },
+    {
+      "name": "ColumnsLayout",
+      "kind": "example",
+      "description": "Columns fill the width and drop to fewer as the space narrows.",
+      "code": "{\n  args: {\n    layout: \"columns\",\n    children: (\n      <>\n        <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n        <Input label=\"City\" placeholder=\"Lagos\" />\n        <Input label=\"State\" placeholder=\"Lagos\" />\n        <Input label=\"Postcode\" placeholder=\"101241\" />\n      </>\n    ),\n  },\n}"
+    },
+    {
+      "name": "AroundRadios",
+      "kind": "example",
+      "description": "Around a radio group, where the legend is the question the options answer.",
+      "code": "{\n  args: {\n    legend: \"Delivery speed\",\n    description: \"Standard arrives in three days.\",\n    children: (\n      /* The legend already names the group, so the radios take an aria-label\n\t\t\t   rather than a second visible one. */\n      <RadioGroup aria-label=\"Delivery speed\">\n        <Radio value=\"standard\" label=\"Standard\" defaultChecked />\n        <Radio value=\"express\" label=\"Express\" />\n      </RadioGroup>\n    ),\n  },\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "A disabled fieldset disables every control inside it, which is one attribute instead of one per field — the platform doing the work.",
+      "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    for (const field of canvas.getAllByRole(\"textbox\")) {\n      await expect(field).toBeDisabled();\n    }\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "The legend and helper text; each control keeps its own size.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\", maxWidth: \"26rem\" }}>\n      {SIZES.map((size) => (\n        <FieldGroup {...args} key={size} size={size} legend={`Size ${size}`}>\n          <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n        </FieldGroup>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "LegendNamesTheGroup",
+      "kind": "behavior",
+      "description": "A real fieldset and legend, which is the only way several controls share one name: the legend is announced with each control inside the group. A heading or a bold paragraph cannot do that, however much it looks the same."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the legend and the field labels start at the group's right edge."
+    }
+  ]
+}

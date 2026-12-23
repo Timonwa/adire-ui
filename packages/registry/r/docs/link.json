@@ -1,0 +1,99 @@
+{
+  "name": "link",
+  "components": [
+    {
+      "name": "LinkProvider",
+      "props": [
+        {
+          "name": "component",
+          "type": "ElementType",
+          "required": true,
+          "description": "Your router's link. It is given `href`, so wrap one that expects `to`."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ],
+      "passesThrough": []
+    },
+    {
+      "name": "Link",
+      "props": [
+        {
+          "name": "href",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "variant",
+          "type": "LinkVariant",
+          "values": [
+            "primary",
+            "secondary",
+            "none"
+          ],
+          "required": false,
+          "default": "\"none\""
+        },
+        {
+          "name": "as",
+          "type": "ElementType",
+          "required": false,
+          "description": "Router link for this instance"
+        }
+      ],
+      "passesThrough": [
+        "a"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Plain `<a>` out of the box — swap the default in link.tsx to use a router.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Pricing\" });\n    await expect(link.tagName).toBe(\"A\");\n    await expect(link).toHaveAttribute(\"href\", \"/pricing\");\n  },\n}"
+    },
+    {
+      "name": "Primary",
+      "kind": "example",
+      "description": "How a link looks unless you say otherwise — for one written in prose. The default variant is unstyled because base resets anchors and the composing components pass their own className; a styled default would underline every link-shaped Button.",
+      "code": "{\n  args: { variant: \"primary\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Pricing\" });\n    await expect(link).toHaveClass(\"underline\", \"text-link\");\n  },\n}"
+    },
+    {
+      "name": "Secondary",
+      "kind": "example",
+      "description": "The alternative, for a link that is an action rather than prose.",
+      "code": "{\n  args: { variant: \"secondary\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Pricing\" });\n    await expect(link).toHaveClass(\"underline\", \"text-link-secondary\");\n  },\n}"
+    },
+    {
+      "name": "PrimaryAndSecondary",
+      "kind": "example",
+      "description": "The two side by side: the primary link in the primary color, the secondary in the secondary color.",
+      "code": "{\n  render: (args) => (\n    <p className=\"flex gap-4\">\n      <Link {...args} variant=\"primary\">\n        Pricing\n      </Link>\n      <Link {...args} variant=\"secondary\">\n        Contact the dyers\n      </Link>\n    </p>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const color = (name: string) =>\n      getComputedStyle(canvas.getByRole(\"link\", { name })).color;\n    /* Forced colors paints every link in the system's link color, so the variants\n       differ only outside it. */\n    if (window.matchMedia(\"(forced-colors: active)\").matches) return;\n    await expect(color(\"Pricing\")).not.toBe(color(\"Contact the dyers\"));\n  },\n}"
+    },
+    {
+      "name": "WithRouterComponent",
+      "kind": "example",
+      "description": "One instance's `as` wins over the provider.",
+      "code": "{\n  args: { as: FakeRouterLink },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Pricing\" });\n    await expect(link).toHaveAttribute(\"data-router\", \"true\");\n    await expect(link).toHaveAttribute(\"href\", \"/pricing\");\n  },\n}"
+    },
+    {
+      "name": "KeyboardReaches",
+      "kind": "behavior",
+      "description": "Tab reaches it and it announces as a link, because it is one — an anchor with an href, never a div with a click handler. That is also what gives it Enter, the context menu, and open-in-new-tab for free."
+    },
+    {
+      "name": "WithLinkProvider",
+      "kind": "behavior",
+      "description": "Set once in the app's layout, and every Link inside renders through your router."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left the text starts at the right edge of its line."
+    }
+  ]
+}

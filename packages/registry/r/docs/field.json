@@ -1,0 +1,125 @@
+{
+  "name": "field",
+  "components": [
+    {
+      "name": "Field",
+      "description": "Wires a label, a description and an error to a control that does not carry them itself — our Select, a third-party editor, anything custom. It generates the ids, points `aria-describedby` at whichever lines are showing, and sets `aria-invalid` when there is an error. Input, Select and Textarea already own all of this, so they do not need it — pass their own `label`, `description` and `error` props instead. Use this for the controls that cannot, and `field-group` when several controls answer one question.",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Lands on the wrapper; a ref for the control goes on the control itself."
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Leave it out only when the control names itself with `aria-label`."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Muted line under the control, wired through aria-describedby."
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Reads below the description, and marks the control invalid."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "size",
+          "type": "FieldSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Sizes the label and the helper line. It does not resize the control: `size` on a\nnative input means character width, so setting it blindly on someone else's\ncomponent would break as often as it worked. Give the control the same size."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Exactly one control"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Wraps a control that has no label of its own and wires the two together.",
+      "code": "{}"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "Guidance under the control, wired as a description so it never joins the name.",
+      "code": "{\n  args: { description: \"Applies to every list of palettes.\" },\n}"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "The message is announced, and both description and error reach the control together.",
+      "code": "{\n  args: { error: \"Choose a page size.\" },\n}"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "Marks the label; set required on the control too, so assistive tech reports it.",
+      "code": "{\n  args: { required: true, description: \"We need this to size your pages.\" },\n}"
+    },
+    {
+      "name": "RespectsExistingWiring",
+      "kind": "example",
+      "description": "A control that already has an id or describedby of its own keeps them: its id stays, and its describedby is read first, then the field's description.",
+      "code": "{\n  args: {\n    description: \"Applies everywhere.\",\n    children: <RowsSelect id=\"my-own-id\" aria-describedby=\"rows-note\" />,\n  },\n  render: (args) => (\n    <div>\n      <p id=\"rows-note\" className=\"mb-2 text-muted text-sm\">\n        Counted in bolts of cloth.\n      </p>\n      <Field {...args} />\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const control = canvas.getByRole(\"combobox\");\n    await expect(control).toHaveAttribute(\"id\", \"my-own-id\");\n    await expect(control).toHaveAccessibleDescription(\n      \"Counted in bolts of cloth. Applies everywhere.\",\n    );\n  },\n}"
+    },
+    {
+      "name": "WithDescriptionAndError",
+      "kind": "example",
+      "description": "Both lines show when both are given: the hint states the rule, and that rule is what a reader needs most while fixing the error it broke. `aria-describedby` points at the two of them, in reading order.",
+      "code": "{\n  args: {\n    description: \"Applies to every list of palettes.\",\n    error: \"Choose a page size.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByText(/Applies to every list of palettes/),\n    ).toBeVisible();\n    await expect(canvas.getByRole(\"alert\")).toHaveTextContent(\n      \"Choose a page size.\",\n    );\n    const described = canvas\n      .getByRole(\"combobox\")\n      .getAttribute(\"aria-describedby\");\n    await expect(described?.split(\" \")).toHaveLength(2);\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "The field's own label and helper text. Pass size to the control as well — Field does not size what it wraps.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"22rem\" }}>\n      {SIZES.map((size) => (\n        <Field {...args} key={size} size={size} label={`Size ${size}`}>\n          <RowsSelect size={size} />\n        </Field>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "LabelIsTiedToTheControl",
+      "kind": "behavior",
+      "description": "The label points at the control's real id, so clicking the words focuses the control — which is the whole reason a wrapper cannot do this job."
+    },
+    {
+      "name": "ValidatedWithAPlainForm",
+      "kind": "behavior",
+      "description": "Submitting shows each error and focuses the first invalid field; fixing a field clears its error. Any form library builds on the same props: name, value, a change callback, ref and error."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the label and the description start at the field's right edge."
+    }
+  ]
+}

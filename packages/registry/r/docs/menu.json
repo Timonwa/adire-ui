@@ -1,0 +1,229 @@
+{
+  "name": "menu",
+  "components": [
+    {
+      "name": "Menu",
+      "description": "A list of actions, anchored to what opened it. Implements the ARIA menu pattern: focus moves onto each item as you arrow through it. Use `Select` instead to choose a value — that pattern keeps focus on the trigger and reports a selection, where this one runs an action and closes. Arrow keys move, Home and End jump, typing jumps to a label, Enter and Space run the item, Escape closes and hands focus back, and Tab closes rather than walking into the page behind an open menu. Disabled items take focus but don't run, so a reader moving through the menu learns the action exists. A `groupLabel` heads its items as a named group; arrows and typing pass over it.",
+      "props": [
+        {
+          "name": "trigger",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The control that opens it, rendered as given and wired for you."
+        },
+        {
+          "name": "actions",
+          "type": "MenuAction[]",
+          "required": true
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Names the set of actions"
+        },
+        {
+          "name": "side",
+          "type": "AnchorSide",
+          "values": [
+            "start",
+            "end",
+            "top",
+            "bottom"
+          ],
+          "required": false,
+          "default": "\"bottom\""
+        },
+        {
+          "name": "align",
+          "type": "AnchorAlign",
+          "values": [
+            "center",
+            "start",
+            "end"
+          ],
+          "required": false,
+          "default": "\"start\""
+        },
+        {
+          "name": "size",
+          "type": "MenuSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "radius",
+          "type": "MenuRadius",
+          "values": [
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "none"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "passesThrough": []
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Actions, not choices — focus moves onto the items, which is what separates a menu from a select.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\", { name: \"Palette actions\" });\n    await expect(within(menu).getAllByRole(\"menuitem\")).toHaveLength(4);\n  },\n}"
+    },
+    {
+      "name": "WithADangerousAction",
+      "kind": "example",
+      "description": "A destructive item takes danger text, and a rule above it sets it apart.",
+      "code": "{\n  args: {\n    actions: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"delete\",\n        label: \"Delete palette\",\n        tone: \"danger\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    await expect(\n      within(menu).getByRole(\"menuitem\", { name: \"Delete palette\" }),\n    ).toHaveClass(\"text-danger-text\");\n    await expect(within(menu).getByRole(\"separator\")).toBeInTheDocument();\n  },\n}"
+    },
+    {
+      "name": "WithASuccessAction",
+      "kind": "example",
+      "description": "A confirming item takes success text, and its label still says what it does.",
+      "code": "{\n  args: {\n    actions: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"approve\",\n        label: \"Approve palette\",\n        tone: \"success\",\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    await expect(\n      within(menu).getByRole(\"menuitem\", { name: \"Approve palette\" }),\n    ).toHaveClass(\"text-success-text\");\n  },\n}"
+    },
+    {
+      "name": "WithIconsAndShortcuts",
+      "kind": "example",
+      "description": "Icons and shortcuts ride along; the shortcut is shown, never bound for you.",
+      "code": "{\n  args: {\n    actions: ACTIONS.map((action, index) => ({\n      ...action,\n      shortcut: [\"E\", \"D\", \"A\"][index],\n      icon: (\n        <svg\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          strokeWidth=\"2\"\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n          aria-hidden=\"true\"\n          className=\"size-[1em] shrink-0\"\n        >\n          <circle cx=\"12\" cy=\"12\" r=\"10\" />\n        </svg>\n      ),\n    })),\n  },\n}"
+    },
+    {
+      "name": "WithASeparator",
+      "kind": "example",
+      "description": "A rule groups related actions without needing a heading for each group.",
+      "code": "{\n  args: {\n    actions: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      { id: \"duplicate\", label: \"Duplicate\", onSelect: fn() },\n      {\n        id: \"archive\",\n        label: \"Archive\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    /* A separator, and it is not announced as one of the actions. */\n    await expect(within(menu).getByRole(\"separator\")).toBeInTheDocument();\n    await expect(within(menu).getAllByRole(\"menuitem\")).toHaveLength(3);\n  },\n}"
+    },
+    {
+      "name": "WithAGroupLabel",
+      "kind": "example",
+      "description": "A heading over a set of related actions. Items with the same `groupLabel` form one group, named by the heading, which is text and never an item.",
+      "code": "{\n  args: {\n    actions: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"indigo\",\n        label: \"Indigo\",\n        groupLabel: \"Dye the cloth in\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n      {\n        id: \"kola\",\n        label: \"Kola nut\",\n        groupLabel: \"Dye the cloth in\",\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    const group = within(menu).getByRole(\"group\", { name: \"Dye the cloth in\" });\n    await expect(within(group).getAllByRole(\"menuitem\")).toHaveLength(2);\n    /* The heading is not one of the actions. */\n    await expect(within(menu).getAllByRole(\"menuitem\")).toHaveLength(3);\n    await expect(\n      within(menu).queryByRole(\"menuitem\", { name: /Dye the cloth in/ }),\n    ).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "WithALink",
+      "kind": "example",
+      "description": "An action that is really a navigation is a link, so it can be opened in a tab.",
+      "code": "{\n  args: {\n    actions: [\n      { id: \"view\", label: \"View palette\", href: \"#/palettes/indigo-wax\" },\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const item = await canvas.findByRole(\"menuitem\", { name: \"View palette\" });\n    await expect(item).toHaveAttribute(\"href\", \"#/palettes/indigo-wax\");\n  },\n}"
+    },
+    {
+      "name": "WithADisabledAction",
+      "kind": "example",
+      "description": "An action that cannot run right now stays in the list, and the arrows still land on it, so a reader learns it exists; pressing it does nothing.",
+      "code": "{\n  args: {\n    actions: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      { id: \"unpublish\", label: \"Unpublish\", disabled: true },\n      { id: \"archive\", label: \"Archive\", onSelect: fn() },\n    ],\n  },\n}"
+    },
+    {
+      "name": "Sides",
+      "kind": "example",
+      "description": "Every edge it opens from. Each is a preference rather than a promise: the panel flips to the opposite edge when there is no room for it, so a story cannot assert where one lands without owning the space around it.",
+      "code": "{\n  render: function Render(args) {\n    const [openSide, setOpenSide] = useState<AnchorSide | null>(null);\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n        {ANCHOR_SIDES.map((side) => (\n          <Menu\n            {...args}\n            key={side}\n            side={side}\n            label={`Actions to the ${side}`}\n            open={openSide === side}\n            onOpenChange={(next) => setOpenSide(next ? side : null)}\n            trigger={\n              <Button variant=\"outline\" tone=\"neutral\">\n                {side}\n              </Button>\n            }\n          />\n        ))}\n      </div>\n    );\n  },\n}"
+    },
+    {
+      "name": "Aligns",
+      "kind": "example",
+      "description": "Where it sits along that edge. Shown against triggers spread across the row, since against one centered trigger all three alignments look alike.",
+      "code": "{\n  render: function Render(args) {\n    const [openAlign, setOpenAlign] = useState<AnchorAlign | null>(null);\n    return (\n      <div\n        style={{\n          display: \"flex\",\n          justifyContent: \"space-between\",\n          gap: \"1rem\",\n          width: \"32rem\",\n        }}\n      >\n        {ANCHOR_ALIGNS.map((align) => (\n          <Menu\n            {...args}\n            key={align}\n            align={align}\n            label={`Actions aligned ${align}`}\n            open={openAlign === align}\n            onOpenChange={(next) => setOpenAlign(next ? align : null)}\n            trigger={\n              <Button variant=\"outline\" tone=\"neutral\">\n                {align}\n              </Button>\n            }\n          />\n        ))}\n      </div>\n    );\n  },\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The rounding the panel accepts — a menu is a small surface, so it stops short of round.",
+      "code": "{\n  render: function Render(args) {\n    const [openRadius, setOpenRadius] = useState<\n      (typeof MENU_RADII)[number] | null\n    >(null);\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n        {MENU_RADII.map((radius) => (\n          <Menu\n            {...args}\n            key={radius}\n            radius={radius}\n            label={`Actions at ${radius}`}\n            open={openRadius === radius}\n            onOpenChange={(next) => setOpenRadius(next ? radius : null)}\n            trigger={\n              <Button variant=\"outline\" tone=\"neutral\">\n                {radius}\n              </Button>\n            }\n          />\n        ))}\n      </div>\n    );\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Item padding, text and panel width together.",
+      "code": "{\n  render: function Render(args) {\n    const [open, setOpen] = useState<string>();\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1.5rem\" }}>\n        {SIZES.map((size) => (\n          <Menu\n            {...args}\n            key={size}\n            size={size}\n            label={`Order actions at ${size}`}\n            open={open === size}\n            onOpenChange={(next) => setOpen(next ? size : undefined)}\n            trigger={\n              <Button variant=\"outline\" tone=\"neutral\" size={size}>\n                {size}\n              </Button>\n            }\n          />\n        ))}\n      </div>\n    );\n  },\n}"
+    },
+    {
+      "name": "RunningAnAction",
+      "kind": "behavior",
+      "description": "A click runs the item's action and closes the menu."
+    },
+    {
+      "name": "KeyboardMovesFocusOntoItems",
+      "kind": "behavior",
+      "description": "The menu pattern moves focus onto the item, which is what separates it from a select: a menu item is a control, so focus belongs where the action is."
+    },
+    {
+      "name": "KeyboardWrapsAround",
+      "kind": "behavior",
+      "description": "Arrows wrap around the ends, because a list of actions is a loop."
+    },
+    {
+      "name": "KeyboardJumpsToEnds",
+      "kind": "behavior",
+      "description": "Home and End jump to the ends."
+    },
+    {
+      "name": "KeyboardSkipsTheGroupLabel",
+      "kind": "behavior",
+      "description": "Arrows and typing pass over a group's heading: it is text, never an item to land on."
+    },
+    {
+      "name": "KeyboardTypeaheadJumps",
+      "kind": "behavior",
+      "description": "Typing jumps to a label."
+    },
+    {
+      "name": "KeyboardEscapeCloses",
+      "kind": "behavior",
+      "description": "Escape closes and hands focus back to the trigger."
+    },
+    {
+      "name": "KeyboardRunsAnAction",
+      "kind": "behavior",
+      "description": "Enter runs the focused item."
+    },
+    {
+      "name": "TriggerKeepsItsOwnClick",
+      "kind": "behavior",
+      "description": "The trigger keeps its own click handler: opening the menu runs beside it."
+    },
+    {
+      "name": "DisabledActionsTakeFocusButDoNotRun",
+      "kind": "behavior",
+      "description": "A disabled item takes focus in arrow order, as the menu pattern recommends, so a screen reader user hears it is there; Enter and a click leave it unrun and the menu open."
+    },
+    {
+      "name": "SpaceFollowsALink",
+      "kind": "behavior",
+      "description": "Space runs a link item too, as the menu pattern asks, though a link has no Space of its own."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left a start-aligned menu meets its trigger's right edge, and `side=\"start\"` opens to the trigger's right. Up and Down don't change."
+    }
+  ]
+}

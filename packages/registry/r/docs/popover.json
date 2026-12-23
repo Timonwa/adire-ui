@@ -1,0 +1,203 @@
+{
+  "name": "popover",
+  "components": [
+    {
+      "name": "Popover",
+      "description": "A panel of content or controls anchored to what opened it, and non-modal: the page behind stays live, so a reader can scroll it, click it, and keep working. That is the whole difference from a dialog, and it decides everything else — no scrim, no focus trap, Escape closes, a click outside closes, and focus goes into the panel so its controls can be reached without a mouse. For choosing one value, use `Select`; for a list of actions, `Menu`; for a short label on hover, `tooltip`. Reach for this when the content is neither a list nor a sentence — a filter form, a profile card, a date picker.",
+      "props": [
+        {
+          "name": "trigger",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The control that opens it"
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Names the panel"
+        },
+        {
+          "name": "showLabel",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the name as a heading inside the panel, with a close button beside it."
+        },
+        {
+          "name": "side",
+          "type": "AnchorSide",
+          "values": [
+            "start",
+            "end",
+            "top",
+            "bottom"
+          ],
+          "required": false,
+          "default": "\"bottom\""
+        },
+        {
+          "name": "align",
+          "type": "AnchorAlign",
+          "values": [
+            "center",
+            "start",
+            "end"
+          ],
+          "required": false,
+          "default": "\"start\""
+        },
+        {
+          "name": "size",
+          "type": "PopoverSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "radius",
+          "type": "PopoverRadius",
+          "values": [
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "none"
+          ],
+          "required": false,
+          "default": "\"lg\""
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Close\""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ],
+      "passesThrough": []
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A panel anchored to its trigger, holding content the reader interacts with — the page behind stays usable.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Filter\" }));\n    await waitFor(() =>\n      expect(\n        canvas.getByRole(\"group\", { name: \"Filter palettes\" }),\n      ).toBeVisible(),\n    );\n  },\n}"
+    },
+    {
+      "name": "WithoutVisibleLabel",
+      "kind": "example",
+      "description": "Without the heading the panel is bare, and the close button goes with it — they share a row. Escape and a click outside are then the only ways out, which is enough for a panel holding one control, and not enough for one holding a form.",
+      "code": "{\n  args: { showLabel: false },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Filter\" }));\n    const panel = canvas.getByRole(\"group\", { name: \"Filter palettes\" });\n    /* Named for assistive tech even with nothing on screen saying so. */\n    await waitFor(() => expect(panel).toBeVisible());\n    await expect(canvas.queryByRole(\"button\", { name: \"Close\" })).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "Sides",
+      "kind": "example",
+      "description": "Every edge it can take. Each is a preference rather than a promise: the panel flips to the opposite edge when there is no room, which is why a story cannot assert where one lands without owning the space around it.",
+      "code": "{\n  render: function Render(args) {\n    const [openSide, setOpenSide] = useState<AnchorSide | null>(null);\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n        {ANCHOR_SIDES.map((side) => (\n          <Popover\n            {...args}\n            key={side}\n            side={side}\n            label={`Filter to the ${side}`}\n            open={openSide === side}\n            onOpenChange={(next) => setOpenSide(next ? side : null)}\n            trigger={\n              <Button variant=\"outline\" tone=\"neutral\">\n                {side}\n              </Button>\n            }\n          >\n            <Input label=\"Author\" placeholder=\"Ada Lovelace\" size=\"sm\" />\n          </Popover>\n        ))}\n      </div>\n    );\n  },\n}"
+    },
+    {
+      "name": "Aligns",
+      "kind": "example",
+      "description": "Where it sits along that edge. Shown against triggers spread across the row, since against a single centered trigger all three alignments look alike.",
+      "code": "{\n  render: function Render(args) {\n    const [openAlign, setOpenAlign] = useState<AnchorAlign | null>(null);\n    return (\n      <div\n        style={{\n          display: \"flex\",\n          justifyContent: \"space-between\",\n          gap: \"1rem\",\n          width: \"32rem\",\n        }}\n      >\n        {ANCHOR_ALIGNS.map((align) => (\n          <Popover\n            {...args}\n            key={align}\n            align={align}\n            label={`Filter aligned ${align}`}\n            open={openAlign === align}\n            onOpenChange={(next) => setOpenAlign(next ? align : null)}\n            trigger={\n              <Button variant=\"outline\" tone=\"neutral\">\n                {align}\n              </Button>\n            }\n          >\n            <Input label=\"Author\" placeholder=\"Ada Lovelace\" size=\"sm\" />\n          </Popover>\n        ))}\n      </div>\n    );\n  },\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The rounding the panel accepts — a popover is small, so it stops short of round.",
+      "code": "{\n  render: function Render(args) {\n    const [openRadius, setOpenRadius] = useState<\n      (typeof POPOVER_RADII)[number] | null\n    >(null);\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n        {POPOVER_RADII.map((radius) => (\n          <Popover\n            {...args}\n            key={radius}\n            radius={radius}\n            label={`Filter at ${radius}`}\n            open={openRadius === radius}\n            onOpenChange={(next) => setOpenRadius(next ? radius : null)}\n            trigger={\n              <Button variant=\"outline\" tone=\"neutral\">\n                {radius}\n              </Button>\n            }\n          >\n            <Input label=\"Author\" placeholder=\"Ada Lovelace\" size=\"sm\" />\n          </Popover>\n        ))}\n      </div>\n    );\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Panel width and the text inside it. A popover is not modal, so one trigger per step can sit in a row — open any two to compare them.",
+      "code": "{\n  render: function Render(args) {\n    const [openSize, setOpenSize] = useState<Size | null>(null);\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n        {SIZES.map((size) => (\n          <Popover\n            {...args}\n            key={size}\n            size={size}\n            label={`Filter at ${size}`}\n            open={openSize === size}\n            onOpenChange={(next) => setOpenSize(next ? size : null)}\n            trigger={\n              <Button variant=\"outline\" tone=\"neutral\" size={size}>\n                {size}\n              </Button>\n            }\n          >\n            <Input label=\"Author\" placeholder=\"Ada Lovelace\" size=\"sm\" />\n          </Popover>\n        ))}\n      </div>\n    );\n  },\n}"
+    },
+    {
+      "name": "PageBehindStaysUsable",
+      "kind": "example",
+      "description": "Non-modal: the page behind stays scrollable and clickable while the panel is open. A dialog does the opposite — everything behind it is inert until it closes.",
+      "code": "{\n  render: function Render(args) {\n    const [open, setOpen] = useState(false);\n    const [count, setCount] = useState(0);\n    return (\n      <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n        <Popover {...args} open={open} onOpenChange={setOpen}>\n          <Input label=\"Author\" placeholder=\"Ada Lovelace\" size=\"sm\" />\n        </Popover>\n        <Button\n          variant=\"ghost\"\n          tone=\"neutral\"\n          onClick={() => setCount(count + 1)}\n        >\n          {`Clicked ${count} times`}\n        </Button>\n      </div>\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Filter\" }));\n    /* The button behind the open panel still works. */\n    await userEvent.click(canvas.getByRole(\"button\", { name: /Clicked/ }));\n    await waitFor(() =>\n      expect(\n        canvas.getByRole(\"button\", { name: \"Clicked 1 times\" }),\n      ).toBeVisible(),\n    );\n  },\n}"
+    },
+    {
+      "name": "FocusMovesIntoThePanel",
+      "kind": "behavior",
+      "description": "Focus moves into the panel, because the panel holds controls to reach."
+    },
+    {
+      "name": "KeyboardEscapeCloses",
+      "kind": "behavior",
+      "description": "Escape closes it and hands focus back to the trigger."
+    },
+    {
+      "name": "TabbingOutCloses",
+      "kind": "behavior",
+      "description": "Tabbing out closes it, so it never stays open behind the reader's focus. Focus stays where they moved it rather than jumping back to the trigger."
+    },
+    {
+      "name": "EscapeClosesOneLayerAtATime",
+      "kind": "behavior",
+      "description": "Escape closes one layer at a time: a tooltip inside the panel goes first, and only the next press closes the panel."
+    },
+    {
+      "name": "ClickOutsideCloses",
+      "kind": "behavior",
+      "description": "A click outside closes it too, since nothing is blocking the page."
+    },
+    {
+      "name": "TriggerAnnouncesState",
+      "kind": "behavior",
+      "description": "The trigger says whether it is open, and what it controls."
+    },
+    {
+      "name": "TriggerInsideATooltip",
+      "kind": "behavior",
+      "description": "A tooltip between the two still lets the state reach the button."
+    },
+    {
+      "name": "TriggerKeepsItsOwnClick",
+      "kind": "behavior",
+      "description": "The trigger keeps its own click handler: the panel's toggle runs beside it, even through a tooltip wrapped around the trigger."
+    },
+    {
+      "name": "FitsANarrowScreen",
+      "kind": "behavior",
+      "description": "However wide its step, the panel stays inside a narrow screen, short of each edge by the 8px the placement keeps, so at 320px nothing scrolls sideways (1.4.10)."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left a start-aligned panel meets its trigger's right edge, and `side=\"start\"` opens to the trigger's right."
+    }
+  ]
+}

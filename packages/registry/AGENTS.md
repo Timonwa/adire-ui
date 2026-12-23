@@ -5,7 +5,7 @@ This package, `adire-ui`, is the library: the component sources in `src/`, the s
 Run these from the repo root:
 
 ```bash
-pnpm --filter adire-ui build            # themes, tokens, theme variables, then r/ and r/firebase/ (needs the CLI built)
+pnpm --filter adire-ui build            # themes, tokens, theme variables, then r/ and r/firebase/, then the MCP server's docs in r/docs/ (needs the CLI built)
 pnpm --filter adire-ui test             # the integrity checks in tests/, in Node
 pnpm --filter adire-ui check:css        # compile app.css (Tailwind, then src/css/index.css) and every built theme
 pnpm --filter adire-ui typecheck        # tsc over src/, tests/ and tokens/

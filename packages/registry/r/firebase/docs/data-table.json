@@ -1,0 +1,738 @@
+{
+  "name": "data-table",
+  "components": [
+    {
+      "name": "DataTable",
+      "description": "Tabular data in a real `<table>`: a caption that names it, column headers scoped to their column, and `aria-sort` on whichever column is sorted. It never sorts and never selects — it reports intent through onSortChange and onSelectionChange, so a server-paginated table sorts on the server instead of silently reordering the current page. No client boundary of its own. The same rows shown as cards is data-grid.",
+      "props": [
+        {
+          "name": "columns",
+          "type": "DataColumn<Row>[]",
+          "required": true,
+          "description": "Column definitions, in order"
+        },
+        {
+          "name": "rows",
+          "type": "Row[]",
+          "required": true
+        },
+        {
+          "name": "rowKey",
+          "type": "(row: Row) => string",
+          "required": true,
+          "description": "Stable identity per row"
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": true,
+          "description": "Names the table — required"
+        },
+        {
+          "name": "showCaption",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the caption; it is the table's name, not a title"
+        },
+        {
+          "name": "size",
+          "type": "DataTableSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Cell padding and text size — the table's density"
+        },
+        {
+          "name": "striped",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Tints alternate rows"
+        },
+        {
+          "name": "borders",
+          "type": "DataTableBorders",
+          "values": [
+            "none",
+            "rows",
+            "all"
+          ],
+          "required": false,
+          "default": "\"rows\"",
+          "description": "Which rules the table draws"
+        },
+        {
+          "name": "radius",
+          "type": "DataTableRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none"
+          ],
+          "required": false,
+          "default": "\"lg\"",
+          "description": "Rounding of the outer edge; the theme sets what each step is worth"
+        },
+        {
+          "name": "sort",
+          "type": "DataTableSort",
+          "required": false,
+          "description": "Current sort; the table never sorts"
+        },
+        {
+          "name": "defaultSort",
+          "type": "DataTableSort",
+          "required": false,
+          "description": "What the host falls back to when the sort is cleared, if it has one."
+        },
+        {
+          "name": "onSortChange",
+          "type": "(sort: DataTableSort | undefined) => void",
+          "required": false,
+          "description": "Called with the next state in the cycle: unsorted → ascending → descending →\nunsorted. The third click reports `undefined`, so a reader can get back to\nthe order the data arrived in."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "loadingLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Loading rows…\""
+        },
+        {
+          "name": "empty",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "emptyLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"No rows to show\"",
+          "description": "The empty state's title. Pass `empty` to replace the panel."
+        },
+        {
+          "name": "emptyDescriptionLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Rows appear here once there is data.\"",
+          "description": "The empty state's description."
+        },
+        {
+          "name": "stickyHeader",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Pins the header row. Needs maxHeight: sticky positions against the nearest\nscrolling ancestor, so without the table owning that scroll the header just\nscrolls away with the page."
+        },
+        {
+          "name": "maxHeight",
+          "type": "string",
+          "required": false,
+          "description": "Caps the height and scrolls the body — sticky needs it"
+        },
+        {
+          "name": "layout",
+          "type": "DataTableLayout",
+          "values": [
+            "auto",
+            "fixed"
+          ],
+          "required": false,
+          "default": "\"auto\"",
+          "description": "Fixed holds the column widths still between pages"
+        },
+        {
+          "name": "headerFilled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Tints the header row"
+        },
+        {
+          "name": "footerFilled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Tints the footer row"
+        },
+        {
+          "name": "rowActions",
+          "type": "(row: Row) => ReactNode",
+          "required": false,
+          "description": "Controls for one row"
+        },
+        {
+          "name": "rowActionsLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Actions\"",
+          "description": "Names the actions column, which has no visible header."
+        },
+        {
+          "name": "rowHref",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Makes each row open a page"
+        },
+        {
+          "name": "linkAs",
+          "type": "ElementType",
+          "required": false,
+          "description": "Router link for the row links; the default lives in link.tsx."
+        },
+        {
+          "name": "tableClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the <table> alone"
+        },
+        {
+          "name": "list",
+          "type": "UseListControlsResult<string, \"cursor\">",
+          "required": false,
+          "description": "The list's state from `useListControls` with cursor paging. Draws the toolbar,\nthe filter chips and a \"nothing matches\" state around the table, and drives its\nsort and its Previous and Next."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "A visible title at the start of the toolbar, with `list`."
+        },
+        {
+          "name": "titleAs",
+          "type": "DataTableTitleLevel",
+          "values": [
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "required": false
+        },
+        {
+          "name": "labels",
+          "type": "Partial<DataTableListLabels>",
+          "required": false
+        },
+        {
+          "name": "toolbar",
+          "type": "ReactNode | false",
+          "required": false,
+          "description": "Replaces the toolbar, usually with a `DataTableToolbar` holding the parts you want; false drops it. With `list`."
+        },
+        {
+          "name": "chips",
+          "type": "ReactNode | false",
+          "required": false,
+          "description": "Replaces the row of applied-filter chips; false drops it. With `list`."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode | false",
+          "required": false,
+          "description": "Replaces the range line and pagination under the table; false drops them."
+        },
+        {
+          "name": "rowsPerPage",
+          "type": "number",
+          "required": false,
+          "default": "10",
+          "description": "Rows on one page"
+        },
+        {
+          "name": "rowsPerPageOptions",
+          "type": "number[]",
+          "required": false,
+          "description": "Turns on the rows-per-page control, with these choices. Off by default: it is an\nadmin affordance, and every change re-runs the query at a size the reader picked —\nworth it for a dense back-office table, noise on a public list."
+        },
+        {
+          "name": "hasPreviousPage",
+          "type": "boolean",
+          "required": false,
+          "description": "Set the flags and the caller owns the paging (cursor)"
+        },
+        {
+          "name": "hasNextPage",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onNavigate",
+          "type": "(direction: CursorDirection) => void",
+          "required": false,
+          "description": "Which way was asked for"
+        },
+        {
+          "name": "onRowsPerPageChange",
+          "type": "(rowsPerPage: number) => void",
+          "required": false,
+          "description": "A new page size also starts the list over — the cursors held were for the old\none — and the host does both in one update. One callback rather than this plus\n`onNavigate(\"first\")`, because a host that writes the page size and the page to\nthe same place (a URL, say) would apply the second over the first and lose it."
+        },
+        {
+          "name": "paginationVariant",
+          "type": "PaginationVariant",
+          "values": [
+            "summary",
+            "worded",
+            "edges"
+          ],
+          "required": false,
+          "description": "Which shape the page control takes — see the Pagination block. The bar defaults\nto `summary`, which next to the range line means two chevrons: the count\nalready says where you are, so the control only has to move you."
+        },
+        {
+          "name": "pageHref",
+          "type": "(direction: CursorDirection) => string",
+          "required": false,
+          "description": "Real links instead of buttons — one address per direction, from the cursors."
+        },
+        {
+          "name": "page",
+          "type": "number",
+          "required": false,
+          "description": "Where the cursor landed, 1-based"
+        },
+        {
+          "name": "totalRows",
+          "type": "number",
+          "required": false,
+          "description": "Rows in the whole list"
+        },
+        {
+          "name": "rangeLabel",
+          "type": "ReactNode | false",
+          "required": false,
+          "description": "Replaces the line saying which rows show, or false"
+        },
+        {
+          "name": "rowsPerPageLabel",
+          "type": "string",
+          "required": false,
+          "description": "Wording for the rows-per-page control."
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "New data on its way — rows stay, dimmed and inert"
+        },
+        {
+          "name": "busyLabel",
+          "type": "string",
+          "required": false,
+          "description": "Announced while busy, and the title on the blocking layer."
+        },
+        {
+          "name": "spinner",
+          "type": "boolean",
+          "required": false,
+          "description": "The spinner over the dimmed content. Off where something else already says work is\nrunning — a confirm button that is itself spinning — so the wait is stated once."
+        },
+        {
+          "name": "contentClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the blocked subtree, where its own layout has to survive being wrapped."
+        },
+        {
+          "name": "spinnerSize",
+          "type": "Size",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "description": "Size of the spinner, for a host whose own size it should follow."
+        },
+        {
+          "name": "selectedIds",
+          "type": "string[]",
+          "required": false
+        },
+        {
+          "name": "onSelectionChange",
+          "type": "never",
+          "required": false
+        },
+        {
+          "name": "rowLabel",
+          "type": "never",
+          "required": false,
+          "description": "Names one row's checkbox"
+        },
+        {
+          "name": "selectAllLabel",
+          "type": "never",
+          "required": false,
+          "default": "\"Select all rows\"",
+          "description": "Names the header checkbox that selects every row"
+        },
+        {
+          "name": "disableSelection",
+          "type": "never",
+          "required": false,
+          "description": "Why a row cannot be selected, or nothing when it can"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the component — the table and its paging bar"
+        }
+      ],
+      "passesThrough": [
+        "table"
+      ]
+    },
+    {
+      "name": "DataTableSkeleton",
+      "description": "The table's shape while its rows load, drawn in skeleton blocks alone — no header text, no dividers. Same widths and density as the table it stands in for, so nothing moves when the rows arrive. Announce loading on the region.",
+      "props": [
+        {
+          "name": "columns",
+          "type": "DataTableSkeletonColumn[]",
+          "required": true
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "required": false,
+          "default": "5"
+        },
+        {
+          "name": "size",
+          "type": "DataTableSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "rowActions",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Reserves the actions column, so nothing shifts sideways when it arrives."
+        },
+        {
+          "name": "pageBar",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Reserves the paging bar, so the list does not grow a row on arrival."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false
+        }
+      ],
+      "passesThrough": []
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A real table with column headers, so a screen reader can read a cell and say which column it is in.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* A named table with real column headers. */\n    const table = canvas.getByRole(\"table\", { name: \"Recent palettes\" });\n    await expect(within(table).getAllByRole(\"columnheader\")).toHaveLength(4);\n    await expect(within(table).getAllByRole(\"row\")).toHaveLength(5);\n  },\n}"
+    },
+    {
+      "name": "Sorting",
+      "kind": "example",
+      "description": "Sorting is reported, never performed — the caller decides what that means.",
+      "code": "{\n  args: { onSortChange: fn() },\n  render: function Render(args) {\n    const [sort, setSort] = useState<DataTableSort | undefined>({\n      columnId: \"installs\",\n      direction: \"desc\",\n    });\n    const sorted = [...PALETTES].sort((a, b) => {\n      if (!sort) return 0;\n      const factor = sort.direction === \"asc\" ? 1 : -1;\n      if (sort.columnId === \"installs\")\n        return (a.installs - b.installs) * factor;\n      const key = sort.columnId as \"name\" | \"author\" | \"status\";\n      return a[key].localeCompare(b[key]) * factor;\n    });\n    return (\n      <PaletteTable\n        {...args}\n        rows={sorted}\n        sort={sort}\n        onSortChange={(next) => {\n          setSort(next);\n          args.onSortChange?.(next);\n        }}\n      />\n    );\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Only the sorted column says which way; the rest carry no aria-sort at all. */\n    const total = canvas.getByRole(\"columnheader\", { name: /Installs/ });\n    await expect(total).toHaveAttribute(\"aria-sort\", \"descending\");\n    await expect(\n      canvas.getByRole(\"columnheader\", { name: /Author/ }),\n    ).not.toHaveAttribute(\"aria-sort\");\n\n    /* desc → unsorted → asc: the third state is the way back to the original\n\t\t   order, which a two-way toggle never offers. */\n    await userEvent.click(canvas.getByRole(\"button\", { name: /Installs/ }));\n    await expect(args.onSortChange).toHaveBeenCalledWith(undefined);\n    await expect(total).not.toHaveAttribute(\"aria-sort\");\n\n    await userEvent.click(canvas.getByRole(\"button\", { name: /Installs/ }));\n    await expect(args.onSortChange).toHaveBeenCalledWith({\n      columnId: \"installs\",\n      direction: \"asc\",\n    });\n    await expect(total).toHaveAttribute(\"aria-sort\", \"ascending\");\n  },\n}"
+    },
+    {
+      "name": "Selection",
+      "kind": "example",
+      "description": "Selection needs a per-row label — the type will not accept it without one, since \"checkbox\" alone names nothing.",
+      "code": "{\n  /* All three together: the type union will not accept selection without a\n\t   per-row label, which is the point of it. */\n  args: {\n    selectedIds: [\"2\"],\n    rowLabel: (palette: Palette) => `Select ${palette.name}`,\n    onSelectionChange: fn(),\n  },\n  render: function Render(args) {\n    const [ids, setIds] = useState<string[]>([\"2\"]);\n    return (\n      <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n        {ids.length > 0 && (\n          <div style={{ display: \"flex\", alignItems: \"center\", gap: \"0.5rem\" }}>\n            <span className=\"text-muted text-sm\">{ids.length} selected</span>\n            <Button size=\"sm\" tone=\"danger\" variant=\"soft\">\n              Refund\n            </Button>\n          </div>\n        )}\n        <PaletteTable\n          {...args}\n          selectedIds={ids}\n          rowLabel={(palette) => `Select ${palette.name}`}\n          onSelectionChange={(next) => {\n            setIds(next);\n            args.onSelectionChange?.(next);\n          }}\n        />\n      </div>\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Every row's checkbox says which row it selects. */\n    const row = canvas.getByRole(\"checkbox\", { name: \"Select Indigo Wax\" });\n    await expect(row).not.toBeChecked();\n    await userEvent.click(row);\n    await expect(row).toBeChecked();\n\n    /* Some but not all selected, so select-all is indeterminate. */\n    const all = canvas.getByRole(\"checkbox\", { name: \"Select all rows\" });\n    await expect(all).toBePartiallyChecked();\n\n    await userEvent.click(all);\n    await expect(\n      canvas.getByRole(\"checkbox\", { name: \"Select Starch\" }),\n    ).toBeChecked();\n  },\n}"
+    },
+    {
+      "name": "SomeRowsCannotBeSelected",
+      "kind": "example",
+      "description": "A row that cannot be taken keeps its checkbox — disabled, and named with the reason — and select-all passes over it.",
+      "code": "{\n  args: {\n    selectedIds: [],\n    rowLabel: (palette: Palette) => `Select ${palette.name}`,\n    onSelectionChange: fn(),\n    disableSelection: (palette: Palette) =>\n      palette.status === \"archived\"\n        ? \"Archived palettes cannot be refunded\"\n        : undefined,\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const starch = canvas.getByRole(\"checkbox\", {\n      name: \"Select Starch — Archived palettes cannot be refunded\",\n    });\n    await expect(starch).toHaveAttribute(\"aria-disabled\", \"true\");\n    await userEvent.click(starch);\n    await expect(args.onSelectionChange).not.toHaveBeenCalled();\n\n    await userEvent.click(\n      canvas.getByRole(\"checkbox\", { name: \"Select all rows\" }),\n    );\n    await expect(args.onSelectionChange).toHaveBeenCalledWith([\"1\", \"2\", \"3\"]);\n  },\n}"
+    },
+    {
+      "name": "RowActions",
+      "kind": "example",
+      "description": "The table owns the actions column, its hidden header and its alignment; the controls are yours. Each is named per row, so a screen reader does not hear four buttons called \"Edit\".",
+      "code": "{\n  args: {\n    rowActions: (palette: Palette) => (\n      <>\n        <Button size=\"xs\" variant=\"soft\">\n          {`Edit ${palette.name}`}\n        </Button>\n        <Button size=\"xs\" variant=\"ghost\" tone=\"danger\">\n          {`Refund ${palette.name}`}\n        </Button>\n      </>\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* The column is named even though its header shows nothing. */\n    await expect(\n      canvas.getByRole(\"columnheader\", { name: \"Actions\" }),\n    ).toBeInTheDocument();\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Edit Indigo Wax\" }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "Loading",
+      "kind": "example",
+      "description": "The first fetch, when there is nothing to keep on screen. Busy is the one that keeps the rows.",
+      "code": "{\n  args: { loading: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"status\")).toHaveTextContent(\"Loading rows…\");\n    await expect(canvas.queryByRole(\"table\")).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "Skeleton",
+      "kind": "example",
+      "description": "The table's own shape while the rows load, for a Suspense fallback or a first fetch: the same widths and density as the table it stands in for, so nothing shifts when the rows arrive. Bones only — no header text, no rules — because a skeleton that half-renders reads as a table that failed to load. `Loading` is the other one: a spinner, for when the columns are not to hand.",
+      "code": "{\n  render: () => <DataTableSkeleton columns={COLUMNS} rowActions />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Bones only: nothing the real table says is spelled out here, so the\n\t\t   wait never reads as a table that arrived with its data missing. */\n    await expect(canvas.queryByText(\"Palette\")).toBeNull();\n    /* Decoration throughout: the whole thing is hidden from assistive tech,\n\t\t   which hears the region's aria-busy instead. */\n    await expect(canvas.queryByRole(\"table\")).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "Empty",
+      "kind": "example",
+      "description": "No rows, and no table left behind for a screen reader to walk through.",
+      "code": "{\n  args: { rows: [] },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"No rows to show\")).toBeVisible();\n    await expect(canvas.queryByRole(\"table\")).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "VisibleCaption",
+      "kind": "example",
+      "description": "The caption shown. It is the table's name, not a section title, so it says what the rows are.",
+      "code": "{\n  args: { showCaption: true },\n}"
+    },
+    {
+      "name": "StickyHeader",
+      "kind": "example",
+      "description": "The table owns the scroll, which is the only way sticky has anything to stick to.",
+      "code": "{\n  args: {\n    stickyHeader: true,\n    maxHeight: \"12rem\",\n    rows: [...PALETTES, ...PALETTES, ...PALETTES].map((palette, index) => ({\n      ...palette,\n      id: `${palette.id}-${index}`,\n    })),\n  },\n}"
+    },
+    {
+      "name": "WithFooter",
+      "kind": "example",
+      "description": "Totals belong in a tfoot, not a last row that pretends to be a record.",
+      "code": "{\n  args: {\n    columns: COLUMNS.map((column) =>\n      column.id === \"name\"\n        ? { ...column, footer: (rows: Palette[]) => `${rows.length} palettes` }\n        : column.id === \"installs\"\n          ? {\n              ...column,\n              footer: (rows: Palette[]) =>\n                installs(rows.reduce((sum, row) => sum + row.installs, 0)),\n            }\n          : column,\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"50,700\")).toBeVisible();\n    await expect(canvas.getByText(\"4 palettes\")).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "Striped",
+      "kind": "example",
+      "description": "Alternate rows tinted. Decoration only — nothing means anything by stripe.",
+      "code": "{\n  args: { striped: true },\n}"
+    },
+    {
+      "name": "Borders",
+      "kind": "example",
+      "description": "How much rule the table draws: none, between rows, or a full grid.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {([\"none\", \"rows\", \"all\"] as const).map((borders) => (\n        <div key={borders} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">borders={borders}</p>\n          <PaletteTable\n            {...args}\n            borders={borders}\n            rows={PALETTES.slice(0, 3)}\n            caption={`Recent palettes with ${borders} borders`}\n          />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The outer edge, at each step. Shown with borders=\"all\", where the rounding is easiest to read; the theme decides what every step is worth, so a square theme stays square.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {TABLE_RADII.map((radius) => (\n        <div key={radius} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">radius={radius}</p>\n          <PaletteTable\n            {...args}\n            radius={radius}\n            borders=\"all\"\n            rows={PALETTES.slice(0, 2)}\n            caption={`Recent palettes at ${radius}`}\n          />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "NowrapColumn",
+      "kind": "example",
+      "description": "Text wraps by default, so a sentence never pushes the table sideways. A column of codes, dates or amounts opts out with `nowrap` and stays on one line.",
+      "code": "{\n  args: {\n    columns: [\n      ...COLUMNS,\n      {\n        id: \"note\",\n        header: \"Note\",\n        cell: (p: Palette) =>\n          `Left at the gate for ${p.author}, signature not required.`,\n        width: \"16rem\",\n      },\n      {\n        id: \"code\",\n        header: \"Code\",\n        cell: (p: Palette) =>\n          `ADR-${p.name.toUpperCase().replace(/\\s+/g, \"-\")}`,\n        nowrap: true,\n      },\n    ],\n  },\n  render: (args) => (\n    <div style={{ maxWidth: \"42rem\" }}>\n      <PaletteTable {...args} />\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "FilledHeaderAndFooter",
+      "kind": "example",
+      "description": "Tinted header and footer, a shade darker than the stripe, so the frame reads apart from the data.",
+      "code": "{\n  args: {\n    headerFilled: true,\n    footerFilled: true,\n    striped: true,\n    borders: \"all\",\n    columns: COLUMNS.map((column) =>\n      column.id === \"name\"\n        ? { ...column, footer: (rows: Palette[]) => `${rows.length} palettes` }\n        : column.id === \"installs\"\n          ? {\n              ...column,\n              footer: (rows: Palette[]) =>\n                installs(rows.reduce((sum, row) => sum + row.installs, 0)),\n            }\n          : column,\n    ),\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Cell padding and text together — the table's density. Text stays on the dense ladder, so a step buys rows, not room.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {SIZES.map((size) => (\n        <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">size={size}</p>\n          <DataTable\n            {...args}\n            size={size}\n            rows={PALETTES.slice(0, 2)}\n            caption={`Recent palettes at ${size}`}\n          />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Paginated",
+      "kind": "example",
+      "description": "Paging is not something a table opts into: it holds the page itself and slices the rows it was given, so two rows a page needs one prop.",
+      "code": "{\n  args: { rowsPerPage: 2, borders: \"all\", headerFilled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByText(\"1\\u20132 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Next page\" }));\n    await expect(\n      canvas.getByText(\"3\\u20134 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await expect(\n      canvas.getByRole(\"rowheader\", { name: \"Kampala\" }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "RowsPerPageIsReset",
+      "kind": "example",
+      "description": "The rows-per-page control resets to page one — page four of ten is off the end at fifty a page.",
+      "code": "{\n  args: {\n    rowsPerPage: 1,\n    rowsPerPageOptions: [1, 2, 4],\n    paginationVariant: \"edges\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Last page\" }));\n    await expect(\n      canvas.getByText(\"4\\u20134 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await userEvent.click(\n      canvas.getByRole(\"combobox\", { name: \"Rows per page\" }),\n    );\n    await userEvent.click(canvas.getByRole(\"option\", { name: \"2\" }));\n    await expect(\n      canvas.getByText(\"1\\u20132 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "ServerPagedByCursor",
+      "kind": "example",
+      "description": "A server that pages by cursor: pass only this page's rows, whether a page exists in each direction, the page and the total. The table stops slicing, writes the count line and reports the direction asked for; the host fetches with the cursor it holds.",
+      "code": "{\n  render: function Render(args) {\n    const perPage = 2;\n    const [page, setPage] = useState(2);\n    const lastPage = Math.ceil(PALETTES.length / perPage);\n    return (\n      <PaletteTable\n        {...args}\n        rows={PALETTES.slice((page - 1) * perPage, page * perPage)}\n        rowsPerPage={perPage}\n        hasPreviousPage={page > 1}\n        hasNextPage={page < lastPage}\n        page={page}\n        totalRows={PALETTES.length}\n        onNavigate={(direction) =>\n          setPage(\n            direction === \"first\"\n              ? 1\n              : direction === \"last\"\n                ? lastPage\n                : direction === \"next\"\n                  ? page + 1\n                  : page - 1,\n          )\n        }\n        rowsPerPageOptions={[]}\n      />\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByText(\"3\\u20134 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Previous page\" }),\n    );\n    await expect(\n      canvas.getByText(\"1\\u20132 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "Busy",
+      "kind": "example",
+      "description": "Busy is not loading: the rows a reader was looking at stay on screen, dimmed and inert, so the table neither flickers nor lets them sort data that is halfway replaced. Loading is for the first fetch, when there is nothing to keep.",
+      "code": "{\n  args: { busy: true, rowsPerPage: 2, borders: \"all\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* The rows are still there — that is the whole point. */\n    await expect(\n      canvas.getByRole(\"rowheader\", { name: \"Indigo Wax\" }),\n    ).toBeVisible();\n    await expect(canvas.getByText(\"Updating…\")).toBeInTheDocument();\n    /* Inert, so the sort buttons cannot be reached while it is in flight. */\n    await expect(canvas.getByRole(\"table\").closest(\"[inert]\")).not.toBeNull();\n  },\n}"
+    },
+    {
+      "name": "FixedColumnWidths",
+      "kind": "example",
+      "description": "With the automatic layout a browser measures each page's contents, so the columns jump as a reader pages through. A width on any column — or `layout=\"fixed\"` — pins them: the widths are declared once in a colgroup, ahead of the rows.",
+      "code": "{\n  args: {\n    rowsPerPage: 2,\n    borders: \"all\",\n    columns: COLUMNS.map((column) =>\n      column.id === \"author\"\n        ? { ...column, width: \"18rem\" }\n        : column.id === \"name\"\n          ? { ...column, width: \"8rem\" }\n          : column,\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const widthOf = (name: string) =>\n      canvas.getByRole(\"columnheader\", { name }).getBoundingClientRect().width;\n    const before = widthOf(\"Author\");\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Next page\" }));\n    /* Page two holds names of a different length; the column does not care. */\n    await expect(widthOf(\"Author\")).toBeCloseTo(before, 0);\n  },\n}"
+    },
+    {
+      "name": "NarrowerThanItsColumns",
+      "kind": "example",
+      "description": "Every column declares a width and the viewport is narrower than their sum. A fixed layout would otherwise read those widths as proportions and scale all of them down until the cells overlapped, so the table floors at their sum and scrolls instead.",
+      "code": "{\n  decorators: [\n    (Story) => (\n      <div className=\"w-96\">\n        <Story />\n      </div>\n    ),\n  ],\n  args: {\n    rowsPerPage: 3,\n    borders: \"all\",\n    columns: COLUMNS.map((column) => ({ ...column, width: \"12rem\" })),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    for (const name of [\"Palette\", \"Status\"]) {\n      await expect(\n        canvas.getByRole(\"columnheader\", { name }).getBoundingClientRect()\n          .width,\n      ).toBeCloseTo(192, 0);\n    }\n  },\n}"
+    },
+    {
+      "name": "RowLinks",
+      "kind": "example",
+      "description": "Every row opens a page. The header cell's link stretches across its row and no further: a click anywhere on the row reaches it, a click beside the table does not, and the page never gains a sideways scroll from a misplaced overlay.",
+      "code": "{\n  args: {\n    rowHref: (row) => `#palette-${row.id}`,\n    columns: COLUMNS.map((column) =>\n      column.id === \"name\"\n        ? { ...column, width: \"12rem\" }\n        : column.id === \"author\"\n          ? { ...column, width: \"10rem\" }\n          : { ...column, width: \"7rem\" },\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Indigo Wax\" });\n    const row = link.closest(\"tr\");\n    if (!row) throw new Error(\"The link is not in a row\");\n    const rowBox = row.getBoundingClientRect();\n    const tableBox = canvas.getByRole(\"table\").getBoundingClientRect();\n    /* The overlay is the link's ::after, which only a hit test can see. */\n    const hit = (x: number, y: number) => document.elementFromPoint(x, y);\n    const middle = rowBox.top + rowBox.height / 2;\n    await expect(hit(rowBox.right - 8, middle)).toBe(link);\n    await expect(hit(rowBox.left + 8, middle)).toBe(link);\n    await expect(Math.round(rowBox.width)).toBe(Math.round(tableBox.width));\n    await expect(document.documentElement.scrollWidth).toBe(\n      document.documentElement.clientWidth,\n    );\n  },\n}"
+    },
+    {
+      "name": "WithAListToolbar",
+      "kind": "example",
+      "description": "With `list`, the table brings its own toolbar — a title, a search form, one button for filters and sort — removable filter chips, and paging, with Previous and Next, all from one state.",
+      "code": "{\n  render: () => <ListTable />,\n}"
+    },
+    {
+      "name": "YourOwnToolbar",
+      "kind": "example",
+      "description": "Defaults first, then yours: pass `toolbar` a `DataTableToolbar` holding the parts you want, in the order you want — here search, the Status filter on its own button, and the sort on its own. Each part reads the same list, so nothing is wired twice.",
+      "code": "{\n  render: () => (\n    <ListTable\n      parts={(list) => ({\n        toolbar: (\n          <DataTableToolbar list={list} title=\"Palettes\">\n            <DataTableSearch list={list} />\n            <DataTableFilter list={list} filter=\"status\" />\n            <DataTableSortMenu list={list} />\n          </DataTableToolbar>\n        ),\n      })}\n    />\n  ),\n}"
+    },
+    {
+      "name": "WithoutTheToolbarOrFooter",
+      "kind": "example",
+      "description": "`false` drops a part: here the toolbar and the footer, leaving the table and its chips.",
+      "code": "{\n  render: () => <ListTable parts={() => ({ toolbar: false, footer: false })} />,\n}"
+    },
+    {
+      "name": "EmptyInYourOwnWords",
+      "kind": "example",
+      "description": "The empty state in your own words, for an app that translates its copy.",
+      "code": "{\n  args: {\n    rows: [],\n    emptyLabel: \"No palettes yet\",\n    emptyDescriptionLabel: \"Palettes appear here once the first cloth is dyed.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"No palettes yet\")).toBeVisible();\n    await expect(\n      canvas.getByText(\"Palettes appear here once the first cloth is dyed.\"),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "RowsAreNamed",
+      "kind": "behavior",
+      "description": "The first cell names its row, so a screen reader can say which row it is in."
+    },
+    {
+      "name": "UnsortableColumnsSaySoNothing",
+      "kind": "behavior",
+      "description": "Status is never on the sortable columns' color alone — aria-sort carries it."
+    },
+    {
+      "name": "SelectionCountIsAnnounced",
+      "kind": "behavior",
+      "description": "The count is announced, so selecting with a screen reader is not silent."
+    },
+    {
+      "name": "ScrollableRegionIsReachable",
+      "kind": "behavior",
+      "description": "Wide tables scroll, and the region is focusable so a keyboard can reach them."
+    },
+    {
+      "name": "CaptionNamesTheTable",
+      "kind": "behavior",
+      "description": "The caption names the table for a screen reader whether or not it is visible — which is why it is required, and why it is hidden by default."
+    },
+    {
+      "name": "KeyboardOperatesTheTable",
+      "kind": "behavior",
+      "description": "Sorting, selection and paging are all reachable without a mouse: the header is a button, the checkbox is a checkbox, and the page controls are buttons."
+    },
+    {
+      "name": "SearchNarrowsAndAnnounces",
+      "kind": "behavior",
+      "description": "Searching narrows the rows, and a polite status says how many there are now."
+    },
+    {
+      "name": "FiltersShowAsChips",
+      "kind": "behavior",
+      "description": "Each applied filter shows as a removable chip, and Clear all removes them together."
+    },
+    {
+      "name": "NoMatchesOffersAWayBack",
+      "kind": "behavior",
+      "description": "A search that matches nothing says so, with the way back beside it."
+    },
+    {
+      "name": "ToolbarStaysWhileLoading",
+      "kind": "behavior",
+      "description": "While rows load, only the body changes: the toolbar stays, so a search can go on."
+    },
+    {
+      "name": "SortAndPagingGoThroughTheList",
+      "kind": "behavior",
+      "description": "Sorting and paging go through the list's state, so the app fetches what was asked for."
+    },
+    {
+      "name": "OneFilterOnItsOwnButton",
+      "kind": "behavior",
+      "description": "A filter on its own button opens just that filter, and clears just that filter."
+    },
+    {
+      "name": "SortOnItsOwnButton",
+      "kind": "behavior",
+      "description": "The sort on its own button reorders the rows, and has nothing to clear."
+    },
+    {
+      "name": "FooterCanBeDropped",
+      "kind": "behavior",
+      "description": "With `footer={false}` there is no range line and no pager, and nothing else goes missing."
+    },
+    {
+      "name": "LandmarksHaveUniqueNames",
+      "kind": "behavior",
+      "description": "The table and its toolbar are one landmark, named once: the scroll region. A second landmark with the same name would make a screen reader's list of regions repeat itself."
+    },
+    {
+      "name": "MovingPagesIsAnnounced",
+      "kind": "behavior",
+      "description": "Moving to another page or page size says which rows show now, through a region that was there, silent, before the move."
+    },
+    {
+      "name": "SearchIsAnnouncedOnce",
+      "kind": "behavior",
+      "description": "A search is announced once, by the result count; the paging region stays out of it, since the reader never moved a page."
+    },
+    {
+      "name": "FocusedRowClearsTheStickyHeader",
+      "kind": "behavior",
+      "description": "A row that focus scrolls into view stops below the pinned header, never under it, so the focused control stays in sight."
+    },
+    {
+      "name": "RowLinkFocusShows",
+      "kind": "behavior",
+      "description": "A row link's focus ring is drawn on the whole row, as an outline, so it holds in every mode, forced colors included."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left the first column is rightmost, end-aligned numbers hug the left, and the pages sit at the left end of the bar."
+    }
+  ]
+}

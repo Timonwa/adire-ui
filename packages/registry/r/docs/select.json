@@ -1,0 +1,310 @@
+{
+  "name": "select",
+  "components": [
+    {
+      "name": "Select",
+      "description": "Choose one value from a list drawn from the theme, as a form field: label, description, error, `required` and the field height ladder, like NativeSelect, with a list that looks the same on every system. The ARIA select-only combobox pattern: the field keeps focus and points at the active option through `aria-activedescendant`. Down, Up, Enter, Space, Home and End open the list on the chosen option; typing opens it on the first match. Inside, the arrows move, Home and End jump, Enter and Space choose, Escape closes and Tab closes and moves on. A hidden native select carries `name`, `required`, autofill and form reset, so it works in any form.",
+      "props": [
+        {
+          "name": "options",
+          "type": "readonly (SelectOption | SelectOptionGroup)[]",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The chosen value, when the app keeps it"
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "The starting value, and what a form reset returns to"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "default": "\"Select…\"",
+          "description": "Shown when nothing is chosen."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Muted helper line"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Error message under the field"
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Options still arriving"
+        },
+        {
+          "name": "size",
+          "type": "SelectSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "maxHeight",
+          "type": "string",
+          "required": false,
+          "default": "\"16rem\"",
+          "description": "Caps the list and scrolls inside it."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "Submits the chosen value with a form under this name."
+        },
+        {
+          "name": "autoComplete",
+          "type": "string",
+          "required": false,
+          "description": "The browser's autofill hint, as on a native select (`country`, `address-level1`)."
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Visible label, or pass aria-label instead"
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "passesThrough": [
+        "button"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A form field with a list drawn from the theme: the chosen value shows in the field.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"combobox\", { name: \"Dye\" });\n    await expect(field).toHaveTextContent(\"Indigo\");\n    await expect(field).toHaveAttribute(\"aria-expanded\", \"false\");\n  },\n}"
+    },
+    {
+      "name": "Placeholder",
+      "kind": "example",
+      "description": "Nothing chosen yet: the placeholder stands in, and reads as muted.",
+      "code": "{\n  args: { defaultValue: undefined, placeholder: \"Choose a dye…\" },\n}"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "A helper line under the field, read with it by screen readers.",
+      "code": "{\n  args: { description: \"The dye the cloth goes into first.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"combobox\", { name: \"Dye\" }),\n    ).toHaveAccessibleDescription(\"The dye the cloth goes into first.\");\n  },\n}"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "An error marks the field invalid and reads after the description.",
+      "code": "{\n  args: {\n    defaultValue: undefined,\n    error: \"Choose the dye before you start the batch.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"combobox\", { name: \"Dye\" });\n    await expect(field).toHaveAttribute(\"aria-invalid\", \"true\");\n    await expect(field).toHaveAccessibleDescription(\n      \"Choose the dye before you start the batch.\",\n    );\n  },\n}"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "Required: the asterisk is for the eye, `aria-required` is what is announced.",
+      "code": "{\n  args: { required: true, defaultValue: undefined },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"combobox\", { name: \"Dye\" })).toHaveAttribute(\n      \"aria-required\",\n      \"true\",\n    );\n  },\n}"
+    },
+    {
+      "name": "Loading",
+      "kind": "example",
+      "description": "Options still arriving: the field stays focusable and busy, and won't open.",
+      "code": "{\n  args: { loading: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"combobox\", { name: \"Dye\" });\n    await expect(field).toHaveAttribute(\"aria-busy\", \"true\");\n    /* Loading isn't disabled, so the label keeps full contrast (1.4.3). */\n    await expect(\n      getComputedStyle(canvas.getByText(\"Dye\").parentElement!).opacity,\n    ).toBe(\"1\");\n    await userEvent.click(field);\n    await expect(field).toHaveAttribute(\"aria-expanded\", \"false\");\n  },\n}"
+    },
+    {
+      "name": "Choosing",
+      "kind": "example",
+      "description": "Choosing reports the value, shows it in the field and closes the list.",
+      "code": "{\n  args: { onValueChange: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"combobox\", { name: \"Dye\" });\n    await userEvent.click(field);\n    await userEvent.click(canvas.getByRole(\"option\", { name: \"Kola nut\" }));\n    await expect(args.onValueChange).toHaveBeenCalledWith(\"kola\");\n    await expect(field).toHaveTextContent(\"Kola nut\");\n    await expect(field).toHaveAttribute(\"aria-expanded\", \"false\");\n  },\n}"
+    },
+    {
+      "name": "KeptByTheApp",
+      "kind": "example",
+      "description": "Kept by the app: with `value`, the field shows the app's state.",
+      "code": "{\n  render: function Render(args) {\n    const [value, setValue] = useState(\"camwood\");\n    return (\n      <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n        <Select\n          {...args}\n          defaultValue={undefined}\n          value={value}\n          onValueChange={setValue}\n        />\n        <p className=\"text-muted text-sm\">{`Dyeing in ${value}`}</p>\n      </div>\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"combobox\", { name: \"Dye\" }));\n    await userEvent.click(canvas.getByRole(\"option\", { name: \"Turmeric\" }));\n    await waitFor(() =>\n      expect(canvas.getByText(\"Dyeing in turmeric\")).toBeVisible(),\n    );\n  },\n}"
+    },
+    {
+      "name": "SelectedIsMarked",
+      "kind": "example",
+      "description": "The chosen option is ticked and marked `aria-selected`, not by color alone.",
+      "code": "{\n  args: { defaultValue: \"kola\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"combobox\"));\n    const option = canvas.getByRole(\"option\", { name: \"Kola nut\" });\n    await expect(option).toHaveAttribute(\"aria-selected\", \"true\");\n  },\n}"
+    },
+    {
+      "name": "WithGroups",
+      "kind": "example",
+      "description": "Options under headings, as `optgroup` groups them in a native select.",
+      "code": "{\n  args: {\n    label: \"Cloth\",\n    defaultValue: \"eleko\",\n    options: [\n      {\n        label: \"Starch resist\",\n        options: [\n          { value: \"eleko\", label: \"Eleko\" },\n          { value: \"stencil\", label: \"Stencilled eleko\" },\n        ],\n      },\n      {\n        label: \"Tied and stitched\",\n        options: [\n          { value: \"oniko\", label: \"Oniko\" },\n          { value: \"alabere\", label: \"Alabere\" },\n        ],\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"combobox\", { name: \"Cloth\" }));\n    const group = canvas.getByRole(\"group\", { name: \"Tied and stitched\" });\n    await waitFor(() =>\n      expect(\n        within(group).getByRole(\"option\", { name: \"Alabere\" }),\n      ).toBeVisible(),\n    );\n  },\n}"
+    },
+    {
+      "name": "WithIconsAndDescriptions",
+      "kind": "example",
+      "description": "Descriptions and icons ride along when a label alone is too thin. Shown open: both live inside the options, so a closed field shows neither.",
+      "code": "{\n  args: {\n    label: \"Who sees the pattern\",\n    defaultValue: \"market\",\n    options: [\n      {\n        value: \"private\",\n        label: \"Only me\",\n        description: \"Kept in your workshop\",\n        icon: (\n          <Icon>\n            <rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" />\n            <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />\n          </Icon>\n        ),\n      },\n      {\n        value: \"market\",\n        label: \"The market\",\n        description: \"Every dyer in the cooperative\",\n        icon: (\n          <Icon>\n            <path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" />\n            <circle cx=\"9\" cy=\"7\" r=\"4\" />\n            <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" />\n          </Icon>\n        ),\n      },\n      {\n        value: \"public\",\n        label: \"Anyone\",\n        description: \"Anyone with the link\",\n        icon: (\n          <Icon>\n            <circle cx=\"12\" cy=\"12\" r=\"10\" />\n            <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" />\n            <path d=\"M2 12h20\" />\n          </Icon>\n        ),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"combobox\", { name: \"Who sees the pattern\" }),\n    );\n    /* The list fades in from opacity 0, which a slow browser may still be painting\n       after the default second; the description is checked inside the open list. */\n    const list = await canvas.findByRole(\"listbox\");\n    await waitFor(\n      () =>\n        expect(\n          within(list).getByText(\"Every dyer in the cooperative\"),\n        ).toBeVisible(),\n      { timeout: 3000 },\n    );\n  },\n}"
+    },
+    {
+      "name": "WithDisabledOption",
+      "kind": "example",
+      "description": "A disabled option is announced as disabled and refuses selection.",
+      "code": "{\n  args: {\n    options: [\n      ...DYES.slice(0, 2),\n      { value: \"kola\", label: \"Kola nut\", disabled: true },\n    ],\n    onValueChange: fn(),\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"combobox\"));\n    const disabled = canvas.getByRole(\"option\", { name: \"Kola nut\" });\n    await expect(disabled).toHaveAttribute(\"aria-disabled\", \"true\");\n    await userEvent.click(disabled);\n    await expect(args.onValueChange).not.toHaveBeenCalled();\n  },\n}"
+    },
+    {
+      "name": "NamedByAriaLabel",
+      "kind": "example",
+      "description": "Named by `aria-label` where the surrounding text already says what it is.",
+      "code": "{\n  args: { label: undefined, \"aria-label\": \"Rows per page\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await waitFor(() =>\n      expect(\n        canvas.getByRole(\"combobox\", { name: \"Rows per page\" }),\n      ).toBeVisible(),\n    );\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Every size step, on the same ladder as NativeSelect and Input.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n      {SIZES.map((size) => (\n        <Select {...args} key={size} size={size} label={`Size ${size}`} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "CappedHeight",
+      "kind": "example",
+      "description": "The list's scroll cap. A long list stops at this height and scrolls inside itself, rather than running past the bottom of the window.",
+      "code": "{\n  args: {\n    maxHeight: \"10rem\",\n    defaultValue: \"bolt-1\",\n    options: Array.from({ length: 20 }, (_, index) => ({\n      value: `bolt-${index + 1}`,\n      label: `Bolt ${index + 1}`,\n    })),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"combobox\", { name: \"Dye\" }));\n    const list = canvas.getByRole(\"listbox\");\n    /* Capped, and scrollable rather than clipped. */\n    await expect(list.getBoundingClientRect().height).toBeLessThanOrEqual(161);\n    await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);\n  },\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Not openable, with the current choice still readable.",
+      "code": "{\n  args: { disabled: true },\n}"
+    },
+    {
+      "name": "KeyboardOpensAndMoves",
+      "kind": "behavior",
+      "description": "The select-only combobox pattern: focus never leaves the field, which points at the active option through `aria-activedescendant`."
+    },
+    {
+      "name": "KeyboardJumpsToEnds",
+      "kind": "behavior",
+      "description": "Home and End jump to the ends of the list."
+    },
+    {
+      "name": "KeyboardChooses",
+      "kind": "behavior",
+      "description": "Enter chooses the active option; so does Space."
+    },
+    {
+      "name": "KeyboardEscapeCloses",
+      "kind": "behavior",
+      "description": "Escape closes without choosing, and focus is still on the field."
+    },
+    {
+      "name": "KeyboardTypeaheadJumps",
+      "kind": "behavior",
+      "description": "Typing in the open list jumps to a label."
+    },
+    {
+      "name": "TypingOnTheClosedFieldOpensOnTheMatch",
+      "kind": "behavior",
+      "description": "Typing on the closed field opens the list on the first match, without choosing it."
+    },
+    {
+      "name": "KeyboardSkipsDisabled",
+      "kind": "behavior",
+      "description": "A disabled option is stepped over, never landed on."
+    },
+    {
+      "name": "ListMatchesTheFieldWidth",
+      "kind": "behavior",
+      "description": "The list opens under the field and is at least as wide as it."
+    },
+    {
+      "name": "MatchesTheNativeSelect",
+      "kind": "behavior",
+      "description": "Beside a NativeSelect at the same size: same height, border, surface, label and chevron, so the two can sit in one form row."
+    },
+    {
+      "name": "FieldKeepsCallerHandlers",
+      "kind": "behavior",
+      "description": "The field keeps the caller's own handlers: an `onClick` or `onKeyDown` passed in runs beside the ones that open, move and close the list, not instead of them."
+    },
+    {
+      "name": "KeyboardKeepsTheActiveOptionInView",
+      "kind": "behavior",
+      "description": "The keyboard keeps the active option in view by scrolling the list itself."
+    },
+    {
+      "name": "RefReachesTheField",
+      "kind": "behavior",
+      "description": "A ref reaches the field, and Escape still hands focus back to it."
+    },
+    {
+      "name": "SubmitsWithAForm",
+      "kind": "behavior",
+      "description": "Given a `name`, the chosen value is submitted with the form, and follows each choice."
+    },
+    {
+      "name": "DisabledSubmitsNothing",
+      "kind": "behavior",
+      "description": "A disabled field submits nothing, as a disabled native field doesn't."
+    },
+    {
+      "name": "RequiredStopsTheSubmit",
+      "kind": "behavior",
+      "description": "`required` stops the submit while nothing is chosen, shows the browser's message as the field's error and focuses the field; once a dye is chosen the form submits."
+    },
+    {
+      "name": "FormResetRestoresTheDefault",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to its `defaultValue`, as a native select does."
+    },
+    {
+      "name": "ActiveOptionIsRinged",
+      "kind": "behavior",
+      "description": "The active option is the keyboard's only focus indicator, so besides the tint it takes an inset ring at 3:1 against the list (1.4.11, 2.4.7), and only it does."
+    },
+    {
+      "name": "PressingOutsideCloses",
+      "kind": "behavior",
+      "description": "Safari doesn't focus a button on click, so the field may never blur. A press outside still closes the list; a press inside it doesn't."
+    },
+    {
+      "name": "OptionsAreAtLeast24Pixels",
+      "kind": "behavior",
+      "description": "Every option is at least 24px tall at the smallest step, at any density (2.5.8)."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the value starts at the right and the chevron sits at the left, and the list's right edge meets the field's."
+    }
+  ]
+}

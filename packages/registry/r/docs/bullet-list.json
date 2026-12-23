@@ -1,0 +1,110 @@
+{
+  "name": "bullet-list",
+  "components": [
+    {
+      "name": "BulletList",
+      "description": "Themed bulleted list with tone-colored dots — feature lists, benefit rows.",
+      "props": [
+        {
+          "name": "tone",
+          "type": "BulletListTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "Dot color for the whole list; items can override per line"
+        },
+        {
+          "name": "size",
+          "type": "BulletListSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Text size, dot size, and rhythm"
+        }
+      ],
+      "passesThrough": [
+        "ul"
+      ]
+    },
+    {
+      "name": "BulletListItem",
+      "props": [
+        {
+          "name": "tone",
+          "type": "BulletListTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "description": "Overrides the list's tone for this line only."
+        }
+      ],
+      "passesThrough": [
+        "li"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A real list, so a screen reader counts the items for the reader.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Real list semantics — a screen reader announces \"list, 3 items\". */\n    await expect(canvas.getByRole(\"list\")).toBeVisible();\n    await expect(canvas.getAllByRole(\"listitem\")).toHaveLength(3);\n  },\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Every tone the dot can take.",
+      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"1.5rem\",\n        gridTemplateColumns: \"repeat(auto-fit, minmax(14rem, 1fr))\",\n      }}\n    >\n      {TONES.map((tone) => (\n        <BulletList {...args} key={tone} tone={tone}>\n          <BulletListItem>First {tone} point</BulletListItem>\n          <BulletListItem>Second {tone} point</BulletListItem>\n        </BulletList>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "MixedTones",
+      "kind": "example",
+      "description": "Per-item overrides — a pros/cons list from one component.",
+      "code": "{\n  render: (args) => (\n    <BulletList {...args}>\n      <BulletListItem tone=\"success\">\n        Ships with every base component\n      </BulletListItem>\n      <BulletListItem tone=\"success\">Dark mode included</BulletListItem>\n      <BulletListItem tone=\"danger\">Requires Tailwind v4</BulletListItem>\n      <BulletListItem tone=\"warning\">\n        Storybook optional but recommended\n      </BulletListItem>\n    </BulletList>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Text, dot and rhythm scale together, and the dot stays pinned to the first line when a point wraps.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {SIZES.map((size) => (\n        <BulletList {...args} key={size} size={size}>\n          <BulletListItem>Size {size} — first line</BulletListItem>\n          <BulletListItem>\n            Size {size} — a longer line that wraps to prove the dot stays pinned\n            to the first line of text instead of centering against the whole\n            paragraph\n          </BulletListItem>\n        </BulletList>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "MarkersAreNotAnnounced",
+      "kind": "behavior",
+      "description": "The markers are drawn, not written: the list's own semantics already tell a screen reader there are items and how many, so a read-aloud bullet before every line would be noise."
+    },
+    {
+      "name": "MarkersShowInForcedColors",
+      "kind": "behavior",
+      "description": "The markers are background colors, which forced colors drops, so they take the system text color there and the list still looks like a list."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left each marker sits at the right of its line, before the words."
+    }
+  ]
+}

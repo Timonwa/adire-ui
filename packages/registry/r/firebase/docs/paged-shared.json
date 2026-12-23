@@ -1,0 +1,127 @@
+{
+  "name": "paged-shared",
+  "components": [
+    {
+      "name": "PageBar",
+      "description": "The bar under a paged list: the count, the rows-per-page control, the steps.",
+      "props": [
+        {
+          "name": "paging",
+          "type": "Paging<Item>",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Names the pagination landmark — say what is being paged."
+        },
+        {
+          "name": "size",
+          "type": "PaginationSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"sm\""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Density classes from the host, so the bar matches what it sits under."
+        },
+        {
+          "name": "rowsPerPage",
+          "type": "number",
+          "required": false,
+          "description": "Items on one page. The component pages what it is given and holds the page\nitself, so a list is never an unbounded scroll by accident."
+        },
+        {
+          "name": "rowsPerPageOptions",
+          "type": "number[]",
+          "required": false,
+          "default": "[]",
+          "description": "Turns on the rows-per-page control, with these choices. Off by default: it is an\nadmin affordance, and every change re-runs the query at a size the reader picked —\nworth it for a dense back-office table, noise on a public list."
+        },
+        {
+          "name": "hasPreviousPage",
+          "type": "boolean",
+          "required": false,
+          "description": "Takes the paging over, for a server that pages by cursor: pass only this page's\nitems and what the API reported, and the slicing stops."
+        },
+        {
+          "name": "hasNextPage",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onNavigate",
+          "type": "(direction: CursorDirection) => void",
+          "required": false,
+          "description": "Which way the reader asked for; the host fetches with the cursor it holds."
+        },
+        {
+          "name": "onRowsPerPageChange",
+          "type": "(rowsPerPage: number) => void",
+          "required": false,
+          "description": "A new page size also starts the list over — the cursors held were for the old\none — and the host does both in one update. One callback rather than this plus\n`onNavigate(\"first\")`, because a host that writes the page size and the page to\nthe same place (a URL, say) would apply the second over the first and lose it."
+        },
+        {
+          "name": "paginationVariant",
+          "type": "PaginationVariant",
+          "values": [
+            "summary",
+            "worded",
+            "edges"
+          ],
+          "required": false,
+          "default": "\"summary\"",
+          "description": "Which shape the page control takes — see the Pagination block. The bar defaults\nto `summary`, which next to the range line means two chevrons: the count\nalready says where you are, so the control only has to move you."
+        },
+        {
+          "name": "pageHref",
+          "type": "(direction: CursorDirection) => string",
+          "required": false,
+          "description": "Real links instead of buttons — one address per direction, from the cursors."
+        },
+        {
+          "name": "linkAs",
+          "type": "ElementType",
+          "required": false
+        },
+        {
+          "name": "page",
+          "type": "number",
+          "required": false,
+          "description": "Where the cursor landed, 1-based, and how many rows the whole list has. With both,\na cursor-paged host gets the same range line local paging writes (\"21–40 of 120\")."
+        },
+        {
+          "name": "totalRows",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "rangeLabel",
+          "type": "ReactNode | false",
+          "required": false,
+          "description": "Replaces the line saying which rows show (\"11–20\"), or false to drop it."
+        },
+        {
+          "name": "rowsPerPageLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Rows per page\"",
+          "description": "Wording for the rows-per-page control."
+        }
+      ],
+      "passesThrough": []
+    }
+  ]
+}

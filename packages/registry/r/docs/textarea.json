@@ -1,0 +1,156 @@
+{
+  "name": "textarea",
+  "components": [
+    {
+      "name": "Textarea",
+      "description": "Multi-line field with Input's anatomy — label, helper/error wiring — plus optional auto-grow and a character counter.",
+      "props": [
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Muted helper line"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Error message — aria-invalid + danger styling"
+        },
+        {
+          "name": "size",
+          "type": "TextareaSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Padding and text size"
+        },
+        {
+          "name": "autoGrow",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Grows with content, no manual resize"
+        },
+        {
+          "name": "maxRows",
+          "type": "number",
+          "required": false,
+          "description": "Upper bound for autoGrow"
+        },
+        {
+          "name": "showCount",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Character counter at the reading end"
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "required": false,
+          "default": "3",
+          "description": "Initial visible rows"
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Visible label; omit + aria-label for bare fields"
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "passesThrough": [
+        "textarea"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Label, control and message in one field, wired together.",
+      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"textbox\", { name: \"Release notes\" });\n    await userEvent.type(field, \"Fixed the thing.\");\n    await expect(field).toHaveValue(\"Fixed the thing.\");\n    await expect(args.onChange).toHaveBeenCalled();\n  },\n}"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "Guidance that is not an error, wired as a description.",
+      "code": "{\n  args: { description: \"Markdown is supported.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"textbox\", { name: \"Release notes\" }),\n    ).toHaveAccessibleDescription(\"Markdown is supported.\");\n  },\n}"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "The message is announced and the control is marked invalid.",
+      "code": "{\n  args: { error: \"Release notes cannot be empty.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"textbox\", { name: \"Release notes\" });\n    await expect(field).toHaveAttribute(\"aria-invalid\", \"true\");\n    await expect(field).toHaveAccessibleDescription(\n      \"Release notes cannot be empty.\",\n    );\n  },\n}"
+    },
+    {
+      "name": "WithCount",
+      "kind": "example",
+      "description": "Counter — turns danger at the limit.",
+      "code": "{\n  args: { showCount: true, maxLength: 40, description: \"Keep it short.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.type(canvas.getByRole(\"textbox\"), \"Twelve chars\");\n    await expect(canvas.getByText(\"12/40\")).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "AutoGrow",
+      "kind": "example",
+      "description": "Grows as you type instead of scrolling.",
+      "code": "{\n  args: {\n    autoGrow: true,\n    maxRows: 8,\n    rows: 2,\n    description: \"Grows up to 8 rows.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"textbox\");\n    const before = field.clientHeight;\n    await userEvent.type(field, \"One\\nTwo\\nThree\\nFour\");\n    await expect(field.clientHeight).toBeGreaterThan(before);\n  },\n}"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "Required on the control, with the asterisk on the label as the visual echo.",
+      "code": "{\n  args: { required: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"textbox\", { name: /Release notes/ }),\n    ).toBeRequired();\n  },\n}"
+    },
+    {
+      "name": "ReadOnly",
+      "kind": "example",
+      "description": "Read-only, not disabled: the text still submits and stays selectable for copying — the shape a generated changelog or a license block takes.",
+      "code": "{\n  args: { readOnly: true, defaultValue: \"Generated from the commit log.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"textbox\", { name: /Release notes/ });\n    await expect(field).toHaveAttribute(\"readonly\");\n    field.focus();\n    await expect(field).toHaveFocus();\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Text size and padding; the number of rows is yours to set.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\", width: \"24rem\" }}>\n      {SIZES.map((size) => (\n        <Textarea\n          {...args}\n          key={size}\n          size={size}\n          label={`Size ${size}`}\n          rows={2}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Not editable and skipped by Tab, with the content still readable.",
+      "code": "{\n  args: { disabled: true, defaultValue: \"Locked content\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"textbox\", { name: \"Release notes\" }),\n    ).toBeDisabled();\n  },\n}"
+    },
+    {
+      "name": "KeyboardReaches",
+      "kind": "behavior",
+      "description": "Reachable by Tab, and typing lands in it — no focus trap, no lost keystrokes."
+    },
+    {
+      "name": "CountFollowsAControlledValue",
+      "kind": "behavior",
+      "description": "Controlled, the count follows `value`, so text the app puts in without a keystroke (a template, a reset) is counted too."
+    },
+    {
+      "name": "RefReachesTheTextarea",
+      "kind": "behavior",
+      "description": "A ref reaches the textarea, and the textarea's own ref still grows it."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the label and description start at the right and the count sits at the left."
+    }
+  ]
+}

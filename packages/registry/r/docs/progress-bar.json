@@ -1,0 +1,152 @@
+{
+  "name": "progress-bar",
+  "components": [
+    {
+      "name": "ProgressBar",
+      "description": "Determinate or indeterminate progress with real progressbar semantics.",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "description": "0-max; unset = indeterminate"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "100"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name — what is progressing"
+        },
+        {
+          "name": "showValue",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Visible percentage at the end"
+        },
+        {
+          "name": "tone",
+          "type": "ProgressBarTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "Track and fill color family"
+        },
+        {
+          "name": "size",
+          "type": "ProgressBarSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Bar thickness"
+        },
+        {
+          "name": "radius",
+          "type": "ProgressBarRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"full\"",
+          "description": "Corner rounding"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Determinate progress, reported as numbers a screen reader can read out.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const bar = canvas.getByRole(\"progressbar\", { name: \"Uploading photos\" });\n    /* Real progress semantics — a screen reader hears the numbers. */\n    await expect(bar).toHaveAttribute(\"aria-valuenow\", \"62\");\n    await expect(bar).toHaveAttribute(\"aria-valuemax\", \"100\");\n  },\n}"
+    },
+    {
+      "name": "WithValue",
+      "kind": "example",
+      "description": "Shows the percentage on screen as well, for a wait long enough that the reader wants a figure.",
+      "code": "{\n  args: { showValue: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"62%\")).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "Indeterminate",
+      "kind": "example",
+      "description": "No value — the sweeping unknown-duration state.",
+      "code": "{\n  args: { value: undefined },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const bar = canvas.getByRole(\"progressbar\", { name: \"Uploading photos\" });\n    await expect(bar).not.toHaveAttribute(\"aria-valuenow\");\n  },\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Every tone — track and fill move together.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", width: \"20rem\" }}>\n      {TONES.map((tone) => (\n        <ProgressBar\n          {...args}\n          key={tone}\n          tone={tone}\n          label={`${tone} progress`}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "The bar's thickness. Thicker reads as more important, not as further along.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", width: \"20rem\" }}>\n      {SIZES.map((size) => (\n        <ProgressBar\n          {...args}\n          key={size}\n          size={size}\n          label={`${size} progress`}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "Rounding of both track and fill; visible only once the bar is thick enough to have corners.",
+      "code": "{\n  args: { size: \"2xl\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", width: \"20rem\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <ProgressBar\n          {...args}\n          key={radius}\n          radius={radius}\n          label={`${radius} progress`}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Clamped",
+      "kind": "behavior",
+      "description": "Values clamp — never overflows the track or reports beyond max."
+    },
+    {
+      "name": "FillStandsOutFromTheTrack",
+      "kind": "behavior",
+      "description": "The fill is what tells how far along it is, so it keeps 3:1 against its own track in every tone (1.4.11); warning fills with its text color, since its yellow can't."
+    },
+    {
+      "name": "FillShowsInForcedColors",
+      "kind": "behavior",
+      "description": "Forced colors drops background colors, so the fill takes Highlight there and the track keeps its border; outside it, the fill still differs from the track."
+    },
+    {
+      "name": "StillBarSitsInTheMiddle",
+      "kind": "behavior",
+      "description": "Under reduced motion the unknown-length bar holds still in the middle of the track, where it can't be read as 40% done. The passes don't emulate reduced motion, so the position is measured only where it is on."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left the fill grows from the right: a 40% fill meets the track's right edge."
+    }
+  ]
+}

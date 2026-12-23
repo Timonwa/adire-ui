@@ -1,0 +1,97 @@
+{
+  "name": "state-shared",
+  "components": [
+    {
+      "name": "StatePanel",
+      "description": "The shape EmptyState, LoadingState and ErrorState share: media, title, description and actions in one stack. Reach for one of those instead — this is the seam that keeps the three from drifting apart.",
+      "props": [
+        {
+          "name": "media",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Icon, spinner or illustration above the title. Size it to the panel's size."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "headingLevel",
+          "type": "StateHeadingLevel",
+          "required": false,
+          "description": "Promotes the title into a real heading, putting it in the outline a screen\nreader navigates by. Set it when the panel is the page or the section and\nnothing else heads it; leave it unset inside a section that already has a\nheading, or every empty list adds another entry to that outline."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links under the description."
+        },
+        {
+          "name": "size",
+          "type": "StateSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "variant",
+          "type": "StateVariant",
+          "values": [
+            "outline",
+            "plain",
+            "dashed"
+          ],
+          "required": false,
+          "default": "\"plain\""
+        },
+        {
+          "name": "radius",
+          "type": "StateRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"lg\""
+        },
+        {
+          "name": "live",
+          "type": "StateLive",
+          "values": [
+            "off",
+            "polite",
+            "assertive"
+          ],
+          "required": false,
+          "default": "\"off\"",
+          "description": "Announcement behavior. Keep \"off\" when the panel is already on the page at\nload — a live region there announces nothing. Use \"polite\" when it replaces\ncontent after a fetch, \"assertive\" only when it interrupts a task."
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ]
+}

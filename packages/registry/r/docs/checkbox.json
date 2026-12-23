@@ -1,0 +1,146 @@
+{
+  "name": "checkbox",
+  "components": [
+    {
+      "name": "Checkbox",
+      "description": "Native checkbox with label pairing — the engine stays the browser's.",
+      "props": [
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Muted helper line under the label"
+        },
+        {
+          "name": "tone",
+          "type": "CheckboxTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "Check color via accent-color"
+        },
+        {
+          "name": "size",
+          "type": "CheckboxSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Box and text size"
+        },
+        {
+          "name": "indeterminate",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Mixed state for select-all parents"
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Visible label; omit + aria-label for box-only"
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "passesThrough": [
+        "input"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "The label is tied to the box, so the words are part of the target.",
+      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Clicking the LABEL toggles the box — proves the pairing is real. */\n    const box = canvas.getByRole(\"checkbox\", {\n      name: \"Email me when a palette is published\",\n    });\n    await userEvent.click(\n      canvas.getByText(\"Email me when a palette is published\"),\n    );\n    await expect(box).toBeChecked();\n    await expect(args.onChange).toHaveBeenCalledOnce();\n  },\n}"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "A description explains the consequence of ticking it. It joins the accessible description, never the name.",
+      "code": "{\n  args: {\n    label: \"Notify me about new workshops\",\n    description: \"We only send one digest per week — no marketing.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const box = canvas.getByRole(\"checkbox\", {\n      name: \"Notify me about new workshops\",\n    });\n    /* The helper line is announced with the control, not just visually near it. */\n    await expect(box).toHaveAccessibleDescription(\n      \"We only send one digest per week — no marketing.\",\n    );\n  },\n}"
+    },
+    {
+      "name": "Indeterminate",
+      "kind": "example",
+      "description": "The parent of a partly-selected set: neither on nor off, and it reports that rather than guessing.",
+      "code": "{\n  args: { label: \"Select all\", indeterminate: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const box = canvas.getByRole(\"checkbox\", { name: \"Select all\" });\n    await expect(box).toHaveProperty(\"indeterminate\", true);\n  },\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Locked by something outside this form, with its current value still readable.",
+      "code": "{\n  args: {\n    label: \"Locked by the registry owner\",\n    disabled: true,\n    defaultChecked: true,\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"checkbox\")).toBeDisabled();\n  },\n}"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "Required on the control, which is what assistive tech reports; the asterisk on the label is only the visual echo. A single checkbox is the terms-and-conditions case.",
+      "code": "{\n  args: { label: \"I accept the terms\", required: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"checkbox\", { name: /I accept the terms/ }),\n    ).toBeRequired();\n  },\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Every tone the check can take (pre-checked to show the color).",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {TONES.map((tone) => (\n        <Checkbox\n          {...args}\n          key={tone}\n          tone={tone}\n          label={tone}\n          defaultChecked\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Box and label scale together, so a column of options stays aligned.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <Checkbox\n          {...args}\n          key={size}\n          size={size}\n          label={`Size ${size}`}\n          defaultChecked\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "NamedByAriaLabel",
+      "kind": "example",
+      "description": "Box only — no visible label, named via aria-label instead.",
+      "code": "{\n  args: { label: undefined, \"aria-label\": \"Select row\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"checkbox\", { name: \"Select row\" }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "DescriptionWithAriaLabel",
+      "kind": "example",
+      "description": "description without label: the id must not dangle (nothing renders it).",
+      "code": "{\n  args: {\n    label: undefined,\n    description: \"Ignored without a visible label.\",\n    \"aria-label\": \"Standalone\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const box = canvas.getByRole(\"checkbox\", { name: \"Standalone\" });\n    await expect(box).not.toHaveAttribute(\"aria-describedby\");\n  },\n}"
+    },
+    {
+      "name": "KeyboardToggles",
+      "kind": "behavior",
+      "description": "Space toggles, because it is a real checkbox and not a styled div."
+    },
+    {
+      "name": "RefReachesTheCheckbox",
+      "kind": "behavior",
+      "description": "A ref reaches the input, and the checkbox's own ref still sets indeterminate."
+    },
+    {
+      "name": "HitAreaIsAtLeast24Pixels",
+      "kind": "behavior",
+      "description": "A box with no visible label is smaller than 24px at the compact sizes, so a label around it grows the hit area: a press just outside the box still ticks it."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the box sits right of its label and description."
+    }
+  ]
+}

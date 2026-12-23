@@ -13,6 +13,7 @@ In Adire a story is two things: the page that shows a component in each state th
 - Types and the framework come from `@storybook/react-vite`; spies and test helpers from `storybook/test`. Never `@storybook/react` or `@storybook/test`.
 - The meta is `const meta = { … } satisfies Meta<typeof X>`, then `export default meta;` and `type Story = StoryObj<typeof meta>;`. Every story is typed `: Story`. `satisfies` keeps the args type-checked against the component; `: Meta` loses that.
 - The meta has `title`, `component`, shared `args` and `argTypes`. Shared args live on the meta, so each story holds only what differs.
+- Each `argTypes` description is also that prop's description in the MCP server's docs (`r/docs/`), and a story's doc comment says what it shows there. `registry.test.ts` fails on an `argTypes` entry that names no prop.
 - Every callback arg is an `fn()` spy, never `argTypes: { onX: { action: "…" } }`. Spies log in the Actions panel and can be asserted in `play`.
 - Every public prop has a working control. A word-set prop is a `select` or `inline-radio` whose `options` spread the exported constant (`options: [...DIALOG_WIDTHS]`); a prop no control can drive is `control: false`. Add a `description` only when the name doesn't say enough.
 - Ladders come from `packages/registry/src/lib/scales.ts`: `SIZES`, `TONES`, `RADIUS_STEPS`, `GAPS`. A story that writes `["sm", "md", "lg"]` by hand fails `packages/registry/tests/stories.test.ts`, because it would keep showing the old steps after the scale changes.

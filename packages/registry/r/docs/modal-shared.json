@@ -1,0 +1,199 @@
+{
+  "name": "modal-shared",
+  "components": [
+    {
+      "name": "PanelClose",
+      "description": "The close button, for the composition to place. The panel does not put it anywhere itself: only the thing being composed knows what it sits beside — a dialog puts it on the heading's line, a modal hangs it in the corner over arbitrary content. Placing it from the panel meant reserving room across the whole panel, which pushed the body and the footer in from the edge as well.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "size",
+          "type": "Size",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": true
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "passesThrough": []
+    },
+    {
+      "name": "ModalPanel",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Names the panel where nothing inside it does."
+        },
+        {
+          "name": "labelledBy",
+          "type": "string",
+          "required": false,
+          "description": "The id of the heading that names it, for a panel that has one."
+        },
+        {
+          "name": "describedBy",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "initialFocus",
+          "type": "RefObject<HTMLElement | null>",
+          "required": false
+        },
+        {
+          "name": "padding",
+          "type": "string",
+          "required": false,
+          "description": "Extra padding classes when the caller lays out its own regions."
+        },
+        {
+          "name": "layout",
+          "type": "string",
+          "required": false,
+          "description": "Where the panel sits and how it is bounded, for a composition that is not a centered\nbox — a drawer pinned to an edge. Replaces the floating-panel geometry entirely,\nincluding the width ladder, so a caller passing this owns its own measure."
+        },
+        {
+          "name": "dialogProps",
+          "type": "Record<string, string | undefined>",
+          "required": false,
+          "description": "Anything the composition needs on the dialog itself, like a data attribute."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode | ((close: ReactNode) => ReactNode)",
+          "required": true,
+          "description": "Given the close button to place, or null when the panel cannot be dismissed. The\npanel decides whether there is one and how big; the composition decides where."
+        },
+        {
+          "name": "width",
+          "type": "PanelWidth",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"lg\"",
+          "description": "How wide the panel may get, from the shared ladder."
+        },
+        {
+          "name": "radius",
+          "type": "PanelRadius",
+          "values": [
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "none"
+          ],
+          "required": false,
+          "default": "\"lg\""
+        },
+        {
+          "name": "size",
+          "type": "Size",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Padding and the close button — everything about the panel that has a size."
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Set false when the panel must be finished rather than dismissed: no close button,\nno backdrop click, and Escape does nothing. What is inside then owns the only way\nout, so give it one."
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Something inside is running. Locks every way out — the close button, the backdrop\nand Escape — so the panel cannot be dismissed out from under work already started."
+        },
+        {
+          "name": "hideClose",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Takes the close button away; a panel that isn't dismissible has none anyway."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Close\""
+        },
+        {
+          "name": "closeOnBackdrop",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Off for a panel that should only be left through a control inside it."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDialogElement>",
+          "required": false,
+          "description": "Lands on the `<dialog>` element."
+        }
+      ],
+      "passesThrough": []
+    }
+  ]
+}

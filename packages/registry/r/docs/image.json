@@ -1,0 +1,181 @@
+{
+  "name": "image",
+  "components": [
+    {
+      "name": "ImageProvider",
+      "props": [
+        {
+          "name": "component",
+          "type": "ElementType",
+          "required": true,
+          "description": "Your framework's image component. It is given an <img>'s props."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ],
+      "passesThrough": []
+    },
+    {
+      "name": "Image",
+      "description": "Framework-agnostic image with aspect presets, a failure fallback (never a broken-image glyph), and a loading shimmer. Dimensions come from the wrapper: size it with wrapperClassName (e.g. \"w-64\").",
+      "props": [
+        {
+          "name": "src",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "alt",
+          "type": "string",
+          "required": true,
+          "description": "Required; \"\" only for pure decoration"
+        },
+        {
+          "name": "aspect",
+          "type": "ImageAspect",
+          "required": false,
+          "default": "\"auto\"",
+          "description": "Preset (auto/square/video/portrait/wide) or a custom \"w/h\" like \"4/3\""
+        },
+        {
+          "name": "fit",
+          "type": "ImageFit",
+          "values": [
+            "none",
+            "cover",
+            "contain",
+            "fill",
+            "scale-down"
+          ],
+          "required": false,
+          "default": "\"cover\"",
+          "description": "How the image fills the frame"
+        },
+        {
+          "name": "radius",
+          "type": "ImageRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"lg\"",
+          "description": "Corner rounding"
+        },
+        {
+          "name": "fallback",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Shown when the URL is missing or fails; defaults to a token-toned frame."
+        },
+        {
+          "name": "fallbackClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the frame the fallback sits in — its fill and color."
+        },
+        {
+          "name": "shimmer",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Skeleton shimmer while loading"
+        },
+        {
+          "name": "wrapperClassName",
+          "type": "string",
+          "required": false,
+          "description": "Dimensions live on the wrapper"
+        },
+        {
+          "name": "as",
+          "type": "ElementType",
+          "required": false,
+          "description": "Overrides the provider's image component for one instance."
+        }
+      ],
+      "passesThrough": [
+        "img"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Lazy by default, in a frame that holds its aspect so the page does not jump when the file arrives.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const img = canvas.getByAltText(\"Abstract landscape\");\n    await expect(img).toHaveAttribute(\"loading\", \"lazy\");\n  },\n}"
+    },
+    {
+      "name": "Eager",
+      "kind": "example",
+      "description": "Eager, for the one image above the fold. Lazy is right for everything else, but lazy-loading the hero delays the largest paint the page is measured on.",
+      "code": "{\n  args: { loading: \"eager\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByAltText(\"Abstract landscape\")).toHaveAttribute(\n      \"loading\",\n      \"eager\",\n    );\n  },\n}"
+    },
+    {
+      "name": "Aspects",
+      "kind": "example",
+      "description": "Every frame shape.",
+      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div\n      style={{\n        display: \"flex\",\n        gap: \"1rem\",\n        alignItems: \"flex-start\",\n        flexWrap: \"wrap\",\n      }}\n    >\n      {([\"square\", \"video\", \"portrait\", \"wide\"] as const).map((aspect) => (\n        <figure key={aspect} style={{ margin: 0 }}>\n          <Image {...args} aspect={aspect} wrapperClassName=\"w-48\" />\n          <figcaption style={{ fontSize: \"0.75rem\", marginTop: \"0.25rem\" }}>\n            {aspect}\n          </figcaption>\n        </figure>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "CustomAspect",
+      "kind": "example",
+      "description": "Custom ratios — any \"w/h\" string, type-checked.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n      {([\"4/3\", \"2/1\", \"1/2\", \"5/4\"] as const).map((aspect) => (\n        <figure key={aspect} style={{ margin: 0 }}>\n          <Image {...args} aspect={aspect} wrapperClassName=\"w-40\" />\n          <figcaption style={{ fontSize: \"0.75rem\", marginTop: \"0.25rem\" }}>\n            {aspect}\n          </figcaption>\n        </figure>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Fits",
+      "kind": "example",
+      "description": "Every object-fit behavior in the same frame.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n      {([\"cover\", \"contain\", \"fill\", \"none\", \"scale-down\"] as const).map(\n        (fit) => (\n          <figure key={fit} style={{ margin: 0 }}>\n            <Image\n              {...args}\n              fit={fit}\n              aspect=\"square\"\n              wrapperClassName=\"w-40 bg-bg-subtle\"\n            />\n            <figcaption style={{ fontSize: \"0.75rem\", marginTop: \"0.25rem\" }}>\n              {fit}\n            </figcaption>\n          </figure>\n        ),\n      )}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "Rounding is clipped on the frame, not the file, so the image can be swapped without re-cutting it.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <Image\n          {...args}\n          key={radius}\n          radius={radius}\n          aspect=\"square\"\n          wrapperClassName=\"w-24\"\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "CustomFallback",
+      "kind": "example",
+      "description": "Custom fallback content.",
+      "code": "{\n  args: {\n    src: \"\",\n    fallback: (\n      <span\n        style={{\n          display: \"flex\",\n          width: \"100%\",\n          height: \"100%\",\n          alignItems: \"center\",\n          justifyContent: \"center\",\n          background: \"var(--color-accent-soft)\",\n          color: \"var(--color-accent-strong)\",\n          fontWeight: 600,\n        }}\n      >\n        No cover yet\n      </span>\n    ),\n  },\n}"
+    },
+    {
+      "name": "BrokenImageFallsBack",
+      "kind": "behavior",
+      "description": "A dead URL shows the token-toned frame — never the browser's broken glyph."
+    },
+    {
+      "name": "RendersThroughTheProvider",
+      "kind": "behavior",
+      "description": "Inside an ImageProvider, the picture renders through the app's image component."
+    },
+    {
+      "name": "OneInstanceOverrides",
+      "kind": "behavior",
+      "description": "`as` swaps the image component for one instance, provider or not."
+    },
+    {
+      "name": "FillModeStaysInTheFrame",
+      "kind": "behavior",
+      "description": "A fill-mode image stays inside the frame, because the frame is positioned."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left a frame narrower than its row starts at the right edge."
+    }
+  ]
+}

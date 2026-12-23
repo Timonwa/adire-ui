@@ -1,0 +1,324 @@
+{
+  "name": "data-grid",
+  "components": [
+    {
+      "name": "DataGrid",
+      "description": "Responsive grid of cards — the same rows a data-table shows, presented as cards instead. It owns the layout, the list semantics and the empty and loading states; the card itself is yours, passed through `renderItem`. Pair it with view-toggle to let a reader switch between the two.",
+      "props": [
+        {
+          "name": "items",
+          "type": "Row[]",
+          "required": true
+        },
+        {
+          "name": "itemKey",
+          "type": "(item: Row) => string",
+          "required": true,
+          "description": "Stable identity per row"
+        },
+        {
+          "name": "renderItem",
+          "type": "(item: Row) => ReactNode",
+          "required": true,
+          "description": "Your card, given the row"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name for the list"
+        },
+        {
+          "name": "minItemWidth",
+          "type": "string",
+          "required": false,
+          "default": "\"16rem\"",
+          "description": "Narrowest an item may get before a column drops"
+        },
+        {
+          "name": "gap",
+          "type": "DataGridGap",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Space between items"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "loadingCount",
+          "type": "number",
+          "required": false,
+          "default": "6"
+        },
+        {
+          "name": "renderSkeleton",
+          "type": "() => ReactNode",
+          "required": false,
+          "description": "Replaces the spinner"
+        },
+        {
+          "name": "loadingLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Loading items…\"",
+          "description": "Default loading wording"
+        },
+        {
+          "name": "empty",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Replaces the empty message"
+        },
+        {
+          "name": "emptyLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"No items to show\"",
+          "description": "Default empty wording"
+        },
+        {
+          "name": "emptyDescriptionLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Items appear here once there is data.\"",
+          "description": "Replaces the empty state's description."
+        },
+        {
+          "name": "paged",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Off for a list the host grows in place: every item, no page bar"
+        },
+        {
+          "name": "rowsPerPage",
+          "type": "number",
+          "required": false,
+          "default": "12",
+          "description": "Items on one page"
+        },
+        {
+          "name": "rowsPerPageOptions",
+          "type": "number[]",
+          "required": false,
+          "description": "Turns on the rows-per-page control, with these choices. Off by default: it is an\nadmin affordance, and every change re-runs the query at a size the reader picked —\nworth it for a dense back-office table, noise on a public list."
+        },
+        {
+          "name": "hasPreviousPage",
+          "type": "boolean",
+          "required": false,
+          "description": "Set the flags and the caller owns the paging (cursor)"
+        },
+        {
+          "name": "hasNextPage",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onNavigate",
+          "type": "(direction: CursorDirection) => void",
+          "required": false,
+          "description": "Which way was asked for"
+        },
+        {
+          "name": "onRowsPerPageChange",
+          "type": "(rowsPerPage: number) => void",
+          "required": false,
+          "description": "A new page size also starts the list over — the cursors held were for the old\none — and the host does both in one update. One callback rather than this plus\n`onNavigate(\"first\")`, because a host that writes the page size and the page to\nthe same place (a URL, say) would apply the second over the first and lose it."
+        },
+        {
+          "name": "paginationVariant",
+          "type": "PaginationVariant",
+          "values": [
+            "summary",
+            "worded",
+            "edges"
+          ],
+          "required": false,
+          "description": "Which shape the page control takes — see the Pagination block. The bar defaults\nto `summary`, which next to the range line means two chevrons: the count\nalready says where you are, so the control only has to move you."
+        },
+        {
+          "name": "pageHref",
+          "type": "(direction: CursorDirection) => string",
+          "required": false,
+          "description": "Real links instead of buttons — one address per direction, from the cursors."
+        },
+        {
+          "name": "linkAs",
+          "type": "ElementType",
+          "required": false
+        },
+        {
+          "name": "page",
+          "type": "number",
+          "required": false,
+          "description": "Where the cursor landed, 1-based"
+        },
+        {
+          "name": "totalRows",
+          "type": "number",
+          "required": false,
+          "description": "Rows in the whole list"
+        },
+        {
+          "name": "rangeLabel",
+          "type": "ReactNode | false",
+          "required": false,
+          "description": "Replaces the line saying which rows show, or false"
+        },
+        {
+          "name": "rowsPerPageLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Items per page\"",
+          "description": "Wording for the rows-per-page control."
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "New data on its way — cards stay, dimmed and inert"
+        },
+        {
+          "name": "busyLabel",
+          "type": "string",
+          "required": false,
+          "description": "Announced while busy, and the title on the blocking layer."
+        },
+        {
+          "name": "spinner",
+          "type": "boolean",
+          "required": false,
+          "description": "The spinner over the dimmed content. Off where something else already says work is\nrunning — a confirm button that is itself spinning — so the wait is stated once."
+        },
+        {
+          "name": "contentClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the blocked subtree, where its own layout has to survive being wrapped."
+        },
+        {
+          "name": "spinnerSize",
+          "type": "Size",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "description": "Size of the spinner, for a host whose own size it should follow."
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "The same data a table would show, drawn as your own cards — a real list, so the count is announced.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* A real list with a name, so a screen reader announces \"list, 5 items\". */\n    const list = canvas.getByRole(\"list\", { name: \"Orders\" });\n    await expect(within(list).getAllByRole(\"listitem\")).toHaveLength(5);\n    await expect(\n      canvas.getByRole(\"heading\", { level: 3, name: \"Indigo Wax\" }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "Loading",
+      "kind": "example",
+      "description": "The default while busy: a spinner and a line of text, nothing card-shaped.",
+      "code": "{\n  args: { loading: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const status = canvas.getByRole(\"status\");\n    await expect(status).toHaveTextContent(\"Loading items…\");\n    /* No list yet, so nothing pretends to be an item. */\n    await expect(canvas.queryByRole(\"list\")).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "LoadingWithSkeleton",
+      "kind": "example",
+      "description": "Override it with placeholders shaped like your own card.",
+      "code": "{\n  args: {\n    loading: true,\n    loadingCount: 3,\n    renderSkeleton: () => (\n      <Card size=\"md\">\n        <Skeleton className=\"h-5 w-24\" />\n        <Skeleton className=\"h-4 w-40\" />\n        <Skeleton className=\"h-5 w-20\" />\n      </Card>\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const list = canvas.getByRole(\"list\", { name: \"Orders\" });\n    await expect(list).toHaveAttribute(\"aria-busy\", \"true\");\n    await expect(within(list).getAllByRole(\"listitem\")).toHaveLength(3);\n  },\n}"
+    },
+    {
+      "name": "Empty",
+      "kind": "example",
+      "description": "The default when there is nothing: one muted line, overridable.",
+      "code": "{\n  args: { items: [] },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"No items to show\")).toBeVisible();\n    await expect(canvas.queryByRole(\"list\")).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "EmptyOverridden",
+      "kind": "example",
+      "description": "Replace the empty line with a card of your own, and no empty list is left behind.",
+      "code": "{\n  args: {\n    items: [],\n    empty: (\n      <Card size=\"lg\" variant=\"outline\">\n        <CardTitle headingLevel={3}>No palettes yet</CardTitle>\n        <CardDescription>\n          Palettes appear here once the first one is published.\n        </CardDescription>\n      </Card>\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* No empty list left behind for a screen reader to announce. */\n    await expect(canvas.queryByRole(\"list\")).toBeNull();\n    await expect(canvas.getByText(\"No palettes yet\")).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "Gaps",
+      "kind": "example",
+      "description": "Space between cards. The grid reflows to fit, so the gap changes how many fit per row.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"2rem\" }}>\n      {GAPS.map((gap) => (\n        <div key={gap} style={{ display: \"grid\", gap: \"0.5rem\" }}>\n          <p className=\"font-semibold text-muted\">gap={gap}</p>\n          <DataGrid\n            {...args}\n            gap={gap}\n            label={`Orders at ${gap}`}\n            items={PALETTES.slice(0, 2)}\n          />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Paginated",
+      "kind": "example",
+      "description": "Paging is part of a grid too, and it is the same paging the table runs on: the grid slices the items it was given and holds the page itself.",
+      "code": "{\n  args: { rowsPerPage: 2 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByText(\"1\\u20132 of 5\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    const next = canvas.getByRole(\"button\", { name: \"Next page\" });\n    await userEvent.click(next);\n    await userEvent.click(next);\n    await expect(\n      canvas.getByText(\"5\\u20135 of 5\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "Unpaged",
+      "kind": "example",
+      "description": "A list the host grows in place — a \"load more\" or an infinite scroll. Every item shows, whatever the page size, and there is no page bar to step through.",
+      "code": "{\n  args: { paged: false, rowsPerPage: 2 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getAllByRole(\"listitem\")).toHaveLength(5);\n    await expect(canvas.queryByRole(\"navigation\")).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "ServerPagedByCursor",
+      "kind": "example",
+      "description": "A server that pages by cursor: pass only this page's items, whether a page exists in each direction, the page and the total. The grid stops slicing, writes the count line and reports the direction asked for; the host fetches with the cursor it holds.",
+      "code": "{\n  render: function Render(args) {\n    const perPage = 2;\n    const [page, setPage] = useState(2);\n    const lastPage = Math.ceil(PALETTES.length / perPage);\n    return (\n      <DataGrid\n        {...args}\n        items={PALETTES.slice((page - 1) * perPage, page * perPage)}\n        rowsPerPage={perPage}\n        hasPreviousPage={page > 1}\n        hasNextPage={page < lastPage}\n        page={page}\n        totalRows={PALETTES.length}\n        onNavigate={(direction) =>\n          setPage(\n            direction === \"first\"\n              ? 1\n              : direction === \"last\"\n                ? lastPage\n                : direction === \"next\"\n                  ? page + 1\n                  : page - 1,\n          )\n        }\n      />\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByText(\"3\\u20134 of 5\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Previous page\" }),\n    );\n    await expect(\n      canvas.getByText(\"1\\u20132 of 5\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "Busy",
+      "kind": "example",
+      "description": "The cards a reader was looking at stay put, dimmed and inert, while the next page arrives.",
+      "code": "{\n  args: { busy: true, rowsPerPage: 3 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"heading\", { name: \"Indigo Wax\" }),\n    ).toBeVisible();\n    await expect(canvas.getByText(\"Updating…\")).toBeInTheDocument();\n    await expect(\n      canvas.getByRole(\"list\", { name: \"Orders\" }).closest(\"[inert]\"),\n    ).not.toBeNull();\n  },\n}"
+    },
+    {
+      "name": "EmptyInYourOwnWords",
+      "kind": "example",
+      "description": "The empty state in your own words, for an app that translates its copy.",
+      "code": "{\n  args: {\n    items: [],\n    emptyLabel: \"No palettes yet\",\n    emptyDescriptionLabel: \"Palettes appear here once the first cloth is dyed.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"No palettes yet\")).toBeVisible();\n    await expect(\n      canvas.getByText(\"Palettes appear here once the first cloth is dyed.\"),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "NamedListOfItems",
+      "kind": "behavior",
+      "description": "A real list with a name, so a screen reader says \"list, 5 items\" and can jump between them — the cards inside are the consumer's, but the collection around them is a list either way."
+    },
+    {
+      "name": "KeyboardOperatesThePageBar",
+      "kind": "behavior",
+      "description": "The page bar is reachable and operable by keyboard, like the table's own."
+    },
+    {
+      "name": "MovingPagesIsAnnounced",
+      "kind": "behavior",
+      "description": "Moving to another page or page size says which items show now, through a region that was there, silent, before the move: the cards change with no other word."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left the first card sits at the right, and the pages at the left end of the bar."
+    }
+  ]
+}

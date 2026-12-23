@@ -1,0 +1,216 @@
+{
+  "name": "radio",
+  "components": [
+    {
+      "name": "RadioGroup",
+      "description": "Fieldset-semantic radio set — the legend names the group for everyone.",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Group caption (the fieldset legend)"
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Muted line under the legend, wired to the group through aria-describedby."
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Reads below the description, and marks the group invalid."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "Shared input name; auto-generated when omitted."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "Controlled selection — pairs with onValueChange."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false
+        },
+        {
+          "name": "tone",
+          "type": "RadioTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "Dot color via accent-color, inherited by every option"
+        },
+        {
+          "name": "size",
+          "type": "RadioSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Control and text size, inherited by every option"
+        },
+        {
+          "name": "orientation",
+          "type": "RadioGroupOrientation",
+          "values": [
+            "vertical",
+            "horizontal"
+          ],
+          "required": false,
+          "default": "\"vertical\"",
+          "description": "Stack or row layout"
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "description": "Marks the group and every radio in it. HTML has no required fieldset, so this\nreaches the inputs — where one required radio makes the whole group required."
+        }
+      ],
+      "passesThrough": [
+        "fieldset"
+      ]
+    },
+    {
+      "name": "Radio",
+      "description": "One option — inherits name/tone/size/selection from its RadioGroup.",
+      "props": [
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Muted helper line under the label, wired via aria-describedby."
+        },
+        {
+          "name": "tone",
+          "type": "RadioTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "RadioSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "passesThrough": [
+        "input"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A named group, so a screen reader announces the question before the options.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Fieldset semantics — the group is named, the options are radios in it. */\n    await expect(\n      canvas.getByRole(\"group\", { name: \"Workshop session\" }),\n    ).toBeVisible();\n    const afternoon = canvas.getByRole(\"radio\", { name: \"Afternoon\" });\n    await userEvent.click(canvas.getByText(\"Afternoon\"));\n    await expect(afternoon).toBeChecked();\n    await expect(\n      canvas.getByRole(\"radio\", { name: \"Morning\" }),\n    ).not.toBeChecked();\n    await expect(afternoon).toHaveAccessibleDescription(\n      \"Two indigo dips instead of one.\",\n    );\n  },\n}"
+    },
+    {
+      "name": "Controlled",
+      "kind": "example",
+      "description": "Group-level value/onValueChange — one state hook for the whole set.",
+      "code": "{\n  render: () => <ControlledDemo />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByText(\"Afternoon\"));\n    await expect(canvas.getByText(\"Selected: afternoon\")).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "Horizontal",
+      "kind": "example",
+      "description": "For two or three short options that read as one line — sizes, a billing cycle.",
+      "code": "{\n  args: { orientation: \"horizontal\", label: \"Size\" },\n  render: (args) => (\n    <RadioGroup {...args}>\n      <Radio value=\"s\" label=\"S\" />\n      <Radio value=\"m\" label=\"M\" defaultChecked />\n      <Radio value=\"l\" label=\"L\" />\n    </RadioGroup>\n  ),\n}"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "HTML has no required fieldset, so the group marks every radio in it — one required radio is what makes the whole group required. The asterisk sits on the legend.",
+      "code": "{\n  args: { required: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    for (const radio of canvas.getAllByRole(\"radio\")) {\n      await expect(radio).toBeRequired();\n    }\n  },\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Every tone (each group pre-selected to show the dot color).",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {TONES.map((tone) => (\n        <RadioGroup {...args} key={tone} tone={tone} label={tone}>\n          <Radio value=\"a\" label=\"Selected\" defaultChecked />\n          <Radio value=\"b\" label=\"Unselected\" />\n        </RadioGroup>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Control and label together, matched to the other form controls at the same step.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {SIZES.map((size) => (\n        <RadioGroup {...args} key={size} size={size} label={`Size ${size}`}>\n          <Radio value=\"a\" label=\"Option\" defaultChecked />\n        </RadioGroup>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "DisabledGroup",
+      "kind": "example",
+      "description": "Disabling the group disables every option — native fieldset behavior.",
+      "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    for (const radio of canvas.getAllByRole(\"radio\")) {\n      await expect(radio).toBeDisabled();\n    }\n  },\n}"
+    },
+    {
+      "name": "WithDescriptionAndError",
+      "kind": "example",
+      "description": "The group carries the rule and the error, read when a screen reader enters it; the error marks the group invalid and announces itself when it appears.",
+      "code": "{\n  args: {\n    description: \"Each session dyes one length of cloth.\",\n    error: \"Choose a session to book your place.\",\n  },\n  render: (args) => (\n    <RadioGroup {...args}>\n      <Radio value=\"morning\" label=\"Morning\" />\n      <Radio value=\"afternoon\" label=\"Afternoon\" />\n    </RadioGroup>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const group = canvas.getByRole(\"group\", { name: \"Workshop session\" });\n    await expect(group).toHaveAccessibleDescription(\n      \"Each session dyes one length of cloth. Choose a session to book your place.\",\n    );\n    await expect(group).toHaveAttribute(\"aria-invalid\", \"true\");\n    await expect(canvas.getByRole(\"alert\")).toHaveTextContent(\n      \"Choose a session to book your place.\",\n    );\n  },\n}"
+    },
+    {
+      "name": "KeyboardMovesWithinTheGroup",
+      "kind": "behavior",
+      "description": "One tab stop for the whole group, then arrows move and select within it — the platform's radio behavior, which a group of styled divs would have to reinvent."
+    },
+    {
+      "name": "HitAreaIsAtLeast24Pixels",
+      "kind": "behavior",
+      "description": "A radio with no visible label is smaller than 24px at the compact sizes, so a label around it grows the hit area: a press just outside the dot still selects it."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left each dot sits right of its label, and the first option is rightmost."
+    }
+  ]
+}

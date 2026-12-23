@@ -1,0 +1,248 @@
+{
+  "name": "accordion",
+  "components": [
+    {
+      "name": "AccordionItem",
+      "description": "One disclosure panel, built on `<details>`/`<summary>`. The element gives us keyboard operation, focus, and the expanded/collapsed announcement for free — an ARIA reimplementation would be more code and worse.",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The always-visible heading text."
+        },
+        {
+          "name": "headingLevel",
+          "type": "AccordionHeadingLevel",
+          "required": false,
+          "default": "3",
+          "description": "Rendered inside the summary's heading, so screen readers can jump to it."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Open on first render — uncontrolled, like the native attribute."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "Shared name that makes a group mutually exclusive: opening one closes the\nothers, natively. Browsers without support just allow several open at once."
+        },
+        {
+          "name": "variant",
+          "type": "AccordionVariant",
+          "values": [
+            "solid",
+            "soft",
+            "outline"
+          ],
+          "required": false,
+          "default": "\"soft\""
+        },
+        {
+          "name": "tone",
+          "type": "AccordionTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\""
+        },
+        {
+          "name": "size",
+          "type": "AccordionSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\""
+        },
+        {
+          "name": "radius",
+          "type": "AccordionRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"lg\""
+        }
+      ],
+      "passesThrough": [
+        "details"
+      ]
+    },
+    {
+      "name": "Accordion",
+      "description": "Data-driven accordion — pass `items` and the axes apply to every panel. Compose `AccordionItem` by hand instead when a panel needs its own markup. No context and no client boundary: an FAQ stays a server component.",
+      "props": [
+        {
+          "name": "items",
+          "type": "AccordionEntry[]",
+          "required": true,
+          "description": "Panels, in display order"
+        },
+        {
+          "name": "headingLevel",
+          "type": "AccordionHeadingLevel",
+          "required": false,
+          "default": "3",
+          "description": "Heading rank inside each summary — match the page outline"
+        },
+        {
+          "name": "exclusive",
+          "type": "string",
+          "required": false,
+          "description": "Group name that limits the accordion to one open panel"
+        },
+        {
+          "name": "variant",
+          "type": "AccordionVariant",
+          "values": [
+            "solid",
+            "soft",
+            "outline"
+          ],
+          "required": false,
+          "default": "\"soft\"",
+          "description": "How each panel is painted"
+        },
+        {
+          "name": "tone",
+          "type": "AccordionTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "Which color family it speaks"
+        },
+        {
+          "name": "size",
+          "type": "AccordionSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Padding and text size"
+        },
+        {
+          "name": "radius",
+          "type": "AccordionRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"lg\"",
+          "description": "Corner rounding"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Every panel closed, so the page opens at its shortest and the reader chooses what to expand.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const panel = panelOf(canvas, \"Can I edit the files?\");\n    await expect(panel).not.toHaveAttribute(\"open\");\n    await userEvent.click(summaryOf(canvas, \"Can I edit the files?\"));\n    await expect(panel).toHaveAttribute(\"open\");\n    await userEvent.click(summaryOf(canvas, \"Can I edit the files?\"));\n    await expect(panel).not.toHaveAttribute(\"open\");\n  },\n}"
+    },
+    {
+      "name": "HeadingSemantics",
+      "kind": "example",
+      "description": "Each summary carries a real heading, so the panels appear in a screen reader's heading list.",
+      "code": "{\n  args: { headingLevel: 4 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"heading\", {\n        level: 4,\n        name: \"How do I change the look?\",\n      }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "Exclusive",
+      "kind": "example",
+      "description": "One panel at a time — the browser closes the previous one, with no JavaScript.",
+      "code": "{\n  args: { exclusive: \"faq\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const first = panelOf(canvas, \"How does installing work?\");\n    const second = panelOf(canvas, \"Can I edit the files?\");\n    await userEvent.click(summaryOf(canvas, \"How does installing work?\"));\n    await expect(first).toHaveAttribute(\"open\");\n    await userEvent.click(summaryOf(canvas, \"Can I edit the files?\"));\n    await expect(second).toHaveAttribute(\"open\");\n    await expect(first).not.toHaveAttribute(\"open\");\n  },\n}"
+    },
+    {
+      "name": "DefaultOpen",
+      "kind": "example",
+      "description": "One panel open on arrival — for the answer most readers came for.",
+      "code": "{\n  args: {\n    items: ITEMS.map((item, index) => ({ ...item, defaultOpen: index === 0 })),\n  },\n}"
+    },
+    {
+      "name": "VariantsAndTones",
+      "kind": "example",
+      "description": "The full variant × tone matrix, every panel open so the surfaces are comparable.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {PASSIVE_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"grid\", gap: \"0.5rem\" }}>\n          {TONES.map((tone) => (\n            <AccordionItem\n              {...axes(args)}\n              key={tone}\n              variant={variant}\n              tone={tone}\n              defaultOpen\n              title={`${variant} · ${tone}`}\n            >\n              Panel content in the {tone} tone.\n            </AccordionItem>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Trigger padding and text together; the panel follows the trigger.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <AccordionItem\n          {...axes(args)}\n          key={size}\n          size={size}\n          title={`Size ${size}`}\n        >\n          Content at the {size} step.\n        </AccordionItem>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "Rounding of the whole item, trigger and panel as one box.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <AccordionItem\n          {...axes(args)}\n          key={radius}\n          radius={radius}\n          title={`Radius ${radius}`}\n        >\n          Content with {radius} corners.\n        </AccordionItem>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "ManualComposition",
+      "kind": "example",
+      "description": "Compose by hand when a panel needs its own markup rather than a content string.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.5rem\" }}>\n      <AccordionItem {...axes(args)} title=\"Payment methods\" defaultOpen>\n        <ul style={{ margin: 0, paddingInlineStart: \"1.25rem\" }}>\n          <li>Card</li>\n          <li>Bank transfer</li>\n          <li>Apple Pay</li>\n        </ul>\n      </AccordionItem>\n      <AccordionItem {...axes(args)} title=\"Invoices\" tone=\"neutral\">\n        Every component ships with its own story.\n      </AccordionItem>\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "KeyboardFocus",
+      "kind": "behavior",
+      "description": "Reachable by keyboard with no tabindex of our own — `<summary>` is already in the tab order, and Enter/Space activation is the element's native behavior. That last part can't be asserted here: synthetic key events are untrusted, and browsers only run native activation for trusted ones. Default covers the equivalent toggle via click."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left the title starts at the right and the chevron sits at the left."
+    }
+  ]
+}

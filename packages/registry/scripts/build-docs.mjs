@@ -1,0 +1,366 @@
+// Writes r/docs/<item>.json (and r/firebase/docs/) for Adire's MCP server: each component's
+// props, its stories and what each shows, and the shared word sets.
+// Read from the source with the TypeScript compiler, so an answer can't drift from the code.
+import {
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import ts from "typescript";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+
+/* Each manifest and the folder its docs go in, beside that manifest's built items. */
+export const DOCS_BUILDS = [
+  { manifest: "registry.json", out: "r/docs" },
+  { manifest: "firebase/registry.json", out: "r/firebase/docs" },
+];
+
+const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
+const isSource = (path) =>
+  /\.tsx?$/.test(path) && !/\.(stories|test)\./.test(path);
+const isStory = (path) => /\.stories\.tsx$/.test(path);
+
+function createProgram(files) {
+  const config = ts.getParsedCommandLineOfConfigFile(
+    join(ROOT, "tsconfig.json"),
+    {},
+    { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} },
+  );
+  if (!config)
+    throw new Error("Couldn't read packages/registry/tsconfig.json.");
+  return ts.createProgram(files, config.options);
+}
+
+const isExported = (node) =>
+  ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Export;
+
+function docComment(node) {
+  const text = ts
+    .getJSDocCommentsAndTags(node)
+    .filter(ts.isJSDoc)
+    .map((doc) => ts.getTextOfJSDocComment(doc.comment) ?? "")
+    .join(" ");
+  return text.replace(/\s+/g, " ").trim();
+}
+
+const fromNodeModules = (declaration) =>
+  declaration.getSourceFile().fileName.includes("/node_modules/");
+
+/* The native elements a props type passes through, read from how it's written. */
+function passedElements(checker, typeNode) {
+  const elements = new Set();
+  const seen = new Set();
+  const visit = (node) => {
+    if (!node || seen.has(node)) return;
+    seen.add(node);
+    const text = node.getText();
+    for (const match of text.matchAll(
+      /ComponentProps(?:WithRef|WithoutRef)?<\s*"([a-z0-9]+)"\s*>/g,
+    ))
+      elements.add(match[1]);
+    /* An element type that varies (an `as` prop) is named by its type. */
+    for (const match of text.matchAll(
+      /HTMLAttributes<\s*HTML(\w*)Element\s*>/g,
+    ))
+      elements.add(match[1] ? match[1].toLowerCase() : "HTMLElement");
+    if (
+      ts.isTypeReferenceNode(node) ||
+      ts.isExpressionWithTypeArguments(node)
+    ) {
+      const symbol = checker.getSymbolAtLocation(
+        ts.isTypeReferenceNode(node) ? node.typeName : node.expression,
+      );
+      const target =
+        symbol && symbol.flags & ts.SymbolFlags.Alias
+          ? checker.getAliasedSymbol(symbol)
+          : symbol;
+      for (const declaration of target?.declarations ?? [])
+        if (!fromNodeModules(declaration)) visit(declaration);
+    }
+    node.forEachChild(visit);
+  };
+  visit(typeNode);
+  return [...elements];
+}
+
+/* Defaults come from where the component destructures its props. */
+function defaultsIn(fn) {
+  const defaults = new Map();
+  const visit = (node) => {
+    if (ts.isBindingElement(node) && node.initializer) {
+      const name = (node.propertyName ?? node.name).getText();
+      if (!defaults.has(name)) defaults.set(name, node.initializer.getText());
+    }
+    node.forEachChild(visit);
+  };
+  visit(fn);
+  return defaults;
+}
+
+function literalValues(type) {
+  const parts = type.isUnion() ? type.types : [type];
+  const values = parts
+    .filter((part) => !(part.flags & ts.TypeFlags.Undefined))
+    .map((part) => (part.isStringLiteral() ? part.value : null));
+  return values.length > 1 && values.every((value) => value !== null)
+    ? values
+    : null;
+}
+
+function describeProps(checker, fn, descriptions) {
+  const param = fn.parameters[0];
+  if (!param) return null;
+  const type = checker.getTypeAtLocation(param);
+  const variants = type.isUnion() ? type.types : [type];
+  const byName = new Map();
+  for (const variant of variants) {
+    for (const symbol of checker.getPropertiesOfType(variant)) {
+      const declarations = symbol.declarations ?? [];
+      /* A native prop is listed only when the story documents it, such as disabled. */
+      if (
+        declarations.length === 0 ||
+        (declarations.every(fromNodeModules) && !descriptions.has(symbol.name))
+      )
+        continue;
+      const entry = byName.get(symbol.name) ?? { symbols: [], optional: false };
+      entry.symbols.push(symbol);
+      if (symbol.flags & ts.SymbolFlags.Optional) entry.optional = true;
+      byName.set(symbol.name, entry);
+    }
+  }
+  /* A variant that types a prop `undefined` forbids it there; the prop is described from the others. */
+  const allows = (declaration) =>
+    declaration.type?.kind !== ts.SyntaxKind.UndefinedKeyword;
+  const defaults = defaultsIn(fn);
+  const props = [];
+  for (const [name, { symbols, optional }] of byName) {
+    const symbol = symbols.find((s) => (s.declarations ?? []).some(allows));
+    if (!symbol) continue;
+    const propType = checker.getTypeOfSymbolAtLocation(symbol, param);
+    /* As the source writes it (ReactNode, Size), rather than what that expands to. */
+    const written = symbol.declarations.find(
+      (declaration) =>
+        !fromNodeModules(declaration) &&
+        allows(declaration) &&
+        declaration.type,
+    )?.type;
+    const text = written
+      ? written.getText().replace(/\s+/g, " ")
+      : checker
+          .typeToString(
+            checker.getNonNullableType(propType),
+            undefined,
+            ts.TypeFormatFlags.NoTruncation |
+              ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope,
+          )
+          .replace(/^import\("[^"]+"\)\./, "");
+    const description =
+      descriptions.get(name) ??
+      ts.displayPartsToString(symbol.getDocumentationComment(checker)).trim();
+    const values = literalValues(propType);
+    props.push({
+      name,
+      type: text,
+      ...(values && values.join(" | ") !== text ? { values } : {}),
+      required: !optional && symbols.length === variants.length,
+      ...(defaults.has(name) ? { default: defaults.get(name) } : {}),
+      ...(description ? { description } : {}),
+    });
+  }
+  return {
+    props,
+    passesThrough: param.type ? passedElements(checker, param.type) : [],
+  };
+}
+
+/* The story file's meta: which component it documents, and each argTypes description. */
+function storyMeta(file) {
+  const descriptions = new Map();
+  let component = null;
+  const visit = (node) => {
+    if (ts.isPropertyAssignment(node) && node.name.getText() === "component")
+      component ??= node.initializer.getText();
+    if (
+      ts.isPropertyAssignment(node) &&
+      node.name.getText() === "argTypes" &&
+      ts.isObjectLiteralExpression(node.initializer)
+    ) {
+      for (const arg of node.initializer.properties) {
+        if (
+          !ts.isPropertyAssignment(arg) ||
+          !ts.isObjectLiteralExpression(arg.initializer)
+        )
+          continue;
+        const description = arg.initializer.properties.find(
+          (p) =>
+            ts.isPropertyAssignment(p) && p.name.getText() === "description",
+        );
+        if (description && ts.isStringLiteralLike(description.initializer))
+          descriptions.set(
+            arg.name.getText().replace(/["']/g, ""),
+            description.initializer.text,
+          );
+      }
+    }
+    if (!component || descriptions.size === 0) node.forEachChild(visit);
+  };
+  visit(file);
+  return { component, descriptions };
+}
+
+/* Stories above the Accessibility divider show a variation; those below test a behavior. */
+function storiesIn(file) {
+  const text = file.getFullText();
+  const divider = text.search(/\/\*\s*─+\s*Accessibility/);
+  return file.statements
+    .filter((node) => ts.isVariableStatement(node) && isExported(node))
+    .map((node) => {
+      const behavior = divider !== -1 && node.getStart() > divider;
+      const declaration = node.declarationList.declarations[0];
+      return {
+        name: declaration.name.getText(),
+        kind: behavior ? "behavior" : "example",
+        description: docComment(node),
+        ...(behavior ? {} : { code: declaration.initializer?.getText() ?? "" }),
+      };
+    });
+}
+
+function wordSetsIn(checker, file) {
+  const sets = {};
+  for (const node of file.statements) {
+    if (!isExported(node)) continue;
+    if (ts.isVariableStatement(node)) {
+      for (const declaration of node.declarationList.declarations) {
+        let init = declaration.initializer;
+        while (
+          init &&
+          (ts.isAsExpression(init) || ts.isSatisfiesExpression(init))
+        )
+          init = init.expression;
+        if (
+          init &&
+          ts.isArrayLiteralExpression(init) &&
+          init.elements.length > 0 &&
+          init.elements.every(ts.isStringLiteralLike)
+        )
+          sets[declaration.name.getText()] = init.elements.map((e) => e.text);
+      }
+    }
+    if (ts.isTypeAliasDeclaration(node)) {
+      const values = literalValues(checker.getTypeAtLocation(node.name));
+      if (values) sets[node.name.text] = values;
+    }
+  }
+  return sets;
+}
+
+/** Every docs file, keyed by its path under packages/registry, and any argTypes entry that names no prop. */
+export function buildDocs() {
+  const builds = DOCS_BUILDS.map(({ manifest, out }) => ({
+    out,
+    items: readJson(join(ROOT, manifest)).items,
+  }));
+  const files = builds.flatMap(({ items }) =>
+    items.flatMap((item) =>
+      item.files
+        .map((file) => resolve(ROOT, file.path))
+        .filter((path) => /\.tsx?$/.test(path)),
+    ),
+  );
+  const program = createProgram(files);
+  const checker = program.getTypeChecker();
+  const source = (path) => program.getSourceFile(resolve(ROOT, path));
+  const output = new Map();
+  const unmatchedArgs = [];
+
+  for (const { out, items } of builds) {
+    const byName = new Map(items.map((item) => [item.name, item]));
+    for (const item of items) {
+      if (item.name.endsWith("-story")) continue;
+      const storyFile = byName
+        .get(`${item.name}-story`)
+        ?.files.find((file) => isStory(file.path));
+      const story = storyFile ? source(storyFile.path) : undefined;
+      const meta = story
+        ? storyMeta(story)
+        : { component: null, descriptions: new Map() };
+      const exported = item.files
+        .filter((f) => isSource(f.path))
+        .flatMap((f) => source(f.path)?.statements ?? [])
+        .filter(
+          (node) =>
+            ts.isFunctionDeclaration(node) && node.name && isExported(node),
+        )
+        .map((node) => node.name.text);
+      /* A story may wrap the component (to fix a generic); its descriptions then belong to the item's namesake. */
+      const documented = exported.includes(meta.component)
+        ? meta.component
+        : item.name.replace(/(^|-)([a-z])/g, (_, __, c) => c.toUpperCase());
+      const components = [];
+      let wordSets = {};
+      for (const file of item.files.filter((f) => isSource(f.path))) {
+        const sourceFile = source(file.path);
+        if (!sourceFile) continue;
+        for (const node of sourceFile.statements) {
+          if (
+            ts.isFunctionDeclaration(node) &&
+            node.name &&
+            isExported(node) &&
+            /^[A-Z]/.test(node.name.text)
+          ) {
+            const described = describeProps(
+              checker,
+              node,
+              node.name.text === documented ? meta.descriptions : new Map(),
+            );
+            components.push({
+              name: node.name.text,
+              ...(docComment(node) ? { description: docComment(node) } : {}),
+              ...(described ?? { props: [], passesThrough: [] }),
+            });
+          }
+        }
+        if (file.path.startsWith("src/lib/"))
+          wordSets = { ...wordSets, ...wordSetsIn(checker, sourceFile) };
+      }
+      const target = components.find((c) => c.name === documented);
+      for (const arg of meta.descriptions.keys())
+        if (!target?.props.some((prop) => prop.name === arg))
+          unmatchedArgs.push(`${item.name}: ${arg}`);
+      const docs = {
+        name: item.name,
+        ...(components.length ? { components } : {}),
+        ...(story ? { stories: storiesIn(story) } : {}),
+        ...(Object.keys(wordSets).length ? { wordSets } : {}),
+      };
+      if (Object.keys(docs).length > 1)
+        output.set(
+          `${out}/${item.name}.json`,
+          `${JSON.stringify(docs, null, 2)}\n`,
+        );
+    }
+  }
+  return { output, unmatchedArgs };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { output } = buildDocs();
+  for (const { out } of DOCS_BUILDS) {
+    const dir = join(ROOT, out);
+    mkdirSync(dir, { recursive: true });
+    /* A removed item stops being served. */
+    for (const name of readdirSync(dir))
+      if (!output.has(`${out}/${name}`)) rmSync(join(dir, name));
+  }
+  for (const [path, content] of output) {
+    mkdirSync(dirname(join(ROOT, path)), { recursive: true });
+    writeFileSync(join(ROOT, path), content);
+  }
+  console.log(`Wrote docs for ${output.size} items.`);
+}

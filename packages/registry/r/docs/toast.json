@@ -1,0 +1,178 @@
+{
+  "name": "toast",
+  "components": [
+    {
+      "name": "Toaster",
+      "description": "The place toasts appear: one live region in the top layer, holding a stack of them. Mount it once, near the root. Each toast is its own `role=\"status\"`, polite, not `alert`, which interrupts whatever a screen reader is saying. Anything that must interrupt is an error belonging in the page, next to the thing that failed, not in a corner that disappears. Timers pause while the pointer is over the stack or focus is inside it, so a toast cannot vanish mid-read or mid-tab. A toast with an `action` defaults to no timer, so an undo stays available until dismissed; set its `duration` to override. A toast that closes with focus inside hands it to the next toast, or back to where it was before the stack. Timed toasts carry only what the reader may miss: anything they must act on takes an `action`. An app whose readers need more time passes `duration={0}`, or a longer one from a setting they choose (2.2.1).",
+      "props": [
+        {
+          "name": "position",
+          "type": "ToastPosition",
+          "values": [
+            "top-start",
+            "top-center",
+            "top-end",
+            "bottom-start",
+            "bottom-center",
+            "bottom-end"
+          ],
+          "required": false,
+          "default": "\"bottom-end\""
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "4",
+          "description": "Oldest are dropped past this many"
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": "5000",
+          "description": "Default milliseconds on screen"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "\"Notifications\"",
+          "description": "Accessible name for the region holding them."
+        },
+        {
+          "name": "toasts",
+          "type": "Toast[]",
+          "required": false,
+          "description": "Drives the list from outside the store"
+        },
+        {
+          "name": "onDismiss",
+          "type": "(id: string) => void",
+          "required": false
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Close\""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Lands on the notifications region."
+        }
+      ],
+      "passesThrough": []
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "The controlled shape: pass the list, handle dismissal. No timers run here.",
+      "code": "{\n  args: { duration: 0 },\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "One of each kind of outcome. Brand tones are left out: a toast reports what happened, and \"primary\" is not an outcome.",
+      "code": "{\n  args: {\n    duration: 0,\n    toasts: [\n      { id: \"n\", title: \"Draft saved\" },\n      { id: \"s\", tone: \"success\", title: \"Palette published\" },\n      { id: \"i\", tone: \"info\", title: \"New version available\" },\n      { id: \"w\", tone: \"warning\", title: \"Registry almost full\" },\n      { id: \"d\", tone: \"danger\", title: \"Publish failed\" },\n    ],\n  },\n}"
+    },
+    {
+      "name": "WithAnAction",
+      "kind": "example",
+      "description": "A toast with an action has no timer by default, so the action stays reachable.",
+      "code": "{\n  args: {\n    toasts: [\n      {\n        id: \"undo\",\n        title: \"Palette archived\",\n        description: \"Indigo Wax moved out of the registry.\",\n        action: (\n          <Button size=\"xs\" variant=\"outline\" tone=\"neutral\">\n            Undo\n          </Button>\n        ),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* The toast scales in, so it is briefly transparent — wait for it to arrive. */\n    await waitFor(() =>\n      expect(canvas.getByRole(\"button\", { name: \"Undo\" })).toBeVisible(),\n    );\n  },\n}"
+    },
+    {
+      "name": "Dismissing",
+      "kind": "example",
+      "description": "Dismissing is reported; removing it from the list is the caller's.",
+      "code": "{\n  args: { duration: 0, toasts: SAMPLE.slice(0, 1) },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Close\" }));\n    await expect(args.onDismiss).toHaveBeenCalledWith(\"1\");\n  },\n}"
+    },
+    {
+      "name": "CappedStack",
+      "kind": "example",
+      "description": "Past `max` the oldest stop being drawn, so a burst cannot bury the page.",
+      "code": "{\n  args: {\n    duration: 0,\n    max: 2,\n    toasts: Array.from({ length: 5 }, (_, index) => ({\n      id: String(index),\n      title: `Message ${index + 1}`,\n    })),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getAllByRole(\"status\")).toHaveLength(2);\n    /* The newest survive. */\n    await waitFor(() => expect(canvas.getByText(\"Message 5\")).toBeVisible());\n  },\n}"
+    },
+    {
+      "name": "TopCenter",
+      "kind": "example",
+      "description": "Top center, for an app whose important controls sit at the bottom of the screen.",
+      "code": "{\n  args: { duration: 0, position: \"top-center\" },\n  play: async ({ canvasElement }) => {\n    /* Measured, not eyeballed: the stack has a max-width, so pinning both inline\n\t\t   edges without auto margins over-constrains the box and CSS parks it against\n\t\t   the start edge — which renders as top-start and looks like nothing is wrong. */\n    const doc = canvasElement.ownerDocument;\n    const region = within(doc.body).getByRole(\"region\", {\n      name: \"Notifications\",\n    });\n    const box = region.getBoundingClientRect();\n    const viewport = doc.documentElement.clientWidth;\n    await expect(Math.abs(box.left - (viewport - box.right))).toBeLessThan(2);\n    /* And genuinely narrower than the viewport, or \"centered\" means nothing. */\n    await expect(box.width).toBeLessThan(viewport);\n  },\n}"
+    },
+    {
+      "name": "StacksOverTime",
+      "kind": "example",
+      "description": "Four arriving a second and a half apart, each keeping the default five seconds on screen — so the stack builds, shifts as one leaves, and closes up behind it. The other multi-toast stories mount their set at once, which shows a full stack but never the movement.",
+      "code": "{\n  args: { toasts: undefined, onDismiss: undefined },\n  render: function Render(args) {\n    useEffect(() => {\n      const arrivals: [string, string, Toast[\"tone\"]][] = [\n        [\"Palette published\", \"Indigo Wax is live in the registry.\", \"success\"],\n        [\"Swatches saved\", \"Twelve colors, ready to publish.\", \"neutral\"],\n        [\"Contrast is close\", \"One pairing sits just under 4.5:1.\", \"warning\"],\n        [\"Publish failed\", \"The registry rejected the manifest.\", \"danger\"],\n      ];\n      const timers = arrivals.map(([title, description, tone], index) =>\n        setTimeout(\n          () => toast({ id: title, title, description, tone }),\n          index * 1500,\n        ),\n      );\n      return () => {\n        for (const timer of timers) clearTimeout(timer);\n        toast.dismiss();\n      };\n    }, []);\n    return <Toaster {...args} />;\n  },\n}"
+    },
+    {
+      "name": "CalledFromAnywhere",
+      "kind": "example",
+      "description": "The uncontrolled shape, and the reason the store exists: `toast()` is callable from anywhere — an event handler, a promise, a file that is not a component — with no provider to mount and no hook to thread.",
+      "code": "{\n  args: { toasts: undefined, onDismiss: undefined },\n  render: (args) => (\n    <div style={{ padding: \"1rem\", display: \"flex\", gap: \"0.5rem\" }}>\n      <Button onClick={() => toast.success({ title: \"Palette published\" })}>\n        Publish palette\n      </Button>\n      <Button\n        variant=\"outline\"\n        tone=\"neutral\"\n        onClick={() => toast.danger({ title: \"Publish failed\" })}\n      >\n        Fail the publish\n      </Button>\n      <Toaster {...args} />\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Publish palette\" }),\n    );\n    await waitFor(() =>\n      expect(canvas.getByText(\"Palette published\")).toBeVisible(),\n    );\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Close\" }));\n    await waitFor(() =>\n      expect(canvas.queryByText(\"Palette published\")).toBeNull(),\n    );\n  },\n}"
+    },
+    {
+      "name": "LeavesOnItsOwn",
+      "kind": "example",
+      "description": "A toast with no action leaves on its own once its time is up.",
+      "code": "{\n  args: { toasts: undefined, onDismiss: undefined, duration: 600 },\n  render: function Render(args) {\n    useEffect(() => {\n      toast({ id: \"brief\", title: \"Draft saved\" });\n      return () => toast.dismiss();\n    }, []);\n    return <Toaster {...args} />;\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await waitFor(() => expect(canvas.getByText(\"Draft saved\")).toBeVisible());\n    await waitFor(() => expect(canvas.queryByText(\"Draft saved\")).toBeNull(), {\n      timeout: 3000,\n    });\n  },\n}"
+    },
+    {
+      "name": "OthersLeaveAfterOneIsClosed",
+      "kind": "example",
+      "description": "Closing one toast by keyboard hands focus to the other, which holds while focus is on it and leaves on its timer once focus moves on.",
+      "code": "{\n  args: { toasts: undefined, onDismiss: undefined, duration: 600 },\n  render: function Render(args) {\n    useEffect(() => {\n      toast({ id: \"first\", title: \"Draft saved\" });\n      toast({ id: \"second\", title: \"Swatch updated\" });\n      return () => toast.dismiss();\n    }, []);\n    return <Toaster {...args} />;\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await waitFor(() =>\n      expect(canvas.getByText(\"Swatch updated\")).toBeVisible(),\n    );\n    const [firstClose] = canvas.getAllByRole(\"button\", { name: \"Close\" });\n    if (!firstClose) throw new Error(\"No close button rendered\");\n    firstClose.focus();\n    await userEvent.keyboard(\"{Enter}\");\n    await waitFor(() => expect(canvas.getAllByRole(\"status\")).toHaveLength(1));\n    const otherClose = canvas.getByRole(\"button\", { name: \"Close\" });\n    await expect(otherClose).toHaveFocus();\n    /* Well past the duration: focus on it holds its timer. */\n    await new Promise((resolve) => setTimeout(resolve, 900));\n    await expect(canvas.getByText(\"Swatch updated\")).toBeVisible();\n    /* Once focus leaves the stack, nothing holds the timer. */\n    otherClose.blur();\n    await waitFor(() => expect(canvas.queryByRole(\"status\")).toBeNull(), {\n      timeout: 3000,\n    });\n  },\n}"
+    },
+    {
+      "name": "NextLeavesAfterTheLastIsClosed",
+      "kind": "example",
+      "description": "A toast shown after the last one was closed with the pointer still leaves.",
+      "code": "{\n  args: { toasts: undefined, onDismiss: undefined, duration: 600 },\n  render: (args) => (\n    <div style={{ padding: \"1rem\" }}>\n      <Button onClick={() => toast({ title: \"Draft saved\" })}>\n        Save draft\n      </Button>\n      <Toaster {...args} />\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Save draft\" }));\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Close\" }));\n    await waitFor(() => expect(canvas.queryByRole(\"status\")).toBeNull());\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Save draft\" }));\n    await waitFor(() => expect(canvas.getByText(\"Draft saved\")).toBeVisible());\n    await waitFor(() => expect(canvas.queryByRole(\"status\")).toBeNull(), {\n      timeout: 3000,\n    });\n  },\n}"
+    },
+    {
+      "name": "AnnouncedPolitely",
+      "kind": "behavior",
+      "description": "A named region holding a `status` per toast, never `alert`, which interrupts whatever a screen reader is mid-sentence on. Something that must interrupt belongs in the page beside what failed, not in a corner that leaves. The region itself isn't live, so no toast is announced twice."
+    },
+    {
+      "name": "TimersPauseWhileFocused",
+      "kind": "behavior",
+      "description": "Timers hold while focus is inside the stack, so nothing vanishes mid-tab."
+    },
+    {
+      "name": "KeyboardDismisses",
+      "kind": "behavior",
+      "description": "Every toast is dismissible by keyboard alone."
+    },
+    {
+      "name": "LeavesWithoutAnAnimation",
+      "kind": "behavior",
+      "description": "With no exit animation (here switched off), animationend never comes, and a fallback still takes the toast away instead of leaving it on screen for good."
+    },
+    {
+      "name": "WordsArriveAfterTheToast",
+      "kind": "behavior",
+      "description": "Each toast's status mounts empty and its words arrive one commit later, so screen readers announce them; its close button isn't part of what is read."
+    },
+    {
+      "name": "ClosingKeepsFocus",
+      "kind": "behavior",
+      "description": "Closing a toast by keyboard moves focus to the next toast's close button, and closing the last returns it to where it was before the stack, never to the page."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left `bottom-end` sits at the left of the screen, with the close button at each toast's left."
+    }
+  ]
+}
