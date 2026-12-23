@@ -1,5 +1,5 @@
 {
-  "$description": "Adire UI — the bloom theme. Generated from styles/themes/bloom.css; edit the CSS, not this. Each set is complete, so light and dark can each be a mode.",
+  "$description": "Adire UI — the bloom theme. Generated from themes/bloom.css and its style in styles/; edit the CSS, not this. Each set is complete, so light and dark can each be a mode.",
   "light": {
     "font": {
       "sans": {
