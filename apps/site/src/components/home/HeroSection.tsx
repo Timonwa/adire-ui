@@ -20,7 +20,7 @@ export function HeroSection({
       />
       <div className="relative mx-auto flex max-w-6xl flex-col items-center px-6 pt-24 text-center lg:pt-32">
         <Link
-          href={ROUTES.docs.components}
+          href={ROUTES.docs.allComponents}
           className="mb-8 inline-flex items-center gap-2 rounded-full border border-border bg-surface-raised py-1 ps-1.5 pe-3 text-[0.8125rem] text-text shadow-1 transition-colors hover:border-border-strong hover:text-heading"
         >
           <span className="rounded-full bg-accent-soft px-2 py-0.5 font-medium whitespace-nowrap text-accent-text">

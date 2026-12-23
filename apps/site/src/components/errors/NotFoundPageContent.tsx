@@ -16,7 +16,7 @@ const POPULAR = [
   {
     title: "Components",
     detail: "Every base part and component.",
-    href: ROUTES.docs.components,
+    href: ROUTES.docs.allComponents,
   },
   {
     title: "Styles",
