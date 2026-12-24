@@ -1,7 +1,7 @@
 {
   "name": "drawer-story",
   "type": "registry:item",
-  "title": "Drawer story",
+  "title": "Drawer — Storybook story",
   "description": "Optional: the Drawer story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
     "@adire/button",

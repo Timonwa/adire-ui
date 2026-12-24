@@ -76,15 +76,13 @@ function exportNameOf(path) {
 
 const stories = storyFiles("src");
 
-/* A listed story item keeps its hand-written title and description; a new one gets these. */
-function storyItemFor(component, path, namespace, listed) {
+/* Every field is written here, so a story item is never edited by hand. */
+function storyItemFor(component, path, namespace) {
   const item = {
     name: `${component.name}-story`,
     type: "registry:item",
-    title: listed?.title ?? `${component.title} — Storybook story`,
-    description:
-      listed?.description ??
-      `Optional: the ${exportNameOf(path)} story with interaction tests, for projects that run Storybook.`,
+    title: `${component.title} — Storybook story`,
+    description: `Optional: the ${exportNameOf(path)} story with interaction tests, for projects that run Storybook.`,
     files: [{ path, type: "registry:file" }],
   };
   /* Key order as the hand-written items had it, so the file reads the same. */
@@ -121,8 +119,7 @@ for (const manifest of manifests) {
     if (isStoryItem(item)) {
       const component = byName.get(item.name.replace(/-story$/, ""));
       const path = component && storyOf(component);
-      if (path)
-        items.push(storyItemFor(component, path, manifest.namespace, item));
+      if (path) items.push(storyItemFor(component, path, manifest.namespace));
       continue;
     }
     if ((item.files ?? []).some(({ path }) => isCode(path))) {
