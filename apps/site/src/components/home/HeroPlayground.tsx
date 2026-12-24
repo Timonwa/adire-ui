@@ -75,7 +75,7 @@ export function HeroPlayground() {
             </Button>
           </span>
         </div>
-        <div className="preview-stage flex min-h-64 flex-1 items-center justify-center p-6">
+        <div className="bg-surface-raised flex min-h-64 flex-1 items-center justify-center p-6">
           <Button
             variant={state.variant}
             tone={state.tone}

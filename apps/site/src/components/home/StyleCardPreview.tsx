@@ -41,7 +41,7 @@ function scopeStyle({
 /** "Your design system"'s card: a real Adire card in the seeds the style controls beside it choose. */
 export function StyleCardPreview({ seeds }: { seeds: StyleSeeds }) {
   return (
-    <div className="preview-stage flex min-h-80 items-center justify-center px-8">
+    <div className="bg-surface-raised flex min-h-80 items-center justify-center px-8">
       <div className="w-full max-w-sm py-8">
         <div style={scopeStyle(seeds)}>
           <Card

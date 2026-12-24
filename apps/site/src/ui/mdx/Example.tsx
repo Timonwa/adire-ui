@@ -37,7 +37,7 @@ export async function Example({ id, code, title }: ExampleProps) {
             value: "preview",
             label: "Preview",
             content: (
-              <div className="preview-stage flex min-h-80 items-center justify-center">
+              <div className="bg-surface-raised flex min-h-80 items-center justify-center">
                 <div className="flex w-full flex-wrap items-center justify-center gap-3 p-6">
                   <Demo />
                 </div>

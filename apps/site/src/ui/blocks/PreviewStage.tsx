@@ -49,7 +49,7 @@ export function PreviewStage({
         loading="lazy"
         tabIndex={tabIndex}
         className={cn(
-          "preview-stage w-full",
+          "bg-surface-raised w-full",
           framed && "rounded-lg ring-1 ring-border",
         )}
       />

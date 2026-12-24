@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 /* No stylesheet here: the site's pages load globals.css from the (site) layout, and the
-   preview frames load demo-site.css or demo.css, each a page of its own in its own theme. */
+   preview frames load globals.css (the landing demos) or demo.css (the builder and Themes frames). */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // ThemeScript sets data-mode and color-scheme on <html> before React hydrates.

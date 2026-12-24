@@ -1,7 +1,0 @@
-/* What both frame stylesheets share: the stage and the sources they compile from. */
-@import "./preview-stage.css";
-@source "../../../../packages/registry/src";
-@source not "../../../../packages/registry/src/**/*.stories.tsx";
-@source "../components/demo";
-@source "../app/(preview)";
-@source "../app/layout.tsx";

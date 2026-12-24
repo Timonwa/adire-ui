@@ -1,8 +1,0 @@
-/* The landing page's frames: Adire's CSS from its source in the site's own theme, the theme file
-   globals.css uses, so a demo wears the site's colors from its first paint. The site's other
-   CSS never loads here, since a frame is a page of its own. */
-@import "tailwindcss" source(none);
-@import "../../../../packages/registry/src/css/index.css";
-/* After Adire's default theme, so every variable the site's theme declares wins. */
-@import "./themes/site.css";
-@import "./demo-shared.css";

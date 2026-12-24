@@ -1,9 +1,8 @@
 @import "tailwindcss";
 /* Adire's CSS from its source, as an app imports its installed copy: right after Tailwind. */
 @import "../../../../packages/registry/src/css/index.css";
-/* After index.css's default theme, so every variable the site's theme declares wins. */
-@import "./themes/site.css";
-@import "./preview-stage.css";
+/* Adire's lilac theme as it ships, after index.css's default theme so lilac's variables win. */
+@import "../../../../packages/registry/src/css/themes/lilac.css";
 
 /* Adire's components and the docs examples, outside the app's folder or gitignored. */
 @source "../../../../packages/registry/src";

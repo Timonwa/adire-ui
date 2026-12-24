@@ -11,7 +11,6 @@
     "preview": "pnpm build && node scripts/serve.mjs",
     "lint": "eslint --max-warnings 0",
     "typecheck": "node scripts/build-examples.mjs && next typegen && tsc --noEmit",
-    "check:contrast": "node ../../packages/cli/dist/index.js check contrast src/styles/themes/site.css",
     "test": "vitest run"
   },
   "dependencies": {
