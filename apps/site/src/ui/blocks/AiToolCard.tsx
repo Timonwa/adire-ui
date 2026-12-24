@@ -9,7 +9,8 @@ export function AiToolCard() {
       tone="neutral"
       size="sm"
       radius="xl"
-      className="shrink-0 bg-surface-raised text-sm"
+      /* Raised, so it stands out beside the page outline rather than sinking into the page. */
+      className="shrink-0 bg-surface-raised"
     >
       <CardTitle headingLevel={2} className="text-heading">
         Using an AI tool?
