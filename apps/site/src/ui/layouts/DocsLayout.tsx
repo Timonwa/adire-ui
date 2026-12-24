@@ -37,7 +37,11 @@ export function DocsLayout({
 
   return (
     <DocsLayoutContext value={{ openSidebar: () => setIsDrawerOpen(true) }}>
-      <div className="flex">
+      {/* The page reads data-sidebar to take the sidebar's width when it's hidden (DocsPage). */}
+      <div
+        data-sidebar={isHidden ? "hidden" : "shown"}
+        className="group/docs flex"
+      >
         {!isHidden && (
           <aside
             aria-label={`${title} sidebar`}

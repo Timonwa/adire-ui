@@ -31,12 +31,13 @@ export function DocsPage({
   return (
     <>
       <PageBar groupTitle={groupTitle} headings={headings} />
-      {/* A grid, so the On this page column is reserved before it arrives and the text never jumps sideways. */}
+      {/* A grid, so the On this page column is reserved before it arrives and the text never jumps sideways.
+          With the sidebar hidden, both caps grow by its 17rem, so the page takes the space it left. */}
       <div
         className={
           full
-            ? "mx-auto flex max-w-[80rem] justify-center gap-10 px-5 py-8 sm:px-10 lg:px-16 lg:py-12"
-            : "mx-auto grid max-w-[80rem] grid-cols-[minmax(0,46rem)] justify-center gap-10 px-5 py-8 sm:px-10 lg:px-16 lg:py-12 xl:grid-cols-[minmax(0,46rem)_15rem]"
+            ? "mx-auto flex max-w-[80rem] justify-center gap-10 px-5 py-8 sm:px-10 lg:px-16 lg:py-12 group-data-[sidebar=hidden]/docs:max-w-[97rem]"
+            : "mx-auto grid max-w-[80rem] grid-cols-[minmax(0,46rem)] justify-center gap-10 px-5 py-8 sm:px-10 lg:px-16 lg:py-12 xl:grid-cols-[minmax(0,46rem)_15rem] group-data-[sidebar=hidden]/docs:max-w-[97rem] lg:group-data-[sidebar=hidden]/docs:grid-cols-[minmax(0,63rem)] xl:group-data-[sidebar=hidden]/docs:grid-cols-[minmax(0,63rem)_15rem]"
         }
       >
         <article
@@ -59,12 +60,8 @@ export function DocsPage({
             data-pagefind-ignore
             className="sticky top-28 hidden max-h-[calc(100dvh-7rem)] self-start pb-8 xl:flex xl:flex-col xl:gap-8"
           >
-            {/* Only the headings scroll, so a long page's list never pushes the card out of view. */}
-            {headings.length > 0 && (
-              <div className="min-h-0 overflow-y-auto overscroll-contain">
-                <OnThisPage headings={headings} />
-              </div>
-            )}
+            {/* OnThisPage scrolls its own list, so a long page's list never pushes the card out of view. */}
+            <OnThisPage headings={headings} />
             <AiToolCard />
           </aside>
         )}
