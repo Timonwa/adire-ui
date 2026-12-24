@@ -76,13 +76,19 @@ function NavItem({
 
 export interface DocsSidebarProps {
   nav: DocsNav;
+  label: string;
   /** Desktop only: collapses the sidebar. Left out in the phone's drawer. */
   onHide?: () => void;
   /** Closes the phone's drawer once a link is chosen. */
   onNavigate?: () => void;
 }
 
-export function DocsSidebar({ nav, onHide, onNavigate }: DocsSidebarProps) {
+export function DocsSidebar({
+  nav,
+  label,
+  onHide,
+  onNavigate,
+}: DocsSidebarProps) {
   const path = normalizePath(usePathname());
   const [find, setFind] = useState("");
   const query = find.trim().toLowerCase();
@@ -120,7 +126,7 @@ export function DocsSidebar({ nav, onHide, onNavigate }: DocsSidebarProps) {
           </IconButton>
         )}
       </div>
-      <nav aria-label="Docs">
+      <nav aria-label={label}>
         {nav.introduction && (!query || matches(nav.introduction, query)) && (
           <ul className="mb-2">
             <NavItem

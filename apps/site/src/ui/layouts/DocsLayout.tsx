@@ -1,11 +1,13 @@
 "use client";
 
 import { createContext, use, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { PanelLeftOpen } from "lucide-react";
 import { IconButton } from "@/ui/base/icon-button";
 import { Drawer } from "@/ui/components/drawer";
 import type { DocsNav } from "@/lib/types";
-import { DocsSidebar } from "@/ui/blocks/DocsSidebar";
+import { getNavSection, getSidebar } from "@/lib/utils";
+import { DocsSidebar, normalizePath } from "@/ui/blocks/DocsSidebar";
 
 interface DocsLayoutValue {
   openSidebar: () => void;
@@ -29,16 +31,23 @@ export function DocsLayout({
 }) {
   const [isHidden, setIsHidden] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const path = normalizePath(usePathname());
+  const sidebar = getSidebar(nav, path);
+  const title = getNavSection(path) === "components" ? "Components" : "Docs";
 
   return (
     <DocsLayoutContext value={{ openSidebar: () => setIsDrawerOpen(true) }}>
       <div className="flex">
         {!isHidden && (
           <aside
-            aria-label="Docs sidebar"
+            aria-label={`${title} sidebar`}
             className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[17rem] shrink-0 self-start overflow-y-auto border-e border-border px-4 pt-4 pb-8 lg:block"
           >
-            <DocsSidebar nav={nav} onHide={() => setIsHidden(true)} />
+            <DocsSidebar
+              nav={sidebar}
+              label={title}
+              onHide={() => setIsHidden(true)}
+            />
           </aside>
         )}
         <div className="relative min-w-0 flex-1">
@@ -60,12 +69,16 @@ export function DocsLayout({
       <Drawer
         open={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
-        title="Docs"
+        title={title}
         edge="start"
         depth="sm"
         size="sm"
       >
-        <DocsSidebar nav={nav} onNavigate={() => setIsDrawerOpen(false)} />
+        <DocsSidebar
+          nav={sidebar}
+          label={title}
+          onNavigate={() => setIsDrawerOpen(false)}
+        />
       </Drawer>
     </DocsLayoutContext>
   );
