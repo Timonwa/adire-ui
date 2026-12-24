@@ -17,7 +17,12 @@ export {
   toDocsHref,
 } from "./data/docs.data";
 export { fetchStarCount } from "./data/github.data";
-export { getExports, getProps, getRootElements } from "./data/props.data";
+export {
+  getExports,
+  getProps,
+  getRootElements,
+  getSlots,
+} from "./data/props.data";
 export { getLibraryStats, getStorybookPath } from "./data/stats.data";
 export { getRegistryVersion, readTheme } from "./data/registry.data";
 export { getStyleSeeds } from "./data/styles.data";

@@ -10,12 +10,14 @@ import {
   getProps,
   getReleases,
   getRootElements,
+  getSlots,
 } from "@/lib/server";
 import type { ComponentEntry } from "@/lib/types";
 import { ReleaseList } from "@/components/changelog/ReleaseList";
 import { ComponentExports } from "@/components/docs/ComponentExports";
 import { ComponentInstall } from "@/components/docs/ComponentInstall";
 import { ComponentProps } from "@/components/docs/ComponentProps";
+import { ComponentSlots } from "@/components/docs/ComponentSlots";
 import { ThemeList } from "@/components/docs/ThemeList";
 
 /** A folder's pages as cards, in its meta.json's order, each with its page's own title and description. */
@@ -88,6 +90,7 @@ export function getComponentDocsBlocks(entry: ComponentEntry): MDXComponents {
         elements={getRootElements(entry)}
       />
     ),
+    SlotsTable: () => <ComponentSlots slots={getSlots(entry)} />,
     TypesAndExports: () => (
       <ComponentExports
         fileName={entry.path.split("/").pop() ?? entry.path}

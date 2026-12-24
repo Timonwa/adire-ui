@@ -13,7 +13,12 @@ export {
   type DocsNav,
 } from "./docs.type";
 export { type SiteNavLink, type FooterColumn } from "./nav.type";
-export { type PropDoc, type ExportKind, type ExportDoc } from "./props.type";
+export {
+  type PropDoc,
+  type ExportKind,
+  type ExportDoc,
+  type SlotDoc,
+} from "./props.type";
 export { type Tier, type ComponentEntry } from "./registry.type";
 export { type StyleSeeds } from "./style.type";
 export {

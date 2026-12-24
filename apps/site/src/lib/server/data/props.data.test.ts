@@ -3,6 +3,7 @@ import {
   getExports,
   getProps,
   getRootElements,
+  getSlots,
 } from "@/lib/server/data/props.data";
 import { COMPONENTS } from "@/lib/server/data/registry.data";
 
@@ -93,5 +94,30 @@ describe("root elements read from the props type", () => {
 
   it("finds nothing for a component without a props type of that name", () => {
     expect(getRootElements(button, "NotAComponent")).toEqual([]);
+  });
+});
+
+describe("slots read from the markup", () => {
+  const dataTable = COMPONENTS.find((entry) => entry.name === "data-table");
+  if (!dataTable) throw new Error("registry.json has no data-table item.");
+  const slots = new Map(getSlots(dataTable).map((slot) => [slot.slot, slot]));
+
+  it("reads each slot with the comment above it", () => {
+    expect(slots.get("data-table-frame")?.description).toBe(
+      "The box holding the table and its paging bar.",
+    );
+    expect(slots.get("data-table-head")?.element).toBe("<th>");
+  });
+
+  it("lists every element a slot sits on", () => {
+    expect(slots.get("data-table-cell")?.element).toBe("<th> or <td>");
+    const buttonSlot = getSlots(button).find((slot) => slot.slot === "button");
+    expect(buttonSlot?.element).toBe("Link or <button>");
+  });
+
+  it("reads the files a component re-exports parts from", () => {
+    expect(slots.has("data-table-toolbar")).toBe(true);
+    /* A slot from a file DataTable only imports, and doesn't re-export, stays out. */
+    expect(slots.has("page-bar")).toBe(false);
   });
 });

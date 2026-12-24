@@ -6,6 +6,7 @@ import type {
   ExportDoc,
   ExportKind,
   PropDoc,
+  SlotDoc,
 } from "@/lib/types";
 import {
   COMPONENTS,
@@ -352,4 +353,79 @@ export function getExports(entry: ComponentEntry): ExportDoc[] {
       };
     })
     .sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
+}
+
+/* A comment written just above an attribute, without its markers: the slot's description. */
+function leadingComment(node: ts.Node, sourceFile: ts.SourceFile): string {
+  const ranges = ts.getLeadingCommentRanges(sourceFile.text, node.pos) ?? [];
+  const last = ranges.at(-1);
+  if (!last) return "";
+  return sourceFile.text
+    .slice(last.pos, last.end)
+    .replace(/^\/\*+|\*+\/$|^\/\//g, "")
+    .replace(/^\s*\*\s?/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/* The files a component re-exports parts from, such as DataTable's toolbar from data-table-shared. */
+function reExportedFiles(sourceFile: ts.SourceFile): ts.SourceFile[] {
+  return sourceFile.statements.flatMap((statement) => {
+    if (
+      !ts.isExportDeclaration(statement) ||
+      !statement.moduleSpecifier ||
+      !ts.isStringLiteral(statement.moduleSpecifier)
+    )
+      return [];
+    const match = /^@\/ui\/(base|components)\/([a-z0-9-]+)$/.exec(
+      statement.moduleSpecifier.text,
+    );
+    if (!match) return [];
+    const ending = `/src/${match[1]}/${match[2]}.tsx`;
+    const file = getProgram()
+      .getSourceFiles()
+      .find((candidate) =>
+        candidate.fileName.split(sep).join("/").endsWith(ending),
+      );
+    return file ? [file] : [];
+  });
+}
+
+/** Every `data-slot` in a component's file and the files it re-exports parts from, in source order. */
+export function getSlots(entry: ComponentEntry): SlotDoc[] {
+  const componentFile = getSourceFile(entry);
+  if (!componentFile) return [];
+  const slots = new Map<string, SlotDoc>();
+  for (const sourceFile of [componentFile, ...reExportedFiles(componentFile)]) {
+    /* The program parses without parent links, so the walk carries the element it's inside. */
+    const walk = (node: ts.Node, tag: string) => {
+      const element =
+        ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)
+          ? node.tagName.getText(sourceFile)
+          : tag;
+      if (
+        ts.isJsxAttribute(node) &&
+        node.name.getText(sourceFile) === "data-slot" &&
+        node.initializer &&
+        ts.isStringLiteral(node.initializer)
+      ) {
+        /* A slot can sit on more than one element, such as a link or a button: list each. */
+        const name = /^[a-z]/.test(element) ? `<${element}>` : element;
+        const found = slots.get(node.initializer.text);
+        if (!found) {
+          slots.set(node.initializer.text, {
+            slot: node.initializer.text,
+            element: name,
+            description: leadingComment(node, sourceFile),
+          });
+        } else if (!found.element.split(" or ").includes(name)) {
+          found.element = `${found.element} or ${name}`;
+          found.description ||= leadingComment(node, sourceFile);
+        }
+      }
+      ts.forEachChild(node, (child) => walk(child, element));
+    };
+    walk(sourceFile, "");
+  }
+  return [...slots.values()];
 }

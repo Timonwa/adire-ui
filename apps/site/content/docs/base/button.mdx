@@ -300,7 +300,11 @@ These keys come from the browser:
 <Button className="px-8 tracking-wide uppercase">Start dyeing</Button>
 ```
 
-To change every button, target `data-slot="button"` in your `overrides.css`. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file:
+To change every button, target its slot in your `overrides.css`. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This is Button's slot:
+
+<SlotsTable />
+
+For example:
 
 ```css
 [data-slot="button"] {
