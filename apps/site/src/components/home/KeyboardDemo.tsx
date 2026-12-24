@@ -139,34 +139,36 @@ export function KeyboardDemo() {
             </li>
           ))}
         </ul>
-        <dl className="flex flex-col gap-3 text-sm">
-          <div className="flex items-center gap-3">
-            <dt className="flex gap-1">
-              <kbd className={KEY} {...keyProps("ArrowUp")}>
-                ↑
-              </kbd>
-              <kbd className={KEY} {...keyProps("ArrowDown")}>
-                ↓
-              </kbd>
-            </dt>
-            <dd className="text-muted">Move</dd>
-          </div>
-          <div className="flex items-center gap-3">
-            <dt className="flex gap-1">
-              <kbd className={cn(KEY, "px-2")} {...keyProps("Home")}>
-                Home
-              </kbd>
-              <kbd className={cn(KEY, "px-2")} {...keyProps("End")}>
-                End
-              </kbd>
-            </dt>
-            <dd className="text-muted">First, last</dd>
-          </div>
-        </dl>
-        <p className="mt-2 max-w-48 text-xs text-subtle">
-          Click an item, then use the keys. Turn on high contrast to see the
-          stronger borders and text every theme switches to.
-        </p>
+        <div className="flex flex-col">
+          <dl className="flex flex-col gap-3 text-sm">
+            <div className="flex items-center gap-3">
+              <dt className="flex gap-1">
+                <kbd className={KEY} {...keyProps("ArrowUp")}>
+                  ↑
+                </kbd>
+                <kbd className={KEY} {...keyProps("ArrowDown")}>
+                  ↓
+                </kbd>
+              </dt>
+              <dd className="text-muted">Move</dd>
+            </div>
+            <div className="flex items-center gap-3">
+              <dt className="flex gap-1">
+                <kbd className={cn(KEY, "px-2")} {...keyProps("Home")}>
+                  Home
+                </kbd>
+                <kbd className={cn(KEY, "px-2")} {...keyProps("End")}>
+                  End
+                </kbd>
+              </dt>
+              <dd className="text-muted">First, last</dd>
+            </div>
+          </dl>
+          <p className="mt-2 max-w-48 text-xs text-subtle">
+            Click an item, then use the keys. Turn on high contrast to see the
+            stronger borders and text every theme switches to.
+          </p>
+        </div>
       </div>
     </div>
   );
