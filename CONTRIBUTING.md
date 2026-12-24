@@ -79,7 +79,7 @@ pnpm changeset
 
 Pick the package the change affects: `adire-ui` for components, styles and themes, or `adire` for the CLI. Then pick the bump and write one line on what changed, from the user's side. Pick the bump semver calls for: patch for a fix, minor for a feature, major for a breaking change. While a package is below 1.0, a breaking change is a minor bump instead. A change that touches those folders but changes nothing a user gets, such as a code comment, passes with `pnpm changeset --empty`.
 
-The changesets collect on `main` until a release. Changesets then opens a `chore(release): version packages` pull request; merging it bumps each version, writes the changelogs, tags `adire-ui@x.y.z` and publishes `adire` to npm. A new `adire-ui` version also moves the `release` branch, which is what `npx adire` installs from, so work merged to `main` reaches apps only when it's released.
+The changesets collect on `main` until a release. Changesets then opens a `chore(release): version packages` pull request; merging it bumps each version, writes the changelogs, tags `adire-ui@x.y.z` and publishes `adire` to npm. `npx adire` installs from the newest `adire-ui@x.y.z` tag, so work merged to `main` reaches apps only when it's released.
 
 ## Add a component
 

@@ -16,5 +16,6 @@ AGENTS.md holds the rules under Workflow; this is the order.
 7. Push and open the pull request only when the owner asks. Give it a Conventional Commit title and fill in `.github/pull_request_template.md`, marking any breaking change.
 8. Wait for CI: `verify`, the `passes` jobs, `cli-windows`, `changeset` and the title check. A flaky `passes` job can be rerun on its own.
 9. Once CI passes and nothing more is coming to the branch, merge with `gh pr merge <n> --merge`. Branch the next piece of work from the updated `main`.
+10. Release: once CI passes on the open "chore(release): version packages" pull request, merge it the same way. It tags `adire-ui@x.y.z` and publishes `adire`, and the CLI installs only from the newest tag, so merged work reaches apps only then.
 
 In commits and pull requests, write "projects that test Adire" rather than naming the owner's projects.

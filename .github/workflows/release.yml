@@ -41,7 +41,8 @@ jobs:
 
       # Opens a version PR when changesets are pending; publishes when that PR is merged.
       # Two packages, versioned separately: the components (adire-ui, private, so it is
-      # only tagged) and the CLI (adire, published to npm).
+      # only tagged) and the CLI (adire, published to npm). The CLI installs from the newest
+      # adire-ui@x.y.z tag, so main's unreleased work never reaches an app.
       - id: changesets
         uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
@@ -49,26 +50,6 @@ jobs:
           version-script: pnpm version-packages
           commit-message: "chore(release): version packages"
           pr-title: "chore(release): version packages"
-
-      # Installs read the registry from the release branch, so it moves only when the components get a new version.
-      - if: contains(steps.changesets.outputs.publishedPackages, '"adire-ui"')
-        run: >-
-          gh api "repos/$GITHUB_REPOSITORY/git/refs/heads/release" -X PATCH -f sha="$GITHUB_SHA"
-          || gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/release -f sha="$GITHUB_SHA"
-        env:
-          GH_TOKEN: ${{ github.token }}
-
-      # The website's demos render the latest release, read at build time, so a new release
-      # rebuilds the site. Skipped until the VERCEL_SITE_DEPLOY_HOOK secret is set.
-      - if: contains(steps.changesets.outputs.publishedPackages, '"adire-ui"')
-        run: |
-          if [ -z "$VERCEL_SITE_DEPLOY_HOOK" ]; then
-            echo "VERCEL_SITE_DEPLOY_HOOK isn't set, so the site isn't rebuilt."
-          else
-            curl -fsS -X POST "$VERCEL_SITE_DEPLOY_HOOK"
-          fi
-        env:
-          VERCEL_SITE_DEPLOY_HOOK: ${{ secrets.VERCEL_SITE_DEPLOY_HOOK }}
 
       # GitHub starts no workflow from a PR the workflow token opened or updated,
       # so dispatch CI on the version branch.
