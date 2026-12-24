@@ -68,18 +68,14 @@ _private/                 gitignored notes and the install-test starters
 
 The project skills in `.claude/skills/` carry the detail behind these rules. Open the one for the job before starting it:
 
-| Skill                 | Use it to                                                                     |
-| --------------------- | ----------------------------------------------------------------------------- |
-| `adire-component`     | add or change a component, its story, registry entries and Firebase twin      |
-| `adire-react`         | write component code: TypeScript, React 19, props and parts, Tailwind classes |
-| `adire-accessibility` | get markup, keyboard, focus, contrast and announcements right                 |
-| `adire-stories`       | write stories, play tests, unit tests and the registry's integrity checks     |
-| `adire-theme`         | change a theme or token, or add a theme                                       |
-| `adire-naming`        | name or rename a prop, token, slot, file or registry item                     |
-| `adire-cli`           | change the `adire` CLI and test it on real app starters                       |
-| `adire-writing`       | write docs, READMEs, comments, story copy, commits and PRs                    |
-| `adire-workflow`      | take a change from a branch to a merged pull request                          |
-| `adire-agent-files`   | keep this file and the skills true as Adire changes                           |
+| Skill                 | Use it to                                                                                            |
+| --------------------- | ---------------------------------------------------------------------------------------------------- |
+| `adire-components`    | build or change a component, hook or helper, and name or rename anything in it                       |
+| `adire-accessibility` | get markup, keyboard, focus, contrast and announcements right                                        |
+| `adire-stories`       | write stories, play tests, unit tests and the registry's integrity checks                            |
+| `adire-theme`         | change a theme or token, or add a theme                                                              |
+| `adire-cli`           | change the `adire` CLI and test it on real app starters                                              |
+| `adire-docs`          | write docs pages, READMEs, comments, commits, PRs and changesets; keep this file and the skills true |
 
 ## Code
 
@@ -160,11 +156,11 @@ These are Adire's naming decisions.
 - The default branch is `main`. Branch as `type/short-description`.
 - Commits are Conventional Commits, `type(scope): subject`: a lowercase imperative subject of 100 characters or fewer, no trailing period, scoped to the component or area (`data-table`, `registry`, `themes`).
 - Group a change into a few commits by purpose, never one per component. Keep each file whole in one commit, and a component with its story and registry entries.
-- Before grouping, run `git reset` and confirm `git diff --cached --name-only` prints nothing. Stage one group, show it, and commit only after the owner says yes.
+- Before grouping, run `git reset` and confirm `git diff --cached --name-only` prints nothing. A coding agent stages one group, shows it, and commits, pushes or opens a pull request only when the person it works for asks.
 - A PR that changes `src/`, `styles/`, `themes/`, `registry.json` or `firebase/` in `packages/registry/`, or `packages/cli/src/`, adds a changeset (`pnpm changeset`); CI's `changeset` job checks it, and `pnpm changeset --empty` covers an internal-only change. Bump by semver: patch for a fix, minor for a feature, major for a breaking change, and minor instead of major while a package is below 1.0.
 - PR titles are Conventional Commits (`pr-title.yml`); bodies follow `.github/pull_request_template.md`. CI (`ci.yml`) runs `verify` (every check, the build and every test once, with the canary), one `passes` job per extra pass side by side, the committed-build check and the CLI tests on Windows. On a pull request, its `changes` job (`scripts/ci-affected.mjs`) limits them to the packages and apps the change affects, through Turborepo's `--affected`: a change to Markdown alone runs none, and a change outside `packages/` and `apps/` runs everything. A push to `main` runs everything. `apps/storybook/tests/ci-passes.test.ts` fails when the `passes` matrix and `passes.ts` disagree.
-- Merge with a merge commit, `gh pr merge <n> --merge`, once CI passes and the branch is done. Never squash or rebase.
-- On `main`, `release.yml` opens a "chore(release): version packages" PR from the pending changesets. Merging it versions `adire-ui` (private, tagged `adire-ui@x.y.z`) and `adire` (published to npm through Trusted Publishing) separately. The version PR rebuilds `r/`, so the registry's index records the new `adire-ui` version, and the CLI installs from the newest `adire-ui@x.y.z` tag (`main` only before the first release); `adire update` reads the recorded version's tag as its merge base. The owner merges the version PR right after each change lands. A transient `npm publish` failure is retried by `scripts/release.mjs`. There are no per-release registry folders; from 1.0, each major gets its own. `scripts/release.mjs` publishes nothing while the CLI is still 0.0.0, so no push to `main` publishes before the first version PR merges.
+- A maintainer merges with a merge commit, `gh pr merge <n> --merge`, once CI passes and the branch is done. Never squash or rebase. A contributor's part ends at a pull request with CI passing.
+- On `main`, `release.yml` opens a "chore(release): version packages" PR from the pending changesets. Merging it versions `adire-ui` (private, tagged `adire-ui@x.y.z`) and `adire` (published to npm through Trusted Publishing) separately. The version PR rebuilds `r/`, so the registry's index records the new `adire-ui` version, and the CLI installs from the newest `adire-ui@x.y.z` tag (`main` only before the first release); `adire update` reads the recorded version's tag as its merge base. A maintainer decides when to merge the version PR and release. A transient `npm publish` failure is retried by `scripts/release.mjs`. There are no per-release registry folders; from 1.0, each major gets its own. `scripts/release.mjs` publishes nothing while the CLI is still 0.0.0, so no push to `main` publishes before the first version PR merges.
 - Vercel deploys Storybook and the website as two projects from this repo, each with its app folder as its Root Directory and its own `vercel.json` there: `apps/storybook/vercel.json` builds into `storybook-static/`, and `apps/site/vercel.json` builds the static export into `out/`. The repo root has no `vercel.json`, because Vercel applies a root one to every project. Each file's `ignoreCommand` runs `scripts/vercel-ignore.sh` with the paths that app reads: it skips a preview of the owner's own commits, so only contributors' pull requests get one (fork protection holds those until the owner approves), and otherwise skips the build when a commit touches none of those paths; add a path there when the app starts reading it. Each file's `git.deploymentEnabled` turns off deployments for the bot branches (`changeset-release/**`, `changesets-ghcommit-temp/**`, `dependabot/**`), whose previews nobody opens.
 - To test a local change in an app, run `pnpm serve:registry` and point the CLI at it with `ADIRE_REGISTRY=http://127.0.0.1:8765/r` or `--registry`. Copy a starter from `_private/install-tests/real/` and test on the copy.
 
@@ -180,4 +176,13 @@ These are Adire's naming decisions.
 
 ## Keeping this file true
 
-Update this file, the `AGENTS.md` in each package and `.claude/skills/` in the same change as the code they describe, with the `adire-agent-files` skill. `CLAUDE.md` holds only `@AGENTS.md`.
+This file holds the rules: commands, structure, conventions, recorded decisions and hard limits. Each package's and app's own `AGENTS.md` holds its commands and tests, and each skill in `.claude/skills/` holds one recurring job and points here rather than repeating it. `CLAUDE.md` holds only `@AGENTS.md`. They're written by the `adire-docs` skill.
+
+Before committing, check whether the change makes any of them untrue, and update them in the same change when it:
+
+- renames or moves a file, folder, command, script or check they name;
+- adds or removes a command, script, folder, test or CI job;
+- settles a decision an agent would otherwise reopen, such as `light-dark()` in #9;
+- proves an instruction wrong in practice.
+
+Check each claim against the code before writing it. Replace a rule that no longer holds rather than adding one beside it, and record a decision in one line with its reason and its issue or date. Keep this file under 200 lines, and one job per skill: what's needed every time goes in `SKILL.md`, and a checklist or lookup material in a `references/` file beside it.

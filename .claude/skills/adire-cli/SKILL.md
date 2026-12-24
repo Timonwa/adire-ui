@@ -1,26 +1,84 @@
 ---
 name: adire-cli
-description: Change Adire's CLI (packages/cli/, the npm package adire) and test it on real app starters. Use when changing init, add, update, remove, theme, tokens, list, diff, check, mcp or build, or how the CLI detects or edits a project.
+description: Change and test Adire's CLI, npx adire (packages/cli/, published to npm as adire). Covers its commands (init, add, remove, update, theme, list, diff, tokens, check, mcp and build), how it detects and edits an app, how it picks the registry, and how to test a change in a real app. Use when changing any file in packages/cli/src/ or how the CLI reads or writes a project.
 ---
 
 # Change the CLI
 
-The CLI is its own package in `packages/cli/`: TypeScript with no runtime dependencies. `packages/cli/README.md` documents its commands for users.
+Use this skill when you change `npx adire`: a command, a flag, what `init` detects or edits, how files install or update, the registry it reads, or the MCP server. The CLI lives in `packages/cli/`, written in TypeScript with no runtime dependencies. Each source file and what it does is listed in [references/file-map.md](references/file-map.md).
 
-**Find the code** in `packages/cli/src/`. `index.ts` parses arguments, and each command has a file (`init.ts`, `add.ts`, `update.ts`, `remove.ts`, `theme.ts`, `tokens.ts`, `check.ts`, `build.ts`, and `status.ts` for `list` and `diff`). `contrast.ts` holds the contrast check's pure parts and `design-tokens.ts` turns a theme file into DTCG and Figma tokens; the website imports both, and the registry's build uses `design-tokens.ts`, so they take no Node imports. `detect.ts` reads the project; `setup.ts` adds Tailwind, React or an import alias. `install.ts` places files, rewrites imports and plans what to keep, replace, merge or delete from the hashes `adire.json` records; `diff.ts` holds the line diff and three-way merge; `stylesheet.ts` and `dark-mode.ts` edit the app's own files. `registry.ts` fetches items and their docs, and `chooseRegistry` there picks the registry a command reads: `--registry`, `ADIRE_REGISTRY` or `adire.json`, else the newest `adire-ui@x.y.z` tag from GitHub's API, looked up once per run. `config.ts` reads and writes `adire.json`. `mcp.ts` is the MCP server: JSON-RPC over stdio, written by hand to keep the CLI free of dependencies, answering from the registry and the docs `packages/registry/scripts/build-docs.mjs` writes into `r/docs/`; `mcp-config.ts` adds it to an AI tool's project file during `init`. Nothing but protocol messages may go to stdout while it runs.
+## Know how a command runs
 
-**Make the change:**
+Every command that writes follows the same path, so a change usually fits into one step of it:
 
-1. Collect every file change (`PendingFiles` in `init`, the plan's writes elsewhere) and show it with `describePlan`. Write only after the user says yes or passes `--yes`; with `--dry-run`, write nothing.
-2. Edit an app's file only when it has the shape a framework starter gives it, and match its style. Otherwise, print the step for the user to do.
-3. Write paths into files and output with forward slashes; CI runs the CLI tests on Windows.
-4. Take prompts through the `Io` interface (`prompt.ts`) and package installs through `add`'s `install` hook, so tests can answer both.
-5. Update `packages/cli/README.md` when a command, flag or written file changes.
+1. `index.ts` parses the arguments and calls `run<Command>(options, io)`, which returns the exit code.
+2. The command finds `adire.json` (`findConfigRoot`) and picks the registry with `chooseRegistry`.
+3. It plans every change without writing: `planInstall` for registry files, `PendingFiles` for edits to the app's own files, `configChange` for `adire.json`.
+4. `describePlan` lists the plan: Create, Change, Merge, Delete and Keep, plus the npm packages to install.
+5. It writes only after the user confirms or passes `--yes`, and writes nothing with `--dry-run`.
+6. `applyWrites` and `applyDeletes` change the files, then the package manager installs dependencies.
 
-**Test it:**
+The registry is chosen in this order: `--registry`, then `ADIRE_REGISTRY`, then the `registry` field in `adire.json`, then the newest `adire-ui@x.y.z` tag on GitHub, looked up once per run. Before the first release there's no tag, so it reads `main` and says so. A registry is a URL or a folder holding a build of `r/`.
 
-1. Run `pnpm --filter adire build`, then `pnpm --filter adire test`.
-2. Run `pnpm serve:registry` in the repo.
-3. Copy a starter from `_private/install-tests/real/` to a new folder; never edit the originals.
-4. In the copy, run `ADIRE_REGISTRY=http://127.0.0.1:8765/r node <repo>/packages/cli/dist/index.js init`, `add` a component, and build the app.
-5. Add a changeset for `adire` with the `adire-workflow` skill.
+## Follow these rules
+
+- **Add no runtime dependencies.** Use Node's built-ins, such as `parseArgs`, `readline` and `fetch`, and write small parsers by hand when needed, as `readJsonc`, `readCatalogs` and the MCP server do. Every dependency runs on each `npx adire` and in every user's install. Never depend on the owner's own packages (AGENTS.md, Never).
+- **Plan, show, then ask.** Collect every file change into the plan and show it with `describePlan` before writing anything. Confirm with `io.confirm`, skip the question with `--yes`, and return after showing it with `--dry-run`. Without a terminal and without `--yes`, stop with a message that says to run it again with `--yes`. A user sees every change before it happens.
+- **Never overwrite a file the app changed.** `adire.json` records a hash of each file as Adire wrote it (`hashContent`). `init` and `add` only create files, and list a differing file under Keep. `update` replaces a file that still matches its hash, merges an edited one with `mergeThreeWay`, and keeps it when the version it came from can't be read. Only `--overwrite` replaces an edited file. The app owns these files, so losing an edit is the worst thing the CLI can do.
+- **Ask about extras as their own question.** Anything beyond setting up Adire, such as an AI tool's MCP config (`planMcpConfig`) or the agent skill, gets a separate `io.confirm` after the main plan. Never add one with `--yes`; with `--yes` or without a terminal, print the command that adds it instead. These files belong to the user's tools, not to Adire.
+- **Edit an app's file only when it has the shape its starter gives it.** Match the file's style: its quotes, indentation and import order. When the file looks different, add a step to the "Left for you to do" list instead (`manual` in `planSetup` and `planDarkMode`). A wrong edit to a layout or a config breaks the user's app.
+- **Work in any React setup.** Branch on the detected `Framework` only where a framework really differs, and keep a general path for `unknown`. In messages, comments and docs, name a framework only as one example beside the general case (AGENTS.md, Code).
+- **Read the registry through `chooseRegistry`.** Pass it `options.registry ?? process.env.ADIRE_REGISTRY ?? config.registry`, as every command that reads the registry does. Never hard-code a registry address in a command. The default must always be a published release, so a merge to `main` reaches users only when it's released.
+- **Write forward slashes into files and output.** Build paths for disk with `node:path`, then convert what you write or print with `toPosix`, `posix.join` or `toCssPath`. Compare file contents with line endings normalized, as `hashContent` does. Spawn package managers with `shell` on Windows, as `runInstall` does. CI runs the CLI's tests on Windows.
+- **Say and ask everything through `Io`.** Never call `console` or `process.stdout` in a command, so tests can read output and answer questions. In `mcp`, stdout carries only protocol messages; anything else written there breaks the AI tool's connection.
+- **Fail with a message that says what to do.** Throw the command's own error class (`AddError`, `InitError` and the rest) or `RegistryError`. `run<Command>` catches it, logs the message and returns 1. Write the message as the next step: "Adire isn't set up here yet. Run npx adire init first."
+- **Keep the pure modules free of Node.** `preset.ts`, `colors.ts`, `custom-theme.ts`, `contrast.ts` and `design-tokens.ts` take no `node:` imports and no `Buffer`. The website's theme builder runs them in the browser, and the registry's token build imports `design-tokens.js`.
+- **Treat installed paths as the registry's.** A file installs by its registry folder (`targetFor`), and imports are rewritten from `@/ui/` and `@/lib/` to the app's aliases (`rewriteImports`). Change both, and the registry's paths, together (AGENTS.md, Structure).
+
+## Change a command
+
+1. Make the change in the command's file, or in the shared step it belongs to (see Know how a command runs).
+2. For a new command, add `src/<command>.ts` exporting `run<Command>(options, io)` and its error class, wire it into `runCli` in `index.ts`, and add it to `HELP`.
+3. For a new flag, add it to `parseArgs` in `runCli`, pass it to each command that takes it, and add it to `HELP`.
+4. Write the tests (see Test it automatically).
+5. Update `packages/cli/README.md` and the command's page in `apps/site/content/docs/cli/` when a command, flag, prompt or written file changes. Update `FEATURES.md` when it describes the behavior.
+6. Run `pnpm build` when the change affects the registry's build, and commit the rebuilt `r/`, `tokens/` and `src/css/themes/` in `packages/registry/` (AGENTS.md, Commands).
+7. Add a changeset for `adire` with `pnpm changeset` (AGENTS.md, Workflow).
+
+## Test it automatically
+
+The tests run in Node with Vitest, from `packages/cli/vitest.config.ts`. They run commands in-process against temporary folders, so they never touch the network or install packages.
+
+- **A pure function** gets a test in `<file>.test.ts` beside it, such as `setup.test.ts` for `addVitePlugin`.
+- **A command** runs through `run<Command>(options, io)` with a fake `Io` that records logs and answers questions (`makeIo` in `init.test.ts`). Pass `interactive: false` to test the `--yes` message.
+- **The project** is a temporary folder (`mkdtempSync`) holding only the files the case needs, such as a `package.json` and a layout, written inline.
+- **The registry** is a small one built with `buildRegistry` in another temporary folder (`makeRegistry` in `init.test.ts`), passed as `registry`. Never read the network.
+- **Installs** go through the `install` option on `add` and `update`, which records the command instead of running it. `update` takes `releaseRegistry` to serve the merge base.
+- **Back every behavior with a negative check**, such as an edited file that stays unchanged, so a broken plan can't pass (AGENTS.md, Stories and tests).
+
+- **Sample apps:** the built CLI runs automatically against sample apps committed in the repo, one per supported setup, on every pull request.
+
+Run them from the repo root:
+
+```bash
+pnpm --filter adire build
+pnpm --filter adire test
+pnpm --filter adire typecheck
+```
+
+## Test it in a real app
+
+Run every change that affects what lands in an app against a fresh app before you open the pull request. Make the app outside this repo; inside it, pnpm treats the app as part of Adire's workspace.
+
+1. Build the CLI and the registry from the repo root with `pnpm build`.
+2. Serve the registry with `pnpm serve:registry`, and leave it running. It serves `packages/registry/r/` at `http://127.0.0.1:8765/r`.
+3. In another folder, create an app with its framework's own scaffolder, such as `pnpm create vite adire-test --template react-ts` for a Vite app. Install its dependencies.
+4. Commit the fresh app with `git init`, `git add -A` and `git commit -m starter`, so `git diff` later shows exactly what the CLI changed.
+5. Preview the change from the app's folder: `node <path-to-adire-ui>/packages/cli/dist/index.js init --registry http://127.0.0.1:8765/r --dry-run`. Replace `<path-to-adire-ui>` with the path to your clone. `--registry` works on every system; `ADIRE_REGISTRY` works too.
+6. Run it again without `--dry-run`, answer the prompt, then `add` a component. `init` saves the registry in `adire.json`, so later commands read it too.
+7. Check `git diff`, then build and start the app and look at the component in light and dark mode.
+8. For `update`, `diff` and `list`, edit an installed file and run each command. `update` reads the merge base from a release tag on GitHub, so a local registry can't merge; test the merge itself in `update.test.ts`.
+
+To skip the server, pass the folder instead: `--registry <path-to-adire-ui>/packages/registry/r`. The server tests the HTTP path users take.
+
+Repeat the run in a second kind of app when you change detection or setup: a server-rendered one, such as React Router or Next.js, when the first was browser-only, and a monorepo with a shared UI package when you change the layout. Maintainers with the starters in `_private/install-tests/real/` copy one instead of scaffolding, and never edit the originals.
