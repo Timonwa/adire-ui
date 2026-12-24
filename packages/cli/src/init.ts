@@ -20,6 +20,12 @@ import {
 } from "./detect.js";
 import { isClientOnly, planDarkMode } from "./dark-mode.js";
 import { planMcpConfig } from "./mcp-config.js";
+import {
+  chooseSkillFolders,
+  describeFileChanges,
+  planSkill,
+  SKILL_ITEM,
+} from "./skill.js";
 import { PendingFiles, planSetup } from "./setup.js";
 import { type FileChange, type InstallPlan, planInstall } from "./install.js";
 import {
@@ -181,14 +187,11 @@ async function init(options: InitOptions, io: Io): Promise<number> {
       };
   for (const change of darkMode.writes)
     pending.write(change.path, change.content);
-  /* The tools' project files sit where the editor opens: the workspace root in a monorepo. */
-  const mcp = planMcpConfig(project.workspace?.root ?? project.dir, pending);
   plan.writes.push(...pending.changes());
   plan.dependencies.push(...setup.dependencies);
   const manual = [
     ...setup.manual,
     ...(darkMode.manual ? [darkMode.manual] : []),
-    ...mcp.manual,
   ];
   const configWrite = configChange(layout.root, config);
   if (configWrite.content !== configWrite.before) plan.writes.push(configWrite);
@@ -227,14 +230,66 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     }
   }
   if (presetWrite) warnContrast(presetWrite.path, io);
-  const tools =
-    mcp.added.length > 0
-      ? `\n\nAdire's MCP server is set up for ${mcp.added.join(" and ")}, so it can look up components, props and tokens.`
-      : "\n\nUsing an AI coding tool? Add npx -y adire mcp as an MCP server, so it can look up components, props and tokens.";
   io.log(
-    `Adire is set up with the ${theme} theme. Add components with: npx adire add button${tools}${manual.length > 0 ? `\n\nLeft for you to do:\n${manual.map((step) => `  - ${step}`).join("\n")}` : ""}`,
+    `Adire is set up with the ${theme} theme. Add components with: npx adire add button${manual.length > 0 ? `\n\nLeft for you to do:\n${manual.map((step) => `  - ${step}`).join("\n")}` : ""}`,
   );
+  await offerAiTools(project, registry, config, options, io);
   return 0;
+}
+
+/* The MCP server and the agent skill change files outside Adire's own, so each is its own
+   question, asked only in a terminal: --yes sets Adire up but never adds them. */
+async function offerAiTools(
+  project: ProjectInfo,
+  registry: string,
+  config: AdireConfig,
+  options: InitOptions,
+  io: Io,
+): Promise<void> {
+  const root = project.workspace?.root ?? project.dir;
+  const later =
+    "For your AI coding tool, run npx adire skill to install Adire's agent skill, and add npx -y adire mcp as an MCP server.";
+  if (options.yes || !io.interactive) {
+    io.log(later);
+    return;
+  }
+
+  const mcp = new PendingFiles();
+  const plan = planMcpConfig(root, mcp);
+  if (plan.added.length > 0) {
+    describeFileChanges(mcp, root, io);
+    if (
+      await io.confirm(
+        `Add Adire's MCP server to ${plan.added.join(" and ")}, so it can look up components, props and tokens?`,
+      )
+    ) {
+      applyWrites(mcp.changes());
+      io.log(`Adire's MCP server is set up for ${plan.added.join(" and ")}.`);
+    }
+  } else if (plan.manual.length === 0) {
+    io.log("Using an AI coding tool? Add npx -y adire mcp as an MCP server.");
+  }
+  for (const step of plan.manual) io.log(step);
+
+  if (
+    !(await io.confirm(
+      "Install Adire's agent skill, so your AI coding tool builds with Adire's components and tokens?",
+    ))
+  )
+    return;
+  let item;
+  try {
+    item = await fetchItem(registry, SKILL_ITEM);
+  } catch (error) {
+    if (!(error instanceof RegistryError)) throw error;
+    io.log(`Couldn't read Adire's agent skill: ${error.message}`);
+    return;
+  }
+  const folders = await chooseSkillFolders(root, io);
+  const skill = new PendingFiles();
+  planSkill(root, folders, item, config, skill);
+  applyWrites(skill.changes());
+  io.log("Adire's agent skill is installed. Run npx adire skill to update it.");
 }
 
 function readPreset(code: string): Preset {

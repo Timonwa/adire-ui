@@ -77,6 +77,10 @@ async function add(options: AddOptions, io: Io): Promise<number> {
       "Name what to add, for example: npx adire add button data-table",
     );
   }
+  /* The skill goes into AI tools' folders, which only adire skill asks about. */
+  if (options.items.some((name) => toItemId(name) === "@adire/skill")) {
+    throw new AddError("Install Adire's agent skill with: npx adire skill");
+  }
   const root = findConfigRoot(options.cwd);
   const existing = root ? readConfig(root) : null;
   if (!root || !existing) {
