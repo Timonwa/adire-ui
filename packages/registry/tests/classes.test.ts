@@ -76,8 +76,9 @@ describe("every themed class the components use", () => {
       const selector = selectorFor(cls);
       /* What may follow a class in a selector: a space, another selector, a
 			   pseudo, an attribute (which is how an aria-* variant compiles), a
-			   combinator, or the end of it. */
-      const emitted = [" ", ",", ":", "{", ">", "+", "~", "[", "\n"].some(
+			   combinator, the end of an :is() (Tailwind 4.3.5 writes peer-* variants
+			   as :is(:where(.peer):checked ~ .class)), or the end of the selector. */
+      const emitted = [" ", ",", ":", "{", ">", "+", "~", "[", ")", "\n"].some(
         (next) => CSS.includes(selector + next),
       );
       if (!emitted) dead.push(`${cls} (${files[0]?.replace("src/", "")})`);
