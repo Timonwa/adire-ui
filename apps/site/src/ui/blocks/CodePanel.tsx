@@ -6,28 +6,9 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
-import { CODE_THEME_OPTIONS } from "@/lib/config";
-import { cn } from "@/lib/utils";
+import { cn, highlightCode } from "@/lib/utils";
 import type { CodeLang, HighlightedLine } from "@/lib/types";
 import { CopyButton } from "@/ui/components/docs";
-
-/* The same theme the MDX code blocks use, so highlighted code matches across the site. */
-async function highlight(
-  code: string,
-  lang: CodeLang,
-): Promise<HighlightedLine[]> {
-  const { codeToTokens, createCssVariablesTheme } = await import("shiki");
-  const { tokens } = await codeToTokens(code, {
-    lang,
-    theme: createCssVariablesTheme(CODE_THEME_OPTIONS),
-  });
-  return tokens.map((line) =>
-    line.map((token) => ({
-      content: token.content,
-      style: { ...token.htmlStyle },
-    })),
-  );
-}
 
 export type CodeTone = "light" | "dark";
 
@@ -37,10 +18,10 @@ const CODE_TONES: Record<CodeTone, { frame: string; mode?: "dark" }> = {
   dark: { frame: "border-base-800 bg-base-950 text-base-50", mode: "dark" },
 };
 
-/* Lines are grid rows, so the newlines between them drop out and a highlighted line can run
-   edge to edge in the success tint, past a long line's scroll, as the design's added lines do. */
+/* Lines are grid rows, so the newlines between them drop out and a highlighted line runs edge
+   to edge in the success tint. Long lines wrap rather than scroll, so none runs under Copy. */
 const CODE_TEXT =
-  "shiki overflow-auto px-5 py-4 font-mono text-[0.8125rem] leading-6 [&>code]:grid [&>code]:w-max [&>code]:min-w-full [&_.line]:min-h-[1lh] [&_.line.highlighted]:-mx-5 [&_.line.highlighted]:bg-success-soft [&_.line.highlighted]:px-5";
+  "shiki overflow-auto px-5 py-4 font-mono text-sm leading-6 whitespace-pre-wrap [overflow-wrap:anywhere] [&>code]:grid [&_.line]:min-h-[1lh] [&_.line.highlighted]:-mx-5 [&_.line.highlighted]:bg-success-soft [&_.line.highlighted]:px-5";
 
 export interface CodeFrameProps extends ComponentProps<"pre"> {
   /** The text Copy puts on the clipboard. */
@@ -81,7 +62,12 @@ export function CodeFrame({
       )}
     >
       {title && (
-        <div className="flex items-center justify-between border-b border-border px-4 py-1.5">
+        <div
+          className={cn(
+            "flex items-center justify-between border-b border-border px-4 py-1.5",
+            tone === "light" && "bg-bg-subtle",
+          )}
+        >
           <span className="font-mono text-xs text-muted">{title}</span>
           {showCopy && <CopyButton text={copyText} />}
         </div>
@@ -184,7 +170,7 @@ export function CodePanel({
     /* A command reads as plain text after its prompt, as the design draws every one. */
     if (prebuilt || prompt) return;
     let isCurrent = true;
-    void highlight(code, lang).then((lines) => {
+    void highlightCode(code, lang).then((lines) => {
       if (isCurrent) setTokens({ code, lines });
     });
     return () => {

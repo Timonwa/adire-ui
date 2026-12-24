@@ -11,7 +11,11 @@ const imports = [...css.matchAll(/@import\s+"([^"]+)"/g)].map(
 describe("the site's stylesheet", () => {
   /* The order `adire init` sets up in any app: Tailwind's layers first, then Adire's CSS. */
   it("imports Tailwind, then Adire's index.css, and nothing of Adire's piecemeal", () => {
-    expect(imports).toEqual(["tailwindcss", "./adire/index.css"]);
+    expect(imports.slice(0, 2)).toEqual(["tailwindcss", "./adire/index.css"]);
+    /* The site's own partials may follow; Adire's never load except through index.css. */
+    expect(
+      imports.slice(2).filter((path) => path.startsWith("./adire/")),
+    ).toEqual([]);
   });
 
   it("imports only files that exist", () => {

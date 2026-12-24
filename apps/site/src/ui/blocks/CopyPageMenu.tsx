@@ -16,15 +16,6 @@ import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
 import { Menu, type MenuAction } from "@/ui/components/menu";
 
-function MenuLine({ title, detail }: { title: string; detail: string }) {
-  return (
-    <span className="flex flex-col">
-      <span className="font-medium text-heading">{title}</span>
-      <span className="text-xs text-muted">{detail}</span>
-    </span>
-  );
-}
-
 function openAssistant(base: string) {
   const prompt = `Read ${window.location.href} and answer my questions about it.`;
   window.open(`${base}${encodeURIComponent(prompt)}`, "_blank", "noopener");
@@ -89,31 +80,19 @@ export function CopyPageMenu({
     {
       id: "copy",
       icon: <Copy />,
-      label: (
-        <MenuLine
-          title="Copy as Markdown"
-          detail="For pasting into a chat or a note"
-        />
-      ),
+      label: "Copy as Markdown",
       onSelect: () => void copy(),
     },
     {
       id: "view",
       icon: <FileText />,
-      label: (
-        <MenuLine
-          title="View as Markdown"
-          detail="The plain text, in a new tab"
-        />
-      ),
+      label: "View as Markdown",
       onSelect: () => window.open(markdownUrl, "_blank", "noopener"),
     },
     {
       id: "github",
       icon: <FileCode />,
-      label: (
-        <MenuLine title="Open in GitHub" detail="This page's source file" />
-      ),
+      label: "Open in GitHub",
       onSelect: () => window.open(sourceUrl, "_blank", "noopener"),
     },
     ...ASSISTANTS.map((assistant, index): MenuAction => ({
@@ -121,12 +100,7 @@ export function CopyPageMenu({
       separatorBefore: index === 0,
       groupLabel: "Ask about this page in",
       icon: assistant.icon,
-      label: (
-        <MenuLine
-          title={assistant.name}
-          detail={`Ask ${assistant.name} about this page`}
-        />
-      ),
+      label: assistant.name,
       onSelect: () => openAssistant(assistant.url),
     })),
   ];

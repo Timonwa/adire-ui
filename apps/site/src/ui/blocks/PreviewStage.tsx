@@ -9,7 +9,7 @@ import {
 import { DemoFrame } from "@/ui/blocks/DemoFrame";
 
 export interface PreviewStageProps {
-  /** A frame page under /preview/: a story's (`getPreviewUrl`) or a landing demo's (`getDemoUrl`). */
+  /** A frame page under /preview/: an example's (`getExampleUrl`) or a theme's (`getThemePreviewUrl`). */
   src: string;
   /** Names the frame for screen readers, such as "Button, sizes". */
   title: string;
@@ -29,7 +29,7 @@ export interface PreviewStageProps {
   className?: string;
 }
 
-/** Every preview on the site: a demo from the latest release in its frame, on the white dotted stage.
+/** Every preview on the site: a demo from the latest release in its frame, on the one preview stage.
     The frame's page paints the stage itself (Stage); the iframe wears the same, so nothing else shows before it loads. */
 export function PreviewStage({
   src,
@@ -55,7 +55,7 @@ export function PreviewStage({
         loading="lazy"
         tabIndex={tabIndex}
         className={cn(
-          "dot-field bg-surface-raised",
+          "preview-stage",
           PREVIEW_WIDTHS[width],
           framed && "rounded-lg ring-1 ring-border",
         )}

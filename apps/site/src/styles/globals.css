@@ -1,24 +1,26 @@
 @import "tailwindcss";
 @import "./adire/index.css";
+@import "./preview-stage.css";
 
 /* Code highlighting: each token is a variable (lib/config/code-theme.ts) mapped to a
    role here, so code takes the colors of the mode it sits in, dark panels included. */
 @layer base {
-  /* Declared on every mode scope too, so a dark island resolves them in its own colors. */
+  /* Declared on every mode scope, and read from the roles rather than Tailwind's --color-* copies,
+     which resolve once at the root: so a dark island takes its own colors. */
   :root,
   [data-mode] {
-    --code-foreground: var(--color-text);
+    --code-foreground: var(--text);
     --code-background: transparent;
-    --code-token-keyword: var(--color-subtle);
-    --code-token-comment: var(--color-subtle);
-    --code-token-string: var(--color-secondary-text);
-    --code-token-string-expression: var(--color-secondary-text);
-    --code-token-constant: var(--color-accent-text);
-    --code-token-function: var(--color-accent-text);
-    --code-token-parameter: var(--color-text);
-    --code-token-punctuation: var(--color-text);
-    --code-token-link: var(--color-link);
-    --code-ansi-black: var(--color-text);
+    --code-token-keyword: var(--accent-text);
+    --code-token-comment: var(--subtle);
+    --code-token-string: var(--success-text);
+    --code-token-string-expression: var(--success-text);
+    --code-token-constant: var(--info-text);
+    --code-token-function: var(--secondary-text);
+    --code-token-parameter: var(--text);
+    --code-token-punctuation: var(--muted);
+    --code-token-link: var(--link);
+    --code-ansi-black: var(--text);
   }
 }
 
@@ -27,7 +29,7 @@
   --font-serif: var(--font-accent), Georgia, serif;
 }
 
-/* The dotted stage previews sit on, as the design draws it. */
+/* Dots behind the landing page's hero, as the design draws it. */
 @utility dot-field {
   background-image: radial-gradient(var(--color-border) 1px, transparent 1.4px);
   background-size: 20px 20px;
