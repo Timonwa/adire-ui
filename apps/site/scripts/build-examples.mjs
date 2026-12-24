@@ -16,27 +16,22 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { createProcessor } from "@mdx-js/mdx";
-import { exampleId } from "./example-id.mjs";
+import { exampleId, isPreviewFence } from "./example-id.mjs";
 
 const SITE = fileURLToPath(new URL("..", import.meta.url));
-const CONTENT = join(SITE, "content");
-const SAMPLES = join(CONTENT, "examples");
+export const CONTENT = join(SITE, "content");
 const RELEASE_UI = join(SITE, "src/generated/release/ui");
 const OUT = join(SITE, "src/generated/examples");
-
-const isPreview = (node) =>
-  node.type === "code" &&
-  node.lang === "tsx" &&
-  /\bpreview\b/.test(node.meta ?? "");
+const INDEX = "index.ts";
 
 function* walk(node) {
   yield node;
   for (const child of node.children ?? []) yield* walk(child);
 }
 
-function* mdxFiles(dir) {
+export function* mdxFiles(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) yield* mdxFiles(path);
@@ -44,72 +39,129 @@ function* mdxFiles(dir) {
   }
 }
 
-/* An example and its sample data import Adire as an app does; here that's the release. */
-const toRelease = (code) =>
-  code
-    .replaceAll('from "@/ui/', 'from "@adire/release/ui/')
-    .replaceAll('from "@/lib/utils/', 'from "@adire/release/lib/utils/');
+/* Every way a module names another: `from "…"`, `import "…"` and `import("…")`, in either quote. */
+const SPECIFIER =
+  /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(["'])(@\/[^"']*)\2/g;
+const RELEASE_ALIASES = [
+  ["@/ui/", "@adire/release/ui/"],
+  ["@/lib/utils/", "@adire/release/lib/utils/"],
+];
 
-function toModule(code, where) {
-  if (!/\bexport default\b/.test(code))
-    throw new Error(
-      `${where}: a preview block is a whole file, with its imports and an \`export default\` component.`,
-    );
-  return `"use client";\n\n${toRelease(code)}\n`;
+/**
+ * Points an example's Adire imports at the release, as an app's imports point at its own copies.
+ * Any other `@/` import is the site's own code, which a reader doesn't have, so it fails the build.
+ */
+export function toRelease(code, file, firstLine = 1) {
+  return code.replace(SPECIFIER, (match, before, quote, specifier, offset) => {
+    const alias = RELEASE_ALIASES.find(([from]) => specifier.startsWith(from));
+    if (!alias) {
+      const line = firstLine + code.slice(0, offset).split("\n").length - 1;
+      throw new Error(
+        `${file}:${line}: an example can't import "${specifier}". Import Adire through @/ui/… or @/lib/utils/…, as an app does, and shared sample data as "./<name>".`,
+      );
+    }
+    return `${before}${quote}${alias[1]}${specifier.slice(alias[0].length)}${quote}`;
+  });
 }
 
-if (!existsSync(RELEASE_UI))
-  throw new Error(
-    "No release in src/generated/release. Run scripts/fetch-release.mjs first.",
-  );
+export function toModule(code, file, firstLine = 1) {
+  if (!/\bexport default\b/.test(code))
+    throw new Error(
+      `${file}:${firstLine}: a preview block is a whole file, with its imports and an \`export default\` component.`,
+    );
+  return `"use client";\n\n${toRelease(code, file, firstLine)}\n`;
+}
 
 const processor = createProcessor();
 
-function build() {
+/** Each preview block in one MDX page, by id, as the module the frame runs. */
+export function examplesFromMdx(source, file) {
   const examples = new Map();
-  for (const file of mdxFiles(CONTENT)) {
-    const tree = processor.parse(readFileSync(file, "utf8"));
-    for (const node of walk(tree)) {
-      if (!isPreview(node)) continue;
-      const where = `${relative(SITE, file)}:${node.position?.start.line}`;
-      examples.set(exampleId(node.value), toModule(node.value, where));
-    }
+  for (const node of walk(processor.parse(source))) {
+    if (!isPreviewFence(node)) continue;
+    // The block's code starts on the line after its opening fence.
+    const firstLine = (node.position?.start.line ?? 0) + 1;
+    examples.set(exampleId(node.value), toModule(node.value, file, firstLine));
   }
+  return examples;
+}
 
-  rmSync(OUT, { recursive: true, force: true });
-  mkdirSync(OUT, { recursive: true });
-  if (existsSync(SAMPLES))
-    for (const file of readdirSync(SAMPLES))
-      writeFileSync(
-        join(OUT, file),
-        toRelease(readFileSync(join(SAMPLES, file), "utf8")),
+/** Every file src/generated/examples/ should hold, by name, with the index last. */
+export function planExamples(content = CONTENT) {
+  const examples = new Map();
+  for (const path of mdxFiles(content))
+    for (const [id, source] of examplesFromMdx(
+      readFileSync(path, "utf8"),
+      relative(SITE, path),
+    ))
+      examples.set(id, source);
+
+  const files = new Map();
+  const samples = join(content, "examples");
+  if (existsSync(samples))
+    for (const name of readdirSync(samples).sort())
+      files.set(
+        name,
+        toRelease(
+          readFileSync(join(samples, name), "utf8"),
+          relative(SITE, join(samples, name)),
+        ),
       );
-  for (const [id, source] of examples)
-    writeFileSync(join(OUT, `${id}.tsx`), source);
-  writeFileSync(
-    join(OUT, "index.ts"),
-    `import type { ComponentType } from "react";\n\n/** Every docs example, by id, loaded on demand. Written by scripts/build-examples.mjs. */\nexport const DOCS_EXAMPLES: Record<string, () => Promise<{ default: ComponentType }>> = {\n${[
-      ...examples.keys(),
-    ]
+  const ids = [...examples.keys()].sort();
+  for (const id of ids) files.set(`${id}.tsx`, examples.get(id));
+  files.set(
+    INDEX,
+    `import type { ComponentType } from "react";\n\n/** Every docs example, by id, loaded on demand. Written by scripts/build-examples.mjs. */\nexport const DOCS_EXAMPLES: Record<string, () => Promise<{ default: ComponentType }>> = {\n${ids
       .map((id) => `  "${id}": () => import("./${id}"),`)
       .join("\n")}\n};\n`,
   );
-  console.log(`Examples written: ${examples.size}.`);
+  return files;
 }
 
-build();
+/**
+ * Writes only what changed, the index after the files it imports, and removes stale files after
+ * the index stops importing them, so a running dev server never resolves a missing module.
+ */
+export function writeExamples(files, out = OUT) {
+  mkdirSync(out, { recursive: true });
+  const write = (name, content) => {
+    const path = join(out, name);
+    if (existsSync(path) && readFileSync(path, "utf8") === content) return;
+    writeFileSync(path, content);
+  };
+  for (const [name, content] of files) if (name !== INDEX) write(name, content);
+  write(INDEX, files.get(INDEX));
+  for (const entry of readdirSync(out, { withFileTypes: true }))
+    if (!files.has(entry.name))
+      rmSync(join(out, entry.name), { recursive: true, force: true });
+}
 
-/* `pnpm dev` keeps the examples in step with the pages as they're edited. */
-if (process.argv.includes("--watch")) {
-  let timer;
-  watch(CONTENT, { recursive: true }, () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      try {
-        build();
-      } catch (error) {
-        console.error(error instanceof Error ? error.message : error);
-      }
-    }, 200);
-  });
+function build() {
+  const files = planExamples();
+  writeExamples(files);
+  console.log(`Examples: ${files.size - 1} files in src/generated/examples.`);
+}
+
+/* Run as a script; the tests import the functions above. */
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  if (!existsSync(RELEASE_UI))
+    throw new Error(
+      "No release in src/generated/release. Run scripts/fetch-release.mjs first.",
+    );
+  build();
+
+  /* `pnpm dev` keeps the examples in step with the pages as they're edited. */
+  if (process.argv.includes("--watch")) {
+    let timer;
+    watch(CONTENT, { recursive: true }, () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        try {
+          build();
+        } catch (error) {
+          console.error(error instanceof Error ? error.message : error);
+        }
+      }, 200);
+    });
+  }
 }

@@ -6,11 +6,15 @@
 // stands in, as version "unreleased". Once the branch exists, any failure fails the build.
 // ADIRE_DEMO_REGISTRY (a URL or a folder) overrides the source for local work.
 //
-// Pass --dev to reuse the last install when GitHub can't be reached.
+// When GitHub can't be reached, the last install is reused, except in CI (wherever CI is set,
+// as GitHub Actions does), where a stale release must never ship. With --dev and no earlier install,
+// the workspace's registry stands in. A source with no commit (the workspace, an override) is
+// installed again only when its content changed, so a run that changes nothing writes nothing.
 //
 // Turborepo runs it once as @adire/site#fetch-release before the site's build and typecheck.
 // It installs into a staging folder and renames it into place, so a reader never sees a half-written release.
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -31,6 +35,7 @@ const REPO = "https://github.com/Timonwa/adire-ui";
 const RAW = "https://raw.githubusercontent.com/Timonwa/adire-ui";
 const WORKSPACE_REGISTRY = join(SITE, "../../packages/registry/r");
 const isDev = process.argv.includes("--dev");
+const reuseOffline = isDev || !process.env.CI;
 
 /* Files land in STAGE; imports use the site's tsconfig alias, "@adire/release/*" for "./src/generated/release/*". */
 const STAGE_DIR = relative(SITE, STAGE);
@@ -76,7 +81,7 @@ function resolveSource() {
   }
   if (sha === undefined) {
     const cached = readCached();
-    if (isDev && cached) return { cached };
+    if (reuseOffline && cached) return { cached };
     if (isDev) {
       console.warn(
         "Couldn't reach GitHub and there is no earlier install; showing the workspace's registry.",
@@ -88,7 +93,9 @@ function resolveSource() {
         unreleased: true,
       };
     }
-    throw new Error(`Couldn't resolve ${REPO}'s release branch.`);
+    throw new Error(
+      `Couldn't resolve ${REPO}'s release branch${cached ? "" : ", and there is no earlier install to reuse"}.`,
+    );
   }
   return { base: `${RAW}/${sha}/packages/registry/r`, sha, label: "release" };
 }
@@ -109,8 +116,8 @@ async function mapLimit(values, limit, task) {
 
 const source = resolveSource();
 if (source.cached) {
-  console.log(
-    `Offline: keeping the installed release, adire-ui ${source.cached.version}.`,
+  console.warn(
+    `Couldn't reach GitHub: keeping the installed release, adire-ui ${source.cached.version}.`,
   );
   process.exit(0);
 }
@@ -146,6 +153,27 @@ for (const item of items) {
       );
     }
   }
+}
+
+/* What the install is made from: the items, the CLI code that writes them and this script. */
+const digest = createHash("sha1")
+  .update(
+    JSON.stringify({ label: source.label, version: index.version, items }),
+  )
+  .update(
+    readFileSync(fileURLToPath(import.meta.resolve("adire/dist/install.js"))),
+  )
+  .update(readFileSync(fileURLToPath(import.meta.url)))
+  .digest("hex");
+if (
+  !source.sha &&
+  cached?.digest === digest &&
+  existsSync(join(OUT, "manifest.json"))
+) {
+  console.log(
+    `adire-ui ${cached.version} from ${source.label} is already installed.`,
+  );
+  process.exit(0);
 }
 
 rmSync(STAGE, { recursive: true, force: true });
@@ -196,7 +224,7 @@ writeFileSync(
 );
 writeFileSync(
   join(STAGE, "release.json"),
-  `${JSON.stringify({ version, sha: source.sha, source: source.label }, null, 2)}\n`,
+  `${JSON.stringify({ version, sha: source.sha, source: source.label, digest }, null, 2)}\n`,
 );
 
 /* Two renames, retried because a concurrent run may put its own release in place between them; the last one wins. */

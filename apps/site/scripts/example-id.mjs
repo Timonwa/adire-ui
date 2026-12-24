@@ -4,3 +4,9 @@ import { createHash } from "node:crypto";
 
 export const exampleId = (code) =>
   createHash("sha1").update(code).digest("hex").slice(0, 12);
+
+/* The one test for a preview block, shared by the example build and the MDX compiler. */
+export const isPreviewFence = (node) =>
+  node.type === "code" &&
+  node.lang === "tsx" &&
+  /\bpreview\b/.test(node.meta ?? "");

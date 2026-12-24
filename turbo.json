@@ -45,6 +45,7 @@
       "dependsOn": ["transit", "^build", "fetch-release"],
       "cache": false
     },
+    "@adire/site#test": { "dependsOn": ["^build"], "outputs": [] },
     "test:coverage": { "dependsOn": ["^build"], "outputs": ["coverage/**"] },
     "storybook": { "cache": false, "persistent": true },
     "dev": { "cache": false, "persistent": true },

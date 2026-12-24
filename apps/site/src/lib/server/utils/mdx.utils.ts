@@ -8,7 +8,7 @@ import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { createCssVariablesTheme, type ShikiTransformer } from "shiki";
 import { CODE_THEME_OPTIONS } from "@/lib/config";
-import { exampleId } from "../../../../scripts/example-id.mjs";
+import { exampleId, isPreviewFence } from "../../../../scripts/example-id.mjs";
 
 /* "{2,4-6}" in a fence's meta, as the lines to highlight. */
 function linesFrom(meta: string): Set<number> {
@@ -38,7 +38,7 @@ const fenceMeta: ShikiTransformer = {
   },
 };
 
-interface MdastNode {
+export interface MdastNode {
   type: string;
   lang?: string | null;
   meta?: string | null;
@@ -47,17 +47,22 @@ interface MdastNode {
   [key: string]: unknown;
 }
 
+/* A heading's text, as the reader sees it: its text and inline code, without the marks. */
+function textOf(node: MdastNode): string {
+  if (typeof node.value === "string") return node.value;
+  return (node.children ?? []).map(textOf).join("");
+}
+
 /* A ```tsx preview fence becomes <Example>, which runs the block (scripts/build-examples.mjs wrote
-   it as a component under the same id, its code's hash) and shows it as its code. */
-function remarkPreviewFences() {
+   it as a component under the same id, its code's hash) and shows it as its code. The nearest
+   heading above it names it for screen readers, since every card would otherwise be "Example". */
+export function remarkPreviewFences() {
   return (tree: MdastNode) => {
+    let heading = "";
     const visit = (node: MdastNode) => {
       node.children?.forEach((child, index) => {
-        if (
-          child.type === "code" &&
-          child.lang === "tsx" &&
-          /\bpreview\b/.test(child.meta ?? "")
-        ) {
+        if (child.type === "heading") heading = textOf(child).trim();
+        if (isPreviewFence(child)) {
           const code = child.value ?? "";
           node.children![index] = {
             type: "mdxJsxFlowElement",
@@ -69,6 +74,9 @@ function remarkPreviewFences() {
                 value: exampleId(code),
               },
               { type: "mdxJsxAttribute", name: "code", value: code },
+              ...(heading
+                ? [{ type: "mdxJsxAttribute", name: "title", value: heading }]
+                : []),
             ],
             children: [],
           };
