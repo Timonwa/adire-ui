@@ -215,6 +215,7 @@ export function Button(props: ButtonProps) {
     };
     return (
       <Link
+        /* The button, or the link when it has `href`. */
         data-slot="button"
         as={linkAs}
         href={href}

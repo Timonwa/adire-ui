@@ -471,6 +471,7 @@ export function DataTable<Row>({
       /* A div, not a named section: the scroll region inside is the table's one
          landmark, and a second one with the same name is noise (1.3.1). */
       <div
+        /* The box holding the toolbar, chips and table, with `list`. */
         data-slot="data-table-container"
         className="flex w-full flex-col gap-3"
       >
@@ -557,6 +558,7 @@ export function DataTable<Row>({
 			    ignore border-radius, and the corners have to clip the header fill and the
 			    pagination bar as well as the rules. */}
       <div
+        /* The box holding the table and its paging bar. */
         data-slot="data-table-frame"
         className={cn(
           /* isolate keeps the cells' z-10, which lifts controls above a row link, inside the
@@ -588,6 +590,7 @@ export function DataTable<Row>({
           )}
 
           <table
+            /* The table itself. */
             data-slot="data-table"
             style={{ minWidth }}
             className={cn(
@@ -622,6 +625,7 @@ export function DataTable<Row>({
             )}
 
             <caption
+              /* The table's name, hidden unless `showCaption` is set. */
               data-slot="data-table-caption"
               className={cn(
                 showCaption ? "pb-2 text-start text-muted" : "sr-only",
@@ -630,7 +634,10 @@ export function DataTable<Row>({
               {caption}
             </caption>
 
-            <thead data-slot="data-table-header">
+            <thead
+              /* The header row's group. */
+              data-slot="data-table-header"
+            >
               <tr
                 className={cn(
                   "border-b border-border-strong",
@@ -676,6 +683,7 @@ export function DataTable<Row>({
 
                   return (
                     <th
+                      /* Each column's header cell. */
                       data-slot="data-table-head"
                       key={column.id}
                       scope="col"
@@ -696,6 +704,7 @@ export function DataTable<Row>({
                     >
                       {column.sortable && onSortChange ? (
                         <button
+                          /* The button in a sortable column's header. */
                           data-slot="data-table-sort"
                           type="button"
                           onClick={() => onSortChange(next)}
@@ -754,13 +763,17 @@ export function DataTable<Row>({
               </tr>
             </thead>
 
-            <tbody data-slot="data-table-body">
+            <tbody
+              /* The group holding the rows. */
+              data-slot="data-table-body"
+            >
               {pageRows.map((row, index) => {
                 const id = rowKey(row);
                 const isSelected = selected.has(id);
 
                 return (
                   <tr
+                    /* Each row. */
                     data-slot="data-table-row"
                     key={id}
                     className={cn(
@@ -791,6 +804,7 @@ export function DataTable<Row>({
                     {columns.map((column) =>
                       column.rowHeader ? (
                         <th
+                          /* Each cell, a `<th>` in the `rowHeader` column. */
                           data-slot="data-table-cell"
                           key={column.id}
                           scope="row"
@@ -837,6 +851,7 @@ export function DataTable<Row>({
                         className={cn("relative z-10 w-0 text-end", sizes.cell)}
                       >
                         <div
+                          /* The box holding a row's actions. */
                           data-slot="data-table-row-actions"
                           className="flex items-center justify-end gap-1"
                         >
@@ -852,7 +867,10 @@ export function DataTable<Row>({
             {/* tfoot, not a last row: a total belongs to the table's structure, and
 				    a screen reader announces it as a footer rather than another record. */}
             {columns.some((column) => column.footer) && (
-              <tfoot data-slot="data-table-footer">
+              <tfoot
+                /* The footer row, holding the columns' `footer` cells. */
+                data-slot="data-table-footer"
+              >
                 <tr
                   className={cn(
                     "border-t border-border-strong",
@@ -972,6 +990,7 @@ export function DataTableSkeleton({
 
   return (
     <div
+      /* `DataTableSkeleton`'s outer box. */
       data-slot="data-table-skeleton"
       ref={ref}
       aria-hidden="true"
