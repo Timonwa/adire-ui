@@ -2,7 +2,7 @@
 
 Adire UI is a themeable React component library for Tailwind CSS v4. Apps install components as source they own with Adire's CLI, `npx adire`, which records the app's setup in `adire.json`.
 
-The CLI is published on npm as `adire` and installs from `https://raw.githubusercontent.com/Timonwa/adire-ui/release/packages/registry/r` (`DEFAULT_REGISTRY` in `packages/cli/src/registry.ts`): the `release` branch, which holds the latest release, so a merge to `main` reaches installs only once it's released. Storybook is live at [adire-ui.vercel.app](https://adire-ui.vercel.app/).
+The CLI is published on npm as `adire` and installs from `https://raw.githubusercontent.com/Timonwa/adire-ui/release/packages/registry/r` (`DEFAULT_REGISTRY` in `packages/cli/src/registry.ts`): the `release` branch, which holds the latest release, so a merge to `main` reaches installs only once it's released. Storybook is live at [adire-ui-storybook.vercel.app](https://adire-ui-storybook.vercel.app/), and the website at [adire-ui.vercel.app](https://adire-ui.vercel.app/).
 
 ## Commands
 
@@ -167,7 +167,7 @@ These are Adire's naming decisions.
 - Merge with a merge commit, `gh pr merge <n> --merge`, once CI passes and the branch is done. Never squash or rebase.
 - On `main`, `release.yml` opens a "chore(release): version packages" PR from the pending changesets. Merging it versions `adire-ui` (private, tagged `adire-ui@x.y.z`) and `adire` (published to npm through Trusted Publishing) separately. The version PR rebuilds `r/`, so the registry's index records the new `adire-ui` version, and a new `adire-ui` version moves the `release` branch to that commit. There are no per-release registry folders; from 1.0, each major gets its own. `scripts/release.mjs` publishes nothing while the CLI is still 0.0.0, so no push to `main` publishes before the first version PR merges.
 - When `release` moves, `release.yml` posts to the `VERCEL_SITE_DEPLOY_HOOK` secret (skipped while it's unset), so the website rebuilds and its demos show the new release.
-- Vercel builds Storybook from `vercel.json` into `apps/storybook/storybook-static`. Its `ignoreCommand` skips the build when a commit touches none of `packages/registry`, `packages/brand`, `apps/storybook`, `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` or `vercel.json`; add a path there when Storybook starts reading it.
+- Vercel deploys Storybook and the website as two projects from this repo, each with its app folder as its Root Directory and its own `vercel.json` there: `apps/storybook/vercel.json` builds into `storybook-static/`, and `apps/site/vercel.json` builds the static export into `out/`. The repo root has no `vercel.json`, because Vercel applies a root one to every project. Each file's `ignoreCommand` skips the build when a commit touches none of the paths that app reads; add a path there when the app starts reading it.
 - To test a local change in an app, run `pnpm serve:registry` and point the CLI at it with `ADIRE_REGISTRY=http://127.0.0.1:8765/r` or `--registry`. Copy a starter from `_private/install-tests/real/` and test on the copy.
 
 ## Never

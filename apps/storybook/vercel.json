@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "pnpm install",
+  "buildCommand": "cd ../.. && pnpm build-storybook",
+  "outputDirectory": "storybook-static",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ../../packages/registry ../../packages/brand ../../packages/typescript-config ../../package.json ../../pnpm-workspace.yaml ../../pnpm-lock.yaml ../../turbo.json"
+}

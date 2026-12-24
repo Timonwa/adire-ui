@@ -3,7 +3,7 @@
   <b>Accessible React components for Tailwind CSS v4 that install as source you own, styled by a theme you make your own.</b>
   <br/><br/>
 
-<a href="https://www.npmjs.com/package/adire"><img alt="npm" src="https://img.shields.io/npm/v/adire?style=flat-square&label=adire" /></a> <a href="https://github.com/Timonwa/adire-ui/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Timonwa/adire-ui/actions/workflows/ci.yml/badge.svg" /></a> <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" /></a> <a href="https://adire-ui.vercel.app/"><img alt="Storybook" src="https://img.shields.io/badge/Storybook-live-FF4785?style=flat-square&logo=storybook&logoColor=white" /></a>
+<a href="https://www.npmjs.com/package/adire"><img alt="npm" src="https://img.shields.io/npm/v/adire?style=flat-square&label=adire" /></a> <a href="https://github.com/Timonwa/adire-ui/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Timonwa/adire-ui/actions/workflows/ci.yml/badge.svg" /></a> <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" /></a> <a href="https://adire-ui-storybook.vercel.app/"><img alt="Storybook" src="https://img.shields.io/badge/Storybook-live-FF4785?style=flat-square&logo=storybook&logoColor=white" /></a>
 
 </div>
 
@@ -65,7 +65,7 @@ export function MarketActions() {
 - [Theming](docs/theming.md): the styles, the default theme, making your own theme, fonts and overrides.
 - [Theme modes](docs/theme-modes.md): light, dark and system mode, the mode toggle, and high contrast.
 - [The `adire` CLI](packages/cli/README.md): every command and option.
-- [Storybook](https://adire-ui.vercel.app/): every component, and every style side by side.
+- [Storybook](https://adire-ui-storybook.vercel.app/): every component, and every style side by side.
 
 ## Works with
 
