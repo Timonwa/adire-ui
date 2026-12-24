@@ -3,6 +3,22 @@ title: "DataTable"
 description: "Rows of data in a real table, with sorting, selection, paging, a search and filter toolbar, and loading and empty states."
 ---
 
+```tsx preview
+import { DataTable } from "@/ui/components/data-table";
+import { columns, patterns } from "./patterns";
+
+export default function PatternsTable() {
+  return (
+    <DataTable
+      caption="Patterns for sale"
+      columns={columns}
+      rows={patterns}
+      rowKey={(pattern) => pattern.id}
+    />
+  );
+}
+```
+
 ## Install
 
 <Install />
@@ -18,46 +34,50 @@ import { DataTable, type DataColumn } from "@/ui/components/data-table";
 Describe each column once, then pass the columns and your rows. A column says what its header reads and what each cell shows, and `rowKey` gives each row a stable id:
 
 ```tsx
-type Palette = {
+type Pattern = {
   id: string;
   name: string;
-  author: string;
-  installs: number;
-  status: "published" | "draft" | "archived";
+  dyer: string;
+  market: "Abeokuta" | "Ibadan" | "Lagos";
+  price: number;
 };
 
-const columns: DataColumn<Palette>[] = [
+const naira = new Intl.NumberFormat("en-NG", {
+  style: "currency",
+  currency: "NGN",
+  maximumFractionDigits: 0,
+});
+
+const columns: DataColumn<Pattern>[] = [
   {
     id: "name",
-    header: "Palette",
-    cell: (palette) => palette.name,
+    header: "Pattern",
+    cell: (pattern) => pattern.name,
     rowHeader: true,
   },
-  { id: "author", header: "Author", cell: (palette) => palette.author },
+  { id: "dyer", header: "Dyer", cell: (pattern) => pattern.dyer },
+  { id: "market", header: "Market", cell: (pattern) => pattern.market },
   {
-    id: "installs",
-    header: "Installs",
-    cell: (palette) => palette.installs.toLocaleString(),
+    id: "price",
+    header: "Price",
+    cell: (pattern) => naira.format(pattern.price),
     align: "end",
-  },
-  {
-    id: "status",
-    header: "Status",
-    cell: (palette) => palette.status,
   },
 ];
 
 <DataTable
-  caption="Recent palettes"
+  caption="Patterns for sale"
   columns={columns}
-  rows={palettes}
-  rowKey={(palette) => palette.id}
+  rows={patterns}
+  rowKey={(pattern) => pattern.id}
 />;
 ```
 
-The examples on this page import these `columns` and `palettes`, with the `Palette` type, from a `palettes` file beside them.
+`cell` returns what a cell shows, already formatted. `align: "end"` lines numbers up at the end of the cell. `rowHeader: true` makes that column's cell name its row for screen readers, so mark the column that identifies the row, such as a name.
 
 `caption` is required. It's the table's name for screen readers, and stays hidden unless you set `showCaption`.
+
+The examples on this page import these `columns` and `patterns`, with the `Pattern` type, from a `patterns` file beside them.
 
 ## When to use it
 
@@ -67,42 +87,36 @@ The examples on this page import these `columns` and `palettes`, with the `Palet
 
 ## Examples
 
-### Define your columns
+### Keep values on one line
 
-`cell` returns what a cell shows, already formatted. `align: "end"` lines numbers up at the end of the cell. `rowHeader: true` makes that column's cell name its row for screen readers, so mark the column that identifies the row, such as a name.
-
-Text wraps, so a long sentence never pushes the table sideways. Set `nowrap` on a column whose values must stay on one line, such as codes, dates and amounts. `width` fixes a column's width, such as `"16rem"` or `"20%"`, and a width on any column keeps every column still as the reader pages through, instead of resizing to each page's contents:
+Text in a cell wraps, so a long value never pushes the table sideways. Set `nowrap` on a column whose values must stay whole, such as names, dates and amounts. Here each dyer's name stays on one line while the notes wrap:
 
 ```tsx preview
 import { DataTable, type DataColumn } from "@/ui/components/data-table";
-import { columns, palettes, type Palette } from "./palettes";
+import { columns, patterns, type Pattern } from "./patterns";
 
-const withNotes: DataColumn<Palette>[] = [
-  ...columns,
+const withNotes: DataColumn<Pattern>[] = [
+  ...columns
+    .filter((column) => column.id !== "price")
+    .map((column) =>
+      column.id === "dyer" ? { ...column, nowrap: true } : column,
+    ),
   {
     id: "note",
     header: "Note",
-    cell: (palette) =>
-      `Left at the market stall for ${palette.author}, no signature needed.`,
-    width: "16rem",
-  },
-  {
-    id: "code",
-    header: "Code",
-    cell: (palette) => `ADR-${palette.name.toUpperCase().replace(/\s+/g, "-")}`,
-    nowrap: true,
+    cell: (pattern) =>
+      `Collect it from the ${pattern.market} stall any morning before market day.`,
   },
 ];
 
-export default function Columns() {
+export default function NoWrap() {
   return (
-    <div className="max-w-2xl">
+    <div className="w-full max-w-xl">
       <DataTable
-        caption="Recent palettes"
+        caption="Patterns for sale"
         columns={withNotes}
-        rows={palettes}
-        rowKey={(palette) => palette.id}
-        rowsPerPage={2}
+        rows={patterns}
+        rowKey={(pattern) => pattern.id}
       />
     </div>
   );
@@ -120,34 +134,33 @@ import {
   type DataColumn,
   type DataTableSort,
 } from "@/ui/components/data-table";
-import { columns, palettes, type Palette } from "./palettes";
+import { columns, patterns, type Pattern } from "./patterns";
 
-const sortableColumns: DataColumn<Palette>[] = columns.map((column) =>
-  column.id === "status" ? column : { ...column, sortable: true },
+const sortableColumns: DataColumn<Pattern>[] = columns.map((column) =>
+  column.id === "market" ? column : { ...column, sortable: true },
 );
 
-function sortPalettes(rows: Palette[], sort: DataTableSort | undefined) {
+function sortPatterns(rows: Pattern[], sort: DataTableSort | undefined) {
   if (!sort) return rows;
   const factor = sort.direction === "asc" ? 1 : -1;
   return [...rows].sort((a, b) => {
-    if (sort.columnId === "installs") return (a.installs - b.installs) * factor;
-    if (sort.columnId === "author")
-      return a.author.localeCompare(b.author) * factor;
+    if (sort.columnId === "price") return (a.price - b.price) * factor;
+    if (sort.columnId === "dyer") return a.dyer.localeCompare(b.dyer) * factor;
     return a.name.localeCompare(b.name) * factor;
   });
 }
 
 export default function Sorting() {
   const [sort, setSort] = useState<DataTableSort | undefined>({
-    columnId: "installs",
+    columnId: "price",
     direction: "desc",
   });
   return (
     <DataTable
-      caption="Recent palettes"
+      caption="Patterns for sale"
       columns={sortableColumns}
-      rows={sortPalettes(palettes, sort)}
-      rowKey={(palette) => palette.id}
+      rows={sortPatterns(patterns, sort)}
+      rowKey={(pattern) => pattern.id}
       sort={sort}
       onSortChange={setSort}
     />
@@ -157,62 +170,59 @@ export default function Sorting() {
 
 ### Select rows
 
-Pass `selectedIds`, `onSelectionChange` and `rowLabel` together to add a checkbox to each row, and one in the header that selects them all. `rowLabel` names each checkbox, such as "Select Indigo Wax", so a screen reader can tell them apart.
-
-`disableSelection` returns the reason a row can't be selected, or nothing when it can. That row keeps its checkbox, disabled and named with the reason, and select all skips it. Here the archived palette can't be selected:
+Pass `selectedIds`, `onSelectionChange` and `rowLabel` together to add a checkbox to each row, and one in the header that selects them all. `rowLabel` names each checkbox, such as "Select Olokun", so a screen reader can tell them apart.
 
 ```tsx preview
 import { useState } from "react";
 import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
+import { columns, patterns } from "./patterns";
 
 export default function Selection() {
   const [selectedIds, setSelectedIds] = useState<string[]>(["2"]);
   return (
     <DataTable
-      caption="Recent palettes"
+      caption="Patterns for sale"
       columns={columns}
-      rows={palettes}
-      rowKey={(palette) => palette.id}
+      rows={patterns}
+      rowKey={(pattern) => pattern.id}
       selectedIds={selectedIds}
       onSelectionChange={setSelectedIds}
-      rowLabel={(palette) => `Select ${palette.name}`}
-      disableSelection={(palette) =>
-        palette.status === "archived"
-          ? "Archived palettes can't be selected"
-          : undefined
-      }
+      rowLabel={(pattern) => `Select ${pattern.name}`}
     />
   );
 }
 ```
 
+`disableSelection` returns the reason a row can't be selected, or nothing when it can. That row keeps its checkbox, disabled and named with the reason, and select all skips it.
+
 ### Act on a row
 
-`rowActions` adds a column of controls at the end of each row. DataTable adds the column and its hidden header, and you choose the controls. Name each control after its row, such as "Edit Indigo Wax", so a screen reader doesn't hear a list of identical "Edit" buttons.
-
-`rowHref` makes each row open a page. The row's header cell holds a real link that covers the whole row, so opening it in a new tab and copying the link both work. The controls from `rowActions` stay clickable on their own:
+`rowActions` adds a column of controls at the end of each row. DataTable adds the column and its hidden header, and you choose the controls. Keep the visible words short. Name each control after its row in `aria-label`, such as "Edit Olokun", so a screen reader doesn't hear a list of identical "Edit" buttons.
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
 import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
+import { columns, patterns } from "./patterns";
 
-export default function RowActionsAndLinks() {
+export default function RowActions() {
   return (
     <DataTable
-      caption="Recent palettes"
+      caption="Patterns for sale"
       columns={columns}
-      rows={palettes}
-      rowKey={(palette) => palette.id}
-      rowHref={(palette) => `#palette-${palette.id}`}
-      rowActions={(palette) => (
+      rows={patterns}
+      rowKey={(pattern) => pattern.id}
+      rowActions={(pattern) => (
         <>
-          <Button size="xs" variant="soft">
-            {`Edit ${palette.name}`}
+          <Button size="xs" variant="soft" aria-label={`Edit ${pattern.name}`}>
+            Edit
           </Button>
-          <Button size="xs" variant="ghost" tone="danger">
-            {`Archive ${palette.name}`}
+          <Button
+            size="xs"
+            variant="ghost"
+            tone="danger"
+            aria-label={`Remove ${pattern.name}`}
+          >
+            Remove
           </Button>
         </>
       )}
@@ -221,9 +231,30 @@ export default function RowActionsAndLinks() {
 }
 ```
 
-### Add search, filters and sort controls
+### Open a page from a row
 
-Pass `list`, the result of `useListControls`, and the table adds a toolbar with a search box, one button for filters and sort, chips for the filters in use, and paging. All of them read and write the same list state. Read `list.params` (`search`, `filters`, `sortBy`, `sortOrder`, `page` and `limit`) to fetch or filter your rows:
+`rowHref` makes each row open a page. The row's header cell holds a real link that covers the whole row. Opening it in a new tab and copying the link both work. Controls from `rowActions` stay clickable on their own.
+
+```tsx preview
+import { DataTable } from "@/ui/components/data-table";
+import { columns, patterns } from "./patterns";
+
+export default function RowLinks() {
+  return (
+    <DataTable
+      caption="Patterns for sale"
+      columns={columns}
+      rows={patterns}
+      rowKey={(pattern) => pattern.id}
+      rowHref={(pattern) => `#pattern-${pattern.id}`}
+    />
+  );
+}
+```
+
+### Search and filter rows
+
+Pass `list`, the result of `useListControls`, and the table adds a toolbar and paging. The toolbar holds a search box, one button for filters and sort, and chips for the filters in use. All of them read and write the same list state. Read `list.params` (`search`, `filters`, `sortBy`, `sortOrder`, `page` and `limit`) to fetch or filter your rows. Here the reader can search by pattern and filter by market:
 
 ```tsx preview
 import { DataTable } from "@/ui/components/data-table";
@@ -231,65 +262,62 @@ import {
   getFilterValues,
   useListControls,
 } from "@/ui/components/list-controls-shared";
-import { columns, palettes } from "./palettes";
+import { columns, patterns } from "./patterns";
 
-const STATUS_OPTIONS = [
-  { value: "published", label: "Published" },
-  { value: "draft", label: "Draft" },
-  { value: "archived", label: "Archived" },
+const MARKETS = [
+  { value: "Abeokuta", label: "Abeokuta" },
+  { value: "Ibadan", label: "Ibadan" },
+  { value: "Lagos", label: "Lagos" },
 ];
 
-export default function ListToolbar() {
+export default function SearchAndFilter() {
   const list = useListControls({
-    search: { label: "Search palettes", placeholder: "Search by name" },
+    search: { label: "Search patterns", placeholder: "Search by pattern" },
     filters: [
-      {
-        key: "status",
-        label: "Status",
-        options: STATUS_OPTIONS,
-        multiple: true,
-      },
+      { key: "market", label: "Market", options: MARKETS, multiple: true },
     ],
     sortOptions: [
-      { value: "name", label: "Name" },
-      { value: "installs", label: "Installs" },
+      { value: "name", label: "Pattern" },
+      { value: "price", label: "Price" },
     ],
     defaultSortBy: "name",
-    pageSize: 2,
+    pageSize: 4,
   });
 
   // Stands in for your fetch: your server would filter, sort and page the rows.
   const { search, filters, sortBy, sortOrder, page, limit } = list.params;
-  const statuses = getFilterValues(filters, "status");
-  const matched = palettes.filter(
-    (palette) =>
-      palette.name.toLowerCase().includes(search.toLowerCase()) &&
-      (statuses.length === 0 || statuses.includes(palette.status)),
+  const markets = getFilterValues(filters, "market");
+  const matched = patterns.filter(
+    (pattern) =>
+      pattern.name.toLowerCase().includes(search.toLowerCase()) &&
+      (markets.length === 0 || markets.includes(pattern.market)),
   );
   const factor = sortOrder === "asc" ? 1 : -1;
   const sorted = matched.sort((a, b) =>
-    sortBy === "installs"
-      ? (a.installs - b.installs) * factor
+    sortBy === "price"
+      ? (a.price - b.price) * factor
       : a.name.localeCompare(b.name) * factor,
   );
 
   return (
     <DataTable
       list={list}
-      title="Palettes"
-      caption="Palettes"
+      title="Patterns"
+      caption="Patterns for sale"
       columns={columns}
       rows={sorted.slice((page - 1) * limit, page * limit)}
       totalRows={matched.length}
-      rowKey={(palette) => palette.id}
+      rowKey={(pattern) => pattern.id}
     />
   );
 }
 ```
 
-`useListControls` is in `@/ui/components/list-controls-shared`, which installs with DataTable.
+`useListControls` is in `@/ui/components/list-controls-shared`, which installs with DataTable. Pass `false` to `toolbar`, `chips` or `footer` to leave that part out.
 
-To choose which controls show and in what order, pass `toolbar` a `DataTableToolbar` holding the parts you want:
+### Choose the toolbar's controls
+
+To choose which controls show and in what order, pass `toolbar` a `DataTableToolbar` holding the parts you want. Here the market filter gets its own button, and sort stays behind a Sort button:
 
 ```tsx preview
 import {
@@ -303,61 +331,55 @@ import {
   getFilterValues,
   useListControls,
 } from "@/ui/components/list-controls-shared";
-import { columns, palettes } from "./palettes";
+import { columns, patterns } from "./patterns";
 
-const STATUS_OPTIONS = [
-  { value: "published", label: "Published" },
-  { value: "draft", label: "Draft" },
-  { value: "archived", label: "Archived" },
+const MARKETS = [
+  { value: "Abeokuta", label: "Abeokuta" },
+  { value: "Ibadan", label: "Ibadan" },
+  { value: "Lagos", label: "Lagos" },
 ];
 
 export default function YourOwnToolbar() {
   const list = useListControls({
-    search: { label: "Search palettes", placeholder: "Search by name" },
+    search: { label: "Search patterns", placeholder: "Search by pattern" },
     filters: [
-      {
-        key: "status",
-        label: "Status",
-        options: STATUS_OPTIONS,
-        multiple: true,
-      },
+      { key: "market", label: "Market", options: MARKETS, multiple: true },
     ],
     sortOptions: [
-      { value: "name", label: "Name" },
-      { value: "installs", label: "Installs" },
+      { value: "name", label: "Pattern" },
+      { value: "price", label: "Price" },
     ],
     defaultSortBy: "name",
-    pageSize: 2,
+    pageSize: 4,
   });
 
   // Stands in for your fetch: your server would filter, sort and page the rows.
   const { search, filters, sortBy, sortOrder, page, limit } = list.params;
-  const statuses = getFilterValues(filters, "status");
-  const matched = palettes.filter(
-    (palette) =>
-      palette.name.toLowerCase().includes(search.toLowerCase()) &&
-      (statuses.length === 0 || statuses.includes(palette.status)),
+  const markets = getFilterValues(filters, "market");
+  const matched = patterns.filter(
+    (pattern) =>
+      pattern.name.toLowerCase().includes(search.toLowerCase()) &&
+      (markets.length === 0 || markets.includes(pattern.market)),
   );
   const factor = sortOrder === "asc" ? 1 : -1;
   const sorted = matched.sort((a, b) =>
-    sortBy === "installs"
-      ? (a.installs - b.installs) * factor
+    sortBy === "price"
+      ? (a.price - b.price) * factor
       : a.name.localeCompare(b.name) * factor,
   );
 
   return (
     <DataTable
       list={list}
-      title="Palettes"
-      caption="Palettes"
+      caption="Patterns for sale"
       columns={columns}
       rows={sorted.slice((page - 1) * limit, page * limit)}
       totalRows={matched.length}
-      rowKey={(palette) => palette.id}
+      rowKey={(pattern) => pattern.id}
       toolbar={
-        <DataTableToolbar list={list} title="Palettes">
+        <DataTableToolbar list={list} title="Patterns">
           <DataTableSearch list={list} />
-          <DataTableFilter list={list} filter="status" />
+          <DataTableFilter list={list} filter="market" />
           <DataTableSortMenu list={list} />
         </DataTableToolbar>
       }
@@ -366,202 +388,158 @@ export default function YourOwnToolbar() {
 }
 ```
 
-Pass `false` to `toolbar`, `chips` or `footer` to leave that part out:
-
-```tsx
-<DataTable
-  list={list}
-  caption="Palettes"
-  columns={columns}
-  rows={palettes}
-  totalRows={palettes.length}
-  rowKey={(palette) => palette.id}
-  toolbar={false}
-  footer={false}
-/>
-```
-
-### Page through rows
+### Set how many rows a page shows
 
 The table pages its rows, 10 to a page, with a line saying which rows show and controls to move between pages. `rowsPerPage` changes how many a page holds, and `rowsPerPageOptions` adds a control that lets the reader choose. Changing it returns to page one.
 
 ```tsx preview
 import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
+import { columns, patterns } from "./patterns";
 
-export default function Paginated() {
+export default function RowsPerPage() {
   return (
     <DataTable
-      caption="Recent palettes"
+      caption="Patterns for sale"
       columns={columns}
-      rows={palettes}
-      rowKey={(palette) => palette.id}
+      rows={patterns}
+      rowKey={(pattern) => pattern.id}
       rowsPerPage={2}
-      rowsPerPageOptions={[1, 2, 4]}
+      rowsPerPageOptions={[2, 4, 6]}
     />
   );
 }
 ```
+
+### Page on your server
 
 When your server pages the data, pass only the current page's rows, with `page`, `totalRows` and `onPageChange`. The table stops splitting the rows itself and reports the page the reader asks for:
 
 ```tsx preview
 import { useState } from "react";
 import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
+import { columns, patterns } from "./patterns";
 
 const ROWS_PER_PAGE = 2;
 
 export default function ServerPaged() {
   const [page, setPage] = useState(1);
   // Stands in for your server, which returns one page of rows.
-  const rows = palettes.slice((page - 1) * ROWS_PER_PAGE, page * ROWS_PER_PAGE);
+  const rows = patterns.slice((page - 1) * ROWS_PER_PAGE, page * ROWS_PER_PAGE);
   return (
     <DataTable
-      caption="Recent palettes"
+      caption="Patterns for sale"
       columns={columns}
       rows={rows}
-      rowKey={(palette) => palette.id}
+      rowKey={(pattern) => pattern.id}
       page={page}
       rowsPerPage={ROWS_PER_PAGE}
-      totalRows={palettes.length}
+      totalRows={patterns.length}
       onPageChange={setPage}
     />
   );
 }
 ```
 
-If your API reports whether another page exists but not a total, pass `hasNextPage` instead of `totalRows`. The table shows Previous and Next without page numbers:
+If your API reports whether another page exists but not a total, pass `hasNextPage` instead of `totalRows`. The table shows Previous and Next without page numbers.
 
-```tsx
-<DataTable
-  caption="Recent palettes"
-  columns={columns}
-  rows={rows}
-  rowKey={(palette) => palette.id}
-  page={page}
-  rowsPerPage={ROWS_PER_PAGE}
-  hasNextPage={page * ROWS_PER_PAGE < palettes.length}
-  onPageChange={setPage}
-/>
-```
+### Show that rows are loading
 
-### Show loading and empty states
-
-Each state fits a different moment:
-
-- **`loading`** shows a spinner in place of the table, for the first fetch when there are no rows to show yet.
-- **`DataTableSkeleton`** draws the table's shape at the same widths and spacing, for a Suspense fallback or a first fetch. Nothing moves when the real rows arrive.
-- **`busy`** keeps the current rows on screen, dimmed and inert, while new ones load, such as after a page change or a new filter. The table doesn't flash empty between pages.
-- **No rows** shows an empty state instead of an empty table. `emptyLabel` and `emptyDescriptionLabel` change its words, and `empty` replaces the whole panel with your own.
-
-The example shows each one, in that order:
+`loading` shows a spinner in place of the rows, for the first fetch, when there's nothing to show yet. For a later fetch, such as a page change or a new filter, set `busy` instead. It keeps the current rows on screen, dimmed and inert, so the table doesn't flash empty.
 
 ```tsx preview
-import { DataTable, DataTableSkeleton } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
+import { DataTable } from "@/ui/components/data-table";
+import { columns } from "./patterns";
 
-export default function LoadingAndEmpty() {
+export default function Loading() {
+  return (
+    <DataTable
+      caption="Patterns for sale"
+      columns={columns}
+      rows={[]}
+      rowKey={(pattern) => pattern.id}
+      loading
+    />
+  );
+}
+```
+
+### Show a message when there are no rows
+
+With no rows, the table shows an empty state instead of an empty table. `emptyLabel` and `emptyDescriptionLabel` change its words, and `empty` replaces the whole panel with your own.
+
+```tsx preview
+import { DataTable } from "@/ui/components/data-table";
+import { columns } from "./patterns";
+
+export default function Empty() {
+  return (
+    <DataTable
+      caption="Patterns for sale"
+      columns={columns}
+      rows={[]}
+      rowKey={(pattern) => pattern.id}
+      emptyLabel="No patterns for sale"
+      emptyDescriptionLabel="Patterns appear here once a dyer lists one."
+    />
+  );
+}
+```
+
+### Fit more rows on screen
+
+`size` sets the cell padding and text size, from `xs` to `3xl`. A smaller size fits more rows on screen. The example shows `xs`, `md` (the default) and `xl`, each named in its visible caption:
+
+```tsx preview
+import { DataTable } from "@/ui/components/data-table";
+import { columns, patterns } from "./patterns";
+
+const SIZES = ["xs", "md", "xl"] as const;
+
+export default function Sizes() {
   return (
     <div className="grid w-full gap-8">
-      <DataTable
-        caption="Loading"
-        showCaption
-        columns={columns}
-        rows={[]}
-        rowKey={(palette) => palette.id}
-        loading
-      />
-      <DataTableSkeleton columns={columns} rows={2} />
-      <DataTable
-        caption="Busy"
-        showCaption
-        columns={columns}
-        rows={palettes.slice(0, 2)}
-        rowKey={(palette) => palette.id}
-        busy
-      />
-      <DataTable
-        caption="Empty"
-        showCaption
-        columns={columns}
-        rows={[]}
-        rowKey={(palette) => palette.id}
-        emptyLabel="No palettes yet"
-        emptyDescriptionLabel="Palettes appear here once the first cloth is dyed."
-      />
+      {SIZES.map((size) => (
+        <DataTable
+          key={size}
+          caption={`Size ${size}`}
+          showCaption
+          columns={columns}
+          rows={patterns.slice(0, 2)}
+          rowKey={(pattern) => pattern.id}
+          size={size}
+          rowsPerPage={2}
+        />
+      ))}
     </div>
   );
 }
 ```
 
-### Change how it looks
+### Choose which lines it draws
 
-These props set the table's look:
-
-- **`size`** sets the cell padding and text size, from `xs` to `3xl`. A smaller size fits more rows on screen.
-- **`borders`** sets which lines the table draws: `none`, `rows` (the default) or `all`.
-- **`radius`** rounds the table's outer corners, using your theme's corner steps.
-- **`striped`** tints every other row, which helps the eye follow a wide row.
-- **`headerFilled`** and **`footerFilled`** tint the header and footer rows. A column's `footer` returns what its cell in the footer shows, such as a total, from the rows on screen.
-- **`showCaption`** shows the caption above the table. Leave it hidden when a heading on the page already names the table.
-
-Each table in the example names its settings in its visible caption:
+`borders` sets the lines between cells: `none`, `rows` (the default) or `all`. The header keeps its line at every setting.
 
 ```tsx preview
-import { DataTable, type DataColumn } from "@/ui/components/data-table";
-import { columns, palettes, type Palette } from "./palettes";
+import { DataTable } from "@/ui/components/data-table";
+import { columns, patterns } from "./patterns";
 
-const FOOTERS: Partial<Record<string, (rows: Palette[]) => string>> = {
-  name: (rows) => `${rows.length} palettes`,
-  installs: (rows) =>
-    rows.reduce((sum, row) => sum + row.installs, 0).toLocaleString(),
-};
+const BORDERS = ["none", "rows", "all"] as const;
 
-const withTotals: DataColumn<Palette>[] = columns.map((column) => ({
-  ...column,
-  footer: FOOTERS[column.id],
-}));
-
-export default function Looks() {
+export default function Borders() {
   return (
     <div className="grid w-full gap-8">
-      <DataTable
-        caption="Size xs, no borders"
-        showCaption
-        columns={columns}
-        rows={palettes.slice(0, 2)}
-        rowKey={(palette) => palette.id}
-        size="xs"
-        borders="none"
-      />
-      <DataTable
-        caption="Size xl, all borders, radius 2xl"
-        showCaption
-        columns={columns}
-        rows={palettes.slice(0, 2)}
-        rowKey={(palette) => palette.id}
-        size="xl"
-        borders="all"
-        radius="2xl"
-      />
-      <DataTable
-        caption="Striped"
-        showCaption
-        columns={columns}
-        rows={palettes}
-        rowKey={(palette) => palette.id}
-        striped
-      />
-      <DataTable
-        caption="Totals in a filled header and footer"
-        showCaption
-        columns={withTotals}
-        rows={palettes}
-        rowKey={(palette) => palette.id}
-        headerFilled
-        footerFilled
-      />
+      {BORDERS.map((borders) => (
+        <DataTable
+          key={borders}
+          caption={`Borders ${borders}`}
+          showCaption
+          columns={columns}
+          rows={patterns.slice(0, 2)}
+          rowKey={(pattern) => pattern.id}
+          borders={borders}
+          rowsPerPage={2}
+        />
+      ))}
     </div>
   );
 }
@@ -573,19 +551,15 @@ export default function Looks() {
 
 ```tsx preview
 import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
-
-const manyPalettes = [...palettes, ...palettes, ...palettes].map(
-  (palette, index) => ({ ...palette, id: `${palette.id}-${index}` }),
-);
+import { columns, patterns } from "./patterns";
 
 export default function StickyHeader() {
   return (
     <DataTable
-      caption="Recent palettes"
+      caption="Patterns for sale"
       columns={columns}
-      rows={manyPalettes}
-      rowKey={(palette) => palette.id}
+      rows={patterns}
+      rowKey={(pattern) => pattern.id}
       stickyHeader
       maxHeight="12rem"
     />
@@ -595,25 +569,51 @@ export default function StickyHeader() {
 
 ### Fit a narrow screen
 
-A table wider than its container scrolls sideways inside its own area, which a keyboard can reach and scroll. When every column has a width, the table never shrinks below their total, so cells don't overlap on a phone:
+A table wider than its container scrolls sideways inside its own area, which a keyboard can reach and scroll. `width` fixes a column's width, such as `"10rem"`. When every column has one, the table never shrinks below their total, so cells don't overlap on a phone:
 
 ```tsx preview
 import { DataTable, type DataColumn } from "@/ui/components/data-table";
-import { columns, palettes, type Palette } from "./palettes";
+import { columns, patterns, type Pattern } from "./patterns";
 
-const wideColumns: DataColumn<Palette>[] = columns.map((column) => ({
+const wideColumns: DataColumn<Pattern>[] = columns.map((column) => ({
   ...column,
-  width: "12rem",
+  width: "10rem",
 }));
 
 export default function NarrowScreen() {
   return (
-    <div className="w-96">
+    <div className="w-full max-w-96">
       <DataTable
-        caption="Recent palettes"
+        caption="Patterns for sale"
         columns={wideColumns}
-        rows={palettes}
-        rowKey={(palette) => palette.id}
+        rows={patterns}
+        rowKey={(pattern) => pattern.id}
+      />
+    </div>
+  );
+}
+```
+
+### Read right to left
+
+Inside `dir="rtl"`, the columns run from right to left and `align: "end"` puts the prices at the left edge. The paging arrows point the other way. Set `dir` on your page's `<html>`, or on any element around the table.
+
+The line saying which rows show is English, so a right-to-left page passes its own words through `rangeLabel`. This example leaves it out with `false`:
+
+```tsx preview
+import { DataTable } from "@/ui/components/data-table";
+import { columns, patterns } from "./patterns";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" className="w-full">
+      <DataTable
+        caption="Patterns for sale"
+        columns={columns}
+        rows={patterns}
+        rowKey={(pattern) => pattern.id}
+        rowsPerPage={4}
+        rangeLabel={false}
       />
     </div>
   );
@@ -633,10 +633,10 @@ DataTable handles these for you:
 
 Your part:
 
-- Write a `caption` that says what the rows are, such as "Recent palettes".
+- Write a `caption` that says what the rows are, such as "Patterns for sale".
 - Mark the column that names each row with `rowHeader: true`.
 - Name each row's controls and checkbox after the row, through `rowLabel` and the controls you pass to `rowActions`.
-- Don't show meaning by color alone in a cell. Write the word, as the Status column does.
+- Don't show meaning by color alone in a cell. Write the word, as the Market column does.
 
 ### Keyboard
 
@@ -653,22 +653,15 @@ Every control in the table is a native button, checkbox or link, so the browser'
 
 `className` styles the frame around the table and its paging bar, so a background or shadow covers both. `tableClassName` styles the `<table>` alone:
 
-```tsx preview
-import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
-
-export default function CustomClasses() {
-  return (
-    <DataTable
-      caption="Recent palettes"
-      columns={columns}
-      rows={palettes}
-      rowKey={(palette) => palette.id}
-      className="shadow-md"
-      tableClassName="tabular-nums"
-    />
-  );
-}
+```tsx
+<DataTable
+  caption="Patterns for sale"
+  columns={columns}
+  rows={patterns}
+  rowKey={(pattern) => pattern.id}
+  className="shadow-md"
+  tableClassName="tabular-nums"
+/>
 ```
 
 To change every table, target its slots in your `overrides.css`, which loads after Adire's CSS:

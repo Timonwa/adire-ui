@@ -3,6 +3,14 @@ title: "Button"
 description: "Starts an action, or with an href, goes to a page while looking like a button."
 ---
 
+```tsx preview
+import { Button } from "@/ui/base/button";
+
+export default function DyeTheCloth() {
+  return <Button>Dye the cloth</Button>;
+}
+```
+
 ## Install
 
 <Install />
@@ -65,9 +73,9 @@ export default function Tones() {
       <Button tone="primary">Primary</Button>
       <Button tone="secondary">Secondary</Button>
       <Button tone="neutral">Neutral</Button>
-      <Button tone="success">Confirm the order</Button>
-      <Button tone="warning">Pause the vat</Button>
-      <Button tone="danger">Delete the pattern</Button>
+      <Button tone="success">Success</Button>
+      <Button tone="warning">Warning</Button>
+      <Button tone="danger">Danger</Button>
       <Button tone="info">Info</Button>
     </>
   );
@@ -76,7 +84,7 @@ export default function Tones() {
 
 ### Match the fields beside it
 
-`size` sets the height, padding and text size together. Buttons and fields share the same size steps, so a button beside an input at the same `size` lines up with it.
+`size` sets the height, padding and text size together, from `xs` to `3xl`. Buttons and fields share the same size steps, so a button beside an input at the same `size` lines up with it.
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
@@ -89,10 +97,14 @@ export default function Sizes() {
       <Button size="md">md</Button>
       <Button size="lg">lg</Button>
       <Button size="xl">xl</Button>
+      <Button size="2xl">2xl</Button>
+      <Button size="3xl">3xl</Button>
     </>
   );
 }
 ```
+
+### Round the corners
 
 `radius` sets the corners. It defaults to `md`, the step fields use, and every step follows your theme's `--radius`.
 
@@ -103,9 +115,13 @@ export default function Radii() {
   return (
     <>
       <Button radius="none">none</Button>
+      <Button radius="xs">xs</Button>
       <Button radius="sm">sm</Button>
       <Button radius="md">md</Button>
       <Button radius="lg">lg</Button>
+      <Button radius="xl">xl</Button>
+      <Button radius="2xl">2xl</Button>
+      <Button radius="3xl">3xl</Button>
       <Button radius="full">full</Button>
     </>
   );
@@ -138,7 +154,7 @@ export default function Icons() {
 
 ### Show that work is in progress
 
-`loading` shows a spinner in place of the start icon, so the button keeps its width. The button stays focusable and ignores clicks until loading ends, so the action can't run twice.
+`loading` shows a spinner in place of the start icon, so the button keeps its width. The button stays focusable and ignores clicks until loading ends, so the action can't run twice. To turn a button off while nothing is running, use `disabled`, which also takes it out of the Tab order.
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
@@ -181,64 +197,19 @@ export default function SubmitAForm() {
 
 Set `type="submit"` on the button, because Button defaults to `type="button"`, which doesn't submit.
 
-### Turn it off
-
-`disabled` dims the button, removes it from the Tab order and ignores clicks. Use it when the action isn't available, such as Save on a form with nothing changed. While work is running, use `loading` instead, so keyboard focus stays on the button.
-
-```tsx preview
-import { Button } from "@/ui/base/button";
-
-export default function Disabled() {
-  return <Button disabled>Save the pattern</Button>;
-}
-```
-
 ### Make it a link
 
-`href` renders a link instead of a button. On its own it's a plain `<a>`, which loads the new page in full. To navigate through your router, set your router's link once with `LinkProvider`, as [Connect your router](/docs/guides/connect-your-router) shows, and every Button with `href` uses it.
+`href` renders a link instead of a button. On its own it's a plain `<a>`, which loads the new page in full. To navigate through your router, set your router's link once with `LinkProvider`, as [Connect your router](/docs/guides/connect-your-router) shows, and every Button with `href` uses it. `linkAs` replaces that link for one button, such as `linkAs="a"` for a download.
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
 
 export default function AsLink() {
   return (
-    <Button href="/patterns" variant="outline">
+    <Button href="#" variant="outline">
       See the patterns
     </Button>
   );
-}
-```
-
-`linkAs` replaces the router's link for one button. A download needs `linkAs="a"`, so the browser downloads the file instead of the router opening it as a page:
-
-```tsx preview
-import { Download } from "lucide-react";
-import { Button } from "@/ui/base/button";
-
-export default function DownloadLink() {
-  return (
-    <Button
-      href="/patterns.pdf"
-      linkAs="a"
-      download
-      variant="soft"
-      start={<Download aria-hidden />}
-    >
-      Download the patterns
-    </Button>
-  );
-}
-```
-
-### Fill the width
-
-`fullWidth` stretches the button across its container, as at the bottom of a form on a phone.
-
-```tsx preview
-import { Button } from "@/ui/base/button";
-
-export default function FullWidth() {
-  return <Button fullWidth>Dye the cloth</Button>;
 }
 ```
 
@@ -255,6 +226,30 @@ export default function FileInputLabel() {
       Upload a swatch
       <input type="file" className="sr-only" />
     </label>
+  );
+}
+```
+
+### Read right to left
+
+Inside `dir="rtl"`, `start` puts its icon on the right and `end` on the left. Button doesn't flip the icons themselves, so give an icon that points a direction `rtl:-scale-x-100`:
+
+```tsx preview
+import { ChevronRight, Plus } from "lucide-react";
+import { Button } from "@/ui/base/button";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" className="flex flex-wrap gap-3">
+      <Button start={<Plus aria-hidden />}>نقش جديد</Button>
+      <Button
+        variant="outline"
+        tone="neutral"
+        end={<ChevronRight aria-hidden className="rtl:-scale-x-100" />}
+      >
+        متابعة
+      </Button>
+    </div>
   );
 }
 ```
@@ -288,12 +283,8 @@ The keys a button responds to come from the browser:
 
 `className` adds your classes after Button's own, and yours win where they clash, so `px-8` replaces the size's padding:
 
-```tsx preview
-import { Button } from "@/ui/base/button";
-
-export default function CustomClasses() {
-  return <Button className="px-8 tracking-wide uppercase">Start dyeing</Button>;
-}
+```tsx
+<Button className="px-8 tracking-wide uppercase">Start dyeing</Button>
 ```
 
 To change every button, target its slot in your `overrides.css`, which loads after Adire's CSS:
