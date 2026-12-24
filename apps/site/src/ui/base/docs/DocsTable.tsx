@@ -24,7 +24,7 @@ export function DocsTableHead({
 }: ComponentProps<"thead">) {
   return (
     <thead
-      className={cn("bg-bg-subtle text-xs text-muted", className)}
+      className={cn("bg-bg-inset text-xs text-muted", className)}
       {...props}
     />
   );

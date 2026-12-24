@@ -29,7 +29,7 @@ export async function Example({ id, code, title }: ExampleProps) {
       <Tabs
         label={name}
         size="xs"
-        listClassName="bg-bg-subtle px-1"
+        listClassName="bg-bg-inset px-1"
         className="[&>[data-slot=tabs-panel]]:p-0"
         actions={<CopyButton text={code} />}
         items={[

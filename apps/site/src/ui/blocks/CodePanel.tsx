@@ -83,7 +83,7 @@ export function CodeFrame({
         <div
           className={cn(
             "flex items-center justify-between border-b border-border px-4 py-1.5",
-            tone === "light" && "bg-bg-subtle",
+            tone === "light" && "bg-bg-inset",
           )}
         >
           <span className="font-mono text-xs text-muted">{title}</span>
