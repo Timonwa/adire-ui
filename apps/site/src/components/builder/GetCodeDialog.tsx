@@ -6,7 +6,14 @@ import { Button } from "@/ui/base/button";
 import { Checkbox } from "@/ui/base/checkbox";
 import { Modal } from "@/ui/components/modal";
 import { SegmentedControl } from "@/ui/components/segmented-control";
-import { THEME_PARTS, type ThemePart } from "@/lib/utils";
+import {
+  THEME_PARTS,
+  TOKEN_MODES,
+  figmaTokenFiles,
+  themeTokenSets,
+  zipFiles,
+  type ThemePart,
+} from "@/lib/utils";
 
 const RUNNERS = {
   pnpm: "pnpm dlx",
@@ -22,19 +29,21 @@ const PART_LABELS: Record<ThemePart, { title: string }> = {
   fonts: { title: "Fonts" },
 };
 
-type Output = "command" | "prompt" | "css";
+type Output = "command" | "prompt" | "css" | "figma";
 type Project = "existing" | "new";
 
 const OUTPUTS: { value: Output; label: string }[] = [
   { value: "command", label: "Command" },
   { value: "prompt", label: "Prompt" },
   { value: "css", label: "Theme CSS" },
+  { value: "figma", label: "Figma tokens" },
 ];
 
 const COPY_LABELS: Record<Output, string> = {
   command: "Copy command",
   prompt: "Copy prompt",
   css: "Copy theme",
+  figma: "Download files",
 };
 
 const isRunner = (value: string): value is Runner => value in RUNNERS;
@@ -79,7 +88,8 @@ export function GetCodeDialog({
   const file = toFileName(name);
   /* A new app and the theme file always take the whole preset; only an existing app can take
      some parts, which init lays onto the theme the app already has. */
-  const isWholePreset = output === "css" || project === "new";
+  const isWholePreset =
+    output === "css" || output === "figma" || project === "new";
   const chosen = isWholePreset ? [...THEME_PARTS] : parts;
   const isPartial = chosen.length < THEME_PARTS.length;
   const run = RUNNERS[runner];
@@ -108,6 +118,24 @@ export function GetCodeDialog({
   const titleId = useId();
   const copy = (value: string, what: "text" | "link") =>
     void navigator.clipboard.writeText(value).then(() => setCopied(what));
+  /* The same conversion as `npx adire tokens`, run on this theme file: one file per mode,
+     zipped, because a browser asks before a page saves several files at once. */
+  const download = () => {
+    const files = figmaTokenFiles(themeTokenSets(css));
+    const zip = zipFiles(
+      TOKEN_MODES.map((mode) => ({
+        path: `${file}/${mode}.tokens.json`,
+        content: `${JSON.stringify(files[mode], null, 2)}\n`,
+      })),
+    );
+    const url = URL.createObjectURL(zip);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${file}-figma-tokens.zip`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setCopied("text");
+  };
 
   return (
     <Modal
@@ -125,8 +153,8 @@ export function GetCodeDialog({
               Get code
             </h2>
             <p className="mt-1 text-sm text-muted">
-              Apply this theme with Adire&apos;s CLI, hand it to an AI tool, or
-              copy the theme file.
+              Apply this theme with Adire&apos;s CLI, hand it to an AI tool,
+              copy the theme file, or take it into Figma.
             </p>
           </div>
           <SegmentedControl
@@ -147,9 +175,15 @@ export function GetCodeDialog({
           </Button>
           <Button
             disabled={chosen.length === 0}
-            onClick={() => copy(text, "text")}
+            onClick={() =>
+              output === "figma" ? download() : copy(text, "text")
+            }
           >
-            {copied === "text" ? "Copied" : COPY_LABELS[output]}
+            {copied === "text"
+              ? output === "figma"
+                ? "Downloaded"
+                : "Copied"
+              : COPY_LABELS[output]}
           </Button>
         </div>
       }
@@ -214,11 +248,13 @@ export function GetCodeDialog({
             <span className="font-mono text-xs text-muted">
               {output === "css"
                 ? `adire/themes/${file}.css`
-                : output === "prompt"
-                  ? "Prompt"
-                  : "Terminal"}
+                : output === "figma"
+                  ? `${file}-figma-tokens.zip`
+                  : output === "prompt"
+                    ? "Prompt"
+                    : "Terminal"}
             </span>
-            {output !== "css" && (
+            {output !== "css" && output !== "figma" && (
               <div className="ms-auto">
                 <SegmentedControl
                   label="Package manager"
@@ -235,9 +271,32 @@ export function GetCodeDialog({
               </div>
             )}
           </div>
-          <pre className="px-3 py-3 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words text-heading">
-            {output === "css" ? tokens : text}
-          </pre>
+          {output === "figma" ? (
+            <div className="flex flex-col gap-3 px-3 py-3 text-sm text-text">
+              <ul className="font-mono text-heading">
+                {TOKEN_MODES.map((mode) => (
+                  <li key={mode}>
+                    {file}/{mode}.tokens.json
+                  </li>
+                ))}
+              </ul>
+              <ol className="list-decimal space-y-1 ps-5 text-muted">
+                <li>Unzip the download.</li>
+                <li>
+                  In Figma, open the Variables view and create a new, empty
+                  collection.
+                </li>
+                <li>
+                  Drag all four files into it together. Each becomes a mode:
+                  light, dark, and each in high contrast.
+                </li>
+              </ol>
+            </div>
+          ) : (
+            <pre className="px-3 py-3 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words text-heading">
+              {output === "css" ? tokens : text}
+            </pre>
+          )}
         </div>
         {chosen.length === 0 && (
           <p className="text-sm text-danger-text">

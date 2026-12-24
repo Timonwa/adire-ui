@@ -24,7 +24,11 @@ The theme builder on Adire's website makes your theme. You pick a style, colors 
 
 It checks contrast as you work, in light, dark and high contrast. A warning names the color to change, and it never stops you from taking the code.
 
-Get code gives you a command, a prompt for an AI tool, or the theme file itself. One command writes the theme into your app and makes it active.
+Get code gives you a command, a prompt for an AI tool, the theme file itself, or the theme as Figma variables. One command writes the theme into your app and makes it active.
+
+## Your theme in Figma
+
+Any theme, Adire's or your own, goes into Figma as variables, with a mode for light, dark, and each in high contrast. Download the files from the theme builder, or write them from your app with one command, then drag them into a Figma collection. Figma has no variables for shadows and easing curves, so those stay in the code.
 
 You can pick colors from a list or type your own. Either way, Adire picks shades that stay readable in every mode.
 

@@ -15,3 +15,7 @@ declare module "adire/dist/contrast.js" {
 declare module "adire/dist/colors.js" {
   export * from "@adire/cli/colors";
 }
+
+declare module "adire/dist/design-tokens.js" {
+  export * from "@adire/cli/design-tokens";
+}

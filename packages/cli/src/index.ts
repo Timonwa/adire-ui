@@ -9,6 +9,7 @@ import { runRemove } from "./remove.js";
 import { runCheck } from "./check.js";
 import { runDiff, runList } from "./status.js";
 import { runTheme } from "./theme.js";
+import { runTokens } from "./tokens.js";
 import { runUpdate } from "./update.js";
 import { runMcp } from "./mcp.js";
 import { createTerminalIo, type Io } from "./prompt.js";
@@ -29,6 +30,8 @@ Usage:
   npx adire theme [name]    switch the active theme, or list the themes
   npx adire list            what's installed, and what differs from Adire's current version
   npx adire diff [items...] how your installed files differ from Adire's current version
+  npx adire tokens [theme] write a theme as Figma variables, one file per mode
+                            (default: the active theme, into figma-tokens/<theme>/)
   npx adire check [theme|contrast] [files...]
                             check your themes: every variable declared, contrast at WCAG AA
   npx adire mcp             serve Adire's components, props and tokens to AI coding
@@ -50,6 +53,11 @@ Options for init, add and update:
                        keeping or merging your edits
   --registry <url>     install from another copy of Adire's registry, such as
                        a local build or a fork (a URL or a folder)
+
+Options for tokens:
+  -o, --output <dir>   the folder to write into (default: figma-tokens)
+  -y, --yes            apply without asking
+  --dry-run            only show what would change
 
 Options:
   -h, --help     show this help
@@ -159,6 +167,19 @@ export async function runCli(
         ...(typeof values.registry === "string"
           ? { registry: values.registry }
           : {}),
+        yes: values.yes === true,
+        dryRun: values["dry-run"] === true,
+      },
+      io,
+    );
+    return { code, output: "" };
+  }
+  if (command === "tokens") {
+    const code = await runTokens(
+      {
+        cwd: process.cwd(),
+        ...(positionals[1] ? { theme: positionals[1] } : {}),
+        ...(typeof values.output === "string" ? { output: values.output } : {}),
         yes: values.yes === true,
         dryRun: values["dry-run"] === true,
       },
