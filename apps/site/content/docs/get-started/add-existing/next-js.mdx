@@ -80,7 +80,13 @@ Add the button, then render it on any page. Because it has an `href`, it renders
 npx adire add button
 ```
 
-<Preview story="AsLink" of="base/button" title="First component" />
+```tsx preview
+import { Button } from "@/ui/base/button";
+
+export default function Page() {
+  return <Button href="/patterns">See the patterns</Button>;
+}
+```
 
 </Step>
 </Steps>
