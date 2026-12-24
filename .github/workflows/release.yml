@@ -43,7 +43,7 @@ jobs:
       # Two packages, versioned separately: the components (adire-ui, private, so it is
       # only tagged) and the CLI (adire, published to npm).
       - id: changesets
-        uses: changesets/action@198f833dd7d863100ea6e28967bc9a9fdefadb0a # v2.1.0
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           publish-script: pnpm release
           version-script: pnpm version-packages
