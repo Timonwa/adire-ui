@@ -57,7 +57,7 @@
       "name": "data-table",
       "type": "registry:ui",
       "title": "Data table (Firebase)",
-      "description": "The data-table for a Firestore-backed list: identical in every way but its paging, which reports direction and two flags rather than a page number and a total, because a cursor query has no count.",
+      "description": "DataTable for a list paged by Firestore cursor, with Previous and Next in place of page numbers. It's the same table in every other way, and its paging reports the direction the reader asked for, since a cursor query has no total.",
       "registryDependencies": [
         "@adire-firebase/paged-shared",
         "@adire/busy-shared",

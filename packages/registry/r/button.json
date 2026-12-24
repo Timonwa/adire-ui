@@ -2,7 +2,7 @@
   "name": "button",
   "type": "registry:ui",
   "title": "Button",
-  "description": "Polymorphic button — renders an anchor when href is set. Variants, sizes, radius, loading, and a buttonClasses() escape hatch for styling non-buttons.",
+  "description": "A native button for an action, or a link styled as one when you pass href. It takes a variant, tone, size and radius from your theme, shows a spinner while loading, and ships getButtonClasses to style another element as a button.",
   "registryDependencies": [
     "@adire/cn",
     "@adire/link",
