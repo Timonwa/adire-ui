@@ -1,7 +1,7 @@
 {
   "name": "adire-firebase",
   "homepage": "https://github.com/Timonwa/adire-ui",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "items": [
     {
       "name": "pagination",
