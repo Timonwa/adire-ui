@@ -5,7 +5,7 @@ description: How Adire's component code is written. TypeScript under strict and 
 
 # Writing Adire code
 
-The project rules are in AGENTS.md (Code, Naming, Styling and themes); `adire-component` is the order of work. This file is how the code inside a component, hook or helper is written. Every rule here holds for a file an app installs and owns, in any React setup.
+The project rules are in AGENTS.md (Code, Naming, Styling and themes); [references/component-checklist.md](references/component-checklist.md) is the order of work for adding or changing a component. This file is how the code inside a component, hook or helper is written. Every rule here holds for a file an app installs and owns, in any React setup.
 
 ## TypeScript
 

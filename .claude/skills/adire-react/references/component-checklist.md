@@ -1,11 +1,8 @@
----
-name: adire-component
-description: Add or change an Adire component with its story, registry entries, Firebase twin and checks. Use when creating a file in packages/registry/src/base or packages/registry/src/components, or changing a component's props, behavior or styling.
----
+# Component checklist
 
-# Add or change a component
+The steps, in order, for adding a component to `packages/registry/src/` or changing one.
 
-AGENTS.md holds the rules (Structure, Code, Naming, Styling and themes, Stories and tests); this is the order to apply them. How the code, its accessibility, its stories and its copy are written is in the `adire-react`, `adire-accessibility`, `adire-stories` and `adire-writing` skills.
+AGENTS.md holds the rules (Structure, Code, Naming, Styling and themes, Stories and tests). The code is written by the `adire-react` skill, its accessibility by `adire-accessibility`, its story by `adire-stories` and its docs page by `adire-docs`.
 
 1. Pick the tier: a component that renders one element goes in `packages/registry/src/base/`, one built from others in `packages/registry/src/components/`. Internals shared by two or more components go in a `*-shared.tsx` file in `packages/registry/src/components/`.
 2. Read a similar component and `packages/registry/src/lib/scales.ts`, and reuse their word sets and class maps.
@@ -14,5 +11,5 @@ AGENTS.md holds the rules (Structure, Code, Naming, Styling and themes, Stories 
 5. Add two items to `packages/registry/registry.json`, copying an existing pair: the component (`registry:ui`) and `<name>-story` (`registry:item`). List in `registryDependencies` every `@adire/…` item the file imports, and nothing else.
 6. For `data-table`, `data-grid`, `pagination` or `paged-shared`, make the same change in the `-firebase` twin and its story.
 7. Run `pnpm build`, then `pnpm verify`. For faster feedback while working, run `pnpm --filter @adire/storybook exec vitest run --project unit` or `pnpm --filter adire-ui test`.
-8. Update `docs/components.md` when users set the component up differently or rely on what changed.
-9. Add a changeset and commit with the `adire-workflow` skill, keeping the file, its story, its registry entries and the rebuilt `packages/registry/r/` files together.
+8. Write or update its docs page, `apps/site/content/docs/<base|components>/<name>.mdx`, by the `adire-docs` skill's Write a component page.
+9. Add a changeset and commit as AGENTS.md, Workflow, says, keeping the file, its story, its registry entries and the rebuilt `packages/registry/r/` files together.
