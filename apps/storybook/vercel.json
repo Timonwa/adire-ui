@@ -4,5 +4,12 @@
   "installCommand": "pnpm install",
   "buildCommand": "cd ../.. && pnpm build-storybook",
   "outputDirectory": "storybook-static",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ../../packages/registry ../../packages/brand ../../packages/typescript-config ../../package.json ../../pnpm-workspace.yaml ../../pnpm-lock.yaml ../../turbo.json"
+  "ignoreCommand": "bash ../../scripts/vercel-ignore.sh . ../../packages/registry ../../packages/brand ../../packages/typescript-config ../../package.json ../../pnpm-workspace.yaml ../../pnpm-lock.yaml ../../turbo.json",
+  "git": {
+    "deploymentEnabled": {
+      "changeset-release/**": false,
+      "changesets-ghcommit-temp/**": false,
+      "dependabot/**": false
+    }
+  }
 }
