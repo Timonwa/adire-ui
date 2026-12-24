@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { BuilderSources } from "@/lib/types";
-import { composeTheme } from "@/lib/utils/adire-cli.utils";
+import {
+  TOKEN_MODES,
+  composeTheme,
+  figmaTokenFiles,
+  themeTokenSets,
+} from "@/lib/utils/adire-cli.utils";
 import { defaultPreset } from "@/lib/utils/builder-preset.utils";
 
 /* The workspace's built default theme, which the release carries once it ships. */
@@ -54,5 +59,25 @@ describe("the builder's default preset", () => {
     const preset = defaultPreset(sources(edited));
     expect(preset.primary).toEqual({ hex: "#123456" });
     expect(preset.secondary).toEqual({ tailwind: "yellow" });
+  });
+});
+
+describe("the builder's Figma tokens", () => {
+  it("turns a theme the builder composes into a Figma file per mode", () => {
+    const style = readFileSync(
+      new URL(
+        "../../../../../packages/registry/styles/calm.css",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    const preset = { ...defaultPreset(sources(theme)), style: "calm" as const };
+    const files = figmaTokenFiles(
+      themeTokenSets(composeTheme({ base: theme, style, preset })),
+    );
+    for (const mode of TOKEN_MODES) {
+      expect(JSON.stringify(files[mode]).length).toBeGreaterThan(10_000);
+    }
+    expect(files.dark).not.toEqual(files.light);
   });
 });

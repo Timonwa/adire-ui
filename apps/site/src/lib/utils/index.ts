@@ -14,6 +14,10 @@ export {
   FONT_STACKS,
   THEME_PARTS,
   composeTheme,
+  TOKEN_MODES,
+  figmaTokenFiles,
+  themeTokenSets,
+  type TokenMode,
   type Color,
   type Font,
   type Gray,
@@ -50,6 +54,7 @@ export {
   type Pagefind,
 } from "./pagefind.utils";
 export { useMergedRefs } from "./refs";
+export { zipFiles, type ZipEntry } from "./zip.utils";
 export {
   SIZES,
   TONES,

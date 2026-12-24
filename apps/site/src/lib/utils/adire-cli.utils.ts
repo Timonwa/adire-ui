@@ -33,3 +33,9 @@ export {
   STEPS,
   colorRamp,
 } from "adire/dist/colors.js";
+export {
+  TOKEN_MODES,
+  figmaTokenFiles,
+  themeTokenSets,
+  type TokenMode,
+} from "adire/dist/design-tokens.js";
