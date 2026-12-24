@@ -12,7 +12,7 @@ The repo is a pnpm 11 workspace (pinned through Corepack) on Node 22 or later, w
 pnpm install          # install dependencies
 pnpm storybook        # every component and story at localhost:6006
 pnpm dev:site         # the website at localhost:3000
-pnpm build            # the CLI, then the registry: themes, tokens, theme variables, r/ and r/firebase/, then r/docs/ for the MCP server; then the website's docs examples and its static export
+pnpm build            # the CLI, then the registry: the manifests' generated parts, themes, tokens, theme variables, r/ and r/firebase/, then r/docs/ for the MCP server; then the website's docs examples and its static export
 pnpm lint             # ESLint in the website
 pnpm typecheck        # tsc in every package
 pnpm check:format     # Prettier check; pnpm format writes
@@ -28,7 +28,7 @@ pnpm changeset        # add a release note for this change
 pnpm verify           # every check above, the build, then the tests
 ```
 
-Before every commit, run `pnpm check:quick` and the tests for what you changed, such as one component's stories in the passes it touches; a pre-push hook in `.githooks/` runs `pnpm check:quick` again, and `pnpm install` turns it on. `pnpm verify` runs everything, every pass included, and CI runs the same on every pull request. After a change to `packages/registry/` or the CLI, run `pnpm build` and commit the rebuilt `src/css/themes/`, `r/` and `tokens/` in `packages/registry/` with that change; CI fails when they differ from the build.
+Before every commit, run `pnpm check:quick` and the tests for what you changed, such as one component's stories in the passes it touches; a pre-push hook in `.githooks/` runs `pnpm check:quick` again, and `pnpm install` turns it on. `pnpm verify` runs everything, every pass included, and CI runs the same on every pull request. After a change to `packages/registry/` or the CLI, run `pnpm build` and commit the rebuilt `registry.json` and `firebase/registry.json`, `src/css/themes/`, `r/` and `tokens/` in `packages/registry/` with that change; CI fails when they differ from the build.
 
 ## Structure
 
@@ -43,7 +43,7 @@ packages/registry/        the library, package adire-ui
   themes/                 the theme sources: colors and fonts, each naming its style
   registry.json           the @adire manifest
   firebase/               the @adire-firebase manifest and its README
-  scripts/                theme, token and variable builds, the CSS check, the local registry server
+  scripts/                manifest, theme, token and variable builds, the CSS check, the local registry server
   tests/                  registry, story, slot, theme, token, class and React Compiler checks
   app.css                 a stand-in app stylesheet for pnpm check:css
   r/, tokens/             written by pnpm build; tokens/ holds each theme as DTCG and, in tokens/figma/, one Figma file per mode
@@ -150,7 +150,7 @@ These are Adire's naming decisions.
 - Write docs that stay true: no counts of things that grow, no hand-kept list of what a command already shows, no sample output with numbers that change, and no words that expire ("currently", "yet", "for now"). State a rule so it holds after the next release.
 - Put each rule where its reader looks: how agents work goes here and in `.claude/skills/`; what a contributor needs goes in `CONTRIBUTING.md`; what a user needs goes in `docs/`.
 - Never hard-wrap Markdown prose: one physical line per paragraph or list item.
-- Writing or updating a component's docs page updates all its text in the same change: the page, its doc comments, its story's `argTypes`, its `registry.json` entries (and `firebase/registry.json` for a twin), and `FEATURES.md` or `README.md` where they describe it. The `adire-docs` skill has the list.
+- Creating or changing a component, or writing or updating its docs page, covers all of its text in the same branch and pull request: the page, its doc comments, its story's `argTypes`, its `registry.json` entries (and `firebase/registry.json` for a twin), and `FEATURES.md` or `README.md` where they describe it. The `adire-docs` skill has the list.
 - Docs describe how Adire works now. Update `docs/` in the same change as the code it describes; contributor rules are in `CONTRIBUTING.md`.
 
 ## Workflow
@@ -169,7 +169,7 @@ These are Adire's naming decisions.
 ## Never
 
 - Commit or push without the owner's permission, or push to `main`.
-- Hand-edit `r/`, `tokens/` or `src/css/themes/` in `packages/registry/`, or `pnpm-lock.yaml`, or use a package manager other than pnpm.
+- Hand-edit `r/`, `tokens/` or `src/css/themes/` in `packages/registry/`, a manifest item's `registryDependencies` or a `-story` item (`scripts/sync-manifest.mjs` writes them), or `pnpm-lock.yaml`, or use a package manager other than pnpm.
 - Delete, skip or weaken a failing test; fix the code.
 - Disable TypeScript strict mode or a check.
 - Add a runtime dependency to the CLI, or depend on the owner's packages.

@@ -14,7 +14,7 @@ Other skills own the rest of the job; link to them rather than repeating them:
 - **Markup, keyboard, focus, announcements and right-to-left:** the `adire-accessibility` skill.
 - **Stories, play tests, screen-reader tests and unit tests:** the `adire-stories` skill.
 - **Theme tokens, CSS variables and what a token is named:** the `adire-theme` skill.
-- **The component's docs page, comments and registry descriptions:** the `adire-docs` skill.
+- **The component's docs page, comments and registry descriptions:** the `adire-docs` skill. Creating or changing a component includes them, in the same branch and pull request: [references/checklist.md](references/checklist.md) has every step.
 
 Lookup material is in `references/`:
 

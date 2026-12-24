@@ -140,7 +140,7 @@ Examples:
 
 ### Update everything with the page
 
-A component's text lives in more files than its page. Writing or updating the page includes each of these, in the same change:
+A component's text lives in more files than its page. Writing or updating the page includes each of these, in the same change, and so does creating or changing the component itself (the `adire-components` skill's checklist):
 
 1. The page's `.mdx`, its frontmatter `description`, and any shared sample data in `apps/site/content/examples/`. The overview pages' cards take each page's `title` and `description`, clamped to two lines, so lead the description with what the reader most needs.
 2. The doc comments in the component file, with `@default` tags for defaults set outside its destructuring.
