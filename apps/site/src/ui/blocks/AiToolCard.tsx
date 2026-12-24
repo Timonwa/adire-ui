@@ -16,7 +16,9 @@ export function AiToolCard() {
       </CardTitle>
       <CardDescription className="mt-1">
         Point it at{" "}
+        {/* A plain anchor: llms.txt is a text file, not a page, so the router can't open it. */}
         <Link
+          as="a"
           href="/llms.txt"
           className="font-mono text-text underline decoration-border-strong underline-offset-2 transition-colors hover:text-heading hover:decoration-heading"
         >

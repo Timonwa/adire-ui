@@ -7,7 +7,6 @@ import { Input } from "@/ui/base/input";
 import { Switch } from "@/ui/base/switch";
 import { SegmentedControl } from "@/ui/components/segmented-control";
 import { CopyButton } from "@/ui/components/docs";
-import { CodePanel } from "@/ui/blocks/CodePanel";
 import { PreviewStage } from "@/ui/blocks/PreviewStage";
 import { getExampleUrl } from "@/lib/utils";
 
@@ -88,7 +87,33 @@ export function HeroPlayground() {
           className="min-h-64 flex-1"
         />
         <div className="relative border-t border-border bg-bg-subtle">
-          <CodePanel code={code} bare className="bg-transparent pe-20" />
+          {/* Colored by hand in the code colors: one fixed shape, so the page loads no highlighter. */}
+          <pre className="py-4 ps-5 pe-20 font-mono text-sm leading-6 break-words whitespace-pre-wrap text-(--code-foreground)">
+            <span className="text-(--code-token-punctuation)">&lt;</span>
+            <span className="text-(--code-token-constant)">Button</span>
+            {` variant=`}
+            <span className="text-(--code-token-string)">
+              &quot;{state.variant}&quot;
+            </span>
+            {` size=`}
+            <span className="text-(--code-token-string)">
+              &quot;{state.size}&quot;
+            </span>
+            {` tone=`}
+            <span className="text-(--code-token-string)">
+              &quot;{state.tone}&quot;
+            </span>
+            {state.loading && " loading"}
+            {state.disabled && " disabled"}
+            {" start="}
+            <span className="text-(--code-token-punctuation)">{"{<"}</span>
+            <span className="text-(--code-token-constant)">Save</span>
+            <span className="text-(--code-token-punctuation)">{" />}>"}</span>
+            {label}
+            <span className="text-(--code-token-punctuation)">&lt;/</span>
+            <span className="text-(--code-token-constant)">Button</span>
+            <span className="text-(--code-token-punctuation)">&gt;</span>
+          </pre>
           <CopyButton text={code} className="absolute end-2.5 top-2.5" />
         </div>
       </div>
