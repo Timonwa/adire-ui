@@ -3,10 +3,7 @@ import { getEditUrl } from "@/lib/config";
 import {
   findComponent,
   getPagePlace,
-  getReleaseInfo,
-  getStoryTitle,
-  isClientComponent,
-  isReleased,
+  getStorybookPath,
   getDocsPageContent,
   toDocsHref,
 } from "@/lib/server";
@@ -14,10 +11,7 @@ import type { DocsPageSource } from "@/lib/server/data/docs.data";
 import { DocsPage } from "@/ui/layouts/DocsPage";
 import { DocsPageActions } from "@/ui/blocks/DocsPageActions";
 import { DocsPageFooter } from "@/ui/blocks/DocsPageFooter";
-import {
-  getComponentMDXComponents,
-  getMDXComponents,
-} from "@/ui/mdx/mdx-components";
+import { getMDXComponents } from "@/ui/mdx/mdx-components";
 import { ComponentMeta } from "@/components/docs/ComponentMeta";
 import { DOCS_BLOCKS, getComponentDocsBlocks } from "./docs-blocks";
 import { DocsBody, DocsDescription, DocsTitle } from "@/ui/base/docs";
@@ -65,12 +59,7 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
   ];
   const components = getMDXComponents({
     ...DOCS_BLOCKS,
-    ...(component
-      ? {
-          ...getComponentMDXComponents(component),
-          ...getComponentDocsBlocks(component),
-        }
-      : {}),
+    ...(component ? getComponentDocsBlocks(component) : {}),
   });
   const slug = href.replace(/^\/(docs\/?)?/, "");
 
@@ -100,11 +89,7 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
       {component && (
         <ComponentMeta
           entry={component}
-          tierTitle={groupTitle}
-          isClient={isClientComponent(component)}
-          storyTitle={getStoryTitle(component)}
-          releaseVersion={getReleaseInfo().version}
-          isReleased={isReleased(component)}
+          storybookPath={getStorybookPath(component)}
         />
       )}
       <DocsBody>

@@ -1,30 +1,17 @@
 import "server-only";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import registry from "../../../../../../packages/registry/registry.json";
 import { COMPONENTS } from "@/lib/server/data/registry.data";
-import {
-  findReleaseItem,
-  getReleaseComponentPath,
-  isReleased,
-} from "@/lib/server/data/release.data";
-import { listStories } from "@/lib/server/data/stories.data";
+import { findReleaseItem, isReleased } from "@/lib/server/data/release.data";
 import type { ComponentEntry, Tier } from "@/lib/types";
 
-const REGISTRY_DIR = join(process.cwd(), "../../packages/registry");
-
-/** Every documented component with stories, for the cards and thumbnails; the docs follow main. */
+/** Every documented component, for the cards and thumbnails; the docs follow main. */
 export function listComponentPages(): ComponentEntry[] {
-  return COMPONENTS.filter((entry) =>
-    registry.items.some((item) => item.name === `${entry.name}-story`),
-  );
+  return COMPONENTS;
 }
 
-/** The components the latest release has, with its stories: the ones the site can demonstrate. */
+/** The components the latest release has: the ones the site can demonstrate. */
 export function listReleasedComponents(): ComponentEntry[] {
-  return listComponentPages().filter(
-    (entry) => isReleased(entry) && listStories(entry).length > 0,
-  );
+  return listComponentPages().filter(isReleased);
 }
 
 export function findComponent(
@@ -45,16 +32,6 @@ function firstSentence(text: string): string {
 /** A component's one-line description, from the registry. */
 export function getComponentDescription(entry: ComponentEntry): string {
   return firstSentence(entry.description ?? "");
-}
-
-/** Whether the component's file starts with "use client", which the page's header shows: the release's file, or main's before it ships. */
-export function isClientComponent(entry: ComponentEntry): boolean {
-  const source = readFileSync(
-    getReleaseComponentPath(entry.tier, `${entry.name}.tsx`) ??
-      join(REGISTRY_DIR, entry.path),
-    "utf8",
-  );
-  return /^\s*["']use client["']/.test(source);
 }
 
 export interface InstallDetails {

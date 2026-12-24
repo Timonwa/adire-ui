@@ -33,11 +33,6 @@ const eslintConfig = defineConfig([
     rules: { "@next/next/no-img-element": "off" },
   },
   {
-    // Adire's stories pass alt through spread args, which the rule can't see.
-    files: ["src/ui/base/*.stories.tsx", "src/ui/components/*.stories.tsx"],
-    rules: { "jsx-a11y/alt-text": "off" },
-  },
-  {
     // Imports run one way: pages use sections, sections use ui and lib, never back up.
     files: ["src/ui/**", "src/lib/**"],
     rules: {
@@ -113,8 +108,6 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Written by scripts/build-story-code.mjs.
-    ".story-code/**",
     "src/generated/**",
   ]),
 ]);

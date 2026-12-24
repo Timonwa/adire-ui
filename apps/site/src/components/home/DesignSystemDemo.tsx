@@ -5,8 +5,9 @@ import { RotateCcw } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import type { StyleSeeds } from "@/lib/types";
 import { Slider } from "@/ui/components/slider";
+import { CodePanel } from "@/ui/blocks/CodePanel";
 import { PreviewStage } from "@/ui/blocks/PreviewStage";
-import { getDemoUrl } from "@/lib/utils";
+import { getExampleUrl } from "@/lib/utils";
 
 /* Balanced on its own row, then each opposite pair side by side after its caption. */
 const PAIRS: [string, string, string][] = [
@@ -126,7 +127,7 @@ export function DesignSystemDemo({
       </div>
       {/* The release's Card in its frame, in the seeds sent from here; it grows to the card's height. */}
       <PreviewStage
-        src={getDemoUrl("style-card")}
+        src={getExampleUrl("style-card")}
         title="Card preview, in the chosen style"
         args={args}
         fitHeight
@@ -136,18 +137,12 @@ export function DesignSystemDemo({
         <div className="border-b border-border px-5 py-3 font-mono text-xs text-muted">
           overrides.css
         </div>
-        <pre className="flex-1 px-5 py-4 font-mono text-[0.8125rem] leading-7 text-text">
-          <span className="text-subtle">
-            {`/* Starts from the ${baseName.toLowerCase()} style */`}
-          </span>
-          {"\n\n:root {\n  --radius: "}
-          <span className="text-accent-text">{radius}</span>
-          {";\n  --density: "}
-          <span className="text-accent-text">{density}</span>
-          {";\n  --depth-y: "}
-          <span className="text-accent-text">{depth}</span>
-          {";\n}"}
-        </pre>
+        <CodePanel
+          code={`/* Starts from the ${baseName.toLowerCase()} style */\n\n:root {\n  --radius: ${radius};\n  --density: ${density};\n  --depth-y: ${depth};\n}`}
+          lang="css"
+          bare
+          className="flex-1 bg-transparent"
+        />
         <div className="border-t border-base-800 bg-base-950 px-5 py-4 font-mono text-xs leading-6 text-base-300">
           <span className="text-base-400">$</span> npx adire check
           <span className="block text-success-300">

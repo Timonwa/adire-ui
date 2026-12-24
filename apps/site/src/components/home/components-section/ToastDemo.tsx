@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { getDemoUrl } from "@/lib/utils";
+import { getExampleUrl } from "@/lib/utils";
 import { quote } from "@/components/demo/home/landing-demo.data";
 import { ComponentDemoPanel, DemoHint } from "./ComponentDemoPanel";
 
@@ -16,7 +16,7 @@ export function ToastDemo() {
           hover
         </DemoHint>
       }
-      src={getDemoUrl("components-toast")}
+      src={getExampleUrl("components-toast")}
       title="Toast preview"
       onReport={(report) =>
         setLatest(typeof report.latest === "string" ? report.latest : null)

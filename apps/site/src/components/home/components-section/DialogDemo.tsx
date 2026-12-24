@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { getDemoUrl } from "@/lib/utils";
+import { getExampleUrl } from "@/lib/utils";
 import { DIALOG_ORDER, quote } from "@/components/demo/home/landing-demo.data";
 import { ComponentDemoPanel, DemoHint } from "./ComponentDemoPanel";
 
@@ -11,7 +11,7 @@ export function DialogDemo() {
   return (
     <ComponentDemoPanel
       bar={<DemoHint>Open it, press Tab, then Esc</DemoHint>}
-      src={getDemoUrl("components-dialog")}
+      src={getExampleUrl("components-dialog")}
       title="Dialog preview"
       onReport={(report) => setIsOpen(report.isOpen === true)}
       handles={[

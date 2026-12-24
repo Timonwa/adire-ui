@@ -5,8 +5,8 @@
   "description": "Adire UI's website: the docs, every component, and the theme builder.",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/fetch-release.mjs --dev && node scripts/build-story-code.mjs && next dev",
-    "fetch-release": "node scripts/fetch-release.mjs && node scripts/build-story-code.mjs",
+    "dev": "node scripts/fetch-release.mjs --dev && (node scripts/build-examples.mjs --watch & next dev)",
+    "fetch-release": "node scripts/fetch-release.mjs && node scripts/build-examples.mjs",
     "build": "next build && pagefind --site out",
     "preview": "pnpm fetch-release && pnpm build && node scripts/serve.mjs",
     "lint": "eslint --max-warnings 0",

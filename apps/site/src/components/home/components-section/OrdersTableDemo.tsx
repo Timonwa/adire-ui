@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { DEFAULT_LIST_LABELS } from "@/ui/components/data-table-shared";
-import { getDemoUrl } from "@/lib/utils";
+import { getExampleUrl } from "@/lib/utils";
 import {
   ORDERS,
   ORDERS_TABLE_STATES,
@@ -45,7 +45,7 @@ export function OrdersTableDemo() {
           }}
         />
       }
-      src={getDemoUrl("components-table")}
+      src={getExampleUrl("components-table")}
       title="DataTable preview"
       args={args}
       onReport={(report) => {

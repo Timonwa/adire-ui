@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { getDemoUrl } from "@/lib/utils";
+import { getExampleUrl } from "@/lib/utils";
 import {
   FIELD_STATES,
   FIELDS,
@@ -28,7 +28,7 @@ export function PhoneFieldDemo() {
           }}
         />
       }
-      src={getDemoUrl("components-field")}
+      src={getExampleUrl("components-field")}
       title="Input preview"
       args={args}
       handles={[

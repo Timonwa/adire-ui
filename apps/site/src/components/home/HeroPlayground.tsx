@@ -7,8 +7,9 @@ import { Input } from "@/ui/base/input";
 import { Switch } from "@/ui/base/switch";
 import { SegmentedControl } from "@/ui/components/segmented-control";
 import { CopyButton } from "@/ui/components/docs";
+import { CodePanel } from "@/ui/blocks/CodePanel";
 import { PreviewStage } from "@/ui/blocks/PreviewStage";
-import { getDemoUrl } from "@/lib/utils";
+import { getExampleUrl } from "@/lib/utils";
 
 const VARIANTS = [
   "solid",
@@ -81,27 +82,13 @@ export function HeroPlayground() {
         </div>
         {/* The release's Button in its frame; every control here sends it a prop. */}
         <PreviewStage
-          src={getDemoUrl("hero-button")}
+          src={getExampleUrl("hero-button")}
           title="Button preview"
           args={args}
           className="min-h-64 flex-1"
         />
         <div className="relative border-t border-border bg-bg-subtle">
-          <pre className="py-4 ps-5 pe-20 font-mono text-[0.8125rem] leading-6 break-words whitespace-pre-wrap text-text">
-            <span className="text-subtle">&lt;</span>
-            <span className="text-accent-text">Button</span> variant=&quot;
-            <span className="text-heading">{state.variant}</span>&quot;
-            size=&quot;
-            <span className="text-heading">{state.size}</span>&quot; tone=&quot;
-            <span className="text-heading">{state.tone}</span>&quot;
-            {state.loading && " loading"}
-            {state.disabled && " disabled"} start=&#123;&lt;Save /&gt;&#125;
-            <span className="text-subtle">&gt;</span>
-            {label}
-            <span className="text-subtle">&lt;/</span>
-            <span className="text-accent-text">Button</span>
-            <span className="text-subtle">&gt;</span>
-          </pre>
+          <CodePanel code={code} bare className="bg-transparent pe-20" />
           <CopyButton text={code} className="absolute end-2.5 top-2.5" />
         </div>
       </div>

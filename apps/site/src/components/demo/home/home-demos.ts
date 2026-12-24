@@ -11,7 +11,7 @@ import {
 import { StyleCardDemo } from "./StyleCardDemo";
 import { ToastDemo } from "./ToastDemo";
 
-/** The landing page's demos, by the name in their frame's address (`getDemoUrl`). */
+/** The landing page's demos, by the name in their frame's address (`getExampleUrl`). */
 export const HOME_DEMOS: Record<string, ComponentType> = {
   "hero-button": HeroButtonDemo,
   "style-card": StyleCardDemo,

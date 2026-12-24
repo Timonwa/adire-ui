@@ -9,7 +9,7 @@ import { PreviewStage } from "@/ui/blocks/PreviewStage";
 
 export interface ComponentDemoPanelProps {
   bar: ReactNode;
-  /** The demo's frame address (`getDemoUrl`) and name. */
+  /** The demo's frame address (`getExampleUrl`) and name. */
   src: string;
   title: string;
   args?: Record<string, unknown>;

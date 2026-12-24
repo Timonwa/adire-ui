@@ -127,7 +127,10 @@ if (
 }
 
 const index = await fetchIndex(source.base);
-const names = index.items.map((item) => item.name);
+/* Storybook's stories stay in Storybook: the site's examples are its own ```tsx preview blocks. */
+const names = index.items
+  .map((item) => item.name)
+  .filter((name) => !name.endsWith("-story"));
 const items = await mapLimit(names, 8, (name) => fetchItem(source.base, name));
 
 const known = new Set(items.map((item) => item.id));
