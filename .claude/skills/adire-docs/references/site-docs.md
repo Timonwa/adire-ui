@@ -72,10 +72,10 @@ A fence labeled `tsx preview` is a live example. `apps/site/scripts/build-exampl
 
 ## The Markdown copy for AI tools
 
-Every page also ships as Markdown at `/markdown/<slug>.md`, which `/llms.txt` links with the page's description. That copy drops every line that is only a component tag, such as `<Install />` or `<Steps>`, and keeps everything else as written, code fences included. So:
+Every page also ships as Markdown at `/markdown/<slug>.md`, which `/llms.txt` links with the page's description; Copy page and View as Markdown use the same copy. `getDocsPageMarkdown` in `apps/site/src/lib/server/data/docs-markdown.data.ts` writes it. Code fences pass through untouched. Outside them, each data block becomes the Markdown of what it shows: `<Install />` the command for each package manager, `<PropsTable />`, `<SlotsTable />` and `<TypesAndExports />` their tables, `<PageGrid />` and `<Cards>` a list of links with their descriptions, and `<ThemeList />` and `<Releases />` their entries. A wrapper's tag lines, such as `<Steps>` or `<Callout>`, drop and its contents stay, with a Callout's `title` as bold text. So:
 
 - Write prose that reads correctly without the components. Never write "use the tabs below" or a sentence that only a component completes.
-- Keep a component's own tag on a line of its own, so the copy drops it cleanly.
+- Keep a component's own tag on a line of its own, so the copy finds it. A new data block needs its Markdown in `getMarkdownBlocks`, or the copy drops it.
 
 ## Links, and moving or removing a page
 

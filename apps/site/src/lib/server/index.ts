@@ -16,6 +16,7 @@ export {
   listDocsSlugs,
   toDocsHref,
 } from "./data/docs.data";
+export { getDocsPageMarkdown } from "./data/docs-markdown.data";
 export { fetchStarCount } from "./data/github.data";
 export {
   getExports,

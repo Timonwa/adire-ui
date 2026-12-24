@@ -1,0 +1,300 @@
+import "server-only";
+import { ROUTES } from "@/lib/config/routes";
+import {
+  PACKAGE_MANAGERS,
+  PACKAGE_RUNNERS,
+} from "@/lib/constants/package-runner.constant";
+import { getReleasesMarkdown } from "@/lib/server/data/changelog.data";
+import {
+  findComponent,
+  getInstallDetails,
+} from "@/lib/server/data/component-pages.data";
+import {
+  getDocsPageSource,
+  getFolderPages,
+  type DocsPageSource,
+} from "@/lib/server/data/docs.data";
+import {
+  getExports,
+  getProps,
+  getRootElements,
+  getSlots,
+} from "@/lib/server/data/props.data";
+import { listThemes } from "@/lib/server/data/themes.data";
+import type { ComponentEntry } from "@/lib/types";
+import { getPropsElement } from "@/lib/utils/props.utils";
+import { getThemePreviewUrl } from "@/lib/utils/preview-url.utils";
+
+/** A tag's attributes, from `name="…"`, `name='…'`, `name={"…"}` and `name={`…`}`. */
+export type TagAttributes = Record<string, string>;
+
+/** Each block's Markdown, given its tag's attributes; a block missing here is dropped. */
+export type MarkdownBlocks = Record<
+  string,
+  (attributes: TagAttributes) => string
+>;
+
+/** Text in a code span, with a fence longer than any backtick run inside it. */
+function code(text: string): string {
+  const longest = Math.max(
+    0,
+    ...(text.match(/`+/g) ?? []).map((run) => run.length),
+  );
+  const fence = "`".repeat(longest + 1);
+  const pad = text.startsWith("`") || text.endsWith("`") ? " " : "";
+  return `${fence}${pad}${text}${pad}${fence}`;
+}
+
+/* GFM ends a cell at any unescaped pipe, even inside a code span. */
+const cell = (text: string) =>
+  text.replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
+
+function table(headers: string[], rows: string[][]): string {
+  return [
+    `| ${headers.join(" | ")} |`,
+    `| ${headers.map(() => "---").join(" | ")} |`,
+    ...rows.map((row) => `| ${row.map(cell).join(" | ")} |`),
+  ].join("\n");
+}
+
+/** "A, B, and C", as ComponentInstall joins what a component brings. */
+const joinWithAnd = (parts: string[]) =>
+  parts
+    .map((part, index) =>
+      index === 0
+        ? part
+        : `${index === parts.length - 1 ? ", and " : ", "}${part}`,
+    )
+    .join("");
+
+function installMarkdown(entry: ComponentEntry): string {
+  const install = getInstallDetails(entry);
+  const brings = [
+    ...install.components.map((component) => code(component.title)),
+    ...(install.helpers.length
+      ? [
+          `the ${install.helpers.map(code).join(" and ")} ${install.helpers.length === 1 ? "helper" : "helpers"}`,
+        ]
+      : []),
+  ];
+  const lead = brings.length
+    ? `${entry.title} comes with what it uses: ${joinWithAnd(brings)}. Each lands in your app as a file you own.\n\n`
+    : "";
+  const commands = PACKAGE_MANAGERS.map(
+    (manager) =>
+      `- ${PACKAGE_RUNNERS[manager].label}: ${code(`${PACKAGE_RUNNERS[manager].run} adire add ${entry.name}`)}`,
+  );
+  return `${lead}${commands.join("\n")}`;
+}
+
+function propsMarkdown(entry: ComponentEntry): string {
+  const props = getProps(entry);
+  if (props.length === 0) return "";
+  const { element, isLink } = getPropsElement(props, getRootElements(entry));
+  const lead = `${entry.title} also takes every prop of ${element ? code(`<${element}>`) : "the element it renders"}${isLink ? `, or of ${code("<a>")} when it has an ${code("href")}` : ""}, including ${code("ref")}.`;
+  const rows = props.map((prop) => [
+    `${code(prop.name)}${prop.required ? " (required)" : ""}`,
+    code(prop.type),
+    prop.defaultValue ? code(prop.defaultValue) : "–",
+    prop.description || "–",
+  ]);
+  return `${lead}\n\n${table(["Prop", "Type", "Default", "What it's for"], rows)}`;
+}
+
+function slotsMarkdown(entry: ComponentEntry): string {
+  const slots = getSlots(entry);
+  const [first] = slots;
+  if (!first) return "";
+  const lead = `Each part carries a ${code("data-slot")}, so a selector such as ${code(`[data-slot="${first.slot}"]`)} in your ${code("overrides.css")} styles every instance of it.`;
+  const rows = slots.map((slot) => [
+    code(slot.slot),
+    code(slot.element),
+    slot.description || "–",
+  ]);
+  return `${lead}\n\n${table(["Slot", "Element", "What it is"], rows)}`;
+}
+
+function exportsMarkdown(entry: ComponentEntry): string {
+  const fileName = entry.path.split("/").pop() ?? entry.path;
+  const rows = getExports(entry).map((item) => [
+    code(item.name),
+    item.kind,
+    item.description || "–",
+  ]);
+  return `Everything ${code(fileName)} exports, so your own components can take the same props and values.\n\n${table(["Export", "Kind", "What it's for"], rows)}`;
+}
+
+function pageGridMarkdown(folder: string): string {
+  return getFolderPages(folder)
+    .map((link) => {
+      const description = getDocsPageSource(
+        link.href.replace(/^\/docs\//, ""),
+      )?.description;
+      return `- [${link.title}](${link.href})${description ? `: ${description}` : ""}`;
+    })
+    .join("\n");
+}
+
+function themesMarkdown(): string {
+  return listThemes()
+    .map((theme) => {
+      const fonts = theme.fonts
+        ? theme.fonts.headings === theme.fonts.body
+          ? `${theme.fonts.headings} throughout`
+          : `Headings: ${theme.fonts.headings}; body text: ${theme.fonts.body}`
+        : null;
+      const details = [
+        theme.style &&
+          `- Style: ${theme.style}${theme.styleNote ? `: ${theme.styleNote}` : ""}`,
+        theme.colors.length > 0 &&
+          `- Colors: ${theme.colors.map((color) => `${code(color.hex)} (${color.name})`).join(", ")}`,
+        fonts && `- Fonts: ${fonts}`,
+        `- Install: ${code(`npx adire theme ${theme.name}`)}`,
+        theme.preset &&
+          `- Preset: ${code(theme.preset)} ([open in the builder](${ROUTES.site.builder}?preset=${theme.preset}))`,
+        `- Preview: [open full preview](${getThemePreviewUrl(theme.name)})`,
+      ].filter((line): line is string => typeof line === "string");
+      return [
+        `## ${theme.title}`,
+        theme.isDefault && `Installed by ${code("npx adire init")}.`,
+        theme.suits && `Suits ${theme.suits}`,
+        details.join("\n"),
+      ]
+        .filter((part): part is string => typeof part === "string")
+        .join("\n\n");
+    })
+    .join("\n\n");
+}
+
+/** The blocks any page may use, and a component page's own, bound to its component as `getComponentDocsBlocks` binds them. */
+export function getMarkdownBlocks(
+  component: ComponentEntry | null,
+): MarkdownBlocks {
+  return {
+    PageGrid: ({ folder }) =>
+      folder === undefined ? "" : pageGridMarkdown(folder),
+    Releases: () => getReleasesMarkdown(),
+    ThemeList: themesMarkdown,
+    ...(component
+      ? {
+          Install: () => installMarkdown(component),
+          PropsTable: () => propsMarkdown(component),
+          SlotsTable: () => slotsMarkdown(component),
+          TypesAndExports: () => exportsMarkdown(component),
+        }
+      : {}),
+  };
+}
+
+const ATTRIBUTE =
+  /([A-Za-z][\w-]*)=(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\}|\{"([^"]*)"\})/g;
+
+function parseAttributes(source: string): TagAttributes {
+  const attributes: TagAttributes = {};
+  for (const [, name = "", ...values] of source.matchAll(ATTRIBUTE)) {
+    attributes[name] = values.find((value) => value !== undefined) ?? "";
+  }
+  return attributes;
+}
+
+const FENCE_OPEN = /^[ \t]*(`{3,}|~{3,})/;
+/* A line that is only a component's tag, such as <Steps>, </Step> or <Callout type="note">. */
+const TAG_LINE = /^[ \t]*<(\/?)([A-Z][\w.]*)([^\n]*?)(\/?)>[ \t]*$/;
+const CARD_LINE = /^[ \t]*<Card\b([^\n]*?)>(.*)<\/Card>[ \t]*$/;
+
+const cardItem = (attributes: TagAttributes, body: string) =>
+  `- [${attributes.title ?? attributes.href ?? ""}](${attributes.href ?? ""})${body ? `: ${body}` : ""}`;
+
+/**
+ * The page as plain Markdown. Code fences pass through untouched; outside them, each block's
+ * tag becomes its Markdown, cards become a list of links, and other tags drop, keeping what they wrap.
+ */
+export function toMarkdown(body: string, blocks: MarkdownBlocks = {}): string {
+  const lines = body.split("\n");
+  const out: string[] = [];
+  /* Removed tags leave their blank lines behind, so blanks outside fences collapse to one. */
+  const push = (text: string) => {
+    for (const line of text.split("\n")) {
+      if (line.trim() === "" && (out.length === 0 || out.at(-1) === ""))
+        continue;
+      out.push(line.trim() === "" ? "" : line);
+    }
+  };
+  let fence: { char: string; length: number } | null = null;
+  let card: { attributes: TagAttributes; body: string[] } | null = null;
+
+  for (const line of lines) {
+    if (fence) {
+      out.push(line);
+      const close = line.match(/^[ \t]*(`{3,}|~{3,})[ \t]*$/)?.[1];
+      if (close?.[0] === fence.char && close.length >= fence.length)
+        fence = null;
+      continue;
+    }
+    const open = line.match(FENCE_OPEN)?.[1];
+    if (open && !card) {
+      fence = { char: open[0] ?? "`", length: open.length };
+      out.push(line);
+      continue;
+    }
+    const inlineCard = line.match(CARD_LINE);
+    if (inlineCard) {
+      push(
+        cardItem(
+          parseAttributes(inlineCard[1] ?? ""),
+          (inlineCard[2] ?? "").trim(),
+        ),
+      );
+      continue;
+    }
+    const tag = line.match(TAG_LINE);
+    if (card) {
+      if (tag?.[1] === "/" && tag[2] === "Card") {
+        push(cardItem(card.attributes, card.body.join(" ")));
+        card = null;
+      } else if (line.trim()) {
+        card.body.push(line.trim());
+      }
+      continue;
+    }
+    if (!tag) {
+      push(line);
+      continue;
+    }
+    const [, closing, name = "", rawAttributes = "", selfClosing] = tag;
+    if (closing) continue;
+    const attributes = parseAttributes(rawAttributes);
+    if (name === "Card") {
+      if (selfClosing) push(cardItem(attributes, ""));
+      else card = { attributes, body: [] };
+      continue;
+    }
+    const block = blocks[name];
+    if (block) {
+      const markdown = block(attributes).trim();
+      if (markdown) push(`\n${markdown}\n`);
+      continue;
+    }
+    /* A wrapper's title, such as a Callout's, is text the reader sees. */
+    if (!selfClosing && attributes.title) push(`**${attributes.title}**\n`);
+  }
+  if (card) push(cardItem(card.attributes, card.body.join(" ")));
+  while (out.at(-1) === "") out.pop();
+  return `${out.join("\n")}\n`;
+}
+
+/* A page under /docs/<tier>/<name> documents that component, as DocsPageView reads it. */
+function findPageComponent(source: DocsPageSource): ComponentEntry | null {
+  if (!source.file.startsWith("docs/")) return null;
+  const [tier, name] = source.slug.split("/");
+  return tier && name ? findComponent(tier, name) : null;
+}
+
+/** The whole page as Markdown, for Copy page, View as Markdown and /markdown/<slug>.md. */
+export function getDocsPageMarkdown(source: DocsPageSource): string {
+  const markdown = toMarkdown(
+    source.body,
+    getMarkdownBlocks(findPageComponent(source)),
+  );
+  return `# ${source.title}\n\n${source.description}\n\n${markdown}`;
+}

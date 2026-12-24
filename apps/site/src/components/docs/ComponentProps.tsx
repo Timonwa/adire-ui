@@ -1,4 +1,5 @@
 import type { PropDoc } from "@/lib/types";
+import { getPropsElement } from "@/lib/utils";
 import {
   DocsTable,
   DocsTableBody,
@@ -19,13 +20,7 @@ export function ComponentProps({
   elements: string[];
 }) {
   if (props.length === 0) return null;
-  /* One element, or an element that becomes a link with `href`; anything else stays general. */
-  const [first, second] = elements;
-  const isLink =
-    elements.length === 2 &&
-    second === "a" &&
-    props.some((prop) => prop.name === "href");
-  const element = elements.length === 1 || isLink ? first : undefined;
+  const { element, isLink } = getPropsElement(props, elements);
   return (
     <>
       <p>

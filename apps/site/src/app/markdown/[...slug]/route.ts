@@ -1,6 +1,6 @@
 import {
+  getDocsPageMarkdown,
   getDocsPageSource,
-  getReleasesMarkdown,
   getRootPageSource,
   listDocsSlugs,
 } from "@/lib/server";
@@ -17,14 +17,11 @@ export function generateStaticParams() {
 }
 
 function readMarkdown(path: string): string | null {
-  /* The release list is data, so the changelog's copy takes the releases' own Markdown. */
-  const changelog = path === "changelog" ? getRootPageSource(path) : null;
-  const source = changelog
-    ? { ...changelog, markdown: getReleasesMarkdown() }
-    : getDocsPageSource(path === "index" ? "" : path);
-  return source
-    ? `# ${source.title}\n\n${source.description}\n\n${source.markdown}`
-    : null;
+  const source =
+    path === "changelog"
+      ? getRootPageSource(path)
+      : getDocsPageSource(path === "index" ? "" : path);
+  return source ? getDocsPageMarkdown(source) : null;
 }
 
 export async function GET(

@@ -6,6 +6,7 @@ import {
   getPagePlace,
   getStorybookPath,
   getDocsPageContent,
+  getDocsPageMarkdown,
   toDocsHref,
 } from "@/lib/server";
 import type { DocsPageSource } from "@/lib/server/data/docs.data";
@@ -103,7 +104,7 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
     >
       <DocsPageActions
         breadcrumbs={breadcrumbs}
-        markdown={`# ${source.title}\n\n${source.description}\n\n${source.markdown}`}
+        markdown={getDocsPageMarkdown(source)}
         markdownUrl={`/markdown/${slug || "index"}.md`}
         sourceUrl={getEditUrl(source.file).replace("/edit/", "/blob/")}
       />

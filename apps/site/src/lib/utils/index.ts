@@ -114,3 +114,4 @@ export {
 } from "./preview-message.utils";
 export { getDemoUrl, getThemePreviewUrl } from "./preview-url.utils";
 export { highlightCode } from "./highlight-code.utils";
+export { getPropsElement, type PropsElement } from "./props.utils";
