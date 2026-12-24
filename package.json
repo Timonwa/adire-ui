@@ -23,6 +23,8 @@
     "test:passes": "pnpm --filter @adire/storybook test:passes",
     "test:coverage": "turbo run test:coverage",
     "check:quick": "pnpm check:format && turbo run lint typecheck",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:twins": "node scripts/check-twins.mjs",
     "verify": "pnpm check:format && turbo run lint typecheck check:css check:theme check:contrast build test --concurrency=2",
     "serve:registry": "pnpm --filter adire-ui serve",
     "generate:brand": "pnpm --filter @adire/brand generate",
