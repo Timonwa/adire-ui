@@ -3,37 +3,38 @@
   "components": [
     {
       "name": "DataTable",
-      "description": "Tabular data in a real `<table>`: a caption that names it, column headers scoped to their column, and `aria-sort` on whichever column is sorted. It never sorts and never selects — it reports intent through onSortChange and onSelectionChange, so a server-paginated table sorts on the server instead of silently reordering the current page. No client boundary of its own. The same rows shown as cards is data-grid.",
+      "description": "Shows rows of records in a real `<table>`, with a caption that names it and paging built in. It never sorts or selects by itself: it reports through `onSortChange` and `onSelectionChange`, so a list paged on a server is sorted on the server.",
       "props": [
         {
           "name": "columns",
           "type": "DataColumn<Row>[]",
           "required": true,
-          "description": "Column definitions, in order"
+          "description": "The columns, in order"
         },
         {
           "name": "rows",
           "type": "Row[]",
-          "required": true
+          "required": true,
+          "description": "The rows to show"
         },
         {
           "name": "rowKey",
           "type": "(row: Row) => string",
           "required": true,
-          "description": "Stable identity per row"
+          "description": "Returns a stable, unique id for a row"
         },
         {
           "name": "caption",
           "type": "string",
           "required": true,
-          "description": "Names the table — required"
+          "description": "The table's name for screen readers; required"
         },
         {
           "name": "showCaption",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Shows the caption; it is the table's name, not a title"
+          "description": "Shows the caption above the table"
         },
         {
           "name": "size",
@@ -49,14 +50,14 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Cell padding and text size — the table's density"
+          "description": "The cell padding and text size"
         },
         {
           "name": "striped",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Tints alternate rows"
+          "description": "Tints every other row"
         },
         {
           "name": "borders",
@@ -68,7 +69,7 @@
           ],
           "required": false,
           "default": "\"rows\"",
-          "description": "Which rules the table draws"
+          "description": "Which rules the table draws: none, between rows or around every cell"
         },
         {
           "name": "radius",
@@ -85,49 +86,53 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "Rounding of the outer edge; the theme sets what each step is worth"
+          "description": "The corners of the outer edge, worked out from the theme's `--radius`"
         },
         {
           "name": "sort",
           "type": "DataTableSort",
           "required": false,
-          "description": "Current sort; the table never sorts"
+          "description": "The sorted column and direction; the table never sorts by itself"
         },
         {
           "name": "defaultSort",
           "type": "DataTableSort",
           "required": false,
-          "description": "What the host falls back to when the sort is cleared, if it has one."
+          "description": "The sort your list falls back to when none is chosen, so its column cycles without a cleared state."
         },
         {
           "name": "onSortChange",
           "type": "(sort: DataTableSort | undefined) => void",
           "required": false,
-          "description": "Called with the next state in the cycle: unsorted → ascending → descending →\nunsorted. The third click reports `undefined`, so a reader can get back to\nthe order the data arrived in."
+          "description": "Called with the next sort when a sortable header is clicked"
         },
         {
           "name": "loading",
           "type": "boolean",
           "required": false,
-          "default": "false"
+          "default": "false",
+          "description": "Shows a loading state in place of the rows, for the first fetch"
         },
         {
           "name": "loadingLabel",
           "type": "string",
           "required": false,
-          "default": "\"Loading rows…\""
+          "default": "\"Loading rows…\"",
+          "description": "The text the loading state shows"
         },
         {
           "name": "empty",
           "type": "ReactNode",
-          "required": false
+          "required": false,
+          "default": "An EmptyState with `emptyLabel` and `emptyDescriptionLabel`",
+          "description": "Replaces the empty state"
         },
         {
           "name": "emptyLabel",
           "type": "string",
           "required": false,
           "default": "\"No rows to show\"",
-          "description": "The empty state's title. Pass `empty` to replace the panel."
+          "description": "The empty state's title"
         },
         {
           "name": "emptyDescriptionLabel",
@@ -141,13 +146,13 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Pins the header row. Needs maxHeight: sticky positions against the nearest\nscrolling ancestor, so without the table owning that scroll the header just\nscrolls away with the page."
+          "description": "Keeps the header in view; needs `maxHeight`"
         },
         {
           "name": "maxHeight",
           "type": "string",
           "required": false,
-          "description": "Caps the height and scrolls the body — sticky needs it"
+          "description": "Caps the height and scrolls the rows; `stickyHeader` needs it"
         },
         {
           "name": "layout",
@@ -158,7 +163,7 @@
           ],
           "required": false,
           "default": "\"auto\"",
-          "description": "Fixed holds the column widths still between pages"
+          "description": "How the browser sizes the columns; `fixed` holds them still"
         },
         {
           "name": "headerFilled",
@@ -178,26 +183,27 @@
           "name": "rowActions",
           "type": "(row: Row) => ReactNode",
           "required": false,
-          "description": "Controls for one row"
+          "description": "Returns the controls for one row, in a column at the end"
         },
         {
           "name": "rowActionsLabel",
           "type": "string",
           "required": false,
           "default": "\"Actions\"",
-          "description": "Names the actions column, which has no visible header."
+          "description": "Names the actions column for screen readers"
         },
         {
           "name": "rowHref",
           "type": "(row: Row) => string",
           "required": false,
-          "description": "Makes each row open a page"
+          "description": "Returns the address each row opens"
         },
         {
           "name": "linkAs",
           "type": "ElementType",
           "required": false,
-          "description": "Router link for the row links; the default lives in link.tsx."
+          "default": "LinkProvider's link, or \"a\"",
+          "description": "Replaces the router link for this table's links"
         },
         {
           "name": "tableClassName",
@@ -225,29 +231,36 @@
             "h3",
             "h4"
           ],
-          "required": false
+          "required": false,
+          "default": "\"h2\"",
+          "description": "The heading level of `title`, to fit your page's outline."
         },
         {
           "name": "labels",
           "type": "Partial<DataTableListLabels>",
-          "required": false
+          "required": false,
+          "default": "English labels",
+          "description": "Replaces the words of the list's chips, its \"nothing matches\" state and its result announcement, for translation."
         },
         {
           "name": "toolbar",
           "type": "ReactNode | false",
           "required": false,
+          "default": "The title, search and filter menu",
           "description": "Replaces the toolbar, usually with a `DataTableToolbar` holding the parts you want; false drops it. With `list`."
         },
         {
           "name": "chips",
           "type": "ReactNode | false",
           "required": false,
+          "default": "A chip for each applied filter",
           "description": "Replaces the row of applied-filter chips; false drops it. With `list`."
         },
         {
           "name": "footer",
           "type": "ReactNode | false",
           "required": false,
+          "default": "The range line and page controls",
           "description": "Replaces the range line and pagination under the table; false drops them."
         },
         {
@@ -261,36 +274,39 @@
           "name": "rowsPerPageOptions",
           "type": "number[]",
           "required": false,
-          "description": "Turns on the rows-per-page control, with these choices. Off by default: it is an\nadmin affordance, and every change re-runs the query at a size the reader picked —\nworth it for a dense back-office table, noise on a public list."
+          "default": "[], so no control shows",
+          "description": "Shows a rows-per-page control with these choices"
         },
         {
           "name": "page",
           "type": "number",
           "required": false,
-          "description": "Set it and the caller owns the page"
+          "default": "1, kept by the component",
+          "description": "The current page, for a list your server pages"
         },
         {
           "name": "totalRows",
           "type": "number",
           "required": false,
-          "description": "Needed when the server pages"
+          "description": "The number of rows across every page"
         },
         {
           "name": "hasNextPage",
           "type": "boolean",
           "required": false,
-          "description": "Stands in for totalRows when the API reports no count"
+          "description": "Whether another page exists, when your API returns no count"
         },
         {
           "name": "onPageChange",
           "type": "(page: number) => void",
-          "required": false
+          "required": false,
+          "description": "Called with the page the reader asked for"
         },
         {
           "name": "onRowsPerPageChange",
           "type": "(rowsPerPage: number) => void",
           "required": false,
-          "description": "A new page size also returns to page one — page four of a ten-a-page list is\noff the end at fifty — and the host does both in one update. `onPageChange` is\nnot fired beside it, because a host that writes the size and the page to the\nsame place would apply the second over the first and lose it."
+          "description": "Called with the new rows per page"
         },
         {
           "name": "paginationVariant",
@@ -302,44 +318,49 @@
             "edges"
           ],
           "required": false,
-          "description": "Which shape the page control takes — see the Pagination block. The bar defaults\nto `summary`, which next to the range line means two chevrons: the count\nalready says where you are, so the control only has to move you."
+          "default": "\"summary\"",
+          "description": "The shape of the page control"
         },
         {
           "name": "pageHref",
           "type": "(page: number) => string",
           "required": false,
-          "description": "Real links instead of buttons — pages are addresses."
+          "description": "Returns each page's address, making the controls links"
         },
         {
           "name": "rangeLabel",
           "type": "ReactNode | false",
           "required": false,
+          "default": "\"<from>–<to> of <total>\"",
           "description": "Replaces the line saying which rows show, or false"
         },
         {
           "name": "rowsPerPageLabel",
           "type": "string",
           "required": false,
-          "description": "Wording for the rows-per-page control."
+          "default": "\"Rows per page\"",
+          "description": "The label of the rows-per-page control"
         },
         {
           "name": "busy",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "New data on its way — rows stay, dimmed and inert"
+          "description": "New data is on its way; the rows stay, dimmed and inert"
         },
         {
           "name": "busyLabel",
           "type": "string",
           "required": false,
-          "description": "Announced while busy, and the title on the blocking layer."
+          "default": "\"Updating…\"",
+          "description": "Announced while the table is busy"
         },
         {
           "name": "spinner",
           "type": "boolean",
           "required": false,
-          "description": "The spinner over the dimmed content. Off where something else already says work is\nrunning — a confirm button that is itself spinning — so the wait is stated once."
+          "default": "true",
+          "description": "Shows a spinner over the dimmed content. Turn it off where something else already shows\nthe wait, such as a confirm button with its own spinner."
         },
         {
           "name": "contentClassName",
@@ -360,17 +381,20 @@
             "3xl"
           ],
           "required": false,
+          "default": "\"lg\"",
           "description": "Size of the spinner, for a host whose own size it should follow."
         },
         {
           "name": "selectedIds",
           "type": "string[]",
-          "required": false
+          "required": false,
+          "description": "The selected rows' ids; adds a checkbox column"
         },
         {
           "name": "onSelectionChange",
           "type": "never",
-          "required": false
+          "required": false,
+          "description": "Called with the new list of selected ids"
         },
         {
           "name": "rowLabel",
@@ -395,7 +419,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "description": "Classes for the component — the table and its paging bar"
+          "description": "Classes for the box holding the table and its paging bar"
         }
       ],
       "passesThrough": [
@@ -404,18 +428,20 @@
     },
     {
       "name": "DataTableSkeleton",
-      "description": "The table's shape while its rows load, drawn in skeleton blocks alone — no header text, no dividers. Same widths and density as the table it stands in for, so nothing moves when the rows arrive. Announce loading on the region.",
+      "description": "The table's shape while its rows load, drawn in skeleton bars with the same widths and density, so nothing moves when the rows arrive. It's hidden from screen readers, so announce the loading yourself, such as with `aria-busy` on the area.",
       "props": [
         {
           "name": "columns",
           "type": "DataTableSkeletonColumn[]",
-          "required": true
+          "required": true,
+          "description": "The columns, usually the same array the table gets."
         },
         {
           "name": "rows",
           "type": "number",
           "required": false,
-          "default": "5"
+          "default": "5",
+          "description": "How many placeholder rows to draw."
         },
         {
           "name": "size",
@@ -430,7 +456,8 @@
             "3xl"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "The table's `size`, so the skeleton has the same density."
         },
         {
           "name": "rowActions",
@@ -444,17 +471,19 @@
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Reserves the paging bar, so the list does not grow a row on arrival."
+          "description": "Reserves the paging bar, so the list doesn't grow a row when the data arrives."
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the skeleton's outer box."
         },
         {
           "name": "ref",
           "type": "Ref<HTMLDivElement>",
-          "required": false
+          "required": false,
+          "description": "A ref to the skeleton's outer `<div>`."
         }
       ],
       "passesThrough": []

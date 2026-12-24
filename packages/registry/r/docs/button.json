@@ -123,6 +123,7 @@
           "name": "linkAs",
           "type": "ElementType",
           "required": false,
+          "default": "LinkProvider's link, or \"a\"",
           "description": "Replaces the router link for this one button, such as `\"a\"` so the browser downloads a file"
         }
       ],

@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "DataTableToolbar",
-      "description": "The row above a list: its title, then its controls — by default a search form and one menu for filters and sort, or whichever parts are passed as children. It sits outside the scrolling table and outside the busy layer, and stays while the list is loading or empty, so a search box never vanishes mid-typing. Controls wrap when space runs out.",
+      "description": "The row above a list: its title, then its controls. By default that's a search form and one menu for filters and sort; pass parts as children to choose your own. It stays while the list is loading or empty, so a search box never vanishes mid-typing.",
       "props": [
         {
           "name": "list",

@@ -164,9 +164,12 @@ export type ButtonProps =
   | (ButtonCommonProps & ComponentProps<"button"> & { href?: undefined })
   | (ButtonCommonProps &
       ComponentProps<"a"> & {
-        /** Renders an `<a>` to this address, styled as a button. It goes through the router link set with `LinkProvider`, or is a plain `<a>` without one. */
+        /** Renders a link to this address, styled as a button, instead of a `<button>`. */
         href: string;
-        /** Replaces the router link for this one button, such as `"a"` so the browser downloads a file. */
+        /**
+         * Replaces the router link for this one button, such as `"a"` so the browser downloads a file.
+         * @default LinkProvider's link, or "a"
+         */
         linkAs?: ElementType;
       });
 

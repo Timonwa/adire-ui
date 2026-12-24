@@ -13,51 +13,58 @@ import {
 
 export interface PagingProps {
   /**
-   * Items on one page. The component pages what it is given and holds the page
-   * itself, so a list is never an unbounded scroll by accident.
+   * Rows on one page. The component pages the rows it's given and keeps track of the
+   * page itself, so a long list never becomes one endless scroll.
    */
   rowsPerPage?: number;
   /**
-   * Turns on the rows-per-page control, with these choices. Off by default: it is an
-   * admin affordance, and every change re-runs the query at a size the reader picked —
-   * worth it for a dense back-office table, noise on a public list.
+   * Shows a rows-per-page control with these choices. It's off by default, because each
+   * change refetches at the reader's size: useful in an admin table, noise on a public list.
+   * @default [], so no control shows
    */
   rowsPerPageOptions?: number[];
   /**
-   * Takes the page over, for a server that pages: pass the current page and only
-   * that page's items, and the slicing stops. Needs `totalRows` for the count.
+   * The current page, for a list your server pages. Pass it with only that page's rows
+   * and DataTable stops slicing. It needs `totalRows` or `hasNextPage`.
+   * @default 1, kept by the component
    */
   page?: number;
   /**
-   * Total items across every page — the standard offset-paging answer, and what
-   * page numbers need. Leave it out when the API does not return a count (a
-   * `has_next` flag instead, as GitHub and Stripe do) and pass `hasNextPage`: the
-   * control drops to Previous/Next, and the server is spared a COUNT over the
-   * whole filtered set.
+   * The number of rows across every page, which page numbers need. When your API returns
+   * no count, pass `hasNextPage` instead, and the control shows only Previous and Next.
    */
   totalRows?: number;
   /** Whether another page exists, for an API that reports no total. */
   hasNextPage?: boolean;
+  /** Called with the page the reader asked for. Fetch it when your server pages. */
   onPageChange?: (page: number) => void;
   /**
-   * A new page size also returns to page one — page four of a ten-a-page list is
-   * off the end at fifty — and the host does both in one update. `onPageChange` is
-   * not fired beside it, because a host that writes the size and the page to the
-   * same place would apply the second over the first and lose it.
+   * Called with the new rows per page. A new size also means page one, so set both in
+   * one update: `onPageChange` doesn't fire as well, or one change could overwrite the other.
    */
   onRowsPerPageChange?: (rowsPerPage: number) => void;
   /**
-   * Which shape the page control takes — see the Pagination block. The bar defaults
-   * to `summary`, which next to the range line means two chevrons: the count
-   * already says where you are, so the control only has to move you.
+   * The shape of the page control, as Pagination's `variant` takes it. It defaults to
+   * `summary`, two arrows beside the range line, since the line already says where you are.
+   * @default "summary"
    */
   paginationVariant?: PaginationVariant;
-  /** Real links instead of buttons — pages are addresses. */
+  /** Returns each page's address, so the page controls are links instead of buttons. */
   pageHref?: (page: number) => string;
+  /**
+   * Replaces the router link for the page links, such as `"a"`.
+   * @default LinkProvider's link, or "a"
+   */
   linkAs?: ElementType;
-  /** Replaces the line saying which rows show ("11–20 of 41"), or false to drop it. */
+  /**
+   * Replaces the line saying which rows show ("11–20 of 41"), or false to drop it.
+   * @default "<from>–<to> of <total>"
+   */
   rangeLabel?: ReactNode | false;
-  /** Wording for the rows-per-page control. */
+  /**
+   * The label of the rows-per-page control, for translation.
+   * @default "Rows per page"
+   */
   rowsPerPageLabel?: string;
 }
 

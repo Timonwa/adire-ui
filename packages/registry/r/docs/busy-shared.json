@@ -22,7 +22,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Data on screen is being replaced — a page change, a filter, a refetch. Not\n`loading`: what is already there stays, dimmed and inert, because taking it\naway and putting it back is what makes a list flicker and jump."
+          "description": "Marks the data on screen as being replaced, such as after a page change, a filter or a\nrefetch. Unlike `loading`, the current content stays, dimmed and inert, so the list\ndoesn't flicker."
         },
         {
           "name": "busyLabel",
@@ -36,7 +36,7 @@
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "The spinner over the dimmed content. Off where something else already says work is\nrunning — a confirm button that is itself spinning — so the wait is stated once."
+          "description": "Shows a spinner over the dimmed content. Turn it off where something else already shows\nthe wait, such as a confirm button with its own spinner."
         },
         {
           "name": "contentClassName",

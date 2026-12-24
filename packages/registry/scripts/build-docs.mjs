@@ -163,12 +163,21 @@ function describeProps(checker, fn, descriptions) {
       descriptions.get(name) ??
       ts.displayPartsToString(symbol.getDocumentationComment(checker)).trim();
     const values = literalValues(propType);
+    /* A default set outside the destructuring, such as in a part the prop is passed to. */
+    const defaultTag = symbol
+      .getJsDocTags(checker)
+      .find((tag) => tag.name === "default");
+    const defaultValue =
+      defaults.get(name) ??
+      (defaultTag?.text
+        ? ts.displayPartsToString(defaultTag.text).trim() || undefined
+        : undefined);
     props.push({
       name,
       type: text,
       ...(values && values.join(" | ") !== text ? { values } : {}),
       required: !optional && symbols.length === variants.length,
-      ...(defaults.has(name) ? { default: defaults.get(name) } : {}),
+      ...(defaultValue ? { default: defaultValue } : {}),
       ...(description ? { description } : {}),
     });
   }

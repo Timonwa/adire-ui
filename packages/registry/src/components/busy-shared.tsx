@@ -54,21 +54,28 @@ export function useFocusHeldWhileInert(
 
 export interface BusyProps {
   /**
-   * Data on screen is being replaced — a page change, a filter, a refetch. Not
-   * `loading`: what is already there stays, dimmed and inert, because taking it
-   * away and putting it back is what makes a list flicker and jump.
+   * Marks the data on screen as being replaced, such as after a page change, a filter or a
+   * refetch. Unlike `loading`, the current content stays, dimmed and inert, so the list
+   * doesn't flicker.
    */
   busy?: boolean;
-  /** Announced while busy, and the title on the blocking layer. */
+  /**
+   * Announced while busy, and the title on the blocking layer.
+   * @default "Updating…"
+   */
   busyLabel?: string;
   /**
-   * The spinner over the dimmed content. Off where something else already says work is
-   * running — a confirm button that is itself spinning — so the wait is stated once.
+   * Shows a spinner over the dimmed content. Turn it off where something else already shows
+   * the wait, such as a confirm button with its own spinner.
+   * @default true
    */
   spinner?: boolean;
   /** Classes for the blocked subtree, where its own layout has to survive being wrapped. */
   contentClassName?: string;
-  /** Size of the spinner, for a host whose own size it should follow. */
+  /**
+   * Size of the spinner, for a host whose own size it should follow.
+   * @default "lg"
+   */
   spinnerSize?: Size;
 }
 

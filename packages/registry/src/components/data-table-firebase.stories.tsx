@@ -213,29 +213,36 @@ const meta = {
     stickyHeader: false,
   },
   argTypes: {
-    columns: { control: false, description: "Column definitions, in order" },
-    rows: { control: false },
-    rowKey: { control: false, description: "Stable identity per row" },
-    caption: { control: "text", description: "Names the table — required" },
+    columns: { control: false, description: "The columns, in order" },
+    rows: { control: false, description: "The rows to show" },
+    rowKey: {
+      control: false,
+      description: "Returns a stable, unique id for a row",
+    },
+    caption: {
+      control: "text",
+      description: "The table's name for screen readers; required",
+    },
     showCaption: {
       control: "boolean",
-      description: "Shows the caption; it is the table's name, not a title",
+      description: "Shows the caption above the table",
     },
     headerFilled: { control: "boolean", description: "Tints the header row" },
     footerFilled: { control: "boolean", description: "Tints the footer row" },
     maxHeight: {
       control: "text",
-      description: "Caps the height and scrolls the body — sticky needs it",
+      description:
+        "Caps the height and scrolls the rows; `stickyHeader` needs it",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Cell padding and text size — the table's density",
+      description: "The cell padding and text size",
     },
-    striped: { control: "boolean", description: "Tints alternate rows" },
+    striped: { control: "boolean", description: "Tints every other row" },
     className: {
       control: "text",
-      description: "Classes for the component — the table and its paging bar",
+      description: "Classes for the box holding the table and its paging bar",
     },
     tableClassName: {
       control: "text",
@@ -244,26 +251,48 @@ const meta = {
     borders: {
       control: "inline-radio",
       options: ["none", "rows", "all"],
-      description: "Which rules the table draws",
+      description:
+        "Which rules the table draws: none, between rows or around every cell",
     },
     radius: {
       control: "select",
       options: [...TABLE_RADII],
       description:
-        "Rounding of the outer edge; the theme sets what each step is worth",
+        "The corners of the outer edge, worked out from the theme's `--radius`",
     },
     sort: {
       control: false,
-      description: "Current sort; the table never sorts",
+      description:
+        "The sorted column and direction; the table never sorts by itself",
     },
-    onSortChange: { control: false },
-    loading: { control: "boolean" },
-    loadingLabel: { control: "text" },
-    emptyLabel: { control: "text" },
-    empty: { control: false },
-    stickyHeader: { control: "boolean" },
-    selectedIds: { control: false },
-    onSelectionChange: { control: false },
+    onSortChange: {
+      control: false,
+      description:
+        "Called with the next sort when a sortable header is clicked",
+    },
+    loading: {
+      control: "boolean",
+      description:
+        "Shows a loading state in place of the rows, for the first fetch",
+    },
+    loadingLabel: {
+      control: "text",
+      description: "The text the loading state shows",
+    },
+    emptyLabel: { control: "text", description: "The empty state's title" },
+    empty: { control: false, description: "Replaces the empty state" },
+    stickyHeader: {
+      control: "boolean",
+      description: "Keeps the header in view; needs `maxHeight`",
+    },
+    selectedIds: {
+      control: false,
+      description: "The selected rows' ids; adds a checkbox column",
+    },
+    onSelectionChange: {
+      control: false,
+      description: "Called with the new list of selected ids",
+    },
     rowLabel: { control: false, description: "Names one row's checkbox" },
     selectAllLabel: {
       control: "text",
@@ -273,41 +302,85 @@ const meta = {
       control: false,
       description: "Why a row cannot be selected, or nothing when it can",
     },
-    rowActions: { control: false, description: "Controls for one row" },
-    rowHref: { control: false, description: "Makes each row open a page" },
-    linkAs: { control: false },
-    rowActionsLabel: { control: "text" },
+    rowActions: {
+      control: false,
+      description: "Returns the controls for one row, in a column at the end",
+    },
+    rowHref: {
+      control: false,
+      description: "Returns the address each row opens",
+    },
+    linkAs: {
+      control: false,
+      description: "Replaces the router link for this table's links",
+    },
+    rowActionsLabel: {
+      control: "text",
+      description: "Names the actions column for screen readers",
+    },
     layout: {
       control: "inline-radio",
       options: ["auto", "fixed"],
-      description: "Fixed holds the column widths still between pages",
+      description:
+        "How the browser sizes the columns; `fixed` holds them still",
     },
     rowsPerPage: { control: "number", description: "Rows on one page" },
-    rowsPerPageOptions: { control: false },
-    rowsPerPageLabel: { control: "text" },
+    rowsPerPageOptions: {
+      control: false,
+      description: "Shows a rows-per-page control with these choices",
+    },
+    rowsPerPageLabel: {
+      control: "text",
+      description: "The label of the rows-per-page control",
+    },
     hasPreviousPage: {
       control: false,
-      description: "Set the flags and the caller owns the paging (cursor)",
+      description:
+        "Whether a page exists before this one, as your API reports it",
     },
-    hasNextPage: { control: false },
-    onNavigate: { control: false, description: "Which way was asked for" },
-    onRowsPerPageChange: { control: false },
+    hasNextPage: {
+      control: false,
+      description:
+        "Whether a page exists after this one, as your API reports it",
+    },
+    onNavigate: {
+      control: false,
+      description: "Called with the direction the reader asked for",
+    },
+    onRowsPerPageChange: {
+      control: false,
+      description: "Called with the new rows per page",
+    },
     paginationVariant: {
       control: "inline-radio",
       options: [...PAGINATION_VARIANTS],
+      description: "The shape of the page control",
     },
-    pageHref: { control: false },
-    page: { control: false, description: "Where the cursor landed, 1-based" },
-    totalRows: { control: false, description: "Rows in the whole list" },
+    pageHref: {
+      control: false,
+      description:
+        "Returns the address for each direction, making the controls links",
+    },
+    page: {
+      control: false,
+      description: "The current page number, counting from 1",
+    },
+    totalRows: {
+      control: false,
+      description: "The number of rows in the whole list",
+    },
     rangeLabel: {
       control: false,
       description: "Replaces the line saying which rows show, or false",
     },
     busy: {
       control: "boolean",
-      description: "New data on its way — rows stay, dimmed and inert",
+      description: "New data is on its way; the rows stay, dimmed and inert",
     },
-    busyLabel: { control: "text" },
+    busyLabel: {
+      control: "text",
+      description: "Announced while the table is busy",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof PaletteTable>;

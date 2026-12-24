@@ -66,48 +66,56 @@ const EMPTY_ICON = (
   </svg>
 );
 
-/** Cell padding and text size — this is the table's density. */
+/** A value of `layout`: how the browser sizes the columns. */
 export type DataTableLayout = "auto" | "fixed";
+/** A value of `size`: the cell padding and text size, which set the table's density. */
 export type DataTableSize = Size;
-/**
- * Which rules the body draws. The header keeps its rule at every setting, so it
- * stays separated from the first row.
- */
 /* Every step but `full`: an infinite radius bends the header fill and every rule into
    a lens. Narrowed rather than re-listed, so the ladder stays the one in scales. */
+/** A value of `radius`: the corners of the table's outer edge, every step but `full`. */
 export type DataTableRadius = Exclude<Radius, "full">;
 
+/**
+ * A value of `borders`: which rules the body draws. The header keeps its rule at every
+ * setting, so it stays separated from the first row.
+ */
 export type DataTableBorders = "none" | "rows" | "all";
+/** Which way a column is sorted: `asc` for ascending, `desc` for descending. */
 export type SortDirection = "asc" | "desc";
 
+/** The sorted column and its direction, as `sort` takes it and `onSortChange` reports it. */
 export interface DataTableSort {
+  /** The `id` of the sorted column. */
   columnId: string;
+  /** Ascending or descending. */
   direction: SortDirection;
 }
 
+/** One column of a DataTable: its header, how to draw each cell, and its options. */
 export interface DataColumn<Row> {
-  /** Stable id — also the key reported to onSortChange. */
+  /** A stable id for the column. It's also the `columnId` that `onSortChange` reports. */
   id: string;
+  /** The column's header, shown in the header row. */
   header: ReactNode;
-  /** Returns the cell's display value, already formatted. */
+  /** Returns what the cell shows for a row, already formatted, such as a price with its currency. */
   cell: (row: Row) => ReactNode;
-  /** Numbers read better at the reading end. */
+  /** Aligns the column. Use `end` for numbers, so their digits line up. */
   align?: "start" | "end";
+  /** Makes the header a button that reports a sort through `onSortChange`. */
   sortable?: boolean;
   /**
-   * CSS width for the column, e.g. "12rem" or "20%". Any width switches the table
-   * to a fixed layout, so the columns hold still — with the automatic layout a
-   * browser re-measures every page from its contents, and the columns jump as the
-   * reader pages through.
+   * The column's CSS width, such as `"12rem"` or `"20%"`. Any width switches the table
+   * to a fixed layout, so the columns hold still from page to page instead of resizing
+   * to each page's contents.
    */
   width?: string;
-  /** Marks this cell as the row's header, which names the row to a screen reader. */
+  /** Makes this column's cells the row headers, which name each row to a screen reader. */
   rowHeader?: boolean;
-  /** Footer cell for this column — a total, a count, a range. */
+  /** The footer cell for this column, given every row, such as a total or a count. */
   footer?: (rows: Row[]) => ReactNode;
   /**
-   * Keeps this column's values on one line — dates, codes, amounts, actions. Text
-   * wraps everywhere else, so a sentence never pushes the table sideways.
+   * Keeps this column's values on one line, for dates, codes and amounts. Text wraps
+   * in every other column, so a sentence never pushes the table sideways.
    */
   nowrap?: boolean;
 }
@@ -144,57 +152,64 @@ const ARIA_SORT: Record<SortDirection, "ascending" | "descending"> = {
 };
 
 /**
- * Paging is part of a table, not an addition to it: the props come from the shared
- * seam DataGrid runs on too, so a page is found the same way in both.
+ * DataTable's props apart from selection and the `<table>` attributes. The paging props
+ * are the ones DataGrid takes too, so a list pages the same way in both.
  */
 export interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
+  /** The columns, in order. */
   columns: DataColumn<Row>[];
+  /** The rows to show. DataTable pages them itself unless you pass `page`. */
   rows: Row[];
-  /** Stable identity per row — the React key, and the selection id. */
+  /** Returns a stable, unique id for a row. It's the React key and the id selection reports. */
   rowKey: (row: Row) => string;
-  /** Names the table. Required: a table with no name is a maze. */
+  /** The table's name, such as "Recent orders". Required, because it names the table for screen readers. */
   caption: string;
   /**
    * Shows the caption. Off by default: a caption is the table's accessible name,
    * not a title, and most tables already sit under a visible heading.
    */
   showCaption?: boolean;
+  /** The cell padding and text size, which set how many rows fit on screen. */
   size?: DataTableSize;
-  /** Tints alternate rows. Decoration only — never the sole carrier of meaning. */
+  /** Tints every other row. It's decoration only, so never use it to carry meaning. */
   striped?: boolean;
+  /** Which rules the table draws: none, between rows, or around every cell. */
   borders?: DataTableBorders;
-  /** Rounding of the table's outer edge, from the theme's ladder. */
+  /** The corners of the table's outer edge, worked out from your theme's `--radius`. */
   radius?: DataTableRadius;
-  /** Current sort, if any. This component never sorts — it reports intent. */
+  /** The sorted column and its direction. DataTable never sorts the rows itself, so sort them in your code. */
   sort?: DataTableSort;
-  /** What the host falls back to when the sort is cleared, if it has one. */
+  /** The sort your list falls back to when none is chosen, so its column cycles without a cleared state. */
   defaultSort?: DataTableSort;
   /**
-   * Called with the next state in the cycle: unsorted → ascending → descending →
-   * unsorted. The third click reports `undefined`, so a reader can get back to
-   * the order the data arrived in.
+   * Called with the next sort when a sortable header is clicked: unsorted, then ascending,
+   * then descending, then `undefined`, so the reader can get back to the original order.
    */
   onSortChange?: (sort: DataTableSort | undefined) => void;
+  /** Replaces the table with a loading state, for the first fetch when there are no rows to keep. */
   loading?: boolean;
+  /** The text the loading state shows and announces. */
   loadingLabel?: string;
+  /**
+   * Replaces the empty state shown when `rows` is empty.
+   * @default An EmptyState with `emptyLabel` and `emptyDescriptionLabel`
+   */
   empty?: ReactNode;
   /** The empty state's title. Pass `empty` to replace the panel. */
   emptyLabel?: string;
   /** The empty state's description. */
   emptyDescriptionLabel?: string;
   /**
-   * Pins the header row. Needs maxHeight: sticky positions against the nearest
-   * scrolling ancestor, so without the table owning that scroll the header just
-   * scrolls away with the page.
+   * Keeps the header row in view while the rows scroll. It needs `maxHeight`, because the
+   * header sticks to the table's own scroll box, not the page's.
    */
   stickyHeader?: boolean;
   /** Caps the table's height and scrolls the body inside it. */
   maxHeight?: string;
   /**
-   * How the browser sizes the columns. "auto" measures the contents of the page on
-   * screen, so widths shift from page to page; "fixed" honors the column widths
-   * and splits what is left evenly, and holds still — once every column declares
-   * one the table will not shrink below their sum. Implied by any column width.
+   * How the browser sizes the columns. `auto` sizes them to the page on screen, so they
+   * can shift between pages. `fixed` uses the columns' `width`s, splits the rest evenly and
+   * holds still. Any column `width` turns on `fixed`.
    */
   layout?: DataTableLayout;
   /** Tints the header row, a shade deeper than a stripe. */
@@ -203,28 +218,27 @@ export interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
   footerFilled?: boolean;
 
   /**
-   * Controls for one row, at the reading end. The table owns the column, its
-   * header and its alignment; what goes in the cell is yours. Name each control
-   * per row — "Edit #1042", not "Edit" — or a screen reader hears four
-   * identical buttons.
+   * Returns the controls for one row, shown in a column at the end. DataTable adds the
+   * column and its hidden header. Name each control after its row, such as "Edit order
+   * 1042", so a screen reader doesn't hear the same name on every row.
    */
   rowActions?: (row: Row) => ReactNode;
-  /** Names the actions column, which has no visible header. */
+  /** Names the actions column for screen readers, since it has no visible header. */
   rowActionsLabel?: string;
   /**
-   * Makes each row open a page. The row's header cell holds a real link whose
-   * ::after stretches across the row, so the whole row is clickable while
-   * middle-click, ⌘-click and "copy link" all still work — none of which a
-   * clickable <tr> can offer. Controls in the row sit above that overlay, so a
-   * click on one never reaches the link.
+   * Returns the address each row opens. The row header cell holds a real link stretched
+   * across the row, so the whole row is clickable and middle-click, ⌘-click and copying
+   * the link still work. Needs a column with `rowHeader`.
    */
   rowHref?: (row: Row) => string;
-  /** Router link for the row links; the default lives in link.tsx. */
+  /**
+   * Replaces the router link for the row and page links in this table, such as `"a"`.
+   * @default LinkProvider's link, or "a"
+   */
   linkAs?: ElementType;
   /**
-   * Classes for the `<table>` itself. `className` styles the component — the box
-   * holding the table and the paging bar together — so a background or a border
-   * there covers both, which is almost always what a caller means.
+   * Classes for the `<table>` alone. `className` styles the box that holds the table and
+   * its paging bar, so a background or border there covers both.
    */
   tableClassName?: string;
   /**
@@ -234,16 +248,34 @@ export interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
   list?: UseListControlsResult<string, "paged">;
   /** A visible title at the start of the toolbar, with `list`. */
   title?: string;
+  /**
+   * The heading level of `title`, to fit your page's outline.
+   * @default "h2"
+   */
   titleAs?: DataTableTitleLevel;
+  /**
+   * Replaces the words of the list's chips, its "nothing matches" state and its result announcement, for translation.
+   * @default English labels
+   */
   labels?: Partial<DataTableListLabels>;
-  /** Replaces the toolbar, usually with a `DataTableToolbar` holding the parts you want; false drops it. With `list`. */
+  /**
+   * Replaces the toolbar, usually with a `DataTableToolbar` holding the parts you want; false drops it. With `list`.
+   * @default The title, search and filter menu
+   */
   toolbar?: ReactNode | false;
-  /** Replaces the row of applied-filter chips; false drops it. With `list`. */
+  /**
+   * Replaces the row of applied-filter chips; false drops it. With `list`.
+   * @default A chip for each applied filter
+   */
   chips?: ReactNode | false;
-  /** Replaces the range line and pagination under the table; false drops them. */
+  /**
+   * Replaces the range line and pagination under the table; false drops them.
+   * @default The range line and page controls
+   */
   footer?: ReactNode | false;
 }
 
+/** The selection props: none of them, or `selectedIds`, `onSelectionChange` and `rowLabel` together. */
 export type DataTableSelection<Row> =
   | {
       selectedIds?: undefined;
@@ -253,35 +285,33 @@ export type DataTableSelection<Row> =
       disableSelection?: never;
     }
   | {
+      /** The ids of the selected rows, from `rowKey`. Passing it adds a checkbox column. */
       selectedIds: string[];
+      /** Called with the new list of selected ids. DataTable never selects by itself, so store them. */
       onSelectionChange: (ids: string[]) => void;
       /**
-       * Names one row's checkbox — "Select order #1042". Required with
-       * selection: a column of checkboxes called "checkbox" is unusable.
+       * Returns the name of one row's checkbox, such as "Select order 1042". Required with
+       * selection, because a column of checkboxes that are all named "checkbox" is unusable.
        */
       rowLabel: (row: Row) => string;
+      /** Names the header checkbox that selects every row on the page. */
       selectAllLabel?: string;
       /**
-       * Why a row cannot be selected, or nothing when it can. A row with a reason
-       * keeps its checkbox — disabled, carrying the reason as its name — rather
-       * than losing it, so the reader learns the rule instead of wondering.
+       * Returns why a row can't be selected, or `undefined` when it can. The row keeps a
+       * disabled checkbox named with the reason, and select-all skips it.
        */
       disableSelection?: (row: Row) => string | undefined;
     };
 
+/** DataTable's props: the base props, the selection props and the `<table>` element's attributes. */
 export type DataTableProps<Row> = DataTableBaseProps<Row> &
   DataTableSelection<Row> &
   Omit<ComponentProps<"table">, "children">;
 
 /**
- * Tabular data in a real `<table>`: a caption that names it, column headers
- * scoped to their column, and `aria-sort` on whichever column is sorted.
- *
- * It never sorts and never selects — it reports intent through onSortChange and
- * onSelectionChange, so a server-paginated table sorts on the server instead of
- * silently reordering the current page. No client boundary of its own.
- *
- * The same rows shown as cards is data-grid.
+ * Shows rows of records in a real `<table>`, with a caption that names it and paging
+ * built in. It never sorts or selects by itself: it reports through `onSortChange` and
+ * `onSelectionChange`, so a list paged on a server is sorted on the server.
  */
 export function DataTable<Row>({
   columns,
@@ -872,32 +902,40 @@ function SelectionCheckbox({
 }
 
 /**
- * Only what a skeleton needs from a column. `DataColumn` satisfies it, so a
- * caller passes the very same array the table will get and the two line up
- * instead of approximating each other.
+ * What a skeleton needs from a column. A `DataColumn` fits it, so pass the same columns
+ * the table gets and the two line up.
  */
 export interface DataTableSkeletonColumn {
+  /** The column's header. The skeleton draws a bar in its place. */
   header?: ReactNode;
+  /** The column's CSS width, as in `DataColumn`. */
   width?: string;
+  /** Aligns the column's bars, as in `DataColumn`. */
   align?: "start" | "end";
 }
 
+/** DataTableSkeleton's props. */
 export interface DataTableSkeletonProps {
+  /** The columns, usually the same array the table gets. */
   columns: DataTableSkeletonColumn[];
+  /** How many placeholder rows to draw. */
   rows?: number;
+  /** The table's `size`, so the skeleton has the same density. */
   size?: DataTableSize;
   /** Reserves the actions column, so nothing shifts sideways when it arrives. */
   rowActions?: boolean;
-  /** Reserves the paging bar, so the list does not grow a row on arrival. */
+  /** Reserves the paging bar, so the list doesn't grow a row when the data arrives. */
   pageBar?: boolean;
+  /** Classes for the skeleton's outer box. */
   className?: string;
+  /** A ref to the skeleton's outer `<div>`. */
   ref?: Ref<HTMLDivElement>;
 }
 
 /**
- * The table's shape while its rows load, drawn in skeleton blocks alone — no
- * header text, no dividers. Same widths and density as the table it stands in
- * for, so nothing moves when the rows arrive. Announce loading on the region.
+ * The table's shape while its rows load, drawn in skeleton bars with the same widths and
+ * density, so nothing moves when the rows arrive. It's hidden from screen readers, so
+ * announce the loading yourself, such as with `aria-busy` on the area.
  */
 export function DataTableSkeleton({
   columns,

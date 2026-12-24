@@ -18,14 +18,14 @@ import {
 
 export interface PagingProps {
   /**
-   * Items on one page. The component pages what it is given and holds the page
-   * itself, so a list is never an unbounded scroll by accident.
+   * Rows on one page. The component pages the rows it's given and keeps track of the
+   * page itself, so a long list never becomes one endless scroll.
    */
   rowsPerPage?: number;
   /**
-   * Turns on the rows-per-page control, with these choices. Off by default: it is an
-   * admin affordance, and every change re-runs the query at a size the reader picked —
-   * worth it for a dense back-office table, noise on a public list.
+   * Shows a rows-per-page control with these choices. It's off by default, because each
+   * change refetches at the reader's size: useful in an admin table, noise on a public list.
+   * @default [], so no control shows
    */
   rowsPerPageOptions?: number[];
   /**
@@ -33,34 +33,44 @@ export interface PagingProps {
    * items and what the API reported, and the slicing stops.
    */
   hasPreviousPage?: boolean;
+  /** Whether a page exists after this one, as your API reports it. */
   hasNextPage?: boolean;
   /** Which way the reader asked for; the host fetches with the cursor it holds. */
   onNavigate?: (direction: CursorDirection) => void;
   /**
-   * A new page size also starts the list over — the cursors held were for the old
-   * one — and the host does both in one update. One callback rather than this plus
-   * `onNavigate("first")`, because a host that writes the page size and the page to
-   * the same place (a URL, say) would apply the second over the first and lose it.
+   * Called with the new rows per page. A new size also starts the list over, since the
+   * cursors you hold were for the old size, so do both in one update.
    */
   onRowsPerPageChange?: (rowsPerPage: number) => void;
   /**
-   * Which shape the page control takes — see the Pagination block. The bar defaults
-   * to `summary`, which next to the range line means two chevrons: the count
-   * already says where you are, so the control only has to move you.
+   * The shape of the page control, as Pagination's `variant` takes it. It defaults to
+   * `summary`, two arrows beside the range line, since the line already says where you are.
+   * @default "summary"
    */
   paginationVariant?: PaginationVariant;
-  /** Real links instead of buttons — one address per direction, from the cursors. */
+  /** Returns the address for each direction, from your cursors, so the controls are links instead of buttons. */
   pageHref?: (direction: CursorDirection) => string;
+  /**
+   * Replaces the router link for the page links, such as `"a"`.
+   * @default LinkProvider's link, or "a"
+   */
   linkAs?: ElementType;
   /**
    * Where the cursor landed, 1-based, and how many rows the whole list has. With both,
    * a cursor-paged host gets the same range line local paging writes ("21–40 of 120").
    */
   page?: number;
+  /** The number of rows in the whole list, with `page`, for the range line's total. */
   totalRows?: number;
-  /** Replaces the line saying which rows show ("11–20"), or false to drop it. */
+  /**
+   * Replaces the line saying which rows show ("11–20"), or false to drop it.
+   * @default "<from>–<to>"
+   */
   rangeLabel?: ReactNode | false;
-  /** Wording for the rows-per-page control. */
+  /**
+   * The label of the rows-per-page control, for translation.
+   * @default "Rows per page"
+   */
   rowsPerPageLabel?: string;
 }
 

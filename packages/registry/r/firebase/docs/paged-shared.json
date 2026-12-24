@@ -41,14 +41,14 @@
           "name": "rowsPerPage",
           "type": "number",
           "required": false,
-          "description": "Items on one page. The component pages what it is given and holds the page\nitself, so a list is never an unbounded scroll by accident."
+          "description": "Rows on one page. The component pages the rows it's given and keeps track of the\npage itself, so a long list never becomes one endless scroll."
         },
         {
           "name": "rowsPerPageOptions",
           "type": "number[]",
           "required": false,
           "default": "[]",
-          "description": "Turns on the rows-per-page control, with these choices. Off by default: it is an\nadmin affordance, and every change re-runs the query at a size the reader picked —\nworth it for a dense back-office table, noise on a public list."
+          "description": "Shows a rows-per-page control with these choices. It's off by default, because each\nchange refetches at the reader's size: useful in an admin table, noise on a public list."
         },
         {
           "name": "hasPreviousPage",
@@ -59,7 +59,8 @@
         {
           "name": "hasNextPage",
           "type": "boolean",
-          "required": false
+          "required": false,
+          "description": "Whether a page exists after this one, as your API reports it."
         },
         {
           "name": "onNavigate",
@@ -71,7 +72,7 @@
           "name": "onRowsPerPageChange",
           "type": "(rowsPerPage: number) => void",
           "required": false,
-          "description": "A new page size also starts the list over — the cursors held were for the old\none — and the host does both in one update. One callback rather than this plus\n`onNavigate(\"first\")`, because a host that writes the page size and the page to\nthe same place (a URL, say) would apply the second over the first and lose it."
+          "description": "Called with the new rows per page. A new size also starts the list over, since the\ncursors you hold were for the old size, so do both in one update."
         },
         {
           "name": "paginationVariant",
@@ -83,18 +84,20 @@
           ],
           "required": false,
           "default": "\"summary\"",
-          "description": "Which shape the page control takes — see the Pagination block. The bar defaults\nto `summary`, which next to the range line means two chevrons: the count\nalready says where you are, so the control only has to move you."
+          "description": "The shape of the page control, as Pagination's `variant` takes it. It defaults to\n`summary`, two arrows beside the range line, since the line already says where you are."
         },
         {
           "name": "pageHref",
           "type": "(direction: CursorDirection) => string",
           "required": false,
-          "description": "Real links instead of buttons — one address per direction, from the cursors."
+          "description": "Returns the address for each direction, from your cursors, so the controls are links instead of buttons."
         },
         {
           "name": "linkAs",
           "type": "ElementType",
-          "required": false
+          "required": false,
+          "default": "LinkProvider's link, or \"a\"",
+          "description": "Replaces the router link for the page links, such as `\"a\"`."
         },
         {
           "name": "page",
@@ -105,12 +108,14 @@
         {
           "name": "totalRows",
           "type": "number",
-          "required": false
+          "required": false,
+          "description": "The number of rows in the whole list, with `page`, for the range line's total."
         },
         {
           "name": "rangeLabel",
           "type": "ReactNode | false",
           "required": false,
+          "default": "\"<from>–<to>\"",
           "description": "Replaces the line saying which rows show (\"11–20\"), or false to drop it."
         },
         {
@@ -118,7 +123,7 @@
           "type": "string",
           "required": false,
           "default": "\"Rows per page\"",
-          "description": "Wording for the rows-per-page control."
+          "description": "The label of the rows-per-page control, for translation."
         }
       ],
       "passesThrough": []
