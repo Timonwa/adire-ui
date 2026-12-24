@@ -9,7 +9,7 @@ export function AiToolCard() {
       tone="neutral"
       size="sm"
       radius="xl"
-      className="bg-surface-raised text-sm"
+      className="shrink-0 bg-surface-raised text-sm"
     >
       <CardTitle headingLevel={2} className="text-heading">
         Using an AI tool?

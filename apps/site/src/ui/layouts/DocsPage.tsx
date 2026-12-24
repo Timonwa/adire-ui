@@ -50,9 +50,12 @@ export function DocsPage({
         {!full && (
           <aside
             data-pagefind-ignore
-            className="sticky top-28 hidden w-60 shrink-0 self-start xl:flex xl:flex-col xl:gap-8"
+            className="sticky top-28 hidden max-h-[calc(100dvh-7rem)] w-60 shrink-0 self-start pb-8 xl:flex xl:flex-col xl:gap-8"
           >
-            <OnThisPage headings={headings} />
+            {/* Only the headings scroll, so a long page's list never pushes the card out of view. */}
+            <div className="min-h-0 overflow-y-auto overscroll-contain">
+              <OnThisPage headings={headings} />
+            </div>
             <AiToolCard />
           </aside>
         )}
