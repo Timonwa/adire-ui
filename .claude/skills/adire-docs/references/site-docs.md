@@ -1,0 +1,87 @@
+# How a docs page is built
+
+The website's docs are MDX files in `apps/site/content/docs/`, one per page. `apps/site/AGENTS.md` has the full mechanics; this file holds what a writer needs.
+
+## Contents
+
+- Frontmatter
+- The sidebar: `meta.json`
+- Components a page can use
+- Code fences
+- Preview blocks
+- The Markdown copy for AI tools
+- Links, and moving or removing a page
+- Check the page
+
+## Frontmatter
+
+Every page starts with frontmatter:
+
+```yaml
+---
+title: "Button"
+description: "A native button for actions, or a link styled as a button when you pass href."
+---
+```
+
+- `title`: the page title, rendered as the page's only H1, and its sidebar label. Put the identifying words first.
+- `description`: one sentence, under about 160 characters, unique to the page. It shows under the title, in the page's metadata and in `/llms.txt`. Inline code is allowed; metadata drops the backticks.
+- `sidebarTitle`: optional, a shorter sidebar label, such as "Overview".
+- `full`: optional, `true` for a page that uses the full width.
+
+## The sidebar: `meta.json`
+
+Each folder is a sidebar group, ordered by its `meta.json`:
+
+- `title` names the group, and `pages` lists the files and folders by name, in sidebar order.
+- `"..."` stands for every page not listed. The `base` and `components` folders use it, so a new component page needs no entry there.
+- `"[Text](url)"` adds a link, and `"external:[Text](url)"` one that leaves the site.
+- `"unlisted": true` keeps a folder's pages out of the sidebar, search, the sitemap and `llms.txt`.
+
+A page missing from a list that has no `"..."` still renders, but isn't in the sidebar. Add a new page to its folder's `meta.json` in the same change, and link to it from at least one other page.
+
+## Components a page can use
+
+A page can't import anything. It uses only these components, which the renderer passes to every page (`apps/site/src/ui/mdx/mdx-components.ts` and `apps/site/src/components/docs/docs-blocks.tsx`). Adire's own components appear only in preview blocks.
+
+| Component                                              | Use it for                                                                                                                                          |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<Callout type="…" title="…">`                         | A notice. `type` is `note` (the default, an aside), `info`, `warning` (proceed with care) or `danger` (data loss or something that can't be undone) |
+| `<Steps>` with `<Step>`                                | A long procedure whose steps hold code. Each `<Step>` starts with a `###` heading that begins with a verb                                           |
+| `<Tabs items={[…]}>` with `<Tab value="…">`            | The same step for different setups, such as a package manager or framework, one tab each                                                            |
+| `<Cards>` with `<Card title="…" href="…">`             | Related links at the end of a page, each card's body one sentence saying what's there                                                               |
+| `<PageGrid folder="…" />`                              | An overview page's list of the pages in a folder                                                                                                    |
+| `<ThemeList />`, `<Releases />`                        | The Themes page and the changelog only                                                                                                              |
+| `<Install />`, `<PropsTable />`, `<TypesAndExports />` | Component pages only, bound to that page's component                                                                                                |
+
+## Code fences
+
+- Label every fence with its language: `bash`, `tsx`, `ts`, `css`, `json`, `text`.
+- `title="<path>"` after the language names the file the block shows.
+- `{2,4-6}` after the language highlights those lines.
+
+## Preview blocks
+
+A fence labeled `tsx preview` is a live example. `apps/site/scripts/build-examples.mjs` writes each one as a component, and the page renders it with its code beside it, so the code shown is the code that runs and `pnpm typecheck` covers it.
+
+- **A whole file:** its imports and an `export default` component. The build fails on a block without `export default`.
+- **Imports as an app writes them:** `@/ui/base/<name>`, `@/ui/components/<name>`, or `@/lib/utils/` with `cn`, `scales`, `number` or `refs`. Any other `@/` import fails the build with its page and line, because a reader doesn't have that file.
+- **Shared sample data** lives in `apps/site/content/examples/` and is imported as `"./<name>"`. Use it when several examples need the same rows.
+- **No elisions.** A preview block has to compile, so it never uses a comment in place of code.
+- **The nearest heading before the block names it** for screen readers ("Add an icon example"), so put every preview under its own task heading.
+
+## The Markdown copy for AI tools
+
+Every page also ships as Markdown at `/markdown/<slug>.md`, which `/llms.txt` links with the page's description. That copy drops every line that is only a component tag, such as `<Install />` or `<Steps>`, and keeps everything else as written, code fences included. So:
+
+- Write prose that reads correctly without the components. Never write "use the tabs below" or a sentence that only a component completes.
+- Keep a component's own tag on a line of its own, so the copy drops it cleanly.
+
+## Links, and moving or removing a page
+
+- Link to another docs page by its site path: `/docs/<folder>/<page>`, such as `/docs/guides/forms`, with an anchor when it helps (`/docs/theming/fonts#…`).
+- The site is a static export with no redirects. Before you rename, move or remove a page, search `apps/site/content/` and the repo for links to its path and update every one. Update its `meta.json` in the same change.
+
+## Check the page
+
+Run `pnpm dev:site` and read the rendered page at `localhost:3000`: previews, tabs, callouts and tables break in rendering more often than in the source. `pnpm --filter @adire/site typecheck` builds and type-checks every preview block.

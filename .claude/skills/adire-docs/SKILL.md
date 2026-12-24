@@ -1,136 +1,186 @@
 ---
 name: adire-docs
-description: How Adire's documentation is written, for maintainers, contributors and coding agents. Covers the website's docs pages in apps/site/content/docs/, the READMEs, CONTRIBUTING, SECURITY, AGENTS.md and the project skills, code comments, registry descriptions, changesets, commits and PRs. Use before writing or updating any of them. Not for marketing copy such as the landing page.
+description: How Adire's technical documentation is written. Covers the website's docs pages in apps/site/content/docs/, the READMEs, CONTRIBUTING.md, SECURITY.md, the AGENTS.md files and project skills, code and prop comments, registry.json descriptions, changesets, commits and PRs. Use before writing or updating any of them. Not for marketing copy such as the landing page.
 ---
 
 # Write Adire's documentation
 
-For anyone writing Adire's documentation: maintainers, contributors and coding agents. It covers technical writing only; marketing copy, such as the website's landing page, is out of scope. Check each item below as a yes or no before you finish.
+Use this skill when you write or update any of Adire's technical documentation: a docs page on the website, a README, `CONTRIBUTING.md`, `SECURITY.md`, an `AGENTS.md` or a project skill, a code comment, a `registry.json` description, a changeset, a commit message or a pull request. It's for maintainers, outside contributors and the coding agents they work with. Marketing copy, such as the website's landing page, is out of scope.
 
-## The house rules
+The rules here apply every time. Lookup material is in `references/`:
 
-- **American English:** color, gray, behavior, center.
-- **Sentence case** for every heading, title, table header and label.
+- [references/where-it-goes.md](references/where-it-goes.md): which file each reader opens, and where each kind of text shows up (cards, props tables, the MCP server, `llms.txt`).
+- [references/site-docs.md](references/site-docs.md): how a docs page is built: frontmatter, `meta.json`, the MDX components, preview blocks, the Markdown copy for AI tools and moving a page.
+- [references/word-lists.md](references/word-lists.md): words and phrases to cut, with plain replacements.
+
+Adire's docs follow the Google developer documentation style guide. This skill adds Adire's own rules on top, and in three places Adire does it differently, which win: no serial comma, no em dashes and placeholders in lowercase angle brackets. For anything this skill doesn't cover, Google's guide is the answer.
+
+## Before you write
+
+1. **Name the reader and what they leave able to do.** "An app developer who wants a confirm step before deleting a row" is a reader; "developers" is not. Then decide what's out of scope and where it lives, so you can link it instead of covering it. [references/where-it-goes.md](references/where-it-goes.md) says which file each reader opens.
+2. **Take every fact from the code.** Read each prop, default, type, command, flag, path, label and behavior in the source: the component file, its stories and tests, `registry.json`, `package.json`, `packages/cli/src/`. Never take a fact from memory or from another page, even one on the same site. Run every command you document. Mark anything you couldn't check, and say so when you hand the work back.
+3. **Decide: from scratch or update.** From scratch means a new file or one you're replacing: start from a blank page, with the old file as context only, never as a source of facts, shape or wording. An update keeps what's still true and specific to the file, and corrects the rest, in this order: structure, then facts, then sentences, then consistency, then links and rendering.
+4. **Outline before you draft** anything longer than a few paragraphs: the headings first, then the prose.
+
+## House rules
+
+- **American English:** color, gray, behavior, center, canceled.
+- **Sentence case** for every title, heading, table header, label and link text.
+- **No serial comma:** "light, dark and high contrast".
+- **No em dashes.** Use a comma, a colon, parentheses or a new sentence.
 - **Never hard-wrap prose** in Markdown or MDX: one physical line per paragraph or list item.
-- **Describe Adire by what it does**, as `FEATURES.md` does. Don't compare it with other component libraries. Name any tool the reader uses, such as a router, an icon set or a React API.
-- **Sample values come from adire**, the Yoruba indigo-dyed cloth the library is named after: dyers, cloths, patterns, markets, in everyday words ("Save the pattern", "Ada's dye works"). This applies to values in code examples only; explanations use plain technical terms.
-- **Docs stay true:** see Keep it true.
-
-## Know the reader, and write where they look
-
-Each file has one reader. Put a fact in the file its reader opens, once, and link to it from anywhere else.
-
-| File                                   | Reader                                      | What goes in it                                                                                                       |
-| -------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `apps/site/content/docs/`              | An app developer using Adire                | Every user-facing page: get started, theming, the CLI, guides, and one page per component and utility                 |
-| `README.md`                            | Someone deciding whether to use Adire       | What it does, requirements, a quickstart, links to the website                                                        |
-| `packages/cli/README.md`               | Someone running `npx adire`                 | Commands, options, what `init` detects and writes                                                                     |
-| `packages/registry/firebase/README.md` | An app developer paging by Firestore cursor | The twins only; the library's docs never mention Firebase                                                             |
-| `CONTRIBUTING.md`                      | A person changing Adire                     | Setup, checks, workflow, and the review rules the tests can't catch                                                   |
-| `SECURITY.md`                          | Someone reporting a vulnerability           | How to report privately and what happens next                                                                         |
-| `AGENTS.md` files, `.claude/skills/`   | A coding agent                              | Rules (the root AGENTS.md), each package's commands (its own AGENTS.md) and the steps for one recurring job (a skill) |
-| `registry.json` `description`          | Someone choosing an item to install         | What the item is and what installing it does                                                                          |
-| Changesets, PR bodies                  | Someone upgrading, or the reviewer          | What changed from the user's side, and what to do about it                                                            |
-
-- In the docs, "you" is the developer and "the reader" is the person using their app.
-- A skill points to AGENTS.md by section ("AGENTS.md, Naming") instead of restating it. A contributor rule goes in `CONTRIBUTING.md` and an agent rule in AGENTS.md; when both need it, each says it in its reader's terms.
+- **Describe Adire by what it does**, as `FEATURES.md` does. Never compare it with other component libraries. Name any tool the reader uses, such as a router, an icon set or a React API.
+- **Framework-neutral:** Adire works in any React setup, so a framework appears only as one example beside the general case (AGENTS.md, Code).
+- **Never name the owner's private or client projects.** Write "projects that test Adire".
+- **Docs describe how Adire works now.** No roadmap, no migration notes, no "coming soon". What an app developer needs goes on the website.
 
 ## Use Adire's terms
 
-Define a term once and keep it. These are Adire's:
+Use one term per concept, defined once and then used exactly. A synonym reads as a second concept. These are Adire's:
 
 - **Tiers:** base, component, block and template, each built from the one before it.
-  - **Base:** renders one element, such as a button or an input, in `src/base/`.
-  - **Component:** built from base, such as a dialog or a data table, in `src/components/`.
+  - **Base:** renders one element, such as a button or an input, in `packages/registry/src/base/`.
+  - **Component:** built from base, such as a dialog or a data table, in `packages/registry/src/components/`.
   - **Block:** a page section built from components.
-  - **Template:** a whole page layout built from blocks.
-- **Item:** an entry in the registry, which `adire add` installs.
-- **Style:** corners, spacing, type sizes, depth and motion, one file in `packages/registry/styles/` (Balanced, Compact, Roomy, Sharp, Soft, Plain, Bold, Crisp, Calm).
+  - **Template:** a whole page built from blocks.
+- **Item:** an entry in the registry, which `npx adire add` installs.
+- **Style:** corners, spacing, type sizes, depth and motion, one file in `packages/registry/styles/`. List them in the order AGENTS.md, Naming gives.
 - **Theme:** a style plus colors and fonts, one CSS file the app owns.
 - **Role:** a color variable named for its use, such as `--accent`, `--bg` or `--on-accent`.
 - **Mode:** light, dark or system, each with a high-contrast variant.
 - **App:** the project that installs Adire.
 
-## Write from scratch or update
-
-- **Take every fact from the code:** the component file, its stories and tests, `registry.json`, `package.json`, `packages/cli/src/`. Read every prop, default, command, flag, path and label there, never from memory or from an existing page. Run the commands you document. Mark anything you couldn't check and say so in your report.
-- **Write from scratch:** a new file, or one you're replacing. Decide the reader, what they leave able to do, and what's out of scope (with a link to where it lives). Outline the headings, then write. An existing page is context at most, never a source of facts, shape or wording.
-- **Update:** keep what's still true and specific to the file, and correct the rest. Fix the order first, then the facts, then sentences, then consistency, then links.
-- Keep existing code comments unless they're wrong (AGENTS.md, Code).
-
-## Write a component page
-
-Research before writing: the component file, its stories and play tests, its `registry.json` entry, the components and helpers it imports, and the scales and tokens it reads. Take every fact from them, not from another page.
-
-- **Outline:** frontmatter `title` and a one-line `description`; one preview of the default use; Install (`<Install />`); Usage, an import block then a usage block; When to use it, against its neighbors; Examples; Accessibility (what it handles, your part, a Keyboard table); Styling (`className`, the `data-slot` in `overrides.css`, a Tokens it reads table); Props (`<PropsTable />`); Types and exports (`<TypesAndExports />`); Related (`<Cards>`). The layout adds the Source and Storybook links.
-- **Examples:** each is a `tsx preview` block, a whole file with `@/ui/…` imports and an `export default` component; the code shown is the code that runs. One task heading per idea ("Add an icon", not "start"), with the prose naming the prop. A size or variant ladder goes side by side in one preview. Handlers, `className`, `ref` and small booleans stay in the props table. An exported helper gets its own example. End with a right-to-left example. Simple components take about 6 to 10 examples, large ones 12 to 18.
-- **Only this component:** import another only when this one can't work without it. Layout wrappers are fine; one that should span the width says `w-full`.
-- **Sample data** reads fine as plain text (a name, a category, a number), with invented names, never real people. Links in examples point at `#`.
-- **Verify every prop, default and behavior** in the component file; never describe behavior it doesn't have.
-
-## Shape a page
-
-- **One need per page.** A page teaches, walks through a task, lists facts for lookup, or explains why. A component page is reference with task-shaped examples; a guide walks through one task. Move a stray part to the page it belongs on and link it; don't delete it.
-- **Lead with what the reader needs.** The first sentence carries information: what the page gets them, or the answer. No "This page explains…".
-- **Headings say what's under them.** A task heading starts with a bare verb ("Add your first component", "Connect your router"); a lookup or concept heading is a noun phrase ("Density", "Design tokens"). Keep headings on one page parallel, with no skipped levels and one H1.
-- **A procedure is a numbered list**, introduced by a sentence. One action per step, the place before the action, and the result the reader should see. A one-step task is a sentence, not a list of one. Past about eight steps, split it under two headings.
-- **A warning goes inside the step it applies to**, before the action, and says what to do.
-- **A table gets a sentence before it.** Use a table for anything compared across the same columns (options, props), bullets for three or more parallel items, prose for an argument.
-- **Bold** marks interface labels and run-in labels at the start of a bullet. `Code` marks every identifier, path, command, flag, prop and value, and nothing else.
-- **No directional words.** Name the section or the table, not "above" or "below". Link text makes sense on its own; never "click here".
-- **End a guide with Next steps**: a short list of links, each saying what the reader finds there. A component page ends with Related cards instead. No summary and no congratulations.
+In the website's docs, "you" is the developer and "the reader" is the person using their app. Say "Adire", not "we". Expand an abbreviation on its first use on each page ("right-to-left (RTL)"), since readers land on any page from search.
 
 ## Write plain sentences
 
 - **Talk to a developer in a developer's terms.** Name the prop, the element, the type and what the code does: "Pass the label as `children`", never "Give it the words that say what it does". No figures of speech in an explanation.
-- Average 15 to 20 words; split anything over 25, or over 20 in a procedure step. Two "and"s usually means two sentences. Paragraphs run five sentences at most, one idea each.
-- Active voice and present tense: "`init` adds the line", not "the line will be added".
-- Instructions are imperatives: "Run `init` in your app's folder", not "You'll want to run…".
-- Concrete over vague: name the file, the prop, the value. "Rows per page", not "some paging options".
-- Cut minimizers and filler: simply, just, easy, obviously, basically, actually, of course, "note that".
-- No marketing adjectives: powerful, seamless, robust, lightweight, modern, blazing, effortless, beautiful. Say what it does instead.
+- **Keep sentences short.** Average 15 to 20 words, and mix short and long. Split any sentence over 25 words, or over 20 in a procedure step. Two "and"s usually means two sentences.
+- **One idea per paragraph**, five sentences at most.
+- **Active voice and present tense:** "`init` adds the line", not "the line will be added".
+- **Instructions are imperatives:** "Run `init` in your app's folder", not "You'll want to run…".
+- **Concrete over vague:** name the file, the prop and the value. "Rows per page", not "some paging options"; "retries three times", not "a few times".
+- **Keep yourself out of it:** no anecdotes, jokes or persuasion.
+- **Cut minimizers and filler:** simply, just, easy, obviously, basically, actually, of course, "note that". A minimizer tells a reader who's stuck that they shouldn't be.
+- **No marketing adjectives:** powerful, seamless, robust, lightweight, modern, effortless, beautiful. Say what it does instead.
 
-## Cut the machine-written tells
+### Cut the machine-written tells
 
-Read each sentence as if you were saying it to the reader. Reword anything a person wouldn't say. Look for:
+Most of these are padding whoever wrote them. Read each sentence as if you were saying it to the reader, and reword anything a person wouldn't say. [references/word-lists.md](references/word-lists.md) has the full lists.
 
-- **Em dashes.** Use a comma, a colon or parentheses.
-- **Padding vocabulary:** delve, leverage, utilize, facilitate, foster, enhance, streamline, comprehensive, crucial, pivotal, furthermore, moreover.
-- **Padding phrases:** "It's worth noting that", "At its core", "Whether you're a X, Y or Z", "It's not just X, it's also Y", "In conclusion".
-- **Structural tells:** every list exactly three items, every section the same length, a closing paragraph that restates the page.
-- **Hollow claims:** a sentence saying something is important instead of showing why, or a claim with no example, file or test behind it.
+- **A claim with nothing behind it:** a sentence saying something is important instead of showing why, or a claim with no example, file or test behind it. Check that every link, file and command you cite exists and says what you claim.
+- **Padding words and phrases:** delve, leverage, utilize, robust, comprehensive, crucial, furthermore, moreover, "It's worth noting that", "At its core", "Whether you're a X, Y or Z", "It's not just X, it's Y".
+- **Structural tells:** every list exactly three items, every section the same length, a first sentence that restates its heading, bold scattered through sentences and a closing paragraph that restates the page or congratulates the reader.
+
+## Shape a page
+
+- **One need per page.** A page teaches, walks through a task, lists facts for lookup or explains why, and doesn't mix them. A component page is reference with task-shaped examples; a guide walks through one task. Fix a mixed page by moving the stray part to the page it belongs on and linking it, not by deleting it.
+- **Lead with what the reader needs.** The first sentence carries information: what the page gets them, or the answer. No "This page explains…".
+- **Headings say what's under them**, in the words a reader would search for. A task heading starts with a bare verb ("Connect your router", not "Connecting your router"); a lookup or concept heading is a noun phrase ("Density", "Design tokens"). Keep the headings on one page parallel, and never skip a level. The website renders the frontmatter `title` as the page's only H1, so a page's own headings start at `##`.
+- **A procedure is a numbered list**, introduced by a sentence. One action per step, the place before the action ("In your app's folder, run…"), and the result the reader should see. An optional step starts with "Optional:". A one-step task is a sentence, not a list of one. Past about 7 to 10 steps, split it under two headings.
+- **Notices are rare.** Use a `<Callout>` only for what the reader must not miss, and never two in a row; three on a page means the page needs reorganizing. A warning goes inside the step it applies to, before the action, and says what to do. The types are in [references/site-docs.md](references/site-docs.md).
+- **A table gets a sentence before it**, because not every screen reader announces a table. Use a table for anything compared across the same columns, bullets for three or more parallel items and prose for an argument.
+- **Formatting carries meaning.** **Bold** marks interface labels and run-in labels at the start of a bullet. _Italics_ mark a term at the point it's defined. `Code` marks every identifier, path, command, flag, prop and value, and nothing else.
+- **No directional words.** Name the section, table or example, not "above" or "below", and never rely on color or position alone.
+- **Links make sense on their own:** "[Connect your router](/docs/guides/connect-your-router)", never "click here".
+- **No images of text, code or terminal output.** Use text. Every meaningful image has alt text.
+- **No dead ends.** A guide ends with Next steps: a short list of links, each saying what the reader finds there. A component page ends with Related cards. No summary and no congratulations.
 
 ## Write code samples
 
-Readers copy the sample before they read the paragraph, so it has to work as pasted.
+Readers copy a sample before they read the paragraph that introduces it, so it has to work as pasted.
 
-- **Prose before every block:** one sentence saying what it does, usually ending in a colon. The page reads correctly with the blocks collapsed.
-- **A whole-file sample starts with its path as a comment** and includes its imports, through the aliases `init` sets up (`import { Button } from "@/ui/base/button";`).
-- **A one-line fragment** is fine when the sentence before it names the component and the point is one prop.
-- **Elide with a comment in the sample's language** (`{/* cards */}`), never `...` or invented calls.
-- **Match the API exactly.** Every prop, type and default is read from the source at the time of writing.
-- **Framework-neutral:** one framework appears as an example beside the general case or a second setup (AGENTS.md, Code).
-- **Placeholders** are lowercase in angle brackets (`<component>-<part>`), followed by a sentence saying what to replace.
-- **Show what the reader sees, not a pasted terminal log.** Describe the result; never paste output with counts, versions or timings that change.
-- Label every fence: `bash`, `tsx`, `ts`, `css`, `json`, `text`.
+- **Prose before every block:** one sentence saying what the block does, usually ending in a colon. The page should read correctly with every block collapsed.
+- **One sample, one point.** A sample showing three props at once shows none of them.
+- **A whole-file sample names its file and includes its imports**, through the aliases `init` sets up (`import { Button } from "@/ui/base/button";`). On the website, name the file with `title="<path>"` on the fence; in a README, start the block with the path as a comment.
+- **A fragment** of a line or two is fine when the sentence before it names the component and the point is one prop.
+- **Elide with a comment in the sample's language** (`{/* cards */}`, `// your routes`), never `...` or invented calls. Never leave the thing being shown as a comment.
+- **Match the API exactly.** Read every prop, type and default from the source at the time of writing.
+- **Placeholders are lowercase in angle brackets** (`<component>-<part>`, `<path-to-adire-ui>`), followed by a sentence saying what to replace each with.
+- **Example values are safe:** common sample names (such as Ada Lovelace or Grace Hopper), `example.com` addresses, links to `#`, and never a real credential or internal host.
+- **Shell commands:** one command per block when the reader checks each, no `$` prompt, and output never in the same block as the command.
+- **Show the result, not a log.** Say what the reader sees. Show output only in its own `text` block, and only when it holds no counts, versions or timings that change. Where a step often fails, show the error and the fix.
+- **Comments in a sample explain the non-obvious**, never the syntax.
+- **Label every fence** with one name per language: `bash`, `tsx`, `ts`, `css`, `json`, `text`. Prettier formats the code in fences, so run `pnpm format`.
+
+## Write a component page
+
+Research before writing: the component file, its stories and play tests, its `registry.json` entry, the components and helpers it imports, and the scales and tokens it reads. Take every fact from them, never from another docs page. Existing pages may be placeholders, so never copy one's shape or facts.
+
+The outline, in this order:
+
+1. **Frontmatter:** `title` (the component's name) and a one-sentence `description`.
+2. **One preview** of the default use, with no heading.
+3. **Install:** `<Install />`.
+4. **Usage:** an import block, then a usage block.
+5. **When to use it:** what it's for, against its neighbors, with links to them.
+6. **Examples:** see the list after this one.
+7. **Accessibility:** what the component handles, your part as the developer and a **Keyboard** table.
+8. **Styling:** `className`, the `data-slot` to target in `overrides.css`, and a **Tokens it reads** table.
+9. **Props:** `<PropsTable />`.
+10. **Types and exports:** `<TypesAndExports />`.
+11. **Related:** `<Cards>`.
+
+The page layout adds the Source and Storybook links, so don't write them. There's no playground; Storybook's controls fill that need.
+
+Examples:
+
+- **Each is a `tsx preview` block:** a whole file with `@/ui/…` imports and an `export default` component. The build runs that block, so the code shown is the code that runs. [references/site-docs.md](references/site-docs.md) has the mechanics.
+- **One task heading per idea** ("Add an icon", not "Icons"), with the prose naming the prop.
+- **A ladder goes side by side in one preview:** every size, variant or tone in one block.
+- **Handlers, `className`, `ref` and small booleans** stay in the props table, not in examples of their own.
+- **An exported helper gets its own example**, such as Button's `getButtonClasses`.
+- **The last example is right-to-left**, showing what mirrors.
+- **How many:** about 6 to 10 for a simple component, 12 to 18 for a large one.
+- **Only this component:** import another only when this one can't work without it. A layout wrapper is fine; one that should span the width says `w-full`.
+- **Sample data** reads fine as plain text (a name, a category, a number), with common sample names. Values come from the world of adire, the Yoruba indigo-dyed cloth: dyers, patterns, markets, in everyday words ("Save the pattern", "Ada's dye works"). This applies to sample values only; explanations use plain technical terms.
+- **Never describe behavior the component doesn't have.** Verify every prop, default and behavior in its file.
 
 ## Keep it true
 
-- No counts of things that grow: link to where they're listed, or say "every".
-- No copy of a command's output or a file's contents: name the command or file.
-- No words that expire about Adire itself: "currently", "for now", "yet", "coming soon", roadmap items.
-- User docs state requirements as the minimum from `engines` ("Node.js 22 or later"); contributor and agent files name the version's source ("the version in `.nvmrc`").
-- Installed components are the app's own code. Never describe a part as fixed: editing the file always works, and a prop is the shortcut for changing it per use.
-- Change the docs in the same commit as the code they describe.
+- **No counts of things that grow.** Link to where they're listed, or say "every".
+- **No copy of what a command or file already shows.** Name the command or file.
+- **No words that expire:** "currently", "for now", "yet", "coming soon".
+- **Requirements as the minimum:** user docs read `engines` ("Node.js 22 or later"); contributor and agent files name the version's source ("the version in `.nvmrc`").
+- **Installed components are the app's own code.** Never describe a part as fixed: editing the file always works, and a prop is the shortcut for changing it per use.
+- **One home per fact.** Put a fact in the file its reader opens, once, and link to it from anywhere else.
+- **Change the docs in the same commit as the code they describe**, and update `FEATURES.md` in the same change as a feature it describes.
 
 ## Write code comments
 
-- Say the reason the code can't show, in one line, up to three when it needs more, and five at most for something critical. Never restate the name, type or behavior, and no per-prop comments. Good: `// "All" leaves the filter unset rather than storing the word.` (`packages/registry/src/components/list-controls-shared.tsx`). Behavior copied from another package names that package in the comment.
+- **Say the reason the code can't show:** one line by default, up to three when it needs more, five at most for something critical. Never restate the name, type or behavior. Good: `// "All" leaves the filter unset rather than storing the word.`
+- **Keep existing comments** unless they're wrong (AGENTS.md, Code).
+- **Behavior copied from another package** names that package in the comment.
+- **A doc comment on an exported prop or type is user documentation:** the website's props and exports tables show it. Write it for the app developer, as a sentence, and only when it adds what the name and type don't, such as why a default was chosen or what a value requires.
+
+## Write registry descriptions
+
+A `description` in `registry.json` says what the item is and what installing it does, for someone choosing an item to install. Its first sentence stands alone: the website uses it as the item's card line, and the MCP server lists it. Write it in the same plain language as a docs page.
 
 ## Write commits, PRs and changesets
 
-A commit message and a PR title use the form `type(scope): subject`, such as `fix(menu): keep focus on the trigger after escape`: a lowercase imperative subject of 100 characters or fewer, with no trailing period.
+- **Commit messages and PR titles** use `type(scope): subject`, such as `fix(menu): keep focus on the trigger after escape`. The type is one of `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` or `revert` (`.github/workflows/pr-title.yml`). The subject is lowercase and imperative, 100 characters or fewer, with no trailing period, and says what changed, not how. Grouping and staging are in AGENTS.md, Workflow.
+- **A PR body** fills in `.github/pull_request_template.md`, one or two sentences per section.
+- **A changeset** is written for someone upgrading, and it ends up in the changelog. Say what changed for them and what to rename or do. Describe a fix by its symptom, not its cause. When and how to add one is in AGENTS.md, Workflow.
 
-- The subject says what changed, not how.
-- A PR body fills in `.github/pull_request_template.md`, in one or two sentences per section.
-- A changeset line is written for someone upgrading: what changed for them, and what to rename or do. Describe a fix by its symptom, not its cause.
+## Write AGENTS.md files and skills
+
+The root `AGENTS.md` holds the rules, each package's `AGENTS.md` its commands and tests, and each skill in `.claude/skills/` one recurring job. When to update them is in AGENTS.md, Keeping this file true.
+
+- **A skill points to AGENTS.md by section** ("AGENTS.md, Naming") instead of restating a rule. A contributor rule goes in `CONTRIBUTING.md` and an agent rule in AGENTS.md; when both need it, each says it in its reader's terms.
+- **A skill's frontmatter** has `name`, matching its folder, and a `description` that says what it covers and when to use it, written in the third person ("How Adire writes stories… Use when…"). Agents choose a skill from its description alone.
+- **A skill's body opens with who it's for and when to use it.** `SKILL.md` holds what's needed every time; a checklist or lookup list goes in a `references/` file, linked from `SKILL.md` and never from another reference.
+- **Write for an agent that already knows the tools.** State what it can't work out from the code: decisions, paths, commands and their reasons. Cut explanations of general practice.
+- **Apply this skill's own rules** to every agent file: plain sentences, one term per concept, no counts that grow and no words that expire.
+
+## Before you finish
+
+Check each as a yes or no:
+
+- [ ] Every prop, default, command, path and label is checked against the code, and anything unchecked is reported.
+- [ ] No em dashes, no serial commas, no hard-wrapped lines, no padding words and American spelling.
+- [ ] Headings are sentence case and in order, and say what's under them.
+- [ ] Every code block has a sentence before it and a language label, and every preview block builds.
+- [ ] Every link resolves; on the website, check the page with `pnpm dev:site`.
+- [ ] Nothing counts what grows, copies a command's output, or uses a word that expires.
+- [ ] `pnpm exec prettier --write` has run on the files you changed.
