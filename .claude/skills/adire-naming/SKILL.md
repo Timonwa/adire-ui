@@ -1,6 +1,9 @@
 ---
 name: adire-naming
 description: Name something new in Adire, or rename something, by the agreed standard without leaving callers behind. Use when naming or renaming a prop, callback, type, token, data-slot, file or registry item.
+# Hidden from npx skills: these teach maintainers, not apps that use Adire.
+metadata:
+  internal: "true"
 ---
 
 # Name or rename

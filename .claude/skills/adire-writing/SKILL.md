@@ -1,6 +1,9 @@
 ---
 name: adire-writing
 description: How anything in Adire is written, from user docs in docs/, the READMEs, CONTRIBUTING and SECURITY to AGENTS.md, the project skills, code comments, story copy, default labels, changesets, commits and PRs. Covers where each rule goes, page shape, plain sentences, code samples, rewriting versus editing, docs that stay true and the machine-written tells to cut. Use before writing or updating any of them.
+# Hidden from npx skills: these teach maintainers, not apps that use Adire.
+metadata:
+  internal: "true"
 ---
 
 # Write for Adire

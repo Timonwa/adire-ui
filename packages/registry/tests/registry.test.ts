@@ -3,6 +3,10 @@ import { join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { buildDocs, DOCS_BUILDS } from "../scripts/build-docs.mjs";
+import {
+  buildComponentsList,
+  COMPONENTS_FILE,
+} from "../scripts/build-skill.mjs";
 
 /* What breaks a consumer's `adire add` is invisible locally: a file the manifest names
    but nobody wrote, a dependency that resolves to nothing, an import the manifest never
@@ -482,5 +486,41 @@ describe("the two tiers", () => {
         upward.push(`${file} imports ${imported}`);
     }
     expect(upward).toEqual([]);
+  });
+});
+
+describe("the agent skill", () => {
+  const frontmatter = (path: string) => {
+    const text = readFileSync(path, "utf8");
+    return text.startsWith("---\n")
+      ? text.slice(4, text.indexOf("\n---\n", 4))
+      : "";
+  };
+  /* npx skills hides a skill marked internal, so apps get Adire's skill and never the maintainers'. */
+  const isInternal = (path: string) =>
+    /^metadata:\n\s+internal:\s*"?(true|1)"?\s*$/m.test(frontmatter(path));
+
+  it("lists every component as the manifest describes it now", () => {
+    expect(readFileSync(COMPONENTS_FILE, "utf8")).toBe(buildComponentsList());
+  });
+
+  it("ships every file in its folder", () => {
+    const skill = items.find((item) => item.name === "skill");
+    const listed = (skill?.files ?? []).map((file) => file.path).sort();
+    expect(listed).toEqual(onDisk("skills/adire").sort());
+  });
+
+  it("is offered by npx skills, and the maintainers' skills aren't", () => {
+    const config = JSON.parse(readFileSync("../../skills.sh.json", "utf8")) as {
+      paths: string[];
+    };
+    expect(config.paths).toEqual(["./packages/registry/skills"]);
+    expect(frontmatter("skills/adire/SKILL.md")).toMatch(/^name: adire$/m);
+    expect(isInternal("skills/adire/SKILL.md")).toBe(false);
+    const maintainers = readdirSync("../../.claude/skills").map(
+      (name) => `../../.claude/skills/${name}/SKILL.md`,
+    );
+    expect(maintainers.length).toBeGreaterThan(0);
+    expect(maintainers.filter((path) => !isInternal(path))).toEqual([]);
   });
 });

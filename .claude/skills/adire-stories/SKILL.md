@@ -1,6 +1,9 @@
 ---
 name: adire-stories
 description: How Adire writes Storybook stories and tests. The CSF3 shape, titles, story order and the Accessibility divider, play tests and what they assert, unit tests beside logic, the packages/registry/tests/ integrity suite, the -story registry item, and which Vitest project runs what. Use when writing or changing a story, a play test, a .test.ts or a check in packages/registry/tests/, or when a test fails.
+# Hidden from npx skills: these teach maintainers, not apps that use Adire.
+metadata:
+  internal: "true"
 ---
 
 # Stories and tests

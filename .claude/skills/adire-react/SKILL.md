@@ -1,6 +1,9 @@
 ---
 name: adire-react
 description: How Adire's component code is written. TypeScript under strict and noUncheckedIndexedAccess, React 19 idioms (derive don't sync, effects for external systems, useEffectEvent, ref as a prop, the React Compiler test), the shape of a reusable component's props and parts, Tailwind v4 classes from tokens and scales.ts, one design vocabulary, and naming beyond AGENTS.md. Use when writing or reviewing any file in packages/registry/src/base, packages/registry/src/components or packages/registry/src/lib.
+# Hidden from npx skills: these teach maintainers, not apps that use Adire.
+metadata:
+  internal: "true"
 ---
 
 # Writing Adire code

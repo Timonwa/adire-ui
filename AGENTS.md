@@ -12,7 +12,7 @@ The repo is a pnpm 11 workspace (pinned through Corepack) on Node 22 or later, w
 pnpm install          # install dependencies
 pnpm storybook        # every component and story at localhost:6006
 pnpm dev:site         # the website at localhost:3000
-pnpm build            # the CLI, then the registry: themes, tokens, theme variables, r/ and r/firebase/, then r/docs/ for the MCP server; then the website's latest release and its static export
+pnpm build            # the CLI, then the registry: themes, tokens, theme variables, the agent skill's component list, r/ and r/firebase/, then r/docs/ for the MCP server; then the website's latest release and its static export
 pnpm lint             # ESLint in the website
 pnpm typecheck        # tsc in every package
 pnpm check:format     # Prettier check; pnpm format writes
@@ -41,6 +41,7 @@ packages/registry/        the library, package adire-ui
   src/public/             adire-mode.js, the mode script for apps rendered only in the browser
   styles/                 the styles: corners, spacing, type, depth and motion, one file each
   themes/                 the theme sources: colors and fonts, each naming its style
+  skills/adire/           the agent skill apps install (references/components.md is built)
   registry.json           the @adire manifest
   firebase/               the @adire-firebase manifest and its README
   scripts/                theme, token and variable builds, the CSS check, the local registry server
@@ -55,7 +56,7 @@ apps/storybook/           Storybook: .storybook/ config, the Foundations pages, 
 docs/                     user guides, starting at docs/index.md
 scripts/                  repo tools: release.mjs, seed-labels.mjs
 _private/                 gitignored notes and the install-test starters
-.claude/skills/           project skills, one recurring job each
+.claude/skills/           project skills, one recurring job each, hidden from npx skills
 ```
 
 - The tiers are `base/` and `components/`. They stay separate in the repo, at install, in imports, in Storybook and in the docs. The names `blocks` (page sections) and `templates` (whole pages) are kept for later tiers.
@@ -66,7 +67,7 @@ _private/                 gitignored notes and the install-test starters
 
 ## Skills
 
-The project skills in `.claude/skills/` carry the detail behind these rules. Open the one for the job before starting it:
+The project skills in `.claude/skills/` carry the detail behind these rules. Each is marked `metadata: internal: "true"`, so `npx skills add Timonwa/adire-ui` offers apps only the agent skill in `packages/registry/skills/adire/` (found through `skills.sh.json`). Open the one for the job before starting it:
 
 | Skill                 | Use it to                                                                     |
 | --------------------- | ----------------------------------------------------------------------------- |

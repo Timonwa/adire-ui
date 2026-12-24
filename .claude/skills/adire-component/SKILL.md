@@ -1,6 +1,9 @@
 ---
 name: adire-component
 description: Add or change an Adire component with its story, registry entries, Firebase twin and checks. Use when creating a file in packages/registry/src/base or packages/registry/src/components, or changing a component's props, behavior or styling.
+# Hidden from npx skills: these teach maintainers, not apps that use Adire.
+metadata:
+  internal: "true"
 ---
 
 # Add or change a component
