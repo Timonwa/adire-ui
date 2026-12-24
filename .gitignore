@@ -8,6 +8,7 @@ storybook-gallery/
 storybook-screen-reader/
 debug-storybook.log
 _private
+_reports
 # Written by Vitest browser mode when a test fails
 __screenshots__/
 .vitest-attachments/
