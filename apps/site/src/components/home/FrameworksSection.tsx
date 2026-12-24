@@ -34,7 +34,7 @@ export function FrameworksSection() {
         {FRAMEWORKS.map(({ name, Mark }) => (
           <li
             key={name}
-            className="group flex flex-col items-center justify-center gap-3 bg-bg-subtle px-4 py-9 transition-colors duration-base hover:bg-neutral-soft"
+            className="group flex flex-col items-center justify-center gap-3 bg-surface-raised px-4 py-9"
           >
             <Mark
               aria-hidden="true"

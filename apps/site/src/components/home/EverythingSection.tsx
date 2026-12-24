@@ -63,10 +63,7 @@ export function EverythingSection() {
       </div>
       <ul className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-border bg-border text-sm sm:grid-cols-2 lg:grid-cols-3">
         {POINTS.map(({ Icon, title, detail }) => (
-          <li
-            key={title}
-            className="flex flex-col gap-3 bg-surface-raised p-6 transition-colors duration-base hover:bg-neutral-soft"
-          >
+          <li key={title} className="flex flex-col gap-3 bg-surface-raised p-6">
             <IconBadge tone="primary" size="sm">
               <Icon />
             </IconBadge>
