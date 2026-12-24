@@ -1,12 +1,19 @@
-// Writes every theme out as design tokens in the DTCG format, one file per theme with a
-// light and a dark set. Figma imports and exports this format natively and Style
-// Dictionary reads it without a custom parser, so a designer and a build pipeline can
-// consume the same values the CSS uses.
+// Writes every theme out as design tokens in the DTCG format: one file per theme with a
+// set per mode (light, dark, and each in high contrast), which Style Dictionary and other
+// token tools read, and a folder per theme of Figma files, one per mode, in the shape
+// Figma's own variables import takes. A designer and a build pipeline consume the same
+// values the CSS uses.
 //
 // The CSS stays the source of truth; this is a generated view of it. Two things happen
 // on the way out: a var() becomes a DTCG alias, which keeps the relationship, and a
 // calc() is worked out, because DTCG has no arithmetic and a tool cannot use one.
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -143,7 +150,226 @@ function place(root, path, token) {
   at[steps.at(-1)] = token;
 }
 
+/* Figma's import: "Modes for variables" → "Import modes" on help.figma.com. Colors as sRGB
+   objects, dimensions in px, durations in s, one font name; other types are skipped. */
+const ROOT_PX = 16;
+
+function parseHex(hex) {
+  const digits = hex.slice(1);
+  const full =
+    digits.length <= 4 ? [...digits].map((d) => d + d).join("") : digits;
+  const channel = (at) => parseInt(full.slice(at, at + 2), 16) / 255;
+  return [
+    channel(0),
+    channel(2),
+    channel(4),
+    full.length === 8 ? channel(6) : 1,
+  ];
+}
+
+/* A color as [r, g, b, alpha] from 0 to 1, or null for a form Figma can't take. */
+function parseColor(value) {
+  const text = value.trim();
+  if (text === "transparent") return [0, 0, 0, 0];
+  if (/^#[0-9a-f]{3,8}$/i.test(text)) return parseHex(text);
+  const rgb = text.match(/^rgba?\(([^)]+)\)$/);
+  if (rgb) {
+    const parts = rgb[1]
+      .split(/[\s,/]+/)
+      .filter(Boolean)
+      .map(Number);
+    if (parts.length < 3 || parts.some((n) => !Number.isFinite(n))) return null;
+    return [parts[0] / 255, parts[1] / 255, parts[2] / 255, parts[3] ?? 1];
+  }
+  /* color-mix(in srgb, A p%, B q%) as the browser mixes it: premultiplied by alpha. */
+  const mix = text.match(/^color-mix\(\s*in srgb\s*,\s*(.+?)\s*\)$/);
+  if (mix) {
+    const [first, second] = splitArgs(mix[1]);
+    const a = readStop(first);
+    const b = readStop(second);
+    if (!a || !b) return null;
+    let pa = a.percent ?? (b.percent === undefined ? 50 : 100 - b.percent);
+    let pb = b.percent ?? 100 - pa;
+    const total = pa + pb;
+    const scale = total < 100 ? total / 100 : 1;
+    pa /= total;
+    pb /= total;
+    const alpha = a.color[3] * pa + b.color[3] * pb;
+    const channel = (i) =>
+      alpha === 0
+        ? 0
+        : (a.color[i] * a.color[3] * pa + b.color[i] * b.color[3] * pb) / alpha;
+    return [channel(0), channel(1), channel(2), alpha * scale];
+  }
+  return null;
+}
+
+function splitArgs(text) {
+  const out = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "(") depth++;
+    else if (text[i] === ")") depth--;
+    else if (text[i] === "," && depth === 0) {
+      out.push(text.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  out.push(text.slice(start).trim());
+  return out;
+}
+
+function readStop(text) {
+  const match = text?.match(/^(.*?)(?:\s+([\d.]+)%)?$/);
+  const color = match ? parseColor(match[1]) : null;
+  return color
+    ? { color, percent: match[2] === undefined ? undefined : Number(match[2]) }
+    : null;
+}
+
+const round = (n, places = 4) => Number(n.toFixed(places));
+
+function toHex([r, g, b]) {
+  return `#${[r, g, b]
+    .map((c) =>
+      Math.round(c * 255)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+}
+
+/* A size in px: rem at the browser's 16px root, and a clamp() at its largest, the desktop size. */
+function toPx(value) {
+  const text = value.trim();
+  const clamp = text.match(/^clamp\((.+)\)$/);
+  if (clamp) return toPx(splitArgs(clamp[1]).at(-1) ?? "");
+  const match = text.match(/^(-?[\d.]+)(rem|px)$/);
+  if (!match) return text === "0" ? 0 : null;
+  return round(Number(match[1]) * (match[2] === "rem" ? ROOT_PX : 1), 3);
+}
+
+/** One token as Figma's import takes it, or null when Figma has no variable for it. */
+function toFigma(token) {
+  const { $type: type, $value: value } = token;
+  if (type === "color") {
+    const color = parseColor(value);
+    if (!color) return null;
+    return {
+      $type: "color",
+      $value: {
+        colorSpace: "srgb",
+        components: color.slice(0, 3).map((c) => round(c)),
+        alpha: round(color[3]),
+        hex: toHex(color),
+      },
+    };
+  }
+  if (type === "dimension") {
+    const px = toPx(value);
+    return px === null
+      ? null
+      : { $type: "dimension", $value: { value: px, unit: "px" } };
+  }
+  if (type === "duration") {
+    const match = value.match(/^([\d.]+)(ms|s)$/);
+    if (!match) return null;
+    const seconds = Number(match[1]) / (match[2] === "ms" ? 1000 : 1);
+    return { $type: "duration", $value: { value: round(seconds), unit: "s" } };
+  }
+  if (type === "number" || type === "fontWeight") {
+    const number = Number(value);
+    return Number.isFinite(number) ? { $type: "number", $value: number } : null;
+  }
+  if (type === "fontFamily") {
+    const first = value
+      .split(",")[0]
+      ?.trim()
+      .replace(/^["']|["']$/g, "");
+    return first ? { $type: "fontFamily", $value: first } : null;
+  }
+  return null;
+}
+
+/* Every token in a set, by its dotted path. */
+function flatten(group, prefix = "", out = new Map()) {
+  for (const [key, node] of Object.entries(group)) {
+    const path = prefix ? `${prefix}.${key}` : key;
+    if (node && typeof node === "object" && "$value" in node)
+      out.set(path, node);
+    else if (node && typeof node === "object") flatten(node, path, out);
+  }
+  return out;
+}
+
+/**
+ * Each mode's set as Figma files. Figma creates a variable only for a token in every file
+ * with the same type, so a token any mode can't convert is left out of all of them, and an
+ * alias takes its target's type, which Figma needs written out.
+ */
+function figmaModes(sets) {
+  const converted = Object.entries(sets).map(([mode, group]) => {
+    const flat = flatten(group);
+    const out = new Map();
+    const convert = (path, seen = new Set()) => {
+      if (out.has(path)) return out.get(path);
+      const token = flat.get(path);
+      let result = null;
+      if (
+        token &&
+        typeof token.$value === "string" &&
+        /^\{.+\}$/.test(token.$value)
+      ) {
+        const target = token.$value.slice(1, -1);
+        if (!seen.has(target)) {
+          seen.add(target);
+          const resolved = convert(target, seen);
+          if (resolved)
+            result = { $type: resolved.$type, $value: token.$value };
+        }
+      } else if (token) result = toFigma(token);
+      out.set(path, result);
+      return result;
+    };
+    for (const path of flat.keys()) convert(path);
+    return [mode, out];
+  });
+  const shared = [...converted[0][1].keys()].filter((path) =>
+    converted.every(
+      ([, out]) =>
+        out.get(path) &&
+        out.get(path).$type === converted[0][1].get(path).$type,
+    ),
+  );
+  /* An alias to a token left out would point at nothing, so it goes too. */
+  let keep = new Set(shared);
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const path of keep) {
+      const broken = converted.some(([, out]) => {
+        const value = out.get(path).$value;
+        return (
+          typeof value === "string" &&
+          /^\{.+\}$/.test(value) &&
+          !keep.has(value.slice(1, -1))
+        );
+      });
+      if (broken) {
+        keep.delete(path);
+        changed = true;
+      }
+    }
+  }
+  return converted.map(([mode, out]) => {
+    const group = {};
+    for (const path of [...keep].sort()) place(group, path, out.get(path));
+    return [mode, group];
+  });
+}
+
 mkdirSync(OUT, { recursive: true });
+rmSync(join(OUT, "figma"), { recursive: true, force: true });
 const written = [];
 
 for (const file of readdirSync(THEMES).sort()) {
@@ -163,10 +389,22 @@ for (const file of readdirSync(THEMES).sort()) {
 
   const lightPairs = declarations(code.slice(0, darkAt));
   const darkPairs = declarations(code.slice(darkAt, darkEnd));
-
-  /* Dark overrides light, the same way the cascade does. */
-  const lightValues = new Map(lightPairs);
-  const darkValues = new Map([...lightPairs, ...darkPairs]);
+  /* High contrast is its own media block, with a light :root and a dark block inside; its
+     system-dark copy is skipped for the same reason as dark's. */
+  const contrastAt = code.indexOf("@media (prefers-contrast: more) {");
+  const contrastDarkAt = code.indexOf('[data-mode="dark"]', contrastAt);
+  const contrastEnd = code.indexOf(
+    "@media (prefers-contrast: more) and",
+    contrastAt,
+  );
+  const contrastLightPairs =
+    contrastAt < 0 ? [] : declarations(code.slice(contrastAt, contrastDarkAt));
+  const contrastDarkPairs =
+    contrastAt < 0
+      ? []
+      : declarations(
+          code.slice(contrastDarkAt, contrastEnd < 0 ? inlineAt : contrastEnd),
+        );
 
   const build = (pairs, values) => {
     /* Names that other tokens extend, so those can take a .base leaf. */
@@ -208,16 +446,37 @@ for (const file of readdirSync(THEMES).sort()) {
     return group;
   };
 
-  /* Each set is complete rather than a diff: the dark block only overrides what
-	   changes, but a design tool's mode needs a value for every token, and an alias
-	   pointing at a light-only token has nothing to resolve to inside a diff. */
-  const complete = new Map(lightPairs);
-  for (const [tokenName, value] of darkPairs) complete.set(tokenName, value);
+  /* Each set is complete rather than a diff: a mode's block only overrides what changes,
+	   but a design tool's mode needs a value for every token, and an alias pointing at a
+	   light-only token has nothing to resolve to inside a diff. The blocks layer in the
+	   cascade's order: dark high contrast is light, dark, high contrast, then its own. */
+  const layer = (...blocks) => {
+    const complete = new Map();
+    for (const block of blocks)
+      for (const [tokenName, value] of block) complete.set(tokenName, value);
+    return [...complete];
+  };
+  const modes = {
+    light: layer(lightPairs),
+    dark: layer(lightPairs, darkPairs),
+    "light-high-contrast": layer(lightPairs, contrastLightPairs),
+    "dark-high-contrast": layer(
+      lightPairs,
+      darkPairs,
+      contrastLightPairs,
+      contrastDarkPairs,
+    ),
+  };
+  const sets = Object.fromEntries(
+    Object.entries(modes).map(([mode, pairs]) => [
+      mode,
+      build(pairs, new Map(pairs)),
+    ]),
+  );
 
   const tokens = {
-    $description: `Adire UI — the ${name} theme. Generated from themes/${file} and its style in styles/; edit the CSS, not this. Each set is complete, so light and dark can each be a mode.`,
-    light: build(lightPairs, lightValues),
-    dark: build([...complete], darkValues),
+    $description: `Adire UI — the ${name} theme. Generated from themes/${file} and its style in styles/; edit the CSS, not this. Each set is complete, so each can be a mode.`,
+    ...sets,
   };
 
   writeFileSync(
@@ -225,6 +484,17 @@ for (const file of readdirSync(THEMES).sort()) {
     `${JSON.stringify(tokens, null, 2)}\n`,
   );
   written.push(`tokens/${name}.tokens.json`);
+
+  /* Figma names each mode after its file, so the files are named for the modes. */
+  const figmaDir = join(OUT, "figma", name);
+  mkdirSync(figmaDir, { recursive: true });
+  for (const [mode, group] of figmaModes(sets)) {
+    writeFileSync(
+      join(figmaDir, `${mode}.tokens.json`),
+      `${JSON.stringify(group, null, 2)}\n`,
+    );
+  }
+  written.push(`tokens/figma/${name}/ (${Object.keys(modes).join(", ")})`);
 }
 
 console.info(`design tokens generated:\n  ${written.join("\n  ")}`);
