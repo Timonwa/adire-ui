@@ -107,7 +107,7 @@ Readers copy a sample before they read the paragraph that introduces it, so it h
 
 Research before writing: the component file, its stories and play tests, its `registry.json` entry, the components and helpers it imports, and the scales and tokens it reads. Take every fact from them, never from another docs page. Existing pages may be placeholders, so never copy one's shape or facts.
 
-Then review the text the page pulls from the code, because it's part of the page. The props table shows each prop's doc comment, Types and exports shows each export's doc comment, and the MCP server's docs show each `argTypes` description in the story. Give every prop and export a doc comment, edit any that's vague, wrong or only restates the name, and do the same for the `argTypes` descriptions. Write code text as backticks, use no em dashes, and keep each to one or two sentences. These edits change `packages/registry/`, so run `pnpm build` and add a changeset (AGENTS.md, Workflow).
+Then review the text the page pulls from the code, because it's part of the page. The props table shows each prop's doc comment and default, Types and exports shows each export's doc comment, and the MCP server's docs show each `argTypes` description and fall back to the prop's doc comment. Give every prop and export a doc comment, edit any that's vague, wrong or only restates the name, and do the same for the `argTypes` descriptions. Give a prop whose default is set outside the component's destructuring, such as in a part it's passed to, a `@default` tag, so the props table doesn't show a dash for it. Write code text as backticks, use no em dashes, and keep each to one or two sentences. These edits change `packages/registry/`, so run `pnpm build` and add a changeset (AGENTS.md, Workflow).
 
 The outline, in this order:
 
@@ -117,7 +117,7 @@ The outline, in this order:
 4. **Usage:** an import block, then a usage block.
 5. **When to use it:** what it's for, against its neighbors, with links to them.
 6. **Examples:** see the list after this one.
-7. **Accessibility:** what the component handles, your part as the developer and a **Keyboard** table.
+7. **Accessibility:** what the component handles, your part as the developer and a **Keyboard** table. Write each key as `<kbd>`, such as `<kbd>Tab</kbd>` and `<kbd>Enter</kbd>`, except the arrows, which are plain text: "Arrow keys".
 8. **Styling:** `className`, the `data-slot` to target in `overrides.css`, and a **Tokens it reads** table.
 9. **Props:** `<PropsTable />`.
 10. **Types and exports:** `<TypesAndExports />`.

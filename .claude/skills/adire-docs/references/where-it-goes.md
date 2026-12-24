@@ -28,13 +28,13 @@ Each file has one reader. Put a fact in the file its reader opens, once, and lin
 
 Some text is read in more places than the file it lives in. Write it for every place it appears.
 
-| Text                                             | Where it shows up                                                                                                                                      |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A docs page's `description` frontmatter          | Under the page title, in the page's metadata (with backticks removed), and beside the page's link in `/llms.txt`                                       |
-| A docs page's body                               | The website, and its Markdown copy at `/markdown/<slug>.md`, which `/llms.txt` links for AI tools                                                      |
-| A `registry.json` `description`                  | Its first sentence is the item's card line on the website's overview pages, unless the site sets a line of its own; the MCP server's `list_components` |
-| A doc comment on a component's prop              | The Description column of the website's `<PropsTable />`                                                                                               |
-| A doc comment on an exported name                | The website's `<TypesAndExports />`                                                                                                                    |
-| A story's doc comment, an `argTypes` description | Storybook's docs page, and the MCP server's docs in `packages/registry/r/docs/`                                                                        |
-| A changeset                                      | The package's `CHANGELOG.md` and the website's changelog page                                                                                          |
-| A PR title                                       | The merge commit's message on `main`                                                                                                                   |
+| Text                                             | Where it shows up                                                                                                                                                               |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A docs page's `description` frontmatter          | Under the page title, in the page's metadata (with backticks removed), and beside the page's link in `/llms.txt`                                                                |
+| A docs page's body                               | The website, and its Markdown copy at `/markdown/<slug>.md`, which `/llms.txt` links for AI tools                                                                               |
+| A `registry.json` `description`                  | Its first sentence is the item's card line on the website's overview pages, unless the site sets a line of its own; the MCP server's `list_components`                          |
+| A doc comment on a component's prop              | The "What it's for" column of the website's `<PropsTable />`, and the MCP server's docs when the story has no `argTypes` description; a `@default` tag fills the Default column |
+| A doc comment on an exported name                | The website's `<TypesAndExports />`                                                                                                                                             |
+| A story's doc comment, an `argTypes` description | Storybook's docs page, and the MCP server's docs in `packages/registry/r/docs/`                                                                                                 |
+| A changeset                                      | The package's `CHANGELOG.md` and the website's changelog page                                                                                                                   |
+| A PR title                                       | The merge commit's message on `main`                                                                                                                                            |
