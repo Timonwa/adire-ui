@@ -1,6 +1,6 @@
 ---
 name: adire-accessibility
-description: How Adire's components meet WCAG 2.2 AA: elements, names, keyboard, focus, contrast, announcements and right-to-left, and how tests check them. Use when building or reviewing a component's markup, keyboard or focus behavior, an announcement or a color token.
+description: "How Adire's components meet WCAG 2.2 AA: elements, names, keyboard, focus, contrast, announcements and right-to-left, and how tests check them. Use when building or reviewing a component's markup, keyboard or focus behavior, an announcement or a color token."
 ---
 
 # Build accessible components
@@ -25,8 +25,8 @@ A component is one part of a page, so it never adds page structure: no `<main>`,
 - **Never a `<div>` with `onClick`.**
 - **Give every `<button>` a `type`.** Without one, a button inside a form submits it.
 - **Wrap the native input for form controls.** `Checkbox`, `Radio`, `Switch`, `NativeSelect` and `Input` do, and `forms.css` styles them without `appearance: none`, which would break forced colors and printing.
-- **Use the platform's widgets where they exist.** `Accordion` is `<details>`, using `name` for the one-open-at-a-time variant. `Dialog`, `Modal` and `Drawer` are a `<dialog>` opened with `showModal()`.
-- **Add `role="list"` to a list styled `list-none`.** Safari stops announcing it as a list otherwise (`pagination.tsx`, `breadcrumbs.tsx`).
+- **Use the platform's widgets where they exist.** `Accordion` is `<details>`, using `name` for the one-open-at-a-time variant. Its heading sits inside `<summary>`; JAWS and TalkBack are reported to read `<summary>` as a button and skip the heading (check it by hand with both), a screen-reader gap that `<details>` can't fix, and not a bug to fix in Adire. `Dialog`, `Modal` and `Drawer` are a `<dialog>` opened with `showModal()`.
+- **Add `role="list"` to a list styled `list-none`.** Safari stops announcing it as a list otherwise, unless it sits inside a `<nav>` (`bullet-list.tsx`, `avatar-group.tsx`).
 - **Add a `role` only when no element fits**, such as tabs, a menu, a select or a slider. Then follow its WAI-ARIA Authoring Practices pattern in full: every role, state and key. A role without its keys is worse than none.
 - **Let the app choose heading levels.** A component that renders a heading takes the level as a prop with a named type, because only the app knows the page's outline: `headingLevel` on `Card`, `Accordion` and `Alert` (`CardHeadingLevel = 2 | 3 | 4 | 5 | 6`), `titleAs` on `DataTable`. The heading's size comes from classes, never from its level.
 
@@ -101,7 +101,7 @@ A component is one part of a page, so it never adds page structure: no `<main>`,
 ## Color and contrast
 
 - **Use theme roles only** for color (AGENTS.md, Styling and themes).
-- **Check contrast on the tokens, not by eye.** `PAIRS` in `packages/cli/src/contrast.ts` lists each text and background pair, checked at 4.5:1, and each focus or input border, checked at 3:1. Both are checked in light, dark and the two high-contrast modes, where the minimums rise to 7:1 and 4.5:1. Add a new readable pair to `PAIRS` (the `adire-theme` skill).
+- **Check contrast on the tokens, not by eye.** `PAIRS` in `packages/cli/src/contrast.ts` lists each text and background pair, checked at 4.5:1, and each focus or input border, checked at 3:1. Both are checked in light, dark and the two high-contrast modes, where the minimums rise to 7:1 and 4.5:1. That is AAA, and it's deliberate: WCAG has no rule for the increase-contrast setting, so Adire gives readers who turn it on more than AA. Every other mode is checked at AA. Add a new readable pair to `PAIRS` (the `adire-theme` skill).
 - **Never show meaning by color alone.**
   - A tone also has an icon or words (`Alert`).
   - The current step has `aria-current="step"` and a mark (`Stepper`).
@@ -136,6 +136,8 @@ A component is one part of a page, so it never adds page structure: no `<main>`,
 
 ## How it's checked
 
+Every component is checked two ways together: the automatic checks run on every change, and the checks by hand are done alongside them. Neither replaces the other.
+
 - **Axe runs on every story as a test**, with WCAG 2.2 AA listed in full so `target-size` runs, and any violation fails the run (`apps/storybook/.storybook/preview.tsx`).
   - Never lower it to `"todo"`, and never turn a rule off to pass.
   - A setup file that calls `setProjectAnnotations` stops Axe loading. The canary story in `apps/storybook/canary/` fails on purpose, so a run where Axe isn't working can't pass.
@@ -143,7 +145,7 @@ A component is one part of a page, so it never adds page structure: no `<main>`,
 - **Every story file has a `RightToLeft` story** that checks the mirrored layout from element positions and the keys that reverse, **and a screen-reader test** in `apps/storybook/tests/screen-reader/` (the `adire-stories` skill).
 - **Every interactive component has keyboard `play` stories:** tab to it, operate it with keys, check focus with `toHaveFocus()`, and check state by role and name. Check the negative too: focus returns, and the inner layer closes while the outer one stays. Writing them is in the `adire-stories` skill.
 - **`pnpm check:contrast` and `pnpm check:theme`** run `adire check` over every theme, the same check apps run on theirs.
-- **Check a new interactive component by hand** with:
+- **Check by hand** with:
   - `pnpm --filter @adire/storybook screen-reader voiceover` on a Mac (the Screen readers workflow runs NVDA);
   - TalkBack on Android;
   - the gallery's forced-colors and right-to-left screenshots;
