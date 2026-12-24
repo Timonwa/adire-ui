@@ -90,6 +90,7 @@ The project skills in `.claude/skills/` carry the detail behind these rules. Ope
 - `packages/registry/tests/react-compiler.test.ts` runs every file in `src/base`, `src/components` and `src/lib` through the React Compiler and fails on any function it skips. Rewrite the code; never suppress the rule.
 - Hooks and helpers take the best of Adire and the owner's packages, `@timonwa/react-hooks` and `@timonwa/app-utilities`: on each point, whichever handles more cases wins. Copy that behavior in with a one-line comment naming the source; never add either package as a dependency.
 - Comment only the reason the code can't show: one line by default, up to three when it needs more, five at most for something critical. Keep existing comments unless they're wrong.
+- A doc comment (`/** … */`) on an exported component, prop, type, constant or function is user documentation, not a code comment: the website's props and exports tables show it, and the MCP server's docs fall back to it after a story's `argTypes` description. Every one gets a doc comment that says what it's for, even where the name seems to say it, because a missing one shows as a dash. Writing a component's docs page includes reviewing these and its `argTypes` descriptions, editing weak ones and adding missing ones.
 - Import order: React, external packages, internal aliases, then relative paths.
 - Components make no network calls, and `dangerouslySetInnerHTML` appears only in `ThemeScript`'s fixed inline script. The CLI fetches registry files only, from the address it was given.
 

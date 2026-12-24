@@ -107,6 +107,8 @@ Readers copy a sample before they read the paragraph that introduces it, so it h
 
 Research before writing: the component file, its stories and play tests, its `registry.json` entry, the components and helpers it imports, and the scales and tokens it reads. Take every fact from them, never from another docs page. Existing pages may be placeholders, so never copy one's shape or facts.
 
+Then review the text the page pulls from the code, because it's part of the page. The props table shows each prop's doc comment, Types and exports shows each export's doc comment, and the MCP server's docs show each `argTypes` description in the story. Give every prop and export a doc comment, edit any that's vague, wrong or only restates the name, and do the same for the `argTypes` descriptions. Write code text as backticks, use no em dashes, and keep each to one or two sentences. These edits change `packages/registry/`, so run `pnpm build` and add a changeset (AGENTS.md, Workflow).
+
 The outline, in this order:
 
 1. **Frontmatter:** `title` (the component's name) and a one-sentence `description`.
@@ -130,7 +132,7 @@ Examples:
 - **A ladder goes side by side in one preview:** every size, variant or tone in one block.
 - **Handlers, `className`, `ref` and small booleans** stay in the props table, not in examples of their own.
 - **An exported helper gets its own example**, such as Button's `getButtonClasses`.
-- **The last example is right-to-left**, showing what mirrors.
+- **The last example is right-to-left**, showing what mirrors. Write its visible text in Arabic, put `lang="ar"` beside `dir="rtl"` on the wrapper so screen readers pronounce it, and give the English meaning in the prose before it.
 - **How many:** about 6 to 10 for a simple component, 12 to 18 for a large one.
 - **Only this component:** import another only when this one can't work without it. A layout wrapper is fine; one that should span the width says `w-full`.
 - **Sample data** reads fine as plain text (a name, a category, a number), with common sample names. Values come from the world of adire, the Yoruba indigo-dyed cloth: dyers, patterns, markets, in everyday words ("Save the pattern", "Ada's dye works"). This applies to sample values only; explanations use plain technical terms.
@@ -151,7 +153,7 @@ Examples:
 - **Say the reason the code can't show:** one line by default, up to three when it needs more, five at most for something critical. Never restate the name, type or behavior. Good: `// "All" leaves the filter unset rather than storing the word.`
 - **Keep existing comments** unless they're wrong (AGENTS.md, Code).
 - **Behavior copied from another package** names that package in the comment.
-- **A doc comment on an exported prop or type is user documentation:** the website's props and exports tables show it. Write it for the app developer, as a sentence, and only when it adds what the name and type don't, such as why a default was chosen or what a value requires.
+- **A doc comment on an exported component, prop, type, constant or function is user documentation:** the website's props and exports tables show it, and the MCP server's docs fall back to it. Every one gets a doc comment, even where the name seems to say it, because a missing one shows as a dash. Write it for the app developer, as one or two sentences: what it's for, and what the name and type don't say, such as why a default was chosen or what a value requires. Story `argTypes` descriptions follow the same rule.
 
 ## Write registry descriptions
 
@@ -178,6 +180,7 @@ The root `AGENTS.md` holds the rules, each package's `AGENTS.md` its commands an
 Check each as a yes or no:
 
 - [ ] Every prop, default, command, path and label is checked against the code, and anything unchecked is reported.
+- [ ] On a component page, every prop and export has a doc comment and every `argTypes` entry a description that says what it's for.
 - [ ] No em dashes, no serial commas, no hard-wrapped lines, no padding words and American spelling.
 - [ ] Headings are sentence case and in order, and say what's under them.
 - [ ] Every code block has a sentence before it and a language label, and every preview block builds.

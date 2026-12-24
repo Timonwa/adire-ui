@@ -21,7 +21,7 @@ Each file has one reader. Put a fact in the file its reader opens, once, and lin
 | Changesets                             | Someone upgrading                           | What changed for them, and what to rename or do                                                                   |
 | Commit messages, PR titles and bodies  | A reviewer, and anyone reading the history  | What changed and why, how it was tested and any breaking change                                                   |
 | Code comments                          | The next person editing the file            | The reason the code can't show                                                                                    |
-| Doc comments on exported props, types  | An app developer reading the props table    | What the name and type don't say                                                                                  |
+| Doc comments on exported props, types  | An app developer reading the props table    | What it's for, and what the name and type don't say; every export and prop has one                                |
 | Story doc comments and `argTypes`      | Someone browsing Storybook, and AI tools    | What each story shows, and what each prop does (the `adire-stories` skill has the rules)                          |
 
 ## Where text shows up
