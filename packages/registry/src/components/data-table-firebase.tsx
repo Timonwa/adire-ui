@@ -440,7 +440,10 @@ export function DataTable<Row>({
     controls ? (
       /* A div, not a named section: the scroll region inside is the table's one
          landmark, and a second one with the same name is noise (1.3.1). */
-      <div data-slot="data-table-container" className="flex flex-col gap-3">
+      <div
+        data-slot="data-table-container"
+        className="flex w-full flex-col gap-3"
+      >
         {toolbar === undefined ? (
           <DataTableToolbar list={controls} title={title} titleAs={titleAs} />
         ) : (
@@ -517,7 +520,8 @@ export function DataTable<Row>({
       busy={busy}
       busyLabel={busyLabel}
       announcement={paging.announcement}
-      className="max-w-full"
+      /* A div fills a block already; w-full keeps the table full width inside a flex row too. */
+      className="w-full max-w-full"
     >
       {/* The rounded edge lives here rather than on the table: collapsed borders
 			    ignore border-radius, and the corners have to clip the header fill and the
@@ -931,7 +935,7 @@ export function DataTableSkeleton({
       data-slot="data-table-skeleton"
       ref={ref}
       aria-hidden="true"
-      className={cn("overflow-clip", className)}
+      className={cn("w-full overflow-clip", className)}
     >
       <div className="max-w-full overflow-x-auto">
         <table
