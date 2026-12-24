@@ -636,6 +636,12 @@
       "code": "{\n  args: {\n    rowHref: (row) => `#palette-${row.id}`,\n    columns: COLUMNS.map((column) =>\n      column.id === \"name\"\n        ? { ...column, width: \"12rem\" }\n        : column.id === \"author\"\n          ? { ...column, width: \"10rem\" }\n          : { ...column, width: \"7rem\" },\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Indigo Wax\" });\n    const row = link.closest(\"tr\");\n    if (!row) throw new Error(\"The link is not in a row\");\n    const rowBox = row.getBoundingClientRect();\n    const tableBox = canvas.getByRole(\"table\").getBoundingClientRect();\n    /* The overlay is the link's ::after, which only a hit test can see. */\n    const hit = (x: number, y: number) => document.elementFromPoint(x, y);\n    const middle = rowBox.top + rowBox.height / 2;\n    await expect(hit(rowBox.right - 8, middle)).toBe(link);\n    await expect(hit(rowBox.left + 8, middle)).toBe(link);\n    await expect(Math.round(rowBox.width)).toBe(Math.round(tableBox.width));\n    await expect(document.documentElement.scrollWidth).toBe(\n      document.documentElement.clientWidth,\n    );\n  },\n}"
     },
     {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the frame around the table and its paging bar together, and `tableClassName` the `<table>` alone, so each change lands where it's meant.",
+      "code": "{\n  args: { className: \"shadow-md\", tableClassName: \"tabular-nums\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const table = canvas.getByRole(\"table\");\n    await expect(table).toHaveClass(\"tabular-nums\");\n    await expect(table).not.toHaveClass(\"shadow-md\");\n    await expect(\n      canvasElement.querySelector('[data-slot=\"data-table-frame\"]'),\n    ).toHaveClass(\"shadow-md\");\n  },\n}"
+    },
+    {
       "name": "RowsAreNamed",
       "kind": "behavior",
       "description": "The first cell names its row, so a screen reader can say which row it is in."

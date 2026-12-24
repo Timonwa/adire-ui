@@ -983,6 +983,23 @@ export const RowLinks: Story = {
   },
 };
 
+/**
+ * `className` styles the frame around the table and its paging bar together, and
+ * `tableClassName` the `<table>` alone, so each change lands where it's meant.
+ */
+export const CustomClasses: Story = {
+  args: { className: "shadow-md", tableClassName: "tabular-nums" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const table = canvas.getByRole("table");
+    await expect(table).toHaveClass("tabular-nums");
+    await expect(table).not.toHaveClass("shadow-md");
+    await expect(
+      canvasElement.querySelector('[data-slot="data-table-frame"]'),
+    ).toHaveClass("shadow-md");
+  },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen

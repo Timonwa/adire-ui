@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { useFormStatus } from "react-dom";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   Button,
   getButtonClasses,
@@ -294,6 +295,62 @@ export const Disabled: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("button")).toBeDisabled();
+  },
+};
+
+let saves = 0;
+/* Long enough to see the spinner; a test sees only that it ran, since React holds the
+   pending state back until a play function ends. */
+const savePattern = () => {
+  saves += 1;
+  return new Promise<void>((resolve) => setTimeout(resolve, 1500));
+};
+
+/* Its own component, because useFormStatus reads the form it sits inside. */
+function SavePatternButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" loading={pending}>
+      Save the pattern
+    </Button>
+  );
+}
+
+/**
+ * A submit button that shows its form's action running: `useFormStatus` reports the
+ * pending form, and `loading` turns it into the spinner, so a second click can't submit again.
+ */
+export const SubmitsAForm: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `function SavePatternButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" loading={pending}>
+      Save the pattern
+    </Button>
+  );
+}
+
+<form action={savePattern}>
+  <SavePatternButton />
+</form>`,
+      },
+    },
+  },
+  render: () => (
+    <form action={savePattern}>
+      <SavePatternButton />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Save the pattern" });
+    await expect(button).toHaveAttribute("type", "submit");
+    const before = saves;
+    await userEvent.click(button);
+    await waitFor(() => expect(saves).toBe(before + 1));
   },
 };
 

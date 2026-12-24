@@ -635,6 +635,12 @@
       "code": "{\n  args: {\n    rows: [],\n    emptyLabel: \"No palettes yet\",\n    emptyDescriptionLabel: \"Palettes appear here once the first cloth is dyed.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"No palettes yet\")).toBeVisible();\n    await expect(\n      canvas.getByText(\"Palettes appear here once the first cloth is dyed.\"),\n    ).toBeVisible();\n  },\n}"
     },
     {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the frame around the table and its paging bar together, and `tableClassName` the `<table>` alone, so each change lands where it's meant.",
+      "code": "{\n  args: { className: \"shadow-md\", tableClassName: \"tabular-nums\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const table = canvas.getByRole(\"table\");\n    await expect(table).toHaveClass(\"tabular-nums\");\n    await expect(table).not.toHaveClass(\"shadow-md\");\n    await expect(\n      canvasElement.querySelector('[data-slot=\"data-table-frame\"]'),\n    ).toHaveClass(\"shadow-md\");\n  },\n}"
+    },
+    {
       "name": "RowsAreNamed",
       "kind": "behavior",
       "description": "The first cell names its row, so a screen reader can say which row it is in."

@@ -198,6 +198,12 @@
       "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"button\")).toBeDisabled();\n  },\n}"
     },
     {
+      "name": "SubmitsAForm",
+      "kind": "example",
+      "description": "A submit button that shows its form's action running: `useFormStatus` reports the pending form, and `loading` turns it into the spinner, so a second click can't submit again.",
+      "code": "{\n  parameters: {\n    docs: {\n      source: {\n        code: `function SavePatternButton() {\n  const { pending } = useFormStatus();\n  return (\n    <Button type=\"submit\" loading={pending}>\n      Save the pattern\n    </Button>\n  );\n}\n\n<form action={savePattern}>\n  <SavePatternButton />\n</form>`,\n      },\n    },\n  },\n  render: () => (\n    <form action={savePattern}>\n      <SavePatternButton />\n    </form>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const button = canvas.getByRole(\"button\", { name: \"Save the pattern\" });\n    await expect(button).toHaveAttribute(\"type\", \"submit\");\n    const before = saves;\n    await userEvent.click(button);\n    await waitFor(() => expect(saves).toBe(before + 1));\n  },\n}"
+    },
+    {
       "name": "AsLink",
       "kind": "example",
       "description": "With href it renders an anchor, which brings Enter, the context menu and open-in-new-tab with it.",
