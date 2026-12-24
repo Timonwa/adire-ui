@@ -5,7 +5,7 @@ import type { DocsNav, SiteNavLink } from "@/lib/types";
 const COMPONENT_FOLDERS = ["base", "components", "utilities"];
 
 const isComponentPath = (pathname: string) =>
-  ["all-components", ...COMPONENT_FOLDERS].some(
+  ["catalog", ...COMPONENT_FOLDERS].some(
     (folder) =>
       pathname === `/docs/${folder}` || pathname.startsWith(`/docs/${folder}/`),
   );
@@ -19,12 +19,12 @@ export function getNavSection(pathname: string): SiteNavLink["section"] | null {
   return null;
 }
 
-/** The sidebar a docs page shows: Components, led by the all-components page, or Docs. */
+/** The sidebar a docs page shows: Components, led by the catalog page, or Docs. */
 export function getSidebar(nav: DocsNav, pathname: string): DocsNav {
   const isComponents = isComponentPath(pathname);
   return {
     introduction: isComponents
-      ? { title: "Overview", href: ROUTES.docs.allComponents }
+      ? { title: "Overview", href: ROUTES.docs.catalog }
       : nav.introduction,
     groups: nav.groups.filter(
       (group) => COMPONENT_FOLDERS.includes(group.id) === isComponents,

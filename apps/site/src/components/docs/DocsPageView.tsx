@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { getEditUrl } from "@/lib/config";
+import { getEditUrl, ROUTES } from "@/lib/config";
+import { getNavSection } from "@/lib/utils";
 import {
   findComponent,
   getPagePlace,
@@ -45,12 +46,34 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
   const place = getPagePlace(href);
   const [, , tier, name] = href.split("/");
   const component = tier && name ? findComponent(tier, name) : null;
-  const groupTitle = place.group?.title ?? "Docs";
+  /* Pages in the Components sidebar start from its catalog, as the docs start from "Docs";
+     a folder titled "Components" isn't repeated after it. */
+  const isComponentsSection = getNavSection(href) === "components";
+  const groupTitle =
+    place.group?.title ?? (isComponentsSection ? "Components" : "Docs");
+  const groupHref = place.group ? toDocsHref(place.group.id) : undefined;
+  const sectionCrumb = isComponentsSection
+    ? [
+        href === ROUTES.docs.catalog
+          ? { label: "Components" }
+          : { label: "Components", href: ROUTES.docs.catalog },
+      ]
+    : [];
+  const groupCrumb =
+    isComponentsSection && (!place.group || groupTitle === "Components")
+      ? []
+      : [
+          /* Inside the Components section, and in an unlisted folder with no sidebar, the
+             folder's name leads back to its index. */
+          (isComponentsSection || source.unlisted) &&
+          groupHref &&
+          href !== groupHref
+            ? { label: groupTitle, href: groupHref }
+            : { label: groupTitle },
+        ];
   const breadcrumbs = [
-    /* An unlisted folder has no sidebar, so its name leads back to its index. */
-    source.unlisted && place.group && href !== toDocsHref(place.group.id)
-      ? { label: groupTitle, href: toDocsHref(place.group.id) }
-      : { label: groupTitle },
+    ...sectionCrumb,
+    ...groupCrumb,
     ...(place.parent
       ? [{ label: place.parent.title, href: place.parent.href }]
       : []),

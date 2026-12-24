@@ -5,7 +5,7 @@ export const MAIN_NAV: SiteNavLink[] = [
   { title: "Docs", href: ROUTES.docs.root, section: "docs" },
   {
     title: "Components",
-    href: ROUTES.docs.allComponents,
+    href: ROUTES.docs.catalog,
     section: "components",
   },
   { title: "CLI", href: "/docs/cli", section: "cli" },
@@ -26,7 +26,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     title: "Library",
     links: [
       { title: "Base", href: "/docs/base" },
-      { title: "Components", href: ROUTES.docs.allComponents },
+      { title: "Components", href: ROUTES.docs.catalog },
       { title: "Styles", href: "/docs/theming/styles" },
     ],
   },
