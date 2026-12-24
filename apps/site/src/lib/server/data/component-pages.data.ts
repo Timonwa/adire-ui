@@ -18,16 +18,6 @@ export function findComponent(
   );
 }
 
-/* A card's line when the page has none of its own: the registry's first sentence. */
-function firstSentence(text: string): string {
-  return text.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? text;
-}
-
-/** A component's one-line description, from the registry. */
-export function getComponentDescription(entry: ComponentEntry): string {
-  return firstSentence(entry.description ?? "");
-}
-
 export interface InstallDetails {
   /** Other components it brings with it, by title. */
   components: { title: string }[];

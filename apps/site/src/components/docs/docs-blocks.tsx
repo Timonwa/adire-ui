@@ -2,10 +2,7 @@ import type { MDXComponents } from "mdx/types";
 import { ExternalLink } from "@/ui/base/external-link";
 import { CardGrid } from "@/ui/blocks/CardGrid";
 import { GITHUB_URL } from "@/lib/config";
-import { CARD_DESCRIPTIONS, UTILITY_DESCRIPTIONS } from "@/lib/data";
 import {
-  findComponent,
-  getComponentDescription,
   getDocsPageSource,
   getFolderPages,
   getExports,
@@ -21,27 +18,16 @@ import { ComponentInstall } from "@/components/docs/ComponentInstall";
 import { ComponentProps } from "@/components/docs/ComponentProps";
 import { ThemeList } from "@/components/docs/ThemeList";
 
-/**
- * A folder's pages as cards, in its meta.json's order: every overview uses it, whatever the
- * pages are. A card's line is the hand-written one when there is one, then the component's
- * registry description, then the page's own.
- */
+/** A folder's pages as cards, in its meta.json's order, each with its page's own title and description. */
 function PageGrid({ folder }: { folder: string }) {
   return (
     <CardGrid
       cards={getFolderPages(folder).map((link) => {
         const slug = link.href.replace(/^\/docs\//, "");
-        const name = slug.split("/").at(-1) ?? "";
-        const component = findComponent(folder, name);
         return {
-          name,
+          name: slug.split("/").at(-1) ?? "",
           title: link.title,
-          description:
-            CARD_DESCRIPTIONS[name] ??
-            UTILITY_DESCRIPTIONS[name] ??
-            (component ? getComponentDescription(component) : null) ??
-            getDocsPageSource(slug)?.summary ??
-            "",
+          description: getDocsPageSource(slug)?.summary ?? "",
           href: link.href,
         };
       })}
