@@ -4,15 +4,15 @@ import { ExternalLink } from "@/ui/base/external-link";
 import { CodePanel } from "@/ui/blocks/CodePanel";
 import { CopyButton } from "@/ui/components/docs";
 import { ROUTES } from "@/lib/config";
-import type { ReleaseTheme } from "@/lib/types";
+import type { ThemeSummary } from "@/lib/types";
 import { getThemePreviewUrl } from "@/lib/utils";
 import { ThemePreviewFrame } from "./ThemePreviewMode";
 
 const TERM = "text-sm font-medium text-muted";
 const DETAIL = "text-sm text-text";
 
-/** One of the release's themes: its name and what it suits, Indigo House wearing it, what it's made of, and the ways to use it. */
-export function ThemeEntry({ theme }: { theme: ReleaseTheme }) {
+/** One of Adire's themes: its name and what it suits, Indigo House wearing it, what it's made of, and the ways to use it. */
+export function ThemeEntry({ theme }: { theme: ThemeSummary }) {
   const command = `npx adire theme ${theme.name}`;
 
   return (

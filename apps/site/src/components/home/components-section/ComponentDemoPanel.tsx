@@ -34,7 +34,7 @@ export function ComponentDemoPanel({
         <div className="flex h-12 shrink-0 items-center gap-2 overflow-x-auto border-b border-border px-5 text-xs">
           {bar}
         </div>
-        {/* The release's component in its frame, which scrolls rather than clips at high zoom;
+        {/* The component in its frame, which scrolls rather than clips at high zoom;
             an overlay it opens stays inside. */}
         <PreviewStage
           src={src}

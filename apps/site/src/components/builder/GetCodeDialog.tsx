@@ -1,11 +1,17 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { Link2 } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import { Checkbox } from "@/ui/base/checkbox";
 import { Modal } from "@/ui/components/modal";
 import { SegmentedControl } from "@/ui/components/segmented-control";
+import {
+  PACKAGE_RUNNERS,
+  isPackageManager,
+  type PackageManager,
+} from "@/lib/constants";
+import { useCopyToClipboard } from "@/lib/hooks";
 import {
   THEME_PARTS,
   TOKEN_MODES,
@@ -15,13 +21,8 @@ import {
   type ThemePart,
 } from "@/lib/utils";
 
-const RUNNERS = {
-  pnpm: "pnpm dlx",
-  npm: "npx",
-  yarn: "yarn dlx",
-  bun: "bunx",
-} as const;
-type Runner = keyof typeof RUNNERS;
+/* The builder leads with pnpm, where the docs lead with npm. */
+const RUNNER_ORDER: readonly PackageManager[] = ["pnpm", "npm", "yarn", "bun"];
 
 const PART_LABELS: Record<ThemePart, { title: string }> = {
   style: { title: "Style" },
@@ -46,7 +47,6 @@ const COPY_LABELS: Record<Output, string> = {
   figma: "Download files",
 };
 
-const isRunner = (value: string): value is Runner => value in RUNNERS;
 const isOutput = (value: string): value is Output =>
   OUTPUTS.some((output) => output.value === value);
 
@@ -76,14 +76,9 @@ export function GetCodeDialog({
   const [parts, setParts] = useState<ThemePart[]>([...THEME_PARTS]);
   const [output, setOutput] = useState<Output>("command");
   const [project, setProject] = useState<Project>("existing");
-  const [runner, setRunner] = useState<Runner>("pnpm");
-  const [copied, setCopied] = useState<"text" | "link" | null>(null);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(null), 2000);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
+  const [runner, setRunner] = useState<PackageManager>("pnpm");
+  const textCopy = useCopyToClipboard();
+  const linkCopy = useCopyToClipboard();
 
   const file = toFileName(name);
   /* A new app and the theme file always take the whole preset; only an existing app can take
@@ -92,7 +87,7 @@ export function GetCodeDialog({
     output === "css" || output === "figma" || project === "new";
   const chosen = isWholePreset ? [...THEME_PARTS] : parts;
   const isPartial = chosen.length < THEME_PARTS.length;
-  const run = RUNNERS[runner];
+  const run = PACKAGE_RUNNERS[runner].run;
   const init = isPartial
     ? `${run} adire init --preset ${code} --only ${chosen.join(",")}`
     : `${run} adire init --preset ${code} --name ${file}`;
@@ -116,8 +111,6 @@ export function GetCodeDialog({
     output === "command" ? init : output === "prompt" ? prompts[project] : css;
 
   const titleId = useId();
-  const copy = (value: string, what: "text" | "link") =>
-    void navigator.clipboard.writeText(value).then(() => setCopied(what));
   /* The same conversion as `npx adire tokens`, run on this theme file: one file per mode,
      zipped, because a browser asks before a page saves several files at once. */
   const download = () => {
@@ -134,7 +127,7 @@ export function GetCodeDialog({
     link.download = `${file}-figma-tokens.zip`;
     link.click();
     URL.revokeObjectURL(url);
-    setCopied("text");
+    textCopy.showCopied();
   };
 
   return (
@@ -176,10 +169,10 @@ export function GetCodeDialog({
           <Button
             disabled={chosen.length === 0}
             onClick={() =>
-              output === "figma" ? download() : copy(text, "text")
+              output === "figma" ? download() : void textCopy.copy(text)
             }
           >
-            {copied === "text"
+            {textCopy.isCopied
               ? output === "figma"
                 ? "Downloaded"
                 : "Copied"
@@ -189,7 +182,7 @@ export function GetCodeDialog({
       }
     >
       <div className="flex flex-col gap-4">
-        <div className="flex items-center gap-3 rounded-md border border-border bg-bg-subtle px-3 py-2">
+        <div className="flex items-center gap-3 rounded-md border border-border bg-bg-inset px-3 py-2">
           <span className="text-xs font-medium text-muted">Preset</span>
           <code className="truncate font-mono text-sm text-heading">
             {code}
@@ -200,10 +193,12 @@ export function GetCodeDialog({
             start={<Link2 />}
             className="ms-auto shrink-0"
             onClick={() =>
-              copy(`${window.location.origin}/builder?preset=${code}`, "link")
+              void linkCopy.copy(
+                `${window.location.origin}/builder?preset=${code}`,
+              )
             }
           >
-            {copied === "link" ? "Copied" : "Copy link"}
+            {linkCopy.isCopied ? "Copied" : "Copy link"}
           </Button>
         </div>
         {output === "prompt" && (
@@ -244,7 +239,7 @@ export function GetCodeDialog({
           </fieldset>
         )}
         <div className="overflow-hidden rounded-md border border-border">
-          <div className="flex flex-wrap items-center gap-2 border-b border-border bg-bg-subtle px-3 py-1.5">
+          <div className="flex flex-wrap items-center gap-2 border-b border-border bg-bg-inset px-3 py-1.5">
             <span className="font-mono text-xs text-muted">
               {output === "css"
                 ? `adire/themes/${file}.css`
@@ -262,10 +257,12 @@ export function GetCodeDialog({
                   name="get-code-runner"
                   size="xs"
                   value={runner}
-                  onValueChange={(value) => isRunner(value) && setRunner(value)}
-                  options={Object.keys(RUNNERS).map((value) => ({
-                    value,
-                    label: value,
+                  onValueChange={(value) =>
+                    isPackageManager(value) && setRunner(value)
+                  }
+                  options={RUNNER_ORDER.map((manager) => ({
+                    value: manager,
+                    label: PACKAGE_RUNNERS[manager].label,
                   }))}
                 />
               </div>

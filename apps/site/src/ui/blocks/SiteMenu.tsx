@@ -7,6 +7,7 @@ import { Button } from "@/ui/base/button";
 import { ExternalLink } from "@/ui/base/external-link";
 import { IconButton } from "@/ui/base/icon-button";
 import { Link } from "@/ui/base/link";
+import { useThemeMode } from "@/ui/base/theme-mode-provider";
 import { FOOTER_LINK } from "@/ui/blocks/Footer";
 import { Drawer } from "@/ui/components/drawer";
 import { ThemeToggle } from "@/ui/components/theme-toggle";
@@ -24,6 +25,7 @@ import { getNavSection } from "@/lib/utils";
 export function SiteMenu() {
   const [open, setOpen] = useState(false);
   const section = getNavSection(usePathname());
+  const { resolvedMode, setMode } = useThemeMode();
   return (
     <>
       <IconButton
@@ -70,9 +72,15 @@ export function SiteMenu() {
           </ul>
         </nav>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm sm:hidden">
+          {/* Closes the menu first: iOS Safari leaves a frame that repaints while inert untouchable. */}
           <ThemeToggle
             variant="button"
             modes={["light", "dark"]}
+            mode={resolvedMode}
+            onModeChange={(next) => {
+              setMode(next);
+              setOpen(false);
+            }}
             showLabel
             showNextMode
             labels={{ light: "Light mode", dark: "Dark mode" }}

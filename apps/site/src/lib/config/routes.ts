@@ -13,7 +13,7 @@ export const ROUTES = {
     builder: route("/builder"),
     changelog: route("/changelog"),
   },
-  /* Frames, never pages: each renders a demo from the latest release on its own stylesheet. */
+  /* Frames, never pages: each renders a demo on its own stylesheet. */
   preview: {
     builder: route("/preview/builder"),
   },

@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleAlert } from "lucide-react";
-import { Input } from "@adire/release/ui/base/input";
+import { Input } from "@/ui/base/input";
 import { Stage } from "../Stage";
 import { usePreviewFrame } from "../use-preview-frame";
 import { FIELD_ERROR, FIELDS, isFieldState } from "./landing-demo.data";

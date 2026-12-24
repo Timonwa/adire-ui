@@ -1,6 +1,7 @@
 import "server-only";
-import { listReleasedComponents } from "@/lib/server/data/component-pages.data";
-import { listStories, readStoriesSource } from "@/lib/server/data/stories.data";
+import storybook from "../../../../../../packages/registry/r/storybook.json";
+import { listComponentPages } from "@/lib/server/data/component-pages.data";
+import type { ComponentEntry } from "@/lib/types";
 
 export interface LibraryStats {
   base: number;
@@ -11,19 +12,20 @@ export interface LibraryStats {
   playTests: number;
 }
 
-/** Counted from the latest release and its stories at build time, so the landing page states what a reader gets. */
+/** Adire's components, and the test counts the registry's build writes (r/storybook.json), for the landing page. */
 export function getLibraryStats(): LibraryStats {
-  const released = listReleasedComponents();
-  let stories = 0;
-  let playTests = 0;
-  for (const entry of released) {
-    stories += listStories(entry).length;
-    playTests += readStoriesSource(entry)?.match(/^\s+play: /gm)?.length ?? 0;
-  }
+  const components = listComponentPages();
   return {
-    base: released.filter((entry) => entry.tier === "base").length,
-    components: released.filter((entry) => entry.tier === "components").length,
-    stories,
-    playTests,
+    base: components.filter((entry) => entry.tier === "base").length,
+    components: components.filter((entry) => entry.tier === "components")
+      .length,
+    stories: storybook.stories,
+    playTests: storybook.playTests,
   };
+}
+
+/** The component's page in Storybook, from the registry's build; null when it has no stories. */
+export function getStorybookPath(entry: ComponentEntry): string | null {
+  const pages: Record<string, string> = storybook.pages;
+  return pages[`${entry.tier}/${entry.name}`] ?? null;
 }

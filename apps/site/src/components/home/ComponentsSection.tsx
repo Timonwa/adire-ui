@@ -3,18 +3,18 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/ui/base/link";
 import { Tabs } from "@/ui/components/tabs";
-import { DialogDemo } from "./components-section/DialogDemo";
-import { OrdersTableDemo } from "./components-section/OrdersTableDemo";
-import { PhoneFieldDemo } from "./components-section/PhoneFieldDemo";
+import { DialogDemoPanel } from "./components-section/DialogDemoPanel";
+import { OrdersTableDemoPanel } from "./components-section/OrdersTableDemoPanel";
+import { PhoneFieldDemoPanel } from "./components-section/PhoneFieldDemoPanel";
 import { SectionHeading } from "./SectionHeading";
-import { ToastDemo } from "./components-section/ToastDemo";
+import { ToastDemoPanel } from "./components-section/ToastDemoPanel";
 import { ROUTES } from "@/lib/config";
 
 const DEMOS = [
-  { value: "table", label: "DataTable", content: <OrdersTableDemo /> },
-  { value: "field", label: "Field", content: <PhoneFieldDemo /> },
-  { value: "toast", label: "Toast", content: <ToastDemo /> },
-  { value: "dialog", label: "Dialog", content: <DialogDemo /> },
+  { value: "table", label: "DataTable", content: <OrdersTableDemoPanel /> },
+  { value: "field", label: "Field", content: <PhoneFieldDemoPanel /> },
+  { value: "toast", label: "Toast", content: <ToastDemoPanel /> },
+  { value: "dialog", label: "Dialog", content: <DialogDemoPanel /> },
 ];
 
 /** Four complete components, built live on the page, each with its states and what it announces. */

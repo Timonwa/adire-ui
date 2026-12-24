@@ -1,8 +1,6 @@
 import type { MDXComponents } from "mdx/types";
 import { ExternalLink } from "@/ui/base/external-link";
 import { CardGrid } from "@/ui/blocks/CardGrid";
-import { NotReleased } from "@/ui/blocks/NotReleased";
-import { Playground as PlaygroundBlock } from "@/ui/blocks/Playground";
 import { GITHUB_URL } from "@/lib/config";
 import { CARD_DESCRIPTIONS, UTILITY_DESCRIPTIONS } from "@/lib/data";
 import {
@@ -15,8 +13,6 @@ import {
   getProps,
   getReleases,
   getRootElements,
-  getStoryCode,
-  isReleased,
 } from "@/lib/server";
 import type { ComponentEntry } from "@/lib/types";
 import { ReleaseList } from "@/components/changelog/ReleaseList";
@@ -92,20 +88,6 @@ export const DOCS_BLOCKS: MDXComponents = {
 /** Blocks for a component's own page, bound to that component, as Fumadocs passes per-page components. */
 export function getComponentDocsBlocks(entry: ComponentEntry): MDXComponents {
   return {
-    Playground: () => (
-      <div className="not-prose" data-pagefind-ignore>
-        {isReleased(entry) ? (
-          <PlaygroundBlock
-            tier={entry.tier}
-            name={entry.name}
-            title={entry.title}
-            staticCode={getStoryCode(entry.tier, entry.name, "Default") ?? ""}
-          />
-        ) : (
-          <NotReleased title={entry.title} heightClass="h-72" />
-        )}
-      </div>
-    ),
     Install: () => (
       <ComponentInstall
         title={entry.title}

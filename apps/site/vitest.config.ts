@@ -1,15 +1,30 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
+const SRC = fileURLToPath(new URL("./src", import.meta.url));
+const REGISTRY = fileURLToPath(
+  new URL("../../packages/registry/src", import.meta.url),
+);
+
 export default defineConfig({
   resolve: {
-    alias: {
-      "server-only": fileURLToPath(
-        new URL("./src/testing/server-only.ts", import.meta.url),
-      ),
-      /* The site's own alias, as tsconfig.json sets it. */
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
-    },
+    /* tsconfig.json's paths in the same order; the first match wins here. */
+    alias: [
+      {
+        find: "server-only",
+        replacement: `${SRC}/testing/server-only.ts`,
+      },
+      {
+        find: /^@\/ui\/(base|components)\/docs(\/.*)?$/,
+        replacement: `${SRC}/ui/$1/docs$2`,
+      },
+      { find: /^@\/ui\/(base|components)\//, replacement: `${REGISTRY}/$1/` },
+      {
+        find: /^@\/lib\/utils\/(cn|scales|number|refs)$/,
+        replacement: `${REGISTRY}/lib/$1.ts`,
+      },
+      { find: /^@\//, replacement: `${SRC}/` },
+    ],
   },
-  test: { include: ["src/**/*.test.ts"] },
+  test: { include: ["src/**/*.test.ts", "scripts/**/*.test.ts"] },
 });

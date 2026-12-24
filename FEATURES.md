@@ -84,9 +84,17 @@ Adire has its own command-line tool. It sets Adire up, adds components with ever
 
 Setup detects your framework, folders, import alias, stylesheet and package manager, including monorepos. It works in any React setup, such as a Next.js or Vite app.
 
-A file you've changed is kept. The tool won't overwrite your edits unless you ask it to. When Adire releases a new version, updating merges its changes into your edited files, and marks any line you both changed for you to settle.
+A file you've changed is kept. The tool won't overwrite your edits unless you ask it to.
 
 Links and images go through your own router and image component, so Adire fits any React setup without depending on one framework.
+
+## Versioned releases
+
+Adire ships in numbered releases, each with a changelog, so you know what you installed and what changed since. The tool installs only from the latest release, never from work in progress.
+
+Your app records the version of every component it adds. `adire list` shows each one's version and whether your copy still matches Adire's latest.
+
+Because each version is kept, updating knows exactly what you started from. It merges Adire's changes into the copies you've edited instead of overwriting them, and marks any line you both changed for you to settle.
 
 ## Ready for AI tools
 

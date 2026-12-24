@@ -43,7 +43,6 @@ export function Card({ title, href, icon, children }: CardProps) {
       variant="outline"
       radius="xl"
       size="sm"
-      className="gap-1 border border-border p-4 text-sm hover:border-border-strong"
       {...(href
         ? isExternal
           ? { href, target: "_blank", rel: "noopener noreferrer" }

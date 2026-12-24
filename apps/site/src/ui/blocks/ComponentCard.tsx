@@ -17,7 +17,7 @@ export function ComponentCard({
 }: ComponentCardProps) {
   return (
     <div className="relative flex w-full flex-col overflow-hidden rounded-xl border border-border bg-surface-raised transition-colors focus-within:border-border-strong hover:border-border-strong">
-      <div className="h-24 border-b border-border bg-bg-subtle p-2 sm:h-32">
+      <div className="h-24 border-b border-border bg-bg-inset p-2 sm:h-32">
         <ComponentThumbnail name={name} />
       </div>
       <div className="p-3 sm:p-4">

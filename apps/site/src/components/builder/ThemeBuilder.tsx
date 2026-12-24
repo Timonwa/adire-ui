@@ -39,11 +39,11 @@ import { Input } from "@/ui/base/input";
 /** The theme builder: a preset's inputs, a live preview of the theme they make, and the code. */
 export function ThemeBuilder({
   sources,
-  releaseVersion,
+  version,
 }: {
   sources: BuilderSources;
-  /** The adire-ui release the preview renders, or "unreleased". */
-  releaseVersion: string;
+  /** adire-ui's version, or "unreleased" before its first release. */
+  version: string;
 }) {
   const searchParams = useSearchParams();
   const pageMode = useThemeMode().resolvedMode;
@@ -87,7 +87,7 @@ export function ThemeBuilder({
         : sources.baseTheme,
     [isEdited, preset, sources],
   );
-  /* The frame's page is the release's own, so the theme applies to its :root. */
+  /* The frame is a page of its own, so the theme applies to its :root. */
   const scoped = useMemo(() => scopeTheme(css, ":root"), [css]);
   const failures = useMemo(() => checkThemeContrast(css), [css]);
 
@@ -205,7 +205,7 @@ export function ThemeBuilder({
             <ContrastStatus failures={failures} />
             <span className="flex h-7 items-center gap-1.5 text-subtle max-sm:hidden">
               <Tag aria-hidden="true" className="size-3.5" />
-              adire-ui <span className="font-mono">{releaseVersion}</span>
+              adire-ui <span className="font-mono">{version}</span>
             </span>
             <div className="ms-auto flex min-h-7 items-center gap-1">
               <WidthPicker value={width} onValueChange={setWidth} />
@@ -227,7 +227,7 @@ export function ThemeBuilder({
             </div>
           </div>
           <div className="dot-field flex min-h-0 flex-1 justify-center overflow-auto bg-surface-raised p-4 md:p-6">
-            {/* A frame of the release's own page, so the sample app meets real breakpoints and its drawer fits the width picked. */}
+            {/* A page of its own in a frame, so the sample app meets real breakpoints and its drawer fits the width picked. */}
             <DemoFrame
               src={`${ROUTES.preview.builder}/`}
               title="Indigo House, a sample app in your theme"

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import "@/styles/demo.css";
 
-/* The theme builder's frame: the latest release in Adire's default theme, which the builder's theme goes over. */
+/* The theme builder's and Themes page's frames: Adire in its default theme, which their theme goes over. */
 export default function DefaultThemePreviewLayout({
   children,
 }: {

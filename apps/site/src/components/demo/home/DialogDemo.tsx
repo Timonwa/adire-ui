@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@adire/release/ui/base/button";
-import { Dialog } from "@adire/release/ui/components/dialog";
+import { Button } from "@/ui/base/button";
+import { Dialog } from "@/ui/components/dialog";
 import { Stage } from "../Stage";
 import { usePreviewFrame, useReportToPage } from "../use-preview-frame";
 import { DIALOG_ORDER } from "./landing-demo.data";

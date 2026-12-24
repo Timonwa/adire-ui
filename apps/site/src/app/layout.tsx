@@ -30,12 +30,14 @@ export const metadata: Metadata = {
 };
 
 /* No stylesheet here: the site's pages load globals.css from the (site) layout, and the
-   preview frames load demo-site.css or demo.css, the release's own, so the two never share a page. */
+   preview frames load globals.css (the landing demos) or demo.css (the builder and Themes frames). */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // ThemeScript sets data-mode and color-scheme on <html> before React hydrates.
+    // Tells Next 16 the smooth scrolling is base.css's, so it turns it off and jumps a new page to the top.
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
       suppressHydrationWarning
     >

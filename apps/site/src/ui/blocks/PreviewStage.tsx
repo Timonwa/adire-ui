@@ -1,23 +1,18 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import {
-  PREVIEW_WIDTHS,
-  type PreviewMode,
-  type PreviewWidth,
-} from "@/lib/constants";
+import type { PreviewMode } from "@/lib/constants";
 import { DemoFrame } from "@/ui/blocks/DemoFrame";
 
 export interface PreviewStageProps {
-  /** A frame page under /preview/: a story's (`getPreviewUrl`) or a landing demo's (`getDemoUrl`). */
+  /** A frame page under /preview/: a landing demo's (`getDemoUrl`) or a theme's (`getThemePreviewUrl`). */
   src: string;
   /** Names the frame for screen readers, such as "Button, sizes". */
   title: string;
-  /** Args or seeds for the demo; a story's own fill the rest. */
+  /** Args or seeds for the demo; its own defaults fill the rest. */
   args?: Record<string, unknown>;
   /** Set for a preview with its own mode; otherwise it follows the page. */
   mode?: PreviewMode;
-  width?: PreviewWidth;
   /** A ring and rounded corners, where no box around the stage already frames it. */
   framed?: boolean;
   /** Grows the frame to the height its demo reports, past the height the classes give it. */
@@ -29,14 +24,13 @@ export interface PreviewStageProps {
   className?: string;
 }
 
-/** Every preview on the site: a demo from the latest release in its frame, on the white dotted stage.
+/** Every framed preview on the site: a demo in its frame, on the one preview stage.
     The frame's page paints the stage itself (Stage); the iframe wears the same, so nothing else shows before it loads. */
 export function PreviewStage({
   src,
   title,
   args,
   mode,
-  width = "desktop",
   framed = false,
   fitHeight,
   onReport,
@@ -55,8 +49,7 @@ export function PreviewStage({
         loading="lazy"
         tabIndex={tabIndex}
         className={cn(
-          "dot-field bg-surface-raised",
-          PREVIEW_WIDTHS[width],
+          "bg-surface-raised w-full",
           framed && "rounded-lg ring-1 ring-border",
         )}
       />

@@ -5,14 +5,12 @@
   "description": "Adire UI's website: the docs, every component, and the theme builder.",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/fetch-release.mjs --dev && node scripts/build-story-code.mjs && next dev",
-    "fetch-release": "node scripts/fetch-release.mjs && node scripts/build-story-code.mjs",
-    "build": "next build && pagefind --site out",
-    "preview": "pnpm fetch-release && pnpm build && node scripts/serve.mjs",
+    "dev": "node scripts/build-examples.mjs && node scripts/dev.mjs",
+    "build-examples": "node scripts/build-examples.mjs",
+    "build": "node scripts/build-examples.mjs && next build && pagefind --site out",
+    "preview": "pnpm build && node scripts/serve.mjs",
     "lint": "eslint --max-warnings 0",
-    "typecheck": "next typegen && tsc --noEmit",
-    "check:theme": "node ../../packages/cli/dist/index.js check theme",
-    "check:contrast": "node ../../packages/cli/dist/index.js check contrast",
+    "typecheck": "node scripts/build-examples.mjs && next typegen && tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
@@ -24,7 +22,6 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-photo-album": "catalog:",
-    "client-only": "^0.0.1",
     "server-only": "^0.0.1",
     "tailwind-merge": "catalog:",
     "yet-another-react-lightbox": "catalog:"
@@ -40,7 +37,6 @@
     "adire": "workspace:*",
     "adire-ui": "workspace:*",
     "babel-plugin-react-compiler": "catalog:",
-    "esbuild": "^0.28.2",
     "eslint": "catalog:",
     "eslint-config-next": "catalog:",
     "eslint-plugin-jsx-a11y": "catalog:",
@@ -48,10 +44,10 @@
     "pagefind": "^1.6.0",
     "rehype-slug": "^6.0.0",
     "remark-gfm": "^4.0.1",
-    "yaml": "^2.9.1",
     "shiki": "^4.7.0",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "yaml": "^2.9.1"
   }
 }

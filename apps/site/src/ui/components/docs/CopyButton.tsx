@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Button, type ButtonStyleProps } from "@/ui/base/button";
+import { useCopyToClipboard } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
 export interface CopyButtonProps extends Pick<
@@ -25,13 +25,7 @@ export function CopyButton({
   className,
   buttonClassName = "font-normal text-muted",
 }: CopyButtonProps) {
-  const [isCopied, setIsCopied] = useState(false);
-
-  useEffect(() => {
-    if (!isCopied) return;
-    const timer = window.setTimeout(() => setIsCopied(false), 2000);
-    return () => window.clearTimeout(timer);
-  }, [isCopied]);
+  const { isCopied, copy } = useCopyToClipboard();
 
   return (
     <span className={cn("inline-flex", className)}>
@@ -40,11 +34,7 @@ export function CopyButton({
         tone={tone}
         size={size}
         className={buttonClassName}
-        onClick={() => {
-          void navigator.clipboard
-            .writeText(text)
-            .then(() => setIsCopied(true));
-        }}
+        onClick={() => void copy(text)}
       >
         {isCopied ? "Copied" : label}
       </Button>

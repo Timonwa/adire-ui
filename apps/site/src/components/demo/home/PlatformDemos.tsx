@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@adire/release/ui/base/button";
-import { Accordion } from "@adire/release/ui/components/accordion";
-import { Dialog } from "@adire/release/ui/components/dialog";
-import { Popover } from "@adire/release/ui/components/popover";
+import { Button } from "@/ui/base/button";
+import { Accordion } from "@/ui/components/accordion";
+import { Dialog } from "@/ui/components/dialog";
+import { Popover } from "@/ui/components/popover";
 import { Stage } from "../Stage";
 import { usePreviewFrame } from "../use-preview-frame";
 

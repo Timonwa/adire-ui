@@ -11,10 +11,12 @@ export function generateStaticParams() {
   return Object.keys(HOME_DEMOS).map((name) => ({ name }));
 }
 
-export default async function DemoPreviewPage({
+/** A landing page demo that needs a page of its own, such as one that opens an overlay. */
+export default async function DemoPage({
   params,
 }: PageProps<"/preview/demo/[name]">) {
-  const Demo = HOME_DEMOS[(await params).name];
+  const { name } = await params;
+  const Demo = HOME_DEMOS[name];
   if (!Demo) notFound();
   return <Demo />;
 }

@@ -173,7 +173,7 @@ export function SearchDialog({
         </div>
       }
       footer={
-        <div className="hidden items-center gap-5 bg-bg-subtle px-4 py-2.5 text-xs text-muted sm:flex">
+        <div className="hidden items-center gap-5 bg-bg-inset px-4 py-2.5 text-xs text-muted sm:flex">
           <span className="flex items-center gap-1.5">
             <kbd>↑</kbd>
             <kbd>↓</kbd>

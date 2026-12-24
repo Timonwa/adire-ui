@@ -32,19 +32,16 @@
       "env": ["ADIRE_PASS", "ADIRE_SKIP_PASSES"],
       "outputs": []
     },
-    "@adire/site#fetch-release": {
-      "dependsOn": ["^build"],
-      "cache": false
-    },
     "@adire/site#build": {
-      "dependsOn": ["^build", "fetch-release"],
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": ["out/**", ".next/**", "!.next/cache/**"]
     },
     "@adire/site#typecheck": {
-      "dependsOn": ["transit", "^build", "fetch-release"],
+      "dependsOn": ["transit", "^build"],
       "cache": false
     },
+    "@adire/site#test": { "dependsOn": ["^build"], "outputs": [] },
     "test:coverage": { "dependsOn": ["^build"], "outputs": ["coverage/**"] },
     "storybook": { "cache": false, "persistent": true },
     "dev": { "cache": false, "persistent": true },

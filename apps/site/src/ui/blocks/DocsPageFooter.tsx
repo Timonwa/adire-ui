@@ -1,5 +1,5 @@
 import { ExternalLink } from "@/ui/base/external-link";
-import { Link } from "@/ui/base/link";
+import { Card } from "@/ui/components/card";
 import type { DocsLink } from "@/lib/types";
 
 export interface DocsPageFooterProps {
@@ -8,9 +8,6 @@ export interface DocsPageFooterProps {
   /** The page's source file, opened for editing on GitHub. */
   editUrl: string;
 }
-
-const PAGE_LINK =
-  "rounded-xl border border-border p-4 transition-colors hover:border-border-strong";
 
 /** The previous and next pages in sidebar order, and the page's edit link. */
 export function DocsPageFooter({
@@ -26,23 +23,26 @@ export function DocsPageFooter({
           className="grid grid-cols-1 gap-3 border-t border-border pt-8 text-sm sm:grid-cols-2 sm:gap-4"
         >
           {previous && (
-            <Link href={previous.href} className={PAGE_LINK}>
+            <Card href={previous.href} variant="outline" radius="xl" size="sm">
               <span className="text-xs text-muted">Previous</span>
               <span className="mt-1 block font-medium text-heading">
                 {previous.title}
               </span>
-            </Link>
+            </Card>
           )}
           {next && (
-            <Link
+            <Card
               href={next.href}
-              className={`${PAGE_LINK} text-end sm:col-start-2`}
+              variant="outline"
+              radius="xl"
+              size="sm"
+              className="text-end sm:col-start-2"
             >
               <span className="text-xs text-muted">Next</span>
               <span className="mt-1 block font-medium text-heading">
                 {next.title}
               </span>
-            </Link>
+            </Card>
           )}
         </nav>
       )}

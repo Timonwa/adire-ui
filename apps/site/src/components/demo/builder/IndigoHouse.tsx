@@ -2,19 +2,16 @@
 
 import { useState } from "react";
 import { Menu } from "lucide-react";
-import { Avatar } from "@adire/release/ui/base/avatar";
-import { Badge, type BadgeTone } from "@adire/release/ui/base/badge";
-import { Button } from "@adire/release/ui/base/button";
-import { IconButton } from "@adire/release/ui/base/icon-button";
-import { Alert } from "@adire/release/ui/components/alert";
-import { Card } from "@adire/release/ui/components/card";
-import {
-  DataTable,
-  type DataColumn,
-} from "@adire/release/ui/components/data-table";
-import { Drawer } from "@adire/release/ui/components/drawer";
-import { SearchInput } from "@adire/release/ui/components/search-input";
-import { UsageMeter } from "@adire/release/ui/components/usage-meter";
+import { Avatar } from "@/ui/base/avatar";
+import { Badge, type BadgeTone } from "@/ui/base/badge";
+import { Button } from "@/ui/base/button";
+import { IconButton } from "@/ui/base/icon-button";
+import { Alert } from "@/ui/components/alert";
+import { Card } from "@/ui/components/card";
+import { DataTable, type DataColumn } from "@/ui/components/data-table";
+import { Drawer } from "@/ui/components/drawer";
+import { SearchInput } from "@/ui/components/search-input";
+import { UsageMeter } from "@/ui/components/usage-meter";
 
 interface Order {
   id: string;
@@ -140,7 +137,7 @@ function HouseMenu() {
   );
 }
 
-/** Indigo House, a dye house's dashboard built only from the latest release's components, which the theme being made dresses. */
+/** Indigo House, a dye house's dashboard built only from Adire's components, which the theme being made dresses. */
 export function IndigoHouse() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -297,7 +294,8 @@ export function IndigoHouse() {
                 size="lg"
                 radius="none"
                 footer={false}
-                tableClassName="text-sm text-start [&_:is(th,td)]:whitespace-nowrap [&_thead]:bg-bg-subtle [&_thead_tr]:border-b-0 [&_thead_th]:px-4 [&_thead_th]:py-2 [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:text-muted [&_tbody_:is(th,td)]:px-4 [&_tbody_:is(th,td)]:py-2.5 [&_tbody_th]:font-normal [&_tbody_th]:text-heading"
+                headerFilled
+                tableClassName="text-sm text-start [&_:is(th,td)]:whitespace-nowrap [&_thead_tr]:border-b-0 [&_thead_th]:px-4 [&_thead_th]:py-2 [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:text-muted [&_tbody_:is(th,td)]:px-4 [&_tbody_:is(th,td)]:py-2.5 [&_tbody_th]:font-normal [&_tbody_th]:text-heading"
               />
             </Card>
           </main>

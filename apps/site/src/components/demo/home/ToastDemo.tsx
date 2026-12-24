@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@adire/release/ui/base/button";
-import { Toaster, type Toast } from "@adire/release/ui/components/toast";
+import { Button } from "@/ui/base/button";
+import { Toaster, type Toast } from "@/ui/components/toast";
 import { Stage } from "../Stage";
 import { usePreviewFrame, useReportToPage } from "../use-preview-frame";
 import { toastTitle } from "./landing-demo.data";

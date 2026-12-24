@@ -31,10 +31,17 @@ export function DocsPage({
   return (
     <>
       <PageBar groupTitle={groupTitle} headings={headings} />
-      <div className="mx-auto flex max-w-[80rem] justify-center gap-10 px-5 py-8 sm:px-10 lg:px-16 lg:py-12">
+      {/* A grid, so the On this page column is reserved before it arrives and the text never jumps sideways. */}
+      <div
+        className={
+          full
+            ? "mx-auto flex max-w-[80rem] justify-center gap-10 px-5 py-8 sm:px-10 lg:px-16 lg:py-12"
+            : "mx-auto grid max-w-[80rem] grid-cols-[minmax(0,46rem)] justify-center gap-10 px-5 py-8 sm:px-10 lg:px-16 lg:py-12 xl:grid-cols-[minmax(0,46rem)_15rem]"
+        }
+      >
         <article
           data-pagefind-body={unlisted ? undefined : true}
-          className={full ? "min-w-0 flex-1" : "min-w-0 max-w-[46rem] flex-1"}
+          className={full ? "min-w-0 flex-1" : "min-w-0"}
         >
           {/* What search groups a result under; hidden from the page itself. */}
           <span hidden data-pagefind-filter="section">
@@ -50,9 +57,12 @@ export function DocsPage({
         {!full && (
           <aside
             data-pagefind-ignore
-            className="sticky top-28 hidden w-60 shrink-0 self-start xl:flex xl:flex-col xl:gap-8"
+            className="sticky top-28 hidden max-h-[calc(100dvh-7rem)] self-start pb-8 xl:flex xl:flex-col xl:gap-8"
           >
-            <OnThisPage headings={headings} />
+            {/* Only the headings scroll, so a long page's list never pushes the card out of view. */}
+            <div className="min-h-0 overflow-y-auto overscroll-contain">
+              <OnThisPage headings={headings} />
+            </div>
             <AiToolCard />
           </aside>
         )}

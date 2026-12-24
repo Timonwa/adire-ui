@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getBuilderSources, getReleaseInfo } from "@/lib/server";
+import { getBuilderSources, getRegistryVersion } from "@/lib/server";
 import { ThemeBuilder } from "./ThemeBuilder";
 
 /** The theme builder, with the theme and style files it composes from. */
@@ -9,7 +9,7 @@ export function BuilderPageContent() {
     <Suspense>
       <ThemeBuilder
         sources={getBuilderSources()}
-        releaseVersion={getReleaseInfo().version}
+        version={getRegistryVersion()}
       />
     </Suspense>
   );

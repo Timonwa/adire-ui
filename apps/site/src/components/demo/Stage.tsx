@@ -1,15 +1,15 @@
 import type { ReactNode } from "react";
-import { cn } from "@adire/release/lib/utils/cn";
+import { cn } from "@/lib/utils/cn";
 
 export interface StageProps {
   className?: string;
   children: ReactNode;
 }
 
-/** The dotted stage every preview frame paints from its own page, the same as PreviewStage draws behind the frame. */
+/** The stage every preview frame paints from its own page, the same as PreviewStage draws behind the frame. */
 export function Stage({ className, children }: StageProps) {
   return (
-    <div className={cn("dot-field min-h-dvh bg-surface-raised", className)}>
+    <div className={cn("bg-surface-raised min-h-dvh", className)}>
       {children}
     </div>
   );

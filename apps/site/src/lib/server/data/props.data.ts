@@ -8,20 +8,16 @@ import type {
   PropDoc,
 } from "@/lib/types";
 import {
-  getReleaseComponentPath,
-  RELEASE_DIR,
-} from "@/lib/server/data/release.data";
+  COMPONENTS,
+  getComponentSourcePath,
+  REGISTRY_DIR,
+} from "@/lib/server/data/registry.data";
 
-/* The latest release as the CLI installed it, read with the site's own tsconfig; a component
-   not released yet reads from the site's own copy, which matches main. */
+/* Adire's source, read with the site's own tsconfig, whose paths point Adire's imports at it. */
 const SITE_DIR = process.cwd();
 /* TypeScript reports file names with forward slashes on every platform. */
 const toPosixDir = (path: string) => `${path.split(sep).join("/")}/`;
-const ADIRE_SOURCES = [
-  toPosixDir(RELEASE_DIR),
-  toPosixDir(join(SITE_DIR, "src/ui")),
-  toPosixDir(join(SITE_DIR, "src/lib")),
-];
+const ADIRE_SOURCE = toPosixDir(join(REGISTRY_DIR, "src"));
 
 /* One program over the whole registry, built once per build process and shared by every page. */
 let program: ts.Program | null = null;
@@ -35,18 +31,17 @@ function getProgram(): ts.Program {
     ts.sys,
     dirname(configPath),
   );
+  /* Every component, since the site's own files import only some of them. */
+  const components = COMPONENTS.map(getComponentSourcePath);
   program = ts.createProgram({
-    rootNames: parsed.fileNames,
+    rootNames: [...parsed.fileNames, ...components],
     options: parsed.options,
   });
   return program;
 }
 
 function getSourceFile(entry: ComponentEntry): ts.SourceFile | null {
-  const path =
-    getReleaseComponentPath(entry.tier, `${entry.name}.tsx`) ??
-    join(SITE_DIR, "src/ui", entry.tier, `${entry.name}.tsx`);
-  return getProgram().getSourceFile(path) ?? null;
+  return getProgram().getSourceFile(getComponentSourcePath(entry)) ?? null;
 }
 
 function docOf(symbol: ts.Symbol, checker: ts.TypeChecker): string {
@@ -56,10 +51,10 @@ function docOf(symbol: ts.Symbol, checker: ts.TypeChecker): string {
     .trim();
 }
 
-/* Props declared in the installed Adire files; the native element's attributes are summed up in one line instead. */
+/* Props declared in Adire's source; the native element's attributes are summed up in one line instead. */
 function isAdireDeclaration(declaration: ts.Declaration): boolean {
   const fileName = declaration.getSourceFile().fileName;
-  return ADIRE_SOURCES.some((dir) => fileName.startsWith(dir));
+  return fileName.startsWith(ADIRE_SOURCE);
 }
 
 /** The defaults a component destructures its props with, as written in the source. */

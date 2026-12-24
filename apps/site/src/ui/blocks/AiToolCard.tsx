@@ -9,14 +9,17 @@ export function AiToolCard() {
       tone="neutral"
       size="sm"
       radius="xl"
-      className="bg-surface-raised text-sm"
+      /* Raised, so it stands out beside the page outline rather than sinking into the page. */
+      className="shrink-0 bg-surface-raised"
     >
       <CardTitle headingLevel={2} className="text-heading">
         Using an AI tool?
       </CardTitle>
       <CardDescription className="mt-1">
         Point it at{" "}
+        {/* A plain anchor: llms.txt is a text file, not a page, so the router can't open it. */}
         <Link
+          as="a"
           href="/llms.txt"
           className="font-mono text-text underline decoration-border-strong underline-offset-2 transition-colors hover:text-heading hover:decoration-heading"
         >

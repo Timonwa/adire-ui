@@ -15,10 +15,6 @@ const nextConfig: NextConfig = {
   // The props tables read component types with the TypeScript compiler at build time.
   serverExternalPackages: ["typescript"],
   turbopack: {
-    // Stories render on the site without Storybook; see src/lib/utils/story/storybook-test.utils.ts.
-    resolveAlias: {
-      "storybook/test": "./src/lib/utils/story/storybook-test.utils.ts",
-    },
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

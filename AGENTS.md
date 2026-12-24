@@ -12,7 +12,7 @@ The repo is a pnpm 11 workspace (pinned through Corepack) on Node 22 or later, w
 pnpm install          # install dependencies
 pnpm storybook        # every component and story at localhost:6006
 pnpm dev:site         # the website at localhost:3000
-pnpm build            # the CLI, then the registry: themes, tokens, theme variables, r/ and r/firebase/, then r/docs/ for the MCP server; then the website's latest release and its static export
+pnpm build            # the CLI, then the registry: themes, tokens, theme variables, r/ and r/firebase/, then r/docs/ for the MCP server; then the website's docs examples and its static export
 pnpm lint             # ESLint in the website
 pnpm typecheck        # tsc in every package
 pnpm check:format     # Prettier check; pnpm format writes
@@ -50,7 +50,7 @@ packages/registry/        the library, package adire-ui
 packages/cli/             the adire CLI: TypeScript, no runtime dependencies
 packages/brand/           the logo and icon: authored SVGs, rasters rendered from them, AdireLogo
 packages/typescript-config/ the tsconfig presets every package extends, with the registry's import paths
-apps/site/                the website: Next.js, exported as static files, with Adire installed by its own CLI
+apps/site/                the website: Next.js, exported as static files, rendering Adire from packages/registry/src
 apps/storybook/           Storybook: .storybook/ config, the Foundations pages, browser tests and coverage
 docs/                     user guides, starting at docs/index.md
 scripts/                  repo tools: release.mjs, seed-labels.mjs, vercel-ignore.sh
@@ -165,7 +165,7 @@ These are Adire's naming decisions.
 - PR titles are Conventional Commits (`pr-title.yml`); bodies follow `.github/pull_request_template.md`. CI (`ci.yml`) runs `verify` (every check, the build and every test once, with the canary), one `passes` job per extra pass side by side, the committed-build check and the CLI tests on Windows. On a pull request, its `changes` job (`scripts/ci-affected.mjs`) limits them to the packages and apps the change affects, through Turborepo's `--affected`: a change to Markdown alone runs none, and a change outside `packages/` and `apps/` runs everything. A push to `main` runs everything. `apps/storybook/tests/ci-passes.test.ts` fails when the `passes` matrix and `passes.ts` disagree.
 - Merge with a merge commit, `gh pr merge <n> --merge`, once CI passes and the branch is done. Never squash or rebase.
 - On `main`, `release.yml` opens a "chore(release): version packages" PR from the pending changesets. Merging it versions `adire-ui` (private, tagged `adire-ui@x.y.z`) and `adire` (published to npm through Trusted Publishing) separately. The version PR rebuilds `r/`, so the registry's index records the new `adire-ui` version, and a new `adire-ui` version moves the `release` branch to that commit. There are no per-release registry folders; from 1.0, each major gets its own. `scripts/release.mjs` publishes nothing while the CLI is still 0.0.0, so no push to `main` publishes before the first version PR merges.
-- When `release` moves, `release.yml` posts to the `VERCEL_SITE_DEPLOY_HOOK` secret (skipped while it's unset), so the website rebuilds and its demos show the new release.
+- When `release` moves, `release.yml` posts to the `VERCEL_SITE_DEPLOY_HOOK` secret (skipped while it's unset), so the website rebuilds with the released version.
 - Vercel deploys Storybook and the website as two projects from this repo, each with its app folder as its Root Directory and its own `vercel.json` there: `apps/storybook/vercel.json` builds into `storybook-static/`, and `apps/site/vercel.json` builds the static export into `out/`. The repo root has no `vercel.json`, because Vercel applies a root one to every project. Each file's `ignoreCommand` runs `scripts/vercel-ignore.sh` with the paths that app reads: it skips a preview of the owner's own commits, so only contributors' pull requests get one (fork protection holds those until the owner approves), and otherwise skips the build when a commit touches none of those paths; add a path there when the app starts reading it. Each file's `git.deploymentEnabled` turns off deployments for the bot branches (`changeset-release/**`, `changesets-ghcommit-temp/**`, `dependabot/**`), whose previews nobody opens.
 - To test a local change in an app, run `pnpm serve:registry` and point the CLI at it with `ADIRE_REGISTRY=http://127.0.0.1:8765/r` or `--registry`. Copy a starter from `_private/install-tests/real/` and test on the copy.
 

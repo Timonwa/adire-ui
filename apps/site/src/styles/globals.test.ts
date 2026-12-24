@@ -8,10 +8,17 @@ const imports = [...css.matchAll(/@import\s+"([^"]+)"/g)].map(
   ([, path]) => path ?? "",
 );
 
+const ADIRE_CSS = "../../../../packages/registry/src/css/index.css";
+const LILAC = "../../../../packages/registry/src/css/themes/lilac.css";
+
 describe("the site's stylesheet", () => {
   /* The order `adire init` sets up in any app: Tailwind's layers first, then Adire's CSS. */
-  it("imports Tailwind, then Adire's index.css, and nothing of Adire's piecemeal", () => {
-    expect(imports).toEqual(["tailwindcss", "./adire/index.css"]);
+  it("imports Tailwind, then Adire's index.css from its source, then Adire's lilac theme", () => {
+    expect(imports.slice(0, 3)).toEqual(["tailwindcss", ADIRE_CSS, LILAC]);
+    /* Adire's partials never load except through index.css; the theme is one Adire ships. */
+    expect(
+      imports.slice(1).filter((path) => path.includes("packages/registry")),
+    ).toEqual([ADIRE_CSS, LILAC]);
   });
 
   it("imports only files that exist", () => {
@@ -21,14 +28,7 @@ describe("the site's stylesheet", () => {
     expect(missing).toEqual([]);
   });
 
-  it("makes the site's own theme the active one", () => {
-    const index = readFileSync(
-      new URL("./adire/index.css", import.meta.url),
-      "utf8",
-    );
-    expect(index).toMatch(/@import "\.\/themes\/site\.css";/);
-    expect(index).not.toMatch(/@import "\.\/themes\/default\.css";/);
-  });
+  /* What `adire check theme` runs on an app's theme, against the variables Adire's themes declare. */
 });
 
 describe("the preview frames' stylesheets", () => {
@@ -40,21 +40,7 @@ describe("the preview frames' stylesheets", () => {
     );
   };
 
-  /* Frames render the latest release, so they load its CSS, never the site's copy of it. */
-  it("gives the builder's frame the release's CSS in its default theme", () => {
-    expect(importsOf("./demo.css")).toEqual([
-      "tailwindcss",
-      "../generated/release/css/index.css",
-      "./demo-shared.css",
-    ]);
-  });
-
-  it("gives the story and landing frames the release's CSS in the site's theme file", () => {
-    expect(importsOf("./demo-site.css")).toEqual([
-      "tailwindcss",
-      "../generated/release/css/index.css",
-      "./adire/themes/site.css",
-      "./demo-shared.css",
-    ]);
+  it("gives the builder's and Themes page's frames Adire's CSS in its default theme", () => {
+    expect(importsOf("./demo.css")).toEqual(["tailwindcss", ADIRE_CSS]);
   });
 });
