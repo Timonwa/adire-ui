@@ -44,15 +44,15 @@ A page missing from a list that has no `"..."` still renders, but isn't in the s
 
 A page can't import anything. It uses only these components, which the renderer passes to every page (`apps/site/src/ui/mdx/mdx-components.ts` and `apps/site/src/components/docs/docs-blocks.tsx`). Adire's own components appear only in preview blocks.
 
-| Component                                              | Use it for                                                                                                                                          |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<Callout type="…" title="…">`                         | A notice. `type` is `note` (the default, an aside), `info`, `warning` (proceed with care) or `danger` (data loss or something that can't be undone) |
-| `<Steps>` with `<Step>`                                | A long procedure whose steps hold code. Each `<Step>` starts with a `###` heading that begins with a verb                                           |
-| `<Tabs items={[…]}>` with `<Tab value="…">`            | The same step for different setups, such as a package manager or framework, one tab each                                                            |
-| `<Cards>` with `<Card title="…" href="…">`             | Related links at the end of a page, each card's body one sentence saying what's there                                                               |
-| `<PageGrid folder="…" />`                              | An overview page's list of the pages in a folder                                                                                                    |
-| `<ThemeList />`, `<Releases />`                        | The Themes page and the changelog only                                                                                                              |
-| `<Install />`, `<PropsTable />`, `<TypesAndExports />` | Component pages only, bound to that page's component                                                                                                |
+| Component                                                                | Use it for                                                                                                                                          |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<Callout type="…" title="…">`                                           | A notice. `type` is `note` (the default, an aside), `info`, `warning` (proceed with care) or `danger` (data loss or something that can't be undone) |
+| `<Steps>` with `<Step>`                                                  | A long procedure whose steps hold code. Each `<Step>` starts with a `###` heading that begins with a verb                                           |
+| `<Tabs items={[…]}>` with `<Tab value="…">`                              | The same step for different setups, such as a package manager or framework, one tab each                                                            |
+| `<Cards>` with `<Card title="…" href="…">`                               | Related links at the end of a page, each card's body one sentence saying what's there                                                               |
+| `<PageGrid folder="…" />`                                                | An overview page's list of the pages in a folder                                                                                                    |
+| `<ThemeList />`, `<Releases />`                                          | The Themes page and the changelog only                                                                                                              |
+| `<Install />`, `<PropsTable />`, `<SlotsTable />`, `<TypesAndExports />` | Component pages only, bound to that page's component                                                                                                |
 
 ## Code fences
 

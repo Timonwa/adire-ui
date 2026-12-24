@@ -38,7 +38,7 @@ Adire's docs follow the Google developer documentation style guide. This skill a
 
 Use one term per concept, defined once and then used exactly. A synonym reads as a second concept. These are Adire's:
 
-- **Tiers:** base, component, block and template, each built from the one before it.
+- **Tiers:** base, components, blocks and templates, each built from the one before it. Name a tier by its bare name: "base", never "base components", and later "blocks" and "templates", never "block components". Everything Adire ships is a component: "a component in base", "the components tier". Say "item" only for a registry entry.
   - **Base:** renders one element, such as a button or an input, in `packages/registry/src/base/`.
   - **Component:** built from base, such as a dialog or a data table, in `packages/registry/src/components/`.
   - **Block:** a page section built from components.
@@ -118,7 +118,7 @@ The outline, in this order:
 5. **When to use it:** what it's for, against its neighbors, with links to them.
 6. **Examples:** see the list after this one.
 7. **Accessibility:** what the component handles, your part as the developer and a **Keyboard** table. Write each key as `<kbd>`, such as `<kbd>Tab</kbd>` and `<kbd>Enter</kbd>`, except the arrows, which are plain text: "Arrow keys".
-8. **Styling:** `className`, the `data-slot` to target in `overrides.css`, and a **Tokens it reads** table.
+8. **Styling:** `className`, the slots to target in `overrides.css` with `<SlotsTable />`, and a **Tokens it reads** table. `<SlotsTable />` reads each `data-slot` from the component's file and the files it re-exports parts from, with the comment written just above it as its description.
 9. **Props:** `<PropsTable />`.
 10. **Types and exports:** `<TypesAndExports />`.
 11. **Related:** `<Cards>`.
@@ -143,7 +143,7 @@ Examples:
 A component's text lives in more files than its page. Writing or updating the page includes each of these, in the same change, and so does creating or changing the component itself (the `adire-components` skill's checklist):
 
 1. The page's `.mdx`, its frontmatter `description`, and any shared sample data in `apps/site/content/examples/`. The overview pages' cards take each page's `title` and `description`, clamped to two lines, so lead the description with what the reader most needs.
-2. The doc comments in the component file, with `@default` tags for defaults set outside its destructuring.
+2. The doc comments in the component file, with `@default` tags for defaults set outside its destructuring, and a one-line comment just above each `data-slot` saying what the part is, which `<SlotsTable />` shows.
 3. The story file's `argTypes` descriptions and each story's doc comment.
 4. The item's `title` and `description` in `packages/registry/registry.json`, and its `-story` item. The description's first sentence is a card line, so it stands alone.
 5. For a Firebase twin: the same comments and stories mirrored, its entry in `packages/registry/firebase/registry.json`, and `firebase/README.md` and its unlisted page when users would notice.

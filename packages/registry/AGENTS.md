@@ -14,4 +14,4 @@ pnpm serve:registry                     # serve r/ at http://127.0.0.1:8765/r
 
 - The integrity checks run from `vitest.config.ts` here. The stories and the `*.test.ts` files in `src/` run in a browser from `apps/storybook/vitest.config.ts`.
 - Manifest file paths start with `src/`, and the CLI places each file by that folder (root AGENTS.md, Structure).
-- Never hand-edit `r/`, `tokens/` or `src/css/themes/`, a manifest item's `registryDependencies` or a `-story` item. `scripts/sync-manifest.mjs` writes those last two from each item's imports and story file, and keeps a listed story item's title and description.
+- Never hand-edit `r/`, `tokens/` or `src/css/themes/`, a manifest item's `registryDependencies` or a `-story` item. `scripts/sync-manifest.mjs` writes those last two from each item's imports and story file, every field of a `-story` item included, so anything typed there is overwritten on the next build.

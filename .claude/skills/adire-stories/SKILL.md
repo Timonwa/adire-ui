@@ -24,7 +24,7 @@ In Adire, every story is also a test. The `storybook` Vitest project renders eac
 
 ## Title the file
 
-Title a base component `Base/<Group>/<Name>` and a component `Components/<Group>/<Name>`, such as `Components/Overlay/Dialog`. The group is one of Disclosure, Display, Feedback, Forms, Navigation or Overlay. Choose it by how the component behaves, not by how it looks or which app it suits. `stories.test.ts` checks the tier against the file's folder and the group against its `GROUPS` list.
+Title a story in base `Base/<Group>/<Name>` and one in components `Components/<Group>/<Name>`, such as `Components/Overlay/Dialog`. The group is one of Disclosure, Display, Feedback, Forms, Navigation or Overlay. Choose it by how the component behaves, not by how it looks or which app it suits. `stories.test.ts` checks the tier against the file's folder and the group against its `GROUPS` list.
 
 A new group needs the owner's agreement. Add it to `GROUPS` in `packages/registry/tests/stories.test.ts` and to `storySort` in `apps/storybook/.storybook/preview.tsx` in the same change. `storySort` orders the sidebar; inside a file, stories keep the order the file declares them in.
 
@@ -133,7 +133,7 @@ Give logic outside rendering a `.test.ts` beside its file: `avatar.test.ts` for 
 
 ## Ship the story
 
-A component's story ships as its own optional registry item, `<name>-story`, in the same change as the component. `pnpm build` writes it: `scripts/sync-manifest.mjs` adds a `-story` item after any component whose story file has none, and lists the story's imports in its `registryDependencies`. Don't write or edit one by hand. A listed item keeps its title and description.
+A component's story ships as its own optional registry item, `<name>-story`, in the same change as the component. `pnpm build` writes it: `scripts/sync-manifest.mjs` writes every field of each component's `-story` item, its title, description and `registryDependencies` included, and adds one after any component whose story file has none. Don't write or edit one by hand: the next build overwrites it.
 
 - **Change a Firebase twin's story with the regular one,** in the same commit (AGENTS.md, Firebase twins). The twins' `-story` items are in `packages/registry/firebase/registry.json`, written the same way.
 
