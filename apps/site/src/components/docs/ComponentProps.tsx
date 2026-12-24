@@ -6,6 +6,7 @@ import {
   DocsTableHead,
   DocsTableHeader,
 } from "@/ui/base/docs";
+import { DocText } from "./DocText";
 
 /** Every prop the component declares itself, read from its types. */
 export function ComponentProps({
@@ -37,12 +38,13 @@ export function ComponentProps({
         )}
         , including <code>ref</code>.
       </p>
-      <DocsTable className="min-w-[34rem]">
+      <DocsTable className="min-w-[44rem]">
         <DocsTableHead>
           <tr>
             <DocsTableHeader>Prop</DocsTableHeader>
             <DocsTableHeader>Type</DocsTableHeader>
             <DocsTableHeader>Default</DocsTableHeader>
+            <DocsTableHeader>What it&apos;s for</DocsTableHeader>
           </tr>
         </DocsTableHead>
         <DocsTableBody>
@@ -61,6 +63,9 @@ export function ComponentProps({
               </DocsTableCell>
               <DocsTableCell className="font-mono text-xs text-muted">
                 {prop.defaultValue ?? "–"}
+              </DocsTableCell>
+              <DocsTableCell>
+                {prop.description ? <DocText text={prop.description} /> : "–"}
               </DocsTableCell>
             </tr>
           ))}

@@ -6,6 +6,7 @@ import {
   DocsTableHead,
   DocsTableHeader,
 } from "@/ui/base/docs";
+import { DocText } from "./DocText";
 
 /** Everything the component's file exports, with its kind and doc comment. */
 export function ComponentExports({
@@ -39,7 +40,9 @@ export function ComponentExports({
                 {item.name}
               </DocsTableHeader>
               <DocsTableCell>{item.kind}</DocsTableCell>
-              <DocsTableCell>{item.description || "–"}</DocsTableCell>
+              <DocsTableCell>
+                {item.description ? <DocText text={item.description} /> : "–"}
+              </DocsTableCell>
             </tr>
           ))}
         </DocsTableBody>

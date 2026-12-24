@@ -44,6 +44,18 @@ function getSourceFile(entry: ComponentEntry): ts.SourceFile | null {
   return getProgram().getSourceFile(getComponentSourcePath(entry)) ?? null;
 }
 
+/* A default set somewhere other than the component's destructuring, written as a JSDoc `@default` tag. */
+function defaultTagOf(
+  symbol: ts.Symbol,
+  checker: ts.TypeChecker,
+): string | undefined {
+  const tag = symbol
+    .getJsDocTags(checker)
+    .find((entry) => entry.name === "default");
+  const text = tag?.text ? ts.displayPartsToString(tag.text).trim() : "";
+  return text || undefined;
+}
+
 function docOf(symbol: ts.Symbol, checker: ts.TypeChecker): string {
   return ts
     .displayPartsToString(symbol.getDocumentationComment(checker))
@@ -218,7 +230,8 @@ export function getProps(
       props.set(symbol.name, {
         name: symbol.name,
         type: typeText(symbol, checker),
-        defaultValue: defaults.get(symbol.name) ?? null,
+        defaultValue:
+          defaults.get(symbol.name) ?? defaultTagOf(symbol, checker) ?? null,
         required: isRequired,
         description: docOf(symbol, checker),
       });

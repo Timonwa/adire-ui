@@ -34,6 +34,15 @@ describe("props read from the types", () => {
     expect(byName.get("href")?.type).not.toBe("undefined");
   });
 
+  it("reads a default set outside the component from its @default tag, and keeps the tag out of the description", () => {
+    expect(byName.get("linkAs")?.defaultValue).toBe(
+      `LinkProvider's link, or "a"`,
+    );
+    expect(byName.get("linkAs")?.description).not.toContain("@default");
+    /* A prop with neither a destructured default nor a tag stays empty, not guessed. */
+    expect(byName.get("start")?.defaultValue).toBeNull();
+  });
+
   it("shows a default's fallback, not the expression around it", () => {
     expect(byName.get("tone")?.defaultValue).toBe('"primary"');
     expect(byName.get("tone")?.defaultValue).not.toContain("??");
