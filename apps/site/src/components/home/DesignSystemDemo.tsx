@@ -1,13 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import type { StyleSeeds } from "@/lib/types";
 import { Slider } from "@/ui/components/slider";
 import { CodeFrame } from "@/ui/blocks/CodePanel";
-import { PreviewStage } from "@/ui/blocks/PreviewStage";
-import { getExampleUrl } from "@/lib/utils";
+import { StyleCardPreview } from "./StyleCardPreview";
 
 /* Balanced on its own row, then each opposite pair side by side after its caption. */
 const PAIRS: [string, string, string][] = [
@@ -31,13 +30,6 @@ export function DesignSystemDemo({
   const start = styles.find((style) => style.id === initial) ?? styles[0];
   const [chosen, setChosen] = useState(start?.id ?? "");
   const [seeds, setSeeds] = useState<StyleSeeds | undefined>(start);
-  const args = useMemo(
-    () =>
-      seeds
-        ? { radius: seeds.radius, density: seeds.density, depth: seeds.depth }
-        : undefined,
-    [seeds],
-  );
   if (!seeds || !start) return null;
 
   const choose = (id: string) => {
@@ -127,14 +119,7 @@ export function DesignSystemDemo({
           Reset
         </Button>
       </div>
-      {/* The release's Card in its frame, in the seeds sent from here; it grows to the card's height. */}
-      <PreviewStage
-        src={getExampleUrl("style-card")}
-        title="Card preview, in the chosen style"
-        args={args}
-        fitHeight
-        className="min-h-80"
-      />
+      <StyleCardPreview seeds={seeds} />
       <div className="flex flex-col border-t border-border lg:border-t-0 lg:border-s">
         {/* Colored by hand in the code colors: one fixed shape, so the page loads no highlighter. */}
         <CodeFrame

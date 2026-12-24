@@ -1,7 +1,6 @@
-/* The site's own theme, the Adire brand: lilac's colors on the Soft style, built from
-   packages/registry/themes/lilac.css and styles/soft.css. It is the active theme in
-   adire.json, so Adire's index.css imports it; edit it here like any app's theme.
-   Fonts come from next/font in the root layout. */
+/* The site's own theme, the Adire brand: lilac's colors on the Soft style, from an earlier
+   build of packages/registry/themes/lilac.css. globals.css and demo-site.css import it after
+   Adire's index.css, so it wins over the default theme. Fonts come from next/font in the root layout. */
 
 /* ============================================================
    Layer 1 — The brand, registered on top of Tailwind. Everything here is

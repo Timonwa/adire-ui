@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { findThemeProblems } from "adire/dist/check.js";
 import { describe, expect, it } from "vitest";
 
 const CSS_URL = new URL("./globals.css", import.meta.url);
@@ -8,14 +9,20 @@ const imports = [...css.matchAll(/@import\s+"([^"]+)"/g)].map(
   ([, path]) => path ?? "",
 );
 
+const ADIRE_CSS = "../../../../packages/registry/src/css/index.css";
+
 describe("the site's stylesheet", () => {
   /* The order `adire init` sets up in any app: Tailwind's layers first, then Adire's CSS. */
-  it("imports Tailwind, then Adire's index.css, and nothing of Adire's piecemeal", () => {
-    expect(imports.slice(0, 2)).toEqual(["tailwindcss", "./adire/index.css"]);
-    /* The site's own partials may follow; Adire's never load except through index.css. */
+  it("imports Tailwind, then Adire's index.css from its source, then the site's theme", () => {
+    expect(imports.slice(0, 3)).toEqual([
+      "tailwindcss",
+      ADIRE_CSS,
+      "./themes/site.css",
+    ]);
+    /* Adire's partials never load except through index.css. */
     expect(
-      imports.slice(2).filter((path) => path.startsWith("./adire/")),
-    ).toEqual([]);
+      imports.slice(1).filter((path) => path.includes("packages/registry")),
+    ).toEqual([ADIRE_CSS]);
   });
 
   it("imports only files that exist", () => {
@@ -25,13 +32,18 @@ describe("the site's stylesheet", () => {
     expect(missing).toEqual([]);
   });
 
-  it("makes the site's own theme the active one", () => {
-    const index = readFileSync(
-      new URL("./adire/index.css", import.meta.url),
-      "utf8",
+  /* What `adire check theme` runs on an app's theme, against the variables Adire's themes declare. */
+  it("gives the site's theme every variable Adire's themes declare", () => {
+    const read = (path: string) =>
+      readFileSync(new URL(path, import.meta.url), "utf8");
+    const required = JSON.parse(
+      read("../../../../packages/registry/src/css/theme-variables.json"),
+    ) as string[];
+    expect(required.length).toBeGreaterThan(0);
+    expect(findThemeProblems(read("./themes/site.css"), required)).toEqual([]);
+    expect(findThemeProblems(":root { --bg: white; }", required)).not.toEqual(
+      [],
     );
-    expect(index).toMatch(/@import "\.\/themes\/site\.css";/);
-    expect(index).not.toMatch(/@import "\.\/themes\/default\.css";/);
   });
 });
 
@@ -44,20 +56,19 @@ describe("the preview frames' stylesheets", () => {
     );
   };
 
-  /* Frames render the latest release, so they load its CSS, never the site's copy of it. */
-  it("gives the builder's frame the release's CSS in its default theme", () => {
+  it("gives the builder's and Themes page's frames Adire's CSS in its default theme", () => {
     expect(importsOf("./demo.css")).toEqual([
       "tailwindcss",
-      "../generated/release/css/index.css",
+      ADIRE_CSS,
       "./demo-shared.css",
     ]);
   });
 
-  it("gives the story and landing frames the release's CSS in the site's theme file", () => {
+  it("gives the landing frames Adire's CSS in the site's theme file", () => {
     expect(importsOf("./demo-site.css")).toEqual([
       "tailwindcss",
-      "../generated/release/css/index.css",
-      "./adire/themes/site.css",
+      ADIRE_CSS,
+      "./themes/site.css",
       "./demo-shared.css",
     ]);
   });

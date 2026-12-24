@@ -2,8 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
-import { IconButton } from "@adire/release/ui/base/icon-button";
-import { reflectMode } from "@adire/release/ui/base/theme-script";
+import { IconButton } from "@/ui/base/icon-button";
+import { reflectMode } from "@/ui/base/theme-script";
 
 type Mode = "light" | "dark";
 

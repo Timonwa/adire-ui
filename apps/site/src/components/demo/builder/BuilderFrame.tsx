@@ -3,7 +3,7 @@
 import { usePreviewFrame } from "../use-preview-frame";
 import { IndigoHouse } from "./IndigoHouse";
 
-/** The theme builder's frame: Indigo House in the theme the builder sends, over the release's default. */
+/** The theme builder's frame: Indigo House in the theme the builder sends, over Adire's default. */
 export function BuilderFrame() {
   const { themeCss } = usePreviewFrame();
   return (

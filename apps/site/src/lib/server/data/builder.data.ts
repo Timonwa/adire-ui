@@ -1,10 +1,7 @@
 import "server-only";
 import { SLIDERS, STYLES, type SliderName, type Style } from "@/lib/utils";
 import type { BuilderSources } from "@/lib/types";
-import {
-  readReleaseDefaultTheme,
-  readReleaseStyle,
-} from "@/lib/server/data/release.data";
+import { readStyle, readTheme } from "@/lib/server/data/registry.data";
 
 function seed(css: string, name: string): number {
   return (
@@ -21,11 +18,11 @@ function snap(name: SliderName, value: number): number {
   return Number(stepped.toFixed(range.decimals));
 }
 
-/** The release's default theme, each style's file and its seeds as slider values, for the theme builder. */
+/** Adire's default theme, each style's file and its seeds as slider values, for the theme builder. */
 export function getBuilderSources(): BuilderSources {
   const styles = Object.fromEntries(
     STYLES.map((style): [Style, BuilderSources["styles"][Style]] => {
-      const css = readReleaseStyle(style);
+      const css = readStyle(style);
       return [
         style,
         {
@@ -48,7 +45,7 @@ export function getBuilderSources(): BuilderSources {
     }),
   ) as BuilderSources["styles"];
   return {
-    baseTheme: readReleaseDefaultTheme(),
+    baseTheme: readTheme("default"),
     styles,
   };
 }

@@ -1,8 +1,7 @@
-/* What both preview stylesheets share: the stage and the sources they compile from.
-   Explicit sources are scanned though src/generated is gitignored. */
+/* What both frame stylesheets share: the stage and the sources they compile from. */
 @import "./preview-stage.css";
-@source "../generated/release";
+@source "../../../../packages/registry/src";
+@source not "../../../../packages/registry/src/**/*.stories.tsx";
 @source "../components/demo";
-@source "../generated/examples";
 @source "../app/(preview)";
 @source "../app/layout.tsx";

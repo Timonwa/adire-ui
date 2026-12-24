@@ -1,6 +1,6 @@
 import "server-only";
 import type { StyleSeeds } from "@/lib/types";
-import { readReleaseStyle } from "@/lib/server/data/release.data";
+import { readStyle } from "@/lib/server/data/registry.data";
 
 /* Listed as AGENTS.md orders them: Balanced, then the four opposite pairs. */
 const ORDER = [
@@ -19,10 +19,10 @@ function read(source: string, name: string): string {
   return source.match(new RegExp(`--${name}:\\s*([^;]+);`))?.[1]?.trim() ?? "";
 }
 
-/** Each style's corners, spacing unit and shadow drop, read from the release's style files. */
+/** Each style's corners, spacing unit and shadow drop, read from Adire's style files. */
 export function getStyleSeeds(): StyleSeeds[] {
   return ORDER.map((id) => {
-    const source = readReleaseStyle(id);
+    const source = readStyle(id);
     return {
       id,
       name: id.charAt(0).toUpperCase() + id.slice(1),

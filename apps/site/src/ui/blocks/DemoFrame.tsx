@@ -13,7 +13,7 @@ import type { PreviewMode } from "@/lib/constants";
 import { useThemeMode } from "@/ui/base/theme-mode-provider";
 
 export interface DemoFrameProps {
-  /** A page under /preview/ that renders one demo from the latest release. */
+  /** A page under /preview/ that renders one demo. */
   src: string;
   /** Names the frame for screen readers. */
   title: string;
@@ -21,7 +21,7 @@ export interface DemoFrameProps {
   mode?: PreviewMode;
   /** The demo's settings, sent as they change. */
   args?: Record<string, unknown>;
-  /** A theme for the demo to wear over the release's default. */
+  /** A theme for the demo to wear over Adire's default. */
   themeCss?: string;
   /** Takes the height the demo reports (its `reportHeight` element) as the frame's min-height. */
   fitHeight?: boolean;
@@ -33,7 +33,7 @@ export interface DemoFrameProps {
   className?: string;
 }
 
-/** A demo from the latest release in an iframe, so it renders with the release's own CSS, beside none of the site's. */
+/** A demo in an iframe: a page of its own, for a theme other than the site's or an overlay that needs its own viewport. */
 export function DemoFrame({
   src,
   title,

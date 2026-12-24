@@ -9,7 +9,7 @@ import {
 } from "@/lib/utils/adire-cli.utils";
 import { defaultPreset } from "@/lib/utils/builder-preset.utils";
 
-/* The workspace's built default theme, which the release carries once it ships. */
+/* The workspace's built default theme, the one the builder starts from. */
 const theme = readFileSync(
   new URL(
     "../../../../../packages/registry/src/css/themes/default.css",

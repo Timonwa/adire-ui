@@ -1,5 +1,5 @@
 import { PreviewStage } from "@/ui/blocks/PreviewStage";
-import { getExampleUrl } from "@/lib/utils";
+import { getDemoUrl } from "@/lib/utils";
 import { SectionHeading } from "./SectionHeading";
 
 const TILE = "flex min-h-64 flex-col gap-6 bg-surface-raised p-7";
@@ -25,7 +25,7 @@ export function PlatformSection() {
         <div className={TILE}>
           <p className="font-mono text-sm text-accent-text">&lt;dialog&gt;</p>
           <PreviewStage
-            src={getExampleUrl("platform-dialog")}
+            src={getDemoUrl("platform-dialog")}
             title="Dialog preview"
             framed
             className={FRAME}
@@ -37,7 +37,7 @@ export function PlatformSection() {
             &lt;div popover&gt;
           </p>
           <PreviewStage
-            src={getExampleUrl("platform-popover")}
+            src={getDemoUrl("platform-popover")}
             title="Popover preview"
             framed
             className={FRAME}
@@ -49,7 +49,7 @@ export function PlatformSection() {
         <div className={TILE}>
           <p className="font-mono text-sm text-accent-text">&lt;details&gt;</p>
           <PreviewStage
-            src={getExampleUrl("platform-accordion")}
+            src={getDemoUrl("platform-accordion")}
             title="Accordion preview"
             framed
             className={FRAME}

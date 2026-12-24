@@ -10,9 +10,20 @@
   ],
   "exclude": ["node_modules"],
   "compilerOptions": {
+    // Adire's imports resolve to its source in packages/registry, the paths registry code writes;
+    // the longest match wins, so the site's own docs/ folders and src/ keep theirs.
     "paths": {
+      "@/ui/base/docs": ["./src/ui/base/docs/index.ts"],
+      "@/ui/base/docs/*": ["./src/ui/base/docs/*"],
+      "@/ui/components/docs": ["./src/ui/components/docs/index.ts"],
+      "@/ui/components/docs/*": ["./src/ui/components/docs/*"],
+      "@/ui/base/*": ["../../packages/registry/src/base/*"],
+      "@/ui/components/*": ["../../packages/registry/src/components/*"],
+      "@/lib/utils/cn": ["../../packages/registry/src/lib/cn.ts"],
+      "@/lib/utils/scales": ["../../packages/registry/src/lib/scales.ts"],
+      "@/lib/utils/number": ["../../packages/registry/src/lib/number.ts"],
+      "@/lib/utils/refs": ["../../packages/registry/src/lib/refs.ts"],
       "@/*": ["./src/*"],
-      "@adire/release/*": ["./src/generated/release/*"],
       "@adire/cli/*": ["../../packages/cli/src/*"]
     }
   }

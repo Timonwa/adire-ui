@@ -1,6 +1,14 @@
 @import "tailwindcss";
-@import "./adire/index.css";
+/* Adire's CSS from its source, as an app imports its installed copy: right after Tailwind. */
+@import "../../../../packages/registry/src/css/index.css";
+/* After index.css's default theme, so every variable the site's theme declares wins. */
+@import "./themes/site.css";
 @import "./preview-stage.css";
+
+/* Adire's components and the docs examples, outside the app's folder or gitignored. */
+@source "../../../../packages/registry/src";
+@source not "../../../../packages/registry/src/**/*.stories.tsx";
+@source "../generated/examples";
 
 /* Code highlighting: each token is a variable (lib/config/code-theme.ts) mapped to a
    role here, so code takes the colors of the mode it sits in, dark panels included. */

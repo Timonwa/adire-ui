@@ -1,6 +1,6 @@
-/* The theme builder's frame: the latest release's CSS in its default theme, the base the
-   builder's own theme goes over. The site's stylesheet never loads here, since two copies of
-   Adire's CSS can't share a page. */
+/* The theme builder's and the Themes page's frames: Adire's CSS from its source in its default
+   theme, the base a chosen theme goes over. The site's stylesheet never loads here, since a
+   frame is a page of its own. */
 @import "tailwindcss" source(none);
-@import "../generated/release/css/index.css";
+@import "../../../../packages/registry/src/css/index.css";
 @import "./demo-shared.css";

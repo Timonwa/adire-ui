@@ -17,10 +17,10 @@ import {
 } from "@/lib/server/utils/mdx.utils";
 import {
   CONTENT,
+  checkImports,
   mdxFiles,
   planExamples,
   toModule,
-  toRelease,
   writeExamples,
 } from "./build-examples.mjs";
 
@@ -67,8 +67,8 @@ describe("every docs example", () => {
   });
 });
 
-describe("toRelease", () => {
-  it("points every import form of @/ui/… and @/lib/utils/… at the release", () => {
+describe("checkImports", () => {
+  it("keeps every import form of Adire's @/ui/… and @/lib/utils/… as written", () => {
     const code = [
       'import { Button } from "@/ui/base/button";',
       "import { cn } from '@/lib/utils/cn';",
@@ -76,32 +76,38 @@ describe("toRelease", () => {
       "export { Card } from '@/ui/base/card';",
       'import "@/ui/base/badge";',
     ].join("\n");
-    expect(toRelease(code, "page.mdx")).toBe(
-      [
-        'import { Button } from "@adire/release/ui/base/button";',
-        "import { cn } from '@adire/release/lib/utils/cn';",
-        'const Table = lazy(() => import("@adire/release/ui/components/data-table"));',
-        "export { Card } from '@adire/release/ui/base/card';",
-        'import "@adire/release/ui/base/badge";',
-      ].join("\n"),
-    );
+    expect(checkImports(code, "page.mdx")).toBe(code);
   });
 
   it("leaves packages and relative imports alone", () => {
     const code =
       'import { useState } from "react";\nimport { PALETTES } from "./palettes";';
-    expect(toRelease(code, "page.mdx")).toBe(code);
+    expect(checkImports(code, "page.mdx")).toBe(code);
   });
 
   it("fails on any other @/ import, naming the page and line", () => {
     const code =
       'import { Button } from "@/ui/base/button";\n\nimport { site } from "@/lib/config";';
-    expect(() => toRelease(code, "content/docs/page.mdx", 10)).toThrow(
+    expect(() => checkImports(code, "content/docs/page.mdx", 10)).toThrow(
       /content\/docs\/page\.mdx:12: an example can't import "@\/lib\/config"/,
     );
     expect(() =>
-      toRelease("const x = import('@/components/demo');", "a.mdx"),
+      checkImports("const x = import('@/components/demo');", "a.mdx"),
     ).toThrow(/a\.mdx:1:/);
+  });
+
+  /* The site's own UI shares Adire's aliases, but a reader's app doesn't have it. */
+  it("fails on the site's own files under Adire's aliases", () => {
+    for (const specifier of [
+      "@/ui/base/docs",
+      "@/ui/components/docs/CopyButton",
+      "@/ui/blocks/CodePanel",
+      "@/lib/utils",
+      "@/lib/utils/zip.utils",
+    ])
+      expect(() =>
+        checkImports(`import x from "${specifier}";`, "a.mdx"),
+      ).toThrow(`an example can't import "${specifier}"`);
   });
 });
 
@@ -111,8 +117,8 @@ describe("toModule", () => {
       'import { Button } from "@/ui/base/button";\nexport default function Demo() {}',
       "a.mdx",
     );
-    expect(source).toMatch(
-      /^"use client";\n\nimport { Button } from "@adire\/release\/ui\/base\/button";/,
+    expect(source).toBe(
+      '"use client";\n\nimport { Button } from "@/ui/base/button";\nexport default function Demo() {}\n',
     );
   });
 

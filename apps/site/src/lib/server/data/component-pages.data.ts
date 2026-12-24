@@ -1,17 +1,11 @@
 import "server-only";
 import registry from "../../../../../../packages/registry/registry.json";
 import { COMPONENTS } from "@/lib/server/data/registry.data";
-import { findReleaseItem, isReleased } from "@/lib/server/data/release.data";
 import type { ComponentEntry } from "@/lib/types";
 
-/** Every documented component, for the cards and thumbnails; the docs follow main. */
+/** Every documented component, for the cards and thumbnails. */
 export function listComponentPages(): ComponentEntry[] {
   return COMPONENTS;
-}
-
-/** The components the latest release has: the ones the site can demonstrate. */
-export function listReleasedComponents(): ComponentEntry[] {
-  return listComponentPages().filter(isReleased);
 }
 
 export function findComponent(
@@ -47,13 +41,9 @@ interface ManifestItem {
   registryDependencies?: string[];
 }
 
-/* The release's item, which is what `npx adire add` installs; main's until the item ships. */
+/* The registry's item, which is what `npx adire add` installs. */
 function findInstallItem(name: string): ManifestItem | null {
-  return (
-    findReleaseItem(name) ??
-    registry.items.find((candidate) => candidate.name === name) ??
-    null
-  );
+  return registry.items.find((candidate) => candidate.name === name) ?? null;
 }
 
 /** What `npx adire add <name>` writes and brings. */

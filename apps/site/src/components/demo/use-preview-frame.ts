@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import { reflectMode } from "@adire/release/ui/base/theme-script";
+import { reflectMode } from "@/ui/base/theme-script";
 import {
   PREVIEW_HEIGHT,
   PREVIEW_READY,
@@ -24,7 +24,7 @@ function onPagePing(send: () => void) {
 export interface PreviewFrameState {
   /** The args or seeds the parent page sent; empty until it sends any. */
   args: Record<string, unknown>;
-  /** A theme the parent page made, worn over the release's default; null for the default. */
+  /** A theme the parent page made, worn over Adire's default; null for the default. */
   themeCss: string | null;
 }
 

@@ -1,4 +1,4 @@
-/** Pure helpers: Adire's own (cn, scales, number, refs) and the site's. */
+/** Pure helpers: Adire's own from its source (cn, scales, number, refs) and the site's. */
 export {
   COLORS,
   FONTS,
@@ -31,7 +31,7 @@ export {
   type ThemePart,
 } from "./adire-cli.utils";
 export { defaultPreset, shufflePreset } from "./builder-preset.utils";
-export { cn } from "./cn";
+export { cn } from "@/lib/utils/cn";
 export { checkThemeContrast, type ContrastFailure } from "./contrast.utils";
 export { formatStarCount } from "./github.utils";
 export { getNavSection } from "./nav.utils";
@@ -44,7 +44,7 @@ export {
   type ClampNumberOptions,
   type FormatNumberWithLocaleOptions,
   type CalculateNumberPercentageOptions,
-} from "./number";
+} from "@/lib/utils/number";
 export {
   SEARCH_SECTIONS,
   loadPagefind,
@@ -53,7 +53,7 @@ export {
   type SearchResult,
   type Pagefind,
 } from "./pagefind.utils";
-export { useMergedRefs } from "./refs";
+export { useMergedRefs } from "@/lib/utils/refs";
 export { zipFiles, type ZipEntry } from "./zip.utils";
 export {
   SIZES,
@@ -97,7 +97,7 @@ export {
   type PanelWidth,
   type PassiveVariant,
   type LinkVariant,
-} from "./scales";
+} from "@/lib/utils/scales";
 export { scopeTheme } from "./scope-theme.utils";
 export {
   PREVIEW_HEIGHT,
@@ -112,5 +112,5 @@ export {
   type PreviewMessage,
   type PreviewReportMessage,
 } from "./preview-message.utils";
-export { getExampleUrl, getThemePreviewUrl } from "./preview-url.utils";
+export { getDemoUrl, getThemePreviewUrl } from "./preview-url.utils";
 export { highlightCode } from "./highlight-code.utils";

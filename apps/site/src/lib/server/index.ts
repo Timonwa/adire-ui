@@ -23,6 +23,6 @@ export {
 export { fetchStarCount } from "./data/github.data";
 export { getExports, getProps, getRootElements } from "./data/props.data";
 export { getLibraryStats, getStorybookPath } from "./data/stats.data";
-export { getReleaseInfo } from "./data/release.data";
+export { getRegistryVersion, readTheme } from "./data/registry.data";
 export { getStyleSeeds } from "./data/styles.data";
-export { listReleaseThemes, readReleaseTheme } from "./data/themes.data";
+export { listThemes } from "./data/themes.data";

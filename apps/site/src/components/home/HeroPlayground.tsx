@@ -1,14 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { useState } from "react";
+import { RotateCcw, Save } from "lucide-react";
 import { Button, type ButtonTone, type ButtonVariant } from "@/ui/base/button";
 import { Input } from "@/ui/base/input";
 import { Switch } from "@/ui/base/switch";
 import { SegmentedControl } from "@/ui/components/segmented-control";
 import { CopyButton } from "@/ui/components/docs";
-import { PreviewStage } from "@/ui/blocks/PreviewStage";
-import { getExampleUrl } from "@/lib/utils";
 
 const VARIANTS = [
   "solid",
@@ -50,8 +48,6 @@ const pick = <T extends string>(options: readonly T[], value: string) =>
 export function HeroPlayground() {
   const [state, setState] = useState<State>(START);
   const label = state.label || "Save order";
-  /* One object per change, so the frame hears each change once. */
-  const args = useMemo(() => ({ ...state, label }), [state, label]);
   const code = `<Button variant="${state.variant}" size="${state.size}" tone="${state.tone}"${state.loading ? " loading" : ""}${state.disabled ? " disabled" : ""} start={<Save />}>${label}</Button>`;
   const set = (next: Partial<State>) =>
     setState((current) => ({ ...current, ...next }));
@@ -79,13 +75,18 @@ export function HeroPlayground() {
             </Button>
           </span>
         </div>
-        {/* The release's Button in its frame; every control here sends it a prop. */}
-        <PreviewStage
-          src={getExampleUrl("hero-button")}
-          title="Button preview"
-          args={args}
-          className="min-h-64 flex-1"
-        />
+        <div className="preview-stage flex min-h-64 flex-1 items-center justify-center p-6">
+          <Button
+            variant={state.variant}
+            tone={state.tone}
+            size={state.size}
+            loading={state.loading}
+            disabled={state.disabled}
+            start={<Save />}
+          >
+            {label}
+          </Button>
+        </div>
         <div className="relative border-t border-border bg-bg-subtle">
           {/* Colored by hand in the code colors: one fixed shape, so the page loads no highlighter. */}
           <pre className="py-4 ps-5 pe-20 font-mono text-sm leading-6 break-words whitespace-pre-wrap text-(--code-foreground)">

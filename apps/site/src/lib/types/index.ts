@@ -17,7 +17,7 @@ export { type PropDoc, type ExportKind, type ExportDoc } from "./props.type";
 export { type Tier, type ComponentEntry } from "./registry.type";
 export { type StyleSeeds } from "./style.type";
 export {
-  type ReleaseTheme,
+  type ThemeSummary,
   type ThemeColor,
   type ThemeFonts,
 } from "./theme.type";

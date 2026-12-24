@@ -1,11 +1,12 @@
 // Writes src/generated/examples/: one component file per ```tsx preview block in the docs, which
-// the example frame route renders, and an index of them. The block's text is the example: the
+// the page's <Example> renders in place, and an index of them. The block's text is the example: the
 // page shows it as the code and this file runs it, so the two can't disagree, and the site's
-// typecheck covers every example. Run after scripts/fetch-release.mjs, whose release it imports.
+// typecheck covers every example.
 //
 // A block is a whole file, as a reader would paste it: imports through the app's aliases and an
-// `export default` component. Its `@/ui/…` and `@/lib/utils/…` imports are pointed at the release.
-// Files in content/examples/ (shared sample data) are written beside them the same way, imported as "./<name>".
+// `export default` component. Its Adire imports resolve to packages/registry/src through the site's
+// tsconfig paths, as written. Files in content/examples/ (shared sample data) are written beside
+// them the same way, imported as "./<name>".
 import {
   existsSync,
   mkdirSync,
@@ -22,7 +23,6 @@ import { exampleId, isPreviewFence } from "./example-id.mjs";
 
 const SITE = fileURLToPath(new URL("..", import.meta.url));
 export const CONTENT = join(SITE, "content");
-const RELEASE_UI = join(SITE, "src/generated/release/ui");
 const OUT = join(SITE, "src/generated/examples");
 const INDEX = "index.ts";
 
@@ -42,26 +42,25 @@ export function* mdxFiles(dir) {
 /* Every way a module names another: `from "…"`, `import "…"` and `import("…")`, in either quote. */
 const SPECIFIER =
   /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(["'])(@\/[^"']*)\2/g;
-const RELEASE_ALIASES = [
-  ["@/ui/", "@adire/release/ui/"],
-  ["@/lib/utils/", "@adire/release/lib/utils/"],
-];
+/* What `npx adire add` installs in an app: a component file, or one of Adire's helpers. The site's
+   own files share these aliases (`@/ui/base/docs`, `@/lib/utils/index`), so they're named exactly. */
+const ADIRE_IMPORT =
+  /^@\/(?:ui\/(?:base|components)\/(?!docs$)[\w-]+|lib\/utils\/(?:cn|scales|number|refs))$/;
 
 /**
- * Points an example's Adire imports at the release, as an app's imports point at its own copies.
- * Any other `@/` import is the site's own code, which a reader doesn't have, so it fails the build.
+ * Returns an example's code as written, after checking each `@/` import is one of Adire's. Any other
+ * is the site's own code, which a reader doesn't have, so it fails the build with its page and line.
  */
-export function toRelease(code, file, firstLine = 1) {
-  return code.replace(SPECIFIER, (match, before, quote, specifier, offset) => {
-    const alias = RELEASE_ALIASES.find(([from]) => specifier.startsWith(from));
-    if (!alias) {
-      const line = firstLine + code.slice(0, offset).split("\n").length - 1;
-      throw new Error(
-        `${file}:${line}: an example can't import "${specifier}". Import Adire through @/ui/… or @/lib/utils/…, as an app does, and shared sample data as "./<name>".`,
-      );
-    }
-    return `${before}${quote}${alias[1]}${specifier.slice(alias[0].length)}${quote}`;
-  });
+export function checkImports(code, file, firstLine = 1) {
+  for (const match of code.matchAll(SPECIFIER)) {
+    const specifier = match[3];
+    if (ADIRE_IMPORT.test(specifier)) continue;
+    const line = firstLine + code.slice(0, match.index).split("\n").length - 1;
+    throw new Error(
+      `${file}:${line}: an example can't import "${specifier}". Import Adire through @/ui/… or @/lib/utils/…, as an app does, and shared sample data as "./<name>".`,
+    );
+  }
+  return code;
 }
 
 export function toModule(code, file, firstLine = 1) {
@@ -69,12 +68,12 @@ export function toModule(code, file, firstLine = 1) {
     throw new Error(
       `${file}:${firstLine}: a preview block is a whole file, with its imports and an \`export default\` component.`,
     );
-  return `"use client";\n\n${toRelease(code, file, firstLine)}\n`;
+  return `"use client";\n\n${checkImports(code, file, firstLine)}\n`;
 }
 
 const processor = createProcessor();
 
-/** Each preview block in one MDX page, by id, as the module the frame runs. */
+/** Each preview block in one MDX page, by id, as the module its <Example> renders. */
 export function examplesFromMdx(source, file) {
   const examples = new Map();
   for (const node of walk(processor.parse(source))) {
@@ -102,7 +101,7 @@ export function planExamples(content = CONTENT) {
     for (const name of readdirSync(samples).sort())
       files.set(
         name,
-        toRelease(
+        checkImports(
           readFileSync(join(samples, name), "utf8"),
           relative(SITE, join(samples, name)),
         ),
@@ -144,10 +143,6 @@ function build() {
 
 /* Run as a script; the tests import the functions above. */
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  if (!existsSync(RELEASE_UI))
-    throw new Error(
-      "No release in src/generated/release. Run scripts/fetch-release.mjs first.",
-    );
   build();
 
   /* `pnpm dev` keeps the examples in step with the pages as they're edited. */

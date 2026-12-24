@@ -1,20 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { Badge } from "@adire/release/ui/base/badge";
+import { Badge } from "@/ui/base/badge";
 import {
   DataTable,
   DataTableFilter,
   DataTableSearch,
   DataTableToolbar,
   type DataColumn,
-} from "@adire/release/ui/components/data-table";
-import { DEFAULT_LIST_LABELS } from "@adire/release/ui/components/data-table-shared";
+} from "@/ui/components/data-table";
+import { DEFAULT_LIST_LABELS } from "@/ui/components/data-table-shared";
 import {
   getFilterValues,
   useListControls,
-} from "@adire/release/ui/components/list-controls-shared";
-import { cn } from "@adire/release/lib/utils/cn";
+} from "@/ui/components/list-controls-shared";
+import { cn } from "@/lib/utils/cn";
 import { useSequence } from "@/lib/hooks";
 import { Stage } from "../Stage";
 import { usePreviewFrame, useReportToPage } from "../use-preview-frame";

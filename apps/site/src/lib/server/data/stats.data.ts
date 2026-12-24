@@ -1,6 +1,6 @@
 import "server-only";
 import storybook from "../../../../../../packages/registry/r/storybook.json";
-import { listReleasedComponents } from "@/lib/server/data/component-pages.data";
+import { listComponentPages } from "@/lib/server/data/component-pages.data";
 import type { ComponentEntry } from "@/lib/types";
 
 export interface LibraryStats {
@@ -12,12 +12,13 @@ export interface LibraryStats {
   playTests: number;
 }
 
-/** The release's components, and the test counts the registry's build writes (r/storybook.json), for the landing page. */
+/** Adire's components, and the test counts the registry's build writes (r/storybook.json), for the landing page. */
 export function getLibraryStats(): LibraryStats {
-  const released = listReleasedComponents();
+  const components = listComponentPages();
   return {
-    base: released.filter((entry) => entry.tier === "base").length,
-    components: released.filter((entry) => entry.tier === "components").length,
+    base: components.filter((entry) => entry.tier === "base").length,
+    components: components.filter((entry) => entry.tier === "components")
+      .length,
     stories: storybook.stories,
     playTests: storybook.playTests,
   };

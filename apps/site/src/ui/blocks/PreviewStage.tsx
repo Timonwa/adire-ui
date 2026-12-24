@@ -5,7 +5,7 @@ import type { PreviewMode } from "@/lib/constants";
 import { DemoFrame } from "@/ui/blocks/DemoFrame";
 
 export interface PreviewStageProps {
-  /** A frame page under /preview/: an example's (`getExampleUrl`) or a theme's (`getThemePreviewUrl`). */
+  /** A frame page under /preview/: a landing demo's (`getDemoUrl`) or a theme's (`getThemePreviewUrl`). */
   src: string;
   /** Names the frame for screen readers, such as "Button, sizes". */
   title: string;
@@ -24,7 +24,7 @@ export interface PreviewStageProps {
   className?: string;
 }
 
-/** Every preview on the site: a demo from the latest release in its frame, on the one preview stage.
+/** Every framed preview on the site: a demo in its frame, on the one preview stage.
     The frame's page paints the stage itself (Stage); the iframe wears the same, so nothing else shows before it loads. */
 export function PreviewStage({
   src,

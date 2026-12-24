@@ -4,7 +4,7 @@ import { join, relative } from "node:path";
 import GithubSlugger from "github-slugger";
 import { parse as parseYaml } from "yaml";
 import { compileMdx } from "@/lib/server/utils/mdx.utils";
-import { listReleaseThemes } from "@/lib/server/data/themes.data";
+import { listThemes } from "@/lib/server/data/themes.data";
 import type { DocsGroup, DocsLink, DocsNav, Heading } from "@/lib/types";
 
 export type { Heading };
@@ -74,7 +74,7 @@ function stripCode(source: string): string {
    so On this page shows them where the block's tag sits. */
 const BLOCK_HEADINGS: Record<string, () => Heading[]> = {
   ThemeList: () =>
-    listReleaseThemes().map((theme) => ({
+    listThemes().map((theme) => ({
       id: theme.name,
       title: theme.title,
       level: 2,

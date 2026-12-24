@@ -1,6 +1,0 @@
-/* --- Component classes ---
-   @apply-built classes shared by families of components (field sizing, status
-   badges, alert tones). A class earns a place here only when more than one
-   component needs it — single-component styles stay inline in the component.
-   Blocks-tier components ship their classes into this file in the same change
-   that adds the component. */

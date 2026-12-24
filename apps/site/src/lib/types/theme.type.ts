@@ -9,8 +9,8 @@ export interface ThemeFonts {
   body: string;
 }
 
-/** A theme the release ships, as its file's header describes it. */
-export interface ReleaseTheme {
+/** A theme Adire ships, as its file's header describes it. */
+export interface ThemeSummary {
   /** The name `npx adire theme <name>` takes. */
   name: string;
   title: string;

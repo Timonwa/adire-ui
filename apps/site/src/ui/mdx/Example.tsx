@@ -1,6 +1,6 @@
-import { getExampleUrl, highlightCode } from "@/lib/utils";
+import { DOCS_EXAMPLES } from "@/generated/examples";
+import { highlightCode } from "@/lib/utils";
 import { CodePanel } from "@/ui/blocks/CodePanel";
-import { PreviewStage } from "@/ui/blocks/PreviewStage";
 import { CopyButton } from "@/ui/components/docs";
 import { Tabs } from "@/ui/components/tabs";
 
@@ -12,9 +12,17 @@ export interface ExampleProps {
   title?: string;
 }
 
-/** A ```tsx preview block: the code running in its frame, and the same code to read and copy. */
+/** A ```tsx preview block: the code running in the page, and the same code to read and copy. */
 export async function Example({ id, code, title }: ExampleProps) {
-  const lines = await highlightCode(code);
+  const load = DOCS_EXAMPLES[id];
+  if (!load)
+    throw new Error(
+      `No example ${id}: run node scripts/build-examples.mjs, which \`pnpm dev\` runs on every change.`,
+    );
+  const [{ default: Demo }, lines] = await Promise.all([
+    load(),
+    highlightCode(code),
+  ]);
   const name = title ? `${title} example` : "Example";
   return (
     <div className="not-prose overflow-hidden rounded-xl border border-border bg-surface-raised">
@@ -29,12 +37,11 @@ export async function Example({ id, code, title }: ExampleProps) {
             value: "preview",
             label: "Preview",
             content: (
-              <PreviewStage
-                src={getExampleUrl(id)}
-                title={name}
-                fitHeight
-                className="min-h-80"
-              />
+              <div className="preview-stage flex min-h-80 items-center justify-center">
+                <div className="flex w-full flex-wrap items-center justify-center gap-3 p-6">
+                  <Demo />
+                </div>
+              </div>
             ),
           },
           {

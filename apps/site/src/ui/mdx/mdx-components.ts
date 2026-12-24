@@ -46,7 +46,7 @@ const ELEMENTS: MDXComponents = {
 };
 
 /* The site's MDX components. Adire's own components aren't here: a page shows one only in a
-   ```tsx preview block, which the compiler turns into <Example> and runs from the latest release. */
+   ```tsx preview block, which the compiler turns into <Example> and runs in the page. */
 const CUSTOM: MDXComponents = {
   Callout,
   Card,

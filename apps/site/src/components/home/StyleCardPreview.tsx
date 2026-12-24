@@ -1,30 +1,24 @@
-"use client";
-
 import type { CSSProperties } from "react";
-import { Badge } from "@adire/release/ui/base/badge";
-import { Button } from "@adire/release/ui/base/button";
-import { Input } from "@adire/release/ui/base/input";
-import { Switch } from "@adire/release/ui/base/switch";
+import { Badge } from "@/ui/base/badge";
+import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
+import { Switch } from "@/ui/base/switch";
 import {
   Card,
   CardBody,
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@adire/release/ui/components/card";
-import { Stage } from "../Stage";
-import { reportHeight, usePreviewFrame } from "../use-preview-frame";
+} from "@/ui/components/card";
+import type { StyleSeeds } from "@/lib/types";
 
 /* The theme derives its corner and shadow steps on :root, so a scope that changes the
    seeds restates the steps from them, as the theme file writes each one. */
-function scopeStyle(args: Record<string, unknown>): CSSProperties | undefined {
-  const { radius, density, depth } = args;
-  if (
-    typeof radius !== "number" ||
-    typeof density !== "number" ||
-    typeof depth !== "number"
-  )
-    return undefined;
+function scopeStyle({
+  radius,
+  density,
+  depth,
+}: Pick<StyleSeeds, "radius" | "density" | "depth">): CSSProperties {
   const rem = `${radius}rem`;
   const step = (factor: number) => `calc(${rem} * ${factor})`;
   const shadow = (y: number, blur: number, alpha: number) =>
@@ -44,14 +38,12 @@ function scopeStyle(args: Record<string, unknown>): CSSProperties | undefined {
   } as CSSProperties;
 }
 
-/** "Your design system"'s card: a real Adire card in the seeds the page's style controls send. */
-export function StyleCardDemo() {
-  const { args } = usePreviewFrame();
+/** "Your design system"'s card: a real Adire card in the seeds the style controls beside it choose. */
+export function StyleCardPreview({ seeds }: { seeds: StyleSeeds }) {
   return (
-    <Stage className="flex items-center justify-center px-8">
-      {/* Reports its height, padding included, so the frame on the page grows to fit the card. */}
-      <div ref={reportHeight} className="w-full max-w-sm py-8">
-        <div style={scopeStyle(args)}>
+    <div className="preview-stage flex min-h-80 items-center justify-center px-8">
+      <div className="w-full max-w-sm py-8">
+        <div style={scopeStyle(seeds)}>
           <Card
             variant="outline"
             className="bg-surface-raised shadow-2 transition-all duration-base"
@@ -84,6 +76,6 @@ export function StyleCardDemo() {
           </Card>
         </div>
       </div>
-    </Stage>
+    </div>
   );
 }
