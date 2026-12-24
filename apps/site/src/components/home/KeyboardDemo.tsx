@@ -162,11 +162,11 @@ export function KeyboardDemo() {
             </dt>
             <dd className="text-muted">First, last</dd>
           </div>
-          <p className="mt-2 max-w-48 text-xs text-subtle">
-            Click an item, then use the keys. Turn on high contrast to see the
-            stronger borders and text every theme switches to.
-          </p>
         </dl>
+        <p className="mt-2 max-w-48 text-xs text-subtle">
+          Click an item, then use the keys. Turn on high contrast to see the
+          stronger borders and text every theme switches to.
+        </p>
       </div>
     </div>
   );

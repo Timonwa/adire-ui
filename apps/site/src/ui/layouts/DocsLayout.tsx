@@ -34,7 +34,10 @@ export function DocsLayout({
     <DocsLayoutContext value={{ openSidebar: () => setIsDrawerOpen(true) }}>
       <div className="flex">
         {!isHidden && (
-          <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[17rem] shrink-0 self-start overflow-y-auto border-e border-border px-4 pt-4 pb-8 lg:block">
+          <aside
+            aria-label="Docs sidebar"
+            className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[17rem] shrink-0 self-start overflow-y-auto border-e border-border px-4 pt-4 pb-8 lg:block"
+          >
             <DocsSidebar nav={nav} onHide={() => setIsHidden(true)} />
           </aside>
         )}
@@ -46,7 +49,7 @@ export function DocsLayout({
               tone="neutral"
               size="sm"
               onClick={() => setIsHidden(false)}
-              className="fixed start-4 top-20 z-20 hidden bg-surface-raised shadow-2 lg:inline-flex"
+              className="fixed start-4 top-[7.5rem] z-[5] hidden bg-surface-raised shadow-2 lg:inline-flex xl:top-20"
             >
               <PanelLeftOpen />
             </IconButton>

@@ -10,6 +10,10 @@ export interface ComponentMetaProps {
   storybookPath: string | null;
 }
 
+/* The text color made for the accent tint: the plain link color falls short of 4.5:1 on it. */
+const TIP_LINK =
+  "font-medium text-accent-text underline underline-offset-2 hover:decoration-2";
+
 const LINK =
   "inline-flex items-center gap-1.5 text-muted underline decoration-border-strong underline-offset-4 transition-colors hover:text-heading";
 
@@ -43,11 +47,19 @@ export function ComponentMeta({ entry, storybookPath }: ComponentMetaProps) {
         </span>
         <span>
           Building with an AI tool? Connect the{" "}
-          <Link href="/docs/get-started/mcp-server" variant="primary">
+          <Link
+            href="/docs/get-started/mcp-server"
+            variant="none"
+            className={TIP_LINK}
+          >
             MCP server
           </Link>{" "}
           or add the{" "}
-          <Link href="/docs/get-started/ai-tools" variant="primary">
+          <Link
+            href="/docs/get-started/ai-tools"
+            variant="none"
+            className={TIP_LINK}
+          >
             agent skill
           </Link>
           .
