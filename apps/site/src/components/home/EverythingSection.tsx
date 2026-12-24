@@ -65,7 +65,7 @@ export function EverythingSection() {
         {POINTS.map(({ Icon, title, detail }) => (
           <li
             key={title}
-            className="flex flex-col gap-3 bg-surface-raised p-6 transition-colors duration-base hover:bg-bg-subtle"
+            className="flex flex-col gap-3 bg-surface-raised p-6 transition-colors duration-base hover:bg-neutral-soft"
           >
             <IconBadge tone="primary" size="sm">
               <Icon />

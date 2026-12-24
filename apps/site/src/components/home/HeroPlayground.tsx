@@ -87,7 +87,7 @@ export function HeroPlayground() {
             {label}
           </Button>
         </div>
-        <div className="relative border-t border-border bg-bg-subtle">
+        <div className="relative border-t border-border bg-bg-inset">
           {/* Colored by hand in the code colors: one fixed shape, so the page loads no highlighter. */}
           <pre className="py-4 ps-5 pe-20 font-mono text-sm leading-6 break-words whitespace-pre-wrap text-(--code-foreground)">
             <span className="text-(--code-token-punctuation)">&lt;</span>

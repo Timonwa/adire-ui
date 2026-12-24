@@ -182,7 +182,7 @@ export function GetCodeDialog({
       }
     >
       <div className="flex flex-col gap-4">
-        <div className="flex items-center gap-3 rounded-md border border-border bg-bg-subtle px-3 py-2">
+        <div className="flex items-center gap-3 rounded-md border border-border bg-bg-inset px-3 py-2">
           <span className="text-xs font-medium text-muted">Preset</span>
           <code className="truncate font-mono text-sm text-heading">
             {code}
@@ -239,7 +239,7 @@ export function GetCodeDialog({
           </fieldset>
         )}
         <div className="overflow-hidden rounded-md border border-border">
-          <div className="flex flex-wrap items-center gap-2 border-b border-border bg-bg-subtle px-3 py-1.5">
+          <div className="flex flex-wrap items-center gap-2 border-b border-border bg-bg-inset px-3 py-1.5">
             <span className="font-mono text-xs text-muted">
               {output === "css"
                 ? `adire/themes/${file}.css`
