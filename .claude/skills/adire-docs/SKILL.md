@@ -138,6 +138,19 @@ Examples:
 - **Sample data** reads fine as plain text (a name, a category, a number), with common sample names. Values come from the world of adire, the Yoruba indigo-dyed cloth: dyers, patterns, markets, in everyday words ("Save the pattern", "Ada's dye works"). This applies to sample values only; explanations use plain technical terms.
 - **Never describe behavior the component doesn't have.** Verify every prop, default and behavior in its file.
 
+### Update everything with the page
+
+A component's text lives in more files than its page. Writing or updating the page includes each of these, in the same change:
+
+1. The page's `.mdx`, its frontmatter `description`, and any shared sample data in `apps/site/content/examples/`. The overview pages' cards take each page's `title` and `description`, clamped to two lines, so lead the description with what the reader most needs.
+2. The doc comments in the component file, with `@default` tags for defaults set outside its destructuring.
+3. The story file's `argTypes` descriptions and each story's doc comment.
+4. The item's `title` and `description` in `packages/registry/registry.json`, and its `-story` item. The description's first sentence is a card line, so it stands alone.
+5. For a Firebase twin: the same comments and stories mirrored, its entry in `packages/registry/firebase/registry.json`, and `firebase/README.md` and its unlisted page when users would notice.
+6. `FEATURES.md` and `README.md` where they describe the component.
+7. Any other page that describes or links to it, such as a guide or another page's Related cards: search `apps/site/content/` for its name.
+8. `pnpm build` to refresh `r/`, and a changeset for any change in `packages/registry/` (AGENTS.md, Workflow).
+
 ## Keep it true
 
 - **No counts of things that grow.** Link to where they're listed, or say "every".

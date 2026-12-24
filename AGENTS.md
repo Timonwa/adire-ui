@@ -150,6 +150,7 @@ These are Adire's naming decisions.
 - Write docs that stay true: no counts of things that grow, no hand-kept list of what a command already shows, no sample output with numbers that change, and no words that expire ("currently", "yet", "for now"). State a rule so it holds after the next release.
 - Put each rule where its reader looks: how agents work goes here and in `.claude/skills/`; what a contributor needs goes in `CONTRIBUTING.md`; what a user needs goes in `docs/`.
 - Never hard-wrap Markdown prose: one physical line per paragraph or list item.
+- Writing or updating a component's docs page updates all its text in the same change: the page, its doc comments, its story's `argTypes`, its `registry.json` entries (and `firebase/registry.json` for a twin), and `FEATURES.md` or `README.md` where they describe it. The `adire-docs` skill has the list.
 - Docs describe how Adire works now. Update `docs/` in the same change as the code it describes; contributor rules are in `CONTRIBUTING.md`.
 
 ## Workflow
