@@ -72,23 +72,7 @@ The examples on this page import these `columns` and `palettes`, with the `Palet
 
 `cell` returns what a cell shows, already formatted. `align: "end"` lines numbers up at the end of the cell. `rowHeader: true` makes that column's cell name its row for screen readers, so mark the column that identifies the row, such as a name.
 
-```tsx preview
-import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
-
-export default function Columns() {
-  return (
-    <DataTable
-      caption="Recent palettes"
-      columns={columns}
-      rows={palettes}
-      rowKey={(palette) => palette.id}
-    />
-  );
-}
-```
-
-Text wraps, so a long sentence never pushes the table sideways. Set `nowrap` on a column whose values must stay on one line, such as codes, dates and amounts:
+Text wraps, so a long sentence never pushes the table sideways. Set `nowrap` on a column whose values must stay on one line, such as codes, dates and amounts. `width` fixes a column's width, such as `"16rem"` or `"20%"`, and a width on any column keeps every column still as the reader pages through, instead of resizing to each page's contents:
 
 ```tsx preview
 import { DataTable, type DataColumn } from "@/ui/components/data-table";
@@ -111,7 +95,7 @@ const withNotes: DataColumn<Palette>[] = [
   },
 ];
 
-export default function NowrapColumn() {
+export default function Columns() {
   return (
     <div className="max-w-2xl">
       <DataTable
@@ -119,34 +103,9 @@ export default function NowrapColumn() {
         columns={withNotes}
         rows={palettes}
         rowKey={(palette) => palette.id}
+        rowsPerPage={2}
       />
     </div>
-  );
-}
-```
-
-`width` fixes a column's width, such as `"12rem"` or `"20%"`. A width on any column keeps every column still as the reader pages through, instead of resizing to each page's contents:
-
-```tsx preview
-import { DataTable, type DataColumn } from "@/ui/components/data-table";
-import { columns, palettes, type Palette } from "./palettes";
-
-const WIDTHS: Record<string, string> = { name: "8rem", author: "18rem" };
-
-const fixedColumns: DataColumn<Palette>[] = columns.map((column) => ({
-  ...column,
-  width: WIDTHS[column.id],
-}));
-
-export default function FixedColumnWidths() {
-  return (
-    <DataTable
-      caption="Recent palettes"
-      columns={fixedColumns}
-      rows={palettes}
-      rowKey={(palette) => palette.id}
-      rowsPerPage={2}
-    />
   );
 }
 ```
@@ -201,6 +160,8 @@ export default function Sorting() {
 
 Pass `selectedIds`, `onSelectionChange` and `rowLabel` together to add a checkbox to each row, and one in the header that selects them all. `rowLabel` names each checkbox, such as "Select Indigo Wax", so a screen reader can tell them apart.
 
+`disableSelection` returns the reason a row can't be selected, or nothing when it can. That row keeps its checkbox, disabled and named with the reason, and select all skips it. Here the archived palette can't be selected:
+
 ```tsx preview
 import { useState } from "react";
 import { DataTable } from "@/ui/components/data-table";
@@ -208,29 +169,6 @@ import { columns, palettes } from "./palettes";
 
 export default function Selection() {
   const [selectedIds, setSelectedIds] = useState<string[]>(["2"]);
-  return (
-    <DataTable
-      caption="Recent palettes"
-      columns={columns}
-      rows={palettes}
-      rowKey={(palette) => palette.id}
-      selectedIds={selectedIds}
-      onSelectionChange={setSelectedIds}
-      rowLabel={(palette) => `Select ${palette.name}`}
-    />
-  );
-}
-```
-
-`disableSelection` returns the reason a row can't be selected, or nothing when it can. That row keeps its checkbox, disabled and named with the reason, and select all skips it:
-
-```tsx preview
-import { useState } from "react";
-import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
-
-export default function SomeRowsCannotBeSelected() {
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   return (
     <DataTable
       caption="Recent palettes"
@@ -254,18 +192,21 @@ export default function SomeRowsCannotBeSelected() {
 
 `rowActions` adds a column of controls at the end of each row. DataTable adds the column and its hidden header, and you choose the controls. Name each control after its row, such as "Edit Indigo Wax", so a screen reader doesn't hear a list of identical "Edit" buttons.
 
+`rowHref` makes each row open a page. The row's header cell holds a real link that covers the whole row, so opening it in a new tab and copying the link both work. The controls from `rowActions` stay clickable on their own:
+
 ```tsx preview
 import { Button } from "@/ui/base/button";
 import { DataTable } from "@/ui/components/data-table";
 import { columns, palettes } from "./palettes";
 
-export default function RowActions() {
+export default function RowActionsAndLinks() {
   return (
     <DataTable
       caption="Recent palettes"
       columns={columns}
       rows={palettes}
       rowKey={(palette) => palette.id}
+      rowHref={(palette) => `#palette-${palette.id}`}
       rowActions={(palette) => (
         <>
           <Button size="xs" variant="soft">
@@ -276,25 +217,6 @@ export default function RowActions() {
           </Button>
         </>
       )}
-    />
-  );
-}
-```
-
-`rowHref` makes each row open a page. The row's header cell holds a real link that covers the whole row, so opening it in a new tab and copying the link both work. Controls in the row stay clickable on their own.
-
-```tsx preview
-import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
-
-export default function RowLinks() {
-  return (
-    <DataTable
-      caption="Recent palettes"
-      columns={columns}
-      rows={palettes}
-      rowKey={(palette) => palette.id}
-      rowHref={(palette) => `#palette-${palette.id}`}
     />
   );
 }
@@ -447,31 +369,22 @@ export default function YourOwnToolbar() {
 
 Pass `false` to `toolbar`, `chips` or `footer` to leave that part out:
 
-```tsx preview
-import { DataTable } from "@/ui/components/data-table";
-import { useListControls } from "@/ui/components/list-controls-shared";
-import { columns, palettes } from "./palettes";
-
-export default function WithoutTheToolbarOrFooter() {
-  const list = useListControls({});
-  return (
-    <DataTable
-      list={list}
-      caption="Palettes"
-      columns={columns}
-      rows={palettes}
-      totalRows={palettes.length}
-      rowKey={(palette) => palette.id}
-      toolbar={false}
-      footer={false}
-    />
-  );
-}
+```tsx
+<DataTable
+  list={list}
+  caption="Palettes"
+  columns={columns}
+  rows={palettes}
+  totalRows={palettes.length}
+  rowKey={(palette) => palette.id}
+  toolbar={false}
+  footer={false}
+/>
 ```
 
 ### Page through rows
 
-The table pages its rows, 10 to a page, with a line saying which rows show and controls to move between pages. `rowsPerPage` changes how many a page holds:
+The table pages its rows, 10 to a page, with a line saying which rows show and controls to move between pages. `rowsPerPage` changes how many a page holds, and `rowsPerPageOptions` adds a control that lets the reader choose. Changing it returns to page one.
 
 ```tsx preview
 import { DataTable } from "@/ui/components/data-table";
@@ -485,25 +398,6 @@ export default function Paginated() {
       rows={palettes}
       rowKey={(palette) => palette.id}
       rowsPerPage={2}
-    />
-  );
-}
-```
-
-`rowsPerPageOptions` adds a control that lets the reader choose how many rows a page shows. Changing it returns to page one.
-
-```tsx preview
-import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
-
-export default function RowsPerPage() {
-  return (
-    <DataTable
-      caption="Recent palettes"
-      columns={columns}
-      rows={palettes}
-      rowKey={(palette) => palette.id}
-      rowsPerPage={1}
       rowsPerPageOptions={[1, 2, 4]}
     />
   );
@@ -540,219 +434,80 @@ export default function ServerPaged() {
 
 If your API reports whether another page exists but not a total, pass `hasNextPage` instead of `totalRows`. The table shows Previous and Next without page numbers:
 
-```tsx preview
-import { useState } from "react";
-import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
-
-const ROWS_PER_PAGE = 2;
-
-export default function ServerPagedWithoutATotal() {
-  const [page, setPage] = useState(1);
-  // Stands in for your server, which returns one page of rows.
-  const rows = palettes.slice((page - 1) * ROWS_PER_PAGE, page * ROWS_PER_PAGE);
-  return (
-    <DataTable
-      caption="Recent palettes"
-      columns={columns}
-      rows={rows}
-      rowKey={(palette) => palette.id}
-      page={page}
-      rowsPerPage={ROWS_PER_PAGE}
-      hasNextPage={page * ROWS_PER_PAGE < palettes.length}
-      onPageChange={setPage}
-    />
-  );
-}
+```tsx
+<DataTable
+  caption="Recent palettes"
+  columns={columns}
+  rows={rows}
+  rowKey={(palette) => palette.id}
+  page={page}
+  rowsPerPage={ROWS_PER_PAGE}
+  hasNextPage={page * ROWS_PER_PAGE < palettes.length}
+  onPageChange={setPage}
+/>
 ```
 
 ### Show loading and empty states
 
-`loading` shows a spinner in place of the table, for the first fetch when there are no rows to show yet:
+Each state fits a different moment:
+
+- **`loading`** shows a spinner in place of the table, for the first fetch when there are no rows to show yet.
+- **`DataTableSkeleton`** draws the table's shape at the same widths and spacing, for a Suspense fallback or a first fetch. Nothing moves when the real rows arrive.
+- **`busy`** keeps the current rows on screen, dimmed and inert, while new ones load, such as after a page change or a new filter. The table doesn't flash empty between pages.
+- **No rows** shows an empty state instead of an empty table. `emptyLabel` and `emptyDescriptionLabel` change its words, and `empty` replaces the whole panel with your own.
+
+The example shows each one, in that order:
 
 ```tsx preview
-import { DataTable } from "@/ui/components/data-table";
+import { DataTable, DataTableSkeleton } from "@/ui/components/data-table";
 import { columns, palettes } from "./palettes";
 
-export default function Loading() {
+export default function LoadingAndEmpty() {
   return (
-    <DataTable
-      caption="Recent palettes"
-      columns={columns}
-      rows={[]}
-      rowKey={(palette) => palette.id}
-      loading
-    />
-  );
-}
-```
-
-`DataTableSkeleton` draws the table's shape at the same widths and spacing, for a Suspense fallback or a first fetch. Nothing moves when the real rows arrive.
-
-```tsx preview
-import { DataTableSkeleton } from "@/ui/components/data-table";
-import { columns } from "./palettes";
-
-export default function Skeleton() {
-  return <DataTableSkeleton columns={columns} />;
-}
-```
-
-`busy` keeps the current rows on screen, dimmed and inert, while new ones load, such as after a page change or a new filter. The table doesn't flash empty between pages.
-
-```tsx preview
-import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
-
-export default function Busy() {
-  return (
-    <DataTable
-      caption="Recent palettes"
-      columns={columns}
-      rows={palettes}
-      rowKey={(palette) => palette.id}
-      busy
-    />
-  );
-}
-```
-
-With no rows, the table shows an empty state instead of an empty table:
-
-```tsx preview
-import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
-
-export default function Empty() {
-  return (
-    <DataTable
-      caption="Recent palettes"
-      columns={columns}
-      rows={[]}
-      rowKey={(palette) => palette.id}
-    />
-  );
-}
-```
-
-`emptyLabel` and `emptyDescriptionLabel` change its words. Pass `empty` to replace the whole panel with your own.
-
-```tsx preview
-import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
-
-export default function EmptyInYourOwnWords() {
-  return (
-    <DataTable
-      caption="Recent palettes"
-      columns={columns}
-      rows={[]}
-      rowKey={(palette) => palette.id}
-      emptyLabel="No palettes yet"
-      emptyDescriptionLabel="Palettes appear here once the first cloth is dyed."
-    />
+    <div className="grid gap-8">
+      <DataTable
+        caption="Loading"
+        showCaption
+        columns={columns}
+        rows={[]}
+        rowKey={(palette) => palette.id}
+        loading
+      />
+      <DataTableSkeleton columns={columns} rows={2} />
+      <DataTable
+        caption="Busy"
+        showCaption
+        columns={columns}
+        rows={palettes.slice(0, 2)}
+        rowKey={(palette) => palette.id}
+        busy
+      />
+      <DataTable
+        caption="Empty"
+        showCaption
+        columns={columns}
+        rows={[]}
+        rowKey={(palette) => palette.id}
+        emptyLabel="No palettes yet"
+        emptyDescriptionLabel="Palettes appear here once the first cloth is dyed."
+      />
+    </div>
   );
 }
 ```
 
 ### Change how it looks
 
-`size` sets the cell padding and text size, from `xs` to `3xl`. A smaller size fits more rows on screen.
+These props set the table's look:
 
-```tsx preview
-import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
+- **`size`** sets the cell padding and text size, from `xs` to `3xl`. A smaller size fits more rows on screen.
+- **`borders`** sets which lines the table draws: `none`, `rows` (the default) or `all`.
+- **`radius`** rounds the table's outer corners, using your theme's corner steps.
+- **`striped`** tints every other row, which helps the eye follow a wide row.
+- **`headerFilled`** and **`footerFilled`** tint the header and footer rows. A column's `footer` returns what its cell in the footer shows, such as a total, from the rows on screen.
+- **`showCaption`** shows the caption above the table. Leave it hidden when a heading on the page already names the table.
 
-export default function Sizes() {
-  return (
-    <div className="grid gap-6">
-      {(["xs", "md", "xl"] as const).map((size) => (
-        <DataTable
-          key={size}
-          caption={`Recent palettes, size ${size}`}
-          showCaption
-          columns={columns}
-          rows={palettes.slice(0, 2)}
-          rowKey={(palette) => palette.id}
-          size={size}
-        />
-      ))}
-    </div>
-  );
-}
-```
-
-`borders` sets which lines the table draws: `none`, `rows` (the default) or `all`.
-
-```tsx preview
-import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
-
-export default function Borders() {
-  return (
-    <div className="grid gap-6">
-      {(["none", "rows", "all"] as const).map((borders) => (
-        <DataTable
-          key={borders}
-          caption={`Recent palettes, borders ${borders}`}
-          showCaption
-          columns={columns}
-          rows={palettes.slice(0, 2)}
-          rowKey={(palette) => palette.id}
-          borders={borders}
-        />
-      ))}
-    </div>
-  );
-}
-```
-
-`radius` rounds the table's outer corners, using your theme's corner steps.
-
-```tsx preview
-import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
-
-export default function Radii() {
-  return (
-    <div className="grid gap-6">
-      {(["none", "md", "2xl"] as const).map((radius) => (
-        <DataTable
-          key={radius}
-          caption={`Recent palettes, radius ${radius}`}
-          showCaption
-          columns={columns}
-          rows={palettes.slice(0, 2)}
-          rowKey={(palette) => palette.id}
-          radius={radius}
-          borders="all"
-        />
-      ))}
-    </div>
-  );
-}
-```
-
-`striped` tints every other row, which helps the eye follow a wide row:
-
-```tsx preview
-import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
-
-export default function Striped() {
-  return (
-    <DataTable
-      caption="Recent palettes"
-      columns={columns}
-      rows={palettes}
-      rowKey={(palette) => palette.id}
-      striped
-    />
-  );
-}
-```
-
-A column's `footer` returns what its cell in the table's footer shows, such as a total, from the rows on screen:
+Each table in the example names its settings in its visible caption:
 
 ```tsx preview
 import { DataTable, type DataColumn } from "@/ui/components/data-table";
@@ -769,64 +524,46 @@ const withTotals: DataColumn<Palette>[] = columns.map((column) => ({
   footer: FOOTERS[column.id],
 }));
 
-export default function WithFooter() {
+export default function Looks() {
   return (
-    <DataTable
-      caption="Recent palettes"
-      columns={withTotals}
-      rows={palettes}
-      rowKey={(palette) => palette.id}
-    />
-  );
-}
-```
-
-`headerFilled` and `footerFilled` tint the header and footer rows:
-
-```tsx preview
-import { DataTable, type DataColumn } from "@/ui/components/data-table";
-import { columns, palettes, type Palette } from "./palettes";
-
-const FOOTERS: Partial<Record<string, (rows: Palette[]) => string>> = {
-  name: (rows) => `${rows.length} palettes`,
-  installs: (rows) =>
-    rows.reduce((sum, row) => sum + row.installs, 0).toLocaleString(),
-};
-
-const withTotals: DataColumn<Palette>[] = columns.map((column) => ({
-  ...column,
-  footer: FOOTERS[column.id],
-}));
-
-export default function FilledHeaderAndFooter() {
-  return (
-    <DataTable
-      caption="Recent palettes"
-      columns={withTotals}
-      rows={palettes}
-      rowKey={(palette) => palette.id}
-      headerFilled
-      footerFilled
-    />
-  );
-}
-```
-
-`showCaption` shows the caption above the table. Leave it hidden when a heading on the page already names the table.
-
-```tsx preview
-import { DataTable } from "@/ui/components/data-table";
-import { columns, palettes } from "./palettes";
-
-export default function VisibleCaption() {
-  return (
-    <DataTable
-      caption="Recent palettes"
-      columns={columns}
-      rows={palettes}
-      rowKey={(palette) => palette.id}
-      showCaption
-    />
+    <div className="grid gap-8">
+      <DataTable
+        caption="Size xs, no borders"
+        showCaption
+        columns={columns}
+        rows={palettes.slice(0, 2)}
+        rowKey={(palette) => palette.id}
+        size="xs"
+        borders="none"
+      />
+      <DataTable
+        caption="Size xl, all borders, radius 2xl"
+        showCaption
+        columns={columns}
+        rows={palettes.slice(0, 2)}
+        rowKey={(palette) => palette.id}
+        size="xl"
+        borders="all"
+        radius="2xl"
+      />
+      <DataTable
+        caption="Striped"
+        showCaption
+        columns={columns}
+        rows={palettes}
+        rowKey={(palette) => palette.id}
+        striped
+      />
+      <DataTable
+        caption="Totals in a filled header and footer"
+        showCaption
+        columns={withTotals}
+        rows={palettes}
+        rowKey={(palette) => palette.id}
+        headerFilled
+        footerFilled
+      />
+    </div>
   );
 }
 ```
