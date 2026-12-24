@@ -4,8 +4,9 @@
   "title": "Tabs navigation — Storybook story",
   "description": "Optional: the TabsNav story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/tabs-nav",
-    "@adire/badge"
+    "@adire/badge",
+    "@adire/scales",
+    "@adire/tabs-nav"
   ],
   "files": [
     {

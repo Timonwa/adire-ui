@@ -6,6 +6,8 @@
   "registryDependencies": [
     "@adire/button",
     "@adire/icon-button",
+    "@adire/overlay-shared",
+    "@adire/scales",
     "@adire/tooltip"
   ],
   "files": [

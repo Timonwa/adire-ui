@@ -5,8 +5,10 @@
   "description": "Optional: the AnnouncementBanner story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
     "@adire/announcement-banner",
+    "@adire/card",
     "@adire/external-link",
-    "@adire/link"
+    "@adire/link",
+    "@adire/scales"
   ],
   "files": [
     {

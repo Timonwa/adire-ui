@@ -5,6 +5,7 @@
   "description": "DataTable for a list paged by Firestore cursor, with Previous and Next in place of page numbers. It's the same table in every other way, and its paging reports the direction the reader asked for, since a cursor query has no total.",
   "registryDependencies": [
     "@adire-firebase/paged-shared",
+    "@adire-firebase/pagination",
     "@adire/busy-shared",
     "@adire/checkbox",
     "@adire/cn",

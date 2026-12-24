@@ -4,6 +4,7 @@
   "title": "Theme toggle — Storybook story",
   "description": "Optional: the ThemeToggle story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
+    "@adire/scales",
     "@adire/theme-mode-provider",
     "@adire/theme-script",
     "@adire/theme-toggle"

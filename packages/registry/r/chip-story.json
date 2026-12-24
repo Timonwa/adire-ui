@@ -4,7 +4,8 @@
   "title": "Chip — Storybook story",
   "description": "Optional: the Chip story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/chip"
+    "@adire/chip",
+    "@adire/scales"
   ],
   "files": [
     {

@@ -4,6 +4,7 @@
   "title": "Switch — Storybook story",
   "description": "Optional: the Switch story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
+    "@adire/scales",
     "@adire/switch"
   ],
   "files": [

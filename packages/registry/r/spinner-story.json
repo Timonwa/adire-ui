@@ -5,6 +5,7 @@
   "description": "Optional: the Spinner story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
     "@adire/button",
+    "@adire/scales",
     "@adire/spinner"
   ],
   "files": [

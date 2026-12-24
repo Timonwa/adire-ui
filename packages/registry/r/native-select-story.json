@@ -4,7 +4,8 @@
   "title": "Native select — Storybook story",
   "description": "Optional: the NativeSelect story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/native-select"
+    "@adire/native-select",
+    "@adire/scales"
   ],
   "files": [
     {

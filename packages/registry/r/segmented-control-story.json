@@ -4,6 +4,7 @@
   "title": "Segmented control — Storybook story",
   "description": "Optional: the SegmentedControl story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
+    "@adire/scales",
     "@adire/segmented-control"
   ],
   "files": [

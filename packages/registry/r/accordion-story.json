@@ -4,7 +4,8 @@
   "title": "Accordion — Storybook story",
   "description": "Optional: the Accordion story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/accordion"
+    "@adire/accordion",
+    "@adire/scales"
   ],
   "files": [
     {

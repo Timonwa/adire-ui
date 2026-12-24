@@ -4,7 +4,8 @@
   "title": "Pagination — Storybook story",
   "description": "Optional: the Pagination story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/pagination"
+    "@adire/pagination",
+    "@adire/scales"
   ],
   "files": [
     {

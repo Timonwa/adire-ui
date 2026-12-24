@@ -6,7 +6,8 @@
   "registryDependencies": [
     "@adire/field-group",
     "@adire/input",
-    "@adire/radio"
+    "@adire/radio",
+    "@adire/scales"
   ],
   "files": [
     {

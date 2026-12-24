@@ -7,7 +7,8 @@
     "@adire/badge",
     "@adire/button",
     "@adire/card",
-    "@adire/image"
+    "@adire/image",
+    "@adire/scales"
   ],
   "files": [
     {

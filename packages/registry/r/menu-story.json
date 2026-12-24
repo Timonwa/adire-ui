@@ -5,7 +5,9 @@
   "description": "Optional: the Menu story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
     "@adire/button",
-    "@adire/menu"
+    "@adire/menu",
+    "@adire/overlay-shared",
+    "@adire/scales"
   ],
   "files": [
     {

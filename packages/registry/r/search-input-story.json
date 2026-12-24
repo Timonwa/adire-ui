@@ -4,6 +4,7 @@
   "title": "Search input — Storybook story",
   "description": "Optional: the SearchInput story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
+    "@adire/scales",
     "@adire/search-input"
   ],
   "files": [

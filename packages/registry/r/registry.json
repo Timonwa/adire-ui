@@ -750,6 +750,7 @@
       "title": "Alert",
       "description": "Inline message banner — variant × tone, a tone-appropriate icon, optional actions and dismissal. `live` chooses how a screen reader announces it: off for banners already on the page, polite for confirmations, assertive for interrupting errors. Tone is never the only carrier of meaning.",
       "registryDependencies": [
+        "@adire/button",
         "@adire/cn",
         "@adire/icon-button",
         "@adire/live-shared",
@@ -887,7 +888,8 @@
         "@adire/card",
         "@adire/cn",
         "@adire/icon-button",
-        "@adire/refs"
+        "@adire/refs",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -994,7 +996,8 @@
       "title": "Input select — Storybook story",
       "description": "Optional: the InputSelect story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/input-select"
+        "@adire/input-select",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1027,7 +1030,8 @@
       "title": "Password input — Storybook story",
       "description": "Optional: the PasswordInput story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/password-input"
+        "@adire/password-input",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1061,7 +1065,8 @@
       "title": "Range slider — Storybook story",
       "description": "Optional: the RangeSlider story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/range-slider"
+        "@adire/range-slider",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1094,6 +1099,7 @@
       "title": "Slider — Storybook story",
       "description": "Optional: the Slider story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
+        "@adire/scales",
         "@adire/slider"
       ],
       "files": [
@@ -1129,6 +1135,7 @@
       "title": "Search input — Storybook story",
       "description": "Optional: the SearchInput story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
+        "@adire/scales",
         "@adire/search-input"
       ],
       "files": [
@@ -1147,8 +1154,8 @@
         "@adire/button",
         "@adire/icon-button",
         "@adire/segmented-control",
-        "@adire/theme-script",
-        "@adire/theme-mode-provider"
+        "@adire/theme-mode-provider",
+        "@adire/theme-script"
       ],
       "files": [
         {
@@ -1163,6 +1170,7 @@
       "title": "Theme toggle — Storybook story",
       "description": "Optional: the ThemeToggle story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
+        "@adire/scales",
         "@adire/theme-mode-provider",
         "@adire/theme-script",
         "@adire/theme-toggle"
@@ -1189,6 +1197,7 @@
         "@adire/list-controls-shared",
         "@adire/loading-state",
         "@adire/paged-shared",
+        "@adire/pagination",
         "@adire/scales",
         "@adire/skeleton",
         "@adire/tooltip"
@@ -1263,6 +1272,7 @@
       "registryDependencies": [
         "@adire/cn",
         "@adire/refs",
+        "@adire/scales",
         "@adire/spinner"
       ],
       "files": [
@@ -1369,7 +1379,8 @@
         "@adire/cn",
         "@adire/icon-button",
         "@adire/live-shared",
-        "@adire/refs"
+        "@adire/refs",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1665,7 +1676,8 @@
       "title": "Button — Storybook story",
       "description": "Optional: the Button story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/button"
+        "@adire/button",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1681,7 +1693,8 @@
       "description": "Optional: the Avatar story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/avatar",
-        "@adire/image"
+        "@adire/image",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1696,7 +1709,8 @@
       "title": "Badge — Storybook story",
       "description": "Optional: the Badge story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/badge"
+        "@adire/badge",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1711,7 +1725,8 @@
       "title": "Bullet list — Storybook story",
       "description": "Optional: the BulletList story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/bullet-list"
+        "@adire/bullet-list",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1726,7 +1741,8 @@
       "title": "Checkbox — Storybook story",
       "description": "Optional: the Checkbox story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/checkbox"
+        "@adire/checkbox",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1741,7 +1757,8 @@
       "title": "Chip — Storybook story",
       "description": "Optional: the Chip story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/chip"
+        "@adire/chip",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1786,7 +1803,8 @@
       "title": "Icon badge — Storybook story",
       "description": "Optional: the IconBadge story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/icon-badge"
+        "@adire/icon-badge",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1801,7 +1819,9 @@
       "title": "Icon button — Storybook story",
       "description": "Optional: the IconButton story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/icon-button"
+        "@adire/button",
+        "@adire/icon-button",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1816,7 +1836,8 @@
       "title": "Image — Storybook story",
       "description": "Optional: the Image story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/image"
+        "@adire/image",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1832,7 +1853,8 @@
       "description": "Optional: the Input story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/button",
-        "@adire/input"
+        "@adire/input",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1847,7 +1869,8 @@
       "title": "Label — Storybook story",
       "description": "Optional: the Label story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/label"
+        "@adire/label",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1877,7 +1900,8 @@
       "title": "Progress bar — Storybook story",
       "description": "Optional: the ProgressBar story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/progress-bar"
+        "@adire/progress-bar",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1892,7 +1916,8 @@
       "title": "Radio — Storybook story",
       "description": "Optional: the Radio story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/radio"
+        "@adire/radio",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1907,7 +1932,8 @@
       "title": "Native select — Storybook story",
       "description": "Optional: the NativeSelect story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/native-select"
+        "@adire/native-select",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -1953,6 +1979,7 @@
       "description": "Optional: the Spinner story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/button",
+        "@adire/scales",
         "@adire/spinner"
       ],
       "files": [
@@ -1968,6 +1995,7 @@
       "title": "Swatch picker — Storybook story",
       "description": "Optional: the SwatchPicker story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
+        "@adire/scales",
         "@adire/swatch-picker"
       ],
       "files": [
@@ -1983,6 +2011,7 @@
       "title": "Switch — Storybook story",
       "description": "Optional: the Switch story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
+        "@adire/scales",
         "@adire/switch"
       ],
       "files": [
@@ -1998,7 +2027,8 @@
       "title": "Dual toggle — Storybook story",
       "description": "Optional: the DualToggle story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/dual-toggle"
+        "@adire/dual-toggle",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -2013,6 +2043,7 @@
       "title": "Tag — Storybook story",
       "description": "Optional: the Tag story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
+        "@adire/scales",
         "@adire/tag"
       ],
       "files": [
@@ -2029,6 +2060,7 @@
       "description": "Optional: the Textarea story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/button",
+        "@adire/scales",
         "@adire/textarea"
       ],
       "files": [
@@ -2044,7 +2076,8 @@
       "title": "Accordion — Storybook story",
       "description": "Optional: the Accordion story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/accordion"
+        "@adire/accordion",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -2060,7 +2093,8 @@
       "description": "Optional: the Alert story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/alert",
-        "@adire/button"
+        "@adire/button",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -2075,7 +2109,8 @@
       "title": "Breadcrumbs — Storybook story",
       "description": "Optional: the Breadcrumbs story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/breadcrumbs"
+        "@adire/breadcrumbs",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -2090,6 +2125,7 @@
       "title": "Segmented control — Storybook story",
       "description": "Optional: the SegmentedControl story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
+        "@adire/scales",
         "@adire/segmented-control"
       ],
       "files": [
@@ -2105,9 +2141,10 @@
       "title": "Tabs — Storybook story",
       "description": "Optional: the Tabs story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/tabs",
         "@adire/badge",
-        "@adire/button"
+        "@adire/button",
+        "@adire/scales",
+        "@adire/tabs"
       ],
       "files": [
         {
@@ -2122,8 +2159,9 @@
       "title": "Tabs navigation — Storybook story",
       "description": "Optional: the TabsNav story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/tabs-nav",
-        "@adire/badge"
+        "@adire/badge",
+        "@adire/scales",
+        "@adire/tabs-nav"
       ],
       "files": [
         {
@@ -2141,7 +2179,8 @@
         "@adire/badge",
         "@adire/button",
         "@adire/card",
-        "@adire/image"
+        "@adire/image",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -2172,8 +2211,10 @@
       "description": "Optional: the AnnouncementBanner story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/announcement-banner",
+        "@adire/card",
         "@adire/external-link",
-        "@adire/link"
+        "@adire/link",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -2191,6 +2232,8 @@
         "@adire/badge",
         "@adire/card",
         "@adire/data-grid",
+        "@adire/pagination",
+        "@adire/scales",
         "@adire/skeleton"
       ],
       "files": [
@@ -2207,7 +2250,8 @@
       "description": "Optional: the AvatarGroup story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/avatar-group",
-        "@adire/card"
+        "@adire/card",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -2240,7 +2284,9 @@
         "@adire/badge",
         "@adire/button",
         "@adire/data-table",
-        "@adire/list-controls-shared"
+        "@adire/list-controls-shared",
+        "@adire/pagination",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -2256,7 +2302,9 @@
       "description": "Optional: the EmptyState story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/button",
-        "@adire/empty-state"
+        "@adire/empty-state",
+        "@adire/scales",
+        "@adire/state-shared"
       ],
       "files": [
         {
@@ -2272,7 +2320,9 @@
       "description": "Optional: the LoadingState story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/button",
-        "@adire/loading-state"
+        "@adire/loading-state",
+        "@adire/scales",
+        "@adire/state-shared"
       ],
       "files": [
         {
@@ -2288,7 +2338,9 @@
       "description": "Optional: the ErrorState story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/button",
-        "@adire/error-state"
+        "@adire/error-state",
+        "@adire/scales",
+        "@adire/state-shared"
       ],
       "files": [
         {
@@ -2303,7 +2355,8 @@
       "title": "Pagination — Storybook story",
       "description": "Optional: the Pagination story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire/pagination"
+        "@adire/pagination",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -2319,6 +2372,7 @@
       "description": "Optional: the Stepper story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/button",
+        "@adire/scales",
         "@adire/stepper"
       ],
       "files": [
@@ -2335,6 +2389,7 @@
       "description": "Optional: the Select story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/native-select",
+        "@adire/scales",
         "@adire/select"
       ],
       "files": [
@@ -2350,9 +2405,11 @@
       "title": "Photo grid — Storybook story",
       "description": "Optional: the PhotoGrid story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
+        "@adire/cn",
         "@adire/empty-state",
         "@adire/lightbox",
-        "@adire/photo-grid"
+        "@adire/photo-grid",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -2367,6 +2424,7 @@
       "title": "Usage meter — Storybook story",
       "description": "Optional: the UsageMeter story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
+        "@adire/scales",
         "@adire/usage-meter"
       ],
       "files": [
@@ -2401,6 +2459,7 @@
         "@adire/button",
         "@adire/field",
         "@adire/input",
+        "@adire/scales",
         "@adire/select"
       ],
       "files": [
@@ -2418,7 +2477,8 @@
       "registryDependencies": [
         "@adire/field-group",
         "@adire/input",
-        "@adire/radio"
+        "@adire/radio",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -2435,7 +2495,9 @@
       "registryDependencies": [
         "@adire/button",
         "@adire/input",
+        "@adire/overlay-shared",
         "@adire/popover",
+        "@adire/scales",
         "@adire/tooltip"
       ],
       "files": [
@@ -2453,6 +2515,8 @@
       "registryDependencies": [
         "@adire/button",
         "@adire/icon-button",
+        "@adire/overlay-shared",
+        "@adire/scales",
         "@adire/tooltip"
       ],
       "files": [
@@ -2469,7 +2533,9 @@
       "description": "Optional: the Menu story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/button",
-        "@adire/menu"
+        "@adire/menu",
+        "@adire/overlay-shared",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -2485,7 +2551,8 @@
       "description": "Optional: the Dialog story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire/button",
-        "@adire/dialog"
+        "@adire/dialog",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -2502,7 +2569,8 @@
       "registryDependencies": [
         "@adire/button",
         "@adire/input",
-        "@adire/modal"
+        "@adire/modal",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -2520,6 +2588,7 @@
         "@adire/button",
         "@adire/drawer",
         "@adire/input",
+        "@adire/scales",
         "@adire/tabs"
       ],
       "files": [

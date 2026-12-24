@@ -5,7 +5,9 @@
   "description": "Optional: the LoadingState story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
     "@adire/button",
-    "@adire/loading-state"
+    "@adire/loading-state",
+    "@adire/scales",
+    "@adire/state-shared"
   ],
   "files": [
     {

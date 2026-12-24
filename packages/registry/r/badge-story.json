@@ -4,7 +4,8 @@
   "title": "Badge — Storybook story",
   "description": "Optional: the Badge story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/badge"
+    "@adire/badge",
+    "@adire/scales"
   ],
   "files": [
     {

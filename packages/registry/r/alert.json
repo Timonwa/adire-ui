@@ -4,6 +4,7 @@
   "title": "Alert",
   "description": "Inline message banner — variant × tone, a tone-appropriate icon, optional actions and dismissal. `live` chooses how a screen reader announces it: off for banners already on the page, polite for confirmations, assertive for interrupting errors. Tone is never the only carrier of meaning.",
   "registryDependencies": [
+    "@adire/button",
     "@adire/cn",
     "@adire/icon-button",
     "@adire/live-shared",

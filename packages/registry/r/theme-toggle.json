@@ -7,8 +7,8 @@
     "@adire/button",
     "@adire/icon-button",
     "@adire/segmented-control",
-    "@adire/theme-script",
-    "@adire/theme-mode-provider"
+    "@adire/theme-mode-provider",
+    "@adire/theme-script"
   ],
   "files": [
     {

@@ -5,7 +5,9 @@
   "description": "Optional: the ErrorState story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
     "@adire/button",
-    "@adire/error-state"
+    "@adire/error-state",
+    "@adire/scales",
+    "@adire/state-shared"
   ],
   "files": [
     {

@@ -13,6 +13,7 @@
     "@adire/list-controls-shared",
     "@adire/loading-state",
     "@adire/paged-shared",
+    "@adire/pagination",
     "@adire/scales",
     "@adire/skeleton",
     "@adire/tooltip"

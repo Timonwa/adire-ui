@@ -4,6 +4,7 @@
   "title": "Tag — Storybook story",
   "description": "Optional: the Tag story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
+    "@adire/scales",
     "@adire/tag"
   ],
   "files": [

@@ -5,9 +5,11 @@
   "description": "Optional: the DataTable story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
     "@adire-firebase/data-table",
+    "@adire-firebase/pagination",
     "@adire/badge",
     "@adire/button",
-    "@adire/list-controls-shared"
+    "@adire/list-controls-shared",
+    "@adire/scales"
   ],
   "files": [
     {

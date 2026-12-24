@@ -4,7 +4,8 @@
   "title": "Radio — Storybook story",
   "description": "Optional: the Radio story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/radio"
+    "@adire/radio",
+    "@adire/scales"
   ],
   "files": [
     {

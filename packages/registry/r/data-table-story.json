@@ -7,7 +7,9 @@
     "@adire/badge",
     "@adire/button",
     "@adire/data-table",
-    "@adire/list-controls-shared"
+    "@adire/list-controls-shared",
+    "@adire/pagination",
+    "@adire/scales"
   ],
   "files": [
     {

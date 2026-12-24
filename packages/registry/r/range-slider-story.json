@@ -4,7 +4,8 @@
   "title": "Range slider — Storybook story",
   "description": "Optional: the RangeSlider story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/range-slider"
+    "@adire/range-slider",
+    "@adire/scales"
   ],
   "files": [
     {

@@ -4,6 +4,7 @@
   "title": "Usage meter — Storybook story",
   "description": "Optional: the UsageMeter story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
+    "@adire/scales",
     "@adire/usage-meter"
   ],
   "files": [

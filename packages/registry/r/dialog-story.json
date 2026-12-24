@@ -5,7 +5,8 @@
   "description": "Optional: the Dialog story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
     "@adire/button",
-    "@adire/dialog"
+    "@adire/dialog",
+    "@adire/scales"
   ],
   "files": [
     {

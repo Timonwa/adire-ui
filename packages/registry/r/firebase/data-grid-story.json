@@ -4,9 +4,11 @@
   "title": "Data grid (Firebase) — Storybook story",
   "description": "Optional: the DataGrid story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
+    "@adire-firebase/data-grid",
+    "@adire-firebase/pagination",
     "@adire/badge",
     "@adire/card",
-    "@adire-firebase/data-grid",
+    "@adire/scales",
     "@adire/skeleton"
   ],
   "files": [

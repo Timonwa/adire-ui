@@ -4,7 +4,8 @@
   "title": "Progress bar — Storybook story",
   "description": "Optional: the ProgressBar story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/progress-bar"
+    "@adire/progress-bar",
+    "@adire/scales"
   ],
   "files": [
     {

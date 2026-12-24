@@ -6,7 +6,9 @@
   "registryDependencies": [
     "@adire/button",
     "@adire/input",
+    "@adire/overlay-shared",
     "@adire/popover",
+    "@adire/scales",
     "@adire/tooltip"
   ],
   "files": [

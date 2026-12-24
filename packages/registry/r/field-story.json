@@ -7,6 +7,7 @@
     "@adire/button",
     "@adire/field",
     "@adire/input",
+    "@adire/scales",
     "@adire/select"
   ],
   "files": [

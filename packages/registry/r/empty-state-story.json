@@ -5,7 +5,9 @@
   "description": "Optional: the EmptyState story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
     "@adire/button",
-    "@adire/empty-state"
+    "@adire/empty-state",
+    "@adire/scales",
+    "@adire/state-shared"
   ],
   "files": [
     {

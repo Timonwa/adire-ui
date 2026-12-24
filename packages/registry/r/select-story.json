@@ -5,6 +5,7 @@
   "description": "Optional: the Select story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
     "@adire/native-select",
+    "@adire/scales",
     "@adire/select"
   ],
   "files": [

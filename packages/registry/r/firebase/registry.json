@@ -44,11 +44,11 @@
       "title": "Data grid (Firebase)",
       "description": "The data-grid for a Firestore-backed list: identical in every way but its paging, which reports direction and two flags rather than a page number and a total, because a cursor query has no count.",
       "registryDependencies": [
+        "@adire-firebase/paged-shared",
         "@adire/busy-shared",
         "@adire/cn",
         "@adire/empty-state",
         "@adire/loading-state",
-        "@adire-firebase/paged-shared",
         "@adire/scales"
       ],
       "files": [
@@ -65,6 +65,7 @@
       "description": "DataTable for a list paged by Firestore cursor, with Previous and Next in place of page numbers. It's the same table in every other way, and its paging reports the direction the reader asked for, since a cursor query has no total.",
       "registryDependencies": [
         "@adire-firebase/paged-shared",
+        "@adire-firebase/pagination",
         "@adire/busy-shared",
         "@adire/checkbox",
         "@adire/cn",
@@ -91,9 +92,11 @@
       "description": "Optional: the DataTable story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire-firebase/data-table",
+        "@adire-firebase/pagination",
         "@adire/badge",
         "@adire/button",
-        "@adire/list-controls-shared"
+        "@adire/list-controls-shared",
+        "@adire/scales"
       ],
       "files": [
         {
@@ -108,9 +111,11 @@
       "title": "Data grid (Firebase) — Storybook story",
       "description": "Optional: the DataGrid story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
+        "@adire-firebase/data-grid",
+        "@adire-firebase/pagination",
         "@adire/badge",
         "@adire/card",
-        "@adire-firebase/data-grid",
+        "@adire/scales",
         "@adire/skeleton"
       ],
       "files": [
@@ -126,7 +131,8 @@
       "title": "Pagination (Firebase) — Storybook story",
       "description": "Optional: the Pagination story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire-firebase/pagination"
+        "@adire-firebase/pagination",
+        "@adire/scales"
       ],
       "files": [
         {

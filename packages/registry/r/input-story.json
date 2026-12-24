@@ -5,7 +5,8 @@
   "description": "Optional: the Input story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
     "@adire/button",
-    "@adire/input"
+    "@adire/input",
+    "@adire/scales"
   ],
   "files": [
     {

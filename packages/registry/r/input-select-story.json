@@ -4,7 +4,8 @@
   "title": "Input select — Storybook story",
   "description": "Optional: the InputSelect story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/input-select"
+    "@adire/input-select",
+    "@adire/scales"
   ],
   "files": [
     {

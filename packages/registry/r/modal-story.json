@@ -6,7 +6,8 @@
   "registryDependencies": [
     "@adire/button",
     "@adire/input",
-    "@adire/modal"
+    "@adire/modal",
+    "@adire/scales"
   ],
   "files": [
     {
