@@ -70,11 +70,10 @@ The project skills in `.claude/skills/` carry the detail behind these rules. Ope
 
 | Skill                 | Use it to                                                                                            |
 | --------------------- | ---------------------------------------------------------------------------------------------------- |
-| `adire-react`         | write component code, with the checklist for adding or changing a component                          |
+| `adire-components`    | build or change a component, hook or helper, and name or rename anything in it                       |
 | `adire-accessibility` | get markup, keyboard, focus, contrast and announcements right                                        |
 | `adire-stories`       | write stories, play tests, unit tests and the registry's integrity checks                            |
 | `adire-theme`         | change a theme or token, or add a theme                                                              |
-| `adire-naming`        | name or rename a prop, token, slot, file or registry item                                            |
 | `adire-cli`           | change the `adire` CLI and test it on real app starters                                              |
 | `adire-docs`          | write docs pages, READMEs, comments, commits, PRs and changesets; keep this file and the skills true |
 

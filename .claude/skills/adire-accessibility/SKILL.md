@@ -11,7 +11,7 @@ Use this skill when you build or review a component's markup, keyboard and focus
 - **Build for every way people use the page:** screen readers, the keyboard alone, screen magnifiers, voice control and Windows forced colors mode.
 - **Never render page structure.** A component is one part of a page, so it adds no `<main>`, `<h1>`, landmark or skip link. The page title and `<html lang>` also belong to the app.
 
-The shared hooks and constants these rules name, with their files, are listed in [references/helpers.md](references/helpers.md). The sources behind the rules are in [references/sources.md](references/sources.md).
+The shared hooks and constants these rules name, with their files, are listed in [references/helpers.md](references/helpers.md).
 
 ## Choose the element
 

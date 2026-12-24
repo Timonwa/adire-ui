@@ -5,7 +5,7 @@ description: Change and test Adire's CLI, npx adire (packages/cli/, published to
 
 # Change the CLI
 
-Use this skill when you change `npx adire`: a command, a flag, what `init` detects or edits, how files install or update, the registry it reads, or the MCP server. The CLI lives in `packages/cli/`, written in TypeScript with no runtime dependencies. Each source file and what it does is listed in [references/file-map.md](references/file-map.md). How other CLIs that copy source into apps handle the same problems is in [references/sources.md](references/sources.md).
+Use this skill when you change `npx adire`: a command, a flag, what `init` detects or edits, how files install or update, the registry it reads, or the MCP server. The CLI lives in `packages/cli/`, written in TypeScript with no runtime dependencies. Each source file and what it does is listed in [references/file-map.md](references/file-map.md).
 
 ## Know how a command runs
 

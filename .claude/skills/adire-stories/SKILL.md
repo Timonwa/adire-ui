@@ -133,7 +133,7 @@ Give logic outside rendering a `.test.ts` beside its file: `avatar.test.ts` for 
 
 ## Ship the story
 
-A component's story ships as its own optional registry item, `<name>-story`, of type `registry:item`, in the same change as the component. Copy an existing pair in `packages/registry/registry.json` (the order of work is in the `adire-react` skill's component checklist).
+A component's story ships as its own optional registry item, `<name>-story`, of type `registry:item`, in the same change as the component. Copy an existing pair in `packages/registry/registry.json` (the order of work is in the `adire-components` skill's checklist).
 
 - **List each `@adire/…` item the story file imports directly** in `registryDependencies`, the component included. `dialog-story` lists `@adire/button` and `@adire/dialog`. `registry.test.ts` fails on an import nothing in the dependency tree installs and on a listed item nothing imports.
 - **Change a Firebase twin's story with the regular one,** in the same commit (AGENTS.md, Firebase twins). The twins' `-story` items are in `packages/registry/firebase/registry.json`.
