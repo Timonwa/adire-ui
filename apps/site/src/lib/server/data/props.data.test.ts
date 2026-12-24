@@ -121,3 +121,52 @@ describe("slots read from the markup", () => {
     expect(slots.has("page-bar")).toBe(false);
   });
 });
+
+describe("export definitions read from the source", () => {
+  const dataTable = COMPONENTS.find((entry) => entry.name === "data-table");
+  if (!dataTable) throw new Error("registry.json has no data-table item.");
+  const shapes = new Map(
+    [...getExports(button), ...getExports(dataTable)].map((item) => [
+      item.name,
+      item.shape,
+    ]),
+  );
+
+  it("spells out a word set in its source order", () => {
+    expect(shapes.get("SortDirection")).toEqual({
+      kind: "code",
+      code: 'type SortDirection = "asc" | "desc";',
+    });
+    /* An alias built from another type still shows its values, not the expression. */
+    const radius = shapes.get("DataTableRadius");
+    expect(radius?.kind === "code" && radius.code).toContain('"none"');
+    expect(radius?.kind === "code" && radius.code).not.toContain("Exclude");
+  });
+
+  it("lists an object type's own fields with their defaults, leaving out native attributes", () => {
+    const skeleton = shapes.get("DataTableSkeletonProps");
+    const fields =
+      skeleton?.kind === "members" ? skeleton.members.map((m) => m.name) : [];
+    expect(fields).toContain("pageBar");
+    expect(fields).not.toContain("onClick");
+    const base = shapes.get("DataTableBaseProps");
+    const busyLabel =
+      base?.kind === "members"
+        ? base.members.find((m) => m.name === "busyLabel")
+        : undefined;
+    expect(busyLabel?.defaultValue).toBe('"Updating…"');
+  });
+
+  it("shows a function's signature and keeps comments out of code", () => {
+    const helper = shapes.get("getButtonClasses");
+    expect(helper?.kind === "code" && helper.code).toMatch(
+      /^function getButtonClasses\(.*\): string$/,
+    );
+    const props = shapes.get("ButtonProps");
+    expect(props?.kind === "code" && props.code).not.toContain("/**");
+  });
+
+  it("gives a component no definition, since its props table has one", () => {
+    expect(shapes.get("Button")).toBeNull();
+  });
+});

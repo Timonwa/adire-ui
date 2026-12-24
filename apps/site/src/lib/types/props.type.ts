@@ -18,8 +18,23 @@ export interface SlotDoc {
   description: string;
 }
 
+/** One field of an exported interface or object type, as the reference lists it. */
+export interface ExportMember {
+  name: string;
+  type: string;
+  optional: boolean;
+  defaultValue: string | null;
+  description: string;
+}
+
+/** What an export looks like: an object type's fields, or its definition as code. */
+export type ExportShape =
+  { kind: "members"; members: ExportMember[] } | { kind: "code"; code: string };
+
 export interface ExportDoc {
   name: string;
   kind: ExportKind;
   description: string;
+  /** Null for a component, whose props table already shows its shape. */
+  shape: ExportShape | null;
 }

@@ -5,6 +5,8 @@ import type {
   ComponentEntry,
   ExportDoc,
   ExportKind,
+  ExportMember,
+  ExportShape,
   PropDoc,
   SlotDoc,
 } from "@/lib/types";
@@ -332,6 +334,104 @@ const KIND_ORDER: Record<ExportKind, number> = {
   type: 4,
 };
 
+/* Long initializers, such as a class map, read better as their type than as their source. */
+const MAX_VALUE_LENGTH = 400;
+
+/* Source as one tidy line: comments out, whitespace collapsed, no space or trailing comma inside brackets. */
+const oneLine = (text: string) =>
+  text
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\s+/g, " ")
+    .replace(/,\s*([\])}])/g, "$1")
+    .replace(/([[({])\s+/g, "$1")
+    .replace(/\s+([\])}])/g, "$1")
+    .trim();
+
+/* A union of string or number literals, spelled out, however the alias builds it. */
+function literalUnion(type: ts.Type, checker: ts.TypeChecker): string | null {
+  if (!type.isUnion() || !type.types.every((member) => member.isLiteral()))
+    return null;
+  return type.types.map((member) => checker.typeToString(member)).join(" | ");
+}
+
+/* An object type's fields that Adire declares, so a native element's attributes stay out. */
+function membersOf(type: ts.Type, checker: ts.TypeChecker): ExportMember[] {
+  return checker
+    .getPropertiesOfType(type)
+    .filter((member) => (member.declarations ?? []).some(isAdireDeclaration))
+    .map((member) => ({
+      name: member.name,
+      type: typeText(member, checker),
+      optional: (member.flags & ts.SymbolFlags.Optional) !== 0,
+      defaultValue: defaultTagOf(member, checker) ?? null,
+      description: docOf(member, checker),
+    }));
+}
+
+/** What an export looks like, read from its declaration. */
+function shapeOf(
+  symbol: ts.Symbol,
+  kind: ExportKind,
+  checker: ts.TypeChecker,
+): ExportShape | null {
+  const declaration = symbol.declarations?.[0];
+  if (!declaration || kind === "component") return null;
+  if (ts.isInterfaceDeclaration(declaration)) {
+    const members = membersOf(checker.getDeclaredTypeOfSymbol(symbol), checker);
+    return members.length > 0 ? { kind: "members", members } : null;
+  }
+  if (ts.isTypeAliasDeclaration(declaration)) {
+    if (ts.isTypeLiteralNode(declaration.type)) {
+      const members = membersOf(
+        checker.getDeclaredTypeOfSymbol(symbol),
+        checker,
+      );
+      if (members.length > 0) return { kind: "members", members };
+    }
+    const parameters = declaration.typeParameters
+      ? `<${declaration.typeParameters.map((parameter) => parameter.getText()).join(", ")}>`
+      : "";
+    /* As written when the source spells it out, so the order matches the code. */
+    const written = ts.isUnionTypeNode(declaration.type)
+      ? null
+      : expandLiterals(declaration.type, checker);
+    const value =
+      written ??
+      (ts.isUnionTypeNode(declaration.type)
+        ? null
+        : literalUnion(checker.getDeclaredTypeOfSymbol(symbol), checker)) ??
+      oneLine(declaration.type.getText()).replace(/^\|\s*/, "");
+    return {
+      kind: "code",
+      code: `type ${symbol.name}${parameters} = ${value};`,
+    };
+  }
+  if (ts.isFunctionDeclaration(declaration)) {
+    const signature = checker.getSignatureFromDeclaration(declaration);
+    return signature
+      ? {
+          kind: "code",
+          code: oneLine(
+            `function ${symbol.name}${checker.signatureToString(signature)}`,
+          ),
+        }
+      : null;
+  }
+  if (ts.isVariableDeclaration(declaration)) {
+    const initializer = declaration.initializer
+      ? oneLine(declaration.initializer.getText())
+      : "";
+    const code =
+      initializer && initializer.length <= MAX_VALUE_LENGTH
+        ? `const ${symbol.name} = ${initializer};`
+        : `const ${symbol.name}: ${checker.typeToString(
+            checker.getTypeOfSymbolAtLocation(symbol, declaration),
+          )};`;
+    return { kind: "code", code };
+  }
+  return null;
+}
+
 /** Everything a component's file exports, components first, each with its doc comment's text. */
 export function getExports(entry: ComponentEntry): ExportDoc[] {
   const sourceFile = getSourceFile(entry);
@@ -346,10 +446,12 @@ export function getExports(entry: ComponentEntry): ExportDoc[] {
         symbol.flags & ts.SymbolFlags.Alias
           ? checker.getAliasedSymbol(symbol)
           : symbol;
+      const kind = kindOf(target, sourceFile);
       return {
         name: symbol.name,
-        kind: kindOf(target, sourceFile),
+        kind,
         description: docOf(target, checker),
+        shape: shapeOf(target, kind, checker),
       };
     })
     .sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);

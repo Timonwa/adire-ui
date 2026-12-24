@@ -17,6 +17,8 @@ export {
   type PropDoc,
   type ExportKind,
   type ExportDoc,
+  type ExportMember,
+  type ExportShape,
   type SlotDoc,
 } from "./props.type";
 export { type Tier, type ComponentEntry } from "./registry.type";

@@ -121,7 +121,26 @@ function exportsMarkdown(entry: ComponentEntry): string {
     item.kind,
     item.description || "–",
   ]);
-  return `Everything ${code(fileName)} exports, so your own components can take the same props and values.\n\n${table(["Export", "Kind", "What it's for"], rows)}`;
+  const definitions = getExports(entry).flatMap((item) => {
+    if (!item.shape) return [];
+    const body =
+      item.shape.kind === "code"
+        ? `\`\`\`ts\n${item.shape.code}\n\`\`\``
+        : table(
+            ["Field", "Type", "Default", "What it's for"],
+            item.shape.members.map((member) => [
+              code(`${member.name}${member.optional ? "?" : ""}`),
+              code(member.type),
+              member.defaultValue ? code(member.defaultValue) : "–",
+              member.description || "–",
+            ]),
+          );
+    return [`#### ${code(item.name)}\n\n${body}`];
+  });
+  return [
+    `Everything ${code(fileName)} exports, so your own components can take the same props and values.\n\n${table(["Export", "Kind", "What it's for"], rows)}`,
+    ...definitions,
+  ].join("\n\n");
 }
 
 function pageGridMarkdown(folder: string): string {
