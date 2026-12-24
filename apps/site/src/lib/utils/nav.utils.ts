@@ -24,7 +24,7 @@ export function getSidebar(nav: DocsNav, pathname: string): DocsNav {
   const isComponents = isComponentPath(pathname);
   return {
     introduction: isComponents
-      ? { title: "All components", href: ROUTES.docs.allComponents }
+      ? { title: "Overview", href: ROUTES.docs.allComponents }
       : nav.introduction,
     groups: nav.groups.filter(
       (group) => COMPONENT_FOLDERS.includes(group.id) === isComponents,
