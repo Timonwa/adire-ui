@@ -84,7 +84,7 @@ Most of these are padding whoever wrote them. Read each sentence as if you were 
 - **No directional words.** Name the section, table or example, not "above" or "below", and never rely on color or position alone.
 - **Links make sense on their own:** "[Connect your router](/docs/guides/connect-your-router)", never "click here".
 - **No images of text, code or terminal output.** Use text. Every meaningful image has alt text.
-- **No dead ends.** A guide ends with Next steps: a short list of links, each saying what the reader finds there. A component page ends with Related cards. No summary and no congratulations.
+- **No dead ends.** A guide ends with Next steps: a short list of links, each saying what the reader finds there. A component page ends with Related cards. Related or Next steps is always the last section on a page; nothing, a reference section included, goes after it. No summary and no congratulations.
 
 ## Write code samples
 
@@ -118,10 +118,12 @@ The outline, in this order:
 5. **When to use it:** what it's for, against its neighbors, with links to them.
 6. **Examples:** see the list after this one.
 7. **Accessibility:** what the component handles, your part as the developer and a **Keyboard** table. Write each key as `<kbd>`, such as `<kbd>Tab</kbd>` and `<kbd>Enter</kbd>`, except the arrows, which are plain text: "Arrow keys".
-8. **Styling:** `className`, the slots to target in `overrides.css` with `<SlotsTable />`, and a **Tokens it reads** table. `<SlotsTable />` reads each `data-slot` from the component's file and the files it re-exports parts from, with the comment written just above it as its description.
-9. **Props:** `<PropsTable />`.
-10. **Types and exports:** `<TypesAndExports />`.
-11. **Related:** `<Cards>`.
+8. **Styling:** how to style the component: `className`, an `overrides.css` example that links to the slots (`[Slots](#slots)`), editing the file, and a link to the tokens (`[Tokens](#tokens)`) for changing it through the theme.
+9. **API reference**, the second-to-last section, with four `###` parts in this order: **Props** (`<PropsTable />`), **Slots** (`<SlotsTable />`), **Tokens** (a table of each token the component reads and what for, with a sentence before it) and **Types and exports** (`<TypesAndExports />`). `<SlotsTable />` takes each `data-slot` from the component's file and the files it re-exports parts from, with the comment above it as its description. `<TypesAndExports />` gives each export an expandable definition: an object type's fields, or a type's, function's or constant's definition.
+
+   Only lookup material goes under API reference: what a reader looks up about the component's interface, the way established libraries' references hold props, styling hooks (slots, data attributes, CSS variables and tokens) and types. Guidance, examples and accessibility stay in their own sections; the Keyboard table stays under Accessibility.
+
+10. **Related:** `<Cards>`, the last section on the page.
 
 The page layout adds the Source and Storybook links, so don't write them. There's no playground; Storybook's controls fill that need.
 

@@ -687,11 +687,7 @@ These keys work on the table's parts:
 />
 ```
 
-To change every table, target its parts in your `overrides.css`. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. These are DataTable's slots:
-
-<SlotsTable />
-
-For example, to set the header row's text in small capitals:
+To change every table, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the header row's text in small capitals:
 
 ```css
 [data-slot="data-table-head"] {
@@ -699,9 +695,19 @@ For example, to set the header row's text in small capitals:
 }
 ```
 
-DataTable is your own file in `ui/components/data-table.tsx`, so you can also edit it directly.
+DataTable is your own file in `ui/components/data-table.tsx`, so you can also edit it directly. To change DataTable for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
-### Tokens it reads
+## API reference
+
+### Props
+
+<PropsTable />
+
+### Slots
+
+<SlotsTable />
+
+### Tokens
 
 DataTable reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
 
@@ -721,11 +727,7 @@ DataTable reads these tokens from your [theme](/docs/theming/themes). The [Token
 | `--type-root`, `--type-ratio` | The text size at each `size`                                        |
 | `--density`                   | The cell padding at each `size`                                     |
 
-## Props
-
-<PropsTable />
-
-## Types and exports
+### Types and exports
 
 <TypesAndExports />
 

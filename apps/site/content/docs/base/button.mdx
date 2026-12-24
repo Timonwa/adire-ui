@@ -300,11 +300,7 @@ These keys come from the browser:
 <Button className="px-8 tracking-wide uppercase">Start dyeing</Button>
 ```
 
-To change every button, target its slot in your `overrides.css`. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This is Button's slot:
-
-<SlotsTable />
-
-For example:
+To change every button, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example:
 
 ```css
 [data-slot="button"] {
@@ -312,9 +308,19 @@ For example:
 }
 ```
 
-Button is your own file in `ui/base/button.tsx`, so you can also edit its variants and sizes there.
+Button is your own file in `ui/base/button.tsx`, so you can also edit its variants and sizes there. To change Button for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
-### Tokens it reads
+## API reference
+
+### Props
+
+<PropsTable />
+
+### Slots
+
+<SlotsTable />
+
+### Tokens
 
 Button reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone; the other tones read their own roles, such as `--danger`, `--on-danger` and `--danger-soft`. The [Token reference](/docs/theming/tokens) lists every token.
 
@@ -330,11 +336,7 @@ Button reads these tokens from your [theme](/docs/theming/themes). The color row
 | `--type-root`, `--type-ratio`          | The label's text size at each `size`                                  |
 | `--density`                            | The height, padding and gap between the icon and the label            |
 
-## Props
-
-<PropsTable />
-
-## Types and exports
+### Types and exports
 
 <TypesAndExports />
 
