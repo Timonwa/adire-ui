@@ -559,7 +559,9 @@ export function DataTable<Row>({
       <div
         data-slot="data-table-frame"
         className={cn(
-          "overflow-clip",
+          /* isolate keeps the cells' z-10, which lifts controls above a row link, inside the
+             table, so it never stacks against anything else on the page. */
+          "isolate overflow-clip",
           RADII[radius],
           borders === "all" && "border border-border-strong",
           className,
