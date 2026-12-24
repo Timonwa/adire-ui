@@ -3,31 +3,32 @@
   "components": [
     {
       "name": "Button",
+      "description": "A native `<button>` for an action, or an `<a>` with the same classes when you pass `href`.",
       "props": [
         {
           "name": "loading",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Shows a spinner and blocks interaction"
+          "description": "Shows a spinner in place of the `start` icon and ignores clicks, while the button keeps focus"
         },
         {
           "name": "start",
           "type": "ReactNode",
           "required": false,
-          "description": "An icon before the text"
+          "description": "An icon before the label, sized to match `size`"
         },
         {
           "name": "end",
           "type": "ReactNode",
           "required": false,
-          "description": "An icon after the text"
+          "description": "An icon after the label, sized to match `size`"
         },
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "description": "Required: a button with no content has no accessible name."
+          "description": "The label"
         },
         {
           "name": "variant",
@@ -41,7 +42,7 @@
           ],
           "required": false,
           "default": "\"solid\"",
-          "description": "How the button is painted"
+          "description": "How much the button stands out, from `solid` down to `link`"
         },
         {
           "name": "tone",
@@ -57,7 +58,7 @@
           ],
           "required": false,
           "default": "containerTone ?? \"primary\"",
-          "description": "Which color family it speaks"
+          "description": "The color family, such as `primary` or `danger`"
         },
         {
           "name": "size",
@@ -73,7 +74,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Height and padding preset"
+          "description": "The height, padding, text size and icon size together"
         },
         {
           "name": "radius",
@@ -91,37 +92,38 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Corner rounding"
+          "description": "The corners, from `none` to `full`"
         },
         {
           "name": "fullWidth",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Stretches to the container width"
+          "description": "Stretches the button to the width of its container"
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes added after Button's own, which win where they clash."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "required": false,
-          "description": "Dims it and takes it out of the tab order"
+          "description": "Dims the button and takes it out of the Tab order"
         },
         {
           "name": "href",
           "type": "string",
           "required": false,
-          "description": "Renders an anchor instead of a button"
+          "description": "Renders an `<a>` to this address, styled as a button"
         },
         {
           "name": "linkAs",
           "type": "ElementType",
           "required": false,
-          "description": "Overrides the router component for this one link — see Base/Link"
+          "description": "Replaces the router link for this one button, such as `\"a\"` so the browser downloads a file"
         }
       ],
       "passesThrough": [
@@ -140,7 +142,7 @@
     {
       "name": "VariantsAndTones",
       "kind": "example",
-      "description": "The full variant × tone matrix — every combination the API can express.",
+      "description": "Every variant in every tone, each combination the props can express.",
       "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {INTERACTIVE_VARIANTS.map((variant) => (\n        <div\n          key={variant}\n          style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}\n        >\n          {TONES.map((tone) => (\n            <Button {...args} key={tone} variant={variant} tone={tone}>\n              {`${variant} ${tone}`}\n            </Button>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
     },
     {
@@ -164,7 +166,7 @@
     {
       "name": "StartAndEndIcons",
       "kind": "example",
-      "description": "`start` and `end` take the icon, and the size decides how big it is — as icon-button does. A caller passing its own width is what put a 16px glyph in a button whose label was 20px.",
+      "description": "`start` and `end` take the icon, and `size` decides how big it is, as IconButton does. Pass the icon without a width, or it won't match the label.",
       "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n      <Button {...args} start={<PlusIcon />}>\n        New event\n      </Button>\n      <Button {...args} variant=\"outline\" tone=\"neutral\" end={<ChevronIcon />}>\n        Continue\n      </Button>\n    </div>\n  ),\n}"
     },
     {
@@ -218,7 +220,7 @@
     {
       "name": "FullWidth",
       "kind": "example",
-      "description": "Stretches to the container — a form's primary action, or a narrow column on a phone.",
+      "description": "Stretches to the container's width, for a form's main action or a narrow column on a phone.",
       "code": "{\n  args: { fullWidth: true },\n  parameters: { layout: \"padded\" },\n}"
     },
     {

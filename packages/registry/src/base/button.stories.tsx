@@ -72,55 +72,57 @@ const meta = {
     variant: {
       control: "select",
       options: [...INTERACTIVE_VARIANTS],
-      description: "How the button is painted",
+      description:
+        "How much the button stands out, from `solid` down to `link`",
     },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Which color family it speaks",
+      description: "The color family, such as `primary` or `danger`",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Height and padding preset",
+      description: "The height, padding, text size and icon size together",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Corner rounding",
+      description: "The corners, from `none` to `full`",
     },
     loading: {
       control: "boolean",
-      description: "Shows a spinner and blocks interaction",
+      description:
+        "Shows a spinner in place of the `start` icon and ignores clicks, while the button keeps focus",
     },
     disabled: {
       control: "boolean",
-      description: "Dims it and takes it out of the tab order",
+      description: "Dims the button and takes it out of the Tab order",
     },
     start: {
       control: "boolean",
       mapping: { true: <PlusIcon /> },
-      description: "An icon before the text",
+      description: "An icon before the label, sized to match `size`",
     },
     end: {
       control: "boolean",
       mapping: { true: <ChevronIcon /> },
-      description: "An icon after the text",
+      description: "An icon after the label, sized to match `size`",
     },
     fullWidth: {
       control: "boolean",
-      description: "Stretches to the container width",
+      description: "Stretches the button to the width of its container",
     },
     href: {
       control: false,
-      description: "Renders an anchor instead of a button",
+      description: "Renders an `<a>` to this address, styled as a button",
     },
     linkAs: {
       control: false,
       description:
-        "Overrides the router component for this one link — see Base/Link",
+        'Replaces the router link for this one button, such as `"a"` so the browser downloads a file',
     },
-    children: { control: "text" },
+    children: { control: "text", description: "The label" },
   },
 } satisfies Meta<typeof Button>;
 
@@ -138,7 +140,7 @@ export const Default: Story = {
   },
 };
 
-/** The full variant × tone matrix — every combination the API can express. */
+/** Every variant in every tone, each combination the props can express. */
 export const VariantsAndTones: Story = {
   parameters: { layout: "padded" },
   render: (args) => (
@@ -202,9 +204,8 @@ export const Sizes: Story = {
 };
 
 /**
- * `start` and `end` take the icon, and the size decides how big it is — as
- * icon-button does. A caller passing its own width is what put a 16px glyph in
- * a button whose label was 20px.
+ * `start` and `end` take the icon, and `size` decides how big it is, as IconButton
+ * does. Pass the icon without a width, or it won't match the label.
  */
 export const StartAndEndIcons: Story = {
   render: (args) => (
@@ -388,7 +389,7 @@ export const DownloadLink: Story = {
   },
 };
 
-/** Stretches to the container — a form's primary action, or a narrow column on a phone. */
+/** Stretches to the container's width, for a form's main action or a narrow column on a phone. */
 export const FullWidth: Story = {
   args: { fullWidth: true },
   parameters: { layout: "padded" },
