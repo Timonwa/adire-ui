@@ -2,10 +2,10 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { findConfigRoot } from "./add.js";
 import { type AdireConfig, hashContent, readConfig } from "./config.js";
-import { applyWrites, configChange, toRegistryLocation } from "./init.js";
+import { applyWrites, configChange } from "./init.js";
 import type { Io } from "./prompt.js";
 import {
-  DEFAULT_REGISTRY,
+  chooseRegistry,
   type FetchedItem,
   RegistryError,
   fetchItem,
@@ -60,12 +60,10 @@ async function remove(options: RemoveOptions, io: Io): Promise<number> {
       "Adire isn't set up here yet. Run npx adire init first.",
     );
   }
-  const registry = toRegistryLocation(
-    options.registry ??
-      process.env.ADIRE_REGISTRY ??
-      config.registry ??
-      DEFAULT_REGISTRY,
+  const registry = await chooseRegistry(
+    options.registry ?? process.env.ADIRE_REGISTRY ?? config.registry,
     options.cwd,
+    (message) => io.log(message),
   );
 
   const removing = new Set(options.items.map(recordedName));

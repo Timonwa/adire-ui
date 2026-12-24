@@ -135,9 +135,9 @@ The CLI reads items from Adire's registry: a URL, or a folder holding a registry
 1. The `--registry` option.
 2. The `ADIRE_REGISTRY` environment variable.
 3. The `registry` field in `adire.json`.
-4. The default, `https://raw.githubusercontent.com/Timonwa/adire-ui/release/packages/registry/r`: the latest release.
+4. The default: the latest release. The CLI asks GitHub for the newest `adire-ui@x.y.z` tag, once per command, and reads `https://raw.githubusercontent.com/Timonwa/adire-ui/adire-ui@<version>/packages/registry/r`. Before Adire's first release there's no tag, so it reads the registry from `main` and says so.
 
-`init` saves any registry other than the default in `adire.json`, so later commands use it without the option. A folder is saved as an absolute path.
+When GitHub can't be reached or its rate limit is hit, the command stops and says so; pass `--registry` or set `ADIRE_REGISTRY` to read another copy of the registry instead. `init` saves any registry other than the default in `adire.json`, so later commands use it without the option. A folder is saved as an absolute path.
 
 | Variable         | Required | What it's for                                                    |
 | ---------------- | -------- | ---------------------------------------------------------------- |

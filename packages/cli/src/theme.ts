@@ -2,17 +2,12 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { findConfigRoot } from "./add.js";
 import { type AdireConfig, hashContent, readConfig } from "./config.js";
-import {
-  applyWrites,
-  configChange,
-  describePlan,
-  toRegistryLocation,
-} from "./init.js";
+import { applyWrites, configChange, describePlan } from "./init.js";
 import type { FileChange } from "./install.js";
 import { rewriteImports, targetFor } from "./install.js";
 import type { Io } from "./prompt.js";
 import {
-  DEFAULT_REGISTRY,
+  chooseRegistry,
   RegistryError,
   fetchIndex,
   fetchItem,
@@ -54,12 +49,10 @@ async function switchTheme(options: ThemeOptions, io: Io): Promise<number> {
       "Adire isn't set up here yet. Run npx adire init first.",
     );
   }
-  const registry = toRegistryLocation(
-    options.registry ??
-      process.env.ADIRE_REGISTRY ??
-      config.registry ??
-      DEFAULT_REGISTRY,
+  const registry = await chooseRegistry(
+    options.registry ?? process.env.ADIRE_REGISTRY ?? config.registry,
     options.cwd,
+    (message) => io.log(message),
   );
   const index = await fetchIndex(registry);
   const themes = index.items

@@ -29,7 +29,7 @@ import {
 } from "./package-manager.js";
 import type { Io } from "./prompt.js";
 import {
-  DEFAULT_REGISTRY,
+  chooseRegistry,
   RegistryError,
   fetchIndex,
   fetchItem,
@@ -105,12 +105,10 @@ async function init(options: InitOptions, io: Io): Promise<number> {
   const layout = await chooseLayout(project, io);
   const existing = readConfig(layout.root);
   const stylesheet = await chooseStylesheet(project, layout, existing, io);
-  const registry = toRegistryLocation(
-    options.registry ??
-      process.env.ADIRE_REGISTRY ??
-      existing?.registry ??
-      DEFAULT_REGISTRY,
-    options.cwd,
+  const givenRegistry =
+    options.registry ?? process.env.ADIRE_REGISTRY ?? existing?.registry;
+  const registry = await chooseRegistry(givenRegistry, options.cwd, (message) =>
+    io.log(message),
   );
 
   const index = await fetchIndex(registry);
@@ -135,7 +133,7 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     css: toPosix(relative(layout.root, join(dirname(stylesheet), "adire"))),
     ui: layout.ui,
     lib: layout.lib,
-    ...(registry === DEFAULT_REGISTRY ? {} : { registry }),
+    ...(givenRegistry === undefined ? {} : { registry }),
     installed: { ...existing?.installed },
   };
   /* Dark mode is set up in the app the command runs in; from the UI package or the root there's no app to edit. */
@@ -326,11 +324,6 @@ async function planPresetTheme(
     );
   }
   return { path, content, before };
-}
-
-/* A folder is stored absolute, so the config means the same from any directory. */
-export function toRegistryLocation(location: string, cwd: string): string {
-  return /^https?:\/\//.test(location) ? location : resolve(cwd, location);
 }
 
 function checkRequirements(project: ProjectInfo): void {
