@@ -69,9 +69,7 @@ export const Tones: Story = {
 export const MixedTones: Story = {
   render: (args) => (
     <BulletList {...args}>
-      <BulletListItem tone="success">
-        Ships with every base component
-      </BulletListItem>
+      <BulletListItem tone="success">Ships with every dye bath</BulletListItem>
       <BulletListItem tone="success">Dark mode included</BulletListItem>
       <BulletListItem tone="danger">Requires Tailwind v4</BulletListItem>
       <BulletListItem tone="warning">

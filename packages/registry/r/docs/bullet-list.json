@@ -83,7 +83,7 @@
       "name": "MixedTones",
       "kind": "example",
       "description": "Per-item overrides — a pros/cons list from one component.",
-      "code": "{\n  render: (args) => (\n    <BulletList {...args}>\n      <BulletListItem tone=\"success\">\n        Ships with every base component\n      </BulletListItem>\n      <BulletListItem tone=\"success\">Dark mode included</BulletListItem>\n      <BulletListItem tone=\"danger\">Requires Tailwind v4</BulletListItem>\n      <BulletListItem tone=\"warning\">\n        Storybook optional but recommended\n      </BulletListItem>\n    </BulletList>\n  ),\n}"
+      "code": "{\n  render: (args) => (\n    <BulletList {...args}>\n      <BulletListItem tone=\"success\">Ships with every dye bath</BulletListItem>\n      <BulletListItem tone=\"success\">Dark mode included</BulletListItem>\n      <BulletListItem tone=\"danger\">Requires Tailwind v4</BulletListItem>\n      <BulletListItem tone=\"warning\">\n        Storybook optional but recommended\n      </BulletListItem>\n    </BulletList>\n  ),\n}"
     },
     {
       "name": "Sizes",
