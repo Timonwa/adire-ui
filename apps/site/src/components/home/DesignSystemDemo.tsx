@@ -5,7 +5,7 @@ import { RotateCcw } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import type { StyleSeeds } from "@/lib/types";
 import { Slider } from "@/ui/components/slider";
-import { CodePanel } from "@/ui/blocks/CodePanel";
+import { CodeFrame } from "@/ui/blocks/CodePanel";
 import { PreviewStage } from "@/ui/blocks/PreviewStage";
 import { getExampleUrl } from "@/lib/utils";
 
@@ -88,6 +88,8 @@ export function DesignSystemDemo({
   const depth = `${seeds.depth}px`;
   const baseName =
     styles.find((style) => style.id === chosen)?.name ?? start.name;
+  const comment = `/* Starts from the ${baseName.toLowerCase()} style */`;
+  const overrides = `${comment}\n\n:root {\n  --radius: ${radius};\n  --density: ${density};\n  --depth-y: ${depth};\n}`;
 
   return (
     <div className="mt-14 grid overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-3 lg:grid-cols-[18rem_1fr_20rem]">
@@ -134,24 +136,49 @@ export function DesignSystemDemo({
         className="min-h-80"
       />
       <div className="flex flex-col border-t border-border lg:border-t-0 lg:border-s">
-        <div className="border-b border-border px-5 py-3 font-mono text-xs text-muted">
-          overrides.css
-        </div>
-        <CodePanel
-          code={`/* Starts from the ${baseName.toLowerCase()} style */\n\n:root {\n  --radius: ${radius};\n  --density: ${density};\n  --depth-y: ${depth};\n}`}
-          lang="css"
+        {/* Colored by hand in the code colors: one fixed shape, so the page loads no highlighter. */}
+        <CodeFrame
           bare
-          className="flex-1 bg-transparent"
-        />
-        <div className="border-t border-base-800 bg-base-950 px-5 py-4 font-mono text-xs leading-6 text-base-300">
-          <span className="text-base-400">$</span> npx adire check
-          <span className="block text-success-300">
-            mine: every variable declared
-          </span>
-          <span className="block text-success-300">
-            mine: contrast passes WCAG AA, light and dark, and high contrast
-          </span>
-        </div>
+          title="overrides.css"
+          copyText={overrides}
+          frameClassName="flex-1"
+          className="text-(--code-foreground)"
+        >
+          <span className="text-(--code-token-comment)">{comment}</span>
+          {"\n\n:root "}
+          <span className="text-(--code-token-punctuation)">{"{"}</span>
+          {"\n  --radius: "}
+          <span className="text-(--code-token-constant)">{radius}</span>
+          <span className="text-(--code-token-punctuation)">;</span>
+          {"\n  --density: "}
+          <span className="text-(--code-token-constant)">{density}</span>
+          <span className="text-(--code-token-punctuation)">;</span>
+          {"\n  --depth-y: "}
+          <span className="text-(--code-token-constant)">{depth}</span>
+          <span className="text-(--code-token-punctuation)">;</span>
+          {"\n"}
+          <span className="text-(--code-token-punctuation)">{"}"}</span>
+        </CodeFrame>
+        <CodeFrame
+          bare
+          tone="dark"
+          copyText="npx adire check"
+          frameClassName="border-t"
+          className="text-xs text-base-300"
+        >
+          <code>
+            <span className="line">
+              <span className="text-base-400 select-none">$</span> npx adire
+              check
+            </span>
+            <span className="line text-success-300">
+              mine: every variable declared
+            </span>
+            <span className="line text-success-300">
+              mine: contrast passes WCAG AA, light and dark, and high contrast
+            </span>
+          </code>
+        </CodeFrame>
       </div>
     </div>
   );

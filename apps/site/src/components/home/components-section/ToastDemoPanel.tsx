@@ -6,7 +6,7 @@ import { quote } from "@/components/demo/home/landing-demo.data";
 import { ComponentDemoPanel, DemoHint } from "./ComponentDemoPanel";
 
 /** Adire's Toaster, fed from its demo alone; toasts leave on their own and wait while hovered. */
-export function ToastDemo() {
+export function ToastDemoPanel() {
   const [latest, setLatest] = useState<string | null>(null);
   return (
     <ComponentDemoPanel

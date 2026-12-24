@@ -5,7 +5,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "@/lib/utils";
-import { CodeFrame } from "@/ui/blocks/CodePanel";
+import { CodeFrame, CodePanel } from "@/ui/blocks/CodePanel";
 import { CommandTabs } from "@/ui/blocks/CommandTabs";
 
 const SHELLS = new Set(["bash", "sh", "shell", "zsh"]);
@@ -45,15 +45,14 @@ export function CodeBlock({
   /* `sh` is a command shown on its own, as the design's plain dark block draws it. */
   if (language === "sh" && isOneLine) {
     return (
-      <div
-        data-mode="dark"
-        className="not-prose overflow-hidden rounded-xl border border-base-800 bg-base-950 text-base-200"
-      >
-        <pre className="overflow-x-auto px-5 py-4 font-mono text-sm">
-          <span className="text-base-400 select-none">$</span>{" "}
-          <span className="text-base-50">{text.trim()}</span>
-        </pre>
-      </div>
+      <CodePanel
+        code={text.trim()}
+        lang="bash"
+        prompt="$"
+        tone="dark"
+        hideCopy
+        className="not-prose"
+      />
     );
   }
 

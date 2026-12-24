@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Asterisk,
   Check,
@@ -15,6 +15,7 @@ import {
 import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
 import { Menu, type MenuAction } from "@/ui/components/menu";
+import { useCopyToClipboard } from "@/lib/hooks";
 
 function openAssistant(base: string) {
   const prompt = `Read ${window.location.href} and answer my questions about it.`;
@@ -63,25 +64,14 @@ export function CopyPageMenu({
   sourceUrl,
 }: CopyPageMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isCopied, setIsCopied] = useState(false);
-
-  useEffect(() => {
-    if (!isCopied) return;
-    const timer = window.setTimeout(() => setIsCopied(false), 2000);
-    return () => window.clearTimeout(timer);
-  }, [isCopied]);
-
-  async function copy() {
-    await navigator.clipboard.writeText(markdown);
-    setIsCopied(true);
-  }
+  const { isCopied, copy } = useCopyToClipboard();
 
   const actions: MenuAction[] = [
     {
       id: "copy",
       icon: <Copy />,
       label: "Copy as Markdown",
-      onSelect: () => void copy(),
+      onSelect: () => void copy(markdown),
     },
     {
       id: "view",
@@ -111,7 +101,7 @@ export function CopyPageMenu({
         variant="outline"
         tone="neutral"
         size="sm"
-        onClick={() => void copy()}
+        onClick={() => void copy(markdown)}
         start={isCopied ? <Check /> : <Copy />}
         className="rounded-e-none bg-surface-raised"
       >

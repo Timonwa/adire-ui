@@ -23,16 +23,43 @@ const CODE_TONES: Record<CodeTone, { frame: string; mode?: "dark" }> = {
 const CODE_TEXT =
   "shiki overflow-auto px-5 py-4 font-mono text-sm leading-6 whitespace-pre-wrap [overflow-wrap:anywhere] [&>code]:grid [&_.line]:min-h-[1lh] [&_.line.highlighted]:-mx-5 [&_.line.highlighted]:bg-success-soft [&_.line.highlighted]:px-5";
 
+export interface CodeSurfaceProps extends ComponentProps<"div"> {
+  tone?: CodeTone;
+  /** Leaves off the border and corners, for a panel inside a frame that has its own. */
+  bare?: boolean;
+}
+
+/** The surface under every code panel, for a panel that holds more than one `pre`, such as tabs. */
+export function CodeSurface({
+  tone = "light",
+  bare = false,
+  className,
+  ...props
+}: CodeSurfaceProps) {
+  const toneStyle = CODE_TONES[tone];
+  return (
+    <div
+      data-mode={toneStyle.mode}
+      className={cn(
+        "relative overflow-hidden",
+        toneStyle.frame,
+        !bare && "rounded-xl border",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 export interface CodeFrameProps extends ComponentProps<"pre"> {
   /** The text Copy puts on the clipboard. */
   copyText: string;
   tone?: CodeTone;
   /** A file name shown in a bar above the code, with Copy beside it. */
   title?: string;
-  /** A fixed height, for the playground, where the code mustn't move the page as it changes. */
-  heightClass?: string;
   /** Leaves off the border, corners and Copy, for a panel inside a frame that has its own. */
   bare?: boolean;
+  hideCopy?: boolean;
   /** Classes for the frame around the `pre`; `className` goes on the `pre`. */
   frameClassName?: string;
 }
@@ -42,25 +69,16 @@ export function CodeFrame({
   copyText,
   tone = "light",
   title,
-  heightClass,
   bare = false,
+  hideCopy = false,
   frameClassName,
   className,
   children,
   ...props
 }: CodeFrameProps) {
-  const toneStyle = CODE_TONES[tone];
-  const showCopy = !bare;
+  const showCopy = !bare && !hideCopy;
   return (
-    <div
-      data-mode={toneStyle.mode}
-      className={cn(
-        "relative overflow-hidden",
-        toneStyle.frame,
-        !bare && "rounded-xl border",
-        frameClassName,
-      )}
-    >
+    <CodeSurface tone={tone} bare={bare} className={frameClassName}>
       {title && (
         <div
           className={cn(
@@ -76,9 +94,8 @@ export function CodeFrame({
         className={cn(
           CODE_TEXT,
           /* Long code scrolls inside the panel rather than stretching the page. */
-          !heightClass && "max-h-96",
+          "max-h-96",
           showCopy && !title && "pe-20",
-          heightClass,
           className,
         )}
         {...props}
@@ -88,7 +105,7 @@ export function CodeFrame({
       {showCopy && !title && (
         <CopyButton text={copyText} className="absolute end-2.5 top-2.5" />
       )}
-    </div>
+    </CodeSurface>
   );
 }
 
@@ -98,16 +115,11 @@ export interface CodePanelProps {
   /** Lines highlighted at build time; without them the panel highlights in the browser. */
   lines?: HighlightedLine[];
   tone?: CodeTone;
-  /** A file name shown in a bar above the code. */
-  title?: string;
   /** Text before each line, such as "$" for a command. */
   prompt?: string;
-  /** Line numbers, from 1, drawn as added in the success tint. */
-  added?: number[];
-  /** A fixed height, for the playground, where the code mustn't move the page as it changes. */
-  heightClass?: string;
   /** Leaves off the border, corners and Copy, for a panel inside a frame that has its own. */
   bare?: boolean;
+  hideCopy?: boolean;
   className?: string;
 }
 
@@ -115,22 +127,18 @@ function Lines({
   code,
   lines,
   prompt,
-  added = [],
 }: {
   code: string;
   lines: HighlightedLine[] | null;
   prompt?: string;
-  added?: number[];
 }) {
-  /* The same line markup Shiki writes for MDX code, so CodeFrame tints both alike. */
-  const rowClass = (index: number) =>
-    cn("line", added.includes(index + 1) && "highlighted");
+  /* Rows use the line markup Shiki writes for MDX code, so CodeFrame lays out both alike. */
   const mark = prompt ? (
     <span className="text-subtle select-none">{prompt} </span>
   ) : null;
   const rows: ReactNode[] = lines
     ? lines.map((line, index) => (
-        <span key={index} className={rowClass(index)}>
+        <span key={index} className="line">
           {mark}
           {line.map((token, tokenIndex) => (
             <span key={tokenIndex} style={token.style}>
@@ -140,7 +148,7 @@ function Lines({
         </span>
       ))
     : code.split("\n").map((line, index) => (
-        <span key={index} className={rowClass(index)}>
+        <span key={index} className="line">
           {mark}
           {line}
         </span>
@@ -154,11 +162,9 @@ export function CodePanel({
   lang = "tsx",
   lines: prebuilt,
   tone = "light",
-  title,
   prompt,
-  added,
-  heightClass,
   bare = false,
+  hideCopy = false,
   className,
 }: CodePanelProps) {
   const [tokens, setTokens] = useState<{
@@ -185,12 +191,11 @@ export function CodePanel({
     <CodeFrame
       copyText={code}
       tone={tone}
-      title={title}
-      heightClass={heightClass}
       bare={bare}
+      hideCopy={hideCopy}
       frameClassName={className}
     >
-      <Lines code={code} lines={lines} prompt={prompt} added={added} />
+      <Lines code={code} lines={lines} prompt={prompt} />
     </CodeFrame>
   );
 }

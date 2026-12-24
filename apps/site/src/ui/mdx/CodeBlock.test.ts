@@ -52,7 +52,9 @@ describe("CodeBlock", () => {
 
   it("draws a one-line sh fence as a plain command", () => {
     const html = renderToStaticMarkup(shiki("sh", ["npx adire add button"]));
-    expect(html).toContain("$</span>");
+    expect(html).toContain('data-mode="dark"');
+    expect(html).toContain("$ </span>npx adire add button");
     expect(html).not.toContain("pnpm dlx");
+    expect(html).not.toContain("Copy");
   });
 });

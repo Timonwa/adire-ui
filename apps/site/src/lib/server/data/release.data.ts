@@ -59,7 +59,7 @@ export function getReleaseComponentPath(
   return existsSync(path) ? path : null;
 }
 
-/** Whether the release has the component, so the site can show it rather than "Not released yet". */
+/** Whether the release has the component, so the site counts only what a reader can install. */
 export function isReleased(entry: { tier: Tier; name: string }): boolean {
   return (
     findReleaseItem(entry.name) !== null &&

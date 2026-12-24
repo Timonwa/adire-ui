@@ -15,7 +15,7 @@ const isTableState = (value: unknown): value is OrdersTableState =>
   ORDERS_TABLE_STATES.some((option) => option.value === value);
 
 /** A live DataTable: the state switch drives the same list the table's search and Status filter do, in its frame. */
-export function OrdersTableDemo() {
+export function OrdersTableDemoPanel() {
   /* The table reports its state and what it announces; the switch here sends a state to choose. */
   const [state, setState] = useState<OrdersTableState>("results");
   const [hears, setHears] = useState(

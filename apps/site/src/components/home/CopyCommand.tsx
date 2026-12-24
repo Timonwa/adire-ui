@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { useCopyToClipboard } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 import { Button } from "@/ui/base/button";
 
@@ -13,23 +13,13 @@ export function CopyCommand({
   command: string;
   className?: string;
 }) {
-  const [isCopied, setIsCopied] = useState(false);
-
-  useEffect(() => {
-    if (!isCopied) return;
-    const timer = window.setTimeout(() => setIsCopied(false), 2000);
-    return () => window.clearTimeout(timer);
-  }, [isCopied]);
+  const { isCopied, copy } = useCopyToClipboard();
 
   return (
     <Button
       variant="outline"
       tone="neutral"
-      onClick={() => {
-        void navigator.clipboard
-          .writeText(command)
-          .then(() => setIsCopied(true));
-      }}
+      onClick={() => void copy(command)}
       className={cn(
         "h-11 gap-3 rounded-lg border-border-strong px-4 font-mono text-sm font-normal text-heading hover:border-heading",
         className,

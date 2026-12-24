@@ -2,7 +2,7 @@ import "server-only";
 import registry from "../../../../../../packages/registry/registry.json";
 import { COMPONENTS } from "@/lib/server/data/registry.data";
 import { findReleaseItem, isReleased } from "@/lib/server/data/release.data";
-import type { ComponentEntry, Tier } from "@/lib/types";
+import type { ComponentEntry } from "@/lib/types";
 
 /** Every documented component, for the cards and thumbnails; the docs follow main. */
 export function listComponentPages(): ComponentEntry[] {
@@ -35,34 +35,16 @@ export function getComponentDescription(entry: ComponentEntry): string {
 }
 
 export interface InstallDetails {
-  /** The files the item writes, under the folder `adire init` set up for each kind. */
-  files: string[];
   /** Other components it brings with it, by title. */
-  components: { title: string; href: string | null }[];
+  components: { title: string }[];
   /** The helpers from lib it brings, by name. */
   helpers: string[];
-}
-
-const TARGET_FOLDERS: Record<string, string> = {
-  "src/base/": "ui/base/",
-  "src/components/": "ui/components/",
-  "src/lib/": "lib/utils/",
-};
-
-function toInstalledPath(path: string): string {
-  const prefix = Object.keys(TARGET_FOLDERS).find((folder) =>
-    path.startsWith(folder),
-  );
-  return prefix
-    ? `${TARGET_FOLDERS[prefix]}${path.slice(prefix.length)}`
-    : path;
 }
 
 interface ManifestItem {
   name: string;
   type: string;
   registryDependencies?: string[];
-  files: { path: string }[];
 }
 
 /* The release's item, which is what `npx adire add` installs; main's until the item ships. */
@@ -91,20 +73,8 @@ export function getInstallDetails(entry: ComponentEntry): InstallDetails {
     /* Shared internals install with a component but aren't listed as components of their own. */
     const component = COMPONENTS.find((candidate) => candidate.name === name);
     if (component) {
-      components.push({
-        title: component.title,
-        href: `/docs/${component.tier}/${component.name}`,
-      });
+      components.push({ title: component.title });
     }
   }
-  return {
-    files: (item?.files ?? []).map((file) => toInstalledPath(file.path)),
-    components,
-    helpers,
-  };
-}
-
-/** The component page's address. */
-export function getComponentHref(entry: { tier: Tier; name: string }): string {
-  return `/docs/${entry.tier}/${entry.name}`;
+  return { components, helpers };
 }

@@ -1,4 +1,4 @@
-/* The story and landing frames: the latest release's CSS in the site's own theme, the theme file
+/* The docs example and landing frames: the latest release's CSS in the site's own theme, the theme file
    globals.css uses, so a demo wears the site's colors from its first paint. The site's other
    CSS never loads here, since two copies of Adire's CSS can't share a page. */
 @import "tailwindcss" source(none);

@@ -38,7 +38,7 @@ export interface DocsPageViewProps {
 /**
  * Every docs page, from its MDX file: header, content, and the pages before and after it.
  * A page under /docs/base or /docs/components is that component's page, so its blocks
- * (playground, install, props) are bound to it.
+ * (install, props, types and exports) are bound to it.
  */
 export async function DocsPageView({ source, href }: DocsPageViewProps) {
   const Content = await getDocsPageContent(source);

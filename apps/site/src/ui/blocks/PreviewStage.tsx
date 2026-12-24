@@ -1,11 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import {
-  PREVIEW_WIDTHS,
-  type PreviewMode,
-  type PreviewWidth,
-} from "@/lib/constants";
+import type { PreviewMode } from "@/lib/constants";
 import { DemoFrame } from "@/ui/blocks/DemoFrame";
 
 export interface PreviewStageProps {
@@ -13,11 +9,10 @@ export interface PreviewStageProps {
   src: string;
   /** Names the frame for screen readers, such as "Button, sizes". */
   title: string;
-  /** Args or seeds for the demo; a story's own fill the rest. */
+  /** Args or seeds for the demo; its own defaults fill the rest. */
   args?: Record<string, unknown>;
   /** Set for a preview with its own mode; otherwise it follows the page. */
   mode?: PreviewMode;
-  width?: PreviewWidth;
   /** A ring and rounded corners, where no box around the stage already frames it. */
   framed?: boolean;
   /** Grows the frame to the height its demo reports, past the height the classes give it. */
@@ -36,7 +31,6 @@ export function PreviewStage({
   title,
   args,
   mode,
-  width = "desktop",
   framed = false,
   fitHeight,
   onReport,
@@ -55,8 +49,7 @@ export function PreviewStage({
         loading="lazy"
         tabIndex={tabIndex}
         className={cn(
-          "preview-stage",
-          PREVIEW_WIDTHS[width],
+          "preview-stage w-full",
           framed && "rounded-lg ring-1 ring-border",
         )}
       />

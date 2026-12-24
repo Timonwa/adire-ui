@@ -56,11 +56,7 @@ const eslintConfig = defineConfig([
   },
   {
     // Demos render the latest release (src/generated/release), never the site's own copies.
-    files: [
-      "src/components/demo/**",
-      "src/components/preview/**",
-      "src/app/(preview)/**",
-    ],
+    files: ["src/components/demo/**", "src/app/(preview)/**"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -81,7 +77,6 @@ const eslintConfig = defineConfig([
     files: ["src/**"],
     ignores: [
       "src/components/demo/**",
-      "src/components/preview/**",
       "src/app/(preview)/**",
       "src/ui/**",
       "src/lib/**",

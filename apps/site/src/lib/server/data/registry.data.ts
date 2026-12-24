@@ -43,7 +43,3 @@ export const COMPONENTS: ComponentEntry[] = registry.items
     ];
   })
   .sort((a, b) => a.title.localeCompare(b.title));
-
-export function getComponentsInTier(tier: Tier): ComponentEntry[] {
-  return COMPONENTS.filter((entry) => entry.tier === tier);
-}

@@ -12,7 +12,7 @@ import {
 import { ComponentDemoPanel, DemoStateSwitch } from "./ComponentDemoPanel";
 
 /** Adire's Input in each of its states, with the label, hint and error wired to it. */
-export function PhoneFieldDemo() {
+export function PhoneFieldDemoPanel() {
   const [state, setState] = useState<FieldState>("idle");
   const args = useMemo(() => ({ state }), [state]);
   return (
