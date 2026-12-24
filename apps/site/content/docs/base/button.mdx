@@ -1,13 +1,13 @@
 ---
 title: "Button"
-description: "Starts an action, or with an href, goes to a page while looking like a button."
+description: "Runs an action as a native button, or goes to another page as a link styled like one when you pass `href`."
 ---
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
 
-export default function DyeTheCloth() {
-  return <Button>Dye the cloth</Button>;
+export default function SaveThePattern() {
+  return <Button>Save the pattern</Button>;
 }
 ```
 
@@ -17,32 +17,34 @@ export default function DyeTheCloth() {
 
 ## Usage
 
-Import Button from your `ui` folder:
+Import Button from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
 
 ```tsx
 import { Button } from "@/ui/base/button";
 ```
 
-Give it the words that say what it does:
+Pass the label as `children` and the action as `onClick`:
 
 ```tsx
-<Button onClick={startDyeing}>Dye the cloth</Button>
+<Button onClick={savePattern}>Save the pattern</Button>
 ```
 
-Button renders a native `<button type="button">`. Give it `href` and it renders a link instead, styled the same.
+Button renders a `<button type="button">`, so it doesn't submit a form unless you set `type="submit"`. With `href`, it renders a link instead, with the same classes.
 
 ## When to use it
 
-- **Button** starts an action on this page: save, send, open a dialog.
-- **Button with `href`** goes to another page when the link should look like an action, such as "See the patterns" under a card.
-- **[IconButton](/docs/base/icon-button)** holds one icon and no words, such as a close mark. It takes a label for screen readers.
-- **[Link](/docs/base/link)** sits inside a sentence and reads as text.
+Use Button for an action the reader starts, such as saving, sending or opening a dialog, and for a link that needs to stand out as the next step. For anything else, use one of these:
+
+- **[IconButton](/docs/base/icon-button)** shows one icon and no visible text, such as a close button. It requires a `label` for screen readers.
+- **[Link](/docs/base/link)** goes to another page from inside a sentence, styled as text.
+- **[ExternalLink](/docs/base/external-link)** goes to another site in a new tab and tells screen reader users so.
+- **[Switch](/docs/base/switch)** turns a setting on or off. Button has no on or off state.
 
 ## Examples
 
-### Choose how loud it is
+### Choose a variant
 
-`variant` sets how much the button stands out, from `solid` down to `link`. Use one `solid` button for the main action on a view, and quieter variants for the rest.
+`variant` sets how much the button stands out, from `solid`, the default, down to `link`. Give the main action on a screen `solid`, and the actions beside it a quieter variant.
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
@@ -60,9 +62,9 @@ export default function Variants() {
 }
 ```
 
-### Show what the action means
+### Choose a tone
 
-`tone` colors the button by what it does: `danger` for an action that deletes or can't be undone, `success` for one that confirms. Every variant takes every tone.
+`tone` picks the color family, from `primary`, the default, to `info`. Use `danger` for an action that deletes something, so the color matches the label. Every variant takes every tone.
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
@@ -82,9 +84,11 @@ export default function Tones() {
 }
 ```
 
-### Match the fields beside it
+A Button in the actions of an [Alert](/docs/components/alert) takes the alert's tone when you don't set `tone`.
 
-`size` sets the height, padding and text size together, from `xs` to `3xl`. Buttons and fields share the same size steps, so a button beside an input at the same `size` lines up with it.
+### Set the size
+
+`size` sets the height, padding, text size and icon size together, from `xs` to `3xl`. It defaults to `md`.
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
@@ -106,7 +110,7 @@ export default function Sizes() {
 
 ### Round the corners
 
-`radius` sets the corners. It defaults to `md`, the step fields use, and every step follows your theme's `--radius`.
+`radius` sets the corners, from `none` to `full`. It defaults to `md`, the same step form fields use, so a button beside an [Input](/docs/base/input) has the same corners. Every step from `xs` to `3xl` is worked out from the `--radius` your [style](/docs/theming/styles) sets.
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
@@ -130,7 +134,7 @@ export default function Radii() {
 
 ### Add an icon
 
-`start` puts an icon before the words and `end` after them. The button sizes the icon to match its own size, so pass the icon without a size class. Mark the icon `aria-hidden`, since the words already name the button.
+`start` places an icon before the label and `end` after it. Button sizes any `svg` inside it to match `size`, so pass the icon without a size class. Button doesn't hide the icon from screen readers, so add `aria-hidden` to it. This example uses `lucide-react`, and any icon that renders an `svg` works the same way.
 
 ```tsx preview
 import { ChevronRight, Plus } from "lucide-react";
@@ -140,11 +144,7 @@ export default function Icons() {
   return (
     <>
       <Button start={<Plus aria-hidden />}>New pattern</Button>
-      <Button
-        variant="outline"
-        tone="neutral"
-        end={<ChevronRight aria-hidden />}
-      >
+      <Button variant="outline" end={<ChevronRight aria-hidden />}>
         Continue
       </Button>
     </>
@@ -152,21 +152,26 @@ export default function Icons() {
 }
 ```
 
-### Show that work is in progress
+### Show that an action is running
 
-`loading` shows a spinner in place of the start icon, so the button keeps its width. The button stays focusable and ignores clicks until loading ends, so the action can't run twice. To turn a button off while nothing is running, use `disabled`, which also takes it out of the Tab order.
+`loading` replaces the `start` icon with a [Spinner](/docs/base/spinner), so the button keeps its width. While loading, the button sets `aria-busy` and `aria-disabled`, stays focusable and ignores clicks, so the action can't run twice. Use `disabled` instead when the action isn't available.
 
 ```tsx preview
+import { Plus } from "lucide-react";
 import { Button } from "@/ui/base/button";
 
 export default function Loading() {
-  return <Button loading>Saving the pattern</Button>;
+  return (
+    <Button loading start={<Plus aria-hidden />}>
+      Adding the pattern
+    </Button>
+  );
 }
 ```
 
 ### Submit a form
 
-For a form that submits through an action, read the form's state with React's `useFormStatus` and pass `pending` to `loading`. `useFormStatus` reads the form it sits inside, so the button goes in its own component:
+Set `type="submit"` to submit the form the button sits in. For a form with an `action`, React's [`useFormStatus`](https://react.dev/reference/react-dom/hooks/useFormStatus) reports whether the action is running; pass its `pending` to `loading`. `useFormStatus` reads the form it's rendered inside, so the button goes in a component of its own:
 
 ```tsx preview
 import { useFormStatus } from "react-dom";
@@ -182,7 +187,7 @@ function SaveButton() {
 }
 
 async function savePattern() {
-  // Stands in for your server action.
+  // Stands in for your own action, such as a request to your server.
   await new Promise((resolve) => setTimeout(resolve, 1500));
 }
 
@@ -195,32 +200,37 @@ export default function SubmitAForm() {
 }
 ```
 
-Set `type="submit"` on the button, because Button defaults to `type="button"`, which doesn't submit.
+While `loading` is set, a click doesn't submit the form again.
 
 ### Make it a link
 
-`href` renders a link instead of a button. On its own it's a plain `<a>`, which loads the new page in full. To navigate through your router, set your router's link once with `LinkProvider`, as [Connect your router](/docs/guides/connect-your-router) shows, and every Button with `href` uses it. `linkAs` replaces that link for one button, such as `linkAs="a"` for a download.
+`href` renders a plain `<a>` with the button's classes. To have your router handle the navigation instead of a full page load, set your router's link once with `LinkProvider`, as [Connect your router](/docs/guides/connect-your-router) shows, and every Button with `href` uses it.
+
+`linkAs` replaces the link for one button: `linkAs="a"` lets the browser download a file instead of the router handling the address.
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
 
 export default function AsLink() {
   return (
-    <Button href="#" variant="outline">
-      See the patterns
-    </Button>
+    <>
+      <Button href="#">See the patterns</Button>
+      <Button href="#" linkAs="a" download variant="soft">
+        Download the price list
+      </Button>
+    </>
   );
 }
 ```
 
-### Style an element that can't be a Button
+### Style another element as a button
 
-`getButtonClasses` returns Button's classes for another element, such as the label of a file input. It takes the same `variant`, `tone`, `size`, `radius` and `fullWidth`.
+`getButtonClasses` returns Button's classes for an element that can't be a Button, such as the label of a file input. It takes `variant`, `tone`, `size`, `radius`, `fullWidth` and `className`, with the same defaults as Button.
 
 ```tsx preview
 import { getButtonClasses } from "@/ui/base/button";
 
-export default function FileInputLabel() {
+export default function UploadLabel() {
   return (
     <label className={getButtonClasses({ variant: "soft" })}>
       Upload a swatch
@@ -230,9 +240,9 @@ export default function FileInputLabel() {
 }
 ```
 
-### Read right to left
+### Lay it out right to left
 
-Inside `dir="rtl"`, `start` puts its icon on the right and `end` on the left. Button doesn't flip the icons themselves, so give an icon that points a direction `rtl:-scale-x-100`:
+In a right-to-left (RTL) layout, `start` places its icon to the right of the label and `end` to the left. Button doesn't flip the icon's drawing, so give an icon that points a direction `rtl:-scale-x-100`. This example uses Arabic labels ("New pattern" and "Continue"), with `lang="ar"` so screen readers pronounce them in Arabic. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { ChevronRight, Plus } from "lucide-react";
@@ -240,11 +250,10 @@ import { Button } from "@/ui/base/button";
 
 export default function RightToLeft() {
   return (
-    <div dir="rtl" className="flex flex-wrap gap-3">
+    <div dir="rtl" lang="ar" className="flex flex-wrap gap-3">
       <Button start={<Plus aria-hidden />}>نقش جديد</Button>
       <Button
         variant="outline"
-        tone="neutral"
         end={<ChevronRight aria-hidden className="rtl:-scale-x-100" />}
       >
         متابعة
@@ -256,38 +265,42 @@ export default function RightToLeft() {
 
 ## Accessibility
 
-Button handles these for you:
+Button handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders a native `<button>`, or an `<a>` with `href`, so keyboard support and the role a screen reader announces come from the browser.
-- While `loading`, it sets `aria-busy` and `aria-disabled`, keeps keyboard focus, and ignores clicks.
-- The focus ring uses your theme's `--border-focus`, which `adire check contrast` checks against the page.
+- It renders a native `<button>`, or an `<a>` with `href`, so the browser gives it its role, focus and keys.
+- It defaults to `type="button"`, so a button inside a form doesn't submit it by accident.
+- `disabled` sets the native attribute, which takes the button out of the Tab order.
+- `loading` keeps the button focusable and sets `aria-busy` and `aria-disabled`. It ignores clicks and stops a submit button from submitting.
+- The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
+- [`adire check contrast`](/docs/cli/check) checks each tone's label against its fill, in light and dark.
 
 Your part:
 
-- Write words that say what the button does, such as "Save the pattern", not "Click here". `children` is required, so a button always has a name.
-- Pass icons in `start` and `end` with `aria-hidden`, so a screen reader announces only the words.
-- For a button with only an icon, use [IconButton](/docs/base/icon-button), which requires a label.
+- Write a label that names the action, such as "Delete the pattern", not "OK". `children` is required, so a button always has a name.
+- Add `aria-hidden` to icons in `start` and `end`, so a screen reader reads only the label.
+- Use [IconButton](/docs/base/icon-button) for a button with an icon and no visible text.
 - Use `href` for anything that goes to another page, so the reader can open it in a new tab.
+- With `href`, `loading` sets only `aria-busy` and doesn't block clicks. If the reader must not leave while work runs, stop the navigation in your own handler.
 
 ### Keyboard
 
-The keys a button responds to come from the browser:
+These keys come from the browser:
 
-| Key              | What it does                                                                            |
-| ---------------- | --------------------------------------------------------------------------------------- |
-| <kbd>Tab</kbd>   | Moves focus to the button, then on to the next control.                                 |
-| <kbd>Enter</kbd> | Activates the button, or follows the link.                                              |
-| <kbd>Space</kbd> | Activates the button. A Button with `href` is a link, and links don't respond to Space. |
+| Key              | What it does                                                                    |
+| ---------------- | ------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the button. A `disabled` button is skipped.                      |
+| <kbd>Enter</kbd> | Runs the action, or follows the link when the button has `href`.                |
+| <kbd>Space</kbd> | Runs the action. A button with `href` is a link, and links don't respond to it. |
 
 ## Styling
 
-`className` adds your classes after Button's own, and yours win where they clash, so `px-8` replaces the size's padding:
+`className` adds your classes after Button's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `px-8` replaces the `md` size's `px-4`:
 
 ```tsx
 <Button className="px-8 tracking-wide uppercase">Start dyeing</Button>
 ```
 
-To change every button, target its slot in your `overrides.css`, which loads after Adire's CSS:
+To change every button, target `data-slot="button"` in your `overrides.css`. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file:
 
 ```css
 [data-slot="button"] {
@@ -295,21 +308,23 @@ To change every button, target its slot in your `overrides.css`, which loads aft
 }
 ```
 
-The button is your own file in `ui/base/button.tsx`, so you can also edit it directly.
+Button is your own file in `ui/base/button.tsx`, so you can also edit its variants and sizes there.
 
 ### Tokens it reads
 
-Change these in your theme, and every button follows. The table shows the `primary` tone; other tones read their own roles, such as `--danger` and `--on-danger`.
+Button reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone; the other tones read their own roles, such as `--danger`, `--on-danger` and `--danger-soft`. The [Token reference](/docs/theming/tokens) lists every token.
 
-| Token                            | Used for                                                                   |
-| -------------------------------- | -------------------------------------------------------------------------- |
-| `--accent`, `--accent-strong`    | The solid fill, and its hover                                              |
-| `--on-accent`                    | Words on the solid fill                                                    |
-| `--accent-soft`, `--accent-text` | The soft fill, and the words of the soft, outline, ghost and link variants |
-| `--shadow-cta`                   | The shadow under a solid primary button                                    |
-| `--border-focus`                 | The focus ring                                                             |
-| `--radius`                       | The corner every `radius` step is worked out from                          |
-| `--density`                      | The padding, and the gap between an icon and the words                     |
+| Token                                  | Used for                                                              |
+| -------------------------------------- | --------------------------------------------------------------------- |
+| `--accent`, `--accent-strong`          | The `solid` fill and its hover, and the `outline` border              |
+| `--on-accent`                          | The label on the `solid` fill                                         |
+| `--accent-soft`, `--accent-soft-hover` | The `soft` fill and its hover, and the hover of `outline` and `ghost` |
+| `--accent-text`                        | The label of the `soft`, `outline`, `ghost` and `link` variants       |
+| `--cta-shadow`                         | The shadow under a `solid` `primary` button                           |
+| `--border-focus`                       | The focus ring                                                        |
+| `--radius`                             | The corners at every `radius` step from `xs` to `3xl`                 |
+| `--type-root`, `--type-ratio`          | The label's text size at each `size`                                  |
+| `--density`                            | The height, padding and gap between the icon and the label            |
 
 ## Props
 
@@ -323,12 +338,15 @@ Change these in your theme, and every button follows. The table shows the `prima
 
 <Cards>
   <Card title="IconButton" href="/docs/base/icon-button">
-    A square button for one icon, with a required label.
+    A square button for one icon, with a required label for screen readers.
   </Card>
   <Card title="Link" href="/docs/base/link">
-    A link inside text, through the router you set with LinkProvider.
+    A link styled as text, for links inside a sentence.
   </Card>
-  <Card title="Forms" href="/docs/guides/forms">
-    Fields, labels and buttons together in a form.
+  <Card title="Connect your router" href="/docs/guides/connect-your-router">
+    Set your router once, so every Button with `href` navigates through it.
+  </Card>
+  <Card title="Build forms" href="/docs/guides/forms">
+    Fields, labels, errors and a submit button together in one form.
   </Card>
 </Cards>
