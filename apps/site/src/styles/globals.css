@@ -31,6 +31,14 @@
   }
 }
 
+/* Browsers break after a hyphen, which splits a token like --danger-soft into two
+   that read as different names; the site's inline code is short enough to stay whole. */
+@layer base {
+  :not(pre) > code {
+    white-space: nowrap;
+  }
+}
+
 /* The accent serif the landing page's headings use for one word (app/layout.tsx loads it). */
 @theme {
   --font-serif: var(--font-accent), Georgia, serif;
