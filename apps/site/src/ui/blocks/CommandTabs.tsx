@@ -25,8 +25,7 @@ export function CommandTabs({ command }: { command: string }) {
         value={selected}
         onValueChange={(value) => isPackageManager(value) && setSelected(value)}
         listClassName="gap-0.5 px-2 pt-2 sm:gap-1"
-        /* The design's filled tabs for a dark command panel, over Tabs' underline. */
-        className="[&_[role=tab]]:mb-0 [&_[role=tab]]:border-b-0 [&_[role=tab]]:px-3 [&_[role=tab]]:py-1.5 [&_[role=tab]]:font-normal [&_[role=tab]]:text-base-400 [&_[role=tab][aria-selected=true]]:bg-base-900 [&_[role=tab][aria-selected=true]]:text-base-50 [&_[role=tablist]]:border-b-0 [&>[data-slot=tabs-panel]]:p-0"
+        className="[&>[data-slot=tabs-panel]]:p-0"
         actions={<CopyButton text={commandFor(selected)} />}
         items={PACKAGE_MANAGERS.map((manager) => ({
           value: manager,

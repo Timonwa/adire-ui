@@ -181,7 +181,7 @@ export function CliSection() {
           onValueChange={setSelected}
           size="xs"
           listClassName="gap-1 border-base-800 px-3 pt-3"
-          className="[&_[role=tab]]:mb-0 [&_[role=tab]]:border-b-0 [&_[role=tab]]:px-3.5 [&_[role=tab]]:py-2 [&_[role=tab]]:font-mono [&_[role=tab]]:font-normal [&_[role=tab]]:text-base-400 [&_[role=tab][aria-selected=true]]:bg-base-900 [&_[role=tab][aria-selected=true]]:text-base-50 [&>[data-slot=tabs-panel]]:p-0"
+          className="[&>[data-slot=tabs-panel]]:p-0"
           items={DEMOS.map((demo) => ({
             value: demo.value,
             label: demo.value,

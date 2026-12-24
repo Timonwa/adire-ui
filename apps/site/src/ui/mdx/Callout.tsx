@@ -1,39 +1,36 @@
 import type { ReactNode } from "react";
 import { CircleAlert, Info, OctagonAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Alert, type AlertTone } from "@/ui/components/alert";
 
 export type CalloutType = "note" | "info" | "warning" | "danger";
 
-/* Each tone draws the design's warning callout in its own colors; a note is the plain
-   "Before you start" box, with no icon, its title a heading and its words muted. */
 const CALLOUTS: Record<
   CalloutType,
-  { tone: AlertTone; icon: ReactNode | false; className: string }
+  { icon: ReactNode; box: string; accent: string; text: string }
 > = {
   note: {
-    tone: "neutral",
-    icon: false,
-    className:
-      "border-border bg-surface-raised [&_[data-slot=alert-description]]:text-muted [&_[data-slot=alert-title]]:text-heading",
+    icon: null,
+    box: "border-border bg-surface-raised",
+    accent: "text-heading",
+    text: "text-muted",
   },
   info: {
-    tone: "info",
-    icon: <Info className="size-[18px]" />,
-    className:
-      "border-info-border bg-info-bg [&_[data-slot=alert-icon]]:text-info-text [&_[data-slot=alert-title]]:text-info-text",
+    icon: <Info />,
+    box: "border-info-border bg-info-bg",
+    accent: "text-info-text",
+    text: "text-text",
   },
   warning: {
-    tone: "warning",
-    icon: <CircleAlert className="size-[18px]" />,
-    className:
-      "border-warning-border bg-warning-bg [&_[data-slot=alert-icon]]:text-warning-text [&_[data-slot=alert-title]]:text-warning-text",
+    icon: <CircleAlert />,
+    box: "border-warning-border bg-warning-bg",
+    accent: "text-warning-text",
+    text: "text-text",
   },
   danger: {
-    tone: "danger",
-    icon: <OctagonAlert className="size-[18px]" />,
-    className:
-      "border-danger-border bg-danger-bg [&_[data-slot=alert-icon]]:text-danger-text [&_[data-slot=alert-title]]:text-danger-text",
+    icon: <OctagonAlert />,
+    box: "border-danger-border bg-danger-bg",
+    accent: "text-danger-text",
+    text: "text-text",
   },
 };
 
@@ -43,23 +40,36 @@ export interface CalloutProps {
   children?: ReactNode;
 }
 
-/** A note or warning set apart from the text, on Adire's Alert. */
+/** A note or warning written into a docs page, set apart from the text around it. */
 export function Callout({ type = "note", title, children }: CalloutProps) {
   const callout = CALLOUTS[type];
   return (
-    <Alert
-      tone={callout.tone}
-      title={title}
-      icon={callout.icon}
-      /* On the page from the start, so it announces nothing and never scrolls itself into view. */
-      live="off"
-      reveal={false}
+    <div
+      role="note"
       className={cn(
-        "not-prose gap-3 rounded-xl border p-5 text-sm [&_[data-slot=alert-body]]:gap-1 [&_[data-slot=alert-description]]:text-text [&_[data-slot=alert-icon]]:mt-0.5 [&_code]:font-mono [&_code]:text-text [&_p+p]:mt-2 [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-1.5",
-        callout.className,
+        "not-prose my-6 flex gap-3 rounded-xl border p-5 text-sm",
+        callout.box,
       )}
     >
-      {children}
-    </Alert>
+      {callout.icon && (
+        <span
+          aria-hidden="true"
+          className={cn("mt-0.5 shrink-0 [&_svg]:size-[18px]", callout.accent)}
+        >
+          {callout.icon}
+        </span>
+      )}
+      <div
+        className={cn(
+          "flex min-w-0 flex-col gap-1 [&_code]:font-mono [&_p+p]:mt-2 [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-1.5",
+          callout.text,
+        )}
+      >
+        {title && (
+          <p className={cn("font-semibold", callout.accent)}>{title}</p>
+        )}
+        {children}
+      </div>
+    </div>
   );
 }

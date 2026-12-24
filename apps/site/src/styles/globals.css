@@ -41,14 +41,3 @@
   background-image: radial-gradient(var(--color-border) 1px, transparent 1.4px);
   background-size: 20px 20px;
 }
-
-/* The design draws inline code as plain mono text in the text color, not Adire's chip. */
-@layer base {
-  :not(pre) > code {
-    background: none;
-    border: 0;
-    padding: 0;
-    font-size: 1em;
-    color: var(--color-text);
-  }
-}
