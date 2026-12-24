@@ -1,6 +1,6 @@
 {
   "name": "adire",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Set up Adire UI's themeable React components in any React app and install them as source you own: npx adire init, then npx adire add.",
   "keywords": [
     "adire",
