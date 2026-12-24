@@ -9,6 +9,8 @@ export interface StageProps {
 /** The stage every preview frame paints from its own page, the same as PreviewStage draws behind the frame. */
 export function Stage({ className, children }: StageProps) {
   return (
-    <div className={cn("bg-surface-raised min-h-dvh", className)}>{children}</div>
+    <div className={cn("bg-surface-raised min-h-dvh", className)}>
+      {children}
+    </div>
   );
 }
