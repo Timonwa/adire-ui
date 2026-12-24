@@ -7,7 +7,6 @@ import {
   applyWrites,
   configChange,
   describePlan,
-  toRegistryLocation,
 } from "./init.js";
 import { planInstall } from "./install.js";
 import {
@@ -18,7 +17,7 @@ import {
 } from "./package-manager.js";
 import type { Io } from "./prompt.js";
 import {
-  DEFAULT_REGISTRY,
+  chooseRegistry,
   RegistryError,
   fetchIndex,
   resolveItems,
@@ -84,12 +83,10 @@ async function add(options: AddOptions, io: Io): Promise<number> {
       "Adire isn't set up here yet. Run npx adire init first.",
     );
   }
-  const registry = toRegistryLocation(
-    options.registry ??
-      process.env.ADIRE_REGISTRY ??
-      existing.registry ??
-      DEFAULT_REGISTRY,
+  const registry = await chooseRegistry(
+    options.registry ?? process.env.ADIRE_REGISTRY ?? existing.registry,
     options.cwd,
+    (message) => io.log(message),
   );
   const index = await fetchIndex(registry);
   const items = await resolveItems(registry, options.items);

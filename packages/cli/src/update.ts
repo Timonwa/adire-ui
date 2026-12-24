@@ -7,13 +7,12 @@ import {
   applyWrites,
   configChange,
   describePlan,
-  toRegistryLocation,
 } from "./init.js";
 import { contentFor, planInstall, targetFor } from "./install.js";
 import type { InstallCommand } from "./package-manager.js";
 import type { Io } from "./prompt.js";
 import {
-  DEFAULT_REGISTRY,
+  chooseRegistry,
   type FetchedItem,
   RegistryError,
   fetchIndex,
@@ -62,12 +61,10 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
       "Adire isn't set up here yet. Run npx adire init first.",
     );
   }
-  const registry = toRegistryLocation(
-    options.registry ??
-      process.env.ADIRE_REGISTRY ??
-      existing.registry ??
-      DEFAULT_REGISTRY,
+  const registry = await chooseRegistry(
+    options.registry ?? process.env.ADIRE_REGISTRY ?? existing.registry,
     options.cwd,
+    (message) => io.log(message),
   );
   const version = (await fetchIndex(registry)).version ?? "unreleased";
   const names =

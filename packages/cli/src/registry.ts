@@ -1,9 +1,96 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-/* The release branch holds the latest release, so a merge to main reaches installs only once it's released. */
-export const DEFAULT_REGISTRY =
-  "https://raw.githubusercontent.com/Timonwa/adire-ui/release/packages/registry/r";
+const REPOSITORY = "Timonwa/adire-ui";
+const TAG_PREFIX = "adire-ui@";
+
+/** The registry as Adire's repository holds it at a branch or tag. */
+export function registryAt(ref: string): string {
+  return `https://raw.githubusercontent.com/${REPOSITORY}/${ref}/packages/registry/r`;
+}
+
+/** The highest x.y.z among `adire-ui@x.y.z` tag refs; prerelease and other tags are skipped. */
+export function newestRelease(refs: string[]): string | null {
+  let newest: number[] | null = null;
+  for (const ref of refs) {
+    const match = ref.match(/(?:^|\/)adire-ui@(\d+\.\d+\.\d+)$/);
+    if (!match?.[1]) continue;
+    const version = match[1].split(".").map(Number);
+    const step = version.findIndex((part, i) => part !== newest?.[i]);
+    if (
+      newest === null ||
+      (step !== -1 && (version[step] ?? 0) > (newest[step] ?? 0))
+    ) {
+      newest = version;
+    }
+  }
+  return newest ? newest.join(".") : null;
+}
+
+const TAGS_API = `https://api.github.com/repos/${REPOSITORY}/git/matching-refs/tags/${TAG_PREFIX}`;
+const OVERRIDE_HINT =
+  "Pass --registry or set ADIRE_REGISTRY to install from another copy of the registry.";
+
+/** The newest release's registry, read from GitHub's tag list; null before Adire's first release. */
+export async function latestRelease(): Promise<{
+  version: string;
+  registry: string;
+} | null> {
+  let response: Response;
+  try {
+    response = await fetch(TAGS_API, {
+      headers: { accept: "application/vnd.github+json" },
+    });
+  } catch {
+    throw new RegistryError(
+      `Couldn't reach GitHub to find Adire's latest release. ${OVERRIDE_HINT}`,
+    );
+  }
+  if (!response.ok) {
+    const reason =
+      response.status === 403 || response.status === 429
+        ? "GitHub's rate limit for this network was reached"
+        : `GitHub answered ${response.status}`;
+    throw new RegistryError(
+      `Couldn't find Adire's latest release: ${reason}. ${OVERRIDE_HINT}`,
+    );
+  }
+  const refs: unknown = await response.json();
+  const version = newestRelease(
+    Array.isArray(refs)
+      ? refs
+          .map((ref: unknown) => (isRecord(ref) ? ref.ref : undefined))
+          .filter((ref) => typeof ref === "string")
+      : [],
+  );
+  return version
+    ? { version, registry: registryAt(`${TAG_PREFIX}${version}`) }
+    : null;
+}
+
+let latest: ReturnType<typeof latestRelease> | undefined;
+
+/**
+ * The registry a command reads: the one it was given (--registry, ADIRE_REGISTRY or
+ * adire.json), else the newest release's tag, looked up once per run.
+ */
+export async function chooseRegistry(
+  given: string | undefined,
+  cwd: string,
+  notify?: (message: string) => void,
+): Promise<string> {
+  /* A folder is made absolute, so adire.json means the same from any directory. */
+  if (given !== undefined) return isUrl(given) ? given : resolve(cwd, given);
+  latest ??= latestRelease();
+  const release = await latest.catch((error: unknown) => {
+    latest = undefined;
+    throw error;
+  });
+  if (release) return release.registry;
+  /* Before the first release there's no tag to read, so main is the only registry there is. */
+  notify?.("Adire has no release yet, so this reads the registry from main.");
+  return registryAt("main");
+}
 
 /* Each namespace's folder under the registry base. */
 const NAMESPACES: Record<string, string> = {

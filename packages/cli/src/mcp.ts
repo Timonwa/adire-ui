@@ -4,11 +4,10 @@ import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
 import { findConfigRoot } from "./add.js";
 import { readConfig, type AdireConfig } from "./config.js";
-import { toRegistryLocation } from "./init.js";
 import { parseScopes } from "./contrast.js";
 import { rewriteImports, targetFor } from "./install.js";
 import {
-  DEFAULT_REGISTRY,
+  chooseRegistry,
   fetchDocs,
   fetchIndex,
   fetchItem,
@@ -152,14 +151,11 @@ interface Context {
 }
 
 /* Read on every call, so an install or theme change mid-session shows in the next answer. */
-function context(options: McpOptions): Context {
+async function context(options: McpOptions): Promise<Context> {
   const root = findConfigRoot(options.cwd);
   const config = root ? readConfig(root) : null;
-  const registry = toRegistryLocation(
-    options.registry ??
-      process.env.ADIRE_REGISTRY ??
-      config?.registry ??
-      DEFAULT_REGISTRY,
+  const registry = await chooseRegistry(
+    options.registry ?? process.env.ADIRE_REGISTRY ?? config?.registry,
     root ?? options.cwd,
   );
   return { registry, root, config };
@@ -446,7 +442,7 @@ export async function handleMessage(
       }
       const args = (request.params?.arguments ?? {}) as Record<string, unknown>;
       try {
-        const result = await handler(context(options), args);
+        const result = await handler(await context(options), args);
         return reply({
           content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
         });

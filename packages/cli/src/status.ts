@@ -2,11 +2,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
 import { findConfigRoot } from "./add.js";
 import { type AdireConfig, readConfig } from "./config.js";
-import { toRegistryLocation } from "./init.js";
 import { contentFor, targetFor } from "./install.js";
 import type { Io } from "./prompt.js";
 import {
-  DEFAULT_REGISTRY,
+  chooseRegistry,
   type FetchedItem,
   RegistryError,
   fetchIndex,
@@ -53,19 +52,17 @@ export function compareItem(
   return files;
 }
 
-async function load(options: StatusOptions) {
+async function load(options: StatusOptions, io: Io) {
   const root = findConfigRoot(options.cwd);
   const config = root ? readConfig(root) : null;
   if (!root || !config)
     throw new StatusError(
       "Adire isn't set up here yet. Run npx adire init first.",
     );
-  const registry = toRegistryLocation(
-    options.registry ??
-      process.env.ADIRE_REGISTRY ??
-      config.registry ??
-      DEFAULT_REGISTRY,
+  const registry = await chooseRegistry(
+    options.registry ?? process.env.ADIRE_REGISTRY ?? config.registry,
     options.cwd,
+    (message) => io.log(message),
   );
   return { root, config, registry };
 }
@@ -85,7 +82,7 @@ async function guard(io: Io, run: () => Promise<number>): Promise<number> {
 /** Lists installed items with their version, and whether they match the registry's current files. */
 export function runList(options: StatusOptions, io: Io): Promise<number> {
   return guard(io, async () => {
-    const { root, config, registry } = await load(options);
+    const { root, config, registry } = await load(options, io);
     const names = Object.keys(config.installed);
     if (names.length === 0) {
       io.log(
@@ -153,7 +150,7 @@ export function runList(options: StatusOptions, io: Io): Promise<number> {
 /** Shows, file by file, how the installed copies differ from the registry's current version. */
 export function runDiff(options: StatusOptions, io: Io): Promise<number> {
   return guard(io, async () => {
-    const { root, config, registry } = await load(options);
+    const { root, config, registry } = await load(options, io);
     const names = options.items?.length
       ? options.items
       : Object.keys(config.installed);
