@@ -1,13 +1,13 @@
 ---
 title: "DataTable"
-description: "Rows of data in a real table, with sorting, selection, paging, a search and filter toolbar, and loading and empty states."
+description: "Shows rows of records in a real `<table>`, with paging built in, sorting and selection that report to your code, and an optional search and filter toolbar."
 ---
 
 ```tsx preview
 import { DataTable } from "@/ui/components/data-table";
 import { columns, patterns } from "./patterns";
 
-export default function PatternsTable() {
+export default function PatternTable() {
   return (
     <DataTable
       caption="Patterns for sale"
@@ -25,29 +25,15 @@ export default function PatternsTable() {
 
 ## Usage
 
-Import DataTable and the type for its columns from your `ui` folder:
+Import DataTable, and the `DataColumn` type for your columns, from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
 
 ```tsx
 import { DataTable, type DataColumn } from "@/ui/components/data-table";
 ```
 
-Describe each column once, then pass the columns and your rows. A column says what its header reads and what each cell shows, and `rowKey` gives each row a stable id:
+Describe each column with an `id`, a `header` and a `cell` function that returns what the cell shows. Then pass DataTable the columns, the rows, a `rowKey` that returns each row's unique id and a `caption` that names the table:
 
 ```tsx
-type Pattern = {
-  id: string;
-  name: string;
-  dyer: string;
-  market: "Abeokuta" | "Ibadan" | "Lagos";
-  price: number;
-};
-
-const naira = new Intl.NumberFormat("en-NG", {
-  style: "currency",
-  currency: "NGN",
-  maximumFractionDigits: 0,
-});
-
 const columns: DataColumn<Pattern>[] = [
   {
     id: "name",
@@ -55,12 +41,10 @@ const columns: DataColumn<Pattern>[] = [
     cell: (pattern) => pattern.name,
     rowHeader: true,
   },
-  { id: "dyer", header: "Dyer", cell: (pattern) => pattern.dyer },
-  { id: "market", header: "Market", cell: (pattern) => pattern.market },
   {
     id: "price",
     header: "Price",
-    cell: (pattern) => naira.format(pattern.price),
+    cell: (pattern) => formatPrice(pattern.price),
     align: "end",
   },
 ];
@@ -73,93 +57,51 @@ const columns: DataColumn<Pattern>[] = [
 />;
 ```
 
-`cell` returns what a cell shows, already formatted. `align: "end"` lines numbers up at the end of the cell. `rowHeader: true` makes that column's cell name its row for screen readers, so mark the column that identifies the row, such as a name.
+The caption is required, because it's the table's name for screen readers. It stays hidden unless you set `showCaption`, since most tables already sit under a visible heading. `rowHeader: true` makes a column's cells name their rows, so a screen reader can say which row a cell is in.
 
-`caption` is required. It's the table's name for screen readers, and stays hidden unless you set `showCaption`.
-
-The examples on this page import these `columns` and `patterns`, with the `Pattern` type, from a `patterns` file beside them.
+DataTable shows 10 rows a page and adds the page controls under the table. It never sorts, filters or selects the rows by itself: it reports what the reader asked for, and your code changes `rows`.
 
 ## When to use it
 
-- **DataTable** shows rows a reader compares across the same columns: orders, members, invoices.
-- **[DataGrid](/docs/components/data-grid)** shows the same rows as cards, for items a reader scans by picture or title.
-- **[Pagination](/docs/components/pagination)** on its own pages a list you lay out yourself. DataTable already includes its paging, toolbar and footer, so don't build them around it.
+Use DataTable for records the reader compares across the same columns, such as orders, invoices or users. For anything else, use one of these:
+
+- **[DataGrid](/docs/components/data-grid)** shows the same kind of rows as cards, for records with an image or that read better as a block than as a line.
+- **[Pagination](/docs/components/pagination)** gives the page controls alone, for a list you lay out yourself.
+- **[useListControls](/docs/utilities/use-list-controls)** gives the search, filter, sort and paging state alone, for a list you build without DataTable.
 
 ## Examples
 
-### Keep values on one line
+### Sort the rows
 
-Text in a cell wraps, so a long value never pushes the table sideways. Set `nowrap` on a column whose values must stay whole, such as names, dates and amounts. Here each dyer's name stays on one line while the notes wrap:
-
-```tsx preview
-import { DataTable, type DataColumn } from "@/ui/components/data-table";
-import { columns, patterns, type Pattern } from "./patterns";
-
-const withNotes: DataColumn<Pattern>[] = [
-  ...columns
-    .filter((column) => column.id !== "price")
-    .map((column) =>
-      column.id === "dyer" ? { ...column, nowrap: true } : column,
-    ),
-  {
-    id: "note",
-    header: "Note",
-    cell: (pattern) =>
-      `Collect it from the ${pattern.market} stall any morning before market day.`,
-  },
-];
-
-export default function NoWrap() {
-  return (
-    <div className="w-full max-w-xl">
-      <DataTable
-        caption="Patterns for sale"
-        columns={withNotes}
-        rows={patterns}
-        rowKey={(pattern) => pattern.id}
-      />
-    </div>
-  );
-}
-```
-
-### Sort rows
-
-Mark a column `sortable: true` and its header becomes a button. DataTable doesn't sort the rows itself. It calls `onSortChange` with the column and direction, and you pass the rows back sorted, from your own code or your server. Each click moves through ascending, descending, then unsorted, so the reader can get back to the original order.
+`sortable: true` on a column makes its header a button. A click calls `onSortChange` with the next sort: ascending, then descending, then `undefined` to clear it. Keep the sort in state, pass it back as `sort` and sort the rows in your code:
 
 ```tsx preview
 import { useState } from "react";
-import {
-  DataTable,
-  type DataColumn,
-  type DataTableSort,
-} from "@/ui/components/data-table";
-import { columns, patterns, type Pattern } from "./patterns";
+import { DataTable, type DataTableSort } from "@/ui/components/data-table";
+import { columns, patterns } from "./patterns";
 
-const sortableColumns: DataColumn<Pattern>[] = columns.map((column) =>
-  column.id === "market" ? column : { ...column, sortable: true },
+const sortableColumns = columns.map((column) =>
+  column.id === "name" || column.id === "price"
+    ? { ...column, sortable: true }
+    : column,
 );
 
-function sortPatterns(rows: Pattern[], sort: DataTableSort | undefined) {
-  if (!sort) return rows;
-  const factor = sort.direction === "asc" ? 1 : -1;
-  return [...rows].sort((a, b) => {
-    if (sort.columnId === "price") return (a.price - b.price) * factor;
-    if (sort.columnId === "dyer") return a.dyer.localeCompare(b.dyer) * factor;
-    return a.name.localeCompare(b.name) * factor;
-  });
-}
+export default function SortTheRows() {
+  const [sort, setSort] = useState<DataTableSort>();
+  const rows = sort
+    ? [...patterns].sort((a, b) => {
+        const order = sort.direction === "asc" ? 1 : -1;
+        return sort.columnId === "price"
+          ? (a.price - b.price) * order
+          : a.name.localeCompare(b.name) * order;
+      })
+    : patterns;
 
-export default function Sorting() {
-  const [sort, setSort] = useState<DataTableSort | undefined>({
-    columnId: "price",
-    direction: "desc",
-  });
   return (
     <DataTable
       caption="Patterns for sale"
       columns={sortableColumns}
-      rows={sortPatterns(patterns, sort)}
+      rows={rows}
       rowKey={(pattern) => pattern.id}
       sort={sort}
       onSortChange={setSort}
@@ -168,36 +110,66 @@ export default function Sorting() {
 }
 ```
 
+When your server pages the rows, send the sort with the request instead, so the whole list is sorted and not only the page on screen.
+
 ### Select rows
 
-Pass `selectedIds`, `onSelectionChange` and `rowLabel` together to add a checkbox to each row, and one in the header that selects them all. `rowLabel` names each checkbox, such as "Select Olokun", so a screen reader can tell them apart.
+`selectedIds` adds a checkbox to each row and one in the header that selects every row on the page. `onSelectionChange` reports the new list of ids, from `rowKey`, for you to store. `rowLabel` is required with selection and names each row's checkbox:
 
 ```tsx preview
 import { useState } from "react";
 import { DataTable } from "@/ui/components/data-table";
 import { columns, patterns } from "./patterns";
 
-export default function Selection() {
-  const [selectedIds, setSelectedIds] = useState<string[]>(["2"]);
+export default function SelectRows() {
+  const [selected, setSelected] = useState<string[]>([]);
+
   return (
     <DataTable
       caption="Patterns for sale"
       columns={columns}
       rows={patterns}
       rowKey={(pattern) => pattern.id}
-      selectedIds={selectedIds}
-      onSelectionChange={setSelectedIds}
+      selectedIds={selected}
+      onSelectionChange={setSelected}
       rowLabel={(pattern) => `Select ${pattern.name}`}
     />
   );
 }
 ```
 
-`disableSelection` returns the reason a row can't be selected, or nothing when it can. That row keeps its checkbox, disabled and named with the reason, and select all skips it.
+### Stop some rows from being selected
 
-### Act on a row
+`disableSelection` returns why a row can't be selected, or `undefined` when it can. The row keeps its checkbox, disabled, with the reason in its name and in a [Tooltip](/docs/components/tooltip), and the header checkbox skips it:
 
-`rowActions` adds a column of controls at the end of each row. DataTable adds the column and its hidden header, and you choose the controls. Keep the visible words short. Name each control after its row in `aria-label`, such as "Edit Olokun", so a screen reader doesn't hear a list of identical "Edit" buttons.
+```tsx preview
+import { useState } from "react";
+import { DataTable } from "@/ui/components/data-table";
+import { columns, patterns } from "./patterns";
+
+export default function SomeRowsLocked() {
+  const [selected, setSelected] = useState<string[]>([]);
+
+  return (
+    <DataTable
+      caption="Patterns for sale"
+      columns={columns}
+      rows={patterns}
+      rowKey={(pattern) => pattern.id}
+      selectedIds={selected}
+      onSelectionChange={setSelected}
+      rowLabel={(pattern) => `Select ${pattern.name}`}
+      disableSelection={(pattern) =>
+        pattern.stock === 0 ? "Out of stock" : undefined
+      }
+    />
+  );
+}
+```
+
+### Add actions to each row
+
+`rowActions` returns the controls for one row, and DataTable puts them in a column at the end with a hidden header that `rowActionsLabel` names. Name each control after its row, so a screen reader doesn't hear "Edit" on every row:
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
@@ -212,28 +184,23 @@ export default function RowActions() {
       rows={patterns}
       rowKey={(pattern) => pattern.id}
       rowActions={(pattern) => (
-        <>
-          <Button size="xs" variant="soft" aria-label={`Edit ${pattern.name}`}>
-            Edit
-          </Button>
-          <Button
-            size="xs"
-            variant="ghost"
-            tone="danger"
-            aria-label={`Remove ${pattern.name}`}
-          >
-            Remove
-          </Button>
-        </>
+        <Button
+          size="sm"
+          variant="ghost"
+          tone="neutral"
+          aria-label={`Edit ${pattern.name}`}
+        >
+          Edit
+        </Button>
       )}
     />
   );
 }
 ```
 
-### Open a page from a row
+### Open a page from each row
 
-`rowHref` makes each row open a page. The row's header cell holds a real link that covers the whole row. Opening it in a new tab and copying the link both work. Controls from `rowActions` stay clickable on their own.
+`rowHref` returns the address each row opens. The cell in the `rowHeader` column holds a real link stretched across the row, so a click anywhere on the row follows it, and ⌘-click, middle-click and copying the link work as on any link. Controls in `rowActions` or a checkbox sit above it, so clicking one doesn't follow the link.
 
 ```tsx preview
 import { DataTable } from "@/ui/components/data-table";
@@ -246,151 +213,15 @@ export default function RowLinks() {
       columns={columns}
       rows={patterns}
       rowKey={(pattern) => pattern.id}
-      rowHref={(pattern) => `#pattern-${pattern.id}`}
+      rowHref={(pattern) => `#${pattern.id}`}
     />
   );
 }
 ```
 
-### Search and filter rows
+### Change the rows per page
 
-Pass `list`, the result of `useListControls`, and the table adds a toolbar and paging. The toolbar holds a search box, one button for filters and sort, and chips for the filters in use. All of them read and write the same list state. Read `list.params` (`search`, `filters`, `sortBy`, `sortOrder`, `page` and `limit`) to fetch or filter your rows. Here the reader can search by pattern and filter by market:
-
-```tsx preview
-import { DataTable } from "@/ui/components/data-table";
-import {
-  getFilterValues,
-  useListControls,
-} from "@/ui/components/list-controls-shared";
-import { columns, patterns } from "./patterns";
-
-const MARKETS = [
-  { value: "Abeokuta", label: "Abeokuta" },
-  { value: "Ibadan", label: "Ibadan" },
-  { value: "Lagos", label: "Lagos" },
-];
-
-export default function SearchAndFilter() {
-  const list = useListControls({
-    search: { label: "Search patterns", placeholder: "Search by pattern" },
-    filters: [
-      { key: "market", label: "Market", options: MARKETS, multiple: true },
-    ],
-    sortOptions: [
-      { value: "name", label: "Pattern" },
-      { value: "price", label: "Price" },
-    ],
-    defaultSortBy: "name",
-    pageSize: 4,
-  });
-
-  // Stands in for your fetch: your server would filter, sort and page the rows.
-  const { search, filters, sortBy, sortOrder, page, limit } = list.params;
-  const markets = getFilterValues(filters, "market");
-  const matched = patterns.filter(
-    (pattern) =>
-      pattern.name.toLowerCase().includes(search.toLowerCase()) &&
-      (markets.length === 0 || markets.includes(pattern.market)),
-  );
-  const factor = sortOrder === "asc" ? 1 : -1;
-  const sorted = matched.sort((a, b) =>
-    sortBy === "price"
-      ? (a.price - b.price) * factor
-      : a.name.localeCompare(b.name) * factor,
-  );
-
-  return (
-    <DataTable
-      list={list}
-      title="Patterns"
-      caption="Patterns for sale"
-      columns={columns}
-      rows={sorted.slice((page - 1) * limit, page * limit)}
-      totalRows={matched.length}
-      rowKey={(pattern) => pattern.id}
-    />
-  );
-}
-```
-
-`useListControls` is in `@/ui/components/list-controls-shared`, which installs with DataTable. Pass `false` to `toolbar`, `chips` or `footer` to leave that part out.
-
-### Choose the toolbar's controls
-
-To choose which controls show and in what order, pass `toolbar` a `DataTableToolbar` holding the parts you want. Here the market filter gets its own button, and sort stays behind a Sort button:
-
-```tsx preview
-import {
-  DataTable,
-  DataTableFilter,
-  DataTableSearch,
-  DataTableSortMenu,
-  DataTableToolbar,
-} from "@/ui/components/data-table";
-import {
-  getFilterValues,
-  useListControls,
-} from "@/ui/components/list-controls-shared";
-import { columns, patterns } from "./patterns";
-
-const MARKETS = [
-  { value: "Abeokuta", label: "Abeokuta" },
-  { value: "Ibadan", label: "Ibadan" },
-  { value: "Lagos", label: "Lagos" },
-];
-
-export default function YourOwnToolbar() {
-  const list = useListControls({
-    search: { label: "Search patterns", placeholder: "Search by pattern" },
-    filters: [
-      { key: "market", label: "Market", options: MARKETS, multiple: true },
-    ],
-    sortOptions: [
-      { value: "name", label: "Pattern" },
-      { value: "price", label: "Price" },
-    ],
-    defaultSortBy: "name",
-    pageSize: 4,
-  });
-
-  // Stands in for your fetch: your server would filter, sort and page the rows.
-  const { search, filters, sortBy, sortOrder, page, limit } = list.params;
-  const markets = getFilterValues(filters, "market");
-  const matched = patterns.filter(
-    (pattern) =>
-      pattern.name.toLowerCase().includes(search.toLowerCase()) &&
-      (markets.length === 0 || markets.includes(pattern.market)),
-  );
-  const factor = sortOrder === "asc" ? 1 : -1;
-  const sorted = matched.sort((a, b) =>
-    sortBy === "price"
-      ? (a.price - b.price) * factor
-      : a.name.localeCompare(b.name) * factor,
-  );
-
-  return (
-    <DataTable
-      list={list}
-      caption="Patterns for sale"
-      columns={columns}
-      rows={sorted.slice((page - 1) * limit, page * limit)}
-      totalRows={matched.length}
-      rowKey={(pattern) => pattern.id}
-      toolbar={
-        <DataTableToolbar list={list} title="Patterns">
-          <DataTableSearch list={list} />
-          <DataTableFilter list={list} filter="market" />
-          <DataTableSortMenu list={list} />
-        </DataTableToolbar>
-      }
-    />
-  );
-}
-```
-
-### Set how many rows a page shows
-
-The table pages its rows, 10 to a page, with a line saying which rows show and controls to move between pages. `rowsPerPage` changes how many a page holds, and `rowsPerPageOptions` adds a control that lets the reader choose. Changing it returns to page one.
+`rowsPerPage` sets how many rows a page shows. `rowsPerPageOptions` adds a control under the table for the reader to choose, and a new choice goes back to page one.
 
 ```tsx preview
 import { DataTable } from "@/ui/components/data-table";
@@ -403,8 +234,8 @@ export default function RowsPerPage() {
       columns={columns}
       rows={patterns}
       rowKey={(pattern) => pattern.id}
-      rowsPerPage={2}
-      rowsPerPageOptions={[2, 4, 6]}
+      rowsPerPage={5}
+      rowsPerPageOptions={[5, 10]}
     />
   );
 }
@@ -412,27 +243,28 @@ export default function RowsPerPage() {
 
 ### Page on your server
 
-When your server pages the data, pass only the current page's rows, with `page`, `totalRows` and `onPageChange`. The table stops splitting the rows itself and reports the page the reader asks for:
+When your server pages the list, pass `page` and only that page's rows, and DataTable stops slicing. `totalRows` gives the count for the page numbers, and `onPageChange` reports the page the reader asked for, for you to fetch. When your API returns no count, pass `hasNextPage` instead of `totalRows`, and the controls show only Previous and Next.
 
 ```tsx preview
 import { useState } from "react";
 import { DataTable } from "@/ui/components/data-table";
 import { columns, patterns } from "./patterns";
 
-const ROWS_PER_PAGE = 2;
+const PAGE_SIZE = 4;
 
-export default function ServerPaged() {
+export default function ServerPaging() {
   const [page, setPage] = useState(1);
-  // Stands in for your server, which returns one page of rows.
-  const rows = patterns.slice((page - 1) * ROWS_PER_PAGE, page * ROWS_PER_PAGE);
+  // Stands in for a request that returns one page of rows.
+  const rows = patterns.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
   return (
     <DataTable
       caption="Patterns for sale"
       columns={columns}
       rows={rows}
       rowKey={(pattern) => pattern.id}
+      rowsPerPage={PAGE_SIZE}
       page={page}
-      rowsPerPage={ROWS_PER_PAGE}
       totalRows={patterns.length}
       onPageChange={setPage}
     />
@@ -440,54 +272,43 @@ export default function ServerPaged() {
 }
 ```
 
-If your API reports whether another page exists but not a total, pass `hasNextPage` instead of `totalRows`. The table shows Previous and Next without page numbers.
+### Show totals in a footer
 
-### Show that rows are loading
-
-`loading` shows a spinner in place of the rows, for the first fetch, when there's nothing to show yet. For a later fetch, such as a page change or a new filter, set `busy` instead. It keeps the current rows on screen, dimmed and inert, so the table doesn't flash empty.
+A column's `footer` returns its footer cell, given every row you passed. DataTable puts the footer cells in a `<tfoot>`, so a screen reader reads them as the table's footer and not as another record.
 
 ```tsx preview
 import { DataTable } from "@/ui/components/data-table";
-import { columns } from "./patterns";
+import { columns, naira, patterns } from "./patterns";
 
-export default function Loading() {
+const rows = patterns.slice(0, 4);
+
+const columnsWithTotals = columns.map((column) =>
+  column.id === "name"
+    ? { ...column, footer: () => "Total" }
+    : column.id === "price"
+      ? {
+          ...column,
+          footer: () =>
+            naira.format(rows.reduce((sum, pattern) => sum + pattern.price, 0)),
+        }
+      : column,
+);
+
+export default function Totals() {
   return (
     <DataTable
-      caption="Patterns for sale"
-      columns={columns}
-      rows={[]}
+      caption="Patterns in this order"
+      columns={columnsWithTotals}
+      rows={rows}
       rowKey={(pattern) => pattern.id}
-      loading
     />
   );
 }
 ```
 
-### Show a message when there are no rows
+### Set the density
 
-With no rows, the table shows an empty state instead of an empty table. `emptyLabel` and `emptyDescriptionLabel` change its words, and `empty` replaces the whole panel with your own.
-
-```tsx preview
-import { DataTable } from "@/ui/components/data-table";
-import { columns } from "./patterns";
-
-export default function Empty() {
-  return (
-    <DataTable
-      caption="Patterns for sale"
-      columns={columns}
-      rows={[]}
-      rowKey={(pattern) => pattern.id}
-      emptyLabel="No patterns for sale"
-      emptyDescriptionLabel="Patterns appear here once a dyer lists one."
-    />
-  );
-}
-```
-
-### Fit more rows on screen
-
-`size` sets the cell padding and text size, from `xs` to `3xl`. A smaller size fits more rows on screen. The example shows `xs`, `md` (the default) and `xl`, each named in its visible caption:
+`size` sets the cell padding and text size together, from `xs` to `3xl`, and defaults to `md`. A smaller size fits more rows on screen.
 
 ```tsx preview
 import { DataTable } from "@/ui/components/data-table";
@@ -495,19 +316,18 @@ import { columns, patterns } from "./patterns";
 
 const SIZES = ["xs", "md", "xl"] as const;
 
-export default function Sizes() {
+export default function Density() {
   return (
     <div className="grid w-full gap-8">
       {SIZES.map((size) => (
         <DataTable
           key={size}
-          caption={`Size ${size}`}
+          caption={`Patterns at size ${size}`}
           showCaption
-          columns={columns}
-          rows={patterns.slice(0, 2)}
-          rowKey={(pattern) => pattern.id}
           size={size}
-          rowsPerPage={2}
+          columns={columns}
+          rows={patterns.slice(0, 3)}
+          rowKey={(pattern) => pattern.id}
         />
       ))}
     </div>
@@ -515,9 +335,9 @@ export default function Sizes() {
 }
 ```
 
-### Choose which lines it draws
+### Choose which rules show
 
-`borders` sets the lines between cells: `none`, `rows` (the default) or `all`. The header keeps its line at every setting.
+`borders` sets the lines the table draws: `none`, `rows` between rows (the default), or `all` around every cell. With `all`, the table's corners follow `radius`, worked out from your [style](/docs/theming/styles)'s `--radius`.
 
 ```tsx preview
 import { DataTable } from "@/ui/components/data-table";
@@ -531,13 +351,12 @@ export default function Borders() {
       {BORDERS.map((borders) => (
         <DataTable
           key={borders}
-          caption={`Borders ${borders}`}
+          caption={`Borders set to ${borders}`}
           showCaption
-          columns={columns}
-          rows={patterns.slice(0, 2)}
-          rowKey={(pattern) => pattern.id}
           borders={borders}
-          rowsPerPage={2}
+          columns={columns}
+          rows={patterns.slice(0, 3)}
+          rowKey={(pattern) => pattern.id}
         />
       ))}
     </div>
@@ -547,7 +366,7 @@ export default function Borders() {
 
 ### Keep the header in view
 
-`stickyHeader` keeps the header row in view while the rows scroll. It needs `maxHeight`, which sets how tall the table grows before its rows scroll inside it:
+`stickyHeader` keeps the header row in place while the rows scroll. It needs `maxHeight`, which caps the table's height and scrolls the rows inside it, because the header sticks to the table's own scroll box:
 
 ```tsx preview
 import { DataTable } from "@/ui/components/data-table";
@@ -560,59 +379,259 @@ export default function StickyHeader() {
       columns={columns}
       rows={patterns}
       rowKey={(pattern) => pattern.id}
+      rowsPerPage={12}
       stickyHeader
-      maxHeight="12rem"
+      maxHeight="16rem"
     />
   );
 }
 ```
 
-### Fit a narrow screen
+### Hold the column widths
 
-A table wider than its container scrolls sideways inside its own area, which a keyboard can reach and scroll. `width` fixes a column's width, such as `"10rem"`. When every column has one, the table never shrinks below their total, so cells don't overlap on a phone:
+By default the browser sizes the columns to the page on screen, so they can shift as the reader pages. A `width` on any column switches the table to a fixed layout, so the columns hold still. `nowrap` keeps a column's values on one line, for dates, codes and amounts; text in every other column wraps.
 
 ```tsx preview
-import { DataTable, type DataColumn } from "@/ui/components/data-table";
-import { columns, patterns, type Pattern } from "./patterns";
+import { DataTable } from "@/ui/components/data-table";
+import { columns, patterns } from "./patterns";
 
-const wideColumns: DataColumn<Pattern>[] = columns.map((column) => ({
+const WIDTHS: Record<string, string> = {
+  name: "35%",
+  dyer: "30%",
+  market: "15%",
+  price: "20%",
+};
+
+const fixedColumns = columns.map((column) => ({
   ...column,
-  width: "10rem",
+  width: WIDTHS[column.id],
+  nowrap: column.id === "price",
 }));
 
-export default function NarrowScreen() {
+export default function ColumnWidths() {
   return (
-    <div className="w-full max-w-96">
+    <DataTable
+      caption="Patterns for sale"
+      columns={fixedColumns}
+      rows={patterns}
+      rowKey={(pattern) => pattern.id}
+      rowsPerPage={4}
+    />
+  );
+}
+```
+
+### Show loading and busy states
+
+`loading` replaces the table with a [LoadingState](/docs/components/loading-state), for the first fetch when there are no rows to show. `busy` is for a fetch that replaces rows already on screen, such as a new page or filter: the rows stay, dimmed and inert, so the table doesn't flicker, and `busyLabel` is announced.
+
+```tsx preview
+import { DataTable } from "@/ui/components/data-table";
+import { columns, patterns } from "./patterns";
+
+export default function LoadingAndBusy() {
+  return (
+    <div className="grid w-full gap-8">
       <DataTable
-        caption="Patterns for sale"
-        columns={wideColumns}
-        rows={patterns}
+        caption="Patterns loading"
+        columns={columns}
+        rows={[]}
         rowKey={(pattern) => pattern.id}
+        loading
+        loadingLabel="Loading patterns"
+      />
+      <DataTable
+        caption="Patterns updating"
+        columns={columns}
+        rows={patterns.slice(0, 4)}
+        rowKey={(pattern) => pattern.id}
+        busy
+        busyLabel="Updating patterns"
       />
     </div>
   );
 }
 ```
 
-### Read right to left
+### Hold the table's shape while it loads
 
-Inside `dir="rtl"`, the columns run from right to left and `align: "end"` puts the prices at the left edge. The paging arrows point the other way. Set `dir` on your page's `<html>`, or on any element around the table.
+`DataTableSkeleton` draws the table's shape in placeholder bars, with the same widths and density as the table, so nothing moves when the rows arrive. Use it as a `<Suspense>` fallback or for a first fetch, passing it the same `columns` and `size` as the table. It only needs `columns` to know how many there are; the `width` and `align` from the table's own columns are what make it line up exactly. It's hidden from screen readers, so mark the area as loading yourself, such as with `aria-busy`:
 
-The line saying which rows show is English, so a right-to-left page passes its own words through `rangeLabel`. This example leaves it out with `false`:
+```tsx preview
+import { DataTableSkeleton } from "@/ui/components/data-table";
+import { columns } from "./patterns";
+
+export default function Skeleton() {
+  return (
+    <div aria-busy="true" className="w-full">
+      <DataTableSkeleton columns={columns} rows={4} />
+    </div>
+  );
+}
+```
+
+### Write your own empty state
+
+With no rows, DataTable shows an [EmptyState](/docs/components/empty-state) in place of the table. `emptyLabel` and `emptyDescriptionLabel` change its words, and `empty` replaces it with your own content:
 
 ```tsx preview
 import { DataTable } from "@/ui/components/data-table";
-import { columns, patterns } from "./patterns";
+import { columns } from "./patterns";
+
+export default function Empty() {
+  return (
+    <DataTable
+      caption="Patterns for sale"
+      columns={columns}
+      rows={[]}
+      rowKey={(pattern) => pattern.id}
+      emptyLabel="No patterns yet"
+      emptyDescriptionLabel="Patterns show here once a dyer lists one."
+    />
+  );
+}
+```
+
+### Add search, filters and sort
+
+`list` takes the state from [useListControls](/docs/utilities/use-list-controls) and draws a toolbar above the table: a title, a search box, and one menu for the filters and sort. Applied filters show as removable chips, a search that matches nothing offers a way to clear it, and the result count is announced. DataTable's sort and paging run through the same state.
+
+The list still doesn't filter the rows itself. `list.params` holds the search, filters, sort and page for your fetch, and you pass the rows it returns with `totalRows`. Here `queryPatterns` stands in for that fetch. `titleAs` sets the title's heading level to fit your page.
+
+```tsx preview
+import { DataTable } from "@/ui/components/data-table";
+import { useListControls } from "@/ui/components/list-controls-shared";
+import { columns, queryPatterns } from "./patterns";
+
+const MARKETS = [
+  { value: "Abeokuta", label: "Abeokuta" },
+  { value: "Ibadan", label: "Ibadan" },
+  { value: "Lagos", label: "Lagos" },
+];
+
+export default function SearchAndFilter() {
+  const list = useListControls({
+    search: { label: "Search patterns", placeholder: "Search by name" },
+    filters: [
+      { key: "market", label: "Market", options: MARKETS, multiple: true },
+    ],
+    sortOptions: [
+      { value: "name", label: "Name" },
+      { value: "price", label: "Price" },
+    ],
+    defaultSortBy: "name",
+    pageSize: 5,
+  });
+  const { rows, totalRows } = queryPatterns(list.params);
+
+  return (
+    <DataTable
+      list={list}
+      title="Patterns"
+      titleAs="h4"
+      caption="Patterns for sale"
+      columns={columns}
+      rows={rows}
+      totalRows={totalRows}
+      rowKey={(pattern) => pattern.id}
+    />
+  );
+}
+```
+
+`useListControls` keeps its state itself by default. To keep it in the address bar instead, pass your router's state as its second argument, as the [useListControls](/docs/utilities/use-list-controls) page shows.
+
+### Build your own toolbar
+
+`toolbar` replaces the default toolbar. Pass a `DataTableToolbar` holding the parts you want, in your order: `DataTableSearch`, `DataTableFilter` for one filter on its own button, `DataTableFilterMenu` for every filter in one menu, and `DataTableSortMenu`. Each part reads the same `list`. `false` removes the toolbar, and `chips` and `footer` take a replacement or `false` the same way.
+
+```tsx preview
+import {
+  DataTable,
+  DataTableFilter,
+  DataTableSearch,
+  DataTableSortMenu,
+  DataTableToolbar,
+} from "@/ui/components/data-table";
+import { useListControls } from "@/ui/components/list-controls-shared";
+import { columns, queryPatterns } from "./patterns";
+
+const MARKETS = [
+  { value: "Abeokuta", label: "Abeokuta" },
+  { value: "Ibadan", label: "Ibadan" },
+  { value: "Lagos", label: "Lagos" },
+];
+
+export default function OwnToolbar() {
+  const list = useListControls({
+    search: { label: "Search patterns", placeholder: "Search by name" },
+    filters: [
+      { key: "market", label: "Market", options: MARKETS, multiple: true },
+    ],
+    sortOptions: [
+      { value: "name", label: "Name" },
+      { value: "price", label: "Price" },
+    ],
+    defaultSortBy: "name",
+    pageSize: 5,
+  });
+  const { rows, totalRows } = queryPatterns(list.params);
+
+  return (
+    <DataTable
+      list={list}
+      toolbar={
+        <DataTableToolbar list={list}>
+          <DataTableSearch list={list} />
+          <DataTableFilter list={list} filter="market" />
+          <DataTableSortMenu list={list} />
+        </DataTableToolbar>
+      }
+      caption="Patterns for sale"
+      columns={columns}
+      rows={rows}
+      totalRows={totalRows}
+      rowKey={(pattern) => pattern.id}
+    />
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the first column sits at the right, columns with `align: "end"` line up at the left, and the page controls move to the left end of the bar. This example uses Arabic headers and values ("Pattern", "Dyer" and "Price", with "Moon and stars", "Stitched waves" and "Folded squares", and the caption "Patterns for sale"), with `lang="ar"` so screen readers pronounce them in Arabic. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
+
+```tsx preview
+import { DataTable, type DataColumn } from "@/ui/components/data-table";
+import { naira } from "./patterns";
+
+type Row = { id: string; name: string; dyer: string; price: number };
+
+const rows: Row[] = [
+  { id: "1", name: "قمر ونجوم", dyer: "آدا لوفليس", price: 24000 },
+  { id: "2", name: "أمواج مخيطة", dyer: "غريس هوبر", price: 18500 },
+  { id: "3", name: "مربعات مطوية", dyer: "كاثرين جونسون", price: 12000 },
+];
+
+const columns: DataColumn<Row>[] = [
+  { id: "name", header: "النقش", cell: (row) => row.name, rowHeader: true },
+  { id: "dyer", header: "الصباغ", cell: (row) => row.dyer },
+  {
+    id: "price",
+    header: "السعر",
+    cell: (row) => naira.format(row.price),
+    align: "end",
+  },
+];
 
 export default function RightToLeft() {
   return (
-    <div dir="rtl" className="w-full">
+    <div dir="rtl" lang="ar" className="w-full">
       <DataTable
-        caption="Patterns for sale"
+        caption="النقوش المعروضة للبيع"
         columns={columns}
-        rows={patterns}
-        rowKey={(pattern) => pattern.id}
-        rowsPerPage={4}
+        rows={rows}
+        rowKey={(row) => row.id}
         rangeLabel={false}
       />
     </div>
@@ -622,74 +641,100 @@ export default function RightToLeft() {
 
 ## Accessibility
 
-DataTable handles these for you:
+DataTable handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders a real `<table>`, with each header cell tied to its column, so a screen reader says which column a cell is in.
-- `caption` names the table, and the scrolling area around it, whether the caption shows or not.
-- The sorted column's header carries `aria-sort`, so its direction isn't shown by an icon alone.
-- When rows are selected, the number selected is announced. Moving between pages, searching and filtering are announced too.
-- While `busy`, the rows can't be clicked or focused, so a reader can't act on data that's being replaced.
-- The scrolling area takes keyboard focus, so a keyboard can reach columns off screen.
+- It renders a real `<table>` with a `<caption>`, header cells scoped to their column, and row headers scoped to their row, so a screen reader can say which column and row a cell is in.
+- The table sits in a scrolling region named after the caption, which takes keyboard focus, so a keyboard user can scroll to columns that overflow.
+- A sortable header is a button, and only the sorted column carries `aria-sort`.
+- The header checkbox shows a mixed state when some rows are selected, and a status message announces how many rows are selected.
+- A row that can't be selected keeps a disabled checkbox with the reason in its name.
+- The actions column has a hidden header, named with `rowActionsLabel`.
+- A row link's focus ring outlines the whole row, and a row focused under a sticky header scrolls clear of it.
+- With `busy`, the rows can't be clicked or focused, and the new page's range is announced when it arrives.
+- With `list`, the number of results is announced after a search, filter or page change, without moving focus.
 
 Your part:
 
-- Write a `caption` that says what the rows are, such as "Patterns for sale".
-- Mark the column that names each row with `rowHeader: true`.
-- Name each row's controls and checkbox after the row, through `rowLabel` and the controls you pass to `rowActions`.
-- Don't show meaning by color alone in a cell. Write the word, as the Market column does.
+- Write a `caption` that says what the rows are, such as "Orders this week".
+- Set `rowHeader: true` on the column that names each row.
+- Write a `rowLabel` that names each row, such as "Select order 1042".
+- Name each control in `rowActions` after its row.
+- Return formatted text from `cell`, such as a price with its currency, and don't show meaning by color alone.
 
 ### Keyboard
 
-Every control in the table is a native button, checkbox or link, so the browser's keys apply:
+These keys work on the table's parts:
 
-| Key                       | What it does                                                                                                   |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| <kbd>Tab</kbd>            | Moves through the toolbar, the scrolling area, the sort buttons, checkboxes, row controls and paging controls. |
-| <kbd>Enter</kbd>          | Sorts by a column from its header, follows a row link, or activates a button.                                  |
-| <kbd>Space</kbd>          | Toggles a checkbox, or activates a button.                                                                     |
-| <kbd>←</kbd> <kbd>→</kbd> | Scrolls the table sideways when the scrolling area has focus.                                                  |
+| Key              | What it does                                                                                                |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves through the scrolling region, then each sort button, checkbox, row link, row action and page control. |
+| <kbd>Enter</kbd> | Sorts by a focused header, follows a focused row link, or presses a focused page control.                   |
+| <kbd>Space</kbd> | Sorts by a focused header, or ticks a focused checkbox.                                                     |
+| Arrow keys       | Scroll the table when the scrolling region has focus.                                                       |
 
 ## Styling
 
-`className` styles the frame around the table and its paging bar, so a background or shadow covers both. `tableClassName` styles the `<table>` alone:
+`className` styles the box that holds the table and its paging bar, so a background or border there covers both. `tableClassName` styles the `<table>` alone. Both are merged with [`cn`](/docs/utilities/cn), so your classes win where they clash:
 
 ```tsx
 <DataTable
+  className="shadow-sm"
+  tableClassName="tabular-nums"
   caption="Patterns for sale"
   columns={columns}
   rows={patterns}
   rowKey={(pattern) => pattern.id}
-  className="shadow-md"
-  tableClassName="tabular-nums"
 />
 ```
 
-To change every table, target its slots in your `overrides.css`, which loads after Adire's CSS:
+To change every table, target its parts in your `overrides.css`. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. These are DataTable's slots:
+
+| Slot                     | Element                                                   |
+| ------------------------ | --------------------------------------------------------- |
+| `data-table-container`   | The box holding the toolbar, chips and table, with `list` |
+| `data-table-frame`       | The box holding the table and its paging bar              |
+| `data-table`             | The `<table>`                                             |
+| `data-table-caption`     | The `<caption>`                                           |
+| `data-table-header`      | The `<thead>`                                             |
+| `data-table-head`        | Each column header cell                                   |
+| `data-table-sort`        | The sort button in a sortable header                      |
+| `data-table-body`        | The `<tbody>`                                             |
+| `data-table-row`         | Each body row                                             |
+| `data-table-cell`        | Each body cell                                            |
+| `data-table-row-actions` | The box holding a row's actions                           |
+| `data-table-footer`      | The `<tfoot>`                                             |
+| `data-table-toolbar`     | The toolbar, with `list`                                  |
+| `data-table-skeleton`    | `DataTableSkeleton`'s outer box                           |
+
+For example, to set the header row's text in small capitals:
 
 ```css
 [data-slot="data-table-head"] {
-  text-transform: uppercase;
+  font-variant-caps: all-small-caps;
 }
 ```
 
-The table and each of its parts carry a `data-slot`: `data-table-frame` around everything, `data-table` on the `<table>`, then `data-table-header`, `data-table-head`, `data-table-body`, `data-table-row` and `data-table-cell`. The table is your own file in `ui/components/data-table.tsx`, so you can also edit it directly.
+DataTable is your own file in `ui/components/data-table.tsx`, so you can also edit it directly.
 
 ### Tokens it reads
 
-Change these in your theme, and every table follows:
+DataTable reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
 
-| Token             | Used for                                                  |
-| ----------------- | --------------------------------------------------------- |
-| `--border`        | The lines between rows                                    |
-| `--border-strong` | The outer edge and the line under the header              |
-| `--bg-inset`      | The filled header and footer                              |
-| `--bg-subtle`     | Striped rows                                              |
-| `--neutral-soft`  | A row under the pointer                                   |
-| `--accent-soft`   | A selected row                                            |
-| `--muted`         | The visible caption                                       |
-| `--border-focus`  | The focus ring around the scrolling area and its controls |
-| `--radius`        | The corner every `radius` step is worked out from         |
-| `--density`       | Cell padding                                              |
+| Token                         | Used for                                                            |
+| ----------------------------- | ------------------------------------------------------------------- |
+| `--border`, `--border-strong` | The rules between rows and cells, and the header and outer rules    |
+| `--bg`                        | The sticky header's background                                      |
+| `--bg-subtle`                 | The stripe on every other row, with `striped`                       |
+| `--bg-inset`                  | The header and footer fills, with `headerFilled` and `footerFilled` |
+| `--neutral-soft`              | A row's hover                                                       |
+| `--accent-soft`               | A selected row                                                      |
+| `--text`, `--muted`           | Header and cell text, and the visible caption                       |
+| `--subtle`                    | The sort arrows                                                     |
+| `--nav-item-hover`            | A sort button's hover                                               |
+| `--border-focus`              | The focus ring on the scrolling region, sort buttons and row links  |
+| `--radius`                    | The outer corners, at every `radius` step                           |
+| `--type-root`, `--type-ratio` | The text size at each `size`                                        |
+| `--density`                   | The cell padding at each `size`                                     |
 
 ## Props
 
@@ -703,13 +748,15 @@ Change these in your theme, and every table follows:
 
 <Cards>
   <Card title="DataGrid" href="/docs/components/data-grid">
-    The same rows shown as cards.
+    The same rows as cards, with the same paging.
+  </Card>
+  <Card title="useListControls" href="/docs/utilities/use-list-controls">
+    The search, filter, sort and paging state behind a list's toolbar.
   </Card>
   <Card title="Pagination" href="/docs/components/pagination">
-    Page controls for a list you lay out yourself.
+    The page controls on their own, for a list you lay out yourself.
   </Card>
-  <Card title="Tables" href="/docs/guides/tables">
-    Connecting a table to your data: fetching, sorting and paging on your
-    server.
+  <Card title="Show data in a table" href="/docs/guides/tables">
+    Choosing and connecting a table to your data.
   </Card>
 </Cards>
