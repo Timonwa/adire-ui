@@ -34,7 +34,7 @@ export { defaultPreset, shufflePreset } from "./builder-preset.utils";
 export { cn } from "@/lib/utils/cn";
 export { checkThemeContrast, type ContrastFailure } from "./contrast.utils";
 export { formatStarCount } from "./github.utils";
-export { getNavSection } from "./nav.utils";
+export { getNavSection, getSidebar } from "./nav.utils";
 export {
   clampNumber,
   formatNumberWithLocale,

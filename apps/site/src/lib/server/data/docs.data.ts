@@ -6,6 +6,7 @@ import { parse as parseYaml } from "yaml";
 import { compileMdx } from "@/lib/server/utils/mdx.utils";
 import { listThemes } from "@/lib/server/data/themes.data";
 import type { DocsGroup, DocsLink, DocsNav, Heading } from "@/lib/types";
+import { getSidebar } from "@/lib/utils/nav.utils";
 
 export type { Heading };
 
@@ -359,7 +360,7 @@ export function getPagePlace(href: string): PagePlace {
           },
         ],
       }
-    : getDocsNav();
+    : getSidebar(getDocsNav(), href);
   const order: {
     link: DocsLink;
     group: DocsGroup | null;
