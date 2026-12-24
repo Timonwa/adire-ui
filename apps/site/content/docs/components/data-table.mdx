@@ -9,10 +9,9 @@ description: "Rows of data in a real table, with sorting, selection, paging, a s
 
 ## Usage
 
-Import DataTable and the type for its columns from your `ui` folder, with Badge for the status column:
+Import DataTable and the type for its columns from your `ui` folder:
 
 ```tsx
-import { Badge } from "@/ui/base/badge";
 import { DataTable, type DataColumn } from "@/ui/components/data-table";
 ```
 
@@ -44,7 +43,7 @@ const columns: DataColumn<Palette>[] = [
   {
     id: "status",
     header: "Status",
-    cell: (palette) => <Badge>{palette.status}</Badge>,
+    cell: (palette) => palette.status,
   },
 ];
 
@@ -464,7 +463,7 @@ import { columns, palettes } from "./palettes";
 
 export default function LoadingAndEmpty() {
   return (
-    <div className="grid gap-8">
+    <div className="grid w-full gap-8">
       <DataTable
         caption="Loading"
         showCaption
@@ -526,7 +525,7 @@ const withTotals: DataColumn<Palette>[] = columns.map((column) => ({
 
 export default function Looks() {
   return (
-    <div className="grid gap-8">
+    <div className="grid w-full gap-8">
       <DataTable
         caption="Size xs, no borders"
         showCaption
@@ -637,7 +636,7 @@ Your part:
 - Write a `caption` that says what the rows are, such as "Recent palettes".
 - Mark the column that names each row with `rowHeader: true`.
 - Name each row's controls and checkbox after the row, through `rowLabel` and the controls you pass to `rowActions`.
-- Don't show meaning by color alone in a cell. Pair a colored badge with its word, as the Status column does.
+- Don't show meaning by color alone in a cell. Write the word, as the Status column does.
 
 ### Keyboard
 

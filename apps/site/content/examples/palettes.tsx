@@ -1,4 +1,3 @@
-import { Badge } from "@/ui/base/badge";
 import type { DataColumn } from "@/ui/components/data-table";
 
 export type Palette = {
@@ -57,6 +56,6 @@ export const columns: DataColumn<Palette>[] = [
   {
     id: "status",
     header: "Status",
-    cell: (palette) => <Badge>{palette.status}</Badge>,
+    cell: (palette) => palette.status,
   },
 ];
