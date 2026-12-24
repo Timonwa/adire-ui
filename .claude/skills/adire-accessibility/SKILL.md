@@ -1,6 +1,9 @@
 ---
 name: adire-accessibility
 description: How Adire builds accessible components to WCAG 2.2 AA. Native elements first, accessible names and descriptions, keyboard patterns, focus moving in and back, Escape layering, visible focus, target size, reduced motion, contrast and forced colors, live regions, form errors, right-to-left, and how Axe, keyboard play tests and adire check verify it. Use when building or reviewing a component's markup, keyboard or focus behavior, an announcement, or a color token.
+# Hidden from npx skills: these teach maintainers, not apps that use Adire.
+metadata:
+  internal: "true"
 ---
 
 # Accessible components

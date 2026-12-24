@@ -8,6 +8,7 @@
     "first-component",
     "install-and-update",
     "ai-tools",
-    "mcp-server"
+    "mcp-server",
+    "agent-skill"
   ]
 }

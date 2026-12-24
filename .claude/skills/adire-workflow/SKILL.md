@@ -1,6 +1,9 @@
 ---
 name: adire-workflow
 description: Take an Adire change from a branch to a merged pull request, with its changeset. Use when starting work, adding a changeset, grouping and committing changes, or opening and merging a pull request.
+# Hidden from npx skills: these teach maintainers, not apps that use Adire.
+metadata:
+  internal: "true"
 ---
 
 # From branch to merge

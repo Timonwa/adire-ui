@@ -2544,6 +2544,30 @@
           "type": "registry:file"
         }
       ]
+    },
+    {
+      "name": "skill",
+      "type": "registry:file",
+      "title": "Agent skill",
+      "description": "Teaches an AI coding tool to build with Adire: components and their props first, then theme tokens, never raw colors; installing, styling and accessibility. Install it with npx adire skill, which asks which tools to set it up for.",
+      "files": [
+        {
+          "path": "skills/adire/SKILL.md",
+          "type": "registry:file"
+        },
+        {
+          "path": "skills/adire/references/components.md",
+          "type": "registry:file"
+        },
+        {
+          "path": "skills/adire/references/styling.md",
+          "type": "registry:file"
+        },
+        {
+          "path": "skills/adire/references/accessibility.md",
+          "type": "registry:file"
+        }
+      ]
     }
   ]
 }

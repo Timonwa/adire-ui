@@ -11,6 +11,7 @@ import { runDiff, runList } from "./status.js";
 import { runTheme } from "./theme.js";
 import { runUpdate } from "./update.js";
 import { runMcp } from "./mcp.js";
+import { runSkill } from "./skill.js";
 import { createTerminalIo, type Io } from "./prompt.js";
 import { version } from "./version.js";
 
@@ -33,12 +34,13 @@ Usage:
                             check your themes: every variable declared, contrast at WCAG AA
   npx adire mcp             serve Adire's components, props and tokens to AI coding
                             tools, as an MCP server over stdio
+  npx adire skill           install or update Adire's agent skill for AI coding tools
 
 For maintainers:
   npx adire build [manifest] [--output r]
                             build the registry files from a manifest (default registry.json)
 
-Options for init, add and update:
+Options for init, add, update and skill:
   --theme <name>       init: the theme to install (default: default)
   --preset <code>      init: write your own theme from a theme builder preset
   --name <name>        init: the name for that theme's file (default: custom)
@@ -190,6 +192,20 @@ export async function runCli(
         ? { registry: values.registry }
         : {}),
     });
+    return { code, output: "" };
+  }
+  if (command === "skill") {
+    const code = await runSkill(
+      {
+        cwd: process.cwd(),
+        ...(typeof values.registry === "string"
+          ? { registry: values.registry }
+          : {}),
+        yes: values.yes === true,
+        dryRun: values["dry-run"] === true,
+      },
+      io,
+    );
     return { code, output: "" };
   }
   if (command === "add") {

@@ -88,7 +88,9 @@ Links and images go through your own router and image component, so Adire fits a
 
 The website serves an llms.txt file, and every docs page can be copied as Markdown or opened in an AI chat with one click.
 
-Adire's MCP server, `npx adire mcp`, gives an AI coding tool the components, each prop with its allowed values and default, the examples, and your theme's tokens, read from the same registry the CLI installs from. `adire init` sets it up for Claude Code, Cursor and VS Code when the project uses them.
+Adire's MCP server, `npx adire mcp`, gives an AI coding tool the components, each prop with its allowed values and default, the examples, and your theme's tokens, read from the same registry the CLI installs from.
+
+Adire's agent skill teaches an AI coding tool to build with Adire: components and their props first, then the theme's tokens, never raw colors. Install it with `npx adire skill` or `npx skills add Timonwa/adire-ui`. `adire init` offers both the server and the skill, and adds each only when you say yes.
 
 Because sizes, tones and parts are fixed words, an AI coding tool has a clear vocabulary to follow instead of inventing its own styles.
 

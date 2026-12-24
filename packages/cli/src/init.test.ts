@@ -47,6 +47,7 @@ function makeRegistry(): string {
     "src/base/button.tsx": `/* kept */\nimport { cn } from "@/lib/utils/cn";\nexport const Button = () => null;\n`,
     "src/lib/cn.ts": "export const cn = () => '';\n",
     "src/base/theme-script.tsx": "export const ThemeScript = () => null;\n",
+    "skills/adire/SKILL.md": `---\nname: adire\n---\nimport { Button } from "@/ui/base/button";\n`,
     "package.json": JSON.stringify({ version: "0.3.0" }),
     "registry.json": JSON.stringify({
       name: "adire",
@@ -96,6 +97,13 @@ function makeRegistry(): string {
           description: "A button.",
           registryDependencies: ["@adire/cn"],
           files: [{ path: "src/base/button.tsx", type: "registry:ui" }],
+        },
+        {
+          name: "skill",
+          type: "registry:file",
+          title: "Agent skill",
+          description: "Teaches AI tools Adire.",
+          files: [{ path: "skills/adire/SKILL.md", type: "registry:file" }],
         },
       ],
     }),
@@ -207,22 +215,61 @@ describe("runInit", () => {
     expect(existsSync(join(app, "src/app/adire/themes/river.css"))).toBe(false);
   });
 
-  it("adds Adire's MCP server for the AI tools the project uses, and suggests it otherwise", async () => {
-    const app = nextApp({ ".vscode/settings.json": "{}" });
+  it("with --yes, sets Adire up but adds neither the MCP server nor the agent skill", async () => {
+    const app = nextApp({ ".vscode/settings.json": "{}", "CLAUDE.md": "" });
     const { io, logs } = makeIo();
     expect(await runInit({ cwd: app, registry, yes: true }, io)).toBe(0);
-    expect(JSON.parse(read(app, ".vscode/mcp.json"))).toEqual({
+    expect(existsSync(join(app, ".vscode/mcp.json"))).toBe(false);
+    expect(existsSync(join(app, ".mcp.json"))).toBe(false);
+    expect(existsSync(join(app, ".claude/skills"))).toBe(false);
+    expect(logs.at(-1)).toContain("npx adire skill");
+    expect(logs.at(-1)).toContain("npx -y adire mcp");
+  });
+
+  it("asks before adding the MCP server and the agent skill, and adds only what the user says yes to", async () => {
+    /* Answers in order: make the changes, add the MCP server, install the skill. */
+    const ask = (answers: boolean[]) => {
+      const questions: string[] = [];
+      const io: Io = {
+        interactive: true,
+        log: () => {},
+        select: async (question, choices) => {
+          questions.push(question);
+          return choices[0]!.value;
+        },
+        confirm: async (question) => {
+          questions.push(question);
+          return answers.shift() ?? false;
+        },
+      };
+      return { io, questions };
+    };
+
+    const mcpOnly = nextApp({ ".vscode/settings.json": "{}" });
+    const first = ask([true, true, false]);
+    expect(await runInit({ cwd: mcpOnly, registry }, first.io)).toBe(0);
+    expect(first.questions).toEqual([
+      "Make these changes?",
+      expect.stringContaining("Add Adire's MCP server to VS Code"),
+      expect.stringContaining("Install Adire's agent skill"),
+    ]);
+    expect(JSON.parse(read(mcpOnly, ".vscode/mcp.json"))).toEqual({
       servers: {
         adire: { type: "stdio", command: "npx", args: ["-y", "adire", "mcp"] },
       },
     });
-    expect(logs.at(-1)).toContain("MCP server is set up for VS Code");
+    expect(existsSync(join(mcpOnly, ".claude/skills"))).toBe(false);
 
-    const plain = nextApp();
-    const quiet = makeIo();
-    await runInit({ cwd: plain, registry, yes: true }, quiet.io);
-    expect(existsSync(join(plain, ".mcp.json"))).toBe(false);
-    expect(quiet.logs.at(-1)).toContain("npx -y adire mcp");
+    const skillOnly = nextApp({ ".vscode/settings.json": "{}" });
+    const second = ask([true, false, true]);
+    expect(await runInit({ cwd: skillOnly, registry }, second.io)).toBe(0);
+    expect(second.questions.at(-1)).toBe(
+      "Where should Adire's agent skill go?",
+    );
+    expect(existsSync(join(skillOnly, ".vscode/mcp.json"))).toBe(false);
+    expect(read(skillOnly, ".claude/skills/adire/SKILL.md")).toContain(
+      'from "@/ui/base/button"',
+    );
   });
 
   it("rejects a theme that doesn't exist", async () => {

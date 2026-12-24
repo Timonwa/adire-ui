@@ -1,6 +1,9 @@
 ---
 name: adire-theme
 description: Add or change an Adire theme or design token, keeping every theme block and check in step. Use when editing packages/registry/styles/ or packages/registry/themes/ (which build packages/registry/src/css/themes/), adding a role or tone, changing a ramp or seed, or adding a theme.
+# Hidden from npx skills: these teach maintainers, not apps that use Adire.
+metadata:
+  internal: "true"
 ---
 
 # Add or change a theme or token

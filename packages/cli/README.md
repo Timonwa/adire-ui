@@ -34,7 +34,9 @@ Every command that changes files lists the changes first and asks once. Without 
 
 ### `adire init`
 
-Sets Adire up in the project. It installs Adire's stylesheets and the default theme, or writes your own theme from a theme builder preset with `--preset`. A preset's theme is installed even when a color pair falls short of WCAG AA; `init` lists those pairs as a warning, for you to fix in the theme file. It puts the dark-mode script where it runs before the page paints, adds one import to your stylesheet, and writes `adire.json`. When the project uses Claude Code, Cursor or VS Code, it adds Adire's MCP server to that tool's project file too, keeping the servers already there. Run it again and it adds only what's missing.
+Sets Adire up in the project. It installs Adire's stylesheets and the default theme, or writes your own theme from a theme builder preset with `--preset`. A preset's theme is installed even when a color pair falls short of WCAG AA; `init` lists those pairs as a warning, for you to fix in the theme file. It puts the dark-mode script where it runs before the page paints, adds one import to your stylesheet, and writes `adire.json`. Run it again and it adds only what's missing.
+
+After setup, in a terminal, it asks two more questions, each answered on its own. The first adds Adire's MCP server to the project file of each AI tool the project uses: `.mcp.json` for Claude Code, `.cursor/mcp.json` for Cursor and `.vscode/mcp.json` for VS Code, keeping the servers already there. The second installs Adire's agent skill, as `adire skill` does. With `--yes`, or without a terminal, it adds neither and prints the commands to run later.
 
 ### `adire add <items...>`
 
@@ -104,25 +106,41 @@ In VS Code's `.vscode/mcp.json`:
 }
 ```
 
+### `adire skill`
+
+Installs Adire's agent skill, which teaches an AI coding tool to build with Adire: components and their props first, then the theme's tokens, never raw colors; and how to install, style and keep it accessible. It asks where the skill goes, offering first the folders the project's tools read, and then asks before writing:
+
+- **`.claude/skills/adire/`**, read by Claude Code, Cursor and GitHub Copilot.
+- **`.agents/skills/adire/`**, read by Codex, Gemini CLI, OpenCode, Cursor and GitHub Copilot.
+- **Both.**
+
+The code samples in it use the import aliases in your `adire.json`. Run it again to update the skill. With `--yes`, it installs where the project's tools read without asking. In a monorepo, it installs at the workspace root, where AI tools open the project.
+
+The skill also installs with the `skills` CLI, which sets it up for each AI tool it finds:
+
+```bash
+npx skills add Timonwa/adire-ui
+```
+
 ### `adire build [manifest]`
 
 For people working on Adire itself. Builds the registry files from a manifest, `registry.json` by default, into `r/`, and records the version of the nearest `package.json` in the registry's index.
 
 ## Options
 
-| Option                  | Commands                                                          | Effect                                                                                                                                                                                                         |
-| ----------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--theme <name>`        | `init`                                                            | The theme Adire ships to install, such as `ember`. Without it, `default`.                                                                                                                                      |
-| `--preset <code>`       | `init`                                                            | Writes your own theme from a theme builder preset code, and makes it active.                                                                                                                                   |
-| `--name <name>`         | `init`                                                            | The name for that theme's file, `adire/themes/<name>.css`. Without it, `custom`.                                                                                                                               |
-| `--only <parts>`        | `init`                                                            | With `--preset`, applies only `style`, `colors` or `fonts` to your active theme file.                                                                                                                          |
-| `-y`, `--yes`           | `init`, `add`, `update`, `remove`, `theme`                        | Applies the changes without asking.                                                                                                                                                                            |
-| `--dry-run`             | `init`, `add`, `update`, `remove`, `theme`                        | Lists the changes and writes nothing.                                                                                                                                                                          |
-| `--overwrite`           | `init`, `add`, `update`                                           | Replaces files that differ from Adire's current version instead of keeping or merging your edits, and deletes files an item no longer ships even when you've edited them, unless something still imports them. |
-| `--registry <location>` | `init`, `add`, `update`, `remove`, `theme`, `list`, `diff`, `mcp` | Reads items from another copy of Adire's registry, such as a local build or a fork: a URL, or a folder on disk.                                                                                                |
-| `-o`, `--output <dir>`  | `build`                                                           | Writes the registry files to this folder instead of `r/`.                                                                                                                                                      |
-| `-h`, `--help`          | any                                                               | Shows the help.                                                                                                                                                                                                |
-| `-v`, `--version`       | any                                                               | Shows the CLI's version.                                                                                                                                                                                       |
+| Option                  | Commands                                                                   | Effect                                                                                                                                                                                                         |
+| ----------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--theme <name>`        | `init`                                                                     | The theme Adire ships to install, such as `ember`. Without it, `default`.                                                                                                                                      |
+| `--preset <code>`       | `init`                                                                     | Writes your own theme from a theme builder preset code, and makes it active.                                                                                                                                   |
+| `--name <name>`         | `init`                                                                     | The name for that theme's file, `adire/themes/<name>.css`. Without it, `custom`.                                                                                                                               |
+| `--only <parts>`        | `init`                                                                     | With `--preset`, applies only `style`, `colors` or `fonts` to your active theme file.                                                                                                                          |
+| `-y`, `--yes`           | `init`, `add`, `update`, `remove`, `theme`, `skill`                        | Applies the changes without asking.                                                                                                                                                                            |
+| `--dry-run`             | `init`, `add`, `update`, `remove`, `theme`, `skill`                        | Lists the changes and writes nothing.                                                                                                                                                                          |
+| `--overwrite`           | `init`, `add`, `update`                                                    | Replaces files that differ from Adire's current version instead of keeping or merging your edits, and deletes files an item no longer ships even when you've edited them, unless something still imports them. |
+| `--registry <location>` | `init`, `add`, `update`, `remove`, `theme`, `list`, `diff`, `mcp`, `skill` | Reads items from another copy of Adire's registry, such as a local build or a fork: a URL, or a folder on disk.                                                                                                |
+| `-o`, `--output <dir>`  | `build`                                                                    | Writes the registry files to this folder instead of `r/`.                                                                                                                                                      |
+| `-h`, `--help`          | any                                                                        | Shows the help.                                                                                                                                                                                                |
+| `-v`, `--version`       | any                                                                        | Shows the CLI's version.                                                                                                                                                                                       |
 
 ## Registry and environment
 
@@ -168,7 +186,7 @@ In a single app with an `@/*` alias pointing at `src/`, `init` and `add` write:
 - **`src/ui/base/`** and **`src/ui/components/`**: the components, imported as `@/ui/base/...` and `@/ui/components/...`.
 - **`src/lib/utils/`**: helpers such as `cn`, imported as `@/lib/utils/...`.
 - **One line in your stylesheet**, after Tailwind's import: `@import "./adire/index.css";`.
-- **Adire's MCP server** in `.mcp.json`, `.cursor/mcp.json` or `.vscode/mcp.json`, for each of Claude Code, Cursor and VS Code the project already uses. A file with comments is left for you to edit, and `init` says what to add.
+- **Adire's MCP server and agent skill**, only when you say yes to each: the server in `.mcp.json`, `.cursor/mcp.json` or `.vscode/mcp.json`, and the skill in `.claude/skills/adire/` or `.agents/skills/adire/`. An MCP file with comments is left for you to edit, and `init` says what to add.
 
 This is the `adire.json` that `init` and `add button` wrote in a Vite app, from the default registry:
 
