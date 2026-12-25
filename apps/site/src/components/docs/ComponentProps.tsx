@@ -14,25 +14,32 @@ export function ComponentProps({
   title,
   props,
   elements,
+  takesOtherProps,
 }: {
   title: string;
   props: PropDoc[];
   elements: string[];
+  /** False when the table lists every prop the component takes, so the lead doesn't promise an element's. */
+  takesOtherProps: boolean;
 }) {
   if (props.length === 0) return null;
   const { element, isLink } = getPropsElement(props, elements);
   return (
     <>
-      <p>
-        {title} also takes every prop of{" "}
-        {element ? <code>{`<${element}>`}</code> : "the element it renders"}
-        {isLink && (
-          <>
-            , or of <code>{"<a>"}</code> when it has an <code>href</code>
-          </>
-        )}
-        , including <code>ref</code>.
-      </p>
+      {takesOtherProps ? (
+        <p>
+          {title} also takes every prop of{" "}
+          {element ? <code>{`<${element}>`}</code> : "the element it renders"}
+          {isLink && (
+            <>
+              , or of <code>{"<a>"}</code> when it has an <code>href</code>
+            </>
+          )}
+          , including <code>ref</code>.
+        </p>
+      ) : (
+        <p>{title} takes these props:</p>
+      )}
       <DocsTable className="min-w-[44rem]">
         <DocsTableHead>
           <tr>

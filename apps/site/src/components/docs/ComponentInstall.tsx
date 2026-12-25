@@ -4,7 +4,8 @@ import type { InstallDetails } from "@/lib/server/data/component-pages.data";
 
 export interface ComponentInstallProps {
   title: string;
-  name: string;
+  /** The name `npx adire add` takes, such as "@adire-firebase/data-table". */
+  item: string;
   install: InstallDetails;
 }
 
@@ -18,10 +19,10 @@ function joinWithAnd(parts: ReactNode[]): ReactNode {
   ));
 }
 
-/** What `adire add <name>` brings with it, and the command for each package manager. */
+/** What `adire add <item>` brings with it, and the command for each package manager. */
 export function ComponentInstall({
   title,
-  name,
+  item,
   install,
 }: ComponentInstallProps) {
   const helpers = install.helpers.map((helper, index) => (
@@ -51,7 +52,7 @@ export function ComponentInstall({
         </p>
       )}
       <div className="not-prose mt-4" data-pagefind-ignore>
-        <CommandTabs command={`add ${name}`} />
+        <CommandTabs command={`add ${item}`} />
       </div>
     </>
   );

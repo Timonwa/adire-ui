@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getExports,
+  getFileExports,
   getProps,
   getRootElements,
   getSlots,
@@ -115,10 +116,19 @@ describe("slots read from the markup", () => {
     expect(buttonSlot?.element).toBe("Link or <button>");
   });
 
+  it("reads a slot set in a createElement props object, with its comment", () => {
+    const link = COMPONENTS.find((entry) => entry.name === "link");
+    if (!link) throw new Error("registry.json has no link item.");
+    const linkSlot = getSlots(link).find((slot) => slot.slot === "link");
+    expect(linkSlot?.description).not.toBe("");
+    /* The element is chosen at runtime, so none is guessed. */
+    expect(linkSlot?.element).toBe("");
+  });
+
   it("reads the files a component re-exports parts from", () => {
     expect(slots.has("data-table-toolbar")).toBe(true);
-    /* A slot from a file DataTable only imports, and doesn't re-export, stays out. */
-    expect(slots.has("page-bar")).toBe(false);
+    /* A *-shared file's parts render inside the component, so its slots count too. */
+    expect(slots.has("page-bar")).toBe(true);
   });
 });
 
@@ -168,5 +178,46 @@ describe("export definitions read from the source", () => {
 
   it("gives a component no definition, since its props table has one", () => {
     expect(shapes.get("Button")).toBeNull();
+  });
+});
+
+describe("an item named for its concept", () => {
+  it("reads the props of the component its file exports", () => {
+    const toast = COMPONENTS.find((entry) => entry.name === "toast");
+    if (!toast) throw new Error("registry.json has no toast item.");
+    const names = getProps(toast).map((prop) => prop.name);
+    expect(names).toContain("position");
+    expect(names.length).toBeGreaterThan(0);
+  });
+});
+
+describe("exports read from any registry file", () => {
+  it("returns the named exports in the order asked, with their definitions", () => {
+    const items = getFileExports("components/overlay-shared.tsx", [
+      "useEscapeKey",
+      "useReturnFocus",
+    ]);
+    expect(items.map((item) => item.name)).toEqual([
+      "useEscapeKey",
+      "useReturnFocus",
+    ]);
+    expect(items[0]?.shape?.kind).toBe("code");
+  });
+
+  it("reads a helper in lib, and skips a name the file doesn't export", () => {
+    const items = getFileExports("lib/cn.ts", ["cn", "notAnExport"]);
+    expect(items.map((item) => item.name)).toEqual(["cn"]);
+  });
+});
+
+describe("an overloaded function", () => {
+  it("shows every overload, one per line", () => {
+    const [hook] = getFileExports("components/list-controls-shared.tsx", [
+      "useListControls",
+    ]);
+    const code = hook?.shape?.kind === "code" ? hook.shape.code : "";
+    expect(code.split("\n")).toHaveLength(2);
+    expect(code).toContain('"cursor"');
+    expect(code).toContain('"paged"');
   });
 });

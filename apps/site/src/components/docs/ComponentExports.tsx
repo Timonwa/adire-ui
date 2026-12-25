@@ -12,16 +12,21 @@ import { DocText } from "./DocText";
 export function ComponentExports({
   fileName,
   exports,
+  lead = true,
 }: {
   fileName: string;
   exports: ExportDoc[];
+  /** Off when the page introduces the table itself, as a utility page does. */
+  lead?: boolean;
 }) {
   return (
     <>
-      <p>
-        Everything <code>{fileName}</code> exports, so your own components can
-        take the same props and values.
-      </p>
+      {lead && (
+        <p>
+          Everything <code>{fileName}</code> exports, so your own components can
+          take the same props and values.
+        </p>
+      )}
       <DocsTable>
         <DocsTableHead>
           <tr>

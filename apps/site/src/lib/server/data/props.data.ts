@@ -1,4 +1,5 @@
 import "server-only";
+import { readdirSync } from "node:fs";
 import { dirname, join, sep } from "node:path";
 import ts from "typescript";
 import type {
@@ -11,8 +12,8 @@ import type {
   SlotDoc,
 } from "@/lib/types";
 import {
-  COMPONENTS,
   getComponentSourcePath,
+  listRegistryComponents,
   REGISTRY_DIR,
 } from "@/lib/server/data/registry.data";
 
@@ -34,10 +35,15 @@ function getProgram(): ts.Program {
     ts.sys,
     dirname(configPath),
   );
-  /* Every component, since the site's own files import only some of them. */
-  const components = COMPONENTS.map(getComponentSourcePath);
+  /* Every component in every registry, since the site's own files import only some of them. */
+  const components = listRegistryComponents().map(getComponentSourcePath);
+  /* And every helper in lib, which a utility page documents on its own. */
+  const libDir = join(REGISTRY_DIR, "src", "lib");
+  const helpers = readdirSync(libDir)
+    .filter((file) => /\.tsx?$/.test(file) && !file.includes(".test."))
+    .map((file) => join(libDir, file));
   program = ts.createProgram({
-    rootNames: [...parsed.fileNames, ...components],
+    rootNames: [...parsed.fileNames, ...components, ...helpers],
     options: parsed.options,
   });
   return program;
@@ -200,19 +206,64 @@ function typeText(symbol: ts.Symbol, checker: ts.TypeChecker): string {
 /** Every prop a component declares itself, from its `<Name>Props` type, with the defaults its function sets. */
 export function getProps(
   entry: ComponentEntry,
-  componentName = entry.title,
+  requestedName?: string,
 ): PropDoc[] {
+  const componentName = requestedName ?? entry.title;
   const sourceFile = getSourceFile(entry);
   if (!sourceFile) return [];
+  const checker = getProgram().getTypeChecker();
+  const moduleSymbol = checker.getSymbolAtLocation(sourceFile);
+  const moduleExports = moduleSymbol
+    ? checker.getExportsOfModule(moduleSymbol)
+    : [];
+  const exportNames = new Set(moduleExports.map((symbol) => symbol.name));
+  /* An item named for its concept, such as Toast, documents the component it exports (Toaster). */
+  const propsSymbol =
+    moduleExports.find((symbol) => symbol.name === `${componentName}Props`) ??
+    (requestedName !== undefined
+      ? undefined
+      : moduleExports.find(
+          (symbol) =>
+            symbol.name.endsWith("Props") &&
+            /^[A-Z]/.test(symbol.name) &&
+            exportNames.has(symbol.name.slice(0, -"Props".length)) &&
+            kindOf(symbol, sourceFile) === "type",
+        ));
+  if (!propsSymbol) return [];
+  return readProps(sourceFile, componentName, propsSymbol, checker);
+}
+
+/**
+ * Whether a component's props type takes props Adire doesn't declare itself, such as an
+ * element's attributes or `ref`; false for one like ThemeScript, whose table is all it takes.
+ */
+export function takesOtherProps(entry: ComponentEntry): boolean {
+  const sourceFile = getSourceFile(entry);
+  if (!sourceFile) return true;
   const checker = getProgram().getTypeChecker();
   const moduleSymbol = checker.getSymbolAtLocation(sourceFile);
   const propsSymbol = moduleSymbol
     ? checker
         .getExportsOfModule(moduleSymbol)
-        .find((symbol) => symbol.name === `${componentName}Props`)
+        .find((symbol) => symbol.name === `${entry.title}Props`)
     : undefined;
-  if (!propsSymbol) return [];
+  /* Nothing known about the props, so the table's lead stays general. */
+  if (!propsSymbol) return true;
+  const propsType = checker.getDeclaredTypeOfSymbol(propsSymbol);
+  const branches = propsType.isUnion() ? propsType.types : [propsType];
+  return branches.some((branch) =>
+    checker
+      .getPropertiesOfType(branch)
+      .some((symbol) => !(symbol.declarations ?? []).some(isAdireDeclaration)),
+  );
+}
 
+function readProps(
+  sourceFile: ts.SourceFile,
+  componentName: string,
+  propsSymbol: ts.Symbol,
+  checker: ts.TypeChecker,
+): PropDoc[] {
   const propsType = checker.getDeclaredTypeOfSymbol(propsSymbol);
   /* A union of shapes (a button or a link) is read branch by branch, so props only one branch has still appear. */
   const branches = propsType.isUnion() ? propsType.types : [propsType];
@@ -233,8 +284,9 @@ export function getProps(
       props.set(symbol.name, {
         name: symbol.name,
         type: typeText(symbol, checker),
+        /* A written @default says what readers should see, so it wins over the code's expression. */
         defaultValue:
-          defaults.get(symbol.name) ?? defaultTagOf(symbol, checker) ?? null,
+          defaultTagOf(symbol, checker) ?? defaults.get(symbol.name) ?? null,
         required: isRequired,
         description: docOf(symbol, checker),
       });
@@ -407,15 +459,41 @@ function shapeOf(
     };
   }
   if (ts.isFunctionDeclaration(declaration)) {
-    const signature = checker.getSignatureFromDeclaration(declaration);
-    return signature
-      ? {
-          kind: "code",
-          code: oneLine(
-            `function ${symbol.name}${checker.signatureToString(signature)}`,
-          ),
-        }
-      : null;
+    /* An overloaded function shows each overload, one per line; its implementation, which
+       callers can't call directly, only when it has none. */
+    const functions = (symbol.declarations ?? []).filter(
+      ts.isFunctionDeclaration,
+    );
+    const overloads = functions.filter((candidate) => !candidate.body);
+    /* As written in the source, so types keep their names; a destructured parameter reads as `options`. */
+    const lines = (overloads.length > 0 ? overloads : functions).map(
+      (candidate) => {
+        const typeParameters = candidate.typeParameters
+          ? `<${candidate.typeParameters.map((parameter) => parameter.getText()).join(", ")}>`
+          : "";
+        const parameters = candidate.parameters
+          .map((parameter) => {
+            const name = ts.isIdentifier(parameter.name)
+              ? parameter.name.text
+              : "options";
+            const optional =
+              parameter.questionToken || parameter.initializer ? "?" : "";
+            const type = parameter.type ? `: ${parameter.type.getText()}` : "";
+            return `${parameter.dotDotDotToken ? "..." : ""}${name}${optional}${type}`;
+          })
+          .join(", ");
+        const signature = checker.getSignatureFromDeclaration(candidate);
+        const returns =
+          candidate.type?.getText() ??
+          (signature
+            ? checker.typeToString(checker.getReturnTypeOfSignature(signature))
+            : "void");
+        return oneLine(
+          `function ${symbol.name}${typeParameters}(${parameters}): ${returns}`,
+        );
+      },
+    );
+    return lines.length > 0 ? { kind: "code", code: lines.join("\n") } : null;
   }
   if (ts.isVariableDeclaration(declaration)) {
     const initializer = declaration.initializer
@@ -435,7 +513,25 @@ function shapeOf(
 /** Everything a component's file exports, components first, each with its doc comment's text. */
 export function getExports(entry: ComponentEntry): ExportDoc[] {
   const sourceFile = getSourceFile(entry);
+  return sourceFile ? exportsOf(sourceFile) : [];
+}
+
+/**
+ * The named exports of any registry file, in the order given, for a utility page's reference.
+ * `file` is relative to the registry's `src/`, such as `lib/cn.ts` or `components/overlay-shared.tsx`.
+ */
+export function getFileExports(file: string, names: string[]): ExportDoc[] {
+  const sourceFile = getProgram().getSourceFile(
+    join(REGISTRY_DIR, "src", ...file.split("/")),
+  );
   if (!sourceFile) return [];
+  const byName = new Map(
+    exportsOf(sourceFile).map((item) => [item.name, item]),
+  );
+  return names.flatMap((name) => byName.get(name) ?? []);
+}
+
+function exportsOf(sourceFile: ts.SourceFile): ExportDoc[] {
   const checker = getProgram().getTypeChecker();
   const moduleSymbol = checker.getSymbolAtLocation(sourceFile);
   if (!moduleSymbol) return [];
@@ -470,11 +566,16 @@ function leadingComment(node: ts.Node, sourceFile: ts.SourceFile): string {
     .trim();
 }
 
-/* The files a component re-exports parts from, such as DataTable's toolbar from data-table-shared. */
+/* The files whose parts render inside a component: those it re-exports parts from, such as
+   DataTable's toolbar, and the *-shared files it imports, such as the state components' panel. */
 function reExportedFiles(sourceFile: ts.SourceFile): ts.SourceFile[] {
   return sourceFile.statements.flatMap((statement) => {
+    const isShared =
+      ts.isImportDeclaration(statement) &&
+      ts.isStringLiteral(statement.moduleSpecifier) &&
+      statement.moduleSpecifier.text.endsWith("-shared");
     if (
-      !ts.isExportDeclaration(statement) ||
+      !(ts.isExportDeclaration(statement) || isShared) ||
       !statement.moduleSpecifier ||
       !ts.isStringLiteral(statement.moduleSpecifier)
     )
@@ -499,35 +600,62 @@ export function getSlots(entry: ComponentEntry): SlotDoc[] {
   if (!componentFile) return [];
   const slots = new Map<string, SlotDoc>();
   for (const sourceFile of [componentFile, ...reExportedFiles(componentFile)]) {
-    /* The program parses without parent links, so the walk carries the element it's inside. */
-    const walk = (node: ts.Node, tag: string) => {
+    const record = (slot: string, name: string, node: ts.Node) => {
+      const found = slots.get(slot);
+      if (!found) {
+        slots.set(slot, {
+          slot,
+          element: name,
+          description: leadingComment(node, sourceFile),
+        });
+      } else if (name && !found.element.split(" or ").includes(name)) {
+        /* A slot can sit on more than one element, such as a link or a button: list each. */
+        found.element = found.element ? `${found.element} or ${name}` : name;
+        found.description ||= leadingComment(node, sourceFile);
+      }
+    };
+    /* The program parses without parent links, so the walk carries the element it's inside,
+       and the tag a createElement call names, for a slot set in its props object. */
+    const walk = (node: ts.Node, tag: string, objectTag: string) => {
       const element =
         ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)
           ? node.tagName.getText(sourceFile)
           : tag;
+      let innerObjectTag = objectTag;
+      if (
+        ts.isCallExpression(node) &&
+        node.expression.getText(sourceFile).endsWith("createElement")
+      ) {
+        const [first] = node.arguments;
+        innerObjectTag = first && ts.isStringLiteral(first) ? first.text : "";
+      } else if (ts.isJsxAttribute(node)) {
+        innerObjectTag = "";
+      }
       if (
         ts.isJsxAttribute(node) &&
         node.name.getText(sourceFile) === "data-slot" &&
         node.initializer &&
         ts.isStringLiteral(node.initializer)
       ) {
-        /* A slot can sit on more than one element, such as a link or a button: list each. */
-        const name = /^[a-z]/.test(element) ? `<${element}>` : element;
-        const found = slots.get(node.initializer.text);
-        if (!found) {
-          slots.set(node.initializer.text, {
-            slot: node.initializer.text,
-            element: name,
-            description: leadingComment(node, sourceFile),
-          });
-        } else if (!found.element.split(" or ").includes(name)) {
-          found.element = `${found.element} or ${name}`;
-          found.description ||= leadingComment(node, sourceFile);
-        }
+        record(
+          node.initializer.text,
+          /^[a-z]/.test(element) ? `<${element}>` : element,
+          node,
+        );
       }
-      ts.forEachChild(node, (child) => walk(child, element));
+      /* A slot set in an object, such as createElement's props or a dialogProps object. The
+         element is whatever the code renders at runtime, unless createElement names a tag. */
+      if (
+        ts.isPropertyAssignment(node) &&
+        ts.isStringLiteral(node.name) &&
+        node.name.text === "data-slot" &&
+        ts.isStringLiteral(node.initializer)
+      ) {
+        record(node.initializer.text, objectTag ? `<${objectTag}>` : "", node);
+      }
+      ts.forEachChild(node, (child) => walk(child, element, innerObjectTag));
     };
-    walk(sourceFile, "");
+    walk(sourceFile, "", "");
   }
   return [...slots.values()];
 }

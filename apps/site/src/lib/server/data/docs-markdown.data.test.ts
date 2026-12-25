@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  getBlockItems,
   getDocsPageMarkdown,
+  getMarkdownBlocks,
+  getPageComponent,
   toMarkdown,
 } from "@/lib/server/data/docs-markdown.data";
-import { getDocsPageSource } from "@/lib/server/data/docs.data";
+import { getDocsPageSource, listDocsSlugs } from "@/lib/server/data/docs.data";
+import {
+  COMPONENTS,
+  findRegistryComponent,
+} from "@/lib/server/data/registry.data";
 
 function pageMarkdown(slug: string): string {
   const source = getDocsPageSource(slug);
@@ -89,10 +96,17 @@ describe("a component page's copy", () => {
     expect(button).toMatch(/^\s*<\/Button>$/m);
   });
 
+  it("keeps both languages of the right-to-left example", () => {
+    expect(button).toContain("export default function RightToLeft()");
+    // Once each: the copy keeps the whole file, never a second rendering of it.
+    expect(button.match(/export function English\(\)/g)).toHaveLength(1);
+    expect(dataTable.match(/export function English\(\)/g)).toHaveLength(1);
+  });
+
   it("holds the install commands", () => {
     expect(button).toContain("- npm: `npx adire add button`");
     expect(button).toContain("- pnpm: `pnpm dlx adire add button`");
-    expect(button).not.toContain("<Install />");
+    expect(button).not.toContain("<Install");
   });
 
   it("holds the props table, with pipes in a type escaped", () => {
@@ -102,7 +116,7 @@ describe("a component page's copy", () => {
       .find((line) => line.startsWith("| `variant` |"));
     expect(variant).toContain('`"solid"`');
     expect(variant).toMatch(/\\\|/);
-    expect(button).not.toContain("<PropsTable />");
+    expect(button).not.toContain("<PropsTable");
   });
 
   it("holds the slots and exports tables", () => {
@@ -110,7 +124,7 @@ describe("a component page's copy", () => {
     expect(dataTable).toMatch(/^\| `data-table-frame` \| /m);
     expect(dataTable).toContain("| Export | Kind | What it's for |");
     expect(dataTable).toMatch(/^\| `DataTable` \| component \| /m);
-    expect(dataTable).not.toMatch(/<(SlotsTable|TypesAndExports) \/>/);
+    expect(dataTable).not.toMatch(/<(SlotsTable|TypesAndExports) /);
   });
 
   it("lists the related pages as links", () => {
@@ -127,8 +141,117 @@ describe("a page's copy without a component", () => {
     expect(catalog).not.toContain("<PageGrid");
   });
 
-  it("leaves component blocks out of a page that documents no component", () => {
-    const markdown = toMarkdown("<Install />\n\nText.");
-    expect(markdown).toBe("Text.\n");
+  it("gives a page with no item blocks no component", () => {
+    const catalog = getDocsPageSource("catalog");
+    if (!catalog) throw new Error("content/docs has no catalog page.");
+    expect(getPageComponent(catalog)).toBeNull();
+  });
+});
+
+describe("an item block in the copy", () => {
+  const blocks = getMarkdownBlocks();
+
+  it("renders the item its tag names, whichever page it's on", () => {
+    const markdown = toMarkdown(
+      '<PropsTable item="theme-toggle" />\n\n<Install item="@adire-firebase/data-table" />',
+      blocks,
+    );
+    expect(markdown).toMatch(/^\| `variant` \| /m);
+    expect(markdown).toContain(
+      "- npm: `npx adire add @adire-firebase/data-table`",
+    );
+    expect(markdown).not.toContain("npx adire add data-table`");
+  });
+
+  it("fails on an unknown or missing item instead of dropping the block", () => {
+    expect(() =>
+      toMarkdown('<SlotsTable item="not-an-item" />', blocks),
+    ).toThrow(/"not-an-item"/);
+    expect(() => toMarkdown("<TypesAndExports />", blocks)).toThrow(
+      /needs an item/,
+    );
+  });
+
+  it("says a table holds every prop when the component takes no element's props", () => {
+    const markdown = toMarkdown('<PropsTable item="theme-script" />', blocks);
+    expect(markdown).toContain("ThemeScript takes these props:");
+    expect(markdown).not.toContain("also takes every prop");
+  });
+
+  it("fills the theme-mode and Firebase pages' blocks", () => {
+    const toggle = pageMarkdown("theme-modes/theme-toggle");
+    expect(toggle).toContain("- npm: `npx adire add theme-toggle`");
+    expect(toggle).toMatch(/^\| `theme-toggle-status` \| /m);
+    const table = pageMarkdown("firebase/data-table");
+    expect(table).toMatch(/^\| `hasNextPage` \| /m);
+    expect(table).toMatch(/^\| `DataTable` \| component \| /m);
+  });
+});
+
+describe("the item a page documents", () => {
+  it("is the first item its blocks name, outside code fences", () => {
+    expect(
+      getBlockItems(
+        '```mdx\n<Install item="fenced" />\n```\n\n<Install item="button" />\n\n<PropsTable item="link" />',
+      ),
+    ).toEqual(["button", "link"]);
+    const page = getDocsPageSource("theme-modes/theme-toggle");
+    if (!page) throw new Error("content/docs has no theme-toggle page.");
+    expect(getPageComponent(page)?.path).toBe(
+      "src/components/theme-toggle.tsx",
+    );
+  });
+});
+
+describe("every page's item blocks", () => {
+  const named = listDocsSlugs().flatMap((slug) => {
+    const source = getDocsPageSource(slug);
+    return source
+      ? getBlockItems(source.body).map((item) => ({ slug, item }))
+      : [];
+  });
+
+  it("name an item a registry has", () => {
+    expect(named.length).toBeGreaterThan(0);
+    for (const { slug, item } of named) {
+      expect(
+        findRegistryComponent(item),
+        `${slug} names "${item}"`,
+      ).not.toBeNull();
+    }
+    /* The check would catch a wrong name. */
+    expect(findRegistryComponent("not-an-item")).toBeNull();
+  });
+
+  it("cover every component the catalogs list", () => {
+    const covered = new Set(
+      named.map(({ item }) => findRegistryComponent(item)?.item),
+    );
+    const missing = COMPONENTS.filter((entry) => !covered.has(entry.item));
+    expect(missing.map((entry) => entry.item)).toEqual([]);
+    expect(covered.has("not-an-item")).toBe(false);
+  });
+});
+
+describe("a component tag wrapped over several lines", () => {
+  it("is read as one tag outside a fence, and left alone inside one", () => {
+    const body = [
+      "<Callout",
+      '  type="note"',
+      '  title="Wrapped"',
+      ">",
+      "Kept text.",
+      "</Callout>",
+      "",
+      "```tsx",
+      "<Button",
+      '  variant="solid"',
+      ">",
+      "```",
+    ].join("\n");
+    const markdown = toMarkdown(body);
+    expect(markdown).toContain("**Wrapped**");
+    expect(markdown).not.toContain('type="note"');
+    expect(markdown).toContain('  variant="solid"');
   });
 });

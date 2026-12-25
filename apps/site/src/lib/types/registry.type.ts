@@ -1,7 +1,9 @@
 export type Tier = "base" | "components";
 
 export interface ComponentEntry {
-  /** The registry item's name, which is also its file name and its page's slug. */
+  /** The name `npx adire add` takes and a docs block's `item` names: "button", or "@adire-firebase/data-table" for another registry's item. */
+  item: string;
+  /** The item's name in its registry; for Adire's own items, also its file name and its page's slug. */
   name: string;
   /** The component's export name, as the docs and Storybook show it. */
   title: string;

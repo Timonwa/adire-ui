@@ -36,7 +36,7 @@ export function ComponentSlots({ slots }: { slots: SlotDoc[] }) {
                 {slot.slot}
               </DocsTableHeader>
               <DocsTableCell className="font-mono text-xs">
-                {slot.element}
+                {slot.element || "–"}
               </DocsTableCell>
               <DocsTableCell>
                 {slot.description ? <DocText text={slot.description} /> : "–"}

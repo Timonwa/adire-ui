@@ -5,10 +5,7 @@ import {
   PACKAGE_RUNNERS,
 } from "@/lib/constants/package-runner.constant";
 import { getReleasesMarkdown } from "@/lib/server/data/changelog.data";
-import {
-  findComponent,
-  getInstallDetails,
-} from "@/lib/server/data/component-pages.data";
+import { getInstallDetails } from "@/lib/server/data/component-pages.data";
 import {
   getDocsPageSource,
   getFolderPages,
@@ -16,12 +13,15 @@ import {
 } from "@/lib/server/data/docs.data";
 import {
   getExports,
+  getFileExports,
   getProps,
   getRootElements,
   getSlots,
+  takesOtherProps,
 } from "@/lib/server/data/props.data";
+import { resolveBlockItem } from "@/lib/server/data/registry.data";
 import { listThemes } from "@/lib/server/data/themes.data";
-import type { ComponentEntry } from "@/lib/types";
+import type { ComponentEntry, ExportDoc } from "@/lib/types";
 import { getPropsElement } from "@/lib/utils/props.utils";
 import { getThemePreviewUrl } from "@/lib/utils/preview-url.utils";
 
@@ -82,7 +82,7 @@ function installMarkdown(entry: ComponentEntry): string {
     : "";
   const commands = PACKAGE_MANAGERS.map(
     (manager) =>
-      `- ${PACKAGE_RUNNERS[manager].label}: ${code(`${PACKAGE_RUNNERS[manager].run} adire add ${entry.name}`)}`,
+      `- ${PACKAGE_RUNNERS[manager].label}: ${code(`${PACKAGE_RUNNERS[manager].run} adire add ${entry.item}`)}`,
   );
   return `${lead}${commands.join("\n")}`;
 }
@@ -91,7 +91,9 @@ function propsMarkdown(entry: ComponentEntry): string {
   const props = getProps(entry);
   if (props.length === 0) return "";
   const { element, isLink } = getPropsElement(props, getRootElements(entry));
-  const lead = `${entry.title} also takes every prop of ${element ? code(`<${element}>`) : "the element it renders"}${isLink ? `, or of ${code("<a>")} when it has an ${code("href")}` : ""}, including ${code("ref")}.`;
+  const lead = !takesOtherProps(entry)
+    ? `${entry.title} takes these props:`
+    : `${entry.title} also takes every prop of ${element ? code(`<${element}>`) : "the element it renders"}${isLink ? `, or of ${code("<a>")} when it has an ${code("href")}` : ""}, including ${code("ref")}.`;
   const rows = props.map((prop) => [
     `${code(prop.name)}${prop.required ? " (required)" : ""}`,
     code(prop.type),
@@ -108,7 +110,7 @@ function slotsMarkdown(entry: ComponentEntry): string {
   const lead = `Each part carries a ${code("data-slot")}, so a selector such as ${code(`[data-slot="${first.slot}"]`)} in your ${code("overrides.css")} styles every instance of it.`;
   const rows = slots.map((slot) => [
     code(slot.slot),
-    code(slot.element),
+    slot.element ? code(slot.element) : "–",
     slot.description || "–",
   ]);
   return `${lead}\n\n${table(["Slot", "Element", "What it is"], rows)}`;
@@ -116,12 +118,16 @@ function slotsMarkdown(entry: ComponentEntry): string {
 
 function exportsMarkdown(entry: ComponentEntry): string {
   const fileName = entry.path.split("/").pop() ?? entry.path;
-  const rows = getExports(entry).map((item) => [
+  return `Everything ${code(fileName)} exports, so your own components can take the same props and values.\n\n${exportsTableMarkdown(getExports(entry))}`;
+}
+
+function exportsTableMarkdown(exports: ExportDoc[]): string {
+  const rows = exports.map((item) => [
     code(item.name),
     item.kind,
     item.description || "–",
   ]);
-  const definitions = getExports(entry).flatMap((item) => {
+  const definitions = exports.flatMap((item) => {
     if (!item.shape) return [];
     const body =
       item.shape.kind === "code"
@@ -138,7 +144,7 @@ function exportsMarkdown(entry: ComponentEntry): string {
     return [`#### ${code(item.name)}\n\n${body}`];
   });
   return [
-    `Everything ${code(fileName)} exports, so your own components can take the same props and values.\n\n${table(["Export", "Kind", "What it's for"], rows)}`,
+    table(["Export", "Kind", "What it's for"], rows),
     ...definitions,
   ].join("\n\n");
 }
@@ -185,23 +191,34 @@ function themesMarkdown(): string {
     .join("\n\n");
 }
 
-/** The blocks any page may use, and a component page's own, bound to its component as `getComponentDocsBlocks` binds them. */
-export function getMarkdownBlocks(
-  component: ComponentEntry | null,
-): MarkdownBlocks {
+/** The blocks that document one registry item, each naming it with `item`, as `DOCS_BLOCKS` renders them. */
+export const ITEM_BLOCKS = [
+  "Install",
+  "PropsTable",
+  "SlotsTable",
+  "TypesAndExports",
+] as const;
+
+/** The blocks any page may use, as `DOCS_BLOCKS` renders them; an item block throws on an unknown `item`. */
+export function getMarkdownBlocks(): MarkdownBlocks {
   return {
+    Install: ({ item }) => installMarkdown(resolveBlockItem(item)),
+    PropsTable: ({ item }) => propsMarkdown(resolveBlockItem(item)),
+    SlotsTable: ({ item }) => slotsMarkdown(resolveBlockItem(item)),
+    TypesAndExports: ({ item }) => exportsMarkdown(resolveBlockItem(item)),
+    ExportReference: ({ file, names }) =>
+      file === undefined || names === undefined
+        ? ""
+        : exportsTableMarkdown(
+            getFileExports(
+              file,
+              names.split(",").map((name) => name.trim()),
+            ),
+          ),
     PageGrid: ({ folder }) =>
       folder === undefined ? "" : pageGridMarkdown(folder),
     Releases: () => getReleasesMarkdown(),
     ThemeList: themesMarkdown,
-    ...(component
-      ? {
-          Install: () => installMarkdown(component),
-          PropsTable: () => propsMarkdown(component),
-          SlotsTable: () => slotsMarkdown(component),
-          TypesAndExports: () => exportsMarkdown(component),
-        }
-      : {}),
   };
 }
 
@@ -228,8 +245,40 @@ const cardItem = (attributes: TagAttributes, body: string) =>
  * The page as plain Markdown. Code fences pass through untouched; outside them, each block's
  * tag becomes its Markdown, cards become a list of links, and other tags drop, keeping what they wrap.
  */
+/* Prettier wraps a long component tag over several lines; outside fences, join each back
+   into one line so it's read as a tag rather than copied as text. */
+function joinWrappedTags(lines: string[]): string[] {
+  const joined: string[] = [];
+  let fence: string | null = null;
+  let open: string[] | null = null;
+  for (const line of lines) {
+    if (open) {
+      open.push(line.trim());
+      if (/>[ \t]*$/.test(line)) {
+        joined.push(open.join(" ").replace(/ (\/?>)$/, "$1"));
+        open = null;
+      }
+      continue;
+    }
+    const marker = line.match(/^[ \t]*(`{3,}|~{3,})/)?.[1];
+    if (marker) {
+      if (!fence) fence = marker[0] ?? "`";
+      else if (marker[0] === fence) fence = null;
+      joined.push(line);
+      continue;
+    }
+    if (!fence && /^[ \t]*<[A-Z][\w.]*(\s[^>]*)?$/.test(line)) {
+      open = [line.trimEnd()];
+      continue;
+    }
+    joined.push(line);
+  }
+  if (open) joined.push(...open);
+  return joined;
+}
+
 export function toMarkdown(body: string, blocks: MarkdownBlocks = {}): string {
-  const lines = body.split("\n");
+  const lines = joinWrappedTags(body.split("\n"));
   const out: string[] = [];
   /* Removed tags leave their blank lines behind, so blanks outside fences collapse to one. */
   const push = (text: string) => {
@@ -302,18 +351,30 @@ export function toMarkdown(body: string, blocks: MarkdownBlocks = {}): string {
   return `${out.join("\n")}\n`;
 }
 
-/* A page under /docs/<tier>/<name> documents that component, as DocsPageView reads it. */
-function findPageComponent(source: DocsPageSource): ComponentEntry | null {
-  if (!source.file.startsWith("docs/")) return null;
-  const [tier, name] = source.slug.split("/");
-  return tier && name ? findComponent(tier, name) : null;
+/** Every `item` the page's item blocks name, in page order, read as the Markdown copy reads its tags. */
+export function getBlockItems(body: string): string[] {
+  const items: string[] = [];
+  const record = ({ item }: TagAttributes) => {
+    if (item !== undefined) items.push(item);
+    return "";
+  };
+  toMarkdown(
+    body,
+    Object.fromEntries(ITEM_BLOCKS.map((name) => [name, record])),
+  );
+  return items;
+}
+
+/** The component a page documents: the one its first item block names, for the Source and Storybook links. */
+export function getPageComponent(
+  source: DocsPageSource,
+): ComponentEntry | null {
+  const [first] = getBlockItems(source.body);
+  return first === undefined ? null : resolveBlockItem(first);
 }
 
 /** The whole page as Markdown, for Copy page, View as Markdown and /markdown/<slug>.md. */
 export function getDocsPageMarkdown(source: DocsPageSource): string {
-  const markdown = toMarkdown(
-    source.body,
-    getMarkdownBlocks(findPageComponent(source)),
-  );
+  const markdown = toMarkdown(source.body, getMarkdownBlocks());
   return `# ${source.title}\n\n${source.description}\n\n${markdown}`;
 }
