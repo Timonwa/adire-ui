@@ -1,0 +1,172 @@
+---
+title: "getComposedTriggerClick"
+description: "Joins a trigger's own onClick with the click that opens an overlay, so cloning the trigger keeps both and the trigger can cancel the open."
+---
+
+## Install
+
+`getComposedTriggerClick` ships in the `overlay-shared` item. [Popover](/docs/components/popover), [Tooltip](/docs/components/tooltip) and [Menu](/docs/components/menu) install it for you. To add it on its own, run:
+
+```bash
+npx adire add overlay-shared
+```
+
+## Usage
+
+Import the helper from the `components` folder in your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { getComposedTriggerClick } from "@/ui/components/overlay-shared";
+```
+
+Pass the trigger's own `onClick`, which can be `undefined`, and the function that opens or closes your overlay. It returns one click handler:
+
+```tsx
+onClick: getComposedTriggerClick(trigger.props.onClick, () => setOpen(!open));
+```
+
+The handler calls the trigger's `onClick` first. Then it calls your function, unless that `onClick` called `event.preventDefault()`.
+
+## When to use it
+
+Use `getComposedTriggerClick` when a component of yours takes a trigger element and clones it to add the click that opens a panel. `cloneElement` replaces the props you pass, so without it the trigger's own `onClick` never runs. These cover nearby needs:
+
+- **[Popover](/docs/components/popover)** and **[Menu](/docs/components/menu)** clone their `trigger` through this helper, so a trigger's `onClick` runs before they toggle.
+- **[useAnchoredPanel](/docs/utilities/use-anchored-panel)** places the panel beside its trigger once it's open.
+- **[useDismiss](/docs/utilities/use-dismiss)** closes the panel on Escape and on a press or focus outside it.
+
+## Examples
+
+### Add an overlay's click to a cloned trigger
+
+Clone the trigger with `cloneElement`, and pass `getComposedTriggerClick` as its `onClick`. Type the trigger's props as `OverlayTriggerProps`, so `trigger.props.onClick` has a type. The trigger's own `onClick` here counts the presses, and still runs:
+
+```tsx preview
+import { cloneElement, isValidElement, useState } from "react";
+import type { ReactNode } from "react";
+import {
+  getComposedTriggerClick,
+  type OverlayTriggerProps,
+} from "@/ui/components/overlay-shared";
+
+function Reveal({
+  trigger,
+  children,
+}: {
+  trigger: ReactNode;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      {isValidElement<OverlayTriggerProps>(trigger)
+        ? cloneElement(trigger, {
+            "aria-expanded": open,
+            onClick: getComposedTriggerClick(trigger.props.onClick, () =>
+              setOpen(!open),
+            ),
+          })
+        : trigger}
+      {open && <div className="text-sm text-text">{children}</div>}
+    </div>
+  );
+}
+
+export default function CountedReveal() {
+  const [presses, setPresses] = useState(0);
+
+  return (
+    <Reveal
+      trigger={
+        <button
+          type="button"
+          onClick={() => setPresses(presses + 1)}
+          className="rounded-md border border-border px-3 py-1.5 text-text"
+        >
+          Show the dye notes ({presses})
+        </button>
+      }
+    >
+      Katherine dips each cloth three times.
+    </Reveal>
+  );
+}
+```
+
+### Keep the overlay shut from the trigger's own click
+
+Call `event.preventDefault()` in the trigger's `onClick` to stop the overlay from toggling for that click. This works on [Popover](/docs/components/popover) and [Menu](/docs/components/menu) too, since they use this helper:
+
+```tsx
+<Popover
+  label="Stall prices"
+  open={open}
+  onOpenChange={setOpen}
+  trigger={
+    <Button
+      onClick={(event) => {
+        if (!isStallOpen) event.preventDefault();
+      }}
+    >
+      Prices
+    </Button>
+  }
+>
+  {/* the price list */}
+</Popover>
+```
+
+`preventDefault()` also cancels the click's default action, such as following a link or submitting a form.
+
+### Compose a click prop without cloning
+
+The helper takes any click handler, not only a cloned one. In a component that renders its own button and takes an `onClick` prop, pass the prop as the first argument:
+
+```tsx title="toggle-button.tsx"
+import { useState } from "react";
+import type { ComponentProps } from "react";
+import { getComposedTriggerClick } from "@/ui/components/overlay-shared";
+
+export function ToggleButton({
+  onClick,
+  children,
+  ...props
+}: ComponentProps<"button">) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <button
+      type="button"
+      {...props}
+      aria-expanded={open}
+      onClick={getComposedTriggerClick(onClick, () => setOpen(!open))}
+    >
+      {children}
+    </button>
+  );
+}
+```
+
+## API reference
+
+`getComposedTriggerClick` and the trigger props type its callers clone with, with their definitions and doc comments, read from `components/overlay-shared.tsx`:
+
+<ExportReference
+  file="components/overlay-shared.tsx"
+  names="getComposedTriggerClick, OverlayTriggerProps"
+/>
+
+## Related
+
+<Cards>
+  <Card title="Popover" href="/docs/components/popover">
+    A panel opened from a trigger, cloned with this helper.
+  </Card>
+  <Card title="Menu" href="/docs/components/menu">
+    A list of actions opened from a trigger, cloned with this helper.
+  </Card>
+  <Card title="useAnchoredPanel" href="/docs/utilities/use-anchored-panel">
+    Place a panel beside its trigger and keep it on screen.
+  </Card>
+</Cards>

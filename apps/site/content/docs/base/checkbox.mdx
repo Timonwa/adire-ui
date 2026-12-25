@@ -1,4 +1,298 @@
 ---
 title: "Checkbox"
-description: "Coming soon."
+description: "Turns one choice on or off with a native checkbox, with its label and hint wired to it and a mixed state for a Select all box."
 ---
+
+```tsx preview
+import { Checkbox } from "@/ui/base/checkbox";
+
+export default function NewPatterns() {
+  return <Checkbox label="Email me when a new pattern is listed" />;
+}
+```
+
+## Install
+
+<Install item="checkbox" />
+
+## Usage
+
+Import Checkbox from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { Checkbox } from "@/ui/base/checkbox";
+```
+
+Pass the text beside the box as `label`, and any `<input>` attribute, such as `name`, `defaultChecked` or `onChange`, as you would on the element:
+
+```tsx
+<Checkbox label="Email me when a new pattern is listed" name="updates" />
+```
+
+Checkbox renders a native `<input type="checkbox">` with a `<label>` tied to it, so clicking the label ticks the box. A ticked box submits its `value`, or `on` when you don't set one, under `name`. Every attribute you pass, `ref` included, reaches the `<input>`.
+
+## When to use it
+
+Use Checkbox for a choice the reader turns on or off before submitting a form, such as accepting terms. It also suits several choices that don't depend on each other. For anything else, use one of these:
+
+- **[Switch](/docs/base/switch)** turns a setting on or off, for a setting that takes effect as soon as the reader flips it.
+- **[Radio](/docs/base/radio)** picks exactly one option from a set.
+- **[FieldGroup](/docs/components/field-group)** names a set of checkboxes that answer one question, with a `<legend>` screen readers announce with each box.
+
+## Examples
+
+### Add a hint
+
+`description` shows a hint under the label, such as what ticking the box does. Screen readers read it after the label when the box takes focus. It shows only with a visible `label`.
+
+```tsx preview
+import { Checkbox } from "@/ui/base/checkbox";
+
+export default function Hint() {
+  return (
+    <Checkbox
+      label="Email me when a new pattern is listed"
+      description="One email a week, with every pattern listed that week."
+    />
+  );
+}
+```
+
+### Show a mixed state
+
+`indeterminate` shows the mixed state, for a Select all box when only some of its items are ticked. Screen readers announce it as mixed. It doesn't change what the form submits, and Checkbox doesn't work it out for you, so set it from your own state:
+
+```tsx preview
+import { useState } from "react";
+import { Checkbox } from "@/ui/base/checkbox";
+
+const DYES = ["Indigo", "Kola nut brown", "Camwood red"];
+
+export default function SelectAll() {
+  const [chosen, setChosen] = useState<string[]>(["Indigo"]);
+  const allChosen = chosen.length === DYES.length;
+
+  return (
+    <div className="grid gap-3">
+      <Checkbox
+        label="Every dye"
+        checked={allChosen}
+        indeterminate={chosen.length > 0 && !allChosen}
+        onChange={(event) => setChosen(event.target.checked ? [...DYES] : [])}
+      />
+      <div className="grid gap-3 ps-7">
+        {DYES.map((dye) => (
+          <Checkbox
+            key={dye}
+            label={dye}
+            checked={chosen.includes(dye)}
+            onChange={(event) =>
+              setChosen(
+                event.target.checked
+                  ? [...chosen, dye]
+                  : chosen.filter((name) => name !== dye),
+              )
+            }
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+```
+
+### Make a box required
+
+`required` sets the native attribute, so the browser stops the form from submitting until the box is ticked. Checkbox adds an asterisk after the label, hidden from screen readers, since they announce `required` from the box.
+
+```tsx preview
+import { Checkbox } from "@/ui/base/checkbox";
+
+export default function Required() {
+  return <Checkbox label="I accept the market's terms for sellers" required />;
+}
+```
+
+### Choose a tone
+
+`tone` sets the color of the ticked box, from `primary`, the default, to `info`. Checkbox sets it through the CSS `accent-color`, so the browser draws the box and picks a check mark color that contrasts with it.
+
+```tsx preview
+import { Checkbox } from "@/ui/base/checkbox";
+
+export default function Tones() {
+  return (
+    <div className="grid gap-3">
+      <Checkbox tone="primary" label="Primary" defaultChecked />
+      <Checkbox tone="secondary" label="Secondary" defaultChecked />
+      <Checkbox tone="neutral" label="Neutral" defaultChecked />
+      <Checkbox tone="success" label="Success" defaultChecked />
+      <Checkbox tone="warning" label="Warning" defaultChecked />
+      <Checkbox tone="danger" label="Danger" defaultChecked />
+      <Checkbox tone="info" label="Info" defaultChecked />
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the box and the label's text size together, from `xs` to `3xl`. It defaults to `md`.
+
+```tsx preview
+import { Checkbox } from "@/ui/base/checkbox";
+
+export default function Sizes() {
+  return (
+    <div className="grid gap-3">
+      <Checkbox size="xs" label="xs" defaultChecked />
+      <Checkbox size="sm" label="sm" defaultChecked />
+      <Checkbox size="md" label="md" defaultChecked />
+      <Checkbox size="lg" label="lg" defaultChecked />
+      <Checkbox size="xl" label="xl" defaultChecked />
+      <Checkbox size="2xl" label="2xl" defaultChecked />
+      <Checkbox size="3xl" label="3xl" defaultChecked />
+    </div>
+  );
+}
+```
+
+### Use a box without a visible label
+
+Pass `aria-label` instead of `label` when the page already shows what the box is for, such as a row's box in a table. The type requires one of the two, so a box always has a name. Checkbox wraps the box in a `<label>` that makes the area you can press at least 24 by 24 pixels, even at the smaller sizes.
+
+```tsx preview
+import { Checkbox } from "@/ui/base/checkbox";
+
+export default function NoVisibleLabel() {
+  return (
+    <div className="flex items-center gap-3">
+      <Checkbox aria-label="Select Ada Lovelace's order" size="sm" />
+      <span>Ada Lovelace, 4 yards of indigo</span>
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the box sits to the right of its label, and the label and hint start at the right. This example uses an Arabic label ("Email me when a new pattern is listed") and hint ("One email a week"). `lang="ar"` makes screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Checkbox } from "@/ui/base/checkbox";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <Checkbox
+        label="راسلني عند إضافة نقش جديد"
+        description="رسالة واحدة في الأسبوع"
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div>
+      <Checkbox
+        label="Email me when a new pattern is listed"
+        description="One email a week"
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Checkbox handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a native `<input type="checkbox">`, so the browser gives it its role, its checked state, its key and form submission.
+- The `<label>` holds only the label text, so the label is the accessible name, and clicking it ticks the box. The hint reaches the box through `aria-describedby`, after any ids you pass in `aria-describedby`.
+- The type requires a `label` or an `aria-label`, so a box can't render without a name.
+- Without a visible label, a `<label>` around the box makes the area you can press at least 24 by 24 pixels.
+- `indeterminate` sets the box's `indeterminate` property, which screen readers announce as mixed.
+- `required` sets the native attribute. The asterisk after the label is hidden from screen readers.
+- The browser draws the box and its check mark, so both stay visible in forced colors mode. The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
+
+Your part:
+
+- Write a `label` that says what ticking the box does, such as "Email me when a new pattern is listed".
+- Wrap a set of boxes that answer one question in a [FieldGroup](/docs/components/field-group), so screen readers announce the question with each box.
+- Give a box with no visible label an `aria-label` that names its row, such as "Select Ada Lovelace's order", not "Select".
+- Keep `indeterminate` in step with the boxes it stands for, from your own state.
+
+### Keyboard
+
+These keys come from the browser:
+
+| Key              | What it does                                         |
+| ---------------- | ---------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the box. A `disabled` box is skipped. |
+| <kbd>Space</kbd> | Ticks or clears the box, and clears the mixed state. |
+
+## Styling
+
+With a `label`, `className` adds your classes to the row that holds the box, the label and the hint. Without one, it adds them to the box. Both are merged with [`cn`](/docs/utilities/cn), so your classes win where they clash. Here `gap-4` widens the space between the box and its label:
+
+```tsx
+<Checkbox label="Email me when a new pattern is listed" className="gap-4" />
+```
+
+To change every checkbox, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set every label in a normal weight:
+
+```css
+[data-slot="checkbox-label"] {
+  font-weight: 400;
+}
+```
+
+Checkbox is your own file in `ui/base/checkbox.tsx`, so you can also edit it directly. To change Checkbox for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="checkbox" />
+
+### Slots
+
+<SlotsTable item="checkbox" />
+
+### Tokens
+
+Checkbox reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone; the other tones read their own roles, such as `--danger` and `--info`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                            |
+| ----------------------------- | --------------------------------------------------- |
+| `--accent`                    | The ticked box and the mixed state                  |
+| `--accent-soft`               | The ring around the box on hover                    |
+| `--border-focus`              | The focus ring                                      |
+| `--text`                      | The label                                           |
+| `--muted`                     | The hint                                            |
+| `--danger`                    | The asterisk after the label                        |
+| `--radius`                    | The corners of the ring around the box on hover     |
+| `--type-root`, `--type-ratio` | The label's and the hint's text size at each `size` |
+| `--density`                   | The box's size at each `size`                       |
+
+### Types and exports
+
+<TypesAndExports item="checkbox" />
+
+## Related
+
+<Cards>
+  <Card title="Switch" href="/docs/base/switch">
+    A setting the reader turns on or off, which takes effect at once.
+  </Card>
+  <Card title="Radio" href="/docs/base/radio">
+    Exactly one option picked from a set.
+  </Card>
+  <Card title="FieldGroup" href="/docs/components/field-group">
+    One question for a set of checkboxes, announced with each box.
+  </Card>
+  <Card title="Build forms" href="/docs/guides/forms">
+    Fields, labels, errors and a submit button together in one form.
+  </Card>
+</Cards>

@@ -1,4 +1,297 @@
 ---
 title: "BulletList"
-description: "Coming soon."
+description: "A bulleted list with dots in a tone's color, for feature lists and short points, that screen readers still read as a list."
 ---
+
+```tsx preview
+import { BulletList, BulletListItem } from "@/ui/base/bullet-list";
+
+export default function PatternPoints() {
+  return (
+    <BulletList>
+      <BulletListItem>Dyed by hand in natural indigo</BulletListItem>
+      <BulletListItem>Cut to any length at the market</BulletListItem>
+      <BulletListItem>Washes cold without fading</BulletListItem>
+    </BulletList>
+  );
+}
+```
+
+## Install
+
+<Install item="bullet-list" />
+
+## Usage
+
+Import BulletList and BulletListItem from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { BulletList, BulletListItem } from "@/ui/base/bullet-list";
+```
+
+Put each point in a BulletListItem inside the BulletList:
+
+```tsx
+<BulletList>
+  <BulletListItem>Dyed by hand in natural indigo</BulletListItem>
+  <BulletListItem>Cut to any length at the market</BulletListItem>
+</BulletList>
+```
+
+BulletList renders a `<ul>` and each BulletListItem an `<li>`, with a dot drawn before its content. The list sets the tone and size for every item in it.
+
+## When to use it
+
+Use BulletList for a short list of points in your theme's colors, such as the features of a plan or the details of a pattern. For anything else, use one of these:
+
+- **A plain `<ul>` or `<ol>`** for a list inside long-form text, or a list whose order matters.
+- **[Badge](/docs/base/badge)** for short labels side by side, such as categories.
+- **[Stepper](/docs/components/stepper)** for the steps of a task the reader works through.
+
+## Examples
+
+### Choose a tone
+
+`tone` sets the color of every dot in the list, from `primary`, the default, to `info`. The text keeps the color around it.
+
+```tsx preview
+import { BulletList, BulletListItem } from "@/ui/base/bullet-list";
+
+export default function Tones() {
+  return (
+    <div className="grid gap-6 sm:grid-cols-2">
+      <BulletList tone="primary">
+        <BulletListItem>Primary</BulletListItem>
+      </BulletList>
+      <BulletList tone="secondary">
+        <BulletListItem>Secondary</BulletListItem>
+      </BulletList>
+      <BulletList tone="neutral">
+        <BulletListItem>Neutral</BulletListItem>
+      </BulletList>
+      <BulletList tone="success">
+        <BulletListItem>Success</BulletListItem>
+      </BulletList>
+      <BulletList tone="warning">
+        <BulletListItem>Warning</BulletListItem>
+      </BulletList>
+      <BulletList tone="danger">
+        <BulletListItem>Danger</BulletListItem>
+      </BulletList>
+      <BulletList tone="info">
+        <BulletListItem>Info</BulletListItem>
+      </BulletList>
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the text size, the dot size and the space between items together, from `xs` to `3xl`. It defaults to `md`.
+
+```tsx preview
+import { BulletList, BulletListItem } from "@/ui/base/bullet-list";
+
+export default function Sizes() {
+  return (
+    <div className="grid gap-6">
+      <BulletList size="xs">
+        <BulletListItem>xs</BulletListItem>
+      </BulletList>
+      <BulletList size="sm">
+        <BulletListItem>sm</BulletListItem>
+      </BulletList>
+      <BulletList size="md">
+        <BulletListItem>md</BulletListItem>
+      </BulletList>
+      <BulletList size="lg">
+        <BulletListItem>lg</BulletListItem>
+      </BulletList>
+      <BulletList size="xl">
+        <BulletListItem>xl</BulletListItem>
+      </BulletList>
+      <BulletList size="2xl">
+        <BulletListItem>2xl</BulletListItem>
+      </BulletList>
+      <BulletList size="3xl">
+        <BulletListItem>3xl</BulletListItem>
+      </BulletList>
+    </div>
+  );
+}
+```
+
+### Color one item
+
+`tone` on a BulletListItem sets its dot's color, in place of the list's. Use it to mark items apart, such as what's included and what isn't. The color alone doesn't tell every reader the difference, so say it in the text too.
+
+```tsx preview
+import { BulletList, BulletListItem } from "@/ui/base/bullet-list";
+
+export default function ItemTones() {
+  return (
+    <BulletList>
+      <BulletListItem tone="success">
+        Includes two yards of cloth
+      </BulletListItem>
+      <BulletListItem tone="success">Includes a pattern card</BulletListItem>
+      <BulletListItem tone="danger">Doesn't include sewing</BulletListItem>
+    </BulletList>
+  );
+}
+```
+
+### Lead each item with a label
+
+A BulletListItem takes any content in `children`, such as bold text or a link. The content wraps beside the dot as one block.
+
+```tsx preview
+import { BulletList, BulletListItem } from "@/ui/base/bullet-list";
+
+export default function Labels() {
+  return (
+    <BulletList>
+      <BulletListItem>
+        <strong>Dyer:</strong> Ada Lovelace
+      </BulletListItem>
+      <BulletListItem>
+        <strong>Market:</strong> Abeokuta
+      </BulletListItem>
+      <BulletListItem>
+        <strong>Cloth:</strong> cotton, pre-washed
+      </BulletListItem>
+    </BulletList>
+  );
+}
+```
+
+### Wrap long items
+
+When an item's text wraps, its dot stays beside the first line. The lines after it line up with the text above them, not under the dot.
+
+```tsx preview
+import { BulletList, BulletListItem } from "@/ui/base/bullet-list";
+
+export default function LongItems() {
+  return (
+    <div className="max-w-xs">
+      <BulletList>
+        <BulletListItem>
+          Each cloth is folded, tied and dipped in the dye several times, so the
+          pattern on one piece never matches another exactly.
+        </BulletListItem>
+        <BulletListItem>Ships within a week</BulletListItem>
+      </BulletList>
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, each dot sits to the right of its item's text. This example uses Arabic text ("Dyed by hand in natural indigo" and "Cut to any length at the market"). `lang="ar"` makes screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { BulletList, BulletListItem } from "@/ui/base/bullet-list";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <BulletList>
+        <BulletListItem>مصبوغ يدويًا بالنيلة الطبيعية</BulletListItem>
+        <BulletListItem>يُقصّ بأي طول في السوق</BulletListItem>
+      </BulletList>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div>
+      <BulletList>
+        <BulletListItem>Dyed by hand in natural indigo</BulletListItem>
+        <BulletListItem>Cut to any length at the market</BulletListItem>
+      </BulletList>
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+BulletList handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a real `<ul>` and `<li>`, so a screen reader announces a list and how many items it has.
+- It sets `role="list"` on the `<ul>`, because Safari drops list semantics from a list with no list style.
+- The dots are hidden from screen readers, so each item reads as its text alone.
+- In forced colors mode, the dots take the system text color, so they don't disappear.
+
+Your part:
+
+- Don't show meaning by the dot's color alone. When item tones mark a difference, such as included and not included, say it in the text.
+- Give the list a name with `aria-label` or `aria-labelledby` when several lists sit together and the reader needs to tell them apart.
+
+BulletList takes no keyboard input. A link or button inside an item works with the keyboard as it does anywhere else.
+
+## Styling
+
+`className` on BulletList or BulletListItem adds your classes after its own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `text-muted` sets the list's text in your theme's muted color:
+
+```tsx
+<BulletList className="text-muted">
+  <BulletListItem>Dyed by hand in natural indigo</BulletListItem>
+</BulletList>
+```
+
+To change every bullet list, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to draw every dot as a ring:
+
+```css
+[data-slot="bullet-list-item-indicator"] {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+```
+
+BulletList is your own file in `ui/base/bullet-list.tsx`, so you can also edit it directly. To change BulletList for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="bullet-list" />
+
+BulletListItem takes `tone`, plus an `<li>`'s attributes. [Types and exports](#types-and-exports) lists its props.
+
+### Slots
+
+<SlotsTable item="bullet-list" />
+
+### Tokens
+
+BulletList reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                               | Used for                                                        |
+| --------------------------------------------------- | --------------------------------------------------------------- |
+| `--accent`, `--secondary`, `--neutral`              | The dots of the `primary`, `secondary` and `neutral` tones      |
+| `--success`, `--warning-text`, `--danger`, `--info` | The dots of the `success`, `warning`, `danger` and `info` tones |
+| `--type-root`, `--type-ratio`                       | The text size at each `size`                                    |
+| `--density`                                         | The dot size and the space between items and beside each dot    |
+
+### Types and exports
+
+<TypesAndExports item="bullet-list" />
+
+## Related
+
+<Cards>
+  <Card title="Badge" href="/docs/base/badge">
+    A short label for a status, a category or a count.
+  </Card>
+  <Card title="IconBadge" href="/docs/base/icon-badge">
+    An icon in a tinted tile, to lead a line in a feature list.
+  </Card>
+  <Card title="Stepper" href="/docs/components/stepper">
+    The steps of a task, with the current one marked.
+  </Card>
+</Cards>

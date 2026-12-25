@@ -1,4 +1,317 @@
 ---
 title: "SearchInput"
-description: "Coming soon."
+description: "Takes a search in a native search input, with a magnifier, a button that clears the text and a spinner while results load."
 ---
+
+```tsx preview
+import { SearchInput } from "@/ui/components/search-input";
+
+export default function SearchPatterns() {
+  return (
+    <div className="w-full max-w-xs">
+      <SearchInput label="Search patterns" placeholder="Moon and stars" />
+    </div>
+  );
+}
+```
+
+## Install
+
+<Install item="search-input" />
+
+## Usage
+
+Import SearchInput from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { SearchInput } from "@/ui/components/search-input";
+```
+
+Keep the text in state, and pass `onClear` to show the clear button while the field holds text:
+
+```tsx
+const [query, setQuery] = useState("");
+
+<SearchInput
+  label="Search patterns"
+  value={query}
+  onChange={(event) => setQuery(event.target.value)}
+  onClear={() => setQuery("")}
+/>;
+```
+
+SearchInput renders an `<input type="search">` with a magnifier at its start. Every other `<input>` attribute, `ref` and `className` reach the input. The clear button needs both `onClear` and a `value` you control, because SearchInput reads the text from `value`. A field with `defaultValue` works, without the clear button.
+
+## When to use it
+
+Use SearchInput for a search box, such as over a list, a table or a whole site. For anything else, use one of these:
+
+- **[Input](/docs/base/input)** takes any other text on one line.
+- **[DataTable](/docs/components/data-table)** draws its own search box above its rows when you pass `list`.
+- **[useListControls](/docs/utilities/use-list-controls)** keeps the search text with filters, sort and paging, for a list you build yourself.
+
+## Examples
+
+### Clear the search
+
+`onClear` adds a button at the field's end while the controlled `value` holds text. Pressing it calls `onClear`, where you set `value` to an empty string. The button then goes, and focus moves back to the input, so the reader can type again:
+
+```tsx preview
+import { useState } from "react";
+import { SearchInput } from "@/ui/components/search-input";
+
+export default function ClearTheSearch() {
+  const [query, setQuery] = useState("Indigo");
+
+  return (
+    <div className="w-full max-w-xs">
+      <SearchInput
+        label="Search patterns"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        onClear={() => setQuery("")}
+      />
+    </div>
+  );
+}
+```
+
+`clearLabel` sets the button's accessible name. It defaults to "Clear search".
+
+### Add a hint
+
+`description` puts a hint under the field, such as what the search covers. A screen reader reads it after the label, through `aria-describedby`:
+
+```tsx preview
+import { SearchInput } from "@/ui/components/search-input";
+
+export default function Hint() {
+  return (
+    <div className="w-full max-w-xs">
+      <SearchInput
+        label="Search patterns"
+        description="Search by pattern, dyer or market."
+      />
+    </div>
+  );
+}
+```
+
+### Show an error
+
+`error` puts a message under the hint, turns the border to the danger color and sets `aria-invalid` on the input:
+
+```tsx preview
+import { SearchInput } from "@/ui/components/search-input";
+
+export default function ShowAnError() {
+  return (
+    <div className="w-full max-w-xs">
+      <SearchInput
+        label="Search patterns"
+        defaultValue="m"
+        error="Enter at least two letters."
+      />
+    </div>
+  );
+}
+```
+
+### Show that results are loading
+
+`loading` sets `aria-busy` on the input and shows a [Spinner](/docs/base/spinner) at the field's end. While the clear button shows, the spinner replaces its icon and the button ignores presses. The button stays focusable, so focus doesn't drop to the page when `loading` starts:
+
+```tsx preview
+import { useState } from "react";
+import { SearchInput } from "@/ui/components/search-input";
+
+export default function Loading() {
+  const [query, setQuery] = useState("Folded squares");
+
+  return (
+    <div className="w-full max-w-xs">
+      <SearchInput
+        label="Search patterns"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        onClear={() => setQuery("")}
+        loading
+      />
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the field's height, padding and text size, from `xs` to `3xl`, and sizes the clear button to fit. It defaults to `md`, the same heights as [Input](/docs/base/input) and [Button](/docs/base/button) at each step, so a field and a button in one row line up.
+
+```tsx preview
+import { SearchInput } from "@/ui/components/search-input";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full max-w-xs gap-4">
+      {SIZES.map((size) => (
+        <SearchInput key={size} size={size} label={`Size ${size}`} />
+      ))}
+    </div>
+  );
+}
+```
+
+### Use a field without a visible label
+
+`aria-label` names the field when the layout has no room for a label, such as in a toolbar. The type requires `label` or `aria-label`, so a field can't render without a name:
+
+```tsx preview
+import { SearchInput } from "@/ui/components/search-input";
+
+export default function NoVisibleLabel() {
+  return (
+    <div className="w-full max-w-xs">
+      <SearchInput aria-label="Search patterns" placeholder="Search" />
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the magnifier sits at the input's right end and the clear button at its left. Neither icon flips. This example uses Arabic text: "Search patterns" for the label, "Indigo" for the value and "Clear search" for the button. `lang="ar"` makes screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { useState } from "react";
+import { SearchInput } from "@/ui/components/search-input";
+
+export default function RightToLeft() {
+  const [query, setQuery] = useState("نيلي");
+
+  return (
+    <div dir="rtl" lang="ar" className="w-full max-w-xs">
+      <SearchInput
+        label="ابحث في النقوش"
+        clearLabel="مسح البحث"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        onClear={() => setQuery("")}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  const [query, setQuery] = useState("Indigo");
+
+  return (
+    <div className="w-full max-w-xs">
+      <SearchInput
+        label="Search patterns"
+        clearLabel="Clear search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        onClear={() => setQuery("")}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+SearchInput handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a native `<input type="search">`, which screen readers announce as a search box, with a `<label>` tied to it.
+- The type requires a `label` or an `aria-label`, so a field can't render without a name.
+- The clear button is a native button named by `clearLabel`. After it clears the text, focus moves back to the input instead of dropping to the page.
+- SearchInput hides the browser's own clear button in WebKit browsers, so the field has one clear control.
+- The magnifier is hidden from screen readers.
+- The hint and the error reach the input through `aria-describedby`, so the name stays the label.
+- `error` sets `aria-invalid` on the input, and the error renders with `role="alert"`.
+- `loading` sets `aria-busy` on the input. The clear button sets `aria-disabled` and ignores presses, and stays focusable.
+
+Your part:
+
+- Put a search over a page or a site in a `<search>` element or a `<form role="search">`. Screen reader users can then jump to it as a landmark.
+- Announce the number of results after a search with a status message, because the field doesn't announce them.
+- Pass `clearLabel` in your page's language.
+
+### Keyboard
+
+The input and the clear button are each a stop in the Tab order:
+
+| Key               | What it does                                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>    | Moves focus to the input, then to the clear button while it shows.                                 |
+| <kbd>Enter</kbd>  | In the input, submits the form the field sits in. On the clear button, clears the text.            |
+| <kbd>Space</kbd>  | On the clear button, clears the text.                                                              |
+| <kbd>Escape</kbd> | In the input, clears the text in browsers that clear a search field on Escape, through `onChange`. |
+
+## Styling
+
+`className` adds your classes to the `<input>`, after SearchInput's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `rounded-full` replaces the field's corners:
+
+```tsx
+<SearchInput aria-label="Search patterns" className="rounded-full" />
+```
+
+To change every search field, target its parts in your `overrides.css`; [Slots](#slots) lists them. With a label, hint or error, the field also renders [Field](/docs/components/field)'s parts, such as `field-label`. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to color the magnifier:
+
+```css
+[data-slot="search-input-icon"] {
+  color: var(--accent-text);
+}
+```
+
+SearchInput is your own file in `ui/components/search-input.tsx`, so you can also edit it directly. To change SearchInput for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="search-input" />
+
+### Slots
+
+<SlotsTable item="search-input" />
+
+### Tokens
+
+SearchInput reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                | Used for                                                 |
+| ------------------------------------ | -------------------------------------------------------- |
+| `--field`                            | The input's fill                                         |
+| `--border-strong`                    | The input's border                                       |
+| `--accent`                           | The border on hover                                      |
+| `--border-focus`, `--accent-soft`    | The border and the ring around it on focus               |
+| `--danger`, `--danger-soft`          | The border and the focus ring with `error`               |
+| `--subtle`                           | The magnifier and the spinner                            |
+| `--text`, `--muted`, `--danger-text` | The label, the hint and the error                        |
+| `--neutral-soft`                     | The clear button's hover                                 |
+| `--radius`                           | The input's corners                                      |
+| `--type-root`, `--type-ratio`        | The text size at each `size`                             |
+| `--density`                          | The height, padding and space around the label and lines |
+
+### Types and exports
+
+<TypesAndExports item="search-input" />
+
+## Related
+
+<Cards>
+  <Card title="Input" href="/docs/base/input">
+    A text field for anything other than a search.
+  </Card>
+  <Card title="DataTable" href="/docs/components/data-table">
+    Rows with a search box, filters and paging built in.
+  </Card>
+  <Card title="useListControls" href="/docs/utilities/use-list-controls">
+    The search, filter, sort and paging state behind a list.
+  </Card>
+  <Card title="Build forms" href="/docs/guides/forms">
+    Fields, labels, errors and a submit button together in one form.
+  </Card>
+</Cards>

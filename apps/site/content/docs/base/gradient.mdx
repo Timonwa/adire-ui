@@ -1,4 +1,275 @@
 ---
 title: "Gradient"
-description: "Coming soon."
+description: "Paints a decorative gradient from your theme's colors behind content or through a heading's text, so changing the theme changes it too."
 ---
+
+```tsx preview
+import { Gradient } from "@/ui/base/gradient";
+
+export default function Backdrop() {
+  return <Gradient className="h-32 w-64 rounded-xl" />;
+}
+```
+
+## Install
+
+<Install item="gradient" />
+
+## Usage
+
+Import Gradient from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { Gradient } from "@/ui/base/gradient";
+```
+
+Give it a size with `className`, and put any content inside it as `children`:
+
+```tsx
+<Gradient className="rounded-xl p-8">
+  <p>Market day is Saturday</p>
+</Gradient>
+```
+
+Gradient renders a `<div>` with the gradient as an inline `background` style. It has no size of its own, so it's as big as its content or the classes you give it. `as` renders another element, such as a `<section>`.
+
+## When to use it
+
+Use Gradient for decoration: a section backdrop, a band behind a heading or a gradient heading. For anything else, use one of these:
+
+- **[Image](/docs/base/image)** shows a picture with content, from a file, with a description for screen readers.
+- **[Overlay](/docs/base/overlay)** dims the page behind a dialog or a drawer.
+- **[Skeleton](/docs/base/skeleton)** shows a shimmering placeholder while content loads.
+
+## Examples
+
+### Choose a preset
+
+`preset` picks the color stops, all from your theme's color ramps. It defaults to `primary`. The soft presets (`primary`, `secondary` and `base`) run from the 300 to the 500 step of their ramp. The bold ones (`primary-bold`, `secondary-bold` and `base-bold`) run from the 600 step or darker, and `primary-secondary` runs from one family to the other. `ambient` paints your theme's `--gradient-ambient`.
+
+```tsx preview
+import { Gradient } from "@/ui/base/gradient";
+
+export default function Presets() {
+  return (
+    <>
+      <Gradient preset="primary" className="h-20 w-32 rounded-xl" />
+      <Gradient preset="primary-bold" className="h-20 w-32 rounded-xl" />
+      <Gradient preset="secondary" className="h-20 w-32 rounded-xl" />
+      <Gradient preset="secondary-bold" className="h-20 w-32 rounded-xl" />
+      <Gradient preset="base" className="h-20 w-32 rounded-xl" />
+      <Gradient preset="base-bold" className="h-20 w-32 rounded-xl" />
+      <Gradient preset="primary-secondary" className="h-20 w-32 rounded-xl" />
+      <Gradient preset="ambient" className="h-20 w-32 rounded-xl" />
+    </>
+  );
+}
+```
+
+### Choose the geometry
+
+`type` sets the gradient's geometry. `linear`, the default, runs in a straight line. `radial` spreads out in a circle from the center, and `conic` sweeps around the center. `ambient` keeps the geometry of your theme's `--gradient-ambient` and ignores `type`.
+
+```tsx preview
+import { Gradient } from "@/ui/base/gradient";
+
+export default function Types() {
+  return (
+    <>
+      <Gradient type="linear" className="h-20 w-32 rounded-xl" />
+      <Gradient type="radial" className="h-20 w-32 rounded-xl" />
+      <Gradient type="conic" className="h-20 w-32 rounded-xl" />
+    </>
+  );
+}
+```
+
+### Set the direction
+
+`direction` sets the side or corner a `linear` gradient runs toward, from `to top` round to `to top left`. It defaults to `to bottom right`. `radial` and `conic` ignore it.
+
+```tsx preview
+import { Gradient } from "@/ui/base/gradient";
+
+export default function Directions() {
+  return (
+    <>
+      <Gradient direction="to top" className="h-20 w-24 rounded-xl" />
+      <Gradient direction="to top right" className="h-20 w-24 rounded-xl" />
+      <Gradient direction="to right" className="h-20 w-24 rounded-xl" />
+      <Gradient direction="to bottom right" className="h-20 w-24 rounded-xl" />
+      <Gradient direction="to bottom" className="h-20 w-24 rounded-xl" />
+      <Gradient direction="to bottom left" className="h-20 w-24 rounded-xl" />
+      <Gradient direction="to left" className="h-20 w-24 rounded-xl" />
+      <Gradient direction="to top left" className="h-20 w-24 rounded-xl" />
+    </>
+  );
+}
+```
+
+### Use your own colors
+
+`colors` takes your own color stops as an array of CSS colors, and replaces `preset`. Use your theme's variables, such as `var(--color-info-400)`, so the gradient still changes with the theme.
+
+```tsx preview
+import { Gradient } from "@/ui/base/gradient";
+
+export default function CustomColors() {
+  return (
+    <Gradient
+      colors={["var(--color-info-400)", "var(--color-success-400)"]}
+      className="h-32 w-64 rounded-xl"
+    />
+  );
+}
+```
+
+### Paint a heading
+
+`clipText` paints the gradient through the text of `children` instead of behind it. Set `as` to the heading level your page needs, so the heading stays a heading. With `clipText`, Gradient renders as `inline-block`, so the gradient spans the text and not the whole line.
+
+```tsx preview
+import { Gradient } from "@/ui/base/gradient";
+
+export default function GradientHeading() {
+  return (
+    <Gradient
+      as="h2"
+      clipText
+      preset="primary-secondary"
+      className="text-4xl font-bold"
+    >
+      Indigo from the dye pits
+    </Gradient>
+  );
+}
+```
+
+### Put content on a backdrop
+
+A bold preset is dark in light and dark mode alike, so put text on it in the ramp's 50 step, such as `text-primary-50`. Don't use `--on-accent` there, because it changes with the mode. Headings take the theme's heading color, so set them to `text-inherit`.
+
+```tsx preview
+import { Gradient } from "@/ui/base/gradient";
+
+export default function SectionBackdrop() {
+  return (
+    <Gradient
+      as="section"
+      preset="primary-bold"
+      className="w-full rounded-2xl p-8 text-primary-50"
+    >
+      <h3 className="text-inherit">Workshop season</h3>
+      <p className="mt-2">The dyers open their workshops every Saturday.</p>
+    </Gradient>
+  );
+}
+```
+
+### Lay it out right to left
+
+A gradient doesn't mirror in a right-to-left (RTL) layout: `to right` runs toward the right in both directions, because CSS has no gradient keyword for the start or end of a line. The content inside lays out right to left as usual. Keep the gradient decorative, so its direction carries no meaning. This example uses Arabic text ("Workshop season"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Gradient } from "@/ui/base/gradient";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="w-full">
+      <Gradient direction="to right" className="rounded-xl p-6">
+        <p className="font-semibold">موسم الورش</p>
+      </Gradient>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="w-full">
+      <Gradient direction="to right" className="rounded-xl p-6">
+        <p className="font-semibold">Workshop season</p>
+      </Gradient>
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Gradient handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It adds no role and no text, so a screen reader reads only the content inside it. That content keeps the semantics of the element `as` renders.
+- With `clipText`, the element keeps its role, so a gradient heading is read as a heading.
+- In Windows forced colors mode, which drops background images, `clipText` text falls back to the system text color, so it doesn't disappear.
+
+Your part:
+
+- Check the contrast of text on a gradient against every stop, in light and dark mode. [`adire check contrast`](/docs/cli/check) checks your theme's color pairs, not text on a gradient.
+- Put text on a bold preset in the ramp's 50 step, such as `text-primary-50`, which stays light in both modes.
+- Don't carry meaning in the gradient alone, such as its colors or its direction. Say it in text.
+- Set `as` to a heading only when the text is a heading in your page's outline.
+
+Gradient takes no keyboard input, so it has no keys of its own.
+
+## Styling
+
+`className` adds your classes after Gradient's own, merged with [`cn`](/docs/utilities/cn). Gradient has no size, padding or corners, so set them here:
+
+```tsx
+<Gradient preset="secondary" className="h-48 w-full rounded-3xl" />
+```
+
+`style` merges after the gradient's own inline style, so a `background` you pass replaces the gradient.
+
+To change every gradient, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example:
+
+```css
+[data-slot="gradient"] {
+  border-radius: var(--radius-xl);
+}
+```
+
+Gradient is your own file in `ui/base/gradient.tsx`, so you can also edit its presets directly. To change Gradient for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="gradient" />
+
+### Slots
+
+<SlotsTable item="gradient" />
+
+### Tokens
+
+Gradient reads these tokens from your [theme](/docs/theming/themes), each through its preset. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                                                     | Used for                       |
+| ------------------------------------------------------------------------- | ------------------------------ |
+| `--color-primary-300`, `--color-primary-400`, `--color-primary-500`       | The `primary` preset           |
+| `--color-primary-600`, `--color-primary-700`, `--color-primary-900`       | The `primary-bold` preset      |
+| `--color-secondary-300` to `--color-secondary-500`                        | The `secondary` preset         |
+| `--color-secondary-600`, `--color-secondary-700`, `--color-secondary-900` | The `secondary-bold` preset    |
+| `--color-base-300` to `--color-base-500`                                  | The `base` preset              |
+| `--color-base-700`, `--color-base-800`, `--color-base-950`                | The `base-bold` preset         |
+| `--color-primary-500`, `--color-secondary-500`                            | The `primary-secondary` preset |
+| `--gradient-ambient`                                                      | The `ambient` preset           |
+
+### Types and exports
+
+<TypesAndExports item="gradient" />
+
+## Related
+
+<Cards>
+  <Card title="Image" href="/docs/base/image">
+    A picture in a frame of a fixed shape, with a fallback when the file fails.
+  </Card>
+  <Card title="Themes" href="/docs/theming/themes">
+    The color ramps every preset reads, and how to change them.
+  </Card>
+  <Card title="Token reference" href="/docs/theming/tokens">
+    Every token a theme declares, including each color ramp.
+  </Card>
+</Cards>

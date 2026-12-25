@@ -1,0 +1,168 @@
+---
+title: "usePaging"
+description: "Works out which page of a list to show, its items and its range line, for a list paged in memory or by your server."
+---
+
+## Install
+
+`usePaging` ships in the `paged-shared` item, with `PageBar`, the bar of page controls it feeds. [DataTable](/docs/components/data-table) and [DataGrid](/docs/components/data-grid) install it for you. To add it on its own, run:
+
+```bash
+npx adire add paged-shared
+```
+
+## Usage
+
+Import the hook and the bar from the `components` folder in your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { PageBar, usePaging } from "@/ui/components/paged-shared";
+```
+
+Pass the list's items and the paging props. Render `visible`, and pass the result to `PageBar` as `paging`:
+
+```tsx
+const paging = usePaging(patterns, { rowsPerPage: 4 });
+```
+
+`usePaging` is a hook, so call it in a client component. Without `page`, it keeps the page in React state, starting on page 1, and slices `items` itself. `rowsPerPage` defaults to `10`. The page it returns is always held between the first page and the last. A list that shrinks under a filter never leaves the reader past its end.
+
+## When to use it
+
+Use `usePaging` for a list of your own that pages. It keeps the count line, the page controls and the items on one page. These use it, or cover a wider or narrower need:
+
+- **[DataTable](/docs/components/data-table)** and **[DataGrid](/docs/components/data-grid)** run on `usePaging` and `PageBar`, and take the same paging props. Use them for rows or cards and leave the paging to them.
+- **[useListControls](/docs/utilities/use-list-controls)** keeps search, filters and sort as well as the page, and gives `params` for your fetch.
+- **[Pagination](/docs/components/pagination)** is the page controls alone, for a list whose page you track yourself.
+
+## Examples
+
+### Page a list in memory
+
+Pass the whole list and `rowsPerPage`. `visible` holds the current page's items, and `PageBar` shows the range line and the page controls. Its `label` names the pagination landmark:
+
+```tsx preview
+import { PageBar, usePaging } from "@/ui/components/paged-shared";
+import { patterns } from "./patterns";
+
+export default function PagedPatterns() {
+  const paging = usePaging(patterns, { rowsPerPage: 4 });
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <ul className="flex flex-col gap-1 text-sm text-text">
+        {paging.visible.map((pattern) => (
+          <li key={pattern.id}>
+            {pattern.name}, by {pattern.dyer}
+          </li>
+        ))}
+      </ul>
+      <PageBar paging={paging} label="Pattern pages" />
+      <p aria-live="polite" aria-atomic="true" className="sr-only">
+        {paging.announcement}
+      </p>
+    </div>
+  );
+}
+```
+
+The range line groups digits in a fixed locale, `en-US`, so the server and the reader's browser write the same text, such as `"1,001–1,010 of 12,500"`. `rangeLabel` on `PageBar` replaces the line, and `false` drops it.
+
+### Let your server page the list
+
+Pass `page` and you own the page: `usePaging` stops slicing and hands `items` back as `visible`. Pass only that page's items, the count across every page as `totalRows`, and `onPageChange` to fetch the page the reader asks for:
+
+```tsx
+const [page, setPage] = useState(1);
+const { rows, total } = useOrders({ page, limit: 20 }); // your fetch
+
+const paging = usePaging(rows, {
+  page,
+  totalRows: total,
+  rowsPerPage: 20,
+  onPageChange: setPage,
+});
+```
+
+With a known total, `pageCount` comes from `totalRows`, and `from` and `to` count from the start of the whole list. A `page` past the last page is held to the last.
+
+### Page an API that reports no total
+
+When your API returns no count, pass `hasNextPage` with `page`, in place of `totalRows`. `totalKnown` is then `false`, and `pageCount` is the current page plus one while `hasNextPage` is true:
+
+```tsx
+const paging = usePaging(rows, {
+  page,
+  hasNextPage: response.hasMore,
+  onPageChange: setPage,
+});
+```
+
+The range line drops its total, such as `"21–40"`. `PageBar` shows only previous and next, whatever `paginationVariant` you pass, because page numbers need a page count.
+
+### Let the reader choose the rows per page
+
+`rowsPerPageOptions` on `PageBar` shows a rows-per-page control, which calls `setPerPage`. Without `onRowsPerPageChange`, the hook keeps the new size itself, returns to page 1 and calls `onPageChange(1)`:
+
+```tsx
+<PageBar
+  paging={paging}
+  label="Order pages"
+  rowsPerPageOptions={[10, 20, 50]}
+/>
+```
+
+Pass `onRowsPerPageChange` to own the size, with `rowsPerPage` as its value. The hook then calls `onRowsPerPageChange` alone and leaves the page to you, so set the page back to 1 in the same update:
+
+```tsx
+const [query, setQuery] = useState({ page: 1, limit: 20 });
+
+const paging = usePaging(rows, {
+  page: query.page,
+  totalRows: total,
+  rowsPerPage: query.limit,
+  onPageChange: (page) => setQuery({ ...query, page }),
+  onRowsPerPageChange: (limit) => setQuery({ page: 1, limit }),
+});
+```
+
+Without `onRowsPerPageChange`, `rowsPerPage` sets only the starting size. A later change to it doesn't change the hook's size.
+
+### Announce the new range
+
+`announcement` holds the range once the reader moves to another page or page size, and stays `""` before that. It changes when the new items arrive, not when the page number does. A server-paged list then announces the rows it shows, not the rows it's fetching. Render it in a live region that's in the page from the start:
+
+```tsx
+<p aria-live="polite" aria-atomic="true" className="sr-only">
+  {paging.announcement}
+</p>
+```
+
+A `rangeLabel` you pass to `usePaging` replaces the announced text, and `false` keeps the default range. DataTable and DataGrid pass `announcement` to the live region their busy state renders.
+
+## API reference
+
+`usePaging`, the props it reads and the result it returns, with their definitions and doc comments, read from `components/paged-shared.tsx`. `usePaging` reads `page`, `totalRows`, `hasNextPage`, `rowsPerPage`, `onPageChange`, `onRowsPerPageChange` and `rangeLabel`; `PageBar` reads the rest:
+
+<ExportReference
+  file="components/paged-shared.tsx"
+  names="usePaging, PagingProps, Paging, PageBar, PageBarProps"
+/>
+
+## Related
+
+<Cards>
+  <Card title="DataTable" href="/docs/components/data-table">
+    Rows of records in a table, paged by this hook.
+  </Card>
+  <Card title="DataGrid" href="/docs/components/data-grid">
+    Records as a grid of your own cards, paged by this hook.
+  </Card>
+  <Card title="Pagination" href="/docs/components/pagination">
+    The page controls `PageBar` renders, for a list whose page you track
+    yourself.
+  </Card>
+  <Card title="useListControls" href="/docs/utilities/use-list-controls">
+    Search, filters, sort and paging in one state, for a list you fetch.
+  </Card>
+</Cards>

@@ -1,4 +1,281 @@
 ---
 title: "FieldGroup"
-description: "Coming soon."
+description: "Names several controls that answer one question together, such as the lines of an address, with a `<fieldset>` and `<legend>`, a shared hint and an error."
 ---
+
+```tsx preview
+import { Input } from "@/ui/base/input";
+import { FieldGroup } from "@/ui/components/field-group";
+
+export default function DeliveryAddress() {
+  return (
+    <FieldGroup legend="Delivery address" className="w-full max-w-sm">
+      <Input label="Street" name="street" autoComplete="address-line1" />
+      <Input label="City" name="city" autoComplete="address-level2" />
+    </FieldGroup>
+  );
+}
+```
+
+## Install
+
+<Install item="field-group" />
+
+## Usage
+
+Import FieldGroup from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { FieldGroup } from "@/ui/components/field-group";
+```
+
+Pass the question the controls answer as `legend`, and the controls as `children`, each with its own label:
+
+```tsx
+<FieldGroup legend="Delivery address">
+  <Input label="Street" name="street" />
+  <Input label="City" name="city" />
+</FieldGroup>
+```
+
+FieldGroup renders a `<fieldset>` with the `legend` as its `<legend>`. A screen reader reads the legend as the group's name when focus enters it, then each control's own label. Every `<fieldset>` attribute passes through, so `disabled` disables every control inside at once.
+
+## When to use it
+
+Use FieldGroup for several controls that answer one question together, such as the lines of an address or the parts of a date. For anything else, use one of these:
+
+- **[Field](/docs/components/field)** ties a label, a hint and an error to one control.
+- **[RadioGroup](/docs/base/radio)** names a set of radios with its own legend, hint and error, so radios don't need FieldGroup.
+- **[Input](/docs/base/input)** takes its own label, hint and error, for a single field.
+
+## Examples
+
+### Add a hint
+
+`description` puts a hint under the legend for the whole group. FieldGroup adds its id to the `<fieldset>`'s `aria-describedby`, so a screen reader reads it with the group's name:
+
+```tsx preview
+import { Input } from "@/ui/base/input";
+import { FieldGroup } from "@/ui/components/field-group";
+
+export default function Hint() {
+  return (
+    <FieldGroup
+      legend="Delivery address"
+      description="Bolts ship from the Abeokuta market."
+      className="w-full max-w-sm"
+    >
+      <Input label="Street" name="street" autoComplete="address-line1" />
+      <Input label="City" name="city" autoComplete="address-level2" />
+    </FieldGroup>
+  );
+}
+```
+
+### Show an error for the group
+
+`error` puts a message under the hint, for a rule that spans the controls rather than one of them. It sets `aria-invalid` on the `<fieldset>`, and FieldGroup adds the error's id to `aria-describedby` after the hint's. For an error in one control, pass `error` to that control instead:
+
+```tsx preview
+import { Input } from "@/ui/base/input";
+import { FieldGroup } from "@/ui/components/field-group";
+
+export default function GroupError() {
+  return (
+    <FieldGroup
+      legend="Delivery address"
+      description="Bolts ship from the Abeokuta market."
+      error="Enter a street and a city."
+      className="w-full max-w-sm"
+    >
+      <Input label="Street" name="street" autoComplete="address-line1" />
+      <Input label="City" name="city" autoComplete="address-level2" />
+    </FieldGroup>
+  );
+}
+```
+
+### Lay the controls along a line
+
+`layout` sets how the controls are arranged. It defaults to `stack`, which runs them down. `row` puts them along a line that wraps when it runs out of room, with their bottom edges lined up. Give each control a width with `className`:
+
+```tsx preview
+import { Input } from "@/ui/base/input";
+import { FieldGroup } from "@/ui/components/field-group";
+
+export default function Row() {
+  return (
+    <FieldGroup legend="Market day" layout="row">
+      <Input label="Day" name="day" inputMode="numeric" className="w-20" />
+      <Input label="Month" name="month" inputMode="numeric" className="w-20" />
+      <Input label="Year" name="year" inputMode="numeric" className="w-24" />
+    </FieldGroup>
+  );
+}
+```
+
+### Lay the controls out in columns
+
+`columns` puts the controls in a grid of equal columns that fills the width. As the space narrows, the grid drops a column. `minColumnWidth` sets the narrowest a column gets before that happens, as a CSS length. It defaults to `12rem`.
+
+```tsx preview
+import { Input } from "@/ui/base/input";
+import { FieldGroup } from "@/ui/components/field-group";
+
+export default function Columns() {
+  return (
+    <FieldGroup
+      legend="Delivery address"
+      layout="columns"
+      minColumnWidth="10rem"
+      className="w-full"
+    >
+      <Input label="Street" name="street" autoComplete="address-line1" />
+      <Input label="City" name="city" autoComplete="address-level2" />
+      <Input label="State" name="state" autoComplete="address-level1" />
+      <Input label="Postcode" name="postcode" autoComplete="postal-code" />
+    </FieldGroup>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the text size of the legend, the hint and the error, and the gap between the controls, from `xs` to `3xl`. It defaults to `md`. Each control keeps its own `size`, so set it on the controls too:
+
+```tsx preview
+import { Input } from "@/ui/base/input";
+import { FieldGroup } from "@/ui/components/field-group";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full max-w-sm gap-6">
+      {SIZES.map((size) => (
+        <FieldGroup key={size} size={size} legend={`Size ${size}`}>
+          <Input size={size} label="Street" />
+          <Input size={size} label="City" />
+        </FieldGroup>
+      ))}
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the legend, the hint and the error start at the right edge. A `row` or `columns` layout puts its first control at the right. This example uses Arabic text ("Delivery address", "Street" and "City"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Input } from "@/ui/base/input";
+import { FieldGroup } from "@/ui/components/field-group";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="w-full">
+      <FieldGroup legend="عنوان التوصيل" layout="columns">
+        <Input label="الشارع" name="street" autoComplete="address-line1" />
+        <Input label="المدينة" name="city" autoComplete="address-level2" />
+      </FieldGroup>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="w-full">
+      <FieldGroup legend="Delivery address" layout="columns">
+        <Input label="Street" name="street" autoComplete="address-line1" />
+        <Input label="City" name="city" autoComplete="address-level2" />
+      </FieldGroup>
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+FieldGroup handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a native `<fieldset>` and `<legend>`, so a screen reader reads the legend as the group's name when focus enters the group.
+- The hint and the error reach the `<fieldset>` through `aria-describedby`. Ids you pass in `aria-describedby` stay, ahead of these.
+- `error` sets `aria-invalid` on the `<fieldset>`, and the error renders with `role="alert"`.
+- `disabled` on the `<fieldset>` disables every native control inside it, and takes them out of the Tab order.
+
+Your part:
+
+- Write a `legend` that names the question, such as "Delivery address", and give every control its own label, such as "Street".
+- Keep the legend short. Some screen readers read it again before each control in the group.
+- Show an error in one control on that control, and keep the group's `error` for a rule that spans several.
+
+### Keyboard
+
+FieldGroup takes no keyboard input of its own, and it adds nothing to the Tab order. <kbd>Tab</kbd> moves through the controls inside in the order you place them.
+
+## Styling
+
+`className` adds your classes to the `<fieldset>`, after FieldGroup's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here the group gets a border and padding:
+
+```tsx
+<FieldGroup
+  legend="Delivery address"
+  className="rounded-md border border-border p-4"
+>
+  <Input label="Street" name="street" />
+  <Input label="City" name="city" />
+</FieldGroup>
+```
+
+To change every group, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the legends in small capitals:
+
+```css
+[data-slot="field-group-label"] {
+  font-variant-caps: all-small-caps;
+}
+```
+
+FieldGroup is your own file in `ui/components/field-group.tsx`, so you can also edit it directly. To change FieldGroup for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="field-group" />
+
+### Slots
+
+<SlotsTable item="field-group" />
+
+### Tokens
+
+FieldGroup reads these tokens from your [theme](/docs/theming/themes). The controls inside read their own. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                                    |
+| ----------------------------- | ----------------------------------------------------------- |
+| `--text`                      | The legend                                                  |
+| `--muted`                     | The hint                                                    |
+| `--danger-text`               | The error                                                   |
+| `--type-root`, `--type-ratio` | The text size of the legend, the hint and the error         |
+| `--density`                   | The gap between the controls, and the space under the lines |
+
+### Types and exports
+
+<TypesAndExports item="field-group" />
+
+## Related
+
+<Cards>
+  <Card title="Field" href="/docs/components/field">
+    A label, a hint and an error for one control that has no props for them.
+  </Card>
+  <Card title="Radio" href="/docs/base/radio">
+    A set of radios named by its own legend, hint and error.
+  </Card>
+  <Card title="Input" href="/docs/base/input">
+    A text field that takes its own label, hint and error.
+  </Card>
+  <Card title="Build forms" href="/docs/guides/forms">
+    Fields, labels, errors and a submit button together in one form.
+  </Card>
+</Cards>

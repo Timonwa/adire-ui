@@ -1,4 +1,142 @@
 ---
 title: "useDismiss"
-description: "Coming soon."
+description: "Closes a non-modal panel when the reader presses or moves focus outside it, or presses Escape."
 ---
+
+## Install
+
+`useDismiss` ships in the `overlay-shared` item. [Popover](/docs/components/popover) and [Menu](/docs/components/menu) install it for you. To add it on its own, run:
+
+```bash
+npx adire add overlay-shared
+```
+
+## Usage
+
+Import the hook from the `components` folder in your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { useDismiss } from "@/ui/components/overlay-shared";
+```
+
+Pass the panel's `open` state, a function that closes it and refs to every element that counts as inside:
+
+```tsx
+useDismiss(open, () => setOpen(false), [triggerRef, panelRef]);
+```
+
+While `open` is true, the hook calls your function on a `pointerdown` or `focusin` outside every element in the list, and on Escape through [useEscapeKey](/docs/utilities/use-escape-key). While `open` is false, it listens for nothing.
+
+## When to use it
+
+Use `useDismiss` for a panel that sits over the page without blocking it, such as a filter panel or a list of options. Use one of these instead, or with it:
+
+- **[useEscapeKey](/docs/utilities/use-escape-key)** closes a layer on Escape only, such as a tooltip that a press elsewhere shouldn't close. `useDismiss` calls it for you.
+- **[useModalDialog](/docs/utilities/use-modal-dialog)** runs a modal `<dialog>`, which blocks presses outside it and handles Escape itself.
+- **[useAnchoredPanel](/docs/utilities/use-anchored-panel)** places the panel beside its trigger.
+- **[useReturnFocus](/docs/utilities/use-return-focus)** puts focus back on the trigger when the panel closes.
+- **[Popover](/docs/components/popover)** is a finished panel with this hook already wired in.
+
+## Examples
+
+### Close a panel on an outside press
+
+Pass the trigger and the panel as the inside elements. A press anywhere else closes the panel, and so do Escape and a <kbd>Tab</kbd> out of its last field:
+
+```tsx preview
+import { useId, useRef, useState } from "react";
+import { useDismiss } from "@/ui/components/overlay-shared";
+
+export default function OutsidePress() {
+  const panelId = useId();
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useDismiss(open, () => setOpen(false), [triggerRef, panelRef]);
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen(!open)}
+        className="rounded-md border border-border px-3 py-1.5 text-text"
+      >
+        Filter patterns
+      </button>
+      <div
+        ref={panelRef}
+        id={panelId}
+        hidden={!open}
+        className="w-64 rounded-lg border border-border bg-surface-raised p-4 text-sm text-text shadow-3"
+      >
+        <label className="flex flex-col gap-1">
+          Dyer
+          <input
+            defaultValue="Grace Hopper"
+            className="rounded-md border border-border px-2 py-1"
+          />
+        </label>
+      </div>
+    </div>
+  );
+}
+```
+
+### Keep the trigger inside
+
+Include the trigger in `insideRefs`. Without it, a press on the trigger counts as outside: the `pointerdown` closes the panel, then the trigger's click opens it again.
+
+```tsx
+// The trigger toggles the panel, rather than closing and reopening it.
+useDismiss(open, close, [triggerRef, panelRef]);
+```
+
+### Count more than one panel as inside
+
+Add a ref for each element that belongs to the panel but renders elsewhere, such as a second panel it opens in the top layer. A press inside any of them keeps the panel open:
+
+```tsx
+useDismiss(open, close, [triggerRef, panelRef, colorListRef]);
+```
+
+## Accessibility
+
+`useDismiss` handles these:
+
+- Focus moving outside the panel closes it, as a press does, so a <kbd>Tab</kbd> out never leaves a panel open behind the reader.
+- Escape closes only the innermost open layer, through [useEscapeKey](/docs/utilities/use-escape-key). It claims the key press, so a dialog around the panel stays open.
+- An Escape that cancels an input method editor (IME) composition, or that something inside the panel already handled, doesn't close it.
+
+Your part:
+
+- Open the panel from a native `<button>`, and set `aria-expanded` and `aria-controls` on it.
+- Move focus into the panel when it opens, if it holds controls.
+- Put focus back on the trigger when the panel closes, with [useReturnFocus](/docs/utilities/use-return-focus).
+- Use a modal `<dialog>` with [useModalDialog](/docs/utilities/use-modal-dialog) instead when the reader must finish in the panel before going on.
+
+## API reference
+
+`useDismiss`, read from `overlay-shared.tsx`:
+
+<ExportReference file="components/overlay-shared.tsx" names="useDismiss" />
+
+## Related
+
+<Cards>
+  <Card title="useEscapeKey" href="/docs/utilities/use-escape-key">
+    Close a layer on Escape only, one layer at a time.
+  </Card>
+  <Card title="useReturnFocus" href="/docs/utilities/use-return-focus">
+    Put focus back on the trigger when the panel closes.
+  </Card>
+  <Card title="useAnchoredPanel" href="/docs/utilities/use-anchored-panel">
+    Place the panel beside its trigger and keep it on screen.
+  </Card>
+  <Card title="Popover" href="/docs/components/popover">
+    A finished panel that closes on an outside press, focus outside or Escape.
+  </Card>
+</Cards>

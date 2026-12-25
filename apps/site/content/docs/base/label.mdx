@@ -1,4 +1,271 @@
 ---
 title: "Label"
-description: "Coming soon."
+description: "Names a form control you lay out yourself, with an optional required marker and a hint that stays out of the control's name."
 ---
+
+```tsx preview
+import { Label } from "@/ui/base/label";
+
+export default function DyerName() {
+  return (
+    <div className="grid w-full max-w-xs gap-1.5">
+      <Label htmlFor="dyer-name">Dyer&apos;s name</Label>
+      <input id="dyer-name" name="dyerName" />
+    </div>
+  );
+}
+```
+
+## Install
+
+<Install item="label" />
+
+## Usage
+
+Import Label from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { Label } from "@/ui/base/label";
+```
+
+Pass the caption as `children` and the control's `id` as `htmlFor`:
+
+```tsx
+<div className="grid gap-1.5">
+  <Label htmlFor="dyer-name">Dyer&apos;s name</Label>
+  <input id="dyer-name" name="dyerName" />
+</div>
+```
+
+Label renders a native `<label>`, so a click on it focuses the control, and its text becomes the control's accessible name. It sits in a row with an optional hint at the end, outside the `<label>`.
+
+## When to use it
+
+Use Label for a control that has no label of its own, such as a native `<input>` or a control you build yourself. For anything else, use one of these:
+
+- **[Input](/docs/base/input)**, **[Textarea](/docs/base/textarea)**, **[Checkbox](/docs/base/checkbox)** and **[NativeSelect](/docs/base/native-select)** take a `label` prop and render their own caption.
+- **[Field](/docs/components/field)** gives a control a label, a description and an error, and connects them with `aria-describedby` for you.
+- **[FieldGroup](/docs/components/field-group)** names a group of controls that answer one question.
+
+## Examples
+
+### Mark a field as required
+
+`required` adds an asterisk after the caption, which screen readers skip. Set `required` on the control too: that's what makes the browser check the field and screen readers announce it as required.
+
+```tsx preview
+import { Label } from "@/ui/base/label";
+
+export default function RequiredField() {
+  return (
+    <div className="grid w-full max-w-xs gap-1.5">
+      <Label htmlFor="pattern-name" required>
+        Pattern name
+      </Label>
+      <input id="pattern-name" name="patternName" required />
+    </div>
+  );
+}
+```
+
+### Add a hint
+
+`hint` shows a short note at the end of the caption's row, such as "Optional". It sits outside the `<label>`, so it never joins the control's name. Give it an id with `hintId`, and pass the same id to the control's `aria-describedby`, so screen readers read the hint after the name.
+
+```tsx preview
+import { Label } from "@/ui/base/label";
+
+export default function HintedField() {
+  return (
+    <div className="grid w-full max-w-xs gap-1.5">
+      <Label htmlFor="market-stall" hint="Optional" hintId="market-stall-hint">
+        Market stall
+      </Label>
+      <input
+        id="market-stall"
+        name="marketStall"
+        aria-describedby="market-stall-hint"
+      />
+    </div>
+  );
+}
+```
+
+### Count characters in the hint
+
+`hint` takes any content, so it can show a count that changes as the reader types. Because the hint isn't part of the `<label>`, the control's name stays the same on every keystroke.
+
+```tsx preview
+import { useState } from "react";
+import { Label } from "@/ui/base/label";
+
+export default function CharacterCount() {
+  const [story, setStory] = useState("");
+  return (
+    <div className="grid w-full max-w-sm gap-1.5">
+      <Label
+        htmlFor="pattern-story"
+        hint={`${story.length}/120`}
+        hintId="pattern-story-count"
+      >
+        The story behind the pattern
+      </Label>
+      <textarea
+        id="pattern-story"
+        name="patternStory"
+        maxLength={120}
+        value={story}
+        onChange={(event) => setStory(event.target.value)}
+        aria-describedby="pattern-story-count"
+      />
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the caption's and the hint's text size, from `xs` to `3xl`. It defaults to `md`. Match it to the `size` of the control the label names. `xs` and `sm` share one text size, as do `md` and `lg`.
+
+```tsx preview
+import { Label } from "@/ui/base/label";
+
+export default function Sizes() {
+  return (
+    <div className="grid gap-3">
+      <Label size="xs">Pattern name, xs</Label>
+      <Label size="sm">Pattern name, sm</Label>
+      <Label size="md">Pattern name, md</Label>
+      <Label size="lg">Pattern name, lg</Label>
+      <Label size="xl">Pattern name, xl</Label>
+      <Label size="2xl">Pattern name, 2xl</Label>
+      <Label size="3xl">Pattern name, 3xl</Label>
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the caption starts at the right edge of its row and the hint sits at the left. The asterisk follows the caption's text, so it sits to its left. This example uses Arabic text ("Pattern name" and "Optional"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Label } from "@/ui/base/label";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="grid w-full max-w-xs gap-1.5">
+      <Label
+        htmlFor="pattern-name-ar"
+        hint="اختياري"
+        hintId="pattern-name-ar-hint"
+      >
+        اسم النقش
+      </Label>
+      <input
+        id="pattern-name-ar"
+        name="patternName"
+        aria-describedby="pattern-name-ar-hint"
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="grid w-full max-w-xs gap-1.5">
+      <Label
+        htmlFor="pattern-name-en"
+        hint="Optional"
+        hintId="pattern-name-en-hint"
+      >
+        Pattern name
+      </Label>
+      <input
+        id="pattern-name-en"
+        name="patternName"
+        aria-describedby="pattern-name-en-hint"
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Label handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a native `<label>`, so with `htmlFor` its text names the control and a click on it focuses the control.
+- The `required` asterisk is `aria-hidden`, so the control's name stays the caption's words.
+- The hint sits outside the `<label>`, so a note or a count never joins the control's name.
+- [`adire check contrast`](/docs/cli/check) checks the hint's `--subtle` color against the page background, in light and dark.
+
+Your part:
+
+- Set `htmlFor` to the control's `id`. Without it, the caption names nothing.
+- Set `required` on the control as well as on Label. The asterisk alone tells only sighted readers.
+- Pass `hintId` and the same id in the control's `aria-describedby`, so screen readers read the hint.
+- Write a caption that names what to enter, such as "Pattern name", and keep instructions in the hint or in a description.
+
+### Keyboard
+
+Label takes no keyboard input and isn't in the Tab order. The control it names takes focus and keys.
+
+## Styling
+
+`className` adds your classes after Label's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Label puts them on the row that holds the caption and the hint, not on the `<label>` itself. Here `uppercase tracking-wide` changes the row's text:
+
+```tsx
+<Label htmlFor="dyer-name" className="uppercase tracking-wide">
+  Dyer&apos;s name
+</Label>
+```
+
+To change every label, target its slots in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example:
+
+```css
+[data-slot="label-hint"] {
+  font-style: italic;
+}
+```
+
+Label is your own file in `ui/base/label.tsx`, so you can also edit it directly. To change Label for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="label" />
+
+### Slots
+
+<SlotsTable item="label" />
+
+### Tokens
+
+Label reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                          |
+| ----------------------------- | ------------------------------------------------- |
+| `--text`                      | The caption                                       |
+| `--danger`                    | The `required` asterisk                           |
+| `--subtle`                    | The hint                                          |
+| `--type-root`, `--type-ratio` | The caption's and hint's text size at each `size` |
+
+### Types and exports
+
+<TypesAndExports item="label" />
+
+## Related
+
+<Cards>
+  <Card title="Field" href="/docs/components/field">
+    A label, a description and an error for one control, connected for you.
+  </Card>
+  <Card title="Input" href="/docs/base/input">
+    A text field with its own label, description and error.
+  </Card>
+  <Card title="Build forms" href="/docs/guides/forms">
+    Fields, labels, errors and a submit button together in one form.
+  </Card>
+</Cards>

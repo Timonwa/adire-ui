@@ -1,4 +1,50 @@
 ---
 title: "Accessibility"
-description: "Coming soon."
+description: "What every Adire component handles for keyboard, screen reader and low-vision readers to meet WCAG 2.2 AA, and what stays with your app."
 ---
+
+Adire's components are built to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA. Each component's page adds what that component handles on top, with a table of its keys.
+
+## What every component handles
+
+These hold for every component, so the component pages don't repeat them:
+
+- **Native elements first.** A button is a `<button>`, a link an `<a>`, a field an `<input>`, `<select>` or `<textarea>`, a disclosure a `<details>` and a modal a `<dialog>`. Each brings its role, keyboard behavior and form support from the browser.
+- **An accessible name on every control.** A control that needs a name takes it as a prop, such as `label` on a field or [IconButton](/docs/base/icon-button). The type refuses one without it. A field with no visible label takes `aria-label` instead.
+- **Keyboard for everything.** Every control works with <kbd>Tab</kbd>, <kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>Escape</kbd> and the Arrow keys where they apply. Overlays close with <kbd>Escape</kbd> and return focus to what opened them.
+- **A visible focus ring.** Keyboard focus shows a 2px outline in your theme's `--border-focus` color, offset from the edge. It appears for keyboard focus only, through `:focus-visible`, so a mouse click doesn't draw it.
+- **Targets of at least 24 by 24 pixels.** A small control, such as a checkbox or a close button, gets an invisible hit area that reaches that size. How it looks doesn't change.
+- **State in words, not only color.** Errors, the current page, the selected tab and a pressed toggle change color. Each also sets an attribute a screen reader reads, such as `aria-invalid` or `aria-current`.
+- **Announcements that wait their turn.** A message that appears later, such as a toast, a field error or a table's result count, is a live region. `polite` waits for a pause, and `assertive` interrupts only for what can't wait.
+- **Contrast that passes in every mode.** Every theme's text and control colors meet AA contrast in light, dark and both high-contrast modes. `npx adire check contrast` checks a theme of your own the same way, as [check](/docs/cli/check) covers.
+- **Forced colors.** In Windows High Contrast and other forced-color modes, components keep their borders, focus rings and form controls visible.
+- **Reduced motion.** When the reader asks for less motion, every animation and transition finishes at once.
+- **Right to left.** Layout, sideways icons and arrow keys follow the reading direction, as [Right to left](/docs/guides/right-to-left) covers.
+
+## How it's tested
+
+Every component's stories run in Storybook as browser tests, once per pass. In Chromium, the passes are light, dark, increased contrast in light and dark, right to left, forced colors and the Compact style. WebKit and Firefox each run the light pass. In each pass:
+
+- **Axe** checks the rendered story against WCAG 2.2 AA, and a story with a violation fails.
+- **Play tests** press the keys a reader would and check focus, state and what's announced.
+- **A screen-reader test** records what a virtual screen reader says for each story as it first renders.
+
+You can open each component's stories in [Storybook](https://adire-ui-storybook.vercel.app/).
+
+## What stays with you
+
+Adire covers each component. These belong to your app:
+
+- **The page's structure:** a `lang` on `<html>`, a unique `<title>` per page, one `<h1>`, headings in order and landmarks such as `<header>`, `<nav>` and `<main>`.
+- **The words:** a `label` that says what each control does, `alt` text that says what each image shows and errors that say how to fix the problem. [Build a form](/docs/guides/forms) covers fields and errors.
+- **Focus after a change you make,** such as moving focus to the new page's heading after a route change. After a failed submit, move it to the first field with an error.
+- **Your own markup:** anything you build around Adire's components, such as a custom card or an icon in your own button, needs the same care: a native element, a name, a visible focus ring and more than color to show state.
+- **Your own theme's colors.** Run `npx adire check contrast` after changing a theme, and fix any pair it reports. [Make your own theme](/docs/theming/make-your-own) covers it.
+- **Your own motion:** check `prefers-reduced-motion` in animations you write.
+- **Testing your app:** go through each page with only the keyboard, then with a screen reader, such as VoiceOver on macOS or NVDA on Windows.
+
+## Next steps
+
+- [Build a form](/docs/guides/forms) covers labels, hints, errors and groups that screen readers read.
+- [High contrast](/docs/theme-modes/high-contrast) covers the high-contrast modes every theme includes.
+- [Change default text](/docs/guides/default-text) covers the names and announcements each component speaks, in your app's language.

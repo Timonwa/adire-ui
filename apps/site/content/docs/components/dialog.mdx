@@ -1,4 +1,578 @@
 ---
 title: "Dialog"
-description: "Coming soon."
+description: "Asks the reader one question in a modal panel, with its consequence and a cancel and a confirm button. Focus starts on cancel."
 ---
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Dialog } from "@/ui/components/dialog";
+
+export default function PublishThePattern() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Publish the pattern</Button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Publish the Olokun pattern?"
+        description="Every dyer in the market can see it and order cloth in it."
+        confirmLabel="Publish pattern"
+        onConfirm={() => setOpen(false)}
+      />
+    </>
+  );
+}
+```
+
+## Install
+
+<Install item="dialog" />
+
+## Usage
+
+Import Dialog from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { Dialog } from "@/ui/components/dialog";
+```
+
+Keep whether it's open in your own state. Pass that state as `open` and the question as `title`, with an `onClose` that sets it back to `false`. Pass your action as `onConfirm`, and close the dialog there too:
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<Dialog
+  open={open}
+  onClose={() => setOpen(false)}
+  title="Delete the Olokun pattern?"
+  description="Dyers can't order cloth in it any more."
+  confirmLabel="Delete pattern"
+  tone="danger"
+  onConfirm={() => {
+    deletePattern();
+    setOpen(false);
+  }}
+/>;
+```
+
+Dialog renders a native `<dialog>` and opens it with `showModal()`. Cancel, the close button, a click on the backdrop and <kbd>Escape</kbd> all call `onClose`. The confirm button only calls `onConfirm`, so the dialog stays open until your code sets `open` to `false`.
+
+## When to use it
+
+Use Dialog for a question the reader has to answer before going on, such as confirming a delete or leaving with unsaved work. For anything else, use one of these:
+
+- **[Modal](/docs/components/modal)** is the same panel with your own content in it, such as a form or a photo.
+- **[Drawer](/docs/components/drawer)** slides in from an edge of the screen, for work such as filters or a record's details.
+- **[Popover](/docs/components/popover)** opens a panel beside its trigger without blocking the page.
+- **[Alert](/docs/components/alert)** shows a message in the page, which doesn't need an answer.
+
+## Examples
+
+### Choose a tone
+
+`tone` sets the confirm button's color, from `primary`, the default, to `info`. `success`, `warning`, `danger` and `info` also show an icon beside the title. Use `danger` for an action that can't be undone, and say so in the title too, so the color isn't the only sign.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { DIALOG_TONES, Dialog, type DialogTone } from "@/ui/components/dialog";
+
+export default function Tones() {
+  const [open, setOpen] = useState(false);
+  const [tone, setTone] = useState<DialogTone>("primary");
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {DIALOG_TONES.map((each) => (
+        <Button
+          key={each}
+          variant="outline"
+          tone="neutral"
+          onClick={() => {
+            setTone(each);
+            setOpen(true);
+          }}
+        >
+          {each}
+        </Button>
+      ))}
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        tone={tone}
+        title="Send the cloth to the market?"
+        description="The stall keeper gets the order today."
+        confirmLabel="Send the cloth"
+        onConfirm={() => setOpen(false)}
+      />
+    </div>
+  );
+}
+```
+
+### Set the width
+
+`width` sets the panel's maximum width, from `xs` to `3xl`. It defaults to `lg`. The text keeps its size at every width, since `size` sets that.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import {
+  DIALOG_WIDTHS,
+  Dialog,
+  type DialogWidth,
+} from "@/ui/components/dialog";
+
+export default function Widths() {
+  const [open, setOpen] = useState(false);
+  const [width, setWidth] = useState<DialogWidth>("lg");
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {DIALOG_WIDTHS.map((each) => (
+        <Button
+          key={each}
+          variant="outline"
+          tone="neutral"
+          onClick={() => {
+            setWidth(each);
+            setOpen(true);
+          }}
+        >
+          {each}
+        </Button>
+      ))}
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        width={width}
+        title={`Save the pattern? (width ${width})`}
+        description="It goes into your pattern book."
+        confirmLabel="Save pattern"
+        onConfirm={() => setOpen(false)}
+      />
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the padding, the title and description text, the buttons and the icon together, from `xs` to `3xl`. It defaults to `md` and doesn't change the width.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Dialog, type DialogSize } from "@/ui/components/dialog";
+
+const SIZES: DialogSize[] = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"];
+
+export default function Sizes() {
+  const [open, setOpen] = useState(false);
+  const [size, setSize] = useState<DialogSize>("md");
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {SIZES.map((each) => (
+        <Button
+          key={each}
+          variant="outline"
+          tone="neutral"
+          onClick={() => {
+            setSize(each);
+            setOpen(true);
+          }}
+        >
+          {each}
+        </Button>
+      ))}
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        size={size}
+        title={`Save the pattern? (size ${size})`}
+        description="It goes into your pattern book."
+        confirmLabel="Save pattern"
+        onConfirm={() => setOpen(false)}
+      />
+    </div>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets the panel's corners, from `none` to `2xl`. It defaults to `lg`. A dialog has no `full` step. Every step is worked out from the `--radius` your [style](/docs/theming/styles) sets.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import {
+  DIALOG_RADII,
+  Dialog,
+  type DialogRadius,
+} from "@/ui/components/dialog";
+
+export default function Radii() {
+  const [open, setOpen] = useState(false);
+  const [radius, setRadius] = useState<DialogRadius>("lg");
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {DIALOG_RADII.map((each) => (
+        <Button
+          key={each}
+          variant="outline"
+          tone="neutral"
+          onClick={() => {
+            setRadius(each);
+            setOpen(true);
+          }}
+        >
+          {each}
+        </Button>
+      ))}
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        radius={radius}
+        title={`Save the pattern? (radius ${radius})`}
+        description="It goes into your pattern book."
+        confirmLabel="Save pattern"
+        onConfirm={() => setOpen(false)}
+      />
+    </div>
+  );
+}
+```
+
+### Add more under the description
+
+`children` renders under the description and above the buttons, for anything longer than a sentence, such as a list of what the answer covers:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Dialog } from "@/ui/components/dialog";
+
+export default function MoreContent() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Send the order</Button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Send the order to Ada's dye works?"
+        description="Ada starts dyeing as soon as the order arrives."
+        confirmLabel="Send order"
+        onConfirm={() => setOpen(false)}
+      >
+        <ul className="list-disc space-y-1 ps-5">
+          <li>12 yards of Olokun</li>
+          <li>6 yards of Ibadandun</li>
+          <li>Delivery to the Oje market stall</li>
+        </ul>
+      </Dialog>
+    </>
+  );
+}
+```
+
+### Report without asking
+
+Leave out `onConfirm`, and the dialog shows only the button that closes it. That button takes the `tone`, so write its text as an acknowledgment in `cancelLabel`, such as "Got it":
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Dialog } from "@/ui/components/dialog";
+
+export default function Acknowledge() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Publish the pattern</Button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        tone="success"
+        title="Pattern published"
+        description="Dyers in the market can order cloth in Olokun now."
+        cancelLabel="Got it"
+      />
+    </>
+  );
+}
+```
+
+### Wait for the reader before confirming
+
+`confirmDisabled` disables the confirm button until something inside the dialog is done, such as a box ticked. The cancel button stays active. This example uses a [Checkbox](/docs/base/checkbox) in `children`:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Checkbox } from "@/ui/base/checkbox";
+import { Dialog } from "@/ui/components/dialog";
+
+export default function ConfirmWaits() {
+  const [open, setOpen] = useState(false);
+  const [isChecked, setIsChecked] = useState(false);
+  const close = () => {
+    setOpen(false);
+    setIsChecked(false);
+  };
+
+  return (
+    <>
+      <Button tone="danger" onClick={() => setOpen(true)}>
+        Close the stall
+      </Button>
+      <Dialog
+        open={open}
+        onClose={close}
+        tone="danger"
+        title="Close the market stall?"
+        description="Orders for cloth from this stall stop today."
+        confirmLabel="Close the stall"
+        confirmDisabled={!isChecked}
+        onConfirm={close}
+      >
+        <Checkbox
+          label="I've told the dyers who supply this stall"
+          checked={isChecked}
+          onChange={(event) => setIsChecked(event.target.checked)}
+        />
+      </Dialog>
+    </>
+  );
+}
+```
+
+### Show that the action is running
+
+`busy` shows a [Spinner](/docs/base/spinner) on the confirm button while your action runs, so it can't be pressed twice. Cancel, the close button, a backdrop click and <kbd>Escape</kbd> no longer close the dialog while the work runs. Set `busy` back to `false` when the action ends:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Dialog } from "@/ui/components/dialog";
+
+export default function Busy() {
+  const [open, setOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  async function savePattern() {
+    setIsSaving(true);
+    // Stands in for your own action, such as a request to your server.
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    setIsSaving(false);
+    setOpen(false);
+  }
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Save the pattern</Button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Save the Olokun pattern?"
+        description="It replaces the copy in your pattern book."
+        confirmLabel="Save pattern"
+        busy={isSaving}
+        onConfirm={savePattern}
+      />
+    </>
+  );
+}
+```
+
+When the dialog has `children`, they're dimmed and blocked too, and screen readers hear `busyLabel`, which defaults to "Working…".
+
+### Make the reader answer
+
+`dismissible={false}` removes the close button, and neither a click on the backdrop nor <kbd>Escape</kbd> closes the dialog. The two buttons are the only way out, so use it where the app can't go on without an answer:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Dialog } from "@/ui/components/dialog";
+
+export default function MustAnswer() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Import the pattern</Button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        dismissible={false}
+        title="Two patterns are named Olokun"
+        description="Replace the one in your pattern book, or keep both."
+        confirmLabel="Replace it"
+        cancelLabel="Keep both"
+        onConfirm={() => setOpen(false)}
+      />
+    </>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the close button sits at the panel's left. The buttons gather at its left end, with cancel on the right. The dialog renders in the browser's top layer, but it keeps the `dir` and `lang` it's rendered inside. This example uses Arabic text ("Publish the pattern?", "Every dyer in the market can see it.", "Publish" and "Cancel"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Dialog } from "@/ui/components/dialog";
+
+export default function RightToLeft() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div dir="rtl" lang="ar">
+      <Button onClick={() => setOpen(true)}>نشر النقش</Button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="نشر النقش؟"
+        description="يستطيع كل صبّاغ في السوق أن يراه."
+        confirmLabel="نشر"
+        cancelLabel="إلغاء"
+        closeLabel="إغلاق"
+        onConfirm={() => setOpen(false)}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div>
+      <Button onClick={() => setOpen(true)}>Publish the pattern</Button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Publish the pattern?"
+        description="Every dyer in the market can see it."
+        confirmLabel="Publish"
+        cancelLabel="Cancel"
+        closeLabel="Close"
+        onConfirm={() => setOpen(false)}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Dialog handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It's a native `<dialog>` opened with `showModal()`, so the browser keeps focus inside it and makes the page behind inert. The page behind also stops scrolling while it's open.
+- The `title` is an `<h2>` that names the dialog through `aria-labelledby`. The `description` describes it through `aria-describedby`, so a screen reader reads both when it opens.
+- Focus starts on the cancel button, so pressing <kbd>Enter</kbd> straight away closes the dialog instead of confirming. When it closes, focus goes back to whatever had it before, such as the button that opened it.
+- With `busy`, cancel and the close button set `aria-disabled` and stay focusable, so a focused button keeps focus. The confirm button sets `aria-busy`, and the dialog sets `closedby="none"`, so <kbd>Escape</kbd> can't close it.
+- `dismissible={false}` also sets `closedby="none"`, since some browsers close a dialog on a second <kbd>Escape</kbd> otherwise.
+- The tone's icon is hidden from screen readers. The close button's target is at least 24 by 24 pixels at every density.
+
+Your part:
+
+- Write `title` as the question, and `confirmLabel` as the action, such as "Delete pattern", not "OK". A reader who tabs to the button hears only its name.
+- Say what confirming does in `description`, so the color of `tone` isn't the only sign of a risky action.
+- Set `busy` while `onConfirm`'s work runs, so the dialog can't close halfway through.
+- Translate `closeLabel` and `busyLabel` along with your other text.
+
+### Keyboard
+
+These keys work while the dialog is open:
+
+| Key                               | What it does                                                                                       |
+| --------------------------------- | -------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                    | Moves to the next control in the dialog. The page behind is skipped.                               |
+| <kbd>Shift</kbd> + <kbd>Tab</kbd> | Moves to the previous control in the dialog.                                                       |
+| <kbd>Enter</kbd>                  | Presses the focused button. On open, that's cancel, which closes the dialog.                       |
+| <kbd>Space</kbd>                  | Presses the focused button.                                                                        |
+| <kbd>Escape</kbd>                 | Closes the dialog and calls `onClose`. It does nothing with `dismissible={false}` or while `busy`. |
+
+## Styling
+
+`className` adds your classes to the `<dialog>` element, after Dialog's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `border-accent` replaces the panel's border color:
+
+```tsx
+<Dialog
+  className="border-accent"
+  open={open}
+  onClose={() => setOpen(false)}
+  title="Save the pattern?"
+/>
+```
+
+To change every dialog, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to tighten the title's letter spacing:
+
+```css
+[data-slot="dialog-title"] {
+  letter-spacing: -0.01em;
+}
+```
+
+Dialog is your own file in `ui/components/dialog.tsx`, so you can also edit it directly. To change Dialog for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="dialog" />
+
+### Slots
+
+<SlotsTable item="dialog" />
+
+### Tokens
+
+Dialog reads these tokens from your [theme](/docs/theming/themes). Its buttons read [Button's tokens](/docs/base/button#tokens). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                          | Used for                                                |
+| ---------------------------------------------- | ------------------------------------------------------- |
+| `--surface-raised`                             | The panel's background                                  |
+| `--overlay`                                    | The backdrop that dims the page                         |
+| `--border`                                     | The panel's border                                      |
+| `--elevation-4`                                | The panel's shadow                                      |
+| `--heading`                                    | The title                                               |
+| `--text`, `--muted`                            | The panel's text, and the description                   |
+| `--success`, `--warning`, `--danger`, `--info` | The icon beside the title, in those tones               |
+| `--radius`                                     | The corners at every `radius` step                      |
+| `--type-root`, `--type-ratio`                  | The title and description sizes at each `size`          |
+| `--density`                                    | The padding and the gaps between the parts              |
+| `--duration-base`                              | How long the panel and backdrop take to fade in and out |
+
+### Types and exports
+
+<TypesAndExports item="dialog" />
+
+## Related
+
+<Cards>
+  <Card title="Modal" href="/docs/components/modal">
+    The same modal panel, with your own content in it.
+  </Card>
+  <Card title="Drawer" href="/docs/components/drawer">
+    A modal panel that slides in from an edge of the screen.
+  </Card>
+  <Card title="Button" href="/docs/base/button">
+    The buttons Dialog uses for its answers, and the one that opens it.
+  </Card>
+  <Card title="useModalDialog" href="/docs/utilities/use-modal-dialog">
+    The hook that opens and closes a native dialog from React state.
+  </Card>
+</Cards>

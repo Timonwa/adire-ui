@@ -1,4 +1,48 @@
 ---
 title: "Installation"
-description: "Coming soon."
+description: "What your React app needs before you install Adire, and which setup page to follow: a new app, an existing app or a monorepo."
 ---
+
+Adire installs into your React app with its CLI, `npx adire`. [`init`](/docs/cli/init) sets your app up once, then [`add`](/docs/cli/add) installs each component as a source file your app owns. Check the requirements on this page, then follow the setup page that matches your project.
+
+## Requirements
+
+Your app needs these before you run `init`:
+
+- **Node.js 22 or later**, to run the CLI.
+- **React 19.2 or later.** Adire's components use React 19's APIs, such as `ref` as a regular prop and `useEffectEvent`. `init` stops with `Adire needs React, and this project doesn't use it yet.` when `react` isn't in your `package.json`.
+- **TypeScript**, with a `tsconfig.json`. Components install as `.tsx` files.
+- **An import alias** for your own code, such as `@/*`, in `tsconfig.json`. `init` adds `"@/*"` when your `tsconfig.json` has no alias. Without a `tsconfig.json` to edit, it stops with `Adire needs an import alias such as "@/*" in tsconfig.json, and this project has none yet.`
+- **Tailwind CSS v4.** `init` sets Tailwind up when your app doesn't have it, in a Next.js, Vite, React Router, TanStack Start or Astro app. In any other setup, install Tailwind v4 first. An app on Tailwind v3 stops `init` with `Adire needs Tailwind CSS v4; this project uses v3.`
+
+In a monorepo, `init` doesn't install Tailwind or add an alias, so the shared UI package needs Tailwind v4 set up before you start. [Install in a monorepo](/docs/get-started/monorepo) lists what else it looks for.
+
+## Pick your setup
+
+Each page walks through `init` and your first component for one kind of project:
+
+- **[Start a new app](/docs/get-started/start-new):** create an app with your framework's own tool, then set Adire up in it.
+- **[Add to an existing app](/docs/get-started/add-existing):** set Adire up in an app you already have, beside its own styles and components.
+- **[Install in a monorepo](/docs/get-started/monorepo):** set Adire up in a shared UI package that several apps import.
+
+## What init changes
+
+Every setup page runs the same command in your app's folder:
+
+```bash
+npx adire init
+```
+
+`init` finds your framework, your main stylesheet and your import alias, then shows its plan and asks `Make these changes? [Y/n]` before writing anything. When you answer `y`, it writes:
+
+- Adire's stylesheets and the default theme, in an `adire/` folder beside your main stylesheet.
+- One line in your main stylesheet, `@import "./adire/index.css";`, right after Tailwind's import.
+- A script that sets light or dark mode before the first paint: [ThemeScript](/docs/theme-modes/theme-script) in a server-rendered app, or `public/adire-mode.js` in an app rendered only in the browser.
+- [adire.json](/docs/cli/adire-json), which records your folders, aliases, theme and every installed file.
+
+When your app needs Tailwind or an alias, the plan also lists the config files `init` changes and the npm packages it installs.
+
+## Next steps
+
+- [init](/docs/cli/init) lists every option `init` takes and the errors it can stop with.
+- [adire.json](/docs/cli/adire-json) explains each field `init` records about your app.

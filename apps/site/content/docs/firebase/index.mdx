@@ -1,8 +1,83 @@
 ---
 title: "Firebase"
 sidebarTitle: "Overview"
-description: "Coming soon."
-full: true
+description: "DataTable, DataGrid and Pagination for lists read from Firestore by cursor, with Previous and Next in place of page numbers, from Adire's Firebase registry."
 ---
 
+The Firebase registry, `@adire-firebase`, holds versions of DataTable, DataGrid and Pagination for lists read from Firestore by cursor. A Firestore query returns a page and the cursors around it, not a total. So these versions move by direction, with Previous and Next, and show no page numbers. In every other way they match Adire's own components.
+
+They come from one way of reading Firestore, and Firebase apps are built in many ways, so they may not fit yours as they are. They install as source you own, so change them to suit your backend. They sit outside Adire's main library: the main registry, its docs and its support don't cover them.
+
+## Install a component
+
+The Firebase components take shared pieces, such as `cn`, `scales` and `checkbox`, from Adire's own registry. Set Adire up first with [`init`](/docs/cli/init):
+
+```bash
+npx adire init
+```
+
+Then add a component by its full name. The `@adire-firebase/` prefix tells the CLI which registry to read:
+
+```bash
+npx adire add @adire-firebase/data-table
+```
+
+The CLI installs the component, the cursor paging it runs on and the items it needs from Adire's own registry. [adire.json](/docs/cli/adire-json) records each Firebase item by its full name, such as `@adire-firebase/data-table`, and [`remove`](/docs/cli/remove) and [`diff`](/docs/cli/diff) take the same name.
+
+Each file keeps its `-firebase` name when it installs, beside Adire's components in your `ui/components/` folder. The files import each other by those names, so import them the same way:
+
+```tsx
+import { DataTable } from "@/ui/components/data-table-firebase";
+```
+
+## What's in the registry
+
+The registry has these items. Each one depends only on other Firebase items and on items from Adire's own registry. None depends on Adire's own DataTable, DataGrid or Pagination, so an app never gets two tables or two pagers:
+
+| Item                           | Installs                    | What it is                                                                                                                 | What it brings                                                                                                                                                                                                     |
+| ------------------------------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@adire-firebase/pagination`   | `pagination-firebase.tsx`   | [Pagination](/docs/firebase/pagination) that reports a direction instead of a page number.                                 | `link`, `cn` and `scales` from Adire's registry                                                                                                                                                                    |
+| `@adire-firebase/paged-shared` | `paged-firebase-shared.tsx` | The cursor paging DataTable and DataGrid run on. It installs with them; you don't use it directly.                         | The Firebase `pagination`, and `select`, `number` and `cn` from Adire's registry                                                                                                                                   |
+| `@adire-firebase/data-grid`    | `data-grid-firebase.tsx`    | [DataGrid](/docs/firebase/data-grid), paged by cursor.                                                                     | The Firebase `paged-shared`, and `empty-state`, `loading-state`, `busy-shared`, `cn` and `scales`                                                                                                                  |
+| `@adire-firebase/data-table`   | `data-table-firebase.tsx`   | [DataTable](/docs/firebase/data-table), paged by cursor. It also re-exports the toolbar parts, such as `DataTableToolbar`. | The Firebase `paged-shared` and `pagination`, and Adire's `data-table-shared`, `list-controls-shared`, `checkbox`, `tooltip`, `skeleton`, `link`, `empty-state`, `loading-state`, `busy-shared`, `cn` and `scales` |
+
+Each component also has a story item, `@adire-firebase/<name>-story`, which installs its Storybook story with its interaction tests. The story imports Storybook's packages, so set up Storybook in your app before you add one.
+
+## How they differ from Adire's own
+
+Only the paging differs. Each Firebase component reports which way the reader asked to move, and your app fetches the page with the cursor it holds for that direction. This table lists each difference:
+
+| Prop or behavior      | Adire's own                                | Firebase version                                                       |
+| --------------------- | ------------------------------------------ | ---------------------------------------------------------------------- |
+| Pagination's input    | `page` and `pageCount`                     | `hasPrevious` and `hasNext`                                            |
+| Pagination reports    | `onPageChange(page)`                       | `onNavigate(direction)`: `"first"`, `"previous"`, `"next"` or `"last"` |
+| Pagination links      | `href(page)`                               | `href(direction)`                                                      |
+| Pagination shapes     | `worded`, `summary`, `numbers` and `edges` | `worded`, `summary` and `edges`, with no page numbers                  |
+| Table and grid input  | `page`, `totalRows` and `hasNextPage`      | `hasPreviousPage` and `hasNextPage`                                    |
+| Table and grid report | `onPageChange(page)`                       | `onNavigate(direction)`                                                |
+| Table and grid links  | `pageHref(page)`                           | `pageHref(direction)`                                                  |
+| DataTable's `list`    | `useListControls` with page numbers        | `useListControls` with `paging: "cursor"`                              |
+
+DataTable and DataGrid still take `page` and `totalRows` when you know them, to write the range line, such as "21–40 of 120". Without them, pass `rangeLabel`, such as "Page 3", to show the reader where they are. The slot names match Adire's own, so one rule in `overrides.css` styles both.
+
+## The components
+
+Each page covers one component, with live examples driven by local data shaped like a cursor query's answer:
+
 <PageGrid folder="firebase" />
+
+## Related
+
+<Cards>
+  <Card title="add" href="/docs/cli/add">
+    Install components into your app, by name or by full name from another
+    registry.
+  </Card>
+  <Card title="useListControls" href="/docs/utilities/use-list-controls">
+    The search, filter, sort and cursor state behind DataTable's toolbar.
+  </Card>
+  <Card title="DataTable" href="/docs/components/data-table">
+    Adire's own DataTable, paged by page number, for a list that knows its
+    total.
+  </Card>
+</Cards>

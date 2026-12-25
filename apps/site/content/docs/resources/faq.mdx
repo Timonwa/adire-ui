@@ -1,4 +1,62 @@
 ---
 title: "FAQ"
-description: "Coming soon."
+description: "Answers to common questions about setting up and changing Adire: requirements, starter CSS that wins over Adire's, dark mode, fonts and updates."
 ---
+
+Each answer links to the page that covers its topic in full.
+
+## Setting up
+
+### What does Adire need?
+
+Node.js 22 or later to run the CLI, React 19.2 or later, TypeScript, Tailwind CSS v4 and an import alias such as `@/*` in `tsconfig.json`. `npx adire init` adds the alias when there is none. It also sets up Tailwind v4 in an app built on a framework it recognizes. [Installation](/docs/get-started/installation#requirements) covers each requirement.
+
+### Does Adire work with Tailwind CSS v3?
+
+No. Adire's stylesheets use Tailwind v4's CSS-first setup, such as `@theme` and `@custom-variant`, and `npx adire init` stops in a project on an older version and says so. Upgrade to v4 with Tailwind's upgrade tool, `npx @tailwindcss/upgrade`, then run `init`.
+
+### Which frameworks does Adire work in?
+
+Any React setup with Tailwind v4. `init` recognizes Next.js, Vite, React Router, TanStack Start and Astro, and sets each one up. In another setup, set up Tailwind v4 before you run `init`. [Start a new app](/docs/get-started/start-new) and [Add to an existing app](/docs/get-started/add-existing) have a page for each.
+
+### Where do the components go?
+
+Into your own folders, as files you own. `adire.json` records where: your `ui` folder for base and components, and your `lib` folder for helpers, with the import path for each. [adire.json](/docs/cli/adire-json) lists every field.
+
+## Styling
+
+### My page keeps the starter's font and colors. Why?
+
+Many framework starters ship their own CSS for `:root`, `body` and `prefers-color-scheme`. Those rules sit outside any CSS layer, so they win over Adire's page styles. A starter's `--bg`, `--text`, `--border` or `--accent` also replace Adire's colors of the same name. Delete the starter's own rules from your stylesheet, and keep the lines `init` added. The framework pages in [Add to an existing app](/docs/get-started/add-existing) name the rules each starter ships.
+
+### Dark mode follows my system setting, not the toggle. Why?
+
+The same starter CSS is usually the cause: a `@media (prefers-color-scheme: dark)` block outside any CSS layer wins over the colors Adire sets for `data-mode`. Remove it. A second `@custom-variant dark` in your stylesheet, such as one for a `.dark` class, also replaces Adire's, so `dark:` classes follow that class instead of `data-mode`. [Remove a starter's own mode styles](/docs/theme-modes#remove-a-starters-own-mode-styles) covers both.
+
+### My Astro page has no styles. Why?
+
+The layout or page that holds `<head>` has to import your stylesheet in its frontmatter, such as `import "../styles/global.css";`. When `init` sets up Tailwind itself, it adds that line to `src/layouts/Layout.astro`, or to `src/pages/index.astro` when there's no layout. When Tailwind was already set up, such as with `astro add tailwind`, add the line yourself. [Add Adire to an Astro app](/docs/get-started/add-existing/astro) covers it.
+
+### Does Adire load fonts?
+
+No. Every theme lists fonts from the reader's device and loads none. Load your own and set `--font-family`, as [Use your own fonts](/docs/theming/fonts) covers.
+
+### How do I change every button, or every card?
+
+Target the component's `data-slot` in your `overrides.css`, such as `[data-slot="button"]`, or set a token it reads there. [Customize with overrides.css](/docs/theming/overrides) covers both. [Style a component's parts](/docs/guides/style-parts) shows how to find each part's slot.
+
+## Updating
+
+### Can I edit a component I installed?
+
+Yes. It's your own file, so change anything in it. `npx adire diff` shows how your copy differs from Adire's. `npx adire update` merges Adire's changes into your edits, and marks any lines where the two clash for you to resolve. When it can't read the version you installed, it keeps your file as it is. [Install and update](/docs/get-started/install-and-update) covers it.
+
+### How do I switch themes?
+
+Run `npx adire theme <name>`. It installs the theme's file if your app doesn't have it, and makes it the active one. [Themes](/docs/theming/themes) shows each theme.
+
+## Next steps
+
+- [Installation](/docs/get-started/installation) covers what to set up before your first component.
+- [CLI](/docs/cli) lists every command and its options.
+- [Accessibility](/docs/guides/accessibility) covers what every component handles for keyboard and screen readers.

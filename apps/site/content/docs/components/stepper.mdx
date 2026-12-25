@@ -1,4 +1,389 @@
 ---
 title: "Stepper"
-description: "Coming soon."
+description: "Shows progress through the steps of a flow, such as a checkout, with finished steps ticked and named in words and the current step marked."
 ---
+
+```tsx preview
+import { Stepper } from "@/ui/components/stepper";
+
+export default function ListAPattern() {
+  return (
+    <Stepper
+      className="w-full"
+      current={1}
+      steps={[
+        { id: "photos", label: "Photos", description: "Show the cloth" },
+        { id: "price", label: "Price", description: "Set what it sells for" },
+        { id: "market", label: "Market", description: "Pick where it sells" },
+        { id: "listed", label: "Listed" },
+      ]}
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="stepper" />
+
+## Usage
+
+Import Stepper from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { Stepper } from "@/ui/components/stepper";
+```
+
+Pass the steps as `steps`, each with a unique `id` and a `label`. Pass the index of the step in progress as `current`, counting from zero:
+
+```tsx
+<Stepper
+  current={1}
+  steps={[
+    { id: "photos", label: "Photos" },
+    { id: "price", label: "Price" },
+    { id: "market", label: "Market" },
+  ]}
+/>
+```
+
+Every step before `current` shows as finished, with a tick, and every step after it as upcoming. Stepper doesn't track the flow: your code changes `current` as the reader moves through it. Pass `steps.length` once every step is done.
+
+Stepper is read-only by default. `onStepChange` or `href` turns the finished steps into buttons or links, so the reader can go back to one.
+
+For numbered steps that hold your own content, such as the steps of a how-to, Stepper also exports `StepperList` and `StepperItem`. [Number the steps of a how-to](#number-the-steps-of-a-how-to) shows them.
+
+## When to use it
+
+Use Stepper to show where the reader is in a flow of named steps, such as a checkout. For anything else, use one of these:
+
+- **[ProgressBar](/docs/base/progress-bar)** shows how far along one task is, such as an upload, with no named steps.
+- **[Tabs](/docs/components/tabs)** switches between panels the reader can open in any order.
+- **[Breadcrumbs](/docs/components/breadcrumbs)** shows where a page sits in your app, not progress through a flow.
+
+## Examples
+
+### Stack the steps
+
+`orientation` defaults to `horizontal`, which lays the steps in a row once the Stepper is wide enough and stacks them when it's narrower. It reads the Stepper's own width, not the window's, so a narrow sidebar stacks it on a wide screen. `orientation="vertical"` stacks the steps at every width, such as for a sidebar or for long descriptions.
+
+```tsx preview
+import { Stepper } from "@/ui/components/stepper";
+
+export default function Vertical() {
+  return (
+    <Stepper
+      orientation="vertical"
+      current={2}
+      steps={[
+        { id: "photos", label: "Photos", description: "Show the cloth" },
+        { id: "price", label: "Price", description: "Set what it sells for" },
+        { id: "market", label: "Market", description: "Pick where it sells" },
+        { id: "listed", label: "Listed" },
+      ]}
+    />
+  );
+}
+```
+
+### Set the size
+
+`size` sets the markers, the text and the spacing together, from `xs` to `3xl`. It defaults to `md`.
+
+```tsx preview
+import { Stepper } from "@/ui/components/stepper";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+const steps = [
+  { id: "photos", label: "Photos" },
+  { id: "price", label: "Price" },
+  { id: "market", label: "Market" },
+];
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full gap-8">
+      {SIZES.map((size) => (
+        <Stepper
+          key={size}
+          size={size}
+          label={`Progress, ${size}`}
+          current={1}
+          steps={steps}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Finish the flow
+
+Pass `steps.length` as `current` once every step is done. Every step then shows a tick and none is current.
+
+```tsx preview
+import { Stepper } from "@/ui/components/stepper";
+
+const steps = [
+  { id: "photos", label: "Photos" },
+  { id: "price", label: "Price" },
+  { id: "market", label: "Market" },
+];
+
+export default function AllDone() {
+  return <Stepper className="w-full" current={steps.length} steps={steps} />;
+}
+```
+
+### Let the reader go back
+
+`onStepChange` turns each finished step into a button and reports the index of the step the reader picks. Change `current` to it, so the reader can go back and edit an earlier step. The steps not yet reached stay text, since your flow hasn't checked them. With a control in it, Stepper renders a `<nav>` landmark around the list.
+
+```tsx preview
+import { useState } from "react";
+import { Stepper } from "@/ui/components/stepper";
+
+export default function GoBack() {
+  const [current, setCurrent] = useState(2);
+
+  return (
+    <Stepper
+      className="w-full"
+      current={current}
+      onStepChange={setCurrent}
+      steps={[
+        { id: "photos", label: "Photos" },
+        { id: "price", label: "Price" },
+        { id: "market", label: "Market" },
+        { id: "listed", label: "Listed" },
+      ]}
+    />
+  );
+}
+```
+
+### Let the reader skip ahead
+
+`allowAhead` makes the steps not yet reached buttons or links too, with `onStepChange` or `href`. Use it for a flow whose steps don't depend on each other, so the reader can fill them in any order.
+
+```tsx preview
+import { useState } from "react";
+import { Stepper } from "@/ui/components/stepper";
+
+export default function SkipAhead() {
+  const [current, setCurrent] = useState(0);
+
+  return (
+    <Stepper
+      className="w-full"
+      allowAhead
+      current={current}
+      onStepChange={setCurrent}
+      steps={[
+        { id: "photos", label: "Photos" },
+        { id: "price", label: "Price" },
+        { id: "market", label: "Market" },
+      ]}
+    />
+  );
+}
+```
+
+### Make the steps links
+
+`href` takes a function that returns a step's address from the step and its index, and makes each finished step a link. Use it when each step is its own page, so the reader's browser history follows the flow. Each link renders through [Link](/docs/base/link), and `linkAs` replaces it for this Stepper.
+
+```tsx preview
+import { Stepper } from "@/ui/components/stepper";
+
+export default function Links() {
+  return (
+    <Stepper
+      className="w-full"
+      current={2}
+      href={(step) => `#${step.id}`}
+      steps={[
+        { id: "photos", label: "Photos" },
+        { id: "price", label: "Price" },
+        { id: "market", label: "Market" },
+        { id: "listed", label: "Listed" },
+      ]}
+    />
+  );
+}
+```
+
+### Number the steps of a how-to
+
+`StepperList` and `StepperItem` number steps that hold any content, such as a heading, paragraphs and a list. Each `StepperItem` shows its number in a circle, joined to the next by a rule, and numbers itself, so you don't pass an index. No step is finished or current. Name the list with `aria-label` when nothing else names it.
+
+```tsx preview
+import { StepperItem, StepperList } from "@/ui/components/stepper";
+
+export default function DyeACloth() {
+  return (
+    <StepperList aria-label="Dye a cloth" className="w-full">
+      <StepperItem>
+        <h3 className="font-semibold text-heading">Draw the pattern</h3>
+        <p className="text-muted">
+          Paint the design onto the cloth with cassava paste and let it dry.
+        </p>
+      </StepperItem>
+      <StepperItem>
+        <h3 className="font-semibold text-heading">Dip in indigo</h3>
+        <p className="text-muted">
+          Lower the cloth into the dye, lift it out and dip again until the blue
+          is as deep as you want.
+        </p>
+      </StepperItem>
+      <StepperItem>
+        <h3 className="font-semibold text-heading">Wash out the paste</h3>
+        <p className="text-muted">
+          Rinse the paste away, and the pattern shows pale against the blue.
+        </p>
+      </StepperItem>
+    </StepperList>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the first step sits at the right and the row runs leftward. Stacked, the markers and the rule between them move to the right, beside the words. The tick doesn't flip. This example uses Arabic labels ("Photos", "Price", "Market" and "Listed"), with `lang="ar"` so screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
+
+```tsx preview
+import { Stepper } from "@/ui/components/stepper";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="w-full">
+      <Stepper
+        current={1}
+        label="التقدم"
+        completeLabel="مكتملة"
+        steps={[
+          { id: "photos", label: "الصور" },
+          { id: "price", label: "السعر" },
+          { id: "market", label: "السوق" },
+          { id: "listed", label: "معروض" },
+        ]}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="w-full">
+      <Stepper
+        current={1}
+        label="Progress"
+        completeLabel="Complete"
+        steps={[
+          { id: "photos", label: "Photos" },
+          { id: "price", label: "Price" },
+          { id: "market", label: "Market" },
+          { id: "listed", label: "Listed" },
+        ]}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Stepper handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders an ordered list named by `label`, so a screen reader hears how many steps there are and where each one sits.
+- The current step carries `aria-current="step"`, read as "current step". It sits on the step's button or link when it has one, and on its list item when it doesn't.
+- A finished step's label ends with `completeLabel`, "completed" by default, for screen readers, since the tick is hidden from them. No state is shown by color alone.
+- The markers and the rules between steps are hidden from screen readers.
+- With `onStepChange` or `href`, the list sits in a `<nav>` landmark named by `label`. Each step the reader can go to is a native `<button>` or a link that holds its marker and its words.
+- Without them, Stepper renders no landmark and no controls, since nothing in it goes anywhere.
+- The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
+- `StepperList` and `StepperItem` render a plain ordered list with the numbers hidden, since the list already gives each step's position.
+
+Your part:
+
+- Write a `label` that names the flow, such as "Listing progress", and change it from "Progress" when the page has more than one Stepper.
+- Translate `completeLabel` with the rest of your app's words.
+- Show the current step's heading on the page, since Stepper names the step but holds none of its content.
+- Move focus to the new step's heading when the reader goes to another step, since Stepper doesn't know when your content changes.
+
+### Keyboard
+
+A read-only Stepper takes no keyboard input. With `onStepChange` or `href`, these keys come from the browser:
+
+| Key              | What it does                                                            |
+| ---------------- | ----------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves through the steps the reader can go to. Other steps are skipped.  |
+| <kbd>Enter</kbd> | Goes to the focused step.                                               |
+| <kbd>Space</kbd> | Goes to the focused step when it's a button. Links don't respond to it. |
+
+## Styling
+
+`className` adds your classes to the list of steps, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Every other attribute, such as `id` or `style`, goes on the box around it:
+
+```tsx
+<Stepper className="mx-auto max-w-2xl" current={1} steps={steps} />
+```
+
+To change every Stepper, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the step labels in small capitals:
+
+```css
+[data-slot="stepper-label"] {
+  font-variant-caps: all-small-caps;
+}
+```
+
+Stepper is your own file in `ui/components/stepper.tsx`, so you can also edit it directly. To change Stepper for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+The table lists Stepper's props. StepperList takes every `<ol>` attribute and StepperItem every `<li>` attribute, as `StepperListProps` and `StepperItemProps` under [Types and exports](#types-and-exports) show.
+
+<PropsTable item="stepper" />
+
+### Slots
+
+<SlotsTable item="stepper" />
+
+### Tokens
+
+Stepper reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                 | Used for                                                                 |
+| ------------------------------------- | ------------------------------------------------------------------------ |
+| `--accent`                            | A finished step's marker, the current step's ring and the rules up to it |
+| `--on-accent`                         | The tick on a finished step's marker                                     |
+| `--accent-text`                       | The current step's number                                                |
+| `--bg`                                | The fill inside the current step's ring                                  |
+| `--bg-subtle`, `--border`             | An upcoming step's marker, and the rules after the current step          |
+| `--heading`                           | The labels of finished and current steps, and StepperItem's number       |
+| `--muted`                             | An upcoming step's number and label, and every description               |
+| `--surface-raised`, `--border-strong` | StepperItem's marker                                                     |
+| `--border-focus`                      | The focus ring                                                           |
+| `--type-root`, `--type-ratio`         | The labels, descriptions and numbers at each `size`                      |
+| `--density`                           | The markers, the gaps and the space between stacked steps                |
+
+### Types and exports
+
+<TypesAndExports item="stepper" />
+
+## Related
+
+<Cards>
+  <Card title="ProgressBar" href="/docs/base/progress-bar">
+    How far along one task is, with no named steps.
+  </Card>
+  <Card title="Tabs" href="/docs/components/tabs">
+    Panels the reader opens in any order.
+  </Card>
+  <Card title="Connect your router" href="/docs/guides/connect-your-router">
+    Set your router once, so Stepper's links navigate through it.
+  </Card>
+</Cards>

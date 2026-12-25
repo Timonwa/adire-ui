@@ -1,4 +1,104 @@
 ---
 title: "Add your first component"
-description: "Coming soon."
+description: "Install Button with npx adire add, render it in your app, then change its default corners in your own copy of the file."
 ---
+
+This page installs [Button](/docs/base/button), renders it in your app and changes it. Adire must be set up in your app first; [Installation](/docs/get-started/installation) covers that.
+
+## Install Button
+
+`add` installs a component with every item it needs:
+
+1. In your app's folder, the one with `adire.json`, run `add`:
+
+   ```bash
+   npx adire add button
+   ```
+
+2. Read the plan. In an app whose code is in `src/`, it reads:
+
+   ```text
+   Create:
+     src/lib/utils/cn.ts
+     src/lib/utils/scales.ts
+     src/ui/base/link.tsx
+     src/ui/base/spinner.tsx
+     src/ui/base/button.tsx
+   Change:
+     adire.json
+   Install: clsx, tailwind-merge
+   ```
+
+   Button imports [`cn`](/docs/utilities/cn), [`scales`](/docs/utilities/scales), [Link](/docs/base/link) and [Spinner](/docs/base/spinner), so `add` installs them too. Your folders come from `ui` and `lib` in [adire.json](/docs/cli/adire-json), so your paths can differ.
+
+3. Press <kbd>Enter</kbd> or answer `y` at `Make these changes? [Y/n]`. `add` writes the files, installs `clsx` and `tailwind-merge` with your package manager, and ends with a line that starts `Added button`.
+
+## Use Button
+
+Import Button from your `ui` folder. The path starts with `ui.import` from `adire.json`, so it's `@/ui/base/button` in most apps and `~/ui/base/button` in an app whose alias is `~/`.
+
+This component saves a pattern when the reader clicks, and shows that it's saved. Create it anywhere in your app's code:
+
+```tsx title="src/components/save-pattern.tsx"
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+
+export function SavePattern() {
+  const [saved, setSaved] = useState(false);
+  return (
+    <Button variant={saved ? "soft" : "solid"} onClick={() => setSaved(true)}>
+      {saved ? "Pattern saved" : "Save the pattern"}
+    </Button>
+  );
+}
+```
+
+`"use client"` matters only in a framework with Server Components, such as the Next.js App Router. There, a component that passes a function such as `onClick` has to be a client component. In other setups, the line has no effect.
+
+Render `<SavePattern />` on any page. You see a button filled with your theme's accent color. Click it, and its label changes to "Pattern saved".
+
+A Button with `href` renders a link styled as a button, and needs no `"use client"` of its own:
+
+```tsx
+<Button href="/patterns">See the patterns</Button>
+```
+
+## Change Button
+
+Button is now a file in your app, `src/ui/base/button.tsx`, and you can edit it like any of your own code. To give every button round corners, change the default of `radius`:
+
+1. Open `src/ui/base/button.tsx` and find the `Button` function.
+2. In its props, change `radius = "md"` to `radius = "full"`:
+
+   ```tsx title="src/ui/base/button.tsx" {5}
+   const {
+     variant = "solid",
+     tone = containerTone ?? "primary",
+     size = "md",
+     radius = "full",
+     // the rest of Button's props
+   } = props;
+   ```
+
+3. Save the file. Every Button that doesn't set `radius` now has fully round corners, and a Button with `radius="md"` keeps the old corners.
+
+`getButtonClasses`, which styles other elements as buttons, has its own defaults in the same file. Change its `radius` too if you use it.
+
+## See your change
+
+The CLI knows the file is yours now. `adire.json` records a hash of each file as Adire wrote it, so the CLI can tell your edits from Adire's version:
+
+- `npx adire list` shows `button` as `differs from Adire's (adire diff button)`.
+- `npx adire diff button` shows the change line by line. Your copy's lines start with `-` and Adire's with `+`, so your edit shows as `-    radius = "full",`.
+- `npx adire add button` leaves your file alone and lists it under `Keep`.
+
+`npx adire update` brings Adire's newer versions into the file and keeps your edit. [Install and update components](/docs/get-started/install-and-update) covers how.
+
+## Next steps
+
+- [Button](/docs/base/button) lists every prop, example and token Button reads.
+- [Install and update components](/docs/get-started/install-and-update) adds more components and keeps them up to date with your edits.
+- [Connect your router](/docs/guides/connect-your-router) makes Button's `href` go through your router.
+- [Catalog](/docs/catalog) shows every component you can add.

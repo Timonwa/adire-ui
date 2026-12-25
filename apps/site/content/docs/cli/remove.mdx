@@ -1,4 +1,103 @@
 ---
 title: "remove"
-description: "Coming soon."
+description: "Uninstall components from your app, keeping every file another installed item still uses."
 ---
+
+`remove` uninstalls items from your app: it deletes their files and takes them out of [adire.json](/docs/cli/adire-json).
+
+## Usage
+
+Run `remove` in your app's folder with the names of the items to uninstall:
+
+```bash
+npx adire remove <items...> [options]
+```
+
+Replace `<items...>` with one or more installed item names, such as `badge`. [`list`](/docs/cli/list) shows the names of the items you have.
+
+`remove` shows the files it would delete, then asks `Delete these files? [Y/n]` before deleting anything.
+
+## What it changes
+
+`remove` plans these changes:
+
+- **Files:** it deletes the files `adire.json` records for each item. A file another installed item also records stays.
+- **adire.json:** it removes each item from `installed`.
+
+`remove` leaves these alone:
+
+- **The items it depends on.** Removing Dialog keeps the shared files only Dialog used, and they stay listed in `adire.json`. Remove them by name when you no longer need them.
+- **npm packages.** Uninstall them with your package manager when nothing else in your app imports them.
+- **Imports in your own code.** Remove the imports of the item from your files, or your app stops building.
+
+`remove` refuses an item that another installed item still uses, and names the items that use it. Remove those first, or name them together in one command.
+
+## Files you've edited
+
+When a file you're about to delete has your edits, `remove` marks it `(edited by you)` and asks a different question: `<count> of these files have your edits. Delete them anyway? [y/N]`. This question defaults to no: press <kbd>Enter</kbd> to keep the files, or answer `y` to delete them.
+
+With `--yes`, `remove` deletes edited files without asking. Run `remove --dry-run` first and look for `(edited by you)` in the list. Copy any file you want to keep before you remove its item.
+
+## Options
+
+`remove` reads these options. [CLI](/docs/cli#options) covers the options every command shares.
+
+| Option              | What it does                                                                                                | Default              |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------- |
+| `-y`, `--yes`       | Deletes the files without asking, including files you've edited.                                            | Asks first           |
+| `--dry-run`         | Shows the files it would delete and deletes nothing.                                                        | Off                  |
+| `--registry <from>` | Reads the registry from this URL or folder for this run. [Registry](/docs/cli/registry) covers the choices. | The one `init` chose |
+
+## Examples
+
+### Remove a component
+
+Name the item to delete its files:
+
+```bash
+npx adire remove badge
+```
+
+### Remove a component and the items that use it
+
+When other installed items use the one you name, `remove` stops with `<name> is still used by <items>.` and deletes nothing. Name them all in one command to remove them together. For example, when Dialog is the only installed item that uses Button:
+
+```bash
+npx adire remove button dialog
+```
+
+### Preview what would be deleted
+
+`--dry-run` lists the files `remove` would delete, and marks the ones you've edited:
+
+```bash
+npx adire remove data-table --dry-run
+```
+
+## Errors and fixes
+
+These are the messages `remove` stops with, and what to do about each:
+
+| Message                                                                                         | Fix                                                                                                        |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `Name what to remove, for example: npx adire remove button`                                     | Name at least one item after `remove`.                                                                     |
+| `<name> isn't installed.`                                                                       | Check the name with [`list`](/docs/cli/list).                                                              |
+| `<name> is still used by <items>. Remove them first, or together.`                              | Remove the items it names first, or add them to the same command.                                          |
+| `<name> is part of Adire's setup, not a component; switch themes with npx adire theme instead.` | Adire's stylesheets, themes and mode script stay installed. Switch themes with [`theme`](/docs/cli/theme). |
+| `Run it again with --yes to apply these changes without a prompt.`                              | Run `remove` in a terminal to answer the question, or pass `--yes`.                                        |
+
+`remove` refuses every item whose name starts with `theme-`, including `theme-script`, the dark mode script, with the same message about themes.
+
+## Related
+
+<Cards>
+  <Card title="add" href="/docs/cli/add">
+    Install components into your app, with every item they need.
+  </Card>
+  <Card title="list" href="/docs/cli/list">
+    See the names of the items you have installed.
+  </Card>
+  <Card title="adire.json" href="/docs/cli/adire-json">
+    The file that records each installed item and its files.
+  </Card>
+</Cards>

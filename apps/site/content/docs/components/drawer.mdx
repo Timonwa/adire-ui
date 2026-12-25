@@ -1,4 +1,560 @@
 ---
 title: "Drawer"
-description: "Coming soon."
+description: "A modal panel that slides in from an edge of the screen, with a title, a body that scrolls and a footer, for filters, a record's details or a form."
 ---
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Drawer } from "@/ui/components/drawer";
+
+export default function PatternDetails() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Show the details</Button>
+      <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Olokun"
+        description="Drawn in cassava paste, dipped four times."
+      >
+        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+          <dt className="text-muted">Dyer</dt>
+          <dd>Ada Lovelace</dd>
+          <dt className="text-muted">Market</dt>
+          <dd>Oje</dd>
+          <dt className="text-muted">Price</dt>
+          <dd>₦18,000 a yard</dd>
+        </dl>
+      </Drawer>
+    </>
+  );
+}
+```
+
+## Install
+
+<Install item="drawer" />
+
+## Usage
+
+Import Drawer from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { Drawer } from "@/ui/components/drawer";
+```
+
+Keep whether it's open in your own state. Pass that state as `open`, an `onClose` that sets it back to `false`, a `title` and your content as `children`:
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<Drawer open={open} onClose={() => setOpen(false)} title="Olokun">
+  <p>Drawn in cassava paste, dipped four times.</p>
+</Drawer>;
+```
+
+Drawer renders a native `<dialog>`, opens it with `showModal()` and slides it in from the end of the screen: the right in a left-to-right page. The close button, a click on the backdrop and <kbd>Escape</kbd> all call `onClose`. The body scrolls on its own, under the title.
+
+## When to use it
+
+Use Drawer for work beside the page the reader came from, such as filters for a list or a record's details. For anything else, use one of these:
+
+- **[Modal](/docs/components/modal)** opens your content in a centered panel instead.
+- **[Dialog](/docs/components/dialog)** asks one question, with a cancel and a confirm button.
+- **[Popover](/docs/components/popover)** opens a panel beside its trigger without blocking the page.
+
+## Examples
+
+### Choose the edge
+
+`edge` sets the side the drawer comes in from: `start`, `end` (the default), `top` or `bottom`. `start` and `end` follow the reading direction, so `end` is the right in a left-to-right page and the left in a right-to-left one.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Drawer, type DrawerEdge } from "@/ui/components/drawer";
+
+const EDGES: DrawerEdge[] = ["start", "end", "top", "bottom"];
+
+export default function Edges() {
+  const [open, setOpen] = useState(false);
+  const [edge, setEdge] = useState<DrawerEdge>("end");
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {EDGES.map((each) => (
+        <Button
+          key={each}
+          variant="outline"
+          tone="neutral"
+          onClick={() => {
+            setEdge(each);
+            setOpen(true);
+          }}
+        >
+          {each}
+        </Button>
+      ))}
+      <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        edge={edge}
+        title={`From the ${edge} edge`}
+      >
+        <p>Olokun, drawn in cassava paste and dipped four times.</p>
+      </Drawer>
+    </div>
+  );
+}
+```
+
+### Set how far it comes in
+
+`depth` sets how far the drawer comes in, from `xs` to `3xl`, and defaults to `md`. It's the width of a drawer at `start` or `end`, and the height of one at `top` or `bottom`.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import {
+  DRAWER_DEPTHS,
+  Drawer,
+  type DrawerDepth,
+} from "@/ui/components/drawer";
+
+export default function Depths() {
+  const [open, setOpen] = useState(false);
+  const [depth, setDepth] = useState<DrawerDepth>("md");
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {DRAWER_DEPTHS.filter((each) => each !== "full").map((each) => (
+        <Button
+          key={each}
+          variant="outline"
+          tone="neutral"
+          onClick={() => {
+            setDepth(each);
+            setOpen(true);
+          }}
+        >
+          {each}
+        </Button>
+      ))}
+      <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        depth={depth}
+        title={`Depth ${depth}`}
+      >
+        <p>Olokun, drawn in cassava paste and dipped four times.</p>
+      </Drawer>
+    </div>
+  );
+}
+```
+
+### Cover the whole screen
+
+`depth="full"` covers the whole screen, for a step that needs all of it, such as an editor. With nothing left behind it, the drawer drops its backdrop, border and rounded corners:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Drawer } from "@/ui/components/drawer";
+
+export default function FullScreen() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Edit the pattern</Button>
+      <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        depth="full"
+        title="Edit Olokun"
+      >
+        <p>Lay out the circles and lines for the next cloth.</p>
+      </Drawer>
+    </>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the padding, the title and description text and the close button together, from `xs` to `3xl`. It defaults to `md` and doesn't change how far the drawer comes in, which `depth` sets.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Drawer, type DrawerSize } from "@/ui/components/drawer";
+
+const SIZES: DrawerSize[] = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"];
+
+export default function Sizes() {
+  const [open, setOpen] = useState(false);
+  const [size, setSize] = useState<DrawerSize>("md");
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {SIZES.map((each) => (
+        <Button
+          key={each}
+          variant="outline"
+          tone="neutral"
+          onClick={() => {
+            setSize(each);
+            setOpen(true);
+          }}
+        >
+          {each}
+        </Button>
+      ))}
+      <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        size={size}
+        title={`Size ${size}`}
+        description="Drawn in cassava paste, dipped four times."
+      >
+        <p>Olokun, from Ada's dye works.</p>
+      </Drawer>
+    </div>
+  );
+}
+```
+
+### Pin actions in a footer
+
+`footer` adds a row under the body for the drawer's actions. It stays in view however far the body scrolls, which suits a long form or a list of filters:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Drawer } from "@/ui/components/drawer";
+
+const MARKETS = ["Oje", "Itoku", "Bodija", "Dugbe", "Kajola", "Oja'ba"];
+
+export default function Footer() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Filter the patterns</Button>
+      <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Filter the patterns"
+        footer={
+          <>
+            <Button
+              variant="outline"
+              tone="neutral"
+              onClick={() => setOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button onClick={() => setOpen(false)}>Show patterns</Button>
+          </>
+        }
+      >
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 font-semibold">Market</legend>
+          {MARKETS.map((market) => (
+            <label key={market} className="flex items-center gap-2">
+              <input type="checkbox" name="market" value={market} />
+              {market}
+            </label>
+          ))}
+        </fieldset>
+      </Drawer>
+    </>
+  );
+}
+```
+
+### Show that work is running
+
+`busy` dims and blocks the body and the footer, and shows a [Spinner](/docs/base/spinner) over them, while screen readers hear `busyLabel`, "Working…" by default. The close button, a backdrop click and <kbd>Escape</kbd> no longer close the drawer while the work runs:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Drawer } from "@/ui/components/drawer";
+
+export default function Busy() {
+  const [open, setOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  async function savePattern() {
+    setIsSaving(true);
+    // Stands in for your own action, such as a request to your server.
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    setIsSaving(false);
+    setOpen(false);
+  }
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Edit the pattern</Button>
+      <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Edit Olokun"
+        busy={isSaving}
+        busyLabel="Saving the pattern…"
+        footer={<Button onClick={savePattern}>Save the pattern</Button>}
+      >
+        <p>Twelve yards, dipped four times, for the Oje market stall.</p>
+      </Drawer>
+    </>
+  );
+}
+```
+
+### Make the reader finish
+
+`dismissible={false}` removes the close button, and neither a click on the backdrop nor <kbd>Escape</kbd> closes the drawer. Focus starts on the close button, so without it, mark the control to start on with `data-initial-focus`. Put the ways out in `footer`:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Drawer } from "@/ui/components/drawer";
+
+export default function MustFinish() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Review the order</Button>
+      <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Review the order"
+        dismissible={false}
+        footer={
+          <>
+            <Button
+              variant="outline"
+              tone="danger"
+              onClick={() => setOpen(false)}
+            >
+              Turn it down
+            </Button>
+            <Button data-initial-focus="" onClick={() => setOpen(false)}>
+              Accept the order
+            </Button>
+          </>
+        }
+      >
+        <p>Grace Hopper ordered 12 yards of Olokun for the Itoku market.</p>
+      </Drawer>
+    </>
+  );
+}
+```
+
+### Let content meet the header
+
+`padBody={false}` drops the body's padding, for content pinned to the top of the body. An example is a tab strip or a sticky heading that has to meet the header. That content sets its own spacing:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Drawer } from "@/ui/components/drawer";
+
+const PATTERNS = [
+  "Olokun",
+  "Ibadandun",
+  "Circles and lines",
+  "Leaves",
+  "Birds in a row",
+  "Moons",
+  "Stars",
+  "Rain",
+];
+
+export default function UnpaddedBody() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Show the patterns</Button>
+      <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Patterns"
+        padBody={false}
+      >
+        <p className="sticky top-0 border-b border-border bg-surface-raised px-4 py-2 text-sm text-muted">
+          In stock at the Oje market
+        </p>
+        <ul className="flex flex-col">
+          {PATTERNS.map((pattern) => (
+            <li key={pattern} className="border-b border-border px-4 py-3">
+              {pattern}
+            </li>
+          ))}
+        </ul>
+      </Drawer>
+    </>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, a drawer at `end` comes in from the left edge, and one at `start` from the right. The close button sits at the header's left. The drawer renders in the browser's top layer, but it keeps the `dir` and `lang` it's rendered inside. This example uses Arabic text ("Pattern details", "Dyer" and "Close"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Drawer } from "@/ui/components/drawer";
+
+export default function RightToLeft() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div dir="rtl" lang="ar">
+      <Button onClick={() => setOpen(true)}>تفاصيل النقش</Button>
+      <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        title="تفاصيل النقش"
+        closeLabel="إغلاق"
+      >
+        <p>الصبّاغة: آدا لوفليس</p>
+      </Drawer>
+    </div>
+  );
+}
+
+export function English() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div>
+      <Button onClick={() => setOpen(true)}>Pattern details</Button>
+      <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Pattern details"
+        closeLabel="Close"
+      >
+        <p>Dyer: Ada Lovelace</p>
+      </Drawer>
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Drawer handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It's a native `<dialog>` opened with `showModal()`, so the browser keeps focus inside it and makes the page behind inert. The page behind also stops scrolling while it's open.
+- The `title` is an `<h2>` that names the drawer through `aria-labelledby`, and the `description` describes it through `aria-describedby`.
+- Focus starts on the close button, the way out. When the drawer closes, focus goes back to whatever had it before, such as the button that opened it.
+- The body is a region named by the title. It takes focus, so a keyboard user can scroll a body with no controls in it.
+- With `busy`, the close button sets `aria-disabled` and stays focusable, and the drawer sets `closedby="none"`, so <kbd>Escape</kbd> can't close it. The body and footer are inert, and `busyLabel` is announced through a polite live region. A focused footer button that the wait blocks gets focus back when the wait ends.
+- `dismissible={false}` also sets `closedby="none"`, since some browsers close a dialog on a second <kbd>Escape</kbd> otherwise.
+- The slide in and out follows your reader's reduced motion setting, which shortens it to almost nothing.
+- The close button's target is at least 24 by 24 pixels at every density.
+
+Your part:
+
+- Write a `title` that says what the drawer holds, such as "Filter the patterns".
+- With `dismissible={false}`, put the ways out in `footer`, and mark the control to start on with `data-initial-focus`.
+- Translate `closeLabel` and `busyLabel` along with your other text.
+
+### Keyboard
+
+These keys work while the drawer is open:
+
+| Key                                | What it does                                                                                       |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                     | Moves to the next control in the drawer, then the body. The page behind is skipped.                |
+| <kbd>Shift</kbd> + <kbd>Tab</kbd>  | Moves to the previous control in the drawer.                                                       |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Press the focused button, including the close button.                                              |
+| <kbd>Escape</kbd>                  | Closes the drawer and calls `onClose`. It does nothing with `dismissible={false}` or while `busy`. |
+| Arrow keys                         | Scroll the body when it has focus.                                                                 |
+
+## Styling
+
+`className` adds your classes to the `<dialog>` element, after Drawer's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `shadow-none` removes the panel's shadow:
+
+```tsx
+<Drawer
+  className="shadow-none"
+  open={open}
+  onClose={() => setOpen(false)}
+  title="Olokun"
+>
+  <p>Drawn in cassava paste, dipped four times.</p>
+</Drawer>
+```
+
+To change every drawer, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to fill the header row:
+
+```css
+[data-slot="drawer-header"] {
+  background: var(--bg-subtle);
+}
+```
+
+Drawer is your own file in `ui/components/drawer.tsx`, so you can also edit it directly. To change Drawer for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+`width` and `radius` come from the panel props Drawer shares with Dialog and Modal, and have no effect on Drawer: `depth` sets its size.
+
+<PropsTable item="drawer" />
+
+### Slots
+
+<SlotsTable item="drawer" />
+
+### Tokens
+
+Drawer reads these tokens from your [theme](/docs/theming/themes). Its close button reads [IconButton's tokens](/docs/base/icon-button#tokens). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                                               |
+| ----------------------------- | ---------------------------------------------------------------------- |
+| `--surface-raised`            | The panel's background                                                 |
+| `--overlay`                   | The backdrop that dims the page, at every `depth` but `full`           |
+| `--border`                    | The panel's border, and the rules under the header and over the footer |
+| `--elevation-4`               | The panel's shadow                                                     |
+| `--heading`                   | The title                                                              |
+| `--text`, `--muted`           | The panel's text, and the description                                  |
+| `--border-focus`              | The focus ring on the scrolling body                                   |
+| `--radius`                    | The corners on the side that faces the page                            |
+| `--type-root`, `--type-ratio` | The title and description sizes at each `size`                         |
+| `--density`                   | The padding at each `size`                                             |
+| `--duration-slow`             | How long the drawer takes to slide in and out                          |
+
+### Types and exports
+
+<TypesAndExports item="drawer" />
+
+## Related
+
+<Cards>
+  <Card title="Modal" href="/docs/components/modal">
+    A centered modal panel with your own content in it.
+  </Card>
+  <Card title="Dialog" href="/docs/components/dialog">
+    A modal question with a cancel and a confirm button.
+  </Card>
+  <Card title="Right-to-left layouts" href="/docs/guides/right-to-left">
+    Setting the direction, so `start` and `end` follow it.
+  </Card>
+  <Card title="useModalDialog" href="/docs/utilities/use-modal-dialog">
+    The hook that opens and closes a native dialog from React state.
+  </Card>
+</Cards>

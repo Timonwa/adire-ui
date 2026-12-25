@@ -1,4 +1,270 @@
 ---
 title: "Link"
-description: "Coming soon."
+description: "Goes to another page in your app through your router's link, styled as underlined text or left for your own classes."
 ---
+
+```tsx preview
+import { Link } from "@/ui/base/link";
+
+export default function PricingLink() {
+  return (
+    <p>
+      Indigo cloth is sold by the length. See the{" "}
+      <Link href="#" variant="primary">
+        price list
+      </Link>{" "}
+      for each pattern.
+    </p>
+  );
+}
+```
+
+## Install
+
+<Install item="link" />
+
+## Usage
+
+Import Link from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { Link } from "@/ui/base/link";
+```
+
+Pass the address as `href` and the link text as `children`:
+
+```tsx
+<Link href="/patterns" variant="primary">
+  See the patterns
+</Link>
+```
+
+Link renders the router link your app sets, or a plain `<a>` when none is set, and passes it `href` and every other prop. `href` is required, so a Link is always a real link. Link's `variant` defaults to `none`, which adds no classes, so set `variant="primary"` for a link in running text.
+
+## When to use it
+
+Use Link to go to another page in your app, from inside a sentence or in a list of links you style yourself. For anything else, use one of these:
+
+- **[ExternalLink](/docs/base/external-link)** goes to another site in a new tab and tells screen reader users so.
+- **[Button](/docs/base/button)** with `href` goes to another page as a link styled like a button, for the next step in a flow.
+- **[IconButton](/docs/base/icon-button)** with `href` goes to another page from an icon with no visible text.
+- **[Breadcrumbs](/docs/components/breadcrumbs)** shows the reader's place in your app as a trail of links.
+
+## Examples
+
+### Choose a variant
+
+`variant` sets how the link looks. `primary` colors the link and underlines it, and `secondary` does the same in your theme's secondary color. `none`, the default, adds no classes, so the link takes the color of the text around it and has no underline.
+
+```tsx preview
+import { Link } from "@/ui/base/link";
+
+export default function Variants() {
+  return (
+    <>
+      <Link href="#" variant="primary">
+        Primary
+      </Link>
+      <Link href="#" variant="secondary">
+        Secondary
+      </Link>
+      <Link href="#" variant="none">
+        None
+      </Link>
+    </>
+  );
+}
+```
+
+### Put a link in running text
+
+Inside a paragraph, use `primary` or `secondary`, so the underline marks the link and not only its color. On hover the color deepens and the underline thickens.
+
+```tsx preview
+import { Link } from "@/ui/base/link";
+
+export default function InASentence() {
+  return (
+    <p className="max-w-prose">
+      Ada&apos;s dye works sells cloth at the{" "}
+      <Link href="#" variant="primary">
+        Saturday market
+      </Link>
+      . Orders for the starch-resist patterns go through{" "}
+      <Link href="#" variant="secondary">
+        the order desk
+      </Link>
+      .
+    </p>
+  );
+}
+```
+
+### Style a link yourself
+
+Leave `variant` as `none` for a link that needs its own look, such as an item in your app's navigation. Then pass your classes as `className`.
+
+```tsx preview
+import { Link } from "@/ui/base/link";
+
+export default function NavigationLinks() {
+  return (
+    <nav aria-label="Market">
+      <ul className="flex gap-6">
+        <li>
+          <Link href="#" className="font-medium text-muted hover:text-text">
+            Patterns
+          </Link>
+        </li>
+        <li>
+          <Link href="#" className="font-medium text-muted hover:text-text">
+            Dyers
+          </Link>
+        </li>
+        <li>
+          <Link href="#" className="font-medium text-muted hover:text-text">
+            Market days
+          </Link>
+        </li>
+      </ul>
+    </nav>
+  );
+}
+```
+
+### Let the browser handle one link
+
+`as` replaces the router link for one Link. `as="a"` renders a plain `<a>`, so the browser handles the address, such as a file to download or a page your router doesn't serve.
+
+```tsx preview
+import { Link } from "@/ui/base/link";
+
+export default function DownloadLink() {
+  return (
+    <Link href="#" as="a" download variant="primary">
+      Download the pattern book
+    </Link>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, a link in a paragraph starts at the right edge of its line, as the text around it does. Link has no icon or spacing that mirrors, so nothing else changes. This example uses Arabic text ("Indigo cloth is sold by the length. See the price list for each pattern."), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Link } from "@/ui/base/link";
+
+export default function RightToLeft() {
+  return (
+    <p dir="rtl" lang="ar" className="max-w-prose">
+      يُباع قماش النيلي بالطول. راجع{" "}
+      <Link href="#" variant="primary">
+        قائمة الأسعار
+      </Link>{" "}
+      لكل نقش.
+    </p>
+  );
+}
+
+export function English() {
+  return (
+    <p className="max-w-prose">
+      Indigo cloth is sold by the length. See the{" "}
+      <Link href="#" variant="primary">
+        price list
+      </Link>{" "}
+      for each pattern.
+    </p>
+  );
+}
+```
+
+## Accessibility
+
+Link handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders an `<a>` with an `href`, or your router's link, which renders one. The browser gives it its role, focus and keys, and the reader can open it in a new tab.
+- `href` is required, so Link is never an anchor without an address, which the keyboard would skip.
+- `primary` and `secondary` underline the link at rest, so it isn't shown by color alone.
+- The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
+- [`adire check contrast`](/docs/cli/check) checks the `--link` and `--link-secondary` colors and their hovers against the page background, in light and dark.
+
+Your part:
+
+- In running text, set `variant` to `primary` or `secondary`. A `none` link looks like the text around it, unless your own classes mark it.
+- Write link text that says where the link goes, such as "See the price list", not "Click here".
+- Use [ExternalLink](/docs/base/external-link) for another site, so the reader knows the link opens a new tab.
+- Use [Button](/docs/base/button) for an action that doesn't go to another page.
+
+### Keyboard
+
+These keys come from the browser:
+
+| Key              | What it does             |
+| ---------------- | ------------------------ |
+| <kbd>Tab</kbd>   | Moves focus to the link. |
+| <kbd>Enter</kbd> | Follows the link.        |
+
+## Styling
+
+`className` adds your classes after the variant's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `font-semibold` makes a `primary` link bold:
+
+```tsx
+<Link href="/patterns" variant="primary" className="font-semibold">
+  See the patterns
+</Link>
+```
+
+To change every link, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. Button, IconButton and Card set their own slot on the Link they render, so this selector skips them. The links inside Breadcrumbs and a DataTable row keep `link`, so it reaches those too. For example:
+
+```css
+[data-slot="link"] {
+  text-underline-offset: 0.25em;
+}
+```
+
+Link is your own file in `ui/base/link.tsx`, so you can also edit it directly. To change Link for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="link" />
+
+### Slots
+
+<SlotsTable item="link" />
+
+### Tokens
+
+Link reads these tokens from your [theme](/docs/theming/themes) when `variant` is `primary` or `secondary`. A `none` link reads only `--border-focus`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                    | Used for                                        |
+| ------------------------ | ----------------------------------------------- |
+| `--link`                 | The `primary` text and its underline            |
+| `--link-hover`           | The `primary` text and its underline on hover   |
+| `--link-secondary`       | The `secondary` text and its underline          |
+| `--link-secondary-hover` | The `secondary` text and its underline on hover |
+| `--border-focus`         | The focus ring                                  |
+
+### Types and exports
+
+<TypesAndExports item="link" />
+
+## Related
+
+<Cards>
+  <Card title="Connect your router" href="/docs/guides/connect-your-router">
+    Set your router once, so every Link navigates through it.
+  </Card>
+  <Card title="ExternalLink" href="/docs/base/external-link">
+    A link to another site that opens in a new tab and says so.
+  </Card>
+  <Card title="Button" href="/docs/base/button">
+    A button for actions, or a link styled as a button when you pass `href`.
+  </Card>
+  <Card title="Breadcrumbs" href="/docs/components/breadcrumbs">
+    A trail of links that shows where the current page sits in your app.
+  </Card>
+</Cards>

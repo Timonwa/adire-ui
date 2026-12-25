@@ -1,4 +1,391 @@
 ---
 title: "AvatarGroup"
-description: "Coming soon."
+description: "Shows a row of overlapping avatars with a count for anyone left out, as a named list a screen reader reads name by name."
 ---
+
+```tsx preview
+import { AvatarGroup } from "@/ui/components/avatar-group";
+
+const DYERS = [
+  { name: "Ada Lovelace" },
+  { name: "Grace Hopper" },
+  { name: "Katherine Johnson" },
+  { name: "Mary Jackson" },
+  { name: "Dorothy Vaughan" },
+  { name: "Annie Easley" },
+];
+
+export default function Dyers() {
+  return <AvatarGroup label="Dyers at the workshop" people={DYERS} />;
+}
+```
+
+## Install
+
+<Install item="avatar-group" />
+
+## Usage
+
+Import AvatarGroup from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { AvatarGroup } from "@/ui/components/avatar-group";
+```
+
+Pass the people as `people`, each with a `name` and, when you have one, a photo's URL as `src`. `label` is required and names the list for screen readers:
+
+```tsx
+<AvatarGroup
+  label="Dyers at the workshop"
+  people={[
+    { name: "Ada Lovelace", src: ada.photoUrl },
+    { name: "Grace Hopper" },
+  ]}
+/>
+```
+
+AvatarGroup renders a `<ul>` with one [Avatar](/docs/base/avatar) per person, each overlapping the one before it. It shows the first 4 people, and a circle after them counts the rest, such as "+2". Each Avatar shows the photo, or the person's initials when there's no photo or it fails to load.
+
+## When to use it
+
+Use AvatarGroup to show who is part of something, such as the people at an event or the reviewers of an order. It suits places where the faces and the count matter more than each name. For anything else, use one of these:
+
+- **[Avatar](/docs/base/avatar)** shows one person, such as the author of a comment.
+- **[DataGrid](/docs/components/data-grid)** lists people with details beside each one, such as their role or their shop.
+
+## Examples
+
+### Set how many faces show
+
+`maxVisible` sets how many faces show. It defaults to 4, and anyone past it is counted in a circle after the last face. With `people` no longer than `maxVisible`, there's no count.
+
+```tsx preview
+import { AvatarGroup } from "@/ui/components/avatar-group";
+
+const DYERS = [
+  { name: "Ada Lovelace" },
+  { name: "Grace Hopper" },
+  { name: "Katherine Johnson" },
+  { name: "Mary Jackson" },
+  { name: "Dorothy Vaughan" },
+  { name: "Annie Easley" },
+];
+
+export default function MaxVisible() {
+  return (
+    <div className="grid gap-4">
+      <AvatarGroup label="Dyers, two shown" people={DYERS} maxVisible={2} />
+      <AvatarGroup label="Dyers, all shown" people={DYERS} maxVisible={6} />
+    </div>
+  );
+}
+```
+
+### Show photos
+
+`src` on a person shows their photo in place of the initials. A person without `src`, or whose photo fails to load, shows their initials. The photo's alt text is the person's `name`, unless you pass `alt`.
+
+```tsx preview
+import { AvatarGroup } from "@/ui/components/avatar-group";
+
+export default function Photos() {
+  return (
+    <AvatarGroup
+      label="Dyers at the workshop"
+      people={[
+        {
+          name: "Ada Lovelace",
+          src: "https://randomuser.me/api/portraits/women/44.jpg",
+        },
+        {
+          name: "Grace Hopper",
+          src: "https://randomuser.me/api/portraits/women/68.jpg",
+        },
+        { name: "Katherine Johnson" },
+      ]}
+    />
+  );
+}
+```
+
+### Set the size
+
+`size` sets each face's diameter, the count's size and the overlap together, from `xs` to `3xl`. It defaults to `md`.
+
+```tsx preview
+import { AvatarGroup } from "@/ui/components/avatar-group";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+const DYERS = [
+  { name: "Ada Lovelace" },
+  { name: "Grace Hopper" },
+  { name: "Katherine Johnson" },
+  { name: "Mary Jackson" },
+];
+
+export default function Sizes() {
+  return (
+    <div className="grid gap-4">
+      {SIZES.map((size) => (
+        <AvatarGroup
+          key={size}
+          label={`Dyers at size ${size}`}
+          people={DYERS}
+          maxVisible={3}
+          size={size}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets the corners of each face and the count, from `none` to `full`. It defaults to `full`, a circle. Every step from `xs` to `3xl` is worked out from the `--radius` your [style](/docs/theming/styles) sets.
+
+```tsx preview
+import { AvatarGroup } from "@/ui/components/avatar-group";
+
+const RADII = ["none", "sm", "md", "lg", "full"] as const;
+
+const DYERS = [
+  { name: "Ada Lovelace" },
+  { name: "Grace Hopper" },
+  { name: "Katherine Johnson" },
+  { name: "Mary Jackson" },
+];
+
+export default function Radii() {
+  return (
+    <div className="grid gap-4">
+      {RADII.map((radius) => (
+        <AvatarGroup
+          key={radius}
+          label={`Dyers with ${radius} corners`}
+          people={DYERS}
+          maxVisible={3}
+          radius={radius}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Choose a tone
+
+`tone` sets the color behind the initials. It defaults to `auto`, which picks a color from each name, so a person keeps the same color everywhere. Any other tone gives every face that color. Photos cover the tone.
+
+```tsx preview
+import { AvatarGroup } from "@/ui/components/avatar-group";
+
+const TONES = ["auto", "primary", "secondary", "neutral"] as const;
+
+const DYERS = [
+  { name: "Ada Lovelace" },
+  { name: "Grace Hopper" },
+  { name: "Katherine Johnson" },
+];
+
+export default function Tones() {
+  return (
+    <div className="grid gap-4">
+      {TONES.map((tone) => (
+        <AvatarGroup
+          key={tone}
+          label={`Dyers in the ${tone} tone`}
+          people={DYERS}
+          tone={tone}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+`tone` also takes `success`, `warning`, `danger` and `info`.
+
+### Word the count
+
+The count shows "+2", and a screen reader hears "2 more" in its place. `remainingLabel` takes the number left out and returns the words a screen reader hears, so you can reword or translate them:
+
+```tsx preview
+import { AvatarGroup } from "@/ui/components/avatar-group";
+
+const DYERS = [
+  { name: "Ada Lovelace" },
+  { name: "Grace Hopper" },
+  { name: "Katherine Johnson" },
+  { name: "Mary Jackson" },
+  { name: "Dorothy Vaughan" },
+];
+
+export default function RemainingLabel() {
+  return (
+    <AvatarGroup
+      label="Dyers at the workshop"
+      people={DYERS}
+      maxVisible={3}
+      remainingLabel={(count) => `and ${count} other dyers`}
+    />
+  );
+}
+```
+
+### Match the ring to the surface
+
+Each face has a ring that cuts it out of the face behind it. The ring defaults to your page's background color, `ring-bg`. On another surface, such as a card, pass a ring class in that surface's color as `ringClassName`. Otherwise the ring shows as an outline in the wrong color. Here `ring-card-bg` matches a box filled with `bg-card-bg`:
+
+```tsx preview
+import { AvatarGroup } from "@/ui/components/avatar-group";
+
+const DYERS = [
+  { name: "Ada Lovelace" },
+  { name: "Grace Hopper" },
+  { name: "Katherine Johnson" },
+  { name: "Mary Jackson" },
+  { name: "Dorothy Vaughan" },
+];
+
+export default function OnACardSurface() {
+  return (
+    <div className="rounded-lg bg-card-bg p-4">
+      <AvatarGroup
+        label="Dyers at the workshop"
+        people={DYERS}
+        ringClassName="ring-card-bg"
+      />
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the first face sits at the right and each next face overlaps it from the left. The count sits at the left end. This example uses Arabic names (Ada Lovelace, Grace Hopper, Katherine Johnson, Mary Jackson and Dorothy Vaughan). Its `label` is "Attendees" and its `remainingLabel` "and 2 others", in Arabic. `lang="ar"` makes screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
+
+```tsx preview
+import { AvatarGroup } from "@/ui/components/avatar-group";
+
+const DYERS = [
+  { name: "آدا لوفليس" },
+  { name: "غريس هوبر" },
+  { name: "كاثرين جونسون" },
+  { name: "ماري جاكسون" },
+  { name: "دوروثي فوغان" },
+];
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <AvatarGroup
+        label="الحضور"
+        people={DYERS}
+        maxVisible={3}
+        remainingLabel={(count) => `و${count} آخرون`}
+      />
+    </div>
+  );
+}
+
+const ENGLISH_DYERS = [
+  { name: "Ada Lovelace" },
+  { name: "Grace Hopper" },
+  { name: "Katherine Johnson" },
+  { name: "Mary Jackson" },
+  { name: "Dorothy Vaughan" },
+];
+
+export function English() {
+  return (
+    <div>
+      <AvatarGroup
+        label="Attendees"
+        people={ENGLISH_DYERS}
+        maxVisible={3}
+        remainingLabel={(count) => `and ${count} others`}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+AvatarGroup handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a `<ul>` with `role="list"`, named by `label`, so a screen reader announces the list and how many items it holds. The role keeps the list's meaning in Safari, which drops it from a list styled with `list-none`.
+- Each face is a list item. A photo's alt text is the person's name, and initials are read as an image named after the person.
+- The visible count, such as "+2", is hidden from screen readers, which hear `remainingLabel` in its place, such as "2 more".
+
+Your part:
+
+- Write a `label` that says who the people are, such as "Reviewers of order 1042".
+- Pass `remainingLabel` in your app's language when it isn't English.
+- Leave a person's `alt` unset, or describe the person in it. `alt=""` hides that person from screen readers.
+
+### Keyboard
+
+AvatarGroup takes no keyboard input, and nothing in it is focusable.
+
+## Styling
+
+`className` adds your classes to the box that holds the list, merged with [`cn`](/docs/utilities/cn), so yours win where they clash:
+
+```tsx
+<AvatarGroup className="mt-2" label="Dyers at the workshop" people={dyers} />
+```
+
+To change every avatar group, target its parts in your `overrides.css`; [Slots](#slots) lists them. Each face keeps the `avatar` slot of [Avatar](/docs/base/avatar). [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the count in bold:
+
+```css
+[data-slot="avatar-group-count"] {
+  font-weight: 700;
+}
+```
+
+AvatarGroup is your own file in `ui/components/avatar-group.tsx`, so you can also edit it directly. To change AvatarGroup for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="avatar-group" />
+
+### Slots
+
+<SlotsTable item="avatar-group" />
+
+### Tokens
+
+AvatarGroup reads these tokens from your [theme](/docs/theming/themes), some of them through [Avatar](/docs/base/avatar). The color rows show the `primary` tone; the other tones read their own roles, such as `--danger-soft` and `--danger-text`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                                 |
+| ----------------------------- | -------------------------------------------------------- |
+| `--accent-soft`               | The fill behind initials                                 |
+| `--accent-text`               | The initials                                             |
+| `--neutral-soft`, `--text`    | The count's fill and its number                          |
+| `--bg`                        | The ring around each face and the count, with `ring-bg`  |
+| `--radius`                    | The corners at every `radius` step from `xs` to `3xl`    |
+| `--type-root`, `--type-ratio` | The size of the initials and the count at each `size`    |
+| `--density`                   | The diameter of each face and the count, and the overlap |
+
+### Types and exports
+
+<TypesAndExports item="avatar-group" />
+
+## Related
+
+<Cards>
+  <Card title="Avatar" href="/docs/base/avatar">
+    One person's photo, or their initials when there's no photo.
+  </Card>
+  <Card title="Card" href="/docs/components/card">
+    A surface for content about one subject, where a group often sits.
+  </Card>
+  <Card title="Use your image component" href="/docs/guides/images">
+    Set the image component every Avatar photo renders through.
+  </Card>
+</Cards>

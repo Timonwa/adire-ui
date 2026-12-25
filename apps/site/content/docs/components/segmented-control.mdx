@@ -1,4 +1,470 @@
 ---
 title: "SegmentedControl"
-description: "Coming soon."
+description: "Picks one option from a short row, such as a sort order, as native radios in a `<fieldset>` that work in a form without client JavaScript."
 ---
+
+```tsx preview
+import { SegmentedControl } from "@/ui/components/segmented-control";
+
+export default function SortBy() {
+  return (
+    <SegmentedControl
+      label="Sort by"
+      name="sort"
+      defaultValue="newest"
+      options={[
+        { value: "newest", label: "Newest" },
+        { value: "popular", label: "Popular" },
+        { value: "price", label: "Price" },
+      ]}
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="segmented-control" />
+
+## Usage
+
+Import SegmentedControl from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { SegmentedControl } from "@/ui/components/segmented-control";
+```
+
+Pass a `label` that names the choice, a `name` for the radios and the `options`, each with a `value` and a `label`. `defaultValue` sets the option chosen at first:
+
+```tsx
+<SegmentedControl
+  label="Sort by"
+  name="sort"
+  defaultValue="newest"
+  options={[
+    { value: "newest", label: "Newest" },
+    { value: "popular", label: "Popular" },
+    { value: "price", label: "Price" },
+  ]}
+/>
+```
+
+SegmentedControl renders a `<fieldset>` with `label` as its `<legend>`, and one native radio for each option. The browser tracks the choice and the CSS shows it, so with `defaultValue` the control needs no client JavaScript and renders in a server component. Each radio's `id` is built from `name` and the option's `value`, so give each SegmentedControl on a page its own `name`.
+
+## When to use it
+
+Use SegmentedControl for a choice between a few short options that fit on one line, such as a sort order, a filter or a view. The reader sees every option at once. For anything else, use one of these:
+
+- **[DualToggle](/docs/base/dual-toggle)** chooses between exactly two named values, with a switch-style track between them.
+- **[Radio](/docs/base/radio)** lists options down the page, for longer labels or options with a hint each.
+- **[Select](/docs/components/select)** picks from a list too long to show at once.
+- **[Tabs](/docs/components/tabs)** switches between panels of content, rather than setting a value.
+
+## Examples
+
+### Keep the value in state
+
+`value` with `onValueChange` lets your code own the choice, such as to keep it in the address or to fetch new rows. `onValueChange` reports the chosen option's `value`. Store it and pass it back as `value`:
+
+```tsx preview
+import { useState } from "react";
+import { SegmentedControl } from "@/ui/components/segmented-control";
+
+export default function Controlled() {
+  const [sort, setSort] = useState("popular");
+
+  return (
+    <div className="grid gap-3">
+      <SegmentedControl
+        label="Sort by"
+        name="sort-controlled"
+        value={sort}
+        onValueChange={setSort}
+        options={[
+          { value: "newest", label: "Newest" },
+          { value: "popular", label: "Popular" },
+          { value: "price", label: "Price" },
+        ]}
+      />
+      <p className="text-sm text-muted">Sorted by {sort}.</p>
+    </div>
+  );
+}
+```
+
+With `defaultValue` instead, `onValueChange` still fires, and the browser keeps the choice.
+
+### Submit the choice with a form
+
+`name` is the radios' shared name, so a form submits the chosen option's `value` under it. Here the form submits `order=popular` until the reader picks another option:
+
+```tsx preview
+import { SegmentedControl } from "@/ui/components/segmented-control";
+
+export default function OrderForm() {
+  return (
+    <form>
+      <SegmentedControl
+        label="Order the patterns by"
+        name="order"
+        defaultValue="popular"
+        options={[
+          { value: "newest", label: "Newest" },
+          { value: "popular", label: "Popular" },
+          { value: "price", label: "Price" },
+        ]}
+      />
+    </form>
+  );
+}
+```
+
+### Add an icon to each option
+
+An option's `icon` goes before its text. SegmentedControl sizes any `svg` in it to match `size`, so pass the icon without a size class. Add `aria-hidden` to it, because the text names the option. This example uses `lucide-react`, and any icon that renders an `svg` works the same way.
+
+```tsx preview
+import { LayoutGrid, List } from "lucide-react";
+import { SegmentedControl } from "@/ui/components/segmented-control";
+
+export default function Icons() {
+  return (
+    <SegmentedControl
+      label="View"
+      name="view"
+      defaultValue="grid"
+      options={[
+        { value: "grid", label: "Grid", icon: <LayoutGrid aria-hidden /> },
+        { value: "list", label: "List", icon: <List aria-hidden /> },
+      ]}
+    />
+  );
+}
+```
+
+### Show icons alone
+
+`hideOptionLabels` shows each option as its icon alone, for a toolbar with no room for text. The label stays as the option's accessible name, and a string label also shows as a tooltip on hover. An option with no `icon` keeps its text. `hideLabel` hides the legend from view, and screen readers still read it as the group's name:
+
+```tsx preview
+import { LayoutGrid, List } from "lucide-react";
+import { SegmentedControl } from "@/ui/components/segmented-control";
+
+export default function IconsAlone() {
+  return (
+    <SegmentedControl
+      label="View"
+      name="view-icons"
+      defaultValue="grid"
+      hideLabel
+      hideOptionLabels
+      options={[
+        { value: "grid", label: "Grid", icon: <LayoutGrid aria-hidden /> },
+        { value: "list", label: "List", icon: <List aria-hidden /> },
+      ]}
+    />
+  );
+}
+```
+
+### Make an option unavailable
+
+`disabled` on an option disables its radio while the others stay available. The arrow keys skip it. `disabled` on SegmentedControl disables every option through the `<fieldset>`, and the chosen option still shows:
+
+```tsx preview
+import { SegmentedControl } from "@/ui/components/segmented-control";
+
+export default function Unavailable() {
+  return (
+    <SegmentedControl
+      label="Sort by"
+      name="sort-unavailable"
+      defaultValue="newest"
+      options={[
+        { value: "newest", label: "Newest" },
+        { value: "popular", label: "Popular", disabled: true },
+        { value: "price", label: "Price" },
+      ]}
+    />
+  );
+}
+```
+
+### Fill the width
+
+`fullWidth` stretches the track to fill its container and shares the width between the options. An option never shrinks below its text. When the options don't fit, the track scrolls sideways instead of wrapping onto a second line:
+
+```tsx preview
+import { SegmentedControl } from "@/ui/components/segmented-control";
+
+export default function FullWidth() {
+  return (
+    <div className="w-full max-w-sm">
+      <SegmentedControl
+        label="Market"
+        name="market"
+        defaultValue="lagos"
+        fullWidth
+        options={[
+          { value: "abeokuta", label: "Abeokuta" },
+          { value: "ibadan", label: "Ibadan" },
+          { value: "lagos", label: "Lagos" },
+        ]}
+      />
+    </div>
+  );
+}
+```
+
+### Choose a tone
+
+`tone` sets the color of the chosen option's text, from `primary`, the default, to `info`. The chosen option also sits raised on the track, so the choice doesn't rest on color alone.
+
+```tsx preview
+import { SegmentedControl } from "@/ui/components/segmented-control";
+
+const TONES = [
+  "primary",
+  "secondary",
+  "neutral",
+  "success",
+  "warning",
+  "danger",
+  "info",
+] as const;
+
+export default function Tones() {
+  return (
+    <div className="grid gap-4">
+      {TONES.map((tone) => (
+        <SegmentedControl
+          key={tone}
+          tone={tone}
+          label={tone}
+          name={`tone-${tone}`}
+          defaultValue="popular"
+          options={[
+            { value: "newest", label: "Newest" },
+            { value: "popular", label: "Popular" },
+            { value: "price", label: "Price" },
+          ]}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets each option's height, padding, text size and icon size, and the legend's text size, from `xs` to `3xl`. It defaults to `md`.
+
+```tsx preview
+import { SegmentedControl } from "@/ui/components/segmented-control";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="grid gap-4">
+      {SIZES.map((size) => (
+        <SegmentedControl
+          key={size}
+          size={size}
+          label={size}
+          name={`size-${size}`}
+          defaultValue="newest"
+          options={[
+            { value: "newest", label: "Newest" },
+            { value: "popular", label: "Popular" },
+            { value: "price", label: "Price" },
+          ]}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets the track's corners, from `none` to `full`. It defaults to `md`. The chosen option's corners sit one step tighter, so the two curves nest. Every step from `xs` to `3xl` is worked out from the `--radius` your [style](/docs/theming/styles) sets.
+
+```tsx preview
+import { SegmentedControl } from "@/ui/components/segmented-control";
+
+const RADII = [
+  "none",
+  "xs",
+  "sm",
+  "md",
+  "lg",
+  "xl",
+  "2xl",
+  "3xl",
+  "full",
+] as const;
+
+export default function Radii() {
+  return (
+    <div className="grid gap-4">
+      {RADII.map((radius) => (
+        <SegmentedControl
+          key={radius}
+          radius={radius}
+          label={radius}
+          name={`radius-${radius}`}
+          defaultValue="newest"
+          options={[
+            { value: "newest", label: "Newest" },
+            { value: "popular", label: "Popular" },
+            { value: "price", label: "Price" },
+          ]}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the legend starts at the right and the first option sits at the right end of the track. The arrow keys follow the direction, so the left arrow moves to the next option. This example uses Arabic text ("Sort by", with "Newest", "Popular" and "Price"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { SegmentedControl } from "@/ui/components/segmented-control";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <SegmentedControl
+        label="ترتيب حسب"
+        name="sort-rtl"
+        defaultValue="newest"
+        options={[
+          { value: "newest", label: "الأحدث" },
+          { value: "popular", label: "الأكثر رواجًا" },
+          { value: "price", label: "السعر" },
+        ]}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div>
+      <SegmentedControl
+        label="Sort by"
+        name="sort-rtl"
+        defaultValue="newest"
+        options={[
+          { value: "newest", label: "Newest" },
+          { value: "popular", label: "Popular" },
+          { value: "price", label: "Price" },
+        ]}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+SegmentedControl handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a native `<fieldset>` named by its `<legend>`, with one native radio per option. Screen readers announce a group, then each option with its state and its place in the set.
+- Each option's text is a `<label>` for its radio, so clicking it chooses that option. With `hideOptionLabels`, the text stays for screen readers.
+- `hideLabel` hides the legend from view only, so the group keeps its name.
+- The chosen option sits raised on the track as well as changing color, so the choice never rests on color alone.
+- In forced colors mode, the chosen option takes the system's selection colors, and the focus ring a system color.
+- `disabled` disables every radio through the `<fieldset>`, and an option's `disabled` disables its radio alone. Screen readers still read which option is chosen.
+- The focus ring is a 2px outline in your theme's `--border-focus`, drawn around the focused option on keyboard focus.
+
+Your part:
+
+- Write a `label` that names the choice, such as "Sort by", even when `hideLabel` hides it.
+- Give each SegmentedControl on a page its own `name`. Radios that share a `name` form one group, and their ids clash.
+- Write option labels that make sense alone. A screen reader reads each one with its position in the set, not with the other labels.
+- With `hideOptionLabels`, use icons whose meaning is clear without text, and pass string labels so the tooltip shows.
+
+### Keyboard
+
+These keys come from the browser's radios:
+
+| Key              | What it does                                                                                                   |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the chosen option, or to the first option when none is chosen. A `disabled` control is skipped. |
+| Arrow keys       | Choose the next or previous option and move focus to it, wrapping at the ends and skipping disabled options.   |
+| <kbd>Space</kbd> | Chooses the focused option when none is chosen.                                                                |
+
+## Styling
+
+`className` adds your classes to the `<fieldset>`, after SegmentedControl's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash:
+
+```tsx
+<SegmentedControl
+  className="mx-auto"
+  label="Sort by"
+  name="sort"
+  options={options}
+/>
+```
+
+To change every segmented control, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to give the track a border:
+
+```css
+[data-slot="segmented-control-track"] {
+  border: 1px solid var(--border);
+}
+```
+
+SegmentedControl is your own file in `ui/components/segmented-control.tsx`, so you can also edit it directly. To change SegmentedControl for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="segmented-control" />
+
+### Slots
+
+<SlotsTable item="segmented-control" />
+
+### Tokens
+
+SegmentedControl reads these tokens from your [theme](/docs/theming/themes). The tone row shows `primary`; the other tones read their own text roles, such as `--danger-text`, and `neutral` reads `--heading`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                               | Used for                                                         |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| `--neutral-soft`                    | The track                                                        |
+| `--neutral-soft-hover`              | An option's hover                                                |
+| `--nav-item`, `--nav-item-hover`    | An option's text, and its text on hover                          |
+| `--surface-raised`, `--elevation-1` | The chosen option's fill and the shadow under it                 |
+| `--accent-text`                     | The chosen option's text                                         |
+| `--text`                            | The legend                                                       |
+| `--border-focus`                    | The focus ring                                                   |
+| `--radius`                          | The corners of the track and the options, at every `radius` step |
+| `--type-root`, `--type-ratio`       | The text size at each `size`                                     |
+| `--density`                         | The options' height and padding, and the track's padding         |
+
+### Types and exports
+
+<TypesAndExports item="segmented-control" />
+
+## Related
+
+<Cards>
+  <Card title="DualToggle" href="/docs/base/dual-toggle">
+    A choice between exactly two named values, with a track between them.
+  </Card>
+  <Card title="Radio" href="/docs/base/radio">
+    Options listed down the page, for longer labels or a hint on each.
+  </Card>
+  <Card title="Tabs" href="/docs/components/tabs">
+    Switches between panels of content.
+  </Card>
+  <Card title="Build forms" href="/docs/guides/forms">
+    Fields, labels, errors and a submit button together in one form.
+  </Card>
+</Cards>

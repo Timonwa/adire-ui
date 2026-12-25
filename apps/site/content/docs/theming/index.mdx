@@ -1,4 +1,87 @@
 ---
 title: "How theming works"
-description: "Coming soon."
+description: "A theme is one CSS file your app owns: a style plus colors and fonts. Learn its parts, the roles components read, the seeds and the modes."
 ---
+
+Every color, corner, space, text size, shadow and duration in Adire's components comes from one theme file in your app. The components read only the theme's variables, so changing the theme changes every component without editing a component file.
+
+A _theme_ is a style plus colors and fonts:
+
+- **Style:** corners, spacing, type sizes, shadows, motion, heading sizes and layering. [Styles](/docs/theming/styles) describes each one.
+- **Colors:** three color ramps of the theme's own (primary, secondary and a gray called base), and the roles that point at them in each mode.
+- **Fonts:** the font stacks for body text, headings and code. Themes load no fonts; [Use your own fonts](/docs/theming/fonts) covers bringing yours.
+
+Any style works with any colors and fonts. [Themes](/docs/theming/themes) shows the themes Adire ships, and [Make your own theme](/docs/theming/make-your-own) covers the theme builder.
+
+## How a theme file is made
+
+Adire keeps each style and each theme's colors and fonts in separate files, and its build joins them:
+
+- A style is one file in `packages/registry/styles/`, with one `@theme` block and one `:root` block.
+- A theme source is one file in `packages/registry/themes/`. Its first line names its style, such as `/* @style soft */`, and it holds two placeholders, `/* @style theme */` and `/* @style root */`.
+- The build writes the style's two blocks into those placeholders, each marked `/* ==== Style: <Name> (…) ==== */` and `/* ==== End of style ==== */`, and saves the result in `packages/registry/src/css/themes/`.
+
+The file your app installs is the built one, so everything is in one place. The style's values sit between the `Style:` markers, with the colors and fonts around them. The theme's header comment names its style, its colors and its theme builder preset code.
+
+Inside the file, the blocks come in this order:
+
+1. An `@theme` block with the font stacks, the color ramps and the style's values. Tailwind turns these into utilities, such as `bg-primary-500`, `rounded-lg` and `text-xl`.
+2. A `:root` block with the roles for light mode.
+3. A `[data-mode="dark"]` block with the roles for dark mode, and a copy of it inside `@media (prefers-color-scheme: dark)` for a page that follows the system.
+4. The increased-contrast blocks, inside `@media (prefers-contrast: more)`, for light, dark and the system-dark copy.
+5. An `@theme inline` block that maps each role to a utility name, such as `bg-accent` and `text-muted`.
+
+## Ramps, roles and tones
+
+A _ramp_ is one color in 11 steps, named `--color-<family>-<step>`, from `--color-primary-50` to `--color-primary-950`. Each theme has its own `primary`, `secondary` and `base` ramps. The gray ramp is `base` rather than `neutral`, so Tailwind's own `neutral` palette keeps working in your app. The `success`, `warning`, `danger` and `info` ramps are the same in every theme.
+
+A _role_ is a variable named for its use, such as `--bg`, `--text`, `--border` or `--accent`, that points at a ramp step. Components style against roles, never ramps. Dark mode changes which step each role points at, so a component looks right in both modes without a `dark:` class.
+
+A _tone_ is a set of roles for one color, which components take through their `tone` prop:
+
+- `--<tone>` is the fill, such as `--accent` or `--danger`.
+- `--<tone>-strong` is a darker fill, used for hover.
+- `--<tone>-soft` is a tint, used behind text.
+- `--<tone>-text` is text in the tone, on the tint or the page.
+- `--on-<tone>` is text on the fill.
+
+The `primary` tone reads the `accent` roles, and the other tones read roles of their own name: `secondary`, `neutral`, `success`, `warning`, `danger` and `info`. [Token reference](/docs/theming/tokens) lists every role.
+
+## Seeds
+
+A _seed_ is one value in a style that a group of values is calculated from. Change the seed and its group follows:
+
+- `--radius` sets the corners. Every radius step from `--radius-xs` to `--radius-3xl` is a multiple of it.
+- `--type-ratio` sets the type scale with `--type-root`, the body text size. Each text step from `--text-xs` to `--text-4xl` is the root multiplied or divided by the ratio.
+- `--density` is the spacing unit inside Adire's components. Every padding, gap and control height in them is a multiple of it.
+
+`--density` applies only inside Adire's components: `base.css` sets `--spacing: var(--density)` on every element with a `data-slot`. Your app's own classes outside them keep Tailwind's `--spacing`.
+
+The other seeds set shadows (`--depth-y`, `--depth-blur` and `--depth-alpha`), motion (`--duration-base`) and line height (`--prose-leading` and `--type-tighten`).
+
+## Modes
+
+A _mode_ is light, dark or system, each with an increased-contrast variant. The mode is the `data-mode` attribute on `<html>`, which the theme's selector blocks read: `data-mode="dark"` turns on the dark block, and with no attribute set, the page follows the system setting.
+
+The attribute is set before the page first paints, so a dark-mode reader never sees a light flash. [ThemeScript](/docs/theme-modes/theme-script) sets it in a server-rendered app, and `adire-mode.js` in an app rendered only in the browser. [Set up modes](/docs/theme-modes) covers both. Increased contrast follows the system's setting; [High contrast](/docs/theme-modes/high-contrast) covers what changes.
+
+## What your app owns
+
+Your app owns two files:
+
+- **Your theme file**, `adire/themes/<name>.css` beside your stylesheet. Edit any value in it; the CLI never overwrites a theme file you've changed. Or switch to another theme with `npx adire theme <name>`.
+- **Your `overrides.css`**, which you create and import after Adire's stylesheet. No Adire command installs or edits it. [Customize with overrides.css](/docs/theming/overrides) covers it.
+
+Adire owns `adire/index.css` and the partial stylesheets it imports (`base.css`, `typography.css`, `prose.css`, `forms.css`, `animations.css`, `utilities.css` and `components.css`). Don't edit them, because a reinstall may replace them. Put your changes in your theme file or `overrides.css` instead. One line in `index.css` names the active theme, and `npx adire theme <name>` rewrites that line for you.
+
+## Next steps
+
+- [Styles](/docs/theming/styles): what each style sets, and how to change your app's style.
+- [Themes](/docs/theming/themes): every theme Adire ships, and the command to install and switch to one.
+- [Make your own theme](/docs/theming/make-your-own): build a theme in the theme builder and write it into your app.
+- [Use your own fonts](/docs/theming/fonts): load your fonts and pass them to the theme.
+- [Customize with overrides.css](/docs/theming/overrides): change one component or one token without editing Adire's files.
+- [Token reference](/docs/theming/tokens): every variable a theme declares, by group.
+- [Set up modes](/docs/theme-modes): light, dark and system modes, with [ThemeScript](/docs/theme-modes/theme-script), [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) and [ThemeToggle](/docs/theme-modes/theme-toggle).
+- [Keep the reader's choice](/docs/theme-modes/keep-the-choice): save the mode a reader picks.
+- [High contrast](/docs/theme-modes/high-contrast): what changes when the system asks for more contrast.

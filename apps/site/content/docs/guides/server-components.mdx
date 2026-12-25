@@ -1,4 +1,173 @@
 ---
 title: "Server components"
-description: "Coming soon."
+description: "Render Adire's components from React Server Components, and know which props need a client file of your own, such as handlers and state."
 ---
+
+A server page can render every Adire component in a framework with React Server Components, such as the Next.js App Router. The limit is on props: a server page can't pass a function to a component that runs on the client. Put the parts that need functions or state in client files of your own, and keep the rest of the page on the server.
+
+In an app without React Server Components, such as a Vite app, `"use client"` has no effect, and nothing on this page applies.
+
+## Which components run on the client
+
+A component that needs state, effects or event handlers starts with `"use client"`, such as [Button](/docs/base/button), [Input](/docs/base/input), [Dialog](/docs/components/dialog) and [DataTable](/docs/components/data-table). The rest have no `"use client"` line and render on the server with no JavaScript of their own, such as [Badge](/docs/base/badge), [Card](/docs/components/card), [Pagination](/docs/components/pagination) and [Stepper](/docs/components/stepper).
+
+To check a component, open its file in your `ui` folder and look at its first line.
+
+## Render any component from a server page
+
+Pass a client component strings, numbers, booleans, plain objects or JSX from a server page. It renders on the server, then hydrates in the browser:
+
+```tsx title="app/page.tsx"
+import { Button } from "@/ui/base/button";
+import { Image } from "@/ui/base/image";
+import { ThemeToggle } from "@/ui/components/theme-toggle";
+
+export default function Home() {
+  return (
+    <main className="flex flex-col gap-4 p-8">
+      <ThemeToggle />
+      <Button href="/patterns">See the patterns</Button>
+      <Image
+        src="/cloth.png"
+        alt="Indigo cloth"
+        aspect="square"
+        wrapperClassName="w-48"
+      />
+    </main>
+  );
+}
+```
+
+A Button with `href` needs no handler, so it renders from the server page as it is. ThemeToggle needs a `ThemeModeProvider` around it, which goes in the providers file from [Put providers in a client file](#put-providers-in-a-client-file).
+
+## Put handlers and state in a client file
+
+A function prop, such as `onClick` or `onValueChange`, can't cross from a server page to a client component, and a server page can't hold state. Move the part that needs them into a file of your own that starts with `"use client"`, and render that from the page. A Dialog keeps whether it's open in state, so its opener goes in a client file:
+
+```tsx title="app/dye-dialog.tsx"
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Dialog } from "@/ui/components/dialog";
+
+export function DyeDialog() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Dye the cloth</Button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Dye this cloth indigo?"
+        description="The pattern can't be washed out once the cloth is dyed."
+        confirmLabel="Dye cloth"
+        onConfirm={() => setOpen(false)}
+      />
+    </>
+  );
+}
+```
+
+The page imports `DyeDialog` and renders it like any component. Keep these files small, around the part that needs the browser, so the rest of the page stays on the server.
+
+## Pass render functions from a client file
+
+Some client components take functions as data, such as DataTable's `columns`, whose `cell` returns what each cell shows, and its `rowKey`. Build those in a client file too:
+
+```tsx title="app/orders/orders-table.tsx"
+"use client";
+
+import { DataTable, type DataColumn } from "@/ui/components/data-table";
+
+type Order = { id: string; cloth: string; dyer: string };
+
+const columns: DataColumn<Order>[] = [
+  {
+    id: "cloth",
+    header: "Cloth",
+    cell: (order) => order.cloth,
+    rowHeader: true,
+  },
+  { id: "dyer", header: "Dyer", cell: (order) => order.dyer },
+];
+
+export function OrdersTable({ orders }: { orders: Order[] }) {
+  return (
+    <DataTable
+      caption="Cloth orders"
+      columns={columns}
+      rows={orders}
+      rowKey={(order) => order.id}
+    />
+  );
+}
+```
+
+The server page still fetches the rows and passes them down as plain data. Replace `getOrders` with your own data call:
+
+```tsx title="app/orders/page.tsx"
+import { getOrders } from "./get-orders";
+import { OrdersTable } from "./orders-table";
+
+export default async function OrdersPage() {
+  const orders = await getOrders();
+  return <OrdersTable orders={orders} />;
+}
+```
+
+## Pass functions to server-safe components
+
+A component with no `"use client"` line runs on the server, so it takes functions from a server page. [Pagination](/docs/components/pagination) builds each page's link from an `href` function, and works from a server page as it is:
+
+```tsx title="app/patterns/page.tsx"
+import { Pagination } from "@/ui/components/pagination";
+
+export default async function PatternsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const page = Number((await searchParams).page) || 1;
+
+  return (
+    <Pagination
+      page={page}
+      pageCount={12}
+      href={(next) => `/patterns?page=${next}`}
+    />
+  );
+}
+```
+
+[Stepper](/docs/components/stepper)'s `href` function works the same way, and [TabsNav](/docs/components/tabs-nav) renders its links on the server too. With `href`, the controls are links, so moving between pages needs no handler in a client file.
+
+## Put providers in a client file
+
+`LinkProvider` and `ImageProvider` take a component as a prop, which a server file can't pass to a client component. So they go in a client file, beside `ThemeModeProvider`, and the root layout renders that file around its children:
+
+```tsx title="app/providers.tsx"
+"use client";
+
+import type { ReactNode } from "react";
+import NextLink from "next/link";
+import { LinkProvider } from "@/ui/base/link";
+import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
+
+export function Providers({ children }: { children: ReactNode }) {
+  return (
+    <ThemeModeProvider>
+      <LinkProvider component={NextLink}>{children}</LinkProvider>
+    </ThemeModeProvider>
+  );
+}
+```
+
+[ThemeScript](/docs/theme-modes/theme-script) is server-safe and goes straight into the root layout's `<head>`, where it sets the mode before the first paint. [Connect your router](/docs/guides/connect-your-router) and [Use your image component](/docs/guides/images) cover the two providers.
+
+## Next steps
+
+- [Connect your router](/docs/guides/connect-your-router) sets the link every Adire link renders through.
+- [ThemeScript](/docs/theme-modes/theme-script) covers setting the mode before the first paint in a server-rendered app.
+- [Show records in a table](/docs/guides/tables) builds a full table from your API.

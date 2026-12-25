@@ -1,4 +1,107 @@
 ---
 title: "adire.json"
-description: "Coming soon."
+description: "The file where the CLI records your app's folders, import aliases, active theme, registry and every installed item with its files."
 ---
+
+`adire.json` records how Adire is set up in your app: where its files go, the aliases to import them by, the active theme and every item you've installed. [`init`](/docs/cli/init) writes it, and every other command reads it.
+
+## Where it lives
+
+`init` writes `adire.json` in your app's folder, beside `package.json`. In a monorepo with a shared UI package, `init` writes it in that package instead, because the components install there. Commit it with your app.
+
+A command looks for `adire.json` in this order:
+
+1. The folder you run the command in.
+2. When that folder is in a workspace, the one workspace package that has an `adire.json`. A workspace is a folder whose `pnpm-workspace.yaml` lists `packages`, or whose `package.json` lists `workspaces`.
+
+So in a monorepo you can run `add` from your app's folder or the workspace root, and the components go to the shared UI package. Outside a workspace, the CLI doesn't look in parent folders: run it in the folder that holds `adire.json`.
+
+## A sample
+
+This is the `adire.json` that `init` writes in a Next.js app with a `src/` folder, shortened to two installed items. `<version>` and `<hash>` stand for the values the CLI writes:
+
+```json title="adire.json"
+{
+  "theme": "default",
+  "stylesheet": "src/app/globals.css",
+  "css": "src/app/adire",
+  "ui": {
+    "dir": "src/ui",
+    "import": "@/ui"
+  },
+  "lib": {
+    "dir": "src/lib",
+    "import": "@/lib"
+  },
+  "installed": {
+    "theme-default": {
+      "version": "<version>",
+      "files": {
+        "src/app/adire/themes/default.css": "<hash>"
+      }
+    },
+    "theme-script": {
+      "version": "<version>",
+      "files": {
+        "src/ui/base/theme-script.tsx": "<hash>"
+      }
+    }
+  }
+}
+```
+
+## Fields
+
+Paths in `adire.json` are relative to the folder that holds it. This table lists every field:
+
+| Field        | What it holds                                                                                                                                           | Default `init` writes                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `theme`      | The active theme's name. The CLI writes the theme line in `adire/index.css` from it.                                                                    | `default`, the `--theme` you pass, or `custom` or the `--name` with `--preset` |
+| `stylesheet` | Your app's main stylesheet, the one with `@import "tailwindcss";`.                                                                                      | The stylesheet `init` found or you chose                                       |
+| `css`        | The folder that holds Adire's stylesheets and themes.                                                                                                   | An `adire` folder beside the stylesheet, such as `src/app/adire`               |
+| `ui.dir`     | The folder where components install: base into `<ui.dir>/base/` and components into `<ui.dir>/components/`.                                             | `ui` in the folder your alias points at, such as `src/ui`                      |
+| `ui.import`  | The import path for `ui.dir`. The CLI rewrites each component's `@/ui/…` imports to it.                                                                 | Your alias plus `/ui`, such as `@/ui`                                          |
+| `lib.dir`    | The folder where helpers install, into `<lib.dir>/utils/`.                                                                                              | `lib` in the folder your alias points at, such as `src/lib`                    |
+| `lib.import` | The import path for `lib.dir`. The CLI rewrites each file's `@/lib/…` imports to it.                                                                    | Your alias plus `/lib`, such as `@/lib`                                        |
+| `registry`   | The registry every command reads, as a URL or an absolute folder path. [Registry](/docs/cli/registry) covers it.                                        | Only written when you give `init` a registry                                   |
+| `installed`  | Each installed item by name, with the `version` of the registry it came from and its `files`: each path with a hash of its content as the CLI wrote it. | The items `init` installs                                                      |
+
+In a monorepo's shared UI package, `ui.dir` is the package's source folder and `ui.import` the package's name, such as `@workspace/ui`. `lib.dir` is the `lib` folder inside it, and `lib.import` the package's name plus `/lib`.
+
+The CLI treats a file with invalid JSON, or one missing `theme`, `stylesheet`, `css`, `ui` or `lib`, as not set up. It then asks you to run `init`.
+
+## How the CLI uses installed
+
+`installed` is how the CLI tells your edits apart from Adire's changes. Each file's hash is the first characters of a SHA-256 of the file as the CLI wrote it, with line endings normalized:
+
+- [`list`](/docs/cli/list) and [`diff`](/docs/cli/diff) compare each file with the registry's current version.
+- [`update`](/docs/cli/add#update-installed-items) replaces a file that still matches its hash and merges Adire's changes into one that doesn't.
+- [`remove`](/docs/cli/remove) deletes the files an item records, and keeps a file another item also records.
+
+A theme file written by `init --preset` isn't in `installed`: it's yours, and the CLI never updates it.
+
+## Edit it by hand
+
+Change the folders and aliases before you add components. The CLI doesn't move files it has already installed.
+
+Don't edit `installed` by hand. `update` decides from each hash whether you edited a file, so a wrong hash leads it to merge or replace the wrong files.
+
+## The saved registry
+
+`init` saves `registry` when you give it one with `--registry` or `ADIRE_REGISTRY`, and every later command reads it. A folder is saved as an absolute path on your computer, which breaks for anyone else who clones the app. Before you commit `adire.json`, delete the `registry` field unless your whole team reads the same URL. Without it, the CLI reads Adire's newest release.
+
+`--registry` on any other command reads that registry for one run and leaves the saved one as it is.
+
+## Related
+
+<Cards>
+  <Card title="init" href="/docs/cli/init">
+    Set Adire up in your app and write `adire.json`.
+  </Card>
+  <Card title="Registry" href="/docs/cli/registry">
+    The address the CLI installs from, and the order it picks one in.
+  </Card>
+  <Card title="Install in a monorepo" href="/docs/get-started/monorepo">
+    Set Adire up in a shared UI package that every app imports from.
+  </Card>
+</Cards>

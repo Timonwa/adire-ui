@@ -1,4 +1,415 @@
 ---
 title: "TabsNav"
-description: "Coming soon."
+description: "Links between the sections of one area, such as an account's pages, drawn as a row of tabs with the current page marked."
 ---
+
+```tsx preview
+import { TabsNav } from "@/ui/components/tabs-nav";
+
+export default function ShopSections() {
+  return (
+    <TabsNav
+      label="Shop sections"
+      current="patterns"
+      items={[
+        { value: "overview", label: "Overview", href: "#overview" },
+        { value: "patterns", label: "Patterns", href: "#patterns" },
+        { value: "orders", label: "Orders", href: "#orders" },
+        { value: "settings", label: "Settings", href: "#settings" },
+      ]}
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="tabs-nav" />
+
+## Usage
+
+Import TabsNav from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { TabsNav } from "@/ui/components/tabs-nav";
+```
+
+Pass each link as an entry in `items`, with a unique `value`, the `label` on the link and its `href`. `current` takes the `value` of the page the reader is on, and `label` names the navigation landmark:
+
+```tsx
+<TabsNav
+  label="Shop sections"
+  current="patterns"
+  items={[
+    { value: "overview", label: "Overview", href: "/shop" },
+    { value: "patterns", label: "Patterns", href: "/shop/patterns" },
+    { value: "orders", label: "Orders", href: "/shop/orders" },
+  ]}
+/>
+```
+
+Each link renders through [Link](/docs/base/link). TabsNav has no `"use client"`, so it can sit in a layout your server renders, and each page passes its own `current`.
+
+## When to use it
+
+Use TabsNav for the sections of one area that are each their own page, such as an account's profile, orders and settings. For anything else, use one of these:
+
+- **[Tabs](/docs/components/tabs)** looks the same, but each tab shows a panel on the same page.
+- **[Breadcrumbs](/docs/components/breadcrumbs)** shows where the page sits in your app, from the top level down.
+- **[Link](/docs/base/link)** goes to another page from inside a sentence.
+
+## Examples
+
+### Choose a tone
+
+`tone` sets the color of the underline on the current page's link, from `primary`, the default, to `info`. The link's text keeps the heading color in every tone.
+
+```tsx preview
+import { TabsNav } from "@/ui/components/tabs-nav";
+
+const TONES = [
+  "primary",
+  "secondary",
+  "neutral",
+  "success",
+  "warning",
+  "danger",
+  "info",
+] as const;
+
+const items = [
+  { value: "overview", label: "Overview", href: "#overview" },
+  { value: "patterns", label: "Patterns", href: "#patterns" },
+  { value: "orders", label: "Orders", href: "#orders" },
+];
+
+export default function Tones() {
+  return (
+    <div className="grid w-full gap-4">
+      {TONES.map((tone) => (
+        <TabsNav
+          key={tone}
+          tone={tone}
+          label={`Shop sections, ${tone}`}
+          current="patterns"
+          items={items}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets each link's padding, text size and icon size together, from `xs` to `3xl`. It defaults to `md`.
+
+```tsx preview
+import { TabsNav } from "@/ui/components/tabs-nav";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+const items = [
+  { value: "overview", label: "Overview", href: "#overview" },
+  { value: "patterns", label: "Patterns", href: "#patterns" },
+  { value: "orders", label: "Orders", href: "#orders" },
+];
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full gap-4">
+      {SIZES.map((size) => (
+        <TabsNav
+          key={size}
+          size={size}
+          label={`Shop sections, ${size}`}
+          current="patterns"
+          items={items}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Stack the links in a column
+
+`orientation="vertical"` puts the links in a column, with the underline on the column's end edge, such as for a settings sidebar.
+
+```tsx preview
+import { TabsNav } from "@/ui/components/tabs-nav";
+
+export default function Vertical() {
+  return (
+    <TabsNav
+      orientation="vertical"
+      label="Account settings"
+      current="payments"
+      items={[
+        { value: "profile", label: "Profile", href: "#profile" },
+        { value: "dyers", label: "Dyers", href: "#dyers" },
+        { value: "payments", label: "Payments", href: "#payments" },
+      ]}
+    />
+  );
+}
+```
+
+### Spread the links across the width
+
+`fullWidth` shares the row evenly between the links, instead of fitting each to its label. It applies to a horizontal row.
+
+```tsx preview
+import { TabsNav } from "@/ui/components/tabs-nav";
+
+export default function FullWidth() {
+  return (
+    <TabsNav
+      className="w-full"
+      fullWidth
+      label="Order"
+      current="delivery"
+      items={[
+        { value: "cloth", label: "Cloth", href: "#cloth" },
+        { value: "delivery", label: "Delivery", href: "#delivery" },
+        { value: "payment", label: "Payment", href: "#payment" },
+      ]}
+    />
+  );
+}
+```
+
+### Add an icon
+
+`icon` on an item places an icon before its label. TabsNav sizes any `svg` inside the link to match `size`, so pass the icon without a size class. TabsNav doesn't hide the icon from screen readers, so add `aria-hidden` to it. This example uses `lucide-react`, and any icon that renders an `svg` works the same way.
+
+```tsx preview
+import { LayoutGrid, Package, Settings } from "lucide-react";
+import { TabsNav } from "@/ui/components/tabs-nav";
+
+export default function Icons() {
+  return (
+    <TabsNav
+      label="Shop sections"
+      current="patterns"
+      items={[
+        {
+          value: "patterns",
+          label: "Patterns",
+          href: "#patterns",
+          icon: <LayoutGrid aria-hidden />,
+        },
+        {
+          value: "orders",
+          label: "Orders",
+          href: "#orders",
+          icon: <Package aria-hidden />,
+        },
+        {
+          value: "settings",
+          label: "Settings",
+          href: "#settings",
+          icon: <Settings aria-hidden />,
+        },
+      ]}
+    />
+  );
+}
+```
+
+### Show a count after the label
+
+`badge` on an item places a count or a status after its label. A screen reader reads it as part of the link's name, such as "Orders 3". An empty badge, such as `false` from `count > 0 && count`, renders nothing.
+
+```tsx preview
+import { TabsNav } from "@/ui/components/tabs-nav";
+
+const orders = 3;
+
+export default function Badges() {
+  return (
+    <TabsNav
+      label="Shop sections"
+      current="patterns"
+      items={[
+        { value: "patterns", label: "Patterns", href: "#patterns" },
+        {
+          value: "orders",
+          label: "Orders",
+          href: "#orders",
+          badge: orders > 0 && (
+            <span className="rounded-full bg-accent-soft px-1.5 text-xs text-accent-text">
+              {orders}
+            </span>
+          ),
+        },
+      ]}
+    />
+  );
+}
+```
+
+### Disable a link
+
+`disabled` on an item keeps it in the row, dimmed, as a disabled link with no address. It takes no <kbd>Tab</kbd> stop and does nothing when clicked, and a screen reader still reads it.
+
+```tsx preview
+import { TabsNav } from "@/ui/components/tabs-nav";
+
+export default function DisabledLink() {
+  return (
+    <TabsNav
+      label="Shop sections"
+      current="patterns"
+      items={[
+        { value: "patterns", label: "Patterns", href: "#patterns" },
+        { value: "orders", label: "Orders", href: "#orders" },
+        {
+          value: "payouts",
+          label: "Payouts",
+          href: "#payouts",
+          disabled: true,
+        },
+      ]}
+    />
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the first link sits at the right and the row runs leftward. In a column, the rule and the underline move to the left edge. This example uses Arabic labels ("Overview", "Patterns" and "Orders", with the landmark named "Shop sections"), with `lang="ar"` so screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
+
+```tsx preview
+import { TabsNav } from "@/ui/components/tabs-nav";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="w-full">
+      <TabsNav
+        label="أقسام المتجر"
+        current="patterns"
+        items={[
+          { value: "overview", label: "نظرة عامة", href: "#overview" },
+          { value: "patterns", label: "النقوش", href: "#patterns" },
+          { value: "orders", label: "الطلبات", href: "#orders" },
+        ]}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="w-full">
+      <TabsNav
+        label="Shop sections"
+        current="patterns"
+        items={[
+          { value: "overview", label: "Overview", href: "#overview" },
+          { value: "patterns", label: "Patterns", href: "#patterns" },
+          { value: "orders", label: "Orders", href: "#orders" },
+        ]}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+TabsNav handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a `<nav>` landmark named by `label`, around a list of links. A screen reader can jump to it and hears how many links it holds.
+- The current page's link carries `aria-current="page"`, read as "current page".
+- It uses links, not the ARIA tabs pattern, since a tab promises a panel on the same page and these go to other pages.
+- A disabled entry has the link role and `aria-disabled`, so a screen reader reads it as a disabled link. It has no address, takes no Tab stop and shows no hover fill.
+- A badge is read as part of the link's name, with a space before it.
+- The current link is underlined in forced colors mode, where the tone's color is dropped.
+- The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
+
+Your part:
+
+- Write a `label` that names the area, such as "Account settings", so it differs from your app's other navigation landmarks.
+- Pass `current` on every page, so exactly one link is marked.
+- Add `aria-hidden` to each `icon`.
+- Use [Tabs](/docs/components/tabs) for panels on the same page.
+
+### Keyboard
+
+These keys come from the browser, since each entry is a link:
+
+| Key              | What it does                                          |
+| ---------------- | ----------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves to the next link. Disabled entries are skipped. |
+| <kbd>Enter</kbd> | Follows the focused link.                             |
+
+The arrow keys don't move between the links, since they aren't tabs.
+
+## Styling
+
+`className` adds your classes to the `<nav>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash:
+
+```tsx
+<TabsNav
+  className="mb-6"
+  label="Shop sections"
+  current="patterns"
+  items={items}
+/>
+```
+
+To change every TabsNav, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the link labels in small capitals:
+
+```css
+[data-slot="tabs-nav-item"] {
+  font-variant-caps: all-small-caps;
+}
+```
+
+TabsNav is your own file in `ui/components/tabs-nav.tsx`, so you can also edit it directly. Its tone, size and orientation classes live in `ui/components/tabs-shared.tsx`, which Tabs uses too. To change TabsNav for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="tabs-nav" />
+
+### Slots
+
+<SlotsTable item="tabs-nav" />
+
+### Tokens
+
+TabsNav reads these tokens from your [theme](/docs/theming/themes). The underline row shows the `primary` tone; the other tones read their own role, such as `--danger`, and `warning` reads `--warning-text`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                     |
+| ----------------------------- | -------------------------------------------- |
+| `--accent`                    | The underline on the current page's link     |
+| `--heading`                   | The current page's link text                 |
+| `--nav-item`                  | The text of the other links                  |
+| `--nav-item-hover`            | A link's text on hover                       |
+| `--neutral-soft`              | A link's fill on hover                       |
+| `--border`                    | The rule under the row, or beside the column |
+| `--border-focus`              | The focus ring                               |
+| `--radius`                    | The corners of a link's hover fill           |
+| `--type-root`, `--type-ratio` | The link text at each `size`                 |
+| `--density`                   | The link padding and the gap before an icon  |
+
+### Types and exports
+
+<TypesAndExports item="tabs-nav" />
+
+## Related
+
+<Cards>
+  <Card title="Tabs" href="/docs/components/tabs">
+    The same row of tabs, each showing a panel on the same page.
+  </Card>
+  <Card title="Breadcrumbs" href="/docs/components/breadcrumbs">
+    The trail from the top of your app down to the current page.
+  </Card>
+  <Card title="Connect your router" href="/docs/guides/connect-your-router">
+    Set your router once, so every TabsNav link navigates through it.
+  </Card>
+</Cards>

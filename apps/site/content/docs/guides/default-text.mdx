@@ -1,4 +1,159 @@
 ---
 title: "Change default text"
-description: "Coming soon."
+description: "Replace the English text Adire's components show and announce, such as button names and empty states, per use or for your whole app."
 ---
+
+The words an Adire component shows or announces on its own, such as a close button's name or a table's empty state, default to English. You replace them through a prop on each use, or once for your whole app in your own code.
+
+## Find the text a component shows
+
+A component's own text comes in through three kinds of prop, and its props table lists each one with its default:
+
+- **A prop ending in `Label`**, such as Dialog's `confirmLabel` or SearchInput's `clearLabel`, holds one string.
+- **A `labels` object**, such as ThemeToggle's or PhotoGrid's, holds a set of strings. You pass only the ones you change, and the rest keep their defaults.
+- **A function**, such as PhotoGrid's `labels.openPhoto` or UsageMeter's `amountLabel`, builds text around a number, so your language's word order and plurals stay yours.
+
+Text you pass as content, such as a Button's `children` or a Dialog's `title`, has no default. It's already yours.
+
+## Change one label
+
+Pass the prop on the use you're changing. This Dialog asks before deleting a pattern, so its buttons say what they do instead of "Confirm" and "Cancel":
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Dialog } from "@/ui/components/dialog";
+
+export default function DeleteThePattern() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Delete the pattern</Button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Delete the Olokun pattern?"
+        description="Dyers can't order cloth in it anymore."
+        tone="danger"
+        confirmLabel="Delete pattern"
+        cancelLabel="Keep it"
+        onConfirm={() => setOpen(false)}
+      />
+    </>
+  );
+}
+```
+
+A label is also an accessible name. When a control shows only an icon, such as a close button, its label is what a screen reader says. Write it in your app's language too.
+
+## Translate a component
+
+Pass every label in your app's language. This Pagination uses French names for its previous and next buttons, and French text between them through `summary`:
+
+```tsx preview
+import { useState } from "react";
+import { Pagination } from "@/ui/components/pagination";
+
+export default function PagesInFrench() {
+  const [page, setPage] = useState(3);
+
+  return (
+    <div lang="fr" className="w-full">
+      <Pagination
+        variant="summary"
+        label="Pages des motifs"
+        previousLabel="Page précédente"
+        nextLabel="Page suivante"
+        summary={(current, total) => `Page ${current} sur ${total}`}
+        page={page}
+        pageCount={12}
+        onPageChange={setPage}
+      />
+    </div>
+  );
+}
+```
+
+Set `lang` on the element that holds text in another language, or on `<html>` for the whole app, so screen readers pronounce it correctly.
+
+## Build text around a number
+
+A label that holds a count is a function, so you decide the word order and the plural. PhotoGrid names each photo's button with `labels.openPhoto`, given the photo's place and the total:
+
+```tsx
+<PhotoGrid
+  label="Photos du marché"
+  photos={photos}
+  onPhotoClick={openPhoto}
+  labels={{
+    openPhoto: (position, total) => `Ouvrir la photo ${position} sur ${total}`,
+  }}
+/>
+```
+
+UsageMeter works the same way with `amountLabel`, which gets the used and limit amounts already formatted, and `overLabel`, which gets the amount over the limit. DataTable's `labels.results` gets the number of results after a search or filter. Breadcrumbs takes `expandLabel` as a finished string, so you build it with the count of hidden levels yourself.
+
+## Format numbers for your locale
+
+Components that show a number format it in `en-US` by default, such as "1,250". Where a component takes a formatter, pass one for your locale:
+
+- **[Slider](/docs/components/slider)** takes `formatValue`.
+- **[RangeSlider](/docs/components/range-slider)** takes `formatValue` for the shown values and `formatFieldValue` for its number fields.
+- **[UsageMeter](/docs/components/usage-meter)** takes `format`.
+
+[`formatNumberWithLocale`](/docs/utilities/number) from Adire's `number` utility takes a `locale` and any `Intl.NumberFormat` option:
+
+```tsx
+import { Slider } from "@/ui/components/slider";
+import { formatNumberWithLocale } from "@/lib/utils/number";
+
+<Slider
+  label="Prix au mètre"
+  min={0}
+  max={5000}
+  defaultValue={1250}
+  formatValue={(value) =>
+    formatNumberWithLocale(value, {
+      locale: "fr-FR",
+      style: "currency",
+      currency: "XOF",
+    })
+  }
+/>;
+```
+
+The range under [DataTable](/docs/components/data-table) and [DataGrid](/docs/components/data-grid), such as "1–10 of 240", is replaced as a whole through `rangeLabel`. [Pagination](/docs/components/pagination)'s text between its controls comes from `summary`, a function given the page and the page count.
+
+## Change the text for your whole app
+
+Passing the same labels on every use repeats them. There are two ways to set them once:
+
+- **Wrap the component** in a file of your own that passes your labels, and use the wrapper everywhere. The labels can come from your translation library or from constants. This keeps Adire's file as it was installed, so an [update](/docs/get-started/install-and-update) replaces it with no merge conflicts.
+- **Edit the defaults in the installed file.** Each component is your own code in your `ui` folder. Changing a default there, such as Toast's `closeLabel = "Close"`, changes every use.
+
+A wrapper that sets Dialog's buttons in French:
+
+```tsx title="components/app-dialog.tsx"
+import { Dialog, type DialogProps } from "@/ui/components/dialog";
+
+export function AppDialog(props: DialogProps) {
+  return <Dialog confirmLabel="Confirmer" cancelLabel="Annuler" {...props} />;
+}
+```
+
+Props passed to `AppDialog` still win, because they come after the defaults.
+
+## Text no prop reaches
+
+A few strings are written into the component's file with no prop for them. To change them, edit the file:
+
+- **[ExternalLink](/docs/base/external-link)** adds "(opens in new tab)" for screen readers. `announceNewTab={false}` removes it when your link text already says so.
+- **[Modal](/docs/components/modal)** names its panel "Content" when you give it neither `label` nor `labelledBy`. Pass either one and this name never applies.
+- **[DataTable](/docs/components/data-table)** shows "N of M selected" while rows are selected, and names its page controls with your `caption` plus "pages".
+
+## Next steps
+
+- [Right to left](/docs/guides/right-to-left) covers laying out your app for Arabic, Hebrew and other right-to-left languages.
+- [Accessibility](/docs/guides/accessibility) covers what each label means to a screen reader.
+- [Install and update](/docs/get-started/install-and-update) covers how an update treats your edits to an installed file.

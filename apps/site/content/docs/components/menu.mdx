@@ -1,4 +1,647 @@
 ---
 title: "Menu"
-description: "Coming soon."
+description: "Opens a list of actions from a button, where each item runs an action or opens a page, and the arrow keys move between the items."
 ---
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/components/menu";
+
+const ACTIONS = [
+  { id: "edit", label: "Edit the pattern" },
+  { id: "duplicate", label: "Duplicate" },
+  { id: "archive", label: "Archive" },
+];
+
+export default function PatternActions() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Menu
+      label="Pattern actions"
+      actions={ACTIONS}
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Actions
+        </Button>
+      }
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="menu" />
+
+## Usage
+
+Import Menu, and the `MenuAction` type for your items, from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { Menu, type MenuAction } from "@/ui/components/menu";
+```
+
+Describe each item with an `id`, a `label` and an `onSelect` that runs the action. Keep the open state in your component. Pass Menu the items as `actions`, the state as `open` and `onOpenChange`, the button as `trigger` and a `label` that names the menu:
+
+```tsx
+const actions: MenuAction[] = [
+  { id: "edit", label: "Edit the pattern", onSelect: editPattern },
+  { id: "archive", label: "Archive", onSelect: archivePattern },
+];
+
+const [open, setOpen] = useState(false);
+
+<Menu
+  label="Pattern actions"
+  actions={actions}
+  open={open}
+  onOpenChange={setOpen}
+  trigger={<Button>Actions</Button>}
+/>;
+```
+
+Menu renders each item as a `<button>`, or as a link when the item has `href`, in the order you list them. Choosing an item runs its `onSelect` and closes the menu. Menu adds `aria-haspopup`, `aria-expanded`, `aria-controls` and a toggling click to the `trigger` element. Pass one that hands those to its button, such as a [Button](/docs/base/button). The trigger's own `onClick` still runs, before the toggle, through [getComposedTriggerClick](/docs/utilities/get-composed-trigger-click).
+
+## When to use it
+
+Use Menu for a set of actions on one thing, such as editing, copying or archiving a record, behind one button. For anything else, use one of these:
+
+- **[Select](/docs/components/select)** picks one value from a list as a form field, and shows the chosen value in the field.
+- **[Popover](/docs/components/popover)** shows a panel of text, a form or other controls beside a button.
+- **[ListFilterMenu](/docs/components/list-filter-menu)** holds a list's filters and sort in one panel behind a button.
+- **[Button](/docs/base/button)** runs one action on its own, for an action used often enough to stay on screen.
+
+## Examples
+
+### Set an action apart
+
+`separatorBefore` on an item draws a rule above it, to set it apart from the items before it, such as the action that deletes.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/components/menu";
+
+const ACTIONS = [
+  { id: "edit", label: "Edit the pattern" },
+  { id: "duplicate", label: "Duplicate" },
+  { id: "delete", label: "Delete the pattern", separatorBefore: true },
+];
+
+export default function Separator() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Menu
+      label="Pattern actions"
+      actions={ACTIONS}
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Actions
+        </Button>
+      }
+    />
+  );
+}
+```
+
+### Color an action by what it does
+
+`tone` on an item colors its text: `danger` for an action that deletes or can't be undone, and `success` for one that confirms. Items default to `neutral`. The color only adds to the label, so the label still has to say what the action does. To add a tone, name it in `MenuActionTone` in your `menu.tsx` and give it a class in `ACTION_TONES`.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Menu, type MenuAction } from "@/ui/components/menu";
+
+const ACTIONS: MenuAction[] = [
+  { id: "edit", label: "Edit the pattern" },
+  { id: "approve", label: "Approve for the market", tone: "success" },
+  { id: "delete", label: "Delete the pattern", tone: "danger" },
+];
+
+export default function Tones() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Menu
+      label="Pattern actions"
+      actions={ACTIONS}
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Actions
+        </Button>
+      }
+    />
+  );
+}
+```
+
+### Head a group of actions
+
+`groupLabel` puts a heading over a group. Items next to each other with the same `groupLabel` form one group, which the heading names for screen readers. The heading is text, so the arrow keys and typing pass over it.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/components/menu";
+
+const ACTIONS = [
+  { id: "edit", label: "Edit the pattern" },
+  {
+    id: "indigo",
+    label: "Indigo",
+    groupLabel: "Dye the cloth in",
+    separatorBefore: true,
+  },
+  { id: "kola", label: "Kola nut", groupLabel: "Dye the cloth in" },
+  { id: "camwood", label: "Camwood", groupLabel: "Dye the cloth in" },
+];
+
+export default function Groups() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Menu
+      label="Pattern actions"
+      actions={ACTIONS}
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Actions
+        </Button>
+      }
+    />
+  );
+}
+```
+
+### Add icons and shortcuts
+
+`icon` places an icon before an item's label, and `shortcut` shows a keyboard shortcut at its end. Menu doesn't size the icon, so give it `size-[1em]` to follow the text, and `aria-hidden`. The shortcut is hidden from screen readers and only shown: bind the keys yourself. This example uses `lucide-react`, and any icon that renders an `svg` works the same way.
+
+```tsx preview
+import { useState } from "react";
+import { Archive, Copy, Pencil } from "lucide-react";
+import { Button } from "@/ui/base/button";
+import { Menu, type MenuAction } from "@/ui/components/menu";
+
+const ICON = "size-[1em] shrink-0";
+
+const ACTIONS: MenuAction[] = [
+  {
+    id: "edit",
+    label: "Edit the pattern",
+    icon: <Pencil aria-hidden className={ICON} />,
+    shortcut: "Ctrl+E",
+  },
+  {
+    id: "duplicate",
+    label: "Duplicate",
+    icon: <Copy aria-hidden className={ICON} />,
+    shortcut: "Ctrl+D",
+  },
+  {
+    id: "archive",
+    label: "Archive",
+    icon: <Archive aria-hidden className={ICON} />,
+  },
+];
+
+export default function IconsAndShortcuts() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Menu
+      label="Pattern actions"
+      actions={ACTIONS}
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Actions
+        </Button>
+      }
+    />
+  );
+}
+```
+
+### Open a page from an item
+
+`href` renders an item as a link to that address, for an item that goes to another page rather than running an action. The reader can open it in a new tab, and <kbd>Space</kbd> follows it as <kbd>Enter</kbd> does.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/components/menu";
+
+const ACTIONS = [
+  { id: "view", label: "View the pattern", href: "#" },
+  { id: "dyer", label: "See the dyer's other work", href: "#" },
+  { id: "archive", label: "Archive" },
+];
+
+export default function Links() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Menu
+      label="Pattern actions"
+      actions={ACTIONS}
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Actions
+        </Button>
+      }
+    />
+  );
+}
+```
+
+### Show an action that can't run
+
+`disabled` on an item keeps it in the menu and in arrow-key order, so a reader moving through the menu learns the action exists. Choosing it does nothing, and the menu stays open.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/components/menu";
+
+const ACTIONS = [
+  { id: "edit", label: "Edit the pattern" },
+  { id: "unpublish", label: "Take off the market", disabled: true },
+  { id: "archive", label: "Archive" },
+];
+
+export default function DisabledAction() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Menu
+      label="Pattern actions"
+      actions={ACTIONS}
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Actions
+        </Button>
+      }
+    />
+  );
+}
+```
+
+### Choose a side
+
+`side` sets the edge of the trigger the menu opens from: `top`, `bottom` (the default), `start` or `end`. `start` and `end` follow the reading direction. When there isn't room on that edge, the menu flips to the opposite one.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/components/menu";
+
+const SIDES = ["top", "bottom", "start", "end"] as const;
+
+const ACTIONS = [
+  { id: "edit", label: "Edit the pattern" },
+  { id: "archive", label: "Archive" },
+];
+
+export default function Sides() {
+  const [openSide, setOpenSide] = useState<(typeof SIDES)[number] | null>(null);
+
+  return (
+    <>
+      {SIDES.map((side) => (
+        <Menu
+          key={side}
+          side={side}
+          label={`Actions at the ${side}`}
+          actions={ACTIONS}
+          open={openSide === side}
+          onOpenChange={(next) => setOpenSide(next ? side : null)}
+          trigger={
+            <Button variant="outline" tone="neutral">
+              {side}
+            </Button>
+          }
+        />
+      ))}
+    </>
+  );
+}
+```
+
+### Line it up with the trigger
+
+`align` sets where the menu sits along its edge: lined up with the trigger's `start` (the default), its `center` or its `end`. When the menu would leave the screen, it shifts along the edge to stay in view.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/components/menu";
+
+const ALIGNS = ["start", "center", "end"] as const;
+
+const ACTIONS = [
+  { id: "edit", label: "Edit the pattern" },
+  { id: "archive", label: "Archive" },
+];
+
+export default function Aligns() {
+  const [openAlign, setOpenAlign] = useState<(typeof ALIGNS)[number] | null>(
+    null,
+  );
+
+  return (
+    <>
+      {ALIGNS.map((align) => (
+        <Menu
+          key={align}
+          align={align}
+          label={`Actions aligned to the ${align}`}
+          actions={ACTIONS}
+          open={openAlign === align}
+          onOpenChange={(next) => setOpenAlign(next ? align : null)}
+          trigger={
+            <Button variant="outline" tone="neutral">
+              {align}
+            </Button>
+          }
+        />
+      ))}
+    </>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the items' padding, the text size and the menu's narrowest width together, from `xs` to `3xl`. It defaults to `md`. Match the size of the trigger.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/components/menu";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+const ACTIONS = [
+  { id: "edit", label: "Edit the pattern" },
+  { id: "archive", label: "Archive" },
+];
+
+export default function Sizes() {
+  const [openSize, setOpenSize] = useState<(typeof SIZES)[number] | null>(null);
+
+  return (
+    <>
+      {SIZES.map((size) => (
+        <Menu
+          key={size}
+          size={size}
+          label={`Actions at ${size}`}
+          actions={ACTIONS}
+          open={openSize === size}
+          onOpenChange={(next) => setOpenSize(next ? size : null)}
+          trigger={
+            <Button variant="outline" tone="neutral" size={size}>
+              {size}
+            </Button>
+          }
+        />
+      ))}
+    </>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets the menu's corners: `none`, or a step from `sm` to `xl`. It defaults to `md`. Every step is worked out from the `--radius` your [style](/docs/theming/styles) sets. The items' hover fill has small rounded corners, and square ones at `none`.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/components/menu";
+
+const RADII = ["none", "sm", "md", "lg", "xl"] as const;
+
+const ACTIONS = [
+  { id: "edit", label: "Edit the pattern" },
+  { id: "archive", label: "Archive" },
+];
+
+export default function Radii() {
+  const [openRadius, setOpenRadius] = useState<(typeof RADII)[number] | null>(
+    null,
+  );
+
+  return (
+    <>
+      {RADII.map((radius) => (
+        <Menu
+          key={radius}
+          radius={radius}
+          label={`Actions with ${radius} corners`}
+          actions={ACTIONS}
+          open={openRadius === radius}
+          onOpenChange={(next) => setOpenRadius(next ? radius : null)}
+          trigger={
+            <Button variant="outline" tone="neutral">
+              {radius}
+            </Button>
+          }
+        />
+      ))}
+    </>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, a menu aligned to `start` lines up with the trigger's right edge. The labels start at the right, and shortcuts sit at the left end of each item. The Up and Down arrow keys work the same. This example uses Arabic labels ("Actions" on the button, and the items "Edit the pattern", "Duplicate" and "Archive", with the menu named "Pattern actions"), with `lang="ar"` so screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/components/menu";
+
+const ACTIONS = [
+  { id: "edit", label: "تعديل النقش", shortcut: "Ctrl+E" },
+  { id: "duplicate", label: "نسخ", shortcut: "Ctrl+D" },
+  { id: "archive", label: "أرشفة" },
+];
+
+export default function RightToLeft() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div dir="rtl" lang="ar">
+      <Menu
+        label="إجراءات النقش"
+        actions={ACTIONS}
+        open={open}
+        onOpenChange={setOpen}
+        trigger={
+          <Button variant="outline" tone="neutral">
+            إجراءات
+          </Button>
+        }
+      />
+    </div>
+  );
+}
+
+const ENGLISH_ACTIONS = [
+  { id: "edit", label: "Edit the pattern", shortcut: "Ctrl+E" },
+  { id: "duplicate", label: "Duplicate", shortcut: "Ctrl+D" },
+  { id: "archive", label: "Archive" },
+];
+
+export function English() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div>
+      <Menu
+        label="Pattern actions"
+        actions={ENGLISH_ACTIONS}
+        open={open}
+        onOpenChange={setOpen}
+        trigger={
+          <Button variant="outline" tone="neutral">
+            Actions
+          </Button>
+        }
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Menu handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It follows the WAI-ARIA menu button pattern. The trigger gets `aria-haspopup="menu"`, `aria-expanded` and `aria-controls`, the panel is a `menu` named by `label`, and each item is a `menuitem`.
+- Opening moves focus onto the first item that isn't disabled, and the menu is one Tab stop: the arrow keys move between items.
+- Typing jumps to the first item whose label starts with the typed letters.
+- A disabled item keeps its place in arrow-key order and sets `aria-disabled`, so a screen reader announces it as unavailable. Choosing it does nothing.
+- A `groupLabel` heading names its group for screen readers, and the arrow keys and typing pass over it.
+- Rules are separators, so a screen reader doesn't count them as items. Shortcuts are hidden from screen readers.
+- Escape closes the menu and puts focus back on the trigger. Tab closes it and moves on, so it never stays open behind the reader.
+- A press or focus outside the menu closes it.
+- The menu sits in the browser's top layer, so a scrolling container can't cut it off.
+
+Your part:
+
+- Write a `label` that says what the actions are for, such as "Pattern actions".
+- Write item labels that name the action, such as "Delete the pattern". `tone` only adds color to the label.
+- Bind the keys for any `shortcut` yourself, and show only shortcuts that work.
+- Use `href` for an item that goes to another page, so the reader can open it in a new tab.
+- Pass a trigger that hands `aria-*` attributes and `onClick` to its button, such as a [Button](/docs/base/button).
+
+### Keyboard
+
+These keys work on the trigger and the open menu:
+
+| Key                                | What it does                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------- |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | On the trigger, open the menu. On an item, run it, or follow its link, and close the menu.        |
+| Arrow keys                         | Down moves to the next item and Up to the previous one, wrapping around at the ends.              |
+| <kbd>Home</kbd>, <kbd>End</kbd>    | Move to the first or the last item.                                                               |
+| Letter keys                        | Move to the first item whose label starts with the letters typed.                                 |
+| <kbd>Escape</kbd>                  | Closes the menu and puts focus back on the trigger.                                               |
+| <kbd>Tab</kbd>                     | Closes the menu and moves focus on. <kbd>Shift</kbd>+<kbd>Tab</kbd> moves it back to the trigger. |
+
+## Styling
+
+`className` adds your classes to the menu's panel after Menu's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `min-w-64` replaces the `md` size's `min-w-48`:
+
+```tsx
+<Menu
+  className="min-w-64"
+  label="Pattern actions"
+  actions={actions}
+  open={open}
+  onOpenChange={setOpen}
+  trigger={<Button>Actions</Button>}
+/>
+```
+
+To change every menu, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the shortcuts in your monospace font:
+
+```css
+[data-slot="menu-item-shortcut"] {
+  font-family: var(--font-mono);
+}
+```
+
+Menu is your own file in `ui/components/menu.tsx`, so you can also edit it directly. To change Menu for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+The table lists Menu's props. Each item's fields are in `MenuAction`, under [Types and exports](#types-and-exports).
+
+<PropsTable item="menu" />
+
+### Slots
+
+<SlotsTable item="menu" />
+
+### Tokens
+
+Menu reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                | Used for                                                                      |
+| ------------------------------------ | ----------------------------------------------------------------------------- |
+| `--surface-raised`                   | The menu's fill                                                               |
+| `--border`                           | The menu's border, and the rules between items                                |
+| `--elevation-3`                      | The shadow under the menu                                                     |
+| `--text`                             | An item's label, at the `neutral` tone                                        |
+| `--danger-text`, `--success-text`    | An item's label, at the `danger` and `success` tones                          |
+| `--neutral-soft`                     | The fill of the item under the pointer or with focus                          |
+| `--subtle`                           | Disabled items, shortcuts and group headings                                  |
+| `--border-focus`                     | The focus ring inside an item, on keyboard focus                              |
+| `--radius`                           | The menu's corners at every `radius` step, and the items' corners             |
+| `--type-root`, `--type-ratio`        | The text size at each `size`                                                  |
+| `--density`                          | The items' padding, the menu's padding and its narrowest width at each `size` |
+| `--duration-fast`, `--ease-out-expo` | The fade and scale as the menu opens and closes                               |
+
+### Types and exports
+
+<TypesAndExports item="menu" />
+
+## Related
+
+<Cards>
+  <Card title="Select" href="/docs/components/select">
+    A form field that picks one value from a list drawn in your theme.
+  </Card>
+  <Card title="Popover" href="/docs/components/popover">
+    A panel beside a button for text, a form or other controls.
+  </Card>
+  <Card title="ListFilterMenu" href="/docs/components/list-filter-menu">
+    A list's filters and sort in one panel behind a button.
+  </Card>
+  <Card title="Connect your router" href="/docs/guides/connect-your-router">
+    Set your router once, so every item with `href` navigates through it.
+  </Card>
+</Cards>

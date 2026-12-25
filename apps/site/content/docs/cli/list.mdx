@@ -1,4 +1,83 @@
 ---
 title: "list"
-description: "Coming soon."
+description: "See every item installed in your app, its version and whether it matches Adire's current version or has an update."
 ---
+
+`list` shows every item installed in your app, the version it came from and how it compares with the registry's current version. It changes nothing.
+
+## Usage
+
+Run `list` in your app's folder:
+
+```bash
+npx adire list [options]
+```
+
+`list` prints one row per item in [adire.json](/docs/cli/adire-json), in the order the file lists them: the item's name, the version it was installed from and its state. When nothing is installed, it says `Nothing is installed yet. Add components with: npx adire add button`.
+
+A theme file written by `init --preset` isn't an installed item, so `list` doesn't show it.
+
+## States
+
+Each row ends with the item's state. An item can have more than one, joined with `;`. This table lists each state and what to do about it:
+
+| State                                                     | What it means                                                                               | What to do                                                                 |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `up to date`                                              | Every file matches the registry's current version.                                          | Nothing.                                                                   |
+| `<version> available (adire update <name>)`               | The registry has a newer version than the one you installed.                                | Run [`update`](/docs/cli/add#update-installed-items) with the item's name. |
+| `differs from Adire's (adire diff <name>)`                | A file differs from the registry's copy at the same version, usually because you edited it. | Run [`diff`](/docs/cli/diff) to see the difference.                        |
+| `<count> file(s) missing`                                 | A file `adire.json` records has been deleted.                                               | Run [`add`](/docs/cli/add) with the item's name to create it again.        |
+| `no longer ships <path> (adire update <name> deletes it)` | The item no longer includes a file that's still in your app.                                | Run `update` with the item's name.                                         |
+| `no longer in the registry (adire remove <name>)`         | The registry no longer has this item.                                                       | Run [`remove`](/docs/cli/remove) with the item's name.                     |
+
+## Options
+
+`list` reads one option. [CLI](/docs/cli#options) covers the options every command shares.
+
+| Option              | What it does                                                                                         | Default              |
+| ------------------- | ---------------------------------------------------------------------------------------------------- | -------------------- |
+| `--registry <from>` | Compares with the registry at this URL or folder. [Registry](/docs/cli/registry) covers the choices. | The one `init` chose |
+
+## Examples
+
+### Check what's installed
+
+Run `list` to see every installed item and its state:
+
+```bash
+npx adire list
+```
+
+In an app where Button was edited, its row says `differs from Adire's (adire diff button)`, and the rest say `up to date`.
+
+### Compare with another copy of the registry
+
+`--registry` compares your files with another registry, without changing the one `adire.json` saves. Here it reads a local build of Adire's registry, as [Test with a local registry](/docs/cli/registry#test-with-a-local-registry) sets up:
+
+```bash
+npx adire list --registry http://127.0.0.1:8765/r
+```
+
+## Errors and fixes
+
+These are the messages `list` stops with, and what to do about each:
+
+| Message                                                  | Fix                                                                                |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `Adire isn't set up here yet. Run npx adire init first.` | Run [`init`](/docs/cli/init), or run `list` in the folder that holds `adire.json`. |
+
+Errors reading the registry, such as `Couldn't reach <address>`, are on [Registry](/docs/cli/registry#errors-and-fixes).
+
+## Related
+
+<Cards>
+  <Card title="diff" href="/docs/cli/diff">
+    See how your installed files differ from Adire's current version.
+  </Card>
+  <Card title="add" href="/docs/cli/add">
+    Install components, and bring installed items up to date with update.
+  </Card>
+  <Card title="adire.json" href="/docs/cli/adire-json">
+    The file that records each installed item, its version and its files.
+  </Card>
+</Cards>

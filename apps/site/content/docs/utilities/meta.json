@@ -6,11 +6,16 @@
     "scales",
     "number",
     "refs",
+    "get-initials-from-name",
+    "page-items",
     "use-list-controls",
+    "use-paging",
     "use-anchored-panel",
     "use-dismiss",
     "use-escape-key",
     "use-return-focus",
-    "use-modal-dialog"
+    "get-composed-trigger-click",
+    "use-modal-dialog",
+    "use-focus-held-while-inert"
   ]
 }

@@ -1,4 +1,296 @@
 ---
 title: "useAnchoredPanel"
-description: "Coming soon."
+description: "Places a panel beside the control that opened it, flips and shifts it to stay on screen and keeps it there as the page scrolls."
 ---
+
+## Install
+
+`useAnchoredPanel` ships in the `overlay-shared` item. [Popover](/docs/components/popover), [Tooltip](/docs/components/tooltip) and [Menu](/docs/components/menu) install it for you. To add it on its own, run:
+
+```bash
+npx adire add overlay-shared
+```
+
+The item also installs `@floating-ui/dom`, which works out the panel's position.
+
+## Usage
+
+Import the hook from the `components` folder in your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { useAnchoredPanel } from "@/ui/components/overlay-shared";
+```
+
+Pass a ref to the anchor, a ref to the panel and the panel's `open` state:
+
+```tsx
+useAnchoredPanel(anchorRef, panelRef, { open });
+```
+
+Give the panel `popover="manual"` and the classes `absolute inset-auto m-0`, which clear the browser's own centering for a popover. When `open` turns true, the hook shows the panel in the top layer, where a scroll box or an `overflow: hidden` ancestor can't clip it. It sets the panel's `left`, `top` and `max-height`, and hides the panel again when `open` turns false.
+
+## When to use it
+
+Use `useAnchoredPanel` for a panel of your own that opens beside a control, such as a date picker or a color list. It only places the panel. For the rest, use one of these:
+
+- **[Popover](/docs/components/popover)** is a finished panel beside a button, with placement, dismissal and focus already handled.
+- **[Tooltip](/docs/components/tooltip)** shows a short hint beside a control on hover and focus.
+- **[Menu](/docs/components/menu)** lists actions beside a button, with arrow keys between them.
+- **[useDismiss](/docs/utilities/use-dismiss)** closes the panel on a press or focus outside it, or on Escape.
+- **[useReturnFocus](/docs/utilities/use-return-focus)** puts focus back on the control that opened the panel when it closes.
+
+## Examples
+
+### Open a panel beside a button
+
+Keep `open` in state and toggle it from the button. The panel stays in the page while closed, because `popover="manual"` hides it until the hook shows it. This panel closes only from its button; [useDismiss](/docs/utilities/use-dismiss) adds an outside press and Escape.
+
+```tsx preview
+import { useId, useRef, useState } from "react";
+import { useAnchoredPanel } from "@/ui/components/overlay-shared";
+
+export default function PanelBesideAButton() {
+  const panelId = useId();
+  const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useAnchoredPanel(anchorRef, panelRef, { open });
+
+  return (
+    <>
+      <button
+        ref={anchorRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen(!open)}
+        className="rounded-md border border-border px-3 py-1.5 text-text"
+      >
+        Dye details
+      </button>
+      <div
+        ref={panelRef}
+        id={panelId}
+        popover="manual"
+        className="absolute inset-auto m-0 w-64 rounded-lg border border-border bg-surface-raised p-4 text-sm text-text shadow-3"
+      >
+        Indigo, three dips, dried in the shade at Ada&apos;s dye works.
+      </div>
+    </>
+  );
+}
+```
+
+### Choose the side and alignment
+
+`side` sets the edge of the anchor the panel opens from: `top`, `bottom`, `start` or `end`. It defaults to `bottom`, and the panel flips to the opposite edge when there's no room. `align` sets where the panel sits along that edge, `start`, `center` or `end`, and defaults to `start`.
+
+```tsx preview
+import { useRef, useState } from "react";
+import { useAnchoredPanel } from "@/ui/components/overlay-shared";
+import type { AnchorSide } from "@/ui/components/overlay-shared";
+
+function SidePanel({ side }: { side: AnchorSide }) {
+  const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useAnchoredPanel(anchorRef, panelRef, { open, side, align: "center" });
+
+  return (
+    <>
+      <button
+        ref={anchorRef}
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="rounded-md border border-border px-3 py-1.5 text-text"
+      >
+        {side}
+      </button>
+      <div
+        ref={panelRef}
+        popover="manual"
+        className="absolute inset-auto m-0 rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-text shadow-3"
+      >
+        Opens from the {side} edge
+      </div>
+    </>
+  );
+}
+
+export default function Sides() {
+  return (
+    <>
+      <SidePanel side="top" />
+      <SidePanel side="bottom" />
+      <SidePanel side="start" />
+      <SidePanel side="end" />
+    </>
+  );
+}
+```
+
+### Match the anchor's width
+
+`matchAnchorWidth` makes the panel at least as wide as its anchor, as a select's list is. `maxHeight` caps the panel's height with a CSS length, and the panel never grows past the space left on screen either way. Add `overflow-auto` to the panel, so its content scrolls inside the cap.
+
+```tsx preview
+import { useId, useRef, useState } from "react";
+import { useAnchoredPanel } from "@/ui/components/overlay-shared";
+
+const PATTERNS = [
+  "Olokun",
+  "Ibadandun",
+  "Eleko",
+  "Oniko",
+  "Alabere",
+  "Sun and moon",
+  "Spoons",
+  "Leaves",
+  "Birds",
+  "Coins",
+];
+
+export default function MatchTheAnchor() {
+  const listId = useId();
+  const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLUListElement>(null);
+
+  useAnchoredPanel(anchorRef, panelRef, {
+    open,
+    matchAnchorWidth: true,
+    maxHeight: "10rem",
+  });
+
+  return (
+    <>
+      <button
+        ref={anchorRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen(!open)}
+        className="w-60 rounded-md border border-border px-3 py-1.5 text-start text-text"
+      >
+        Patterns in stock
+      </button>
+      <ul
+        ref={panelRef}
+        id={listId}
+        popover="manual"
+        className="absolute inset-auto m-0 overflow-auto rounded-lg border border-border bg-surface-raised p-2 text-sm text-text shadow-3"
+      >
+        {PATTERNS.map((pattern) => (
+          <li key={pattern} className="px-2 py-1">
+            {pattern}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+```
+
+### Change the gap and the edge padding
+
+`gap` sets the space between the anchor and the panel, and defaults to `6` pixels. `padding` sets the space the panel keeps from each edge of the viewport, and defaults to `8` pixels:
+
+```tsx
+useAnchoredPanel(anchorRef, panelRef, { open, gap: 12, padding: 16 });
+```
+
+### Lay it out right to left
+
+`start` and `end` follow the anchor's reading direction. In a right-to-left (RTL) layout, `side="start"` opens the panel to the right of the anchor. `top` and `bottom` don't change. This example uses Arabic text ("Dye details" on the button and "Indigo, three dips" in the panel), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { useRef, useState } from "react";
+import { useAnchoredPanel } from "@/ui/components/overlay-shared";
+
+export default function RightToLeft() {
+  const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useAnchoredPanel(anchorRef, panelRef, { open, side: "start" });
+
+  return (
+    <div dir="rtl" lang="ar" className="flex justify-center">
+      <button
+        ref={anchorRef}
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="rounded-md border border-border px-3 py-1.5 text-text"
+      >
+        تفاصيل الصبغ
+      </button>
+      <div
+        ref={panelRef}
+        popover="manual"
+        className="absolute inset-auto m-0 rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-text shadow-3"
+      >
+        نيلي، ثلاث غمسات
+      </div>
+    </div>
+  );
+}
+
+export function English() {
+  const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useAnchoredPanel(anchorRef, panelRef, { open, side: "start" });
+
+  return (
+    <div className="flex justify-center">
+      <button
+        ref={anchorRef}
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="rounded-md border border-border px-3 py-1.5 text-text"
+      >
+        Dye details
+      </button>
+      <div
+        ref={panelRef}
+        popover="manual"
+        className="absolute inset-auto m-0 rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-text shadow-3"
+      >
+        Indigo, three dips
+      </div>
+    </div>
+  );
+}
+```
+
+## API reference
+
+`useAnchoredPanel` and the types its options use, read from `overlay-shared.tsx`:
+
+<ExportReference
+  file="components/overlay-shared.tsx"
+  names="useAnchoredPanel, AnchoredPanelOptions, AnchorSide, AnchorAlign"
+/>
+
+## Related
+
+<Cards>
+  <Card title="Popover" href="/docs/components/popover">
+    A finished panel beside a button, built on this hook.
+  </Card>
+  <Card title="useDismiss" href="/docs/utilities/use-dismiss">
+    Close the panel on a press or focus outside it, or on Escape.
+  </Card>
+  <Card title="useReturnFocus" href="/docs/utilities/use-return-focus">
+    Put focus back on the control that opened the panel when it closes.
+  </Card>
+  <Card title="Right-to-left layouts" href="/docs/guides/right-to-left">
+    Set the reading direction for your app, and see what mirrors.
+  </Card>
+</Cards>

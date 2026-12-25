@@ -1,4 +1,189 @@
 ---
 title: "init"
-description: "Coming soon."
+description: "Set Adire up in your React app: its stylesheets, a theme, dark mode before the first paint and the adire.json file."
 ---
+
+`init` sets Adire up in your React app: it installs Adire's stylesheets and a theme, sets up dark mode and writes [adire.json](/docs/cli/adire-json).
+
+## Usage
+
+Run `init` in your app's folder:
+
+```bash
+npx adire init [options]
+```
+
+`init` shows every change it plans, then asks `Make these changes? [Y/n]` before writing anything. Run it again on an app that's set up and it says `Adire is already set up here; nothing to change.`
+
+## What it changes
+
+`init` reads your project first. It needs React, Tailwind CSS v4 and an import alias such as `@/*` in `tsconfig.json`, and it sets up the last two where it can. It plans these changes:
+
+- **Tailwind CSS:** in an app without Tailwind, it sets Tailwind up and installs it when the app is built on Next.js or on Vite, such as a Vite, React Router or TanStack Start app. In Astro, it adds React and Tailwind to the Astro config, or asks you to run `npx astro add` first. In any other app, it stops and asks you to add Tailwind.
+- **Import alias:** without a `paths` alias, it adds `"@/*"` to your `tsconfig.app.json` or `tsconfig.json`, pointing at `./src/*` when your app has a `src/` folder.
+- **Adire's stylesheets:** it writes `index.css`, the files it imports and `theme-variables.json` into an `adire/` folder beside your main stylesheet. Your main stylesheet is the one with `@import "tailwindcss";`.
+- **A theme:** it writes the theme's file to `adire/themes/`, such as `adire/themes/default.css`, and names it in the theme line of `adire/index.css`.
+- **Your stylesheet:** it adds one import, right after Tailwind's.
+- **Dark mode:** it sets the mode before the page paints. In a server-rendered app, such as Next.js, React Router, TanStack Start or Astro, it installs [ThemeScript](/docs/theme-modes/theme-script) and renders it in your root layout's `<head>`. In a Vite app, which renders only in the browser, it copies `adire-mode.js` into `public/` and loads it first in `index.html`.
+- **AI tools:** it adds Adire's MCP server to the config of each AI coding tool your project already uses. [Set up AI tools](#set-up-ai-tools) lists them.
+- **adire.json:** it records your folders, aliases, theme and the items it installed.
+
+Your stylesheet gets this line after Tailwind's:
+
+```css title="src/app/globals.css"
+@import "tailwindcss";
+@import "./adire/index.css";
+```
+
+Your own overrides go in an `overrides.css` that you import after this line. [Customize with overrides.css](/docs/theming/overrides) covers it. Don't edit `adire/index.css` or the files it imports; your theme file in `adire/themes/` is yours to edit.
+
+When `init` finds a file it can't edit safely, such as a root layout without an `<html>` element, it leaves the file alone. It lists the step under `Left for you to do` at the end instead.
+
+## Options
+
+`init` reads these options. [CLI](/docs/cli#options) covers the options every command shares.
+
+| Option              | What it does                                                                                                                 | Default                |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `--theme <name>`    | Installs this theme from the registry instead of the default theme.                                                          | `default`              |
+| `--preset <code>`   | Writes your own theme from a preset code made with the [theme builder](/docs/theming/make-your-own).                         | None                   |
+| `--name <name>`     | Names the theme file that `--preset` writes. Use lowercase letters, digits and hyphens, starting with a letter.              | `custom`               |
+| `--only <parts>`    | Applies only these parts of the preset to your theme file: `style`, `colors` or `fonts`, separated by commas.                | Every part             |
+| `-y`, `--yes`       | Applies the changes without asking.                                                                                          | Asks first             |
+| `--dry-run`         | Shows the plan and writes nothing.                                                                                           | Off                    |
+| `--overwrite`       | Replaces Adire's files that you've edited, and a theme file `--preset` would write, instead of keeping yours.                | Off                    |
+| `--registry <from>` | Reads the registry from this URL or folder, and saves it in `adire.json`. [Registry](/docs/cli/registry) covers the choices. | Adire's newest release |
+
+## Examples
+
+### Preview the changes
+
+`--dry-run` prints the plan and stops, so you can read every file `init` would create or change:
+
+```bash
+npx adire init --dry-run
+```
+
+### Set up with another theme
+
+`--theme` installs another of Adire's themes in place of the default theme. Only the theme you name is installed. [Themes](/docs/theming/themes) shows each one:
+
+```bash
+npx adire init --theme ocean
+```
+
+On an app that's set up, switch themes with [`npx adire theme <name>`](/docs/cli/theme) instead. Running `init --theme` again records the new theme in `adire.json` but leaves `adire/index.css` importing the old one.
+
+### Start from a theme builder preset
+
+`--preset` writes your own theme file from a preset code that the [theme builder](/docs/theming/make-your-own) gives you. Replace `<code>` with that code:
+
+```bash
+npx adire init --preset <code>
+```
+
+The theme file is `adire/themes/custom.css`, and `adire.json` names `custom` as the theme. `--name` gives the file another name:
+
+```bash
+npx adire init --preset <code> --name brand
+```
+
+The file is yours: `adire.json` doesn't record it as an installed item, so [`list`](/docs/cli/list) and [`update`](/docs/cli/add#update-installed-items) leave it alone. After writing it, `init` checks its colors and prints a warning for any pair below WCAG AA contrast. The theme is installed either way; [`check`](/docs/cli/check) runs the same check again after you change it.
+
+Use `--preset` and `--name` when you first set up. On an app that's set up, `--name` writes the new file but leaves `adire/index.css` importing the old theme. Switch to the new file with [`npx adire theme <name>`](/docs/cli/theme).
+
+### Apply part of a preset
+
+`--only` applies only some parts of a preset to your active theme file and keeps the rest. Here the colors and fonts change, and the corners, spacing, type, depth and motion stay:
+
+```bash
+npx adire init --preset <code> --only colors,fonts
+```
+
+`style` changes the corners, spacing, type sizes, depth and motion; [Styles](/docs/theming/styles) covers them. `colors` changes the color variables and `fonts` the font stacks. The file keeps its own header, which still names the preset it started from.
+
+### Set up an app in a monorepo
+
+In a workspace with a shared UI package, run `init` in your app's folder. It installs Adire into the shared UI package, writes `adire.json` there and adds the package's `exports` for `base`, `components` and `lib`. It sets up dark mode in the app you ran it from. [Install in a monorepo](/docs/get-started/monorepo) walks through it:
+
+```bash
+cd apps/web
+npx adire init
+```
+
+Run from the UI package or the workspace root, `init` skips dark mode and lists `Run adire init in your app to set up dark mode there.` under `Left for you to do`.
+
+### Set up without a terminal
+
+`--yes` applies the plan without the question, for a CI job or an AI agent:
+
+```bash
+npx adire init --yes
+```
+
+`--yes` doesn't answer the questions where `init` asks you to choose, and there's no option to give the answer. When your app has several stylesheets that import Tailwind, or a workspace has several shared UI packages, run `init` once in a terminal.
+
+### Replace Adire's files you edited
+
+`--overwrite` replaces Adire's stylesheets that differ from Adire's version, such as an edited `adire/base.css`. Without it, `init` lists them under `Keep` and leaves them alone:
+
+```bash
+npx adire init --overwrite
+```
+
+`--overwrite` also rewrites the theme line in `adire/index.css` to match the theme `adire.json` names.
+
+## Set up AI tools
+
+`init` adds Adire's [MCP server](/docs/cli/mcp) to the project config of each AI coding tool your project already shows signs of using. In a monorepo, it looks in the workspace root. It adds them in the same plan as everything else, so your answer to `Make these changes?`, or `--yes`, covers them too. Run `--dry-run` first to see which files it adds.
+
+This table lists what `init` looks for and the file it writes:
+
+| Tool        | Signs it looks for                   | File it writes     |
+| ----------- | ------------------------------------ | ------------------ |
+| Claude Code | `.mcp.json`, `.claude/`, `CLAUDE.md` | `.mcp.json`        |
+| Cursor      | `.cursor/`                           | `.cursor/mcp.json` |
+| VS Code     | `.vscode/`                           | `.vscode/mcp.json` |
+
+`init` keeps the other servers in the file and leaves a file alone when it already has an `adire` server. A file with comments or trailing commas isn't edited: `init` lists the entry to add under `Left for you to do`. [`mcp`](/docs/cli/mcp#connect-your-editor) has the entry for each tool, to add by hand.
+
+When no tool shows up, `init` ends with a reminder to add `npx -y adire mcp` as an MCP server.
+
+## Errors and fixes
+
+These are the messages `init` stops with, and what to do about each:
+
+| Message                                                                                              | Fix                                                                                                                   |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `Adire needs React, and this project doesn't use it yet.`                                            | Run `init` in your React app's folder, the one whose `package.json` lists `react`.                                    |
+| `Adire needs Tailwind CSS v4, and this project doesn't use Tailwind yet.`                            | Add Tailwind CSS v4 to your app, then run `init` again.                                                               |
+| `Adire needs Tailwind CSS v4; this project uses v<version>.`                                         | Upgrade your app to Tailwind CSS v4, then run `init` again.                                                           |
+| `Adire needs an import alias such as "@/*" in tsconfig.json, and this project has none yet.`         | Add a `tsconfig.json` with a `paths` alias such as `"@/*"`, then run `init` again.                                    |
+| `No stylesheet here imports Tailwind (@import "tailwindcss";).`                                      | Add `@import "tailwindcss";` to your app's main stylesheet.                                                           |
+| `Which stylesheet is your app's main one? Several fit: <files>. Run init in a terminal to choose.`   | Run `init` in a terminal and pick your main stylesheet. The first choice is the shallowest file, which may not be it. |
+| `There's no theme called "<name>". Themes: <names>.`                                                 | Use one of the theme names the message lists.                                                                         |
+| `That preset code doesn't work: <reason>`                                                            | Copy the preset code again from the theme builder.                                                                    |
+| `"<name>" can't be a theme name: use lowercase letters, digits and hyphens, starting with a letter.` | Pick a `--name` such as `brand` or `market-day`.                                                                      |
+| `--only goes with --preset <code>.`                                                                  | Add `--preset <code>`, or leave out `--only`.                                                                         |
+| `<path> already exists. Run it again with --name <another-name>, or --overwrite to replace it.`      | Pass another `--name`, or `--overwrite` to replace the theme file.                                                    |
+| `Installing <packages> failed; run <command> in <folder>.`                                           | Run the command the message gives. The files are already written.                                                     |
+
+`init` reads the registry before it checks `--preset` and `--only`, so offline you see a registry error first. Errors reading the registry, such as `Couldn't reach <address>`, are on [Registry](/docs/cli/registry#errors-and-fixes).
+
+## Related
+
+<Cards>
+  <Card title="Installation" href="/docs/get-started/installation">
+    Set Adire up in a new or existing app, step by step.
+  </Card>
+  <Card title="add" href="/docs/cli/add">
+    Install components into your app once it's set up.
+  </Card>
+  <Card title="theme" href="/docs/cli/theme">
+    Switch the active theme, or list the themes you can install.
+  </Card>
+  <Card title="adire.json" href="/docs/cli/adire-json">
+    The file `init` writes, with your folders, aliases, theme and installed
+    items.
+  </Card>
+</Cards>

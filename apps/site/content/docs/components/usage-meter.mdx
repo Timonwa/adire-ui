@@ -1,4 +1,376 @@
 ---
 title: "UsageMeter"
-description: "Coming soon."
+description: "Shows how much of a quota is used, as a labeled bar with the amounts beside it that turns amber and then red as it fills."
 ---
+
+```tsx preview
+import { UsageMeter } from "@/ui/components/usage-meter";
+
+export default function PhotoStorage() {
+  return (
+    <div className="w-full max-w-sm">
+      <UsageMeter
+        label="Photo storage"
+        value={4.2}
+        limit={10}
+        format={(amount) => `${amount} GB`}
+      />
+    </div>
+  );
+}
+```
+
+## Install
+
+<Install item="usage-meter" />
+
+## Usage
+
+Import UsageMeter from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { UsageMeter } from "@/ui/components/usage-meter";
+```
+
+Pass a `label` that names the quota, the amount used as `value` and the quota as `limit`, in the same unit:
+
+```tsx
+<UsageMeter label="Seats" value={18} limit={20} />
+```
+
+UsageMeter shows the label, the amounts as "18 of 20" and a bar filled to the share used. The bar turns amber at 80% and red at 95%, and the amounts take the same color. It has no state and no `"use client"`, so a server component can render it.
+
+## When to use it
+
+Use UsageMeter for an amount of something limited, such as storage, seats or requests this month, where filling up is a warning. For anything else, use one of these:
+
+- **[ProgressBar](/docs/base/progress-bar)** shows a task moving toward done, such as an upload, where a full bar is good news.
+- **[Slider](/docs/components/slider)** lets the reader set a value on a track, rather than read one.
+
+## Examples
+
+### Format the amounts
+
+`format` writes both amounts, on screen and for screen readers. Without it, UsageMeter writes the numbers in US English with no unit, such as "1,200 of 2,000". Add the unit here, or format bytes and money with `Intl.NumberFormat`:
+
+```tsx preview
+import { UsageMeter } from "@/ui/components/usage-meter";
+
+export default function FormatTheAmounts() {
+  return (
+    <div className="w-full max-w-sm">
+      <UsageMeter
+        label="Photo storage"
+        value={4.2}
+        limit={10}
+        format={(amount) => `${amount} GB`}
+      />
+    </div>
+  );
+}
+```
+
+### Warn as it fills
+
+By default the bar turns amber once `value` reaches 80% of `limit`, and red at 95%. The reader sees the quota running out before they hit it. The amounts beside the label change color with the bar:
+
+```tsx preview
+import { UsageMeter } from "@/ui/components/usage-meter";
+
+const gb = (amount: number) => `${amount} GB`;
+
+export default function WarnAsItFills() {
+  return (
+    <div className="grid w-full max-w-sm gap-6">
+      <UsageMeter label="Ada's storage" value={4.2} limit={10} format={gb} />
+      <UsageMeter label="Grace's storage" value={8.4} limit={10} format={gb} />
+      <UsageMeter
+        label="Katherine's storage"
+        value={9.8}
+        limit={10}
+        format={gb}
+      />
+    </div>
+  );
+}
+```
+
+### Set the thresholds
+
+`thresholds` takes the fractions of `limit` where the bar turns amber and red, as `{ warning, danger }`. `false` keeps the `tone` however full the bar gets, for a count where filling up is fine:
+
+```tsx preview
+import { UsageMeter } from "@/ui/components/usage-meter";
+
+export default function SetTheThresholds() {
+  return (
+    <div className="grid w-full max-w-sm gap-6">
+      <UsageMeter
+        label="Market stalls booked"
+        value={30}
+        limit={50}
+        thresholds={{ warning: 0.5, danger: 0.75 }}
+      />
+      <UsageMeter
+        label="Patterns in the catalog"
+        value={47}
+        limit={50}
+        thresholds={false}
+      />
+    </div>
+  );
+}
+```
+
+### Show what happens over the limit
+
+When `value` passes `limit`, the bar stays full. A line under it says by how much in the danger color, such as "Over by 1.5 GB". A full bar can't show the overage, so the words do.
+
+```tsx preview
+import { UsageMeter } from "@/ui/components/usage-meter";
+
+export default function OverTheLimit() {
+  return (
+    <div className="w-full max-w-sm">
+      <UsageMeter
+        label="Photo storage"
+        value={11.5}
+        limit={10}
+        format={(amount) => `${amount} GB`}
+      />
+    </div>
+  );
+}
+```
+
+`format` writes the overage too, so pass one that rounds when your amounts are decimals.
+
+### Add a description
+
+`description` adds a line under the bar, such as what happens at the limit. Screen readers read it with the meter. Over the limit, the overage line replaces it:
+
+```tsx preview
+import { UsageMeter } from "@/ui/components/usage-meter";
+
+export default function AddADescription() {
+  return (
+    <div className="w-full max-w-sm">
+      <UsageMeter
+        label="Seats"
+        value={18}
+        limit={20}
+        description="Add more seats on a larger plan."
+      />
+    </div>
+  );
+}
+```
+
+### Replace the amounts line
+
+`summary` replaces the "used of limit" line beside the label, for a quota that reads better another way. Screen readers still hear the amounts from `format`, so keep the two in step:
+
+```tsx preview
+import { UsageMeter } from "@/ui/components/usage-meter";
+
+const compact = new Intl.NumberFormat("en-US", { notation: "compact" });
+
+export default function ReplaceTheAmounts() {
+  return (
+    <div className="w-full max-w-sm">
+      <UsageMeter
+        label="Pattern downloads"
+        value={742_000}
+        limit={1_000_000}
+        format={(amount) => compact.format(amount)}
+        summary="742K of 1M this month"
+      />
+    </div>
+  );
+}
+```
+
+### Choose a tone
+
+`tone` picks the fill's color below the thresholds: `primary`, the default, `secondary`, `neutral` or `info`. The status tones are left out, because the meter turns amber and red itself.
+
+```tsx preview
+import { UsageMeter } from "@/ui/components/usage-meter";
+
+export default function Tones() {
+  return (
+    <div className="grid w-full max-w-sm gap-6">
+      <UsageMeter label="Primary" tone="primary" value={4} limit={10} />
+      <UsageMeter label="Secondary" tone="secondary" value={4} limit={10} />
+      <UsageMeter label="Neutral" tone="neutral" value={4} limit={10} />
+      <UsageMeter label="Info" tone="info" value={4} limit={10} />
+    </div>
+  );
+}
+```
+
+`USAGE_METER_TONES` lists these tones, for a control that picks one.
+
+### Set the size
+
+`size` sets the bar's thickness and the text around it together, from `xs` to `3xl`. It defaults to `md`.
+
+```tsx preview
+import { UsageMeter } from "@/ui/components/usage-meter";
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full max-w-sm gap-6">
+      <UsageMeter label="xs" size="xs" value={4} limit={10} />
+      <UsageMeter label="sm" size="sm" value={4} limit={10} />
+      <UsageMeter label="md" size="md" value={4} limit={10} />
+      <UsageMeter label="lg" size="lg" value={4} limit={10} />
+      <UsageMeter label="xl" size="xl" value={4} limit={10} />
+      <UsageMeter label="2xl" size="2xl" value={4} limit={10} />
+      <UsageMeter label="3xl" size="3xl" value={4} limit={10} />
+    </div>
+  );
+}
+```
+
+### Translate the words
+
+`amountLabel` writes the used and limit amounts as one line, and `overLabel` writes the overage line. Each gets the amounts already formatted. Here they're in French ("11.5 GB of 10 GB" and "Over by 1.5 GB"), with `lang="fr"` on the wrapper:
+
+```tsx preview
+import { UsageMeter } from "@/ui/components/usage-meter";
+
+export default function TranslateTheWords() {
+  return (
+    <div lang="fr" className="w-full max-w-sm">
+      <UsageMeter
+        label="Stockage des photos"
+        value={11.5}
+        limit={10}
+        format={(amount) => `${amount} Go`}
+        amountLabel={(used, limit) => `${used} sur ${limit}`}
+        overLabel={(amount) => `Dépassé de ${amount}`}
+      />
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the label sits at the right with the amounts at the left, and the bar fills from the right. This example uses Arabic text ("Photo storage", with "4 of 10"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { UsageMeter } from "@/ui/components/usage-meter";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="w-full max-w-sm">
+      <UsageMeter
+        label="مساحة الصور"
+        value={4}
+        limit={10}
+        amountLabel={(used, limit) => `${used} من ${limit}`}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="w-full max-w-sm">
+      <UsageMeter
+        label="Photo storage"
+        value={4}
+        limit={10}
+        amountLabel={(used, limit) => `${used} of ${limit}`}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+UsageMeter handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The bar has `role="meter"`, which reports a level within a range, with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`.
+- The meter is named by the visible label with `aria-labelledby`, so a label with markup in it still names it.
+- `aria-valuetext` holds the amounts line, such as "4.2 GB of 10 GB". A screen reader reads what the screen shows, not a percentage.
+- Over the limit, `aria-valuenow` stays at `limit`, as a meter's value must. `aria-valuetext` reads the real amount, and the overage line is the meter's description.
+- `description` is tied to the meter with `aria-describedby`.
+- The amounts are always on screen, so the warning and danger colors are never the only sign the quota is running out.
+- The fill keeps a 3:1 contrast against the track in every tone and at each threshold.
+- In Windows forced colors mode, the track gets a border and the fill the system highlight color, so the bar stays visible.
+
+Your part:
+
+- Write a `label` that names the quota, such as "Photo storage", not "Usage".
+- Pass a `format` that adds the unit, so "4.2 GB of 10 GB" is read and not "4.2 of 10".
+- UsageMeter has no live region, so screen readers don't announce a change in usage. When the quota runs out, say so in text, such as an [Alert](/docs/components/alert).
+
+UsageMeter takes no keyboard input, so it has no keys of its own.
+
+## Styling
+
+`className` adds your classes to UsageMeter's outer box, around the label row, the bar and the description. They're merged with [`cn`](/docs/utilities/cn), so yours win where they clash:
+
+```tsx
+<UsageMeter className="max-w-xs" label="Seats" value={18} limit={20} />
+```
+
+To change every meter, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to square off the bar:
+
+```css
+[data-slot="usage-meter-track"],
+[data-slot="usage-meter-fill"] {
+  border-radius: 0;
+}
+```
+
+UsageMeter is your own file in `ui/components/usage-meter.tsx`, so you can also edit it directly. To change UsageMeter for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="usage-meter" />
+
+### Slots
+
+<SlotsTable item="usage-meter" />
+
+### Tokens
+
+UsageMeter reads these tokens from your [theme](/docs/theming/themes). The fill row shows the `primary` tone; the other tones read their own role, such as `--info`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                                  |
+| ----------------------------- | --------------------------------------------------------- |
+| `--accent`                    | The fill below the thresholds                             |
+| `--warning-text`              | The fill and the amounts at the warning threshold         |
+| `--danger`                    | The fill at the danger threshold                          |
+| `--danger-text`               | The amounts at the danger threshold, and the overage line |
+| `--neutral-soft`              | The track                                                 |
+| `--text`                      | The label                                                 |
+| `--muted`                     | The amounts and the description below the thresholds      |
+| `--duration-base`             | How long the fill takes to grow or shrink                 |
+| `--type-root`, `--type-ratio` | The text size at each `size`                              |
+| `--density`                   | The bar's thickness and the spacing at each `size`        |
+
+### Types and exports
+
+<TypesAndExports item="usage-meter" />
+
+## Related
+
+<Cards>
+  <Card title="ProgressBar" href="/docs/base/progress-bar">
+    A bar for a task moving toward done, such as an upload.
+  </Card>
+  <Card title="Alert" href="/docs/components/alert">
+    A message in words, for telling the reader a quota has run out.
+  </Card>
+  <Card title="number" href="/docs/utilities/number">
+    Helpers that format numbers, for a `format` of your own.
+  </Card>
+</Cards>

@@ -21,7 +21,7 @@ export default function PatternTable() {
 
 ## Install
 
-<Install />
+<Install item="data-table" />
 
 ## Usage
 
@@ -637,6 +637,37 @@ export default function RightToLeft() {
     </div>
   );
 }
+
+const englishRows: Row[] = [
+  { id: "1", name: "Moon and stars", dyer: "Ada Lovelace", price: 24000 },
+  { id: "2", name: "Stitched waves", dyer: "Grace Hopper", price: 18500 },
+  { id: "3", name: "Folded squares", dyer: "Katherine Johnson", price: 12000 },
+];
+
+const englishColumns: DataColumn<Row>[] = [
+  { id: "name", header: "Pattern", cell: (row) => row.name, rowHeader: true },
+  { id: "dyer", header: "Dyer", cell: (row) => row.dyer },
+  {
+    id: "price",
+    header: "Price",
+    cell: (row) => naira.format(row.price),
+    align: "end",
+  },
+];
+
+export function English() {
+  return (
+    <div className="w-full">
+      <DataTable
+        caption="Patterns for sale"
+        columns={englishColumns}
+        rows={englishRows}
+        rowKey={(row) => row.id}
+        rangeLabel={false}
+      />
+    </div>
+  );
+}
 ```
 
 ## Accessibility
@@ -701,11 +732,11 @@ DataTable is your own file in `ui/components/data-table.tsx`, so you can also ed
 
 ### Props
 
-<PropsTable />
+<PropsTable item="data-table" />
 
 ### Slots
 
-<SlotsTable />
+<SlotsTable item="data-table" />
 
 ### Tokens
 
@@ -729,7 +760,7 @@ DataTable reads these tokens from your [theme](/docs/theming/themes). The [Token
 
 ### Types and exports
 
-<TypesAndExports />
+<TypesAndExports item="data-table" />
 
 ## Related
 

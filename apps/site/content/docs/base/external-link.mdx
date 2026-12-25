@@ -1,4 +1,248 @@
 ---
 title: "ExternalLink"
-description: "Coming soon."
+description: "Opens another site in a new tab, marks the link with an arrow and tells screen reader users that it opens a new tab."
 ---
+
+```tsx preview
+import { ExternalLink } from "@/ui/base/external-link";
+
+export default function DyeGuideLink() {
+  return <ExternalLink href="#">Read the indigo dye guide</ExternalLink>;
+}
+```
+
+## Install
+
+<Install item="external-link" />
+
+## Usage
+
+Import ExternalLink from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { ExternalLink } from "@/ui/base/external-link";
+```
+
+Pass the address as `href` and the link text as `children`:
+
+```tsx
+<ExternalLink href="https://example.com/indigo">
+  Read the indigo dye guide
+</ExternalLink>
+```
+
+ExternalLink renders a plain `<a>` with `target="_blank"` and `rel="noopener noreferrer"`. The other site opens in a new tab and can't reach your page through `window.opener`. After the text, it adds an arrow on screen and "(opens in new tab)" for screen readers. `variant` defaults to `primary`, so the link is colored and underlined.
+
+## When to use it
+
+Use ExternalLink for a link to another site that should open in a new tab, such as a supplier's catalog or a reference page. For anything else, use one of these:
+
+- **[Link](/docs/base/link)** goes to a page in your own app, in the same tab, through your router.
+- **[Button](/docs/base/button)** with `href` goes to another page as a link styled like a button.
+
+## Examples
+
+### Put it in running text
+
+ExternalLink takes the text size of the paragraph around it, and the arrow scales with that text.
+
+```tsx preview
+import { ExternalLink } from "@/ui/base/external-link";
+
+export default function InASentence() {
+  return (
+    <p className="max-w-prose">
+      Grace Hopper buys her indigo from a supplier who lists every batch on{" "}
+      <ExternalLink href="#">the supplier&apos;s catalog</ExternalLink>, with
+      the dye&apos;s source and strength.
+    </p>
+  );
+}
+```
+
+### Choose a variant
+
+`variant` sets how the link looks, with the same steps as [Link](/docs/base/link). It defaults to `primary`, which colors the link and underlines it. `secondary` does the same in your theme's secondary color. `none` adds no color or underline, so the arrow is the only mark that it's a link.
+
+```tsx preview
+import { ExternalLink } from "@/ui/base/external-link";
+
+export default function Variants() {
+  return (
+    <>
+      <ExternalLink href="#" variant="primary">
+        Primary
+      </ExternalLink>
+      <ExternalLink href="#" variant="secondary">
+        Secondary
+      </ExternalLink>
+      <ExternalLink href="#" variant="none">
+        None
+      </ExternalLink>
+    </>
+  );
+}
+```
+
+### Hide the arrow in a list of external links
+
+`hideIcon` removes the arrow, for a list where every link is external and a repeated arrow adds nothing. Screen readers still hear "(opens in new tab)" after each one. Say on screen that the links leave your app, such as in a heading.
+
+```tsx preview
+import { ExternalLink } from "@/ui/base/external-link";
+
+export default function SupplierList() {
+  return (
+    <section aria-labelledby="suppliers">
+      <h3 id="suppliers" className="font-semibold">
+        Our suppliers&apos; sites
+      </h3>
+      <ul className="mt-2 grid gap-1">
+        <li>
+          <ExternalLink href="#" hideIcon>
+            Indigo growers
+          </ExternalLink>
+        </li>
+        <li>
+          <ExternalLink href="#" hideIcon>
+            Cotton weavers
+          </ExternalLink>
+        </li>
+        <li>
+          <ExternalLink href="#" hideIcon>
+            Cassava starch sellers
+          </ExternalLink>
+        </li>
+      </ul>
+    </section>
+  );
+}
+```
+
+### Leave out the new-tab note when the text says it
+
+`announceNewTab={false}` removes the "(opens in new tab)" note that screen readers hear. Set it only when the link text already says the link opens a new tab, so the reader doesn't hear it twice.
+
+```tsx preview
+import { ExternalLink } from "@/ui/base/external-link";
+
+export default function TextSaysNewTab() {
+  return (
+    <ExternalLink href="#" announceNewTab={false}>
+      Open the pattern archive in a new tab
+    </ExternalLink>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the arrow sits to the left of the text. It flips to point up and to the left, outward in the reading direction. The link text starts at the right, as the text around it does. This example uses Arabic text ("Read the indigo dye guide"), with `lang="ar"` so screen readers pronounce it in Arabic. The "(opens in new tab)" note is English text in the component's file, so translate it there for an Arabic app. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { ExternalLink } from "@/ui/base/external-link";
+
+export default function RightToLeft() {
+  return (
+    <p dir="rtl" lang="ar">
+      <ExternalLink href="#">اقرأ دليل صباغة النيلي</ExternalLink>
+    </p>
+  );
+}
+
+export function English() {
+  return (
+    <p>
+      <ExternalLink href="#">Read the indigo dye guide</ExternalLink>
+    </p>
+  );
+}
+```
+
+## Accessibility
+
+ExternalLink handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a native `<a>` with an `href`, so the browser gives it its role, focus and keys.
+- It adds "(opens in new tab)" inside the link as screen-reader-only text, so the new tab is part of the link's name.
+- The arrow is `aria-hidden`, so screen readers don't read it.
+- `primary` and `secondary` underline the link at rest, so it isn't shown by color alone.
+- `rel="noopener noreferrer"` stops the other site from reaching your page through `window.opener`.
+- The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
+
+Your part:
+
+- Write link text that says where the link goes, such as "Read the indigo dye guide", not "Click here".
+- Keep `announceNewTab` on unless the link text already says the link opens a new tab.
+- Translate "(opens in new tab)" in `ui/base/external-link.tsx` if your app isn't in English. ExternalLink has no prop for it.
+- Use [Link](/docs/base/link) for pages in your own app, which open in the same tab.
+
+### Keyboard
+
+These keys come from the browser:
+
+| Key              | What it does                    |
+| ---------------- | ------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the link.        |
+| <kbd>Enter</kbd> | Opens the address in a new tab. |
+
+## Styling
+
+`className` adds your classes after ExternalLink's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `font-semibold` makes the link bold:
+
+```tsx
+<ExternalLink href="https://example.com/indigo" className="font-semibold">
+  Read the indigo dye guide
+</ExternalLink>
+```
+
+To change every external link, target its slots in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to give the arrow more room:
+
+```css
+[data-slot="external-link-icon"] {
+  margin-inline-start: 0.375em;
+}
+```
+
+ExternalLink is your own file in `ui/base/external-link.tsx`, so you can also edit it directly. To change ExternalLink for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="external-link" />
+
+### Slots
+
+<SlotsTable item="external-link" />
+
+### Tokens
+
+ExternalLink reads these tokens from your [theme](/docs/theming/themes) when `variant` is `primary` or `secondary`. The arrow takes the link's text color. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                    | Used for                                        |
+| ------------------------ | ----------------------------------------------- |
+| `--link`                 | The `primary` text and its underline            |
+| `--link-hover`           | The `primary` text and its underline on hover   |
+| `--link-secondary`       | The `secondary` text and its underline          |
+| `--link-secondary-hover` | The `secondary` text and its underline on hover |
+| `--border-focus`         | The focus ring                                  |
+
+### Types and exports
+
+<TypesAndExports item="external-link" />
+
+## Related
+
+<Cards>
+  <Card title="Link" href="/docs/base/link">
+    A link to a page in your own app, through your router.
+  </Card>
+  <Card title="Right-to-left layouts" href="/docs/guides/right-to-left">
+    Set the direction for your app, so text and components lay out from the
+    right.
+  </Card>
+  <Card title="Accessibility" href="/docs/guides/accessibility">
+    What every Adire component handles for screen readers and the keyboard.
+  </Card>
+</Cards>

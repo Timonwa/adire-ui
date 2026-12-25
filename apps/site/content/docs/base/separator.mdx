@@ -1,4 +1,208 @@
 ---
 title: "Separator"
-description: "Coming soon."
+description: 'A line in your theme''s border color that divides content, across or down, with optional text such as "or" in the middle.'
 ---
+
+```tsx preview
+import { Separator } from "@/ui/base/separator";
+
+export default function BetweenSections() {
+  return (
+    <div className="w-full max-w-sm">
+      <p>Ada's dye works sells indigo cloth by the yard.</p>
+      <Separator className="my-4" />
+      <p>Orders ship from the Abeokuta market.</p>
+    </div>
+  );
+}
+```
+
+## Install
+
+<Install item="separator" />
+
+## Usage
+
+Import Separator from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { Separator } from "@/ui/base/separator";
+```
+
+Place it between the content it divides, with margin from `className`:
+
+```tsx
+<Separator className="my-4" />
+```
+
+Separator renders a `<div>` one pixel thick, across the full width of its container. Separator adds no space around itself, so set the margin where you place it. Screen readers skip it unless you set `decorative={false}` or give it a `label`.
+
+## When to use it
+
+Use Separator to divide content where space alone doesn't show where one part ends. Examples are two ways to pay, or groups of actions in a row. For anything else, use one of these:
+
+- **A heading** starts a new section of a page. A screen reader user can jump between headings, but not between separators.
+- **[Card](/docs/components/card)** groups related content in a box of its own, set apart from the page.
+- **[Menu](/docs/components/menu)** divides its own groups of actions with `separatorBefore` on an action, so you don't place a Separator in it.
+
+## Examples
+
+### Divide items in a row
+
+`orientation="vertical"` draws the line down instead of across. A vertical Separator fills the height of a flex row, so set the row's alignment or height.
+
+```tsx preview
+import { Separator } from "@/ui/base/separator";
+
+export default function Vertical() {
+  return (
+    <div className="flex h-6 items-center gap-3">
+      <span>Patterns</span>
+      <Separator orientation="vertical" />
+      <span>Dyers</span>
+      <Separator orientation="vertical" />
+      <span>Markets</span>
+    </div>
+  );
+}
+```
+
+### Put text in the line
+
+`label` centers text on the line, with a line on each side, such as "or" between two ways to pay. The label is visible text, so a screen reader reads the separator with the label as its name, whatever you set for `decorative`. `label` works only with the horizontal orientation.
+
+```tsx preview
+import { Separator } from "@/ui/base/separator";
+
+export default function Labeled() {
+  return (
+    <div className="w-full max-w-sm">
+      <p>Pay by card when you order.</p>
+      <Separator label="or" className="my-4" />
+      <p>Pay in cash when you collect at the market.</p>
+    </div>
+  );
+}
+```
+
+### Announce a break in the content
+
+`decorative` defaults to `true`, which hides the line from screen readers. Set `decorative={false}` when the break carries meaning, such as between two groups of content that a heading doesn't separate. The separator then has `role="separator"`, and a screen reader announces it.
+
+```tsx preview
+import { Separator } from "@/ui/base/separator";
+
+export default function Announced() {
+  return (
+    <div className="w-full max-w-sm">
+      <p>Moon and stars, dyed by Grace Hopper.</p>
+      <Separator decorative={false} className="my-4" />
+      <p>Stitched waves, dyed by Katherine Johnson.</p>
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the text around the separator starts at the right. The line still spans the full width, and a label stays centered, so nothing in the separator itself changes. This example uses Arabic text ("Pay by card when you order.", "or" and "Pay in cash at the market."). `lang="ar"` makes screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Separator } from "@/ui/base/separator";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="w-full max-w-sm">
+      <p>ادفع بالبطاقة عند الطلب.</p>
+      <Separator label="أو" className="my-4" />
+      <p>ادفع نقدًا في السوق.</p>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="w-full max-w-sm">
+      <p>Pay by card when you order.</p>
+      <Separator label="or" className="my-4" />
+      <p>Pay in cash at the market.</p>
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Separator handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- By default, the line has `aria-hidden`, so a screen reader doesn't announce a break that's only visual.
+- With `decorative={false}`, it has `role="separator"` and an `aria-orientation` that matches `orientation`.
+- With `label`, it's always announced as a separator, named by the label through `aria-labelledby`, so the name holds even when the label contains markup.
+- In forced colors mode, the line takes the system text color, so it doesn't disappear.
+
+Your part:
+
+- Use headings, not separators, to start the sections of a page.
+- Set `decorative={false}` only when the break means something a screen reader user needs to hear.
+- Write a `label` that reads as a word on its own, such as "or", since it's the separator's name.
+
+Separator takes no keyboard input and isn't focusable.
+
+## Styling
+
+`className` adds your classes after Separator's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Use it for the space around the line, and for its color or thickness. Here `my-6` sets the space and `bg-border-strong` a darker line:
+
+```tsx
+<Separator className="my-6 bg-border-strong" />
+```
+
+With `label`, `className` goes on the row that holds the label and its two lines, so a color class there doesn't reach the lines.
+
+To change every separator, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set every label in small capitals:
+
+```css
+[data-slot="separator-label"] {
+  font-variant-caps: all-small-caps;
+}
+```
+
+Separator is your own file in `ui/base/separator.tsx`, so you can also edit it directly. To change Separator for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="separator" />
+
+### Slots
+
+<SlotsTable item="separator" />
+
+### Tokens
+
+Separator reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                                                      |
+| ----------------------------- | ----------------------------------------------------------------------------- |
+| `--border`                    | The line                                                                      |
+| `--subtle`                    | The label's text                                                              |
+| `--type-root`, `--type-ratio` | The label's text size                                                         |
+| `--density`                   | The gap between the label and the lines, and a vertical line's minimum height |
+
+### Types and exports
+
+<TypesAndExports item="separator" />
+
+## Related
+
+<Cards>
+  <Card title="Card" href="/docs/components/card">
+    A box that sets related content apart from the page.
+  </Card>
+  <Card title="Menu" href="/docs/components/menu">
+    A list of actions that divides its own groups with a line.
+  </Card>
+  <Card title="Style a component's parts" href="/docs/guides/style-parts">
+    Target a component's slots from your own CSS.
+  </Card>
+</Cards>

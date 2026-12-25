@@ -1,4 +1,320 @@
 ---
 title: "LoadingState"
-description: "Coming soon."
+description: "Takes the place of content that's still loading, with a spinner and an announced label. It waits a moment first, so a quick load shows nothing."
 ---
+
+```tsx preview
+import { LoadingState } from "@/ui/components/loading-state";
+
+export default function LoadingPatterns() {
+  return <LoadingState label="Loading patterns…" />;
+}
+```
+
+## Install
+
+<Install item="loading-state" />
+
+## Usage
+
+Import LoadingState from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { LoadingState } from "@/ui/components/loading-state";
+```
+
+Render it in place of the content while it loads, with a `label` that says what's loading:
+
+```tsx
+function Orders({ orders }: { orders: Order[] | undefined }) {
+  if (!orders) return <LoadingState label="Loading orders…" />;
+  return <OrderList orders={orders} />;
+}
+```
+
+LoadingState renders nothing for its first 250 milliseconds, so a load that ends sooner shows no spinner. Then it shows a centered [Spinner](/docs/base/spinner) and the label, and announces the label to screen readers. With no `label`, it shows and announces "Loading…".
+
+## When to use it
+
+Use LoadingState for a region whose content is loading and whose shape you don't know, such as a page's first fetch. For anything else, use one of these:
+
+- **[Skeleton](/docs/base/skeleton)** draws placeholders in the shape of the content that's coming, so nothing moves when it arrives.
+- **[Spinner](/docs/base/spinner)** shows a spinner alone, such as inside a button or beside a field.
+- **[EmptyState](/docs/components/empty-state)** takes the place of content that loaded but has nothing in it.
+- **[ErrorState](/docs/components/error-state)** takes the place of content that failed to load.
+
+[DataTable](/docs/components/data-table) and [DataGrid](/docs/components/data-grid) already show a LoadingState while `loading` is set.
+
+## Examples
+
+### Say what's loading
+
+`label` sets the text under the spinner, which is also what screen readers announce. Say what's loading, such as "Loading orders…", since "Loading" alone doesn't tell the reader what they're waiting for. End it with the `…` character for work in progress.
+
+```tsx preview
+import { LoadingState } from "@/ui/components/loading-state";
+
+export default function Label() {
+  return <LoadingState label="Loading Grace Hopper's orders…" />;
+}
+```
+
+### Hide the label
+
+`labelHidden` hides the label on screen and still announces it, for a region where the spinner alone is clear, such as a small card:
+
+```tsx preview
+import { LoadingState } from "@/ui/components/loading-state";
+
+export default function HiddenLabel() {
+  return <LoadingState size="sm" label="Loading swatches…" labelHidden />;
+}
+```
+
+### Change the delay
+
+`delay` sets how many milliseconds LoadingState waits before it renders anything, and defaults to `250`. A spinner that flashes for a moment makes a quick load feel slower, so raise the delay for a fetch that's usually quick. Set it to `0` for a wait you know is long, such as an upload, so the panel shows at once.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { LoadingState } from "@/ui/components/loading-state";
+
+export default function Delay() {
+  const [run, setRun] = useState(0);
+
+  return (
+    <div className="grid w-full justify-items-center gap-4">
+      <Button variant="outline" onClick={() => setRun((count) => count + 1)}>
+        Start again
+      </Button>
+      <div className="grid w-full gap-4 sm:grid-cols-2">
+        <LoadingState key={`now-${run}`} delay={0} label="Shows at once" />
+        <LoadingState
+          key={`late-${run}`}
+          delay={1500}
+          label="Shows after 1.5 seconds"
+        />
+      </div>
+    </div>
+  );
+}
+```
+
+### Add a cancel button
+
+`actions` puts buttons under the label, such as a way to cancel a long wait. They sit outside the announced region, so a screen reader announces only the label.
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { LoadingState } from "@/ui/components/loading-state";
+
+export default function Cancel() {
+  return (
+    <LoadingState
+      delay={0}
+      label="Uploading 12 photos of the new batch…"
+      actions={
+        <Button variant="outline" tone="neutral">
+          Cancel the upload
+        </Button>
+      }
+    />
+  );
+}
+```
+
+### Draw a box
+
+`variant` sets whether the panel draws a box: `plain`, the default, draws none, `outline` draws a border and `dashed` draws a dashed border. A box holds the shape of the region that's loading.
+
+```tsx preview
+import { LoadingState } from "@/ui/components/loading-state";
+
+export default function Variants() {
+  return (
+    <div className="grid w-full gap-4 sm:grid-cols-3">
+      <LoadingState variant="plain" label="Plain" />
+      <LoadingState variant="outline" label="Outline" />
+      <LoadingState variant="dashed" label="Dashed" />
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the padding, gaps, text and spinner size together, from `xs` to `3xl`. It defaults to `md`. Match it to the region the panel takes the place of, such as `sm` inside a card and `xl` for a whole page.
+
+```tsx preview
+import { LoadingState } from "@/ui/components/loading-state";
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full gap-4">
+      <LoadingState size="xs" variant="outline" label="xs" />
+      <LoadingState size="sm" variant="outline" label="sm" />
+      <LoadingState size="md" variant="outline" label="md" />
+      <LoadingState size="lg" variant="outline" label="lg" />
+      <LoadingState size="xl" variant="outline" label="xl" />
+      <LoadingState size="2xl" variant="outline" label="2xl" />
+      <LoadingState size="3xl" variant="outline" label="3xl" />
+    </div>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets the corners of the `outline` and `dashed` boxes, from `none` to `full`, and defaults to `lg`. Every step from `xs` to `3xl` is worked out from the `--radius` your [style](/docs/theming/styles) sets.
+
+```tsx preview
+import { LoadingState } from "@/ui/components/loading-state";
+
+export default function Radii() {
+  return (
+    <div className="grid w-full gap-4 sm:grid-cols-3">
+      <LoadingState radius="none" variant="outline" label="none" />
+      <LoadingState radius="xs" variant="outline" label="xs" />
+      <LoadingState radius="sm" variant="outline" label="sm" />
+      <LoadingState radius="md" variant="outline" label="md" />
+      <LoadingState radius="lg" variant="outline" label="lg" />
+      <LoadingState radius="xl" variant="outline" label="xl" />
+      <LoadingState radius="2xl" variant="outline" label="2xl" />
+      <LoadingState radius="3xl" variant="outline" label="3xl" />
+      <LoadingState radius="full" variant="outline" label="full" />
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the panel stays centered and its actions run from the right. The first action sits at the right of the second. The spinner turns the same way in both directions. This example uses an Arabic label and actions ("Dyeing the sample cloth…", "Cancel" and "Keep working"). `lang="ar"` makes screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { LoadingState } from "@/ui/components/loading-state";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="w-full">
+      <LoadingState
+        delay={0}
+        label="جارٍ صبغ قطعة القماش التجريبية…"
+        actions={
+          <>
+            <Button variant="outline" tone="neutral">
+              إلغاء
+            </Button>
+            <Button variant="ghost" tone="neutral">
+              متابعة العمل
+            </Button>
+          </>
+        }
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="w-full">
+      <LoadingState
+        delay={0}
+        label="Dyeing the sample cloth…"
+        actions={
+          <>
+            <Button variant="outline" tone="neutral">
+              Cancel
+            </Button>
+            <Button variant="ghost" tone="neutral">
+              Keep working
+            </Button>
+          </>
+        }
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+LoadingState handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The label is a `status` region, which screen readers announce politely. It arrives a moment after the region does, so screen readers announce it.
+- With `labelHidden`, the label is hidden on screen and still announced.
+- The spinner is hidden from screen readers, and the actions sit outside the region, so a screen reader hears only the label.
+- With the default `delay`, a load that ends within 250 milliseconds shows and announces nothing.
+- Under reduced motion, the spinner doesn't turn.
+
+Your part:
+
+- Write a `label` that says what's loading, such as "Loading orders…".
+- Replace the panel with the content, or with an [ErrorState](/docs/components/error-state), as soon as the load ends.
+- Offer a way to cancel a wait that can run long.
+
+LoadingState takes no keyboard input of its own. The buttons you pass in `actions` keep their own keys.
+
+## Styling
+
+`className` adds your classes to the panel after LoadingState's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `min-h-80` keeps the panel as tall as the list it stands in for:
+
+```tsx
+<LoadingState className="min-h-80 justify-center" label="Loading orders…" />
+```
+
+To change every loading state, target its parts in your `overrides.css`; [Slots](#slots) lists the panel's own slot. Its label and actions come from `state-shared.tsx`, which LoadingState, [EmptyState](/docs/components/empty-state) and [ErrorState](/docs/components/error-state) share, as `state-panel-description`, `state-panel-text` and `state-panel-actions`. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the label in italics:
+
+```css
+[data-slot="loading-state"] [data-slot="state-panel-description"] {
+  font-style: italic;
+}
+```
+
+LoadingState is your own file in `ui/components/loading-state.tsx`, so you can also edit it directly. To change LoadingState for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="loading-state" />
+
+### Slots
+
+<SlotsTable item="loading-state" />
+
+### Tokens
+
+LoadingState reads these tokens from your [theme](/docs/theming/themes), some through [Spinner](/docs/base/spinner). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                      |
+| ----------------------------- | --------------------------------------------- |
+| `--accent`                    | The spinner                                   |
+| `--muted`                     | The label                                     |
+| `--border`                    | The `outline` and `dashed` borders            |
+| `--radius`                    | The corners of the box at every `radius` step |
+| `--type-root`, `--type-ratio` | The text size at each `size`                  |
+| `--density`                   | The padding and gaps at each `size`           |
+
+### Types and exports
+
+<TypesAndExports item="loading-state" />
+
+## Related
+
+<Cards>
+  <Card title="Skeleton" href="/docs/base/skeleton">
+    Placeholders in the shape of the content that's coming.
+  </Card>
+  <Card title="Spinner" href="/docs/base/spinner">
+    The spinner on its own, for a button or a field.
+  </Card>
+  <Card title="EmptyState" href="/docs/components/empty-state">
+    The panel for content that loaded but has nothing in it.
+  </Card>
+  <Card title="ErrorState" href="/docs/components/error-state">
+    The panel for content that failed to load, with a retry button.
+  </Card>
+</Cards>

@@ -1,5 +1,123 @@
 ---
 title: "CLI"
-sidebarTitle: "Overview"
-description: "Coming soon."
+description: "Run Adire's CLI with npx adire to set up your app, install components as your own files, switch themes and check them."
 ---
+
+Adire's CLI, `adire` on npm, sets Adire up in your React app and installs components into it as source files you own. It records your app's folders, theme and installed items in [adire.json](/docs/cli/adire-json), and reads components from [Adire's registry](/docs/cli/registry).
+
+## Run the CLI
+
+The CLI needs Node.js 22 or later. Run it with `npx`, from your app's folder, with a command after it:
+
+```bash
+npx adire <command>
+```
+
+Replace `<command>` with one of the commands in [Commands](#commands), such as `init` or `add`. The CLI has no dependencies of its own, so `npx` downloads only the `adire` package.
+
+Start with [`init`](/docs/cli/init), which sets up your app:
+
+```bash
+npx adire init
+```
+
+Every other command except [`check`](/docs/cli/check), [`mcp`](/docs/cli/mcp) and [`build`](/docs/cli/build) needs `init` to have run first. Without it, they stop with `Adire isn't set up here yet. Run npx adire init first.`
+
+## Get help
+
+`--help` prints every command and option, and `--version` prints the CLI's version:
+
+```bash
+npx adire --help
+```
+
+The help is the same for every command: `npx adire add --help` prints the same text as `npx adire --help`.
+
+## Options
+
+These options work the same way on every command that reads them. Each command's page lists the options it takes.
+
+| Option              | What it does                                                                                                       | Read by                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `-h`, `--help`      | Prints the help and exits.                                                                                         | Every command                                                     |
+| `-v`, `--version`   | Prints the CLI's version and exits.                                                                                | Every command                                                     |
+| `-y`, `--yes`       | Applies the changes without asking.                                                                                | `init`, `add`, `remove`, `update`, `theme`, `tokens`              |
+| `--dry-run`         | Shows what would change and writes nothing.                                                                        | `init`, `add`, `remove`, `update`, `theme`, `tokens`              |
+| `--registry <from>` | Reads the registry from another address or folder for this run. [Registry](/docs/cli/registry) covers the choices. | `init`, `add`, `remove`, `update`, `theme`, `list`, `diff`, `mcp` |
+| `--overwrite`       | Replaces files you've edited with Adire's version, instead of keeping your edits.                                  | `init`, `add`, `update`                                           |
+
+The CLI ignores an option it doesn't know, without an error. Check the spelling of an option when a command doesn't do what you asked.
+
+## See every change before it happens
+
+Every command that writes files shows its plan first, then asks before writing. The plan groups files by what happens to them:
+
+- **Create:** files the command adds.
+- **Change:** files it edits, such as `adire.json` or your stylesheet.
+- **Merge Adire's changes into your edits:** files you edited that [`update`](/docs/cli/add#update-installed-items) merges Adire's new version into.
+- **Keep:** files that differ from Adire's because you edited them. The command leaves them alone.
+- **Delete:** files it removes.
+- **Install:** npm packages it adds with your package manager.
+
+It then asks a question such as `Make these changes? [Y/n]`. Press <kbd>Enter</kbd> or answer `y` to apply the plan, or answer `n` to stop with nothing written. `--yes` applies the plan without the question, and `--dry-run` shows the plan and stops.
+
+Apart from [`remove`](/docs/cli/remove), which deletes the files of the items you name, the CLI never discards your edits to a file unless you pass `--overwrite`. `adire.json` records a hash of each file as Adire wrote it, so the CLI can tell your edits apart from Adire's changes.
+
+## Run it in scripts and CI
+
+The CLI asks questions only when it runs in a terminal. Without one, such as in a CI job or when an AI agent runs it, a command can't ask. A command that writes files then shows its plan and stops with:
+
+```text
+Run it again with --yes to apply these changes without a prompt.
+```
+
+Pass `--yes` to apply the plan in those runs. `--yes` doesn't answer the questions where `init` asks you to choose, such as which stylesheet is your app's main one. When `init` asks one of those, run it once in a terminal. [`init`](/docs/cli/init#errors-and-fixes) lists them.
+
+The CLI exits with code `0` when a command succeeds, when `--dry-run` shows a plan and when there's nothing to change. It exits with `1` when a command fails, when you answer `n`, when a package install fails and when [`check`](/docs/cli/check) finds a problem.
+
+## Environment variables
+
+The CLI reads these environment variables:
+
+| Variable                | What it does                                                                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ADIRE_REGISTRY`        | The registry to read, as a URL or a folder. `--registry` wins over it, and it wins over `adire.json`. [Registry](/docs/cli/registry) covers the order. |
+| `npm_config_user_agent` | Set by the package manager that launched the CLI. The CLI uses it to pick a package manager when your project doesn't name one.                        |
+
+## How the CLI picks your package manager
+
+`init`, `add` and `update` install the npm packages that components need with your project's package manager. The CLI picks it in this order:
+
+1. The `packageManager` field in `package.json`, in your app and then in the workspace root.
+2. A lock file, in your app and then in the workspace root: `pnpm-lock.yaml`, `bun.lock` or `bun.lockb`, `yarn.lock`, then `package-lock.json`.
+3. The package manager that launched the CLI, from `npm_config_user_agent`.
+4. npm.
+
+When an install fails, the files are already written. The CLI prints the install command it tried, so you can run it yourself.
+
+## Commands
+
+Each command and file the CLI reads has its own page. Two commands are covered on another command's page: `update` under [`add`](/docs/cli/add#update-installed-items), and `tokens` under [`theme`](/docs/cli/theme#export-a-theme-to-figma).
+
+<PageGrid folder="cli" />
+
+## Related
+
+<Cards>
+  <Card title="Installation" href="/docs/get-started/installation">
+    Set Adire up in a new or existing app, step by step.
+  </Card>
+  <Card
+    title="Install and update components"
+    href="/docs/get-started/install-and-update"
+  >
+    Add components, keep your edits and bring them up to date.
+  </Card>
+  <Card title="adire.json" href="/docs/cli/adire-json">
+    The file where the CLI records your app's folders, theme and installed
+    items.
+  </Card>
+  <Card title="Connect the MCP server" href="/docs/get-started/mcp-server">
+    Let your AI coding tool look up Adire's components, props and tokens.
+  </Card>
+</Cards>
