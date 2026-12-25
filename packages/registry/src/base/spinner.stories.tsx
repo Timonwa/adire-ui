@@ -26,15 +26,17 @@ const meta = {
         "info",
       ],
       description:
-        "current inherits the surrounding text color (embedding default)",
+        "The spinner's color; `auto` takes the surrounding text color, for a spinner inside a button or a line of text",
     },
     size: {
       control: "select",
       options: [...SIZES],
+      description: "The spinner's diameter, from `xs` to `3xl`",
     },
     label: {
       control: "text",
-      description: "Announce the wait (role=status); omit when embedded",
+      description:
+        'Words a screen reader announces for the wait, in a `role="status"` region; leave it out inside a component that already announces',
     },
   },
 } satisfies Meta<typeof Spinner>;
@@ -43,12 +45,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * The bare spinner. On its own it is decoration — pass a label, or put it in a region
+ * The bare spinner. On its own it is decoration: pass a label, or put it in a region
  * that announces the wait.
  */
 export const Default: Story = {};
 
-/** Standalone with a label — announced as a status region. */
+/** On its own with a label, announced as a status region. */
 export const Labeled: Story = {
   args: { label: "Loading results" },
   play: async ({ canvasElement }) => {
@@ -61,7 +63,7 @@ export const Labeled: Story = {
   },
 };
 
-/** Every tone, plus current inheriting from a colored parent. */
+/** Every tone, plus `auto` taking its color from a colored parent. */
 export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
@@ -93,7 +95,7 @@ export const Sizes: Story = {
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
-/** Unlabeled — decorative, invisible to assistive tech (the embedded case). */
+/** Without a label it is decoration, hidden from assistive technology, as inside a loading Button. */
 export const Decorative: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

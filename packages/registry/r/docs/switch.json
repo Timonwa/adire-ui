@@ -3,13 +3,13 @@
   "components": [
     {
       "name": "Switch",
-      "description": "Toggle switch over a real checkbox — role=\"switch\" semantics, keyboard and form behavior for free, with a drawn track and thumb that mirror in RTL.",
+      "description": "Turns one setting on or off. It renders a native checkbox with `role=\"switch\"`, so the browser gives it its keys and form behavior, and draws a track and thumb that mirror in right to left.",
       "props": [
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "Muted helper line"
+          "description": "A muted line under the label, read as the switch's description. Shows only with a visible `label`."
         },
         {
           "name": "tone",
@@ -25,7 +25,7 @@
           ],
           "required": false,
           "default": "\"primary\"",
-          "description": "Checked track color"
+          "description": "The color the track fills with when the switch is on."
         },
         {
           "name": "size",
@@ -41,7 +41,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Track, thumb, and text size"
+          "description": "Sets the track, thumb, label and description sizes together."
         },
         {
           "name": "labelPlacement",
@@ -52,18 +52,25 @@
           ],
           "required": false,
           "default": "\"end\"",
-          "description": "Label before or after the control"
+          "description": "The side of the switch the label sits on."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Stops the switch from changing and takes it out of the Tab order."
         },
         {
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "Visible label; omit + aria-label for bare switches"
+          "description": "The visible label, which also names the switch. Leave it out and pass `aria-label` for a switch with no visible label."
         },
         {
           "name": "aria-label",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Names the switch when it has no visible `label`."
         }
       ],
       "passesThrough": [
@@ -87,13 +94,13 @@
     {
       "name": "LabelStart",
       "kind": "example",
-      "description": "Label first — sits snug against the control by default.",
+      "description": "Label first, for a settings row. It sits against the switch unless the row is given `w-full`.",
       "code": "{\n  args: {\n    labelPlacement: \"start\",\n    label: \"Two-factor authentication\",\n    description: \"Ask for a code on every sign-in.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByText(\"Two-factor authentication\"));\n    await expect(\n      canvas.getByRole(\"switch\", { name: \"Two-factor authentication\" }),\n    ).toBeChecked();\n  },\n}"
     },
     {
       "name": "Required",
       "kind": "example",
-      "description": "Rare on a switch, since a switch takes effect immediately rather than being submitted — but a consent toggle inside a form is the case that needs it.",
+      "description": "Rare on a switch, since a switch takes effect immediately rather than being submitted. A consent switch inside a form is the case that needs it.",
       "code": "{\n  args: {\n    label: \"Accept the data policy\",\n    required: true,\n    defaultChecked: false,\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"switch\", { name: /Accept the data policy/ }),\n    ).toBeRequired();\n  },\n}"
     },
     {
@@ -117,7 +124,7 @@
     {
       "name": "NamedByAriaLabel",
       "kind": "example",
-      "description": "Bare switch — named via aria-label.",
+      "description": "A switch with no visible label, named through `aria-label`.",
       "code": "{\n  args: { label: undefined, \"aria-label\": \"Dark mode\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"switch\", { name: \"Dark mode\" }),\n    ).toBeVisible();\n  },\n}"
     },
     {

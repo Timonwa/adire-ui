@@ -32,9 +32,14 @@ const meta = {
   argTypes: {
     toasts: {
       control: false,
-      description: "Drives the list from outside the store",
+      description:
+        "The toasts to show, from your own state, in place of the ones toast() queues",
     },
-    onDismiss: { control: false },
+    onDismiss: {
+      control: false,
+      description:
+        "Runs with a toast's id when it's closed or its time runs out",
+    },
     position: {
       control: "select",
       options: [
@@ -45,17 +50,26 @@ const meta = {
         "bottom-center",
         "bottom-end",
       ],
+      description: "Where the stack sits on screen",
     },
     max: {
       control: "number",
-      description: "Oldest are dropped past this many",
+      description:
+        "The most toasts shown at once; past it, the oldest stop showing",
     },
     duration: {
       control: "number",
-      description: "Default milliseconds on screen",
+      description:
+        "Milliseconds each toast stays on screen, unless it sets its own duration",
     },
-    label: { control: "text" },
-    closeLabel: { control: "text" },
+    label: {
+      control: "text",
+      description: "The accessible name of the region holding the toasts",
+    },
+    closeLabel: {
+      control: "text",
+      description: "The accessible name of each toast's close button",
+    },
   },
   parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof Toaster>;
@@ -103,7 +117,7 @@ export const WithAnAction: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    /* The toast scales in, so it is briefly transparent — wait for it to arrive. */
+    /* The toast scales in, so it is briefly transparent: wait for it to arrive. */
     await waitFor(() =>
       expect(canvas.getByRole("button", { name: "Undo" })).toBeVisible(),
     );
@@ -144,7 +158,7 @@ export const TopCenter: Story = {
   play: async ({ canvasElement }) => {
     /* Measured, not eyeballed: the stack has a max-width, so pinning both inline
 		   edges without auto margins over-constrains the box and CSS parks it against
-		   the start edge — which renders as top-start and looks like nothing is wrong. */
+		   the start edge, which renders as top-start and looks like nothing is wrong. */
     const doc = canvasElement.ownerDocument;
     const region = within(doc.body).getByRole("region", {
       name: "Notifications",
@@ -159,7 +173,7 @@ export const TopCenter: Story = {
 
 /**
  * Four arriving a second and a half apart, each keeping the default five seconds on
- * screen — so the stack builds, shifts as one leaves, and closes up behind it. The
+ * screen, so the stack builds, shifts as one leaves, and closes up behind it. The
  * other multi-toast stories mount their set at once, which shows a full stack but
  * never the movement.
  */
@@ -190,7 +204,7 @@ export const StacksOverTime: Story = {
 
 /**
  * The uncontrolled shape, and the reason the store exists: `toast()` is callable
- * from anywhere — an event handler, a promise, a file that is not a component — with
+ * from anywhere (an event handler, a promise, a file that is not a component) with
  * no provider to mount and no hook to thread.
  */
 export const CalledFromAnywhere: Story = {

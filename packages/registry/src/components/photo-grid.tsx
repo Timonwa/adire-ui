@@ -15,9 +15,11 @@ import {
   type Radius,
 } from "@/lib/utils/scales";
 
+/** A value of `gap`: the space between photos, from `none` to `3xl`. */
 export type PhotoGridGap = Gap;
 
 /* The rounding steps a tile accepts. `satisfies` checks each one is a real radius. */
+/** The values `radius` takes, from `none` to `2xl`. */
 export const PHOTO_GRID_RADII = [
   "none",
   "xs",
@@ -27,37 +29,41 @@ export const PHOTO_GRID_RADII = [
   "xl",
   "2xl",
 ] as const satisfies readonly Radius[];
+/** A value of `radius`: the corners of each photo. */
 export type PhotoGridRadius = (typeof PHOTO_GRID_RADII)[number];
 
+/** One photo in the grid. */
 export interface Photo {
+  /** The image's address. */
   src: string;
-  /** Required. Describe the picture; "" only for one that carries no meaning. */
+  /** Describes the picture. Pass `""` only for a picture that carries no meaning. */
   alt: string;
-  /** Natural size. Required: the row partition is computed from the proportions. */
+  /** The image's natural width in pixels. The rows are worked out from each photo's proportions. */
   width: number;
+  /** The image's natural height in pixels. The rows are worked out from each photo's proportions. */
   height: number;
   /**
-   * Shown over the foot of the tile: on hover and focus when the tile opens, and
-   * always when it doesn't, since then nothing on it takes focus.
+   * Text over the bottom of the photo. On a photo that opens, it shows on hover and focus;
+   * on any other photo, it always shows, since nothing there takes focus.
    */
   caption?: ReactNode;
-  /** Wider sources for the browser to choose from. */
+  /** Larger copies of the image, each with its size, for the browser to choose from. */
   srcSet?: { src: string; width: number; height: number }[];
   /**
-   * Locks the tile: it cannot be opened, and it dims. The overlay still renders,
-   * so the caller says why — a spinner, a badge, whatever the state is.
+   * Dims the photo and stops it opening. `renderOverlay` still shows, so use it to say why,
+   * such as with a spinner or a badge.
    */
   disabled?: boolean;
   /**
-   * Holds this tile's chrome — its caption and its overlay — open when the pointer
-   * is elsewhere, for a tile that stays marked. Otherwise both appear on hover and
-   * on keyboard focus.
+   * Keeps this photo's caption and overlay showing without a hover, for a photo that stays
+   * marked, such as a selected one.
    */
   overlayVisible?: boolean;
 }
 
+/** The grid's words, for an app in another language. */
 export interface PhotoGridLabels {
-  /** Names a photo's button when the photo has no alt text. Positions count from 1. */
+  /** Names a photo's button when the photo has no `alt` text. `position` counts from 1. */
   openPhoto: (position: number, total: number) => string;
 }
 
@@ -67,37 +73,41 @@ const DEFAULT_LABELS: PhotoGridLabels = {
   openPhoto: (position, total) => `Open photo ${position} of ${total}`,
 };
 
+/** PhotoGrid's props, plus the `busy` props and a `<section>`'s attributes. */
 export interface PhotoGridProps
   extends Omit<ComponentProps<"div">, "children">, BusyProps {
+  /** The photos, in order. */
   photos: Photo[];
-  /** Accessible name for the gallery region — say what the pictures are. */
+  /** The gallery's accessible name. Say what the pictures are, such as "Indigo cloth for sale". */
   label: string;
   /**
-   * Target height for a row. Rows vary around it: the partition trades height for
-   * a flush edge, which is what keeps photos from being cropped.
+   * The height in pixels each row aims for. Each row's real height differs a little, so
+   * the row fills the width without cropping a photo.
    */
   rowHeight?: number;
+  /** The space between photos. */
   gap?: PhotoGridGap;
+  /** The corners of each photo. */
   radius?: PhotoGridRadius;
-  /** Makes each tile a button reporting its index — wire it to Lightbox yourself. */
+  /** Makes each photo a button, and is called with its index when one is pressed. Open a Lightbox from it, for example. */
   onPhotoClick?: (index: number) => void;
   /**
-   * A layer over each tile for your own controls. It ignores pointer events so the
-   * tile stays openable; an interactive child opts back in with `pointer-events-auto`.
-   * Shown on hover and on focus over a scrim; `overlayVisible` holds it open. Give
-   * each control a hit area of at least 24px (2.5.8): the tile under it is a target too.
+   * Renders your own controls over each photo, over a dark gradient, on hover and focus.
+   * The layer ignores the pointer, so give each control `pointer-events-auto` and a target
+   * of at least 24 by 24 pixels.
    */
   renderOverlay?: (photo: Photo, index: number) => ReactNode;
-  /** Bones in the same justified rows. */
+  /** Shows a skeleton in the same rows in place of the photos, for a first load. */
   loading?: boolean;
-  /** Stands in for the grid when there are no photos. */
+  /** What shows in place of the grid when `photos` is empty, such as an EmptyState. */
   empty?: ReactNode;
   /**
-   * Container widths to lay the rows out at on the server. Each gets its own layout,
-   * shown by a media query until the browser measures the real width, so photos
-   * don't pop into place on hydration.
+   * The container widths, in pixels, to lay the rows out at for the server render. Until
+   * the browser measures the real width, a media query shows the matching layout, so the
+   * photos don't move when the page hydrates. Defaults to 360, 600, 900 and 1200.
    */
   breakpoints?: readonly number[];
+  /** The grid's words, to replace any of its English defaults. */
   labels?: Partial<PhotoGridLabels>;
 }
 
@@ -115,22 +125,12 @@ function overlayReveal(photo: Photo): string {
 }
 
 /**
- * A gallery in justified rows: photos keep their own proportions, and each row's
- * height is computed so the row fills the width exactly.
- * Nothing is cropped — the height gives, not the picture.
+ * Shows photos in rows that fill the width, each photo at its own proportions, so none
+ * is cropped. The rows come from `react-photo-album`. It reports which photo was pressed;
+ * pair it with Lightbox to view one over the whole screen.
  *
- * The partition comes from `react-photo-album`, which solves it properly. Doing it
- * in CSS alone means fixing every row to one height and cropping the difference,
- * which is a tiled grid wearing a gallery's clothes. This component adds what that
- * library leaves to you: the region's name, the tile's radius and captions,
- * keyboard-openable tiles, a per-tile slot for your own controls, and the tokens.
- *
- * It shows pictures and reports which one was opened. Viewing one full-screen is
- * Lightbox's job; a gallery that opens into one is the two of them together.
- *
- * Its parent needs a width of its own. The rows are laid out from the measured width,
- * so inside a parent sized by its content — an `inline-block`, or a centring flex row
- * with no width — it measures 0 and renders nothing. Give that parent a width.
+ * Its parent needs a width of its own. The rows are laid out from the measured width, so
+ * inside a parent sized by its content, such as an `inline-block`, it renders nothing.
  */
 export function PhotoGrid({
   photos,
@@ -165,6 +165,7 @@ export function PhotoGrid({
   if (photos.length === 0 && empty) {
     return (
       <section
+        /* The gallery region, holding `empty` when there are no photos. */
         data-slot="photo-grid"
         aria-label={label}
         className={className}
@@ -181,6 +182,7 @@ export function PhotoGrid({
   return (
     <BusyWrap busy={busy} busyLabel={busyLabel}>
       <section
+        /* The gallery region, a `<section>` named by `label`. */
         data-slot="photo-grid"
         aria-label={label}
         className={className}
@@ -206,6 +208,7 @@ export function PhotoGrid({
                 const image = (
                   <img
                     {...rest}
+                    /* The photo. */
                     data-slot="photo-grid-image"
                     alt={alt}
                     loading="lazy"
@@ -219,6 +222,7 @@ export function PhotoGrid({
                 const isOpenable = Boolean(onPhotoClick) && !photo.disabled;
                 return (
                   <figure
+                    /* One photo's box, holding the image, its caption and its overlay. */
                     data-slot="photo-grid-item"
                     className={cn(
                       "group relative m-0 size-full overflow-hidden",
@@ -233,6 +237,7 @@ export function PhotoGrid({
                          inside, since the tile clips anything outside its edge. */
                       <button
                         type="button"
+                        /* The button around the photo, with `onPhotoClick`. */
                         data-slot="photo-grid-trigger"
                         onClick={() => onPhotoClick?.(index)}
                         aria-label={
@@ -253,6 +258,7 @@ export function PhotoGrid({
                     )}
                     {photo.caption && (
                       <figcaption
+                        /* The caption over the bottom of the photo. */
                         data-slot="photo-grid-caption"
                         className={cn(
                           "pointer-events-none absolute inset-x-0 bottom-0 bg-media-scrim p-2 text-on-media text-xs",
@@ -271,6 +277,7 @@ export function PhotoGrid({
 										    get their own scrim rather than trusting it to be dark. */}
                         <div
                           aria-hidden="true"
+                          /* The gradient behind the overlay, with `renderOverlay`. */
                           data-slot="photo-grid-backdrop"
                           className={cn(
                             "pointer-events-none absolute inset-0 bg-gradient-to-t from-media-scrim to-transparent",
@@ -282,6 +289,7 @@ export function PhotoGrid({
 										    nested inside it would be a button within a button, which no
 										    browser exposes to the keyboard. */}
                         <div
+                          /* The layer holding what `renderOverlay` returns. */
                           data-slot="photo-grid-overlay"
                           className={cn(
                             "pointer-events-none absolute inset-0 z-10",
@@ -312,15 +320,24 @@ const SKELETON_ROWS = [
   [2.5, 1.5],
 ];
 
+/** PhotoGridSkeleton's props. Match them to the PhotoGrid it stands in for. */
 export interface PhotoGridSkeletonProps {
+  /** The height of each row of placeholders, in pixels. */
   rowHeight?: number;
+  /** The space between placeholders. */
   gap?: PhotoGridGap;
+  /** The corners of each placeholder. */
   radius?: PhotoGridRadius;
+  /** Classes for the skeleton's outer box. */
   className?: string;
+  /** A ref to the skeleton's outer `<div>`. */
   ref?: Ref<HTMLDivElement>;
 }
 
-/** The same justified rows while the set loads. Announce loading on the page, not here. */
+/**
+ * Placeholder rows in PhotoGrid's layout while the photos load, which PhotoGrid shows
+ * with `loading`. Screen readers skip it, so announce the loading elsewhere on the page.
+ */
 export function PhotoGridSkeleton({
   rowHeight = 200,
   gap = "sm",
@@ -332,6 +349,7 @@ export function PhotoGridSkeleton({
   return (
     <div
       ref={ref}
+      /* The skeleton's outer box. */
       data-slot="photo-grid-skeleton"
       aria-hidden="true"
       className={cn("flex flex-col", className)}

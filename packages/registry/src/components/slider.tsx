@@ -13,7 +13,9 @@ import {
   type Tone,
 } from "@/lib/utils/scales";
 
+/** A value of `size`: the track height, thumb size and label text together. */
 export type SliderSize = Size;
+/** A value of `tone`: the color of the filled part of the track. */
 export type SliderTone = Tone;
 
 /* Local: the native range reads its colors from variables in forms.css, so a tone sets
@@ -46,37 +48,53 @@ const VALUE_SIZES: Record<SliderSize, string> = {
 const defaultFormatValue = (value: number) =>
   formatNumberWithLocale(value, { locale: "en-US" });
 
+/** Slider's props, with the outer `<div>`'s attributes apart from `defaultValue` and `onChange`. */
 export interface SliderProps extends Omit<
   ComponentProps<"div">,
   "defaultValue" | "onChange"
 > {
   /** Names the slider, shown above it and read as its accessible name. */
   label: string;
+  /** The lowest value, at the start of the track. */
   min?: number;
+  /** The highest value, at the end of the track. */
   max?: number;
-  /** Units per arrow key and snap point; 1 by default, as on a native range. */
+  /** How far one arrow key moves the value, and the steps the thumb snaps to, as on a native range. */
   step?: number;
+  /** The value, when you keep it in state. Pass it with `onValueChange`. */
   value?: number;
+  /**
+   * The starting value, when Slider keeps the value itself.
+   * @default min
+   */
   defaultValue?: number;
+  /** Called with the new value as the thumb moves, whether or not you pass `value`. */
   onValueChange?: (value: number) => void;
+  /** The track height, thumb size and label text, from `xs` to `3xl`. */
   size?: SliderSize;
+  /** The color of the filled part of the track. */
   tone?: SliderTone;
+  /** Dims the slider and stops the keys and the pointer from moving it. */
   disabled?: boolean;
   /** Submits the value with a form under this name. */
   name?: string;
-  /** How the value reads, beside the label and to a screen reader. */
+  /**
+   * Formats the value shown beside the label and read to a screen reader, such as `"60%"`.
+   * Without it, the number is written in US English, such as "1,200".
+   */
   formatValue?: (value: number) => string;
   /** Hides the value beside the label; a screen reader still hears it. */
   hideValue?: boolean;
-  /** Beside the value, such as a lock or help button. */
+  /** Content after the value, on the label's line, such as a lock or help button. */
   end?: ReactNode;
+  /** A ref to the native range `<input>`. `className` goes on the outer box. */
   ref?: Ref<HTMLInputElement>;
 }
 
 /**
  * One value on a track that fills up to the thumb, such as a volume or an opacity.
  * It's a native range, so the keys, form submission and what a screen reader says come
- * from the browser; the fill is drawn from the value and starts at the end in right to left.
+ * from the browser. In right to left, the track fills from the right.
  */
 export function Slider({
   label,
@@ -108,6 +126,7 @@ export function Slider({
 
   return (
     <div
+      /* The box holding the label row and the range. */
       data-slot="slider"
       className={cn(
         "flex w-full flex-col gap-1.5",
@@ -123,6 +142,7 @@ export function Slider({
           {label}
         </Label>
         <div
+          /* The end of the label row, holding the value and `end`. */
           data-slot="slider-end"
           className="flex shrink-0 items-center gap-1.5"
         >
@@ -132,6 +152,7 @@ export function Slider({
               /* Numbers are weak in bidi: without a direction of its own, an RTL page can
                reorder a value with a unit or a sign. */
               dir="auto"
+              /* The formatted value beside the label. */
               data-slot="slider-value"
               aria-hidden="true"
               className={cn("tabular-nums text-muted", VALUE_SIZES[size])}
@@ -145,6 +166,7 @@ export function Slider({
       <input
         ref={ref}
         id={inputId}
+        /* The native range input: the track, fill and thumb. */
         data-slot="slider-input"
         type="range"
         min={min}

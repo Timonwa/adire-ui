@@ -8,7 +8,8 @@
         {
           "name": "children",
           "type": "ReactNode",
-          "required": true
+          "required": true,
+          "description": "The content that's dimmed and made inert while `busy`."
         },
         {
           "name": "announcement",

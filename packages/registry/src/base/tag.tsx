@@ -12,9 +12,13 @@ import {
   type Tone,
 } from "@/lib/utils/scales";
 
+/** A value of `variant`: how the tag is painted, as a solid fill, a tint or an outline. */
 export type TagVariant = "solid" | "soft" | "outline";
+/** A value of `tone`: the color family, such as `neutral` or `info`. */
 export type TagTone = Tone;
+/** A value of `size`: the height, padding and text size together, from `xs` to `3xl`. */
 export type TagSize = Size;
+/** A value of `radius`: the corners, from `none` to `full`. */
 export type TagRadius = Radius;
 
 const SIZES: Record<TagSize, { tag: string; close: string }> = {
@@ -27,34 +31,38 @@ const SIZES: Record<TagSize, { tag: string; close: string }> = {
   "3xl": { tag: "h-12 gap-2.5 px-5 text-xl", close: "size-6" },
 };
 
+/** Tag's props. Every other `<span>` prop passes through to the tag. */
 export interface TagProps extends ComponentProps<"span"> {
-  /** Required: a tag with no content has no accessible name. */
+  /** The tag's text. Text that doesn't fit is cut off with an ellipsis. */
   children: ReactNode;
+  /** How the tag is painted: a solid fill, a tint or an outline. */
   variant?: TagVariant;
+  /** The color family. Use a status tone only when the tag marks that status. */
   tone?: TagTone;
+  /** Sets the height, padding and text size together. */
   size?: TagSize;
+  /** Sets the corners. */
   radius?: TagRadius;
-  /** Leading content — an icon or avatar. */
+  /** An icon or avatar before the text, hidden from screen readers. */
   start?: ReactNode;
   /**
-   * Passing this renders a remove button; the tag stays a label either way. Removing
-   * the tag is the caller's to do; when it goes with focus inside, focus moves to the
-   * next control after it, or the one before.
+   * Renders a remove button that calls this. Removing the tag is your code's job. When it
+   * goes with focus inside, focus moves to the next control after it, or the one before.
    */
   onRemove?: () => void;
-  /** Accessible name for the remove button; the tag text is appended. */
+  /** The first word of the remove button's accessible name, which ends with the tag's text, as in "Remove indigo". */
   removeLabel?: string;
   /**
-   * The tag's text for the remove button's name. Required when children are
-   * not a plain string, or a row of removes all announce as just "Remove".
+   * The tag's text for the remove button's name. Pass it when `children` isn't a plain
+   * string, or every remove button in a row is named only "Remove".
    */
   name?: string;
 }
 
 /**
- * Categorical label — keywords, filters applied, assignees. Optionally
- * removable. Read, not pressed: for a pressable label use Chip; for status or
- * counts use Badge.
+ * A label for something chosen, such as a keyword, an applied filter or a person, with an
+ * optional remove button. It's read, not pressed: for a label that toggles, use Chip, and
+ * for a status or a count, use Badge.
  */
 export function Tag({
   variant = "soft",
@@ -76,6 +84,7 @@ export function Tag({
   return (
     <span
       ref={mergedRef}
+      /* The tag. */
       data-slot="tag"
       className={cn(
         "inline-flex max-w-full items-center whitespace-nowrap font-medium",
@@ -88,6 +97,7 @@ export function Tag({
     >
       {start && (
         <span
+          /* The box holding `start`, hidden from screen readers. */
           data-slot="tag-icon"
           aria-hidden="true"
           className="flex shrink-0 items-center [&_svg]:size-[1.1em]"
@@ -98,6 +108,7 @@ export function Tag({
       <span className="truncate">{children}</span>
       {onRemove && (
         <button
+          /* The remove button, rendered with `onRemove`. */
           data-slot="tag-remove"
           type="button"
           onClick={onRemove}

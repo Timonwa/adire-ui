@@ -3,19 +3,19 @@
   "components": [
     {
       "name": "Alert",
-      "description": "Inline message banner — variant × tone, optional icon, actions and dismissal. Tone is never the only carrier of meaning: the icon and the words say it too, so it still reads for a colorblind user and in forced-colors mode.",
+      "description": "A message about the content beside it, such as a saved form or a failed payment. Its icon and words carry the meaning, so it never relies on color alone.",
       "props": [
         {
           "name": "title",
           "type": "ReactNode",
           "required": false,
-          "description": "Short lead line"
+          "description": "A bold lead line above the message"
         },
         {
           "name": "headingLevel",
           "type": "AlertHeadingLevel",
           "required": false,
-          "description": "Promotes the title to a heading — leave unset for banners"
+          "description": "Renders the title as a heading at this level; leave it unset for most alerts"
         },
         {
           "name": "variant",
@@ -27,7 +27,7 @@
           ],
           "required": false,
           "default": "\"soft\"",
-          "description": "How the banner is painted"
+          "description": "How strongly the alert is painted: a fill, a tint or a border"
         },
         {
           "name": "tone",
@@ -43,7 +43,7 @@
           ],
           "required": false,
           "default": "\"info\"",
-          "description": "Which color family it speaks"
+          "description": "The color family; the status tones also bring an icon"
         },
         {
           "name": "size",
@@ -59,7 +59,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Padding, text and icon size"
+          "description": "The padding, gaps, text and icon size together"
         },
         {
           "name": "radius",
@@ -77,7 +77,7 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "Corner rounding"
+          "description": "The corners, from none to full"
         },
         {
           "name": "live",
@@ -88,38 +88,47 @@
             "assertive"
           ],
           "required": false,
-          "description": "How assertively a screen reader announces it on appearing"
+          "default": "\"assertive\" for a danger alert that scrolls into view, \"off\" otherwise",
+          "description": "How a screen reader announces the alert when it appears; danger alerts default to assertive"
         },
         {
           "name": "reveal",
           "type": "boolean",
           "required": false,
-          "description": "Scrolls the alert into view when it appears, so an error that lands below the\nfold is seen. On by default for `tone=\"danger\"`."
+          "default": "true for `tone=\"danger\"`, false otherwise",
+          "description": "Scrolls the alert into view when it appears, so an error below the fold is seen."
         },
         {
           "name": "icon",
           "type": "ReactNode | false",
           "required": false,
-          "description": "Icon slot — a tone-appropriate default for the semantic tones, or false for none."
+          "default": "A matching icon for the success, warning, danger and info tones; none for the others",
+          "description": "The icon before the message, or `false` for none. It's hidden from screen readers."
         },
         {
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons or links, rendered under the message. Buttons take the alert's tone unless they set their own."
+          "description": "Buttons or links under the message. A Button here takes the alert's tone unless it sets its own."
         },
         {
           "name": "onClose",
           "type": "() => void",
           "required": false,
-          "description": "Shows a dismiss button. Removing the alert is the caller's to do; when it goes with\nfocus inside it, focus moves to the next control after it, or the one before."
+          "description": "Shows a close button and runs when it's pressed. Removing the alert is your code's job;\nwhen it goes with focus inside, focus moves to the next control after it, or the one before."
         },
         {
           "name": "closeLabel",
           "type": "string",
           "required": false,
           "default": "\"Close\"",
-          "description": "Accessible name for the dismiss button."
+          "description": "The close button's accessible name"
+        },
+        {
+          "name": "children",
+          "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>",
+          "required": false,
+          "description": "The message"
         }
       ],
       "passesThrough": [
@@ -131,7 +140,7 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "A message about the thing beside it, not about the page — that is what separates an alert from a banner.",
+      "description": "A message about the thing beside it, not about the page: that is what separates an alert from a banner.",
       "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"Your changes were saved.\")).toBeVisible();\n  },\n}"
     },
     {
@@ -143,19 +152,19 @@
     {
       "name": "TitleAsHeading",
       "kind": "example",
-      "description": "The title becomes a real heading only when asked — an ordinary banner leaves the page's heading outline alone.",
+      "description": "The title becomes a real heading only when asked, so an ordinary alert leaves the page's heading outline alone.",
       "code": "{\n  args: { title: \"Scheduled maintenance\", headingLevel: 3, tone: \"warning\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"heading\", { level: 3, name: \"Scheduled maintenance\" }),\n    ).toBeVisible();\n  },\n}"
     },
     {
       "name": "AnnouncedPolitely",
       "kind": "example",
-      "description": "Confirmations and results — announced without interrupting.",
+      "description": "Confirmations and results, announced without interrupting.",
       "code": "{\n  args: { live: \"polite\", tone: \"success\", children: \"Profile updated.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"status\")).toHaveTextContent(\n      \"Profile updated.\",\n    );\n  },\n}"
     },
     {
       "name": "AnnouncedAssertively",
       "kind": "example",
-      "description": "Errors that must interrupt — use sparingly.",
+      "description": "Errors that must interrupt. Use it sparingly.",
       "code": "{\n  args: {\n    live: \"assertive\",\n    tone: \"danger\",\n    children: \"Session expired. Sign in again to continue.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"alert\")).toBeVisible();\n  },\n}"
     },
     {
@@ -185,7 +194,7 @@
     {
       "name": "VariantsAndTones",
       "kind": "example",
-      "description": "The full variant × tone matrix. Only the four semantic tones carry a default icon — primary, secondary and neutral have no inherent meaning to signal.",
+      "description": "The full variant × tone matrix. Only the four semantic tones carry a default icon: primary, secondary and neutral have no meaning of their own to signal.",
       "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {PASSIVE_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"grid\", gap: \"0.5rem\" }}>\n          {TONES.map((tone) => (\n            <Alert {...args} key={tone} variant={variant} tone={tone}>\n              {`${variant} · ${tone}`}\n            </Alert>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
     },
     {

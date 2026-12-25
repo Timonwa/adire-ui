@@ -5,6 +5,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { FIELD_HEIGHT, FIELD_TEXT, type Size } from "@/lib/utils/scales";
 
+/** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type InputSize = Size;
 
 /* Field heights match the Button ladder, so input + button rows sit flush. */
@@ -49,37 +50,48 @@ const SIZES: Record<
   },
 };
 
+/** The props Input takes besides its name, plus every `<input>` attribute except `size`. */
 export interface InputBaseProps extends Omit<
   ComponentProps<"input">,
   "size" | "aria-label"
 > {
-  /** Muted helper line, wired via aria-describedby. */
+  /** A hint under the field, such as a format or a rule. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** Error message — sets aria-invalid and danger styling, and reads below the description. */
+  /** An error message under the description. It sets `aria-invalid` on the input and turns the border to the danger color. */
   error?: ReactNode;
-  /** Adornment at the reading start (icon, prefix); its text is read as part of the description. */
+  /** An icon or a prefix such as `$`, inside the field at its start. A prefix's text is read with the field as part of its description. */
   start?: ReactNode;
-  /** Adornment at the reading end (icon, suffix), read like `start`. */
+  /** An icon or a suffix such as `.com`, inside the field at its end. A suffix's text is read with the field, as `start`'s is. */
   end?: ReactNode;
-  /** Shows "n/maxLength" at the reading end of the helper row. */
+  /** Shows how many characters the field holds, against `maxLength` when you set it, under the field at its end. */
   showCount?: boolean;
+  /** Sets the height, padding and text size together, matching Button's heights at the same step. */
   size?: InputSize;
 }
 
 /**
- * Requires either a visible `label` or an explicit `aria-label`: the type refuses a
- * field with no accessible name.
+ * Input's props. Pass a visible `label` or an `aria-label`: the type refuses a field
+ * with neither, so every field has an accessible name.
  */
 export type InputProps = InputBaseProps &
   (
-    | { label: ReactNode; "aria-label"?: string }
-    | { label?: ReactNode; "aria-label": string }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label`. */
+        label: ReactNode;
+        /** The field's accessible name when it has no visible label, such as a search field with an icon. */
+        "aria-label"?: string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label`. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label, such as a search field with an icon. */
+        "aria-label": string;
+      }
   );
 
 /**
- * Text field with label, helper/error wiring, and start/end adornments. The
- * base look comes from forms.css; error state also styles via aria-invalid, so
- * form libraries that only set the attribute get the same treatment.
+ * A native `<input>` with its label, description, error and character count wired to it.
+ * The error look comes from `aria-invalid`, so a form library that sets only the attribute gets it too.
  */
 export function Input({
   label,
@@ -135,6 +147,7 @@ export function Input({
     <span className="relative block">
       {start && (
         <span
+          /* The icon or prefix inside the field at its start. */
           data-slot="input-start"
           id={startId}
           aria-hidden="true"
@@ -144,6 +157,7 @@ export function Input({
         </span>
       )}
       <input
+        /* The input itself. */
         data-slot="input"
         id={inputId}
         disabled={disabled}
@@ -168,6 +182,7 @@ export function Input({
       />
       {end && (
         <span
+          /* The icon or suffix inside the field at its end. */
           data-slot="input-end"
           id={endId}
           aria-hidden="true"
@@ -185,6 +200,7 @@ export function Input({
     <span className={cn("block", disabled && "opacity-70")}>
       {label && (
         <label
+          /* The visible label above the field. */
           data-slot="input-label"
           htmlFor={inputId}
           className={cn("mb-1.5 block font-medium text-text", sizes.label)}
@@ -209,6 +225,7 @@ export function Input({
           <span className="flex flex-col gap-1">
             {description && (
               <span
+                /* The hint under the field. */
                 data-slot="input-description"
                 id={descriptionId}
                 className="text-muted"
@@ -221,6 +238,7 @@ export function Input({
 							   hint stays put: the rule it states is what the reader needs
 							   most while fixing the error. */
               <span
+                /* The error message under the hint. */
                 data-slot="input-error"
                 id={errorId}
                 role="alert"
@@ -232,6 +250,7 @@ export function Input({
           </span>
           {showCount && (
             <span
+              /* The character count under the field at its end. */
               data-slot="input-count"
               id={countId}
               className={cn(

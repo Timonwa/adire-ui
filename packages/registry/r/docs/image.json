@@ -3,42 +3,45 @@
   "components": [
     {
       "name": "ImageProvider",
+      "description": "Sets the image component every Image and Avatar inside it renders, so they go through your framework's image optimization.",
       "props": [
         {
           "name": "component",
           "type": "ElementType",
           "required": true,
-          "description": "Your framework's image component. It is given an <img>'s props."
+          "description": "The image component Image and Avatar render inside this provider, such as your framework's. It receives an `<img>`'s props."
         },
         {
           "name": "children",
           "type": "ReactNode",
-          "required": true
+          "required": true,
+          "description": "The part of your app, usually all of it, whose images render through `component`."
         }
       ],
       "passesThrough": []
     },
     {
       "name": "Image",
-      "description": "Framework-agnostic image with aspect presets, a failure fallback (never a broken-image glyph), and a loading shimmer. Dimensions come from the wrapper: size it with wrapperClassName (e.g. \"w-64\").",
+      "description": "Shows an image in a sized frame with a fixed shape, a shimmer while it loads and a fallback in place of the browser's broken-image icon. Size it with `wrapperClassName`, such as `w-64`.",
       "props": [
         {
           "name": "src",
           "type": "string",
-          "required": true
+          "required": true,
+          "description": "The image's address; an empty string shows the fallback"
         },
         {
           "name": "alt",
           "type": "string",
           "required": true,
-          "description": "Required; \"\" only for pure decoration"
+          "description": "What the image shows, kept when the file fails; `\"\"` only for a decorative image"
         },
         {
           "name": "aspect",
           "type": "ImageAspect",
           "required": false,
           "default": "\"auto\"",
-          "description": "Preset (auto/square/video/portrait/wide) or a custom \"w/h\" like \"4/3\""
+          "description": "The frame's shape: `auto`, `square`, `video`, `portrait`, `wide` or a ratio such as `\"4/3\"`"
         },
         {
           "name": "fit",
@@ -52,7 +55,7 @@
           ],
           "required": false,
           "default": "\"cover\"",
-          "description": "How the image fills the frame"
+          "description": "How the picture fills the frame, as CSS `object-fit` does"
         },
         {
           "name": "radius",
@@ -70,38 +73,38 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "Corner rounding"
+          "description": "The frame's corners, from `none` to `full`"
         },
         {
           "name": "fallback",
           "type": "ReactNode",
           "required": false,
-          "description": "Shown when the URL is missing or fails; defaults to a token-toned frame."
+          "description": "What the frame shows when `src` is empty or the file fails to load. Without it, the frame shows a picture icon."
         },
         {
           "name": "fallbackClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the frame the fallback sits in — its fill and color."
+          "description": "Classes for the box the fallback sits in, such as its fill and text color."
         },
         {
           "name": "shimmer",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Skeleton shimmer while loading"
+          "description": "Shows a shimmer on the frame until the image loads"
         },
         {
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Dimensions live on the wrapper"
+          "description": "Classes for the frame, which sets the size, such as `w-64`"
         },
         {
           "name": "as",
           "type": "ElementType",
           "required": false,
-          "description": "Overrides the provider's image component for one instance."
+          "description": "An image component for this one Image, in place of the one `ImageProvider` set."
         }
       ],
       "passesThrough": [
@@ -131,7 +134,7 @@
     {
       "name": "CustomAspect",
       "kind": "example",
-      "description": "Custom ratios — any \"w/h\" string, type-checked.",
+      "description": "Custom ratios: any `\"<width>/<height>\"` string, checked by TypeScript.",
       "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n      {([\"4/3\", \"2/1\", \"1/2\", \"5/4\"] as const).map((aspect) => (\n        <figure key={aspect} style={{ margin: 0 }}>\n          <Image {...args} aspect={aspect} wrapperClassName=\"w-40\" />\n          <figcaption style={{ fontSize: \"0.75rem\", marginTop: \"0.25rem\" }}>\n            {aspect}\n          </figcaption>\n        </figure>\n      ))}\n    </div>\n  ),\n}"
     },
     {
@@ -155,7 +158,7 @@
     {
       "name": "BrokenImageFallsBack",
       "kind": "behavior",
-      "description": "A dead URL shows the token-toned frame — never the browser's broken glyph."
+      "description": "A dead URL shows the fallback frame, never the browser's broken-image icon."
     },
     {
       "name": "RendersThroughTheProvider",

@@ -60,35 +60,54 @@ const meta = {
   argTypes: {
     filters: {
       control: false,
-      description: "One group per field the list narrows by",
+      description: "The filters the panel shows, in order",
     },
     sort: {
       control: false,
       description:
-        "Fields to sort on and the order; leave out for a fixed order",
+        "The sort fields and order; leave it out for a list with one fixed order",
     },
     isDirty: {
       control: "boolean",
       description:
-        "Anything narrowed or re-sorted — shows the dot and enables Clear",
+        "Whether anything is changed from its default: adds the dot and turns on the clear button",
     },
-    busy: { control: "boolean", description: "Blocks every control inside" },
+    onReset: {
+      control: false,
+      description: "Called when the reader presses the clear button",
+    },
+    busy: {
+      control: "boolean",
+      description: "Makes the panel's controls inert while the list fetches",
+    },
     trigger: {
       control: "inline-radio",
       options: ["icon", "text"],
       description:
-        "An icon button for the whole menu, or a button naming what it holds",
+        "A filter icon with a tooltip, or a button showing the label",
     },
-    label: { control: "text", description: "Names the button and the panel" },
+    label: { control: "text", description: "Names the trigger and the panel" },
     appliedLabel: {
       control: "text",
-      description: "Added to the button's name while filters are applied",
+      description: "Added to the trigger's name while filters are applied",
     },
-    sortByLabel: { control: "text" },
-    orderLabel: { control: "text" },
-    ascendingLabel: { control: "text" },
-    descendingLabel: { control: "text" },
-    resetLabel: { control: "text" },
+    sortByLabel: {
+      control: "text",
+      description: "The label of the sort field's select",
+    },
+    orderLabel: {
+      control: "text",
+      description: "The label of the sort order control",
+    },
+    ascendingLabel: {
+      control: "text",
+      description: "The ascending option's text",
+    },
+    descendingLabel: {
+      control: "text",
+      description: "The descending option's text",
+    },
+    resetLabel: { control: "text", description: "The clear button's text" },
   },
   parameters: { layout: "centered" },
 } satisfies Meta<typeof ListFilterMenu>;
@@ -124,7 +143,7 @@ const DYES = [
   { value: "camwood", label: "Camwood" },
 ];
 
-/** A filter that takes several values at once — checkboxes under the filter's name. */
+/** A filter that takes several values at once: checkboxes under the filter's name. */
 function MultiChoiceMenu({
   fetchingMs,
   ...args
@@ -254,7 +273,7 @@ export const CustomWording: Story = {
 
 /**
  * A text trigger names what the panel holds, for a toolbar that shows each filter on
- * its own — one menu per filter, and one for the sort. Leave out `onReset` where there
+ * its own: one menu per filter, and one for the sort. Leave out `onReset` where there
  * is nothing to clear, as with the sort alone.
  */
 export const WithATextTrigger: Story = {

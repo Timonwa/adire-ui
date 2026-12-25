@@ -3,8 +3,11 @@ import { cn } from "@/lib/utils/cn";
 import { calculateNumberPercentage, clampNumber } from "@/lib/utils/number";
 import { RADII, type Radius, type Size, type Tone } from "@/lib/utils/scales";
 
+/** A value of `tone`: the color family of the track and fill, such as `primary` or `danger`. */
 export type ProgressBarTone = Tone;
+/** A value of `size`: the bar's thickness, from `xs` to `3xl`. */
 export type ProgressBarSize = Size;
+/** A value of `radius`: the corners of the track and fill, from `none` to `full`. */
 export type ProgressBarRadius = Radius;
 
 const TONES: Record<ProgressBarTone, { track: string; fill: string }> = {
@@ -32,20 +35,25 @@ const SIZES: Record<ProgressBarSize, string> = {
   "3xl": "h-5",
 };
 
+/** Props for `ProgressBar`: a `<div>`'s own props, which reach the outer element, plus the bar's. */
 export interface ProgressBarProps extends ComponentProps<"div"> {
-  /** 0–max; omit for indeterminate (unknown duration). */
+  /** How far along the work is, from 0 to `max`. Values outside that range are clamped. Leave it out when the length of the wait is unknown. */
   value?: number;
+  /** The value that means done. */
   max?: number;
-  /** Accessible name — what is progressing ("Uploading photos"). */
+  /** The bar's accessible name, saying what is progressing, such as "Uploading photos". It isn't shown on screen. */
   label: string;
-  /** Visible percentage at the reading end. */
+  /** Shows the percentage as text at the end of the bar. It shows only when `value` is set. */
   showValue?: boolean;
+  /** The color family of the track and fill. */
   tone?: ProgressBarTone;
+  /** The bar's thickness. */
   size?: ProgressBarSize;
+  /** The corners of the track and fill. */
   radius?: ProgressBarRadius;
 }
 
-/** Determinate or indeterminate progress with real progressbar semantics. */
+/** Shows how far along a task is as a bar with `role="progressbar"`, or a sweeping bar when the length of the wait is unknown. */
 export function ProgressBar({
   value,
   max = 100,
@@ -67,11 +75,13 @@ export function ProgressBar({
 
   return (
     <div
+      /* The row holding the track and the percentage. */
       data-slot="progress-bar"
       className={cn("flex items-center gap-3", className)}
       {...props}
     >
       <div
+        /* The track, which carries the progressbar role and its values. */
         data-slot="progress-bar-track"
         role="progressbar"
         aria-label={label}
@@ -90,6 +100,7 @@ export function ProgressBar({
       >
         {indeterminate ? (
           <span
+            /* The fill: here a sweeping bar, since the length is unknown. */
             data-slot="progress-bar-fill"
             className={cn(
               "absolute inset-y-0 w-2/5",
@@ -104,6 +115,7 @@ export function ProgressBar({
           />
         ) : (
           <span
+            /* The fill, as wide as the share of the work that's done. */
             data-slot="progress-bar-fill"
             className={cn(
               "block h-full transition-[width] duration-slow ease-out-expo",
@@ -117,6 +129,7 @@ export function ProgressBar({
       </div>
       {showValue && !indeterminate && (
         <span
+          /* The percentage shown at the end of the bar. */
           data-slot="progress-bar-value"
           className="shrink-0 text-sm text-muted tabular-nums"
         >

@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Separator",
-      "description": "Token-colored dividing line — horizontal, vertical, or labeled.",
+      "description": "A line in your theme's border color that divides content, across or down, with optional text in the middle.",
       "props": [
         {
           "name": "orientation",
@@ -13,19 +13,21 @@
             "horizontal"
           ],
           "required": false,
-          "default": "\"horizontal\""
+          "default": "\"horizontal\"",
+          "description": "Whether the line runs across, between stacked content, or down, between items in a row"
         },
         {
           "name": "decorative",
           "type": "boolean",
           "required": false,
-          "description": "Visual only (hidden from AT) vs a real separator role; ignored when label is set"
+          "default": "true",
+          "description": "Hides the line from screen readers; set `false` to announce it as a separator. Ignored with `label`"
         },
         {
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "Centered text — the \"OR\" divider"
+          "description": "Text centered on the line, such as \"or\", which also names the separator"
         }
       ],
       "passesThrough": [
@@ -43,25 +45,25 @@
     {
       "name": "Labeled",
       "kind": "example",
-      "description": "A rule with words in it — the \"OR\" between two ways of signing in. The text is real content, so it stays readable to assistive tech.",
+      "description": "A rule with words in it, such as the \"OR\" between two ways of signing in. The text is real content, so it stays readable to assistive tech.",
       "code": "{\n  args: { label: \"OR\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* getByText ignores aria-hidden, so assert the ROLE: a labeled divider\n\t\t   carries visible text and must not be hidden from assistive tech. */\n    await expect(canvas.getByRole(\"separator\", { name: \"OR\" })).toBeVisible();\n  },\n}"
     },
     {
       "name": "Vertical",
       "kind": "example",
-      "description": "Vertical — dividing inline items like toolbar groups.",
+      "description": "A vertical rule, dividing items in a row such as toolbar groups.",
       "code": "{\n  render: (args) => (\n    <div\n      style={{\n        display: \"flex\",\n        gap: \"0.75rem\",\n        alignItems: \"center\",\n        height: \"2rem\",\n      }}\n    >\n      <span>Cut</span>\n      <Separator {...args} orientation=\"vertical\" />\n      <span>Copy</span>\n      <Separator {...args} orientation=\"vertical\" />\n      <span>Paste</span>\n    </div>\n  ),\n}"
     },
     {
       "name": "AnnouncedAsSeparator",
       "kind": "example",
-      "description": "Meaningful structure — decorative=false exposes the separator role.",
+      "description": "A rule that marks real structure: `decorative={false}` exposes the separator role.",
       "code": "{\n  args: { decorative: false },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"separator\")).toBeVisible();\n  },\n}"
     },
     {
       "name": "Decorative",
       "kind": "behavior",
-      "description": "Decorative (default) — invisible to assistive tech."
+      "description": "A decorative rule, the default, is hidden from assistive tech."
     },
     {
       "name": "RichLabelNamesIt",

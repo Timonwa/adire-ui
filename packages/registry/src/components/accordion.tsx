@@ -2,11 +2,15 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { RADII, type Radius, type Size, type Tone } from "@/lib/utils/scales";
 
+/** A value of `variant`: how each panel is painted, as a fill, a tint or an outline. */
 export type AccordionVariant = "solid" | "soft" | "outline";
+/** A value of `tone`: the color family, such as `primary` or `neutral`. */
 export type AccordionTone = Tone;
+/** A value of `size`: the padding and text size together, from `xs` to `3xl`. */
 export type AccordionSize = Size;
+/** A value of `radius`: the corners, from `none` to `full`. */
 export type AccordionRadius = Radius;
-/** h1 is the page title — a panel heading never outranks it. */
+/** A value of `headingLevel`: the level of each panel's title heading. It starts at 2, since the page title is the `<h1>`. */
 export type AccordionHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 /* Same variant × tone language as Badge and Card — a panel is read, not pressed,
@@ -174,31 +178,36 @@ const SIZES: Record<
 };
 
 interface AccordionAxes {
+  /** How the panel is painted: `solid` fills it, `soft` tints it and `outline` draws its border. */
   variant?: AccordionVariant;
+  /** The color family of the panel and its title. */
   tone?: AccordionTone;
+  /** Sets the padding and text size of the title and the content together. */
   size?: AccordionSize;
+  /** The corners of the panel. */
   radius?: AccordionRadius;
 }
 
+/** AccordionItem's props, plus a `<details>`'s attributes. */
 export interface AccordionItemProps
   extends Omit<ComponentProps<"details">, "title">, AccordionAxes {
-  /** The always-visible heading text. */
+  /** The panel's title, shown whether the panel is open or closed. */
   title: ReactNode;
-  /** Rendered inside the summary's heading, so screen readers can jump to it. */
+  /** The level of the title's heading, which sits inside the `<summary>` so screen readers list it with the page's headings. Match it to your page outline. */
   headingLevel?: AccordionHeadingLevel;
-  /** Open on first render — uncontrolled, like the native attribute. */
+  /** Opens the panel on first render. After that the browser keeps the open state, as with the native `open` attribute. */
   defaultOpen?: boolean;
   /**
-   * Shared name that makes a group mutually exclusive: opening one closes the
-   * others, natively. Browsers without support just allow several open at once.
+   * Groups the panels that share it, so opening one closes the others, through the
+   * `<details>` `name` attribute. A browser without support lets several stay open.
    */
   name?: string;
 }
 
 /**
- * One disclosure panel, built on `<details>`/`<summary>`. The element gives us
- * keyboard operation, focus, and the expanded/collapsed announcement for free —
- * an ARIA reimplementation would be more code and worse.
+ * One panel that opens and closes, built on `<details>` and `<summary>`, so the browser
+ * gives it its keyboard support, focus and expanded state. Use it in place of `Accordion`
+ * when a panel needs its own markup.
  */
 export function AccordionItem({
   title,
@@ -218,6 +227,7 @@ export function AccordionItem({
 
   return (
     <details
+      /* One panel: the `<details>` holding the trigger and the content. */
       data-slot="accordion-item"
       name={name}
       open={defaultOpen}
@@ -237,6 +247,7 @@ export function AccordionItem({
       {/* summary must be the FIRST child or the browser invents its own
 			    "Details" toggle; the heading goes inside it, for the heading list. */}
       <summary
+        /* The `<summary>` the reader presses to open and close the panel. */
         data-slot="accordion-trigger"
         className={cn(
           "flex cursor-pointer list-none items-center justify-between",
@@ -250,6 +261,7 @@ export function AccordionItem({
       >
         {/* Inherits both — an h3's scale and --color-heading fight the axes. */}
         <Heading
+          /* The title, a heading at `headingLevel`. */
           data-slot="accordion-title"
           className="[font-size:inherit] font-medium text-inherit"
         >
@@ -258,6 +270,7 @@ export function AccordionItem({
         {/* A down chevron rotating to up is direction-neutral, so it needs no
 				    RTL mirroring — unlike the sideways chevron accordions often use. */}
         <svg
+          /* The chevron, which points down while the panel is closed and up while it's open. */
           data-slot="accordion-icon"
           viewBox="0 0 24 24"
           fill="none"
@@ -271,36 +284,46 @@ export function AccordionItem({
           <path d="m6 9 6 6 6-6" />
         </svg>
       </summary>
-      <div data-slot="accordion-content" className={cn(SIZES[size].content)}>
+      <div
+        /* The panel's content, shown while it's open. */
+        data-slot="accordion-content"
+        className={cn(SIZES[size].content)}
+      >
         {children}
       </div>
     </details>
   );
 }
 
+/** One panel in `Accordion`'s `items`. Its `variant`, `tone`, `size` and `radius` replace the accordion's for this panel. */
 export interface AccordionEntry extends AccordionAxes {
-  /** Unique within the accordion — used as the React key. */
+  /** A unique id within the accordion, used as the panel's React key. */
   id: string;
+  /** The panel's title, shown whether the panel is open or closed. */
   title: ReactNode;
+  /** What the panel shows while it's open. */
   content: ReactNode;
+  /** Opens this panel on first render. */
   defaultOpen?: boolean;
 }
 
+/** Accordion's props, plus a `<div>`'s attributes. */
 export interface AccordionProps
   extends Omit<ComponentProps<"div">, "children">, AccordionAxes {
+  /** The panels, in the order they show. */
   items: AccordionEntry[];
+  /** The level of every panel's title heading. Match it to your page outline. */
   headingLevel?: AccordionHeadingLevel;
   /**
-   * One panel open at a time. Needs a page-unique `name` to group the panels,
-   * so two accordions on one page don't close each other.
+   * A name that lets only one panel open at a time, through the `<details>` `name`
+   * attribute. Make it unique on the page, so two accordions don't close each other's panels.
    */
   exclusive?: string;
 }
 
 /**
- * Data-driven accordion — pass `items` and the axes apply to every panel.
- * Compose `AccordionItem` by hand instead when a panel needs its own markup.
- * No context and no client boundary: an FAQ stays a server component.
+ * A stack of panels that open and close, built from `items`. It uses no context and
+ * no client JavaScript, so a server component can render it.
  */
 export function Accordion({
   items,
@@ -315,6 +338,7 @@ export function Accordion({
 }: AccordionProps) {
   return (
     <div
+      /* The stack holding every panel. */
       data-slot="accordion"
       className={cn("flex flex-col gap-2", className)}
       {...props}

@@ -8,9 +8,13 @@ import {
   type Tone,
 } from "@/lib/utils/scales";
 
+/** A value of `variant`: how the tile is painted, as a fill, a tint or an outline. */
 export type IconBadgeVariant = "solid" | "soft" | "outline";
+/** A value of `tone`: the color family, such as `primary` or `success`. */
 export type IconBadgeTone = Tone;
+/** A value of `size`: the tile and the icon inside it together, from `xs` to `3xl`. */
 export type IconBadgeSize = Size;
+/** A value of `radius`: the corners, from `none` to `full`. */
 export type IconBadgeRadius = Radius;
 
 /* The icon scales with the box — any SVG child is sized, whatever its library. */
@@ -24,19 +28,23 @@ const SIZES: Record<IconBadgeSize, string> = {
   "3xl": "size-20 [&_svg]:size-10",
 };
 
+/** IconBadge's props, plus a `<span>`'s attributes. */
 export interface IconBadgeProps extends ComponentProps<"span"> {
+  /** How the tile is painted: `solid` fills it, `soft` tints it and `outline` draws its border. */
   variant?: IconBadgeVariant;
+  /** The color family of the tile and the icon. */
   tone?: IconBadgeTone;
+  /** Sets the tile's size and the icon's together. */
   size?: IconBadgeSize;
+  /** The corners. `full` makes a circle. */
   radius?: IconBadgeRadius;
-  /** Accessible name when the tile carries meaning; omit for pure decoration. */
+  /** The accessible name, for an icon that means something on its own. Without it, screen readers skip the tile. */
   label?: string;
 }
 
 /**
- * Tinted tile wrapping an icon — feature lists, stat cards, empty states.
- * Decorative by default (hidden from screen readers); pass `label` when the
- * icon means something on its own.
+ * A tinted tile holding one icon, for feature lists, stat cards and empty states.
+ * Screen readers skip it unless you pass `label`.
  */
 export function IconBadge({
   variant = "soft",
@@ -50,6 +58,7 @@ export function IconBadge({
 }: IconBadgeProps) {
   return (
     <span
+      /* The tile holding the icon. */
       data-slot="icon-badge"
       className={cn(
         "inline-flex shrink-0 items-center justify-center",

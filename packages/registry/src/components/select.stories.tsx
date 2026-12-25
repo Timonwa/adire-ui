@@ -49,31 +49,69 @@ const meta = {
     onValueChange: fn(),
   },
   argTypes: {
-    options: { control: false },
+    options: {
+      control: false,
+      description:
+        "The options in the list, in order, with option groups listed under their headings",
+    },
     value: {
       control: false,
-      description: "The chosen value, when the app keeps it",
+      description:
+        "The chosen value, to control the field; pair it with `onValueChange`",
     },
     defaultValue: {
       control: "text",
-      description: "The starting value, and what a form reset returns to",
+      description:
+        "The value chosen at first without `value`, and what a form reset returns to",
     },
-    onValueChange: { control: false },
-    description: { control: "text", description: "Muted helper line" },
-    error: { control: "text", description: "Error message under the field" },
-    required: { control: "boolean" },
-    loading: { control: "boolean", description: "Options still arriving" },
+    onValueChange: {
+      control: false,
+      description: "Called with an option's `value` when the reader chooses it",
+    },
+    description: {
+      control: "text",
+      description:
+        "A hint under the field, read with it through `aria-describedby`",
+    },
+    error: {
+      control: "text",
+      description:
+        "An error message under the hint; sets `aria-invalid` and the danger border",
+    },
+    required: {
+      control: "boolean",
+      description:
+        "Requires a choice before the form submits, and shows an asterisk after the label",
+    },
+    loading: {
+      control: "boolean",
+      description:
+        "Options still arriving: a spinner replaces the chevron, and the field stays focusable but won't open",
+    },
     label: {
       control: "text",
-      description: "Visible label, or pass aria-label instead",
+      description:
+        "The visible label above the field; pass `aria-label` instead for a field without one",
     },
-    placeholder: { control: "text" },
+    placeholder: {
+      control: "text",
+      description: "The text the field shows while nothing is chosen",
+    },
     size: {
       control: "select",
       options: [...SIZES],
+      description:
+        "The field's height, padding and text size together, on Input's steps",
     },
-    maxHeight: { control: "text" },
-    disabled: { control: "boolean" },
+    maxHeight: {
+      control: "text",
+      description:
+        "The tallest the list may get, as a CSS length; longer lists scroll",
+    },
+    disabled: {
+      control: "boolean",
+      description: "Takes the field out of the Tab order and the form's values",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof Select>;

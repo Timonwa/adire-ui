@@ -17,19 +17,25 @@ const meta = {
   argTypes: {
     selected: {
       control: "boolean",
-      description: "Pressed state, announced via aria-pressed",
+      description:
+        "Shows the chip as pressed, with a check mark and the tone's colors, and sets `aria-pressed`.",
     },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Color family when selected — unselected chips stay quiet",
+      description:
+        "The color family a selected chip shows. An unselected chip stays gray in every tone.",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Height preset",
+      description:
+        "Sets the height, padding, text size and icon size together.",
     },
-    children: { control: "text" },
+    children: {
+      control: "text",
+      description: "The chip's text, which is also its accessible name.",
+    },
   },
 } satisfies Meta<typeof Chip>;
 
@@ -78,7 +84,7 @@ export const Tones: Story = {
 };
 
 /**
- * Height and text together — chips usually sit in a row above a list, so pick the step
+ * Height and text together. Chips usually sit in a row above a list, so pick the step
  * that matches that row.
  */
 export const Sizes: Story = {

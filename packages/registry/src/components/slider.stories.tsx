@@ -20,37 +20,57 @@ const meta = {
     hideValue: false,
   },
   argTypes: {
-    label: { control: "text", description: "Names the slider" },
-    min: { control: "number", description: "Lower bound" },
-    max: { control: "number", description: "Upper bound" },
-    step: { control: "number", description: "Units per arrow key" },
-    value: { control: "number", description: "The value, when controlled" },
+    label: {
+      control: "text",
+      description: "Names the slider, shown above it and read as its name",
+    },
+    min: { control: "number", description: "The lowest value" },
+    max: { control: "number", description: "The highest value" },
+    step: {
+      control: "number",
+      description:
+        "How far one arrow key moves the value, and the steps it snaps to",
+    },
+    value: {
+      control: "number",
+      description: "The value, when you keep it in state",
+    },
     defaultValue: {
       control: "number",
-      description: "The starting value, when uncontrolled",
+      description: "The starting value, when Slider keeps the value itself",
     },
-    onValueChange: { control: false, description: "Receives the new value" },
+    onValueChange: {
+      control: false,
+      description: "Called with the new value as the thumb moves",
+    },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Track, thumb and label ladder",
+      description: "The track height, thumb size and label text",
     },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Fill and thumb color",
+      description: "The color of the filled part of the track",
     },
-    disabled: { control: "boolean" },
+    disabled: {
+      control: "boolean",
+      description: "Dims the slider and stops it from moving",
+    },
     name: { control: "text", description: "Submits the value under this name" },
     formatValue: {
       control: false,
-      description: "How the value reads, shown and spoken",
+      description: "Formats the value shown beside the label and read aloud",
     },
     hideValue: {
       control: "boolean",
-      description: "Hides the value beside the label",
+      description:
+        "Hides the value beside the label; a screen reader still hears it",
     },
-    end: { control: false, description: "Beside the value, such as a button" },
+    end: {
+      control: false,
+      description: "Content after the value, such as a lock or help button",
+    },
   },
   decorators: [
     (Story) => (

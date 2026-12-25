@@ -35,26 +35,59 @@ const meta = {
     ),
   },
   argTypes: {
-    trigger: { control: false, description: "The control that opens it" },
-    open: { control: false },
-    onOpenChange: { control: false },
-    label: { control: "text", description: "Names the panel" },
-    showLabel: { control: "boolean" },
+    trigger: {
+      control: false,
+      description:
+        "The control that opens the panel, such as a Button, wired with `aria-expanded` and a click that toggles",
+    },
+    open: {
+      control: false,
+      description: "Whether the panel is open, kept in your state",
+    },
+    onOpenChange: {
+      control: false,
+      description:
+        "Called with the new open state on a trigger click, or `false` on Escape, an outside press or the close button",
+    },
+    label: {
+      control: "text",
+      description:
+        "The panel's accessible name, and its visible heading with `showLabel`",
+    },
+    showLabel: {
+      control: "boolean",
+      description:
+        "Shows `label` as a heading in the panel, with a close button beside it",
+    },
     side: {
       control: "inline-radio",
       options: [...ANCHOR_SIDES],
+      description:
+        "The edge of the trigger the panel opens from; it flips when there's no room",
     },
-    align: { control: "inline-radio", options: [...ANCHOR_ALIGNS] },
+    align: {
+      control: "inline-radio",
+      options: [...ANCHOR_ALIGNS],
+      description: "Where the panel sits along that edge",
+    },
     size: {
       control: "inline-radio",
       options: [...SIZES],
+      description: "The panel's width, padding and text size together",
     },
     radius: {
       control: "select",
       options: [...POPOVER_RADII],
+      description: "The panel's corners",
     },
-    closeLabel: { control: "text" },
-    children: { control: false },
+    closeLabel: {
+      control: "text",
+      description: "The close button's accessible name, shown with `showLabel`",
+    },
+    children: {
+      control: false,
+      description: "What the panel holds: text, a form or other controls",
+    },
   },
   parameters: { layout: "centered" },
   render: function Render(args) {
@@ -76,7 +109,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * A panel anchored to its trigger, holding content the reader interacts with — the
+ * A panel anchored to its trigger, holding content the reader interacts with, while the
  * page behind stays usable.
  */
 export const Default: Story = {
@@ -92,8 +125,8 @@ export const Default: Story = {
 };
 
 /**
- * Without the heading the panel is bare, and the close button goes with it — they share a
- * row. Escape and a click outside are then the only ways out, which is enough for a panel
+ * Without the heading the panel is bare, and the close button goes with it, since they
+ * share a row. Escape and a click outside are then the only ways out, which is enough for a panel
  * holding one control, and not enough for one holding a form.
  */
 export const WithoutVisibleLabel: Story = {
@@ -178,7 +211,7 @@ export const Aligns: Story = {
   },
 };
 
-/** The rounding the panel accepts — a popover is small, so it stops short of round. */
+/** The rounding the panel accepts. A popover is small, so it stops short of round. */
 export const Radii: Story = {
   render: function Render(args) {
     const [openRadius, setOpenRadius] = useState<
@@ -210,7 +243,7 @@ export const Radii: Story = {
 
 /**
  * Panel width and the text inside it. A popover is not modal, so one trigger per step
- * can sit in a row — open any two to compare them.
+ * can sit in a row: open any two to compare them.
  */
 export const Sizes: Story = {
   render: function Render(args) {
@@ -241,7 +274,7 @@ export const Sizes: Story = {
 
 /**
  * Non-modal: the page behind stays scrollable and clickable while the panel is open.
- * A dialog does the opposite — everything behind it is inert until it closes.
+ * A dialog does the opposite: everything behind it is inert until it closes.
  */
 export const PageBehindStaysUsable: Story = {
   render: function Render(args) {

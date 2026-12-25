@@ -2,7 +2,7 @@
   "name": "cn",
   "type": "registry:lib",
   "title": "cn",
-  "description": "Class-name merge with Tailwind conflict resolution (clsx + tailwind-merge).",
+  "description": "Joins class names and drops the earlier of two clashing Tailwind classes, so a className passed in last wins. Installs clsx and tailwind-merge.",
   "dependencies": [
     "clsx",
     "tailwind-merge"
@@ -11,7 +11,7 @@
     {
       "path": "src/lib/cn.ts",
       "type": "registry:lib",
-      "content": "import { clsx, type ClassValue } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Merges class names, resolving Tailwind conflicts — the later class wins, so a\n * caller's `className` can override a component's defaults.\n */\nexport function cn(...inputs: ClassValue[]): string {\n  return twMerge(clsx(inputs));\n}\n"
+      "content": "import { clsx, type ClassValue } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Joins class names into one string and drops the earlier of two Tailwind classes that\n * set the same thing, so the later class wins. Takes what `clsx` takes: strings, arrays,\n * `{ \"class-name\": condition }` objects and falsy values, which it skips.\n */\nexport function cn(...inputs: ClassValue[]): string {\n  return twMerge(clsx(inputs));\n}\n"
     }
   ]
 }

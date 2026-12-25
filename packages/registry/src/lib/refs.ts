@@ -1,9 +1,10 @@
 import { useMemo, type Ref, type RefCallback } from "react";
 
 /**
- * One ref for an element that both a component and its caller need. Keeps one
- * identity while the refs don't change, so React doesn't detach and reattach
- * it on every render.
+ * Returns one ref callback that sets both `own` and `caller`, for an element that a
+ * component and the code rendering it both need. Takes object refs, ref callbacks and
+ * `undefined`, and runs a callback's cleanup. It keeps one identity while the two refs
+ * don't change, so React doesn't detach and reattach it on every render.
  */
 export function useMergedRefs<T>(
   own: Ref<T> | undefined,
@@ -60,14 +61,16 @@ function getNeighborControl(node: HTMLElement): HTMLElement | undefined {
 }
 
 /**
- * A ref for something the reader can remove while focus is inside it: an alert, a
- * tag, a banner. Its cleanup runs before the element leaves the page, while focus is
- * still inside; once it has left and focus fell to the page, as after its close button
- * is pressed, focus moves to the neighboring control instead (2.4.3). An app that put
- * focus somewhere itself keeps it.
+ * A ref callback for something the reader can remove while focus is inside it, such as
+ * an alert, a tag or a banner. When the element leaves the page with focus inside, focus
+ * moves to the next control after it, or the last one before it, instead of falling to
+ * the page (WCAG 2.4.3). It looks inside the open `<dialog>` when there is one, and
+ * leaves focus alone when your code already moved it.
  */
 export function keepFocusNearby(node: HTMLElement | null) {
   if (!node) return;
+  /* The cleanup runs before the element leaves the page, while focus is still inside, so
+     the neighbor is found now and focused once the element is gone and focus has fallen. */
   return () => {
     if (!node.contains(node.ownerDocument.activeElement)) return;
     const neighbor = getNeighborControl(node);

@@ -3,37 +3,38 @@
   "components": [
     {
       "name": "DataGrid",
-      "description": "Responsive grid of cards — the same rows a data-table shows, presented as cards instead. It owns the layout, the list semantics and the empty and loading states; the card itself is yours, passed through `renderItem`. Pair it with view-toggle to let a reader switch between the two.",
+      "description": "Shows records as a grid of your own cards in a named list, with paging built in. It owns the layout, the list semantics and the loading, busy and empty states; each card comes from `renderItem`.",
       "props": [
         {
           "name": "items",
           "type": "Row[]",
-          "required": true
+          "required": true,
+          "description": "The items to show"
         },
         {
           "name": "itemKey",
           "type": "(item: Row) => string",
           "required": true,
-          "description": "Stable identity per row"
+          "description": "Returns a stable, unique id for an item"
         },
         {
           "name": "renderItem",
           "type": "(item: Row) => ReactNode",
           "required": true,
-          "description": "Your card, given the row"
+          "description": "Returns the card for one item"
         },
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Accessible name for the list"
+          "description": "The list's name for screen readers"
         },
         {
           "name": "minItemWidth",
           "type": "string",
           "required": false,
           "default": "\"16rem\"",
-          "description": "Narrowest an item may get before a column drops"
+          "description": "The narrowest an item gets before the grid drops a column"
         },
         {
           "name": "gap",
@@ -50,59 +51,62 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Space between items"
+          "description": "The space between items"
         },
         {
           "name": "loading",
           "type": "boolean",
           "required": false,
-          "default": "false"
+          "default": "false",
+          "description": "Replaces the grid with a loading state, for the first fetch"
         },
         {
           "name": "loadingCount",
           "type": "number",
           "required": false,
-          "default": "6"
+          "default": "6",
+          "description": "How many renderSkeleton placeholders to draw while loading"
         },
         {
           "name": "renderSkeleton",
           "type": "() => ReactNode",
           "required": false,
-          "description": "Replaces the spinner"
+          "description": "Returns a placeholder shaped like your card, drawn while loading"
         },
         {
           "name": "loadingLabel",
           "type": "string",
           "required": false,
           "default": "\"Loading items…\"",
-          "description": "Default loading wording"
+          "description": "The text the default loading state shows and announces"
         },
         {
           "name": "empty",
           "type": "ReactNode",
           "required": false,
-          "description": "Replaces the empty message"
+          "default": "An EmptyState with `emptyLabel` and `emptyDescriptionLabel`",
+          "description": "Replaces the empty state shown when there are no items"
         },
         {
           "name": "emptyLabel",
           "type": "string",
           "required": false,
           "default": "\"No items to show\"",
-          "description": "Default empty wording"
+          "description": "The empty state's title"
         },
         {
           "name": "emptyDescriptionLabel",
           "type": "string",
           "required": false,
           "default": "\"Items appear here once there is data.\"",
-          "description": "Replaces the empty state's description."
+          "description": "The empty state's description."
         },
         {
           "name": "paged",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Off for a list the host grows in place: every item, no page bar"
+          "description": "Pages the items and shows the paging bar; off for a list you grow in place"
         },
         {
           "name": "rowsPerPage",
@@ -116,31 +120,31 @@
           "type": "number[]",
           "required": false,
           "default": "[], so no control shows",
-          "description": "Shows a rows-per-page control with these choices. It's off by default, because each\nchange refetches at the reader's size: useful in an admin table, noise on a public list."
+          "description": "Shows a control for the items per page, with these choices"
         },
         {
           "name": "hasPreviousPage",
           "type": "boolean",
           "required": false,
-          "description": "Set the flags and the caller owns the paging (cursor)"
+          "description": "Whether a page exists before this one; passing it takes the paging over"
         },
         {
           "name": "hasNextPage",
           "type": "boolean",
           "required": false,
-          "description": "Whether a page exists after this one, as your API reports it."
+          "description": "Whether a page exists after this one, as your API reports it"
         },
         {
           "name": "onNavigate",
           "type": "(direction: CursorDirection) => void",
           "required": false,
-          "description": "Which way was asked for"
+          "description": "Called with the direction the reader asked for"
         },
         {
           "name": "onRowsPerPageChange",
           "type": "(rowsPerPage: number) => void",
           "required": false,
-          "description": "Called with the new rows per page. A new size also starts the list over, since the\ncursors you hold were for the old size, so do both in one update."
+          "description": "Called with the new number of items per page"
         },
         {
           "name": "paginationVariant",
@@ -152,60 +156,60 @@
           ],
           "required": false,
           "default": "\"summary\"",
-          "description": "The shape of the page control, as Pagination's `variant` takes it. It defaults to\n`summary`, two arrows beside the range line, since the line already says where you are."
+          "description": "The shape of the page controls, as Pagination's variant takes it"
         },
         {
           "name": "pageHref",
           "type": "(direction: CursorDirection) => string",
           "required": false,
-          "description": "Returns the address for each direction, from your cursors, so the controls are links instead of buttons."
+          "description": "Returns the address for each direction, so the controls are links"
         },
         {
           "name": "linkAs",
           "type": "ElementType",
           "required": false,
           "default": "LinkProvider's link, or \"a\"",
-          "description": "Replaces the router link for the page links, such as `\"a\"`."
+          "description": "Replaces the router link for the page links"
         },
         {
           "name": "page",
           "type": "number",
           "required": false,
-          "description": "Where the cursor landed, 1-based"
+          "description": "Where the cursor landed, counting from 1, for the range line"
         },
         {
           "name": "totalRows",
           "type": "number",
           "required": false,
-          "description": "Rows in the whole list"
+          "description": "The number of items in the whole list, for the range line"
         },
         {
           "name": "rangeLabel",
           "type": "ReactNode | false",
           "required": false,
-          "default": "\"<from>–<to>\"",
-          "description": "Replaces the line saying which rows show, or false"
+          "default": "\"<from>–<to> of <total>\"",
+          "description": "Replaces the line saying which items show, or false to drop it"
         },
         {
           "name": "rowsPerPageLabel",
           "type": "string",
           "required": false,
-          "default": "\"Items per page\"",
-          "description": "The label of the rows-per-page control, for translation."
+          "default": "\"Rows per page\"",
+          "description": "The label of the items-per-page control"
         },
         {
           "name": "busy",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "New data on its way — cards stay, dimmed and inert"
+          "description": "Marks the cards as being replaced: they stay, dimmed and inert"
         },
         {
           "name": "busyLabel",
           "type": "string",
           "required": false,
           "default": "\"Updating…\"",
-          "description": "Announced while busy, and the title on the blocking layer."
+          "description": "Announced while busy"
         },
         {
           "name": "spinner",
@@ -246,13 +250,13 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "The same data a table would show, drawn as your own cards — a real list, so the count is announced.",
+      "description": "The same data a table would show, drawn as your own cards in a real list, so the count is announced.",
       "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* A real list with a name, so a screen reader announces \"list, 5 items\". */\n    const list = canvas.getByRole(\"list\", { name: \"Orders\" });\n    await expect(within(list).getAllByRole(\"listitem\")).toHaveLength(5);\n    await expect(\n      canvas.getByRole(\"heading\", { level: 3, name: \"Indigo Wax\" }),\n    ).toBeVisible();\n  },\n}"
     },
     {
       "name": "Loading",
       "kind": "example",
-      "description": "The default while busy: a spinner and a line of text, nothing card-shaped.",
+      "description": "The default while loading: a spinner and a line of text, nothing card-shaped.",
       "code": "{\n  args: { loading: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const status = canvas.getByRole(\"status\");\n    await expect(status).toHaveTextContent(\"Loading items…\");\n    /* No list yet, so nothing pretends to be an item. */\n    await expect(canvas.queryByRole(\"list\")).toBeNull();\n  },\n}"
     },
     {
@@ -264,7 +268,7 @@
     {
       "name": "Empty",
       "kind": "example",
-      "description": "The default when there is nothing: one muted line, overridable.",
+      "description": "The default when there are no items: an empty state with a title and a description.",
       "code": "{\n  args: { items: [] },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"No items to show\")).toBeVisible();\n    await expect(canvas.queryByRole(\"list\")).toBeNull();\n  },\n}"
     },
     {
@@ -288,7 +292,7 @@
     {
       "name": "Unpaged",
       "kind": "example",
-      "description": "A list the host grows in place — a \"load more\" or an infinite scroll. Every item shows, whatever the page size, and there is no page bar to step through.",
+      "description": "A list the host grows in place, with a \"Load more\" button or an infinite scroll. Every item shows, whatever the page size, and there is no page bar to step through.",
       "code": "{\n  args: { paged: false, rowsPerPage: 2 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getAllByRole(\"listitem\")).toHaveLength(5);\n    await expect(canvas.queryByRole(\"navigation\")).toBeNull();\n  },\n}"
     },
     {
@@ -312,7 +316,7 @@
     {
       "name": "NamedListOfItems",
       "kind": "behavior",
-      "description": "A real list with a name, so a screen reader says \"list, 5 items\" and can jump between them — the cards inside are the consumer's, but the collection around them is a list either way."
+      "description": "A real list with a name, so a screen reader says \"list, 5 items\" and can jump between them. The cards inside are the app's, but the collection around them is a list either way."
     },
     {
       "name": "KeyboardOperatesThePageBar",

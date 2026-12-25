@@ -3,17 +3,19 @@
   "components": [
     {
       "name": "Gradient",
-      "description": "Token-driven decorative gradient — section backdrops, hero washes, gradient headings.",
+      "description": "Paints a decorative gradient from your theme's colors behind its content, or through its text, for section backdrops and gradient headings.",
       "props": [
         {
           "name": "ref",
           "type": "Ref<HTMLElement>",
-          "required": false
+          "required": false,
+          "description": "A ref to the rendered element."
         },
         {
           "name": "children",
           "type": "ReactNode",
-          "required": false
+          "required": false,
+          "description": "What sits on the gradient, or the text it paints when `clipText` is set."
         },
         {
           "name": "type",
@@ -24,7 +26,8 @@
             "conic"
           ],
           "required": false,
-          "default": "\"linear\""
+          "default": "\"linear\"",
+          "description": "The gradient's geometry: `linear`, `radial` from the center or `conic` around it"
         },
         {
           "name": "direction",
@@ -41,7 +44,7 @@
           ],
           "required": false,
           "default": "\"to bottom right\"",
-          "description": "Linear direction (radial/conic ignore it)"
+          "description": "The side or corner a `linear` gradient runs toward; `radial` and `conic` ignore it"
         },
         {
           "name": "preset",
@@ -58,27 +61,27 @@
           ],
           "required": false,
           "default": "\"primary\"",
-          "description": "Token-only stop sets — themes restyle every gradient"
+          "description": "Color stops from your theme's ramps, so changing the theme changes every gradient"
         },
         {
           "name": "colors",
           "type": "string[]",
           "required": false,
-          "description": "Custom stops; overrides the preset"
+          "description": "Your own color stops, as CSS colors; they replace `preset`"
         },
         {
           "name": "clipText",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Paint through the text instead of behind it"
+          "description": "Paints the gradient through the text instead of behind it"
         },
         {
           "name": "as",
           "type": "ElementType",
           "required": false,
           "default": "\"div\"",
-          "description": "Rendered element (div, section, header…)"
+          "description": "The element to render, such as `section` or `h2`"
         }
       ],
       "passesThrough": [
@@ -108,13 +111,13 @@
     {
       "name": "ClippedText",
       "kind": "example",
-      "description": "Gradient headings — background-clip: text.",
+      "description": "A gradient heading, painted through its text with `background-clip: text`.",
       "code": "{\n  args: { clipText: true, preset: \"primary-secondary\" },\n  render: (args) => (\n    <Gradient {...args} as=\"h2\" style={{ fontSize: \"2.5rem\", fontWeight: 700 }}>\n      Ship the whole system\n    </Gradient>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Still a real heading — the gradient never costs the semantics. */\n    await expect(\n      canvas.getByRole(\"heading\", { name: \"Ship the whole system\" }),\n    ).toBeVisible();\n  },\n}"
     },
     {
       "name": "CustomColors",
       "kind": "example",
-      "description": "Custom stops via tokens — overrides the preset.",
+      "description": "Custom stops from theme tokens, which replace the preset.",
       "code": "{\n  args: { colors: [\"var(--color-info-400)\", \"var(--color-success-400)\"] },\n}"
     },
     {

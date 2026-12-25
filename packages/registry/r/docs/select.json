@@ -8,55 +8,58 @@
         {
           "name": "options",
           "type": "readonly (SelectOption | SelectOptionGroup)[]",
-          "required": true
+          "required": true,
+          "description": "The options in the list, in order, with option groups listed under their headings"
         },
         {
           "name": "value",
           "type": "string",
           "required": false,
-          "description": "The chosen value, when the app keeps it"
+          "description": "The chosen value, to control the field; pair it with `onValueChange`"
         },
         {
           "name": "defaultValue",
           "type": "string",
           "required": false,
-          "description": "The starting value, and what a form reset returns to"
+          "description": "The value chosen at first without `value`, and what a form reset returns to"
         },
         {
           "name": "onValueChange",
           "type": "(value: string) => void",
-          "required": false
+          "required": false,
+          "description": "Called with an option's `value` when the reader chooses it"
         },
         {
           "name": "placeholder",
           "type": "string",
           "required": false,
           "default": "\"Select…\"",
-          "description": "Shown when nothing is chosen."
+          "description": "The text the field shows while nothing is chosen"
         },
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "Muted helper line"
+          "description": "A hint under the field, read with it through `aria-describedby`"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "Error message under the field"
+          "description": "An error message under the hint; sets `aria-invalid` and the danger border"
         },
         {
           "name": "required",
           "type": "boolean",
-          "required": false
+          "required": false,
+          "description": "Requires a choice before the form submits, and shows an asterisk after the label"
         },
         {
           "name": "loading",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Options still arriving"
+          "description": "Options still arriving: a spinner replaces the chevron, and the field stays focusable but won't open"
         },
         {
           "name": "size",
@@ -71,37 +74,45 @@
             "3xl"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "The field's height, padding and text size together, on Input's steps"
         },
         {
           "name": "maxHeight",
           "type": "string",
           "required": false,
           "default": "\"16rem\"",
-          "description": "Caps the list and scrolls inside it."
+          "description": "The tallest the list may get, as a CSS length; longer lists scroll"
         },
         {
           "name": "name",
           "type": "string",
           "required": false,
-          "description": "Submits the chosen value with a form under this name."
+          "description": "Submits the chosen value with a form under this name, through a hidden native `<select>`."
         },
         {
           "name": "autoComplete",
           "type": "string",
           "required": false,
-          "description": "The browser's autofill hint, as on a native select (`country`, `address-level1`)."
+          "description": "The browser's autofill hint, as on a native select, such as `country` or `address-level1`."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Takes the field out of the Tab order and the form's values"
         },
         {
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "Visible label, or pass aria-label instead"
+          "description": "The visible label above the field; pass `aria-label` instead for a field without one"
         },
         {
           "name": "aria-label",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "The field's accessible name when it has no visible label, such as a select in a toolbar."
         }
       ],
       "passesThrough": [

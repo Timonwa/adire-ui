@@ -23,18 +23,27 @@ const meta = {
     onValueChange: fn(),
   },
   argTypes: {
-    label: { control: "text", description: "Group name for assistive tech" },
+    label: {
+      control: "text",
+      description:
+        'Names the group for screen readers, such as "Price". It isn\'t shown.',
+    },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Track color when the end option is selected",
+      description:
+        "The color the track fills with when the second option is chosen.",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Track, thumb, and label size",
+      description: "Sets the track, thumb and option label sizes together.",
     },
-    disabled: { control: "boolean" },
+    disabled: {
+      control: "boolean",
+      description:
+        "Stops both options from being chosen, and takes them out of the Tab order.",
+    },
   },
 } satisfies Meta<typeof DualToggle>;
 
@@ -57,7 +66,7 @@ function BillingDemo(props: Partial<React.ComponentProps<typeof DualToggle>>) {
   );
 }
 
-/** Click either label or the track — all three select. */
+/** Click either label or the track: all three choose an option. */
 export const Default: Story = {
   render: (args) => <BillingDemo tone={args.tone} size={args.size} />,
   play: async ({ canvasElement }) => {

@@ -3,25 +3,25 @@
   "components": [
     {
       "name": "FieldGroup",
-      "description": "A real `<fieldset>` with a `<legend>` around controls that answer one question together — the lines of an address, a date's three boxes, a set of radios. That pairing is the only way to give several controls one shared name: a screen reader announces the legend with each control inside it, which no heading or bold paragraph can do. For a single control that needs a label wired to it, use `field`.",
+      "description": "A `<fieldset>` and `<legend>` around controls that answer one question together, such as the lines of an address or a set of radios. A screen reader announces the legend with each control inside it. For one control, use Field.",
       "props": [
         {
           "name": "legend",
           "type": "ReactNode",
           "required": true,
-          "description": "Names the group — the question its controls answer together."
+          "description": "The group's name: the question its controls answer together"
         },
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "Muted line under the legend, wired to the group through aria-describedby."
+          "description": "A hint under the legend, read with the group through `aria-describedby`"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "Reads below the description, and marks the whole group invalid."
+          "description": "An error message for the whole group; sets `aria-invalid` on the fieldset"
         },
         {
           "name": "size",
@@ -36,7 +36,8 @@
             "3xl"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "The legend and helper text size and the gap between controls"
         },
         {
           "name": "layout",
@@ -48,19 +49,20 @@
           ],
           "required": false,
           "default": "\"stack\"",
-          "description": "\"stack\" runs down, \"row\" wraps along, \"columns\" fills a responsive grid — for\naddress lines and the like, where four short fields on one line read better\nthan four rows."
+          "description": "How the controls are arranged: down, along a wrapping line, or in a grid"
         },
         {
           "name": "minColumnWidth",
           "type": "string",
           "required": false,
           "default": "\"12rem\"",
-          "description": "Narrowest a column may get in the \"columns\" layout before one drops."
+          "description": "The narrowest a column gets in the `columns` layout before one drops"
         },
         {
           "name": "children",
           "type": "ReactNode",
-          "required": true
+          "required": true,
+          "description": "The controls inside the group, each with its own label"
         }
       ],
       "passesThrough": [
@@ -114,7 +116,7 @@
     {
       "name": "Disabled",
       "kind": "example",
-      "description": "A disabled fieldset disables every control inside it, which is one attribute instead of one per field — the platform doing the work.",
+      "description": "A disabled fieldset disables every control inside it, with one attribute instead of one per field.",
       "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    for (const field of canvas.getAllByRole(\"textbox\")) {\n      await expect(field).toBeDisabled();\n    }\n  },\n}"
     },
     {

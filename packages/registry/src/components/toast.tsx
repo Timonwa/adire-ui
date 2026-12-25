@@ -14,8 +14,8 @@ import { useMergedRefs } from "@/lib/utils/refs";
 import type { Tone } from "@/lib/utils/scales";
 import { LiveText } from "@/ui/components/live-shared";
 
-/* The tones a toast takes: one per kind of outcome. `satisfies` checks each one is a
-   real tone. */
+/* `satisfies` checks each one is a real tone. */
+/** The tones a toast takes, one per kind of outcome. A toast reports what happened, so the brand tones are left out. */
 export const TOAST_TONES = [
   "neutral",
   "success",
@@ -26,7 +26,9 @@ export const TOAST_TONES = [
 
 /* As in @timonwa/react-hooks' useMountTransition: long past any exit animation. */
 const EXIT_FALLBACK_MS = 1000;
+/** The `tone` field's type: the outcome a toast reports, which sets its border and icon. */
 export type ToastTone = (typeof TOAST_TONES)[number];
+/** Where the stack sits on screen: top or bottom, at the start, center or end. `start` and `end` follow the reading direction. */
 export type ToastPosition =
   | "top-start"
   | "top-center"
@@ -35,18 +37,29 @@ export type ToastPosition =
   | "bottom-center"
   | "bottom-end";
 
+/** One toast in the queue, as `toast()` stores it and Toaster's `toasts` takes it. */
 export interface Toast {
+  /** Identifies the toast for `toast.dismiss(id)` and `onDismiss`. A new toast with the same id replaces the old one. */
   id: string;
+  /**
+   * The outcome it reports, which sets its border and icon.
+   * @default "neutral"
+   */
   tone?: ToastTone;
+  /** The bold first line, announced with the description. */
   title: ReactNode;
+  /** A line under the title. */
   description?: ReactNode;
-  /** A single control — "Undo", "View order". Keep it to one. */
+  /** One control under the words, such as an Undo button. A toast with an action stays until it's closed, unless it sets `duration`. */
   action?: ReactNode;
-  /** Milliseconds on screen. 0 keeps it until dismissed, for anything actionable. */
+  /**
+   * Milliseconds on screen before it leaves on its own. `0` keeps it until it's closed.
+   * @default Toaster's `duration`, or 0 when the toast has an `action`
+   */
   duration?: number;
 }
 
-/** What `toast()` takes: an id is generated if you do not give one. */
+/** What `toast()` takes: a `Toast` whose `id` is optional, since one is made when you leave it out. */
 export type ToastInput = Omit<Toast, "id"> & { id?: string };
 
 const TONES: Record<ToastTone, { panel: string; icon: string }> = {
@@ -103,7 +116,7 @@ const POSITIONS: Record<ToastPosition, string> = {
 
 /* ── The store ──────────────────────────────────────────────────────────────────
    A module-level store rather than a context, so `toast()` can be called from an
-   event handler, a server-action result, or a file that is not a component — which
+   event handler, a server-action result, or a file that is not a component, which
    is the whole reason this exists. `<Toaster />` also accepts `toasts` and
    `onDismiss`, so an app that already keeps this state (in a reducer, a URL, a store
    of its own) can drive it the way every other block in this library is driven.
@@ -142,8 +155,8 @@ const withTone = (tone: ToastTone) => (input: Omit<ToastInput, "tone">) =>
   push({ ...input, tone });
 
 /**
- * Show a toast from anywhere — no provider, no hook, no context.
- * `toast({ title })`, or `toast.success({ title, description })`.
+ * Shows a toast from any code, with no provider or hook, and returns its id. `toast.success`,
+ * `toast.warning`, `toast.danger` and `toast.info` set the tone, and `toast.dismiss(id)` closes one, or every one with no id.
  */
 export const toast = Object.assign(push, {
   success: withTone("success"),
@@ -153,37 +166,38 @@ export const toast = Object.assign(push, {
   dismiss,
 });
 
-/** The queue as it stands, for code outside React — a test, or a plain listener. */
+/** Returns the queue as it stands, for code outside React, such as a test or an event handler. */
 export const getToasts = (): readonly Toast[] => queue;
 
-/** The queue, for an app that would rather render toasts itself. */
+/** Returns the live queue with `toast` and `dismiss`, for a component that renders toasts itself or reads how many are queued. */
 export function useToasts() {
   const toasts = useSyncExternalStore(subscribe, snapshot, snapshot);
   return { toasts, toast: push, dismiss };
 }
 
+/** Toaster's props. */
 export interface ToasterProps {
+  /** Where the stack sits on screen. */
   position?: ToastPosition;
-  /** Oldest are dropped past this many, so a burst cannot bury the page. */
+  /** The most toasts shown at once. Past it, the oldest stop showing, so a burst can't cover the page. */
   max?: number;
-  /** Default milliseconds on screen; a toast's own `duration` wins. */
+  /** Milliseconds each toast stays on screen, unless the toast sets its own `duration`. */
   duration?: number;
-  /** Accessible name for the region holding them. */
+  /** The accessible name of the region holding the toasts. */
   label?: string;
-  /** Drives the list from outside, instead of the module store. */
+  /** The toasts to show, from your own state, in place of the ones `toast()` queues. */
   toasts?: Toast[];
+  /** Runs with a toast's id when it's closed or its time runs out. Pass it with `toasts` and remove that toast from your state. */
   onDismiss?: (id: string) => void;
+  /** The accessible name of each toast's close button. */
   closeLabel?: string;
+  /** Classes for the region holding the stack, merged after Toaster's own. */
   className?: string;
-  /** Lands on the notifications region. */
+  /** Lands on the region holding the stack. */
   ref?: Ref<HTMLDivElement>;
 }
 
-/**
- * The place toasts appear: one live region in the top layer, holding a stack of
- * them. Mount it once, near the root.
- *
- * Each toast is its own `role="status"`, polite, not `alert`, which interrupts whatever
+/* Each toast is its own `role="status"`, polite, not `alert`, which interrupts whatever
  * a screen reader is saying. Anything that must interrupt is an error belonging in the
  * page, next to the thing that failed, not in a corner that disappears. Timers pause
  * while the pointer is over the stack or focus is inside it, so a toast cannot vanish
@@ -194,6 +208,10 @@ export interface ToasterProps {
  * Timed toasts carry only what the reader may miss: anything they must act on takes an
  * `action`. An app whose readers need more time passes `duration={0}`, or a longer one
  * from a setting they choose (2.2.1).
+ */
+/**
+ * Shows the queued toasts as a stack in a corner of the screen, above everything else
+ * on the page. Mount it once, near your app's root.
  */
 export function Toaster({
   position = "bottom-end",
@@ -259,12 +277,20 @@ export function Toaster({
   if (shown.length === 0) {
     /* Each toast announces itself, so an empty stack needs no region: it stays an
        unnamed box for the caller's ref, not an empty landmark in the reader's list. */
-    return <div ref={ref} data-slot="toaster" className="sr-only" />;
+    return (
+      <div
+        ref={ref}
+        /* The region holding the stack, named by `label`; an empty box while there are no toasts. */
+        data-slot="toaster"
+        className="sr-only"
+      />
+    );
   }
 
   return (
     <div
       ref={mergedRef}
+      /* The region holding the stack, named by `label`; an empty box while there are no toasts. */
       data-slot="toaster"
       popover="manual"
       role="region"
@@ -375,6 +401,7 @@ function ToastItem({
     <div
       ref={element}
       role="status"
+      /* One toast: its icon, words, action and close button in a row. */
       data-slot="toast"
       /* The enter animation ends too, so the flag decides whether this is the exit. */
       onAnimationEnd={(event) => {
@@ -396,7 +423,7 @@ function ToastItem({
         /* A lone title centers against the close button; a body lines up from the top. */
         isTitleOnly ? "items-center" : "items-start",
         /* Not `motion-safe:`, which would drop the class altogether under reduced
-				   motion — and with no animation there is no animationend, so the toast
+				   motion, and with no animation there is no animationend, so the toast
 				   would never leave. base.css collapses every duration to near-zero
 				   instead, which still fires. */
         leaving ? "animate-scale-out" : "animate-scale-in",
@@ -411,6 +438,7 @@ function ToastItem({
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
+        /* The tone's icon, hidden from screen readers. */
         data-slot="toast-icon"
         className={cn(
           "size-5 shrink-0",
@@ -426,19 +454,28 @@ function ToastItem({
             itself isn't live, so nothing is announced twice (4.1.3). */}
         <LiveText>
           <p
+            /* The bold first line, from `title`. */
             data-slot="toast-title"
             className="font-semibold text-sm text-text"
           >
             {item.title}
           </p>
           {item.description && (
-            <p data-slot="toast-description" className="text-muted text-sm">
+            <p
+              /* The line under the title, from `description`. */
+              data-slot="toast-description"
+              className="text-muted text-sm"
+            >
               {item.description}
             </p>
           )}
         </LiveText>
         {item.action && (
-          <div data-slot="toast-actions" className="mt-1 flex gap-2">
+          <div
+            /* The box around the control from `action`. */
+            data-slot="toast-actions"
+            className="mt-1 flex gap-2"
+          >
             {item.action}
           </div>
         )}

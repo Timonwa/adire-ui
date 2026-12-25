@@ -47,36 +47,69 @@ const meta = {
     elevation: "none",
   },
   argTypes: {
-    children: { control: "text" },
-    open: { control: "boolean", description: "Render nothing when false" },
-    href: { control: "text", description: "Makes the whole bar one link" },
+    children: { control: "text", description: "The message" },
+    open: {
+      control: "boolean",
+      description: "Whether the bar renders at all; false renders nothing",
+    },
+    href: {
+      control: "text",
+      description:
+        "Makes the whole bar one link, with no action or close button",
+    },
     linkAs: {
       control: false,
       description:
-        "Overrides the router component for this one link — see Base/Link",
+        'Replaces the router\'s link for this bar, such as "a" for a plain anchor',
     },
-    backgroundImage: { control: false },
+    backgroundImage: {
+      control: false,
+      description:
+        "The address of a photo behind the bar, with a scrim and light text",
+    },
     label: {
       control: "text",
-      description: "Accessible name for the region",
+      description:
+        "The accessible name of the aside; a bar with href is named by its text",
     },
-    icon: { control: false },
-    action: { control: false },
-    closeLabel: { control: "text" },
-    variant: { control: "select", options: [...PASSIVE_VARIANTS] },
+    icon: {
+      control: false,
+      description: "An icon before the message, hidden from screen readers",
+    },
+    action: {
+      control: false,
+      description: "One link or button after the message",
+    },
+    closeLabel: {
+      control: "text",
+      description: "The close button's accessible name",
+    },
+    variant: {
+      control: "select",
+      options: [...PASSIVE_VARIANTS],
+      description:
+        "How strongly the bar is painted: a fill, a tint or a border",
+    },
     tone: {
       control: "select",
       options: [...TONES],
+      description: "The color family",
     },
     size: {
       control: "select",
       options: [...SIZES],
+      description: "The padding, text and icon size together",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
+      description: "The corners; none meets the edges of the screen",
     },
-    elevation: { control: "select", options: [...ELEVATION_STEPS] },
+    elevation: {
+      control: "select",
+      options: [...ELEVATION_STEPS],
+      description: "The shadow, for a bar set inside the page",
+    },
   },
   parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof AnnouncementBanner>;
@@ -95,7 +128,7 @@ export const Default: Story = {
 };
 
 /**
- * An icon to catch the eye and one link out — the shape most product announcements
+ * An icon to catch the eye and one link out: the shape most product announcements
  * take.
  */
 export const WithIconAndAction: Story = {
@@ -243,7 +276,7 @@ export const Radii: Story = {
   ),
 };
 
-/** Lifts the bar off the page — for one inset in content, not flush at the top. */
+/** Lifts the bar off the page, for one inset in content rather than flush at the top. */
 export const Elevations: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem", padding: "1rem" }}>

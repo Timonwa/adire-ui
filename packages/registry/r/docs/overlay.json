@@ -3,20 +3,20 @@
   "components": [
     {
       "name": "Overlay",
-      "description": "Fixed full-viewport scrim behind modals, dialogs, and drawers. Presentation only — the overlay never carries semantics or focus; the dialog on top owns both. Sits on the z-overlay rung so it can never fight other layers.",
+      "description": "A scrim that covers the viewport and dims the page, for a panel you build without a `<dialog>`. It has no role, focus or keys of its own; the panel above it owns them. It sits at the theme's `--z-overlay` level, so it stacks the same way everywhere.",
       "props": [
         {
           "name": "visible",
           "type": "boolean",
           "required": true,
-          "description": "Controls render"
+          "description": "Shows the scrim; when false, Overlay renders nothing"
         },
         {
           "name": "blur",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Backdrop blur behind the scrim"
+          "description": "Blurs the page behind the scrim"
         },
         {
           "name": "opacity",
@@ -28,7 +28,7 @@
           ],
           "required": false,
           "default": "\"medium\"",
-          "description": "Scrim strength over the theme's --overlay color"
+          "description": "How strongly the scrim dims the page; medium shows the theme's --overlay color as it is"
         }
       ],
       "passesThrough": [
@@ -52,7 +52,7 @@
     {
       "name": "Hidden",
       "kind": "example",
-      "description": "visible=false renders nothing at all.",
+      "description": "With `visible` false, Overlay renders nothing at all.",
       "code": "{\n  args: { visible: false },\n  play: async ({ canvasElement }) => {\n    await expect(\n      canvasElement.querySelector('[role=\"presentation\"]'),\n    ).toBeNull();\n  },\n}"
     },
     {
@@ -63,7 +63,7 @@
     {
       "name": "ClickToDismiss",
       "kind": "behavior",
-      "description": "Click-to-dismiss — the standard pairing with modals and drawers."
+      "description": "A click on the scrim closes it, through the app's own onClick and state."
     },
     {
       "name": "RightToLeft",

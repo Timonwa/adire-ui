@@ -5,6 +5,7 @@ import type { ComponentProps, ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { LINK_VARIANTS, type LinkVariant } from "@/lib/utils/scales";
 
+/** A value of `variant`: `none` adds no classes, `primary` and `secondary` color and underline the link. */
 export type { LinkVariant };
 
 /**
@@ -23,30 +24,41 @@ export type { LinkVariant };
  */
 const LinkComponentContext = createContext<ElementType>("a");
 
+/** LinkProvider's props: the router link to use, and the app it wraps. */
 export interface LinkProviderProps {
   /** Your router's link. It is given `href`, so wrap one that expects `to`. */
   component: ElementType;
+  /** The part of your app whose links render through `component`, usually all of it. */
   children: ReactNode;
 }
 
+/** Sets the router link every Link inside it renders, including the ones in Button, Card and Breadcrumbs. */
 export function LinkProvider({ component, children }: LinkProviderProps) {
   return (
     <LinkComponentContext value={component}>{children}</LinkComponentContext>
   );
 }
 
+/** Link's props: an `<a>`'s attributes, with `href` required. */
 export interface LinkProps extends ComponentProps<"a"> {
+  /** The address to go to, passed to your router's link as `href`. */
   href: string;
+  /** How the link looks. `none` adds no classes; use `primary` for a link in running text, so it's underlined. */
   variant?: LinkVariant;
-  /** Overrides the provider's router for one instance. */
+  /**
+   * Replaces the router link for this one link, such as `"a"` so the browser handles the address.
+   * @default LinkProvider's link, or "a"
+   */
   as?: ElementType;
 }
 
+/** A link to a page in your app, rendered through the router link `LinkProvider` sets, or a plain `<a>`. */
 export function Link({ as, variant = "none", className, ...props }: LinkProps) {
   const routerLink = useContext(LinkComponentContext);
   /* createElement, not JSX: the router comes from context and never changes identity,
 	   but the React Compiler's lint reads `<Component>` here as a component made in render. */
   return createElement(as ?? routerLink, {
+    /* The link. */
     "data-slot": "link",
     className: cn(LINK_VARIANTS[variant], className),
     ...props,

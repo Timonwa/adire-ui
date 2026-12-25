@@ -19,20 +19,27 @@ const meta = {
     onValueChange: () => {},
   },
   argTypes: {
-    label: { control: "text", description: "Group name for assistive tech" },
+    label: {
+      control: "text",
+      description:
+        'Names the group for screen readers, such as "Pattern color". It isn\'t shown.',
+    },
     value: {
       control: "select",
       options: ["", ...SWATCHES.map((swatch) => swatch.key)],
-      description: "Selected swatch key; empty = none",
+      description:
+        "The chosen swatch's key, such as `teal`, or an empty string for none.",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Swatch diameter",
+      description:
+        "Sets each swatch's diameter. The hit area stays at least 24px at every size.",
     },
     getSwatchLabel: {
       control: false,
-      description: "Rewords each swatch's accessible name",
+      description:
+        "Returns a swatch's accessible name from its English hue name, to translate the names or say what each color means.",
     },
   },
 } satisfies Meta<typeof SwatchPicker>;
@@ -109,9 +116,9 @@ export const Sizes: Story = {
 };
 
 /**
- * `getSwatchLabel` rewrites each swatch's accessible name — for a picker whose
- * colors mean something in your app, or a UI that isn't in English. The hue name
- * is passed in, so the wording stays tied to the color.
+ * `getSwatchLabel` rewrites each swatch's accessible name, for a picker whose colors
+ * mean something in your app or an interface that isn't in English. The hue name is
+ * passed in, so the wording stays tied to the color.
  */
 export const CustomSwatchLabels: Story = {
   args: { getSwatchLabel: (label: string) => `${label} label` },

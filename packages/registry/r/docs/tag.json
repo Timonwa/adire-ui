@@ -3,13 +3,13 @@
   "components": [
     {
       "name": "Tag",
-      "description": "Categorical label — keywords, filters applied, assignees. Optionally removable. Read, not pressed: for a pressable label use Chip; for status or counts use Badge.",
+      "description": "A label for something chosen, such as a keyword, an applied filter or a person, with an optional remove button. It's read, not pressed: for a label that toggles, use Chip, and for a status or a count, use Badge.",
       "props": [
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "description": "Required: a tag with no content has no accessible name."
+          "description": "The tag's text. Text that doesn't fit is cut off with an ellipsis."
         },
         {
           "name": "variant",
@@ -21,7 +21,7 @@
           ],
           "required": false,
           "default": "\"soft\"",
-          "description": "How the tag is painted"
+          "description": "How the tag is painted: a solid fill, a tint or an outline."
         },
         {
           "name": "tone",
@@ -37,7 +37,7 @@
           ],
           "required": false,
           "default": "\"neutral\"",
-          "description": "Which color family it speaks"
+          "description": "The color family. Use a status tone only when the tag marks that status."
         },
         {
           "name": "size",
@@ -53,7 +53,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Height and text size"
+          "description": "Sets the height, padding and text size together."
         },
         {
           "name": "radius",
@@ -71,32 +71,32 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "Corner rounding"
+          "description": "Sets the corners."
         },
         {
           "name": "start",
           "type": "ReactNode",
           "required": false,
-          "description": "Leading content — an icon or avatar."
+          "description": "An icon or avatar before the text, hidden from screen readers."
         },
         {
           "name": "onRemove",
           "type": "() => void",
           "required": false,
-          "description": "Passing it renders the remove button"
+          "description": "Renders a remove button that calls this. Removing the tag is your code's job."
         },
         {
           "name": "removeLabel",
           "type": "string",
           "required": false,
           "default": "\"Remove\"",
-          "description": "Remove button name prefix"
+          "description": "The first word of the remove button's accessible name, which ends with the tag's text."
         },
         {
           "name": "name",
           "type": "string",
           "required": false,
-          "description": "The tag's text for the remove button's name. Required when children are\nnot a plain string, or a row of removes all announce as just \"Remove\"."
+          "description": "The tag's text for the remove button's name. Pass it when `children` isn't a plain\nstring, or every remove button in a row is named only \"Remove\"."
         }
       ],
       "passesThrough": [
@@ -108,13 +108,13 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "A label for a thing the reader chose — a topic, a person, a saved filter.",
+      "description": "A label for a thing the reader chose, such as a topic, a person or a saved filter.",
       "code": "{}"
     },
     {
       "name": "VariantsAndTones",
       "kind": "example",
-      "description": "The full variant × tone matrix.",
+      "description": "Every variant in every tone.",
       "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {PASSIVE_VARIANTS.map((variant) => (\n        <div\n          key={variant}\n          style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}\n        >\n          {TONES.map((tone) => (\n            <Tag {...args} key={tone} variant={variant} tone={tone}>\n              {tone}\n            </Tag>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
     },
     {
@@ -132,7 +132,7 @@
     {
       "name": "Removable",
       "kind": "example",
-      "description": "Removable — the remove button's name includes the tag text.",
+      "description": "Removable: the remove button's name ends with the tag's text.",
       "code": "{\n  args: { onRemove: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Remove indigo\" }),\n    );\n    await expect(args.onRemove).toHaveBeenCalledOnce();\n  },\n}"
     },
     {

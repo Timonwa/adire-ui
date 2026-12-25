@@ -3,6 +3,7 @@
   "components": [
     {
       "name": "LinkProvider",
+      "description": "Sets the router link every Link inside it renders, including the ones in Button, Card and Breadcrumbs.",
       "props": [
         {
           "name": "component",
@@ -13,18 +14,21 @@
         {
           "name": "children",
           "type": "ReactNode",
-          "required": true
+          "required": true,
+          "description": "The part of your app whose links render through `component`, usually all of it."
         }
       ],
       "passesThrough": []
     },
     {
       "name": "Link",
+      "description": "A link to a page in your app, rendered through the router link `LinkProvider` sets, or a plain `<a>`.",
       "props": [
         {
           "name": "href",
           "type": "string",
-          "required": true
+          "required": true,
+          "description": "The address to go to, passed to your router's link"
         },
         {
           "name": "variant",
@@ -35,13 +39,15 @@
             "none"
           ],
           "required": false,
-          "default": "\"none\""
+          "default": "\"none\"",
+          "description": "How the link looks: none adds no classes, primary and secondary color and underline it"
         },
         {
           "name": "as",
           "type": "ElementType",
           "required": false,
-          "description": "Router link for this instance"
+          "default": "LinkProvider's link, or \"a\"",
+          "description": "Replaces the router link for this one link, such as \"a\""
         }
       ],
       "passesThrough": [
@@ -53,13 +59,13 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Plain `<a>` out of the box — swap the default in link.tsx to use a router.",
+      "description": "A plain `<a>` until LinkProvider sets your router's link.",
       "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Pricing\" });\n    await expect(link.tagName).toBe(\"A\");\n    await expect(link).toHaveAttribute(\"href\", \"/pricing\");\n  },\n}"
     },
     {
       "name": "Primary",
       "kind": "example",
-      "description": "How a link looks unless you say otherwise — for one written in prose. The default variant is unstyled because base resets anchors and the composing components pass their own className; a styled default would underline every link-shaped Button.",
+      "description": "The look for a link in running text: the link color with an underline. The default variant, none, adds no classes, because Button and Card pass their own className and a styled default would underline every Button with an href.",
       "code": "{\n  args: { variant: \"primary\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Pricing\" });\n    await expect(link).toHaveClass(\"underline\", \"text-link\");\n  },\n}"
     },
     {
@@ -83,7 +89,7 @@
     {
       "name": "KeyboardReaches",
       "kind": "behavior",
-      "description": "Tab reaches it and it announces as a link, because it is one — an anchor with an href, never a div with a click handler. That is also what gives it Enter, the context menu, and open-in-new-tab for free."
+      "description": "Tab reaches it and it announces as a link, because it is one: an anchor with an href, never a div with a click handler. That is also what gives it Enter, the context menu, and open-in-new-tab for free."
     },
     {
       "name": "WithLinkProvider",

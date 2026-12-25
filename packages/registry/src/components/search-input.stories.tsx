@@ -42,32 +42,48 @@ const meta = {
   argTypes: {
     label: {
       control: "text",
-      description: "Visible label; omit + aria-label for bare fields",
+      description:
+        "The visible label above the field; leave it out only with `aria-label`",
     },
     description: {
       control: "text",
-      description: "Muted helper line under the field",
+      description:
+        "A hint under the field, read with it through `aria-describedby`",
     },
     error: {
       control: "text",
-      description: "Error message — aria-invalid + danger styling",
+      description:
+        "An error message under the hint; sets `aria-invalid` and the danger border",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Field height (Input's ladder)",
+      description:
+        "The field's height, padding and text size, on the same steps as Input",
     },
     loading: {
       control: "boolean",
-      description: "Spinner, inside the clear button when there is one",
+      description:
+        "Marks the field busy and shows a spinner, inside the clear button when there is one",
     },
     onClear: {
       control: false,
-      description: "Shows the clear button while there is text",
+      description:
+        "Called when the clear button is pressed; shows the button while the controlled `value` holds text",
     },
-    clearLabel: { control: "text", description: "Name of the clear button" },
-    disabled: { control: "boolean" },
-    required: { control: "boolean" },
+    clearLabel: {
+      control: "text",
+      description: "The clear button's accessible name",
+    },
+    disabled: {
+      control: "boolean",
+      description: "Disables the field and the clear button together",
+    },
+    required: {
+      control: "boolean",
+      description:
+        "Sets the native `required` attribute and adds an asterisk to the label",
+    },
   },
   render: (args) => <ControlledSearch {...args} />,
 } satisfies Meta<typeof SearchInput>;

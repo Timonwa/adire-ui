@@ -2,8 +2,11 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { Size, Tone } from "@/lib/utils/scales";
 
+/** A value of `tone`: the color of the selected tab's underline, such as `primary` or `danger`. */
 export type TabsTone = Tone;
+/** A value of `size`: each tab's padding, text and icon size together, from `xs` to `3xl`. */
 export type TabsSize = Size;
+/** A value of `orientation`: the tabs in a row with the underline below, or in a column with it on the end edge. */
 export type TabsOrientation = "horizontal" | "vertical";
 
 /* The selected tab's text stays the heading color in every tone; the tone colors the
@@ -19,6 +22,7 @@ const INDICATORS: Record<TabsTone, string> = {
   info: "border-info",
 };
 
+/** The classes for each `size`: a tab's padding and text, its icon size, and the space above a Tabs panel. */
 export const TAB_SIZES: Record<
   TabsSize,
   { tab: string; icon: string; panel: string }
@@ -32,15 +36,19 @@ export const TAB_SIZES: Record<
   "3xl": { tab: "px-6 py-4 text-xl", icon: "[&_svg]:size-7", panel: "pt-6" },
 };
 
+/** The look Tabs and TabsNav share: tone, size, orientation and full width. */
 export interface TabsAxes {
+  /** The color of the underline on the selected tab. Its text keeps the heading color in every tone. */
   tone?: TabsTone;
+  /** Sets each tab's padding, text size and icon size together. */
   size?: TabsSize;
+  /** Lays the tabs out in a row, or in a column for a sidebar. */
   orientation?: TabsOrientation;
-  /** Tabs share the full width evenly instead of hugging their labels. */
+  /** Spreads horizontal tabs evenly across the full width instead of fitting each to its label. */
   fullWidth?: boolean;
 }
 
-/** Styles the strip itself. Horizontal keeps a baseline rule; vertical has none. */
+/** Returns the classes for the row or column of tabs: a rule under a row, or on the end edge of a column. */
 export function getTabListClasses({
   orientation = "horizontal",
   fullWidth = false,
@@ -58,7 +66,7 @@ export function getTabListClasses({
 }
 
 /**
- * Styles one tab, whether it is a button owning a panel or a link to a route.
+ * Returns the classes for one tab, whether it's a button that shows a panel or a link to a page.
  * The indicator is a border on the edge the strip runs along, so it follows the
  * writing direction with no ltr/rtl pairs.
  */
@@ -96,12 +104,16 @@ export function getTabClasses({
   );
 }
 
-/** Renders nothing for an empty badge, so a `count > 0 && …` badge leaves no gap. */
+/** Wraps a tab's `badge` after its label. It renders nothing for an empty badge, so a `count > 0 && …` badge leaves no gap. */
 export function TabBadge({ children }: { children?: ReactNode }) {
   if (children == null || children === false) return null;
   /* Not inline, so the accessible name gets a space: "Inbox 3", not "Inbox3". */
   return (
-    <span data-slot="tab-badge" className="flex shrink-0">
+    <span
+      /* The box holding a tab's badge, after its label. */
+      data-slot="tab-badge"
+      className="flex shrink-0"
+    >
       {children}
     </span>
   );

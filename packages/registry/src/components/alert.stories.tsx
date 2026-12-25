@@ -22,39 +22,48 @@ const meta = {
     radius: "lg",
   },
   argTypes: {
-    title: { control: "text", description: "Short lead line" },
+    title: {
+      control: "text",
+      description: "A bold lead line above the message",
+    },
     headingLevel: {
       control: "select",
       options: [undefined, 2, 3, 4, 5, 6],
-      description: "Promotes the title to a heading — leave unset for banners",
+      description:
+        "Renders the title as a heading at this level; leave it unset for most alerts",
     },
     variant: {
       control: "select",
       options: [...PASSIVE_VARIANTS],
-      description: "How the banner is painted",
+      description:
+        "How strongly the alert is painted: a fill, a tint or a border",
     },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Which color family it speaks",
+      description: "The color family; the status tones also bring an icon",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Padding, text and icon size",
+      description: "The padding, gaps, text and icon size together",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Corner rounding",
+      description: "The corners, from none to full",
     },
     live: {
       control: "select",
       options: [...LIVE_LEVELS],
-      description: "How assertively a screen reader announces it on appearing",
+      description:
+        "How a screen reader announces the alert when it appears; danger alerts default to assertive",
     },
-    closeLabel: { control: "text" },
-    children: { control: "text" },
+    closeLabel: {
+      control: "text",
+      description: "The close button's accessible name",
+    },
+    children: { control: "text", description: "The message" },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof Alert>;
@@ -63,7 +72,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * A message about the thing beside it, not about the page — that is what separates an
+ * A message about the thing beside it, not about the page: that is what separates an
  * alert from a banner.
  */
 export const Default: Story = {
@@ -83,7 +92,7 @@ export const WithTitle: Story = {
 };
 
 /**
- * The title becomes a real heading only when asked — an ordinary banner leaves
+ * The title becomes a real heading only when asked, so an ordinary alert leaves
  * the page's heading outline alone.
  */
 export const TitleAsHeading: Story = {
@@ -96,7 +105,7 @@ export const TitleAsHeading: Story = {
   },
 };
 
-/** Confirmations and results — announced without interrupting. */
+/** Confirmations and results, announced without interrupting. */
 export const AnnouncedPolitely: Story = {
   args: { live: "polite", tone: "success", children: "Profile updated." },
   play: async ({ canvasElement }) => {
@@ -107,7 +116,7 @@ export const AnnouncedPolitely: Story = {
   },
 };
 
-/** Errors that must interrupt — use sparingly. */
+/** Errors that must interrupt. Use it sparingly. */
 export const AnnouncedAssertively: Story = {
   args: {
     live: "assertive",
@@ -175,7 +184,7 @@ export const WithoutIcon: Story = {
 
 /**
  * The full variant × tone matrix. Only the four semantic tones carry a default
- * icon — primary, secondary and neutral have no inherent meaning to signal.
+ * icon: primary, secondary and neutral have no meaning of their own to signal.
  */
 export const VariantsAndTones: Story = {
   render: (args) => (

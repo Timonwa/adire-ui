@@ -99,25 +99,58 @@ const meta = {
     radius: "md",
   },
   argTypes: {
-    photos: { control: false },
-    label: { control: "text", description: "Accessible name for the list" },
+    photos: { control: false, description: "The photos, in order" },
+    label: {
+      control: "text",
+      description: "The gallery region's accessible name",
+    },
     rowHeight: {
       control: "number",
-      description: "Target height for a row, in px",
+      description: "The height each row aims for, in pixels",
     },
     gap: {
       control: "inline-radio",
       options: [...GAPS],
+      description: "The space between photos",
     },
     radius: {
       control: "select",
       options: [...PHOTO_GRID_RADII],
+      description: "The corners of each photo",
     },
-    onPhotoClick: { control: false, description: "Makes each tile a button" },
-    renderOverlay: { control: false, description: "Your controls, per tile" },
-    loading: { control: "boolean" },
-    empty: { control: false, description: "Shown when there are no photos" },
-    breakpoints: { control: false },
+    onPhotoClick: {
+      control: false,
+      description:
+        "Makes each photo a button, called with its index when pressed",
+    },
+    renderOverlay: {
+      control: false,
+      description: "Your own controls over each photo",
+    },
+    loading: {
+      control: "boolean",
+      description: "Shows a skeleton in the same rows, for a first load",
+    },
+    busy: {
+      control: "boolean",
+      description: "Dims and blocks the photos while new ones load",
+    },
+    busyLabel: {
+      control: "text",
+      description: "Announced while busy",
+    },
+    empty: {
+      control: false,
+      description: "What shows when there are no photos",
+    },
+    breakpoints: {
+      control: false,
+      description: "The container widths to lay the rows out at on the server",
+    },
+    labels: {
+      control: false,
+      description: "The grid's words, to replace its English defaults",
+    },
   },
   parameters: { layout: "padded" },
   /* Text, not a viewer: the grid ships none, and a story implying otherwise would
@@ -195,7 +228,7 @@ export const Loading: Story = { args: { loading: true } };
 
 /**
  * Refetching, where `loading` is a first load. The photos stay where they are,
- * dimmed and inert — swapping a measured grid for bones and back is what makes
+ * dimmed and inert: swapping a measured grid for bones and back is what makes
  * an album jump on every filter.
  */
 export const Busy: Story = {

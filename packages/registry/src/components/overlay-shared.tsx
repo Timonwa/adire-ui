@@ -18,12 +18,17 @@ import {
 } from "react";
 import type { MouseEvent, MouseEventHandler, RefObject } from "react";
 
-/** Which edge of the anchor a panel prefers, before flipping to fit the viewport. */
+/**
+ * The edges of its trigger a panel can open from. `start` and `end` follow the reading
+ * direction, so they swap in right-to-left.
+ */
 export const ANCHOR_SIDES = ["top", "bottom", "start", "end"] as const;
+/** A value of `side`: the edge a panel prefers, before it flips to fit the viewport. */
 export type AnchorSide = (typeof ANCHOR_SIDES)[number];
 
-/** Where it sits along that edge. */
+/** Where a panel can sit along its edge, lined up with the trigger's start, center or end. */
 export const ANCHOR_ALIGNS = ["start", "center", "end"] as const;
+/** A value of `align`: where a panel sits along its edge of the trigger. */
 export type AnchorAlign = (typeof ANCHOR_ALIGNS)[number];
 
 /** The props an overlay reads from, or adds to, the trigger element it clones. */
@@ -32,8 +37,9 @@ export type OverlayTriggerProps = Record<string, unknown> & {
 };
 
 /**
- * A click handler for a cloned trigger that runs the trigger's own `onClick` first,
- * then the overlay's. A caller that calls `preventDefault()` keeps the overlay shut.
+ * Returns a click handler for a cloned trigger that runs `ownClick`, the trigger's own
+ * `onClick`, first, then `onTrigger`, the overlay's. When `ownClick` calls
+ * `preventDefault()`, `onTrigger` doesn't run, so the overlay stays as it was.
  */
 export function getComposedTriggerClick(
   ownClick: MouseEventHandler<HTMLElement> | undefined,
@@ -53,28 +59,49 @@ function getPlacementSide(side: AnchorSide, anchor: Element) {
   return (side === "start") !== isRightToLeft ? "left" : "right";
 }
 
+/** How `useAnchoredPanel` places a panel against its anchor. */
 export interface AnchoredPanelOptions {
+  /** Whether the panel is shown. It's placed, and put in the top layer, only while `true`. */
   open: boolean;
+  /**
+   * The edge of the anchor the panel opens from. It flips to the opposite edge when there's no room.
+   * @default "bottom"
+   */
   side?: AnchorSide;
+  /**
+   * Where the panel sits along that edge.
+   * @default "start"
+   */
   align?: AnchorAlign;
-  /** Distance from the anchor, in pixels. */
+  /**
+   * The space between the anchor and the panel, in pixels.
+   * @default 6
+   */
   gap?: number;
-  /** Caps the panel to what is on screen and matches the anchor's width. */
+  /**
+   * The tallest the panel may get, as a CSS length such as `"16rem"`. The panel never
+   * grows past the space left on screen either way.
+   */
   maxHeight?: string;
+  /**
+   * Makes the panel at least as wide as the anchor, as a select's list is.
+   * @default false
+   */
   matchAnchorWidth?: boolean;
-  /** Keeps the panel from being clipped by, or overlapping, the viewport edge. */
+  /**
+   * The space, in pixels, the panel keeps from each edge of the viewport.
+   * @default 8
+   */
   padding?: number;
 }
 
 /**
- * Positions a panel against an anchor and keeps it there: flipped to the other side
- * when there is no room, shifted along when it would leave the screen, and capped to
- * the height that is left. `autoUpdate` re-runs it while anything scrolls or resizes,
- * so a panel never drifts away from the control that opened it.
+ * Places the element in `panelRef` against the one in `anchorRef` while `open` is true,
+ * flipped to the other side when there's no room, shifted to stay on screen and capped
+ * to the height left. It follows the anchor as the page scrolls or resizes.
  *
- * The panel is expected to be a `popover`, which is what puts it in the top layer —
- * that, and not a z-index, is what stops a scroll box or an `overflow: hidden`
- * ancestor from clipping it.
+ * Give the panel `popover="manual"`: the hook shows it in the top layer, where a scroll
+ * box or an `overflow: hidden` ancestor can't clip it, and hides it when `open` turns false.
  */
 export function useAnchoredPanel<
   Anchor extends HTMLElement,
@@ -220,10 +247,10 @@ function pushEscapeLayer(onEscape: () => void, order: number) {
 }
 
 /**
- * Calls `onEscape` when Escape is pressed while this layer is the newest one open.
- * With several layers open, each press closes only the innermost. Modal overlays
- * don't need it: a `<dialog>` handles Escape itself, and a layer inside one claims
- * the key so the dialog stays open.
+ * Calls `onEscape` when Escape is pressed while `enabled` is true and this layer is the
+ * newest one open, so each press closes only the innermost layer. It claims the key, so a
+ * `<dialog>` around the layer stays open, and skips a press already handled or one canceling an
+ * IME composition. A modal `<dialog>` handles Escape itself and doesn't need it.
  */
 export function useEscapeKey(enabled: boolean, onEscape: () => void) {
   const handleEscape = useEffectEvent(onEscape);
@@ -238,10 +265,10 @@ export function useEscapeKey(enabled: boolean, onEscape: () => void) {
 }
 
 /**
- * Closes a non-modal panel when a press or keyboard focus lands outside it, or on
- * Escape. Focus counts so that tabbing out never leaves a panel open behind the
- * reader. Modal overlays need none of this: `<dialog>` opened with `showModal()`
- * swallows outside clicks and handles Escape itself.
+ * Calls `onDismiss` while `open` is true when a press or keyboard focus lands outside every
+ * element in `insideRefs`, or on Escape through `useEscapeKey`. Include the trigger in
+ * `insideRefs`, so a press on it toggles the panel rather than closing and reopening it.
+ * A modal `<dialog>` blocks outside presses and handles Escape itself, so it doesn't need it.
  */
 export function useDismiss(
   open: boolean,
@@ -273,15 +300,16 @@ export function useDismiss(
   }, [open]);
 }
 
+/** What `useReturnFocus` needs besides `open`. */
 export interface ReturnFocusOptions {
-  /** The panel, so focus left inside it when it closes counts as lost. */
+  /** The panel, so focus left inside it when it closes counts as lost and goes back to the opener. */
   containerRef?: RefObject<HTMLElement | null>;
 }
 
 /**
- * Puts focus back on whatever opened a non-modal panel when it closes. Only when
- * focus was lost — left on the page body or inside the closed panel: if the reader
- * closed it by clicking or tabbing somewhere else, focus stays there.
+ * When `open` turns false, puts focus back on the element that had it when `open` turned
+ * true, but only when focus was lost: left on the page body or inside `containerRef`. If
+ * the reader closed the panel by clicking or tabbing somewhere else, focus stays there.
  */
 export function useReturnFocus(
   open: boolean,

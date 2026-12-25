@@ -3,25 +3,26 @@
   "components": [
     {
       "name": "AvatarGroup",
-      "description": "Overlapping row of faces with a count for the rest. A real list, so a screen reader announces every name it shows and how many it did not — the overlap is decoration and must not cost anyone the names. The ring around each face is the group's job, not the avatar's: it only exists to cut the one behind it.",
+      "description": "A row of overlapping faces, with a count for anyone not shown. It renders a list, so a screen reader reads every name it shows and the count in words.",
       "props": [
         {
           "name": "people",
           "type": "AvatarGroupPerson[]",
-          "required": true
+          "required": true,
+          "description": "The people to show, in order, each with a `name` and an optional `src` and `alt`"
         },
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Accessible name for the list"
+          "description": "The list's accessible name, such as \"Attendees\""
         },
         {
           "name": "maxVisible",
           "type": "number",
           "required": false,
           "default": "4",
-          "description": "Faces shown; anyone past this becomes the count"
+          "description": "How many faces to show. Anyone past it is counted in a circle after the last face"
         },
         {
           "name": "size",
@@ -37,7 +38,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Face diameter; the overlap follows it"
+          "description": "Each face's diameter, the count's size and the overlap together"
         },
         {
           "name": "radius",
@@ -54,7 +55,8 @@
             "full"
           ],
           "required": false,
-          "default": "\"full\""
+          "default": "\"full\"",
+          "description": "The corners of each face and the count, from `none` to `full`"
         },
         {
           "name": "tone",
@@ -71,21 +73,21 @@
           ],
           "required": false,
           "default": "\"auto\"",
-          "description": "Initials color; auto derives it from the name"
+          "description": "The color behind initials. `auto` picks one from each name"
         },
         {
           "name": "remainingLabel",
           "type": "(count: number) => string",
           "required": false,
-          "default": "defaultRemainingLabel",
-          "description": "Wording for the count of people not shown — read aloud in place of \"+3\"."
+          "default": "(count) => `${count} more`",
+          "description": "Returns the words a screen reader hears for the count, in place of the visible \"+3\""
         },
         {
           "name": "ringClassName",
           "type": "string",
           "required": false,
           "default": "\"ring-bg\"",
-          "description": "Ring color — match the surface the group sits on"
+          "description": "The ring color around each face. Match it to the surface the group sits on"
         }
       ],
       "passesThrough": [
@@ -121,7 +123,7 @@
     {
       "name": "OnACard",
       "kind": "example",
-      "description": "On a card the ring has to match that surface, not the page — otherwise the cut-out is a visible halo in the wrong color.",
+      "description": "On a card the ring has to match that surface, not the page. Otherwise the cut-out is a visible halo in the wrong color.",
       "code": "{\n  args: { ringClassName: \"ring-card-bg\" },\n  render: (args) => (\n    <Card size=\"lg\">\n      <CardTitle headingLevel={3}>Saturday workshop</CardTitle>\n      <CardDescription>Six places taken, two left.</CardDescription>\n      <AvatarGroup {...args} />\n    </Card>\n  ),\n}"
     },
     {
@@ -145,7 +147,7 @@
     {
       "name": "NamesAreAnnounced",
       "kind": "behavior",
-      "description": "Every visible name is announced — the overlap is decoration, not a cost."
+      "description": "Every visible name is announced: the overlap is decoration, not a cost."
     },
     {
       "name": "RemainingCountIsLabeled",

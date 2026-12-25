@@ -58,16 +58,25 @@ const COPIED_ICON = (
 
 const COPIED_RESET_MS = 2000;
 
+/** ErrorState's props: the shared panel props, plus the icon, retry button and details. */
 export interface ErrorStateProps extends StatePanelProps {
-  /** Icon inside the badge, or false for no badge at all. */
+  /**
+   * The icon inside the badge above the title, or `false` for no badge. Pass `media`
+   * instead for an illustration that shouldn't sit in a badge.
+   * @default A warning triangle
+   */
   icon?: ReactNode | false;
-  /** Shows a retry button before any other actions. */
+  /** Shows a retry button before any other actions, and runs when it's pressed. */
   onRetry?: () => void;
+  /** The retry button's text. */
   retryLabel?: string;
-  /** Technical detail, hidden behind a native disclosure — never shown by default. */
+  /** Technical detail, such as a stack trace or request id, in a closed disclosure under the description. Text gets a copy button. */
   details?: ReactNode;
+  /** The disclosure's summary text, and the accessible name of the box holding the details. */
   detailsLabel?: string;
+  /** The copy button's accessible name. */
   copyLabel?: string;
+  /** The copy button's accessible name after a copy, which is also announced. */
   copiedLabel?: string;
 }
 
@@ -83,21 +92,12 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
   }
 }
 
+/* Pressing Retry usually replaces this panel, and the focused button with it. Put focus
+   on what renders next (its heading with `tabIndex={-1}`, or its first control), so a
+   keyboard user isn't sent back to the top of the page. */
 /**
- * Stands in for content that failed to load. It is the fallback you render from
- * an error boundary, not the boundary itself: Next.js already generates one per
- * route segment in `error.tsx` (pass its `reset` as `onRetry`), and elsewhere
- * `react-error-boundary` is the ecosystem default. Catching belongs to the app;
- * how the failure looks and reads belongs here.
- *
- * Ships generic wording, so <ErrorState /> alone is already usable; say what failed
- * and what to do next when you know. `details` is for the stack or request id —
- * kept behind a disclosure so it helps a bug report without shouting at everyone,
- * and copyable in one click when it is text, since it is written to be passed on.
- *
- * Pressing Retry usually replaces this panel, and the focused button with it. Put focus
- * on what renders next (its heading with `tabIndex={-1}`, or its first control), so a
- * keyboard user isn't sent back to the top of the page.
+ * Stands in for content that failed to load, with a retry button and technical details
+ * on request. Render it as your error boundary's fallback; catching the error is your app's.
  */
 export function ErrorState({
   icon,
@@ -142,6 +142,7 @@ export function ErrorState({
 
   return (
     <StatePanel
+      /* The panel, built on StatePanel, with its parts as `state-panel-*` slots. */
       data-slot="error-state"
       size={size}
       title={title}
@@ -171,6 +172,7 @@ export function ErrorState({
     >
       {details && (
         <details
+          /* The disclosure holding `details`, closed until the reader opens it. */
           data-slot="error-state-details"
           className="group w-full max-w-[46ch] text-start"
         >
@@ -201,6 +203,7 @@ export function ErrorState({
           <div className="relative mt-2">
             {/* A named stop, so a long stack scrolls by keyboard too (2.1.1). */}
             <pre
+              /* The scrolling box with the details' text. */
               data-slot="error-state-details-text"
               role="region"
               aria-label={detailsLabel}

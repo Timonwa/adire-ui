@@ -9,22 +9,27 @@ import {
 } from "@/lib/utils/scales";
 import { LiveText } from "@/ui/components/live-shared";
 
+/** The size steps a panel takes, from `xs` to `3xl`: its padding, gaps and text size together. */
 export type StateSize = Size;
 
-/** How the panel is drawn: nothing, a box, or a box waiting to be filled. */
+/** How the panel is drawn: `plain` with no box, `outline` with a border, or `dashed` for a region waiting to be filled. */
 export const STATE_VARIANTS = ["plain", "outline", "dashed"] as const;
+/** The `variant` prop's type: whether the panel draws a box, and which kind. */
 export type StateVariant = (typeof STATE_VARIANTS)[number];
 
+/** The corner steps a panel takes, from `none` to `full`, applied to the `outline` and `dashed` boxes. */
 export type StateRadius = Radius;
 
-/** The heading levels a panel title may take; h1 only when the panel is the page, as an error page is. */
+/** The heading levels a panel title can take. Use 1 only when the panel is the whole page, as an error page is. */
 export const STATE_HEADING_LEVELS = [1, 2, 3, 4, 5, 6] as const;
+/** The `headingLevel` prop's type: the level the title takes as a heading. */
 export type StateHeadingLevel = (typeof STATE_HEADING_LEVELS)[number];
-/** How assertively a screen reader interrupts when the panel appears. */
+/** How a screen reader announces the panel when it appears: `off`, `polite` or `assertive`. */
 export type StateLive = Live;
 
 /* Two gaps, not one: `gap` separates the media, the words and the actions, while
    `textGap` keeps the title and description reading as one paragraph. */
+/** The classes for each size step: the padding, the gap between parts, the gap between title and description, and both text sizes. */
 export const STATE_SIZES: Record<
   StateSize,
   { box: string; gap: string; textGap: string; title: string; body: string }
@@ -86,35 +91,48 @@ const VARIANTS: Record<StateVariant, string> = {
   dashed: "border border-dashed border-border",
 };
 
+/** The props EmptyState, LoadingState and ErrorState share, on top of the `<div>`'s own. */
 export interface StatePanelProps extends Omit<ComponentProps<"div">, "title"> {
-  /** Icon, spinner or illustration above the title. Size it to the panel's size. */
+  /** An icon, spinner or illustration above the title, in place of the component's own. Size it to match `size`. */
   media?: ReactNode;
+  /** The panel's lead line, rendered as a paragraph unless `headingLevel` makes it a heading. */
   title?: ReactNode;
   /**
-   * Promotes the title into a real heading, putting it in the outline a screen
-   * reader navigates by. Set it when the panel is the page or the section and
-   * nothing else heads it; leave it unset inside a section that already has a
-   * heading, or every empty list adds another entry to that outline.
+   * Renders the title as a heading at this level, so it joins the outline screen reader
+   * users move through. Set it only when nothing else heads the region the panel fills.
    */
   headingLevel?: StateHeadingLevel;
+  /** The sentence under the title. Pass `null` to show the title alone. */
   description?: ReactNode;
-  /** Buttons or links under the description. */
+  /** Buttons or links under the description, outside the announced region. */
   actions?: ReactNode;
+  /**
+   * The padding, gaps and text size together.
+   * @default "md"
+   */
   size?: StateSize;
+  /**
+   * Whether the panel draws a box around itself.
+   * @default "plain"
+   */
   variant?: StateVariant;
+  /**
+   * The box's corners, for the `outline` and `dashed` variants.
+   * @default "lg"
+   */
   radius?: StateRadius;
   /**
-   * Announcement behavior. Keep "off" when the panel is already on the page at
-   * load — a live region there announces nothing. Use "polite" when it replaces
-   * content after a fetch, "assertive" only when it interrupts a task.
+   * How a screen reader announces the title and description when the panel appears. Keep
+   * `off` for a panel on the page at load, use `polite` when it replaces content, and
+   * `assertive` only when it interrupts a task.
+   * @default "off"
    */
   live?: StateLive;
 }
 
 /**
- * The shape EmptyState, LoadingState and ErrorState share: media, title,
- * description and actions in one stack. Reach for one of those instead — this is
- * the seam that keeps the three from drifting apart.
+ * The panel EmptyState, LoadingState and ErrorState are built on: media, title, description
+ * and actions in one centered stack. Use one of those three; this keeps them alike.
  */
 export function StatePanel({
   media,
@@ -138,6 +156,7 @@ export function StatePanel({
     <>
       {title && (
         <Title
+          /* The title, a paragraph or a heading at `headingLevel`. */
           data-slot="state-panel-title"
           className={cn("font-semibold text-heading", sizes.title)}
         >
@@ -145,9 +164,10 @@ export function StatePanel({
         </Title>
       )}
       {description && (
-        /* Capped for readability — a centered line running the full width
+        /* Capped for readability: a centered line running the full width
            of a table or grid is hard to track back to. */
         <p
+          /* The description under the title. */
           data-slot="state-panel-description"
           className={cn("max-w-[46ch] text-muted", sizes.body)}
         >
@@ -159,6 +179,7 @@ export function StatePanel({
 
   return (
     <div
+      /* The panel: media, words and actions in one centered stack. */
       data-slot="state-panel"
       className={cn(
         "flex flex-col",
@@ -179,6 +200,7 @@ export function StatePanel({
           them in after the region mounts, so screen readers hear them (4.1.3). */}
       {hasWords && (
         <div
+          /* The title and description, and the live region when `live` is set. */
           data-slot="state-panel-text"
           role={LIVE_ROLES[live]}
           className={cn("flex flex-col items-center", sizes.textGap)}
@@ -189,6 +211,7 @@ export function StatePanel({
       {children}
       {actions && (
         <div
+          /* The row of buttons or links from `actions`. */
           data-slot="state-panel-actions"
           className="flex flex-wrap items-center justify-center gap-2"
         >

@@ -30,17 +30,18 @@ import {
   type Size,
 } from "@/lib/utils/scales";
 
+/** A value of `size`: the items' padding, the text size and the panel's width together, from `xs` to `3xl`. */
 export type MenuSize = Size;
 
-/* The rounding steps a menu panel accepts. `satisfies` checks each one is a real
-   radius. */
+/** The corner steps a menu accepts: `none`, then `sm` to `xl`. A menu is a small surface, so it stops short of round. */
 export const MENU_RADII = [
   "none",
   "sm",
   "md",
   "lg",
   "xl",
-] as const satisfies readonly Radius[];
+] as const satisfies readonly Radius[]; // `satisfies` checks each one is a real radius.
+/** A value of `radius`: the panel's corners, `none` or `sm` to `xl`. */
 export type MenuRadius = (typeof MENU_RADII)[number];
 
 const SIZES: Record<
@@ -85,6 +86,7 @@ const SIZES: Record<
 };
 
 /* Three by default. To add one, name it here and give it a class below. */
+/** A value of an action's `tone`: the color of its text, for what the action does. */
 export type MenuActionTone = "neutral" | "danger" | "success";
 
 const ACTION_TONES: Record<MenuActionTone, string> = {
@@ -93,37 +95,59 @@ const ACTION_TONES: Record<MenuActionTone, string> = {
   success: "text-success-text",
 };
 
+/** One item in a menu: an action it runs, or a page it opens with `href`. */
 export interface MenuAction {
+  /** A unique id for the item, used as its React key. */
   id: string;
+  /** The item's text, which is also its accessible name and what typing a letter matches. */
   label: ReactNode;
-  /** Leading icon, sized in em so it tracks the label. */
+  /** An icon before the label. Size it in `em` so it follows the text, and give it `aria-hidden`. */
   icon?: ReactNode;
-  /** Keyboard shortcut to show at the end — display only; you still bind it. */
+  /** A keyboard shortcut shown at the end of the item, hidden from screen readers. Menu only shows it: bind the keys yourself. */
   shortcut?: string;
+  /** Keeps the item in the menu and in arrow-key order, but stops it running, so a reader still learns it exists. */
   disabled?: boolean;
-  /** Colors the item for what it does: `neutral` unless set, `danger` for a destructive action, `success` for a confirming one, and any tone the app has added to `MenuActionTone`. The tone reinforces the label, never replaces it, so the label must say what the action does. */
+  /**
+   * Colors the item for what it does: `danger` for a destructive action, `success` for a confirming one,
+   * and any tone the app has added to `MenuActionTone`. The tone reinforces the label, never replaces it,
+   * so the label must say what the action does.
+   * @default "neutral"
+   */
   tone?: MenuActionTone;
-  /** A rule above this item, for grouping without a heading. */
+  /** Draws a rule above this item, to set it apart from the items before it without a heading. */
   separatorBefore?: boolean;
   /** A visible heading for a group: adjacent items with the same `groupLabel` form one named group under it. */
   groupLabel?: string;
+  /** Runs when the reader chooses the item, then the menu closes. An item with `href` follows its link instead. */
   onSelect?: () => void;
-  /** Makes it a link instead of a button — for an action that is a navigation. */
+  /** Renders the item as a link to this address, for an action that opens a page. */
   href?: string;
 }
 
+/** Menu's props. */
 export interface MenuProps {
-  /** The control that opens it, rendered as given and wired for you. */
+  /**
+   * The control that opens it, such as a Button. Menu renders it as given and adds
+   * `aria-haspopup`, `aria-expanded`, `aria-controls` and a click that toggles the menu; its own `onClick` still runs first.
+   */
   trigger: ReactNode;
+  /** The items, in order. Each is an action to run or a page to open. */
   actions: MenuAction[];
+  /** Whether the menu is open. Keep it in your state and update it from `onOpenChange`. */
   open: boolean;
+  /** Called with the new open state when the trigger is clicked, or with `false` when an item runs or the menu is dismissed. */
   onOpenChange: (open: boolean) => void;
-  /** Names the menu — what this set of actions is for. */
+  /** The menu's accessible name: what this set of actions is for, such as "Pattern actions". */
   label: string;
+  /** The edge of the trigger the menu opens from. It flips to the opposite edge when there's no room. */
   side?: AnchorSide;
+  /** Where the menu sits along that edge: lined up with the trigger's start, center or end. */
   align?: AnchorAlign;
+  /** Sets the items' padding, the text size and the panel's width together. */
   size?: MenuSize;
+  /** Rounds the panel's corners. The items' own corners follow, square at `none`. */
   radius?: MenuRadius;
+  /** Classes for the menu panel, merged after Menu's own. */
   className?: string;
 }
 
@@ -165,7 +189,7 @@ function getNodeText(node: ReactNode): string {
  * A list of actions, anchored to what opened it. Implements the ARIA menu pattern:
  * focus moves onto each item as you arrow through it.
  *
- * Use `Select` instead to choose a value — that pattern keeps focus on the trigger
+ * Use `Select` instead to choose a value: that pattern keeps focus on the trigger
  * and reports a selection, where this one runs an action and closes.
  *
  * Arrow keys move, Home and End jump, typing jumps to a label, Enter and Space run
@@ -300,6 +324,7 @@ export function Menu({
 
   const renderItem = (action: MenuAction, index: number) => {
     const shared = {
+      /* One item, a button or a link. */
       "data-slot": "menu-item",
       role: "menuitem",
       /* Roving tabindex: one stop for the menu, arrows for the rest. */
@@ -325,12 +350,17 @@ export function Menu({
     const body = (
       <>
         {action.icon}
-        <span data-slot="menu-item-label" className="flex-1 truncate">
+        <span
+          /* The item's label. */
+          data-slot="menu-item-label"
+          className="flex-1 truncate"
+        >
           {action.label}
         </span>
         {action.shortcut && (
           <span
             aria-hidden="true"
+            /* The shortcut at the item's end. */
             data-slot="menu-item-shortcut"
             className="ps-3 text-subtle text-xs"
           >
@@ -365,7 +395,12 @@ export function Menu({
     <>
       {/* The popup state and the click go on the trigger itself: assistive tech reads
 			    the state from the button, and its own Enter and Space click it. */}
-      <span ref={anchorRef} data-slot="menu-trigger" className="inline-flex">
+      <span
+        ref={anchorRef}
+        /* The wrapper around the trigger, which the menu is placed against. */
+        data-slot="menu-trigger"
+        className="inline-flex"
+      >
         {isValidElement<OverlayTriggerProps>(trigger)
           ? cloneElement(trigger, {
               "aria-haspopup": "menu",
@@ -382,6 +417,7 @@ export function Menu({
         ref={panelRef}
         popover="manual"
         id={menuId}
+        /* The menu panel, in the top layer. */
         data-slot="menu"
         role="menu"
         aria-label={label}
@@ -401,6 +437,7 @@ export function Menu({
           const separator = first?.separatorBefore && (
             <div
               role="separator"
+              /* The rule above an item with `separatorBefore`. */
               data-slot="menu-separator"
               className="my-1 h-px bg-border"
             />
@@ -423,10 +460,12 @@ export function Menu({
               <div
                 role="group"
                 aria-labelledby={headingId}
+                /* A group of items that share a `groupLabel`. */
                 data-slot="menu-group"
               >
                 <div
                   id={headingId}
+                  /* The group's heading, which names it. */
                   data-slot="menu-group-label"
                   className={cn(
                     "font-semibold text-[0.8em] text-subtle uppercase tracking-[0.08em]",

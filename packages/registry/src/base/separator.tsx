@@ -1,23 +1,27 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
+/** A value of `orientation`: a line across the width, or one down the height of a row. */
 export type SeparatorOrientation = "horizontal" | "vertical";
 
+/** Separator's props, plus a `<div>`'s attributes. */
 export interface SeparatorProps extends ComponentProps<"div"> {
+  /** Whether the line runs across, between stacked content, or down, between items in a row. */
   orientation?: SeparatorOrientation;
   /**
-   * Purely visual — hidden from screen readers (the default). Ignored when
-   * `label` is set, since hiding a labeled divider would hide visible text.
+   * Hides the line from screen readers. Set `false` to announce it as a separator. Ignored
+   * with `label`, since the label is text the reader sees.
+   * @default true
    */
   decorative?: boolean;
-  /** Centered text with a line each side — the "OR" divider. Horizontal only. */
+  /** Text centered on the line, such as "or", which also names the separator. Horizontal only. */
   label?: ReactNode;
 }
 
 /* forced-colors drops background colors, which would erase the line itself. */
 const LINE = "bg-border forced-colors:bg-[CanvasText]";
 
-/** Token-colored dividing line — horizontal, vertical, or labeled. */
+/** A line in your theme's border color that divides content, across or down, with optional text in the middle. */
 export function Separator({
   orientation = "horizontal",
   decorative,
@@ -44,6 +48,7 @@ export function Separator({
   if (isLabeled) {
     return (
       <div
+        /* The separator: the line, or the row holding the label and its two lines. */
         data-slot="separator"
         className={cn("flex items-center gap-3", className)}
         {...a11y}
@@ -52,6 +57,7 @@ export function Separator({
         <span className={cn("h-px flex-1", LINE)} />
         <span
           id={labelId}
+          /* The text in the middle of the line, with `label`. */
           data-slot="separator-label"
           className="shrink-0 text-sm text-subtle"
         >
@@ -64,6 +70,7 @@ export function Separator({
 
   return (
     <div
+      /* The separator: the line, or the row holding the label and its two lines. */
       data-slot="separator"
       className={cn(
         "shrink-0",

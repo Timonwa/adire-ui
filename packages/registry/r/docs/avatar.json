@@ -3,32 +3,32 @@
   "components": [
     {
       "name": "Avatar",
-      "description": "Identity fallback ladder: image → initials → generic silhouette. A failed image falls back to initials automatically instead of a broken-image glyph.",
+      "description": "Shows a person's photo, or their initials when there's no photo or it fails to load, or a silhouette when there's no name either.",
       "props": [
         {
           "name": "src",
           "type": "string | null",
           "required": false,
-          "description": "Image URL — wins over initials"
+          "description": "The photo's URL, shown in place of the initials unless it fails to load"
         },
         {
           "name": "name",
           "type": "string",
           "required": false,
-          "description": "Drives initials, auto tone, and alt text"
+          "description": "The person's name, which gives the initials, the `auto` color and the default `alt`"
         },
         {
           "name": "alt",
           "type": "string",
           "required": false,
-          "description": "Image alt; defaults to the name"
+          "description": "The photo's alt text and the accessible name, defaulting to `name`; `\"\"` hides the avatar from screen readers"
         },
         {
           "name": "fallbackLabel",
           "type": "string",
           "required": false,
           "default": "\"Avatar\"",
-          "description": "Accessible name with neither a name nor an alt"
+          "description": "The accessible name when there's neither `name` nor `alt`, such as for the silhouette"
         },
         {
           "name": "size",
@@ -44,7 +44,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Diameter and initials text size"
+          "description": "The diameter and the initials' text size together"
         },
         {
           "name": "radius",
@@ -62,7 +62,7 @@
           ],
           "required": false,
           "default": "\"full\"",
-          "description": "Corner rounding"
+          "description": "The corners, from `none` to `full`"
         },
         {
           "name": "tone",
@@ -79,13 +79,14 @@
           ],
           "required": false,
           "default": "\"auto\"",
-          "description": "Initials-chip color; auto derives a stable tone from the name"
+          "description": "The color behind the initials; `auto` picks one from `name`, so a person keeps the same color"
         },
         {
           "name": "imageAs",
           "type": "ElementType",
           "required": false,
-          "description": "Overrides the ImageProvider's image component for this avatar's picture."
+          "default": "The ImageProvider's component, or \"img\"",
+          "description": "The image component for this avatar's photo, in place of the one an `ImageProvider` sets."
         }
       ],
       "passesThrough": [
@@ -144,7 +145,7 @@
     {
       "name": "Decorative",
       "kind": "behavior",
-      "description": "alt=\"\" marks it decorative — hidden from assistive tech, not unnamed."
+      "description": "`alt=\"\"` marks it decorative, so it is hidden from assistive tech rather than left unnamed."
     },
     {
       "name": "RendersThroughTheProvider",

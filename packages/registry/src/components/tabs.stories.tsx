@@ -56,45 +56,61 @@ const meta = {
     fullWidth: false,
   },
   argTypes: {
-    items: { control: "object" },
+    items: {
+      control: "object",
+      description:
+        "The tabs, in order, each with a `value`, a `label` and its panel's `content`",
+    },
     label: {
       control: "text",
-      description: "Accessible name for the tab list",
+      description:
+        "The tab list's accessible name, saying what the tabs switch between",
     },
-    defaultValue: { control: "text", description: "Uncontrolled starting tab" },
+    defaultValue: {
+      control: "text",
+      description:
+        "The `value` of the tab selected first, when you don't control the selection",
+    },
     value: {
       control: false,
-      description: "Controlled — pair with onValueChange",
+      description:
+        "The selected tab's `value`, to control the selection. Pair it with `onValueChange`",
     },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Color of the selected tab and its indicator",
+      description: "The color of the underline on the selected tab",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Tab padding and text size",
+      description: "Each tab's padding, text size and icon size together",
     },
     orientation: {
       control: "inline-radio",
       options: ["horizontal", "vertical"],
-      description: "Which edge carries the indicator, and which arrows move",
+      description:
+        "Lays the tabs out in a row, or in a column, which also sets the arrow keys that move between them",
     },
     activation: {
       control: "inline-radio",
       options: ["automatic", "manual"],
-      description: "Whether arrow keys select, or only move focus",
+      description:
+        "Whether the arrow keys select the tab they reach, or only move focus",
     },
-    fullWidth: { control: "boolean" },
+    fullWidth: {
+      control: "boolean",
+      description: "Spreads horizontal tabs evenly across the full width",
+    },
     listClassName: {
       control: "text",
       description:
-        "Classes for the tab list — pin it, or space it from the panels",
+        "Classes for the tab list, such as `sticky top-0` to keep it in view",
     },
     actions: {
       control: false,
-      description: "Controls at the end of the tab row (horizontal only)",
+      description:
+        "Controls at the end of the tab row, outside the tab list. Horizontal tabs only",
     },
   },
   parameters: { layout: "padded" },
@@ -134,7 +150,7 @@ export const Default: Story = {
   },
 };
 
-/** "manual" moves focus without selecting — for panels too costly to render on a keystroke. */
+/** `manual` moves focus without selecting, for panels too slow to render on every keystroke. */
 export const ManualActivation: Story = {
   args: { activation: "manual" },
   play: async ({ canvasElement }) => {

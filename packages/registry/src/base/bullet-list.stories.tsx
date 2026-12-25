@@ -14,12 +14,14 @@ const meta = {
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Dot color for the whole list; items can override per line",
+      description:
+        "The dots' color for the whole list; a `BulletListItem` can set its own",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Text size, dot size, and rhythm",
+      description:
+        "The text size, the dot size and the space between items together",
     },
   },
   render: (args) => (
@@ -65,7 +67,7 @@ export const Tones: Story = {
   ),
 };
 
-/** Per-item overrides — a pros/cons list from one component. */
+/** A tone on each item, for a list of pros and cons in one component. */
 export const MixedTones: Story = {
   render: (args) => (
     <BulletList {...args}>

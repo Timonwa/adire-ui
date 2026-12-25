@@ -4,6 +4,7 @@ import { useEffect, useState, type ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { Size } from "@/lib/utils/scales";
 
+/** A value of `tone`: the spinner's color, or `auto` to take the surrounding text color. */
 export type SpinnerTone =
   | "auto"
   | "primary"
@@ -13,6 +14,7 @@ export type SpinnerTone =
   | "warning"
   | "danger"
   | "info";
+/** A value of `size`: the spinner's diameter, from `xs` to `3xl`. */
 export type SpinnerSize = Size;
 
 /* Local: a spinner is a stroke, so its tone is a text color, and it adds `auto`
@@ -38,17 +40,20 @@ const SIZES: Record<SpinnerSize, string> = {
   "3xl": "size-12",
 };
 
+/** Props for `Spinner`: an `<svg>`'s own props, which reach the circle, plus the spinner's. */
 export interface SpinnerProps extends ComponentProps<"svg"> {
+  /** The spinner's color. `auto` takes the surrounding text color, for a spinner inside a button or a line of text. */
   tone?: SpinnerTone;
+  /** The spinner's diameter. */
   size?: SpinnerSize;
   /**
-   * Announce the wait ("Loading results") — renders role="status". Omit when
-   * embedded in a component that already announces (aria-busy on a button).
+   * Words a screen reader announces for the wait, such as "Loading results", in a
+   * `role="status"` region. Leave it out inside a component that already announces, such as a loading Button.
    */
   label?: string;
 }
 
-/** The one loading spinner — Button, IconButton, and Select all render this. */
+/** A spinning circle that shows something is loading. Button, IconButton and Select render it for their loading states. */
 export function Spinner({
   tone = "auto",
   size = "md",
@@ -63,6 +68,7 @@ export function Spinner({
 
   const circle = (
     <svg
+      /* The spinning circle. */
       data-slot="spinner"
       viewBox="0 0 24 24"
       fill="none"

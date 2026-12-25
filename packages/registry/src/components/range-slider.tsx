@@ -24,9 +24,11 @@ import {
   type Tone,
 } from "@/lib/utils/scales";
 
+/** A value of `size`: the track height, thumb size, legend and fields together. */
 export type RangeSliderSize = Size;
+/** A value of `tone`: the color of the span between the thumbs, and the thumbs' rings. */
 export type RangeSliderTone = Tone;
-/** `[low, high]`, both inside `min`..`max`. */
+/** The selected range as `[low, high]`, both between `min` and `max`, with `low` never above `high`. */
 export type RangeSliderValue = [number, number];
 
 /* The track and thumb sizes come from SLIDER_SIZES, shared with Slider. */
@@ -54,7 +56,7 @@ const THUMB_TONES: Record<Tone, string> = {
 
 type Handle = "low" | "high";
 
-/** The step when none is given: about a hundred stops across the span, never below one. */
+/** Returns `step` when given, or the default: about a hundred stops across the span, never below one. */
 export function resolveRangeStep(
   min: number,
   max: number,
@@ -63,7 +65,7 @@ export function resolveRangeStep(
   return step ?? Math.max(1, Math.round(Math.max(1, max - min) / 100));
 }
 
-/** An amount moved to the nearest step from `min` and kept inside the bounds. */
+/** Moves an amount to the nearest step counted from `min`, and keeps it between `min` and `max`. */
 export function snapRangeValue(
   amount: number,
   step: number,
@@ -76,9 +78,8 @@ export function snapRangeValue(
 }
 
 /**
- * How far a key moves a thumb: a step for the arrows, ten for the Page keys, null for
- * a key that is not a nudge. Left and Right follow the writing direction; Up and Down
- * never flip.
+ * How far a key moves a thumb: one step for the arrow keys, ten for Page Up and Page Down,
+ * and `null` for any other key. Left and Right follow the writing direction; Up and Down never flip.
  */
 export function resolveRangeKeyDelta(
   key: string,
@@ -103,9 +104,9 @@ const defaultFormatValue = (value: number) =>
 const defaultFormatFieldValue = (value: number) => String(value);
 
 /**
- * The default reading of a typed bound: digits, one decimal point and a leading minus
- * survive, separators and units are dropped, and text that is not a number yet — empty,
- * a lone sign — is null rather than zero, so the field can be emptied mid-edit.
+ * Reads a typed bound as a number, the default for `parseFieldValue`. It keeps digits, the
+ * decimal point and a minus sign, and drops separators and units. Text that isn't a number
+ * yet, such as an empty field or a lone minus, returns `null`, so the field can be emptied mid-edit.
  */
 export function parseRangeFieldValue(text: string): number | null {
   const cleaned = text.replace(/[^\d.-]/g, "");
@@ -114,41 +115,60 @@ export function parseRangeFieldValue(text: string): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+/** RangeSlider's props, with FieldGroup's `description`, `error` and `<fieldset>` attributes. */
 export interface RangeSliderProps extends Omit<
   FieldGroupProps,
   "legend" | "children" | "onChange" | "size" | "defaultValue"
 > {
-  /** Names the range and prefixes each thumb's accessible name ("Price minimum"). */
+  /** The group's legend, and the start of each thumb's accessible name, such as "Price minimum". */
   label: string;
+  /** The lowest value, at the start of the track. */
   min: number;
+  /** The highest value, at the end of the track. */
   max: number;
+  /** The selected range as `[low, high]`. RangeSlider is always controlled, so keep it in state. */
   value: RangeSliderValue;
+  /** Called with the new `[low, high]` when a thumb moves or a bound is typed. */
   onValueChange: (value: RangeSliderValue) => void;
-  /** Units per arrow key and snap point; about 1% of the span by default. */
+  /**
+   * How far one arrow key moves a thumb, and the steps values snap to.
+   * @default About 1% of the span, never below 1
+   */
   step?: number;
+  /** The track height, thumb size, legend and fields, from `xs` to `3xl`. */
   size?: RangeSliderSize;
+  /** The color of the span between the thumbs, and the thumbs' rings. */
   tone?: RangeSliderTone;
+  /** Disables the thumbs and the typed fields, and takes the thumbs out of the Tab order. */
   disabled?: boolean;
-  /** How a value reads — in the summary and to a screen reader. */
+  /**
+   * Formats a value in the summary above the track and for a screen reader, such as `"₦5,000"`.
+   * Without it, the number is written in US English, such as "1,200".
+   */
   formatValue?: (value: number) => string;
-  /** The typed field's text for a value, when it differs from the number itself (cents typed as dollars). */
+  /**
+   * The text a typed field shows for a value, when it differs from the number itself, such as
+   * an amount stored in kobo and typed in naira. Pair it with `parseFieldValue`.
+   */
   formatFieldValue?: (value: number) => string;
-  /** The value for the typed field's text; null while the text is not a number yet. */
+  /** Reads a typed field's text as a value, or `null` while the text isn't a number yet. */
   parseFieldValue?: (text: string) => number | null;
-  /** The typed bounds under the track; off for a compact filter row. */
+  /** Hides the typed fields under the track, for a compact filter row. */
   hideFields?: boolean;
+  /** The labels of the two typed fields, for translation. */
   fieldLabels?: { low: ReactNode; high: ReactNode };
-  /** Adornments inside each typed field — a currency sign, a unit. */
+  /** Content at the start of each typed field, such as a currency sign. */
   fieldStart?: ReactNode;
+  /** Content at the end of each typed field, such as a unit. */
   fieldEnd?: ReactNode;
-  /** Submits both bounds with a form under this name, low then high: `FormData.getAll(name)`. */
+  /** Submits both bounds with a form under this name, low then high, so `FormData.getAll(name)` reads them. */
   name?: string;
 }
 
 /**
- * Two thumbs on one track with the bounds typed beside them, inside a real fieldset.
- * The thumbs are custom because two native ranges cannot share a track; each still
- * carries the slider role, its bounds, and a value text a person would say.
+ * A low and a high value on one track, with two thumbs and a typed field for each, inside a
+ * `<fieldset>`. The thumbs are custom because two native ranges can't share a track; each
+ * still has the slider role, its bounds and a formatted value for screen readers.
  */
 export function RangeSlider({
   label,
@@ -269,6 +289,7 @@ export function RangeSlider({
     return (
       <span
         role="slider"
+        /* One of the two thumbs, with the slider role. */
         data-slot="range-slider-thumb"
         tabIndex={disabled ? -1 : 0}
         aria-label={`${label} ${handle === "low" ? "minimum" : "maximum"}`}
@@ -310,6 +331,7 @@ export function RangeSlider({
   return (
     <FieldGroup
       legend={label}
+      /* The `<fieldset>` holding the legend, summary, track and fields. */
       data-slot="range-slider"
       size={size}
       disabled={disabled}
@@ -320,6 +342,7 @@ export function RangeSlider({
         /* Numbers are weak in bidi: without a direction of its own, an RTL page reads
            the pair back to front. */
         dir="auto"
+        /* The selected range as text, above the track. */
         data-slot="range-slider-value"
         aria-live="off"
         className={cn(
@@ -342,6 +365,7 @@ export function RangeSlider({
         className="relative flex h-6 select-none items-center"
       >
         <div
+          /* The whole track, behind the fill. */
           data-slot="range-slider-track"
           /* Forced colors drops both fills, so the track keeps an edge and the
              span between the thumbs is painted Highlight. */
@@ -352,6 +376,7 @@ export function RangeSlider({
           )}
         />
         <div
+          /* The span of the track between the two thumbs. */
           data-slot="range-slider-fill"
           className={cn(
             "absolute rounded-full forced-colors:bg-[Highlight]",

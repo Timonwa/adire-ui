@@ -1,10 +1,11 @@
 /* Ported from @timonwa/app-utilities (number/), which the owner has reviewed: keep the
    two in step rather than letting this copy drift. */
 
+/** The range `clampNumber` holds a value inside. */
 export interface ClampNumberOptions {
-  /** Inclusive; `null` or unset leaves this side open. Swapped with a smaller `max`. */
+  /** The lowest value allowed, inclusive. `null` or unset leaves this side open, and a `min` above `max` is swapped with it. */
   min?: number | null;
-  /** Inclusive; `null` or unset leaves this side open. Swapped with a larger `min`. */
+  /** The highest value allowed, inclusive. `null` or unset leaves this side open, and a `max` below `min` is swapped with it. */
   max?: number | null;
 }
 
@@ -24,9 +25,9 @@ function readNumberRangeBounds(
 }
 
 /**
- * Clamps a number into an inclusive range. A missing bound leaves that side open, and
- * inverted bounds are swapped, since `{ min: 10, max: 0 }` names the same range. `NaN` as
- * the value or a bound gives `NaN`.
+ * Returns `value` held inside the inclusive range `options` sets. A missing bound leaves
+ * that side open, and inverted bounds are swapped, since `{ min: 10, max: 0 }` names the
+ * same range. `NaN` as the value or a bound gives `NaN`.
  *
  * @example clampNumber(15, { min: 0, max: 10 }) // 10
  */
@@ -40,9 +41,10 @@ export function clampNumber(
   return Math.min(Math.max(value, lower), upper);
 }
 
+/** Every `Intl.NumberFormat` option, such as `style`, `currency` and `maximumFractionDigits`, plus the locale to format for. */
 export interface FormatNumberWithLocaleOptions
   extends Intl.NumberFormatOptions {
-  /** Defaults to the runtime's; an invalid one falls back to it. */
+  /** The BCP 47 locale to format for, such as `"en-NG"`. Unset or invalid, the runtime's locale is used, which can differ between your server and the browser. */
   locale?: string;
 }
 
@@ -79,11 +81,11 @@ function createNumberFormat(
 }
 
 /**
- * Formats a number with a locale's separators, passing every other option to
- * `Intl.NumberFormat`. The locale defaults to the runtime's (pass one for server
- * rendering), and an invalid one falls back to it. A value that rounds to zero shows no
- * minus unless `signDisplay` says otherwise. Returns `""` for a missing or non-finite
- * value or options Intl rejects.
+ * Formats a number as text for a locale, passing every other option to
+ * `Intl.NumberFormat`. The locale defaults to the runtime's, so pass one when the server
+ * renders the text, and an invalid one falls back to it. A value that rounds to zero
+ * shows no minus unless `signDisplay` says otherwise. Returns `""` for a missing or
+ * non-finite value, or for options `Intl` rejects, such as an unknown currency.
  *
  * @example formatNumberWithLocale(1234567.89, { locale: "en-US" }) // "1,234,567.89"
  */
@@ -139,8 +141,11 @@ function roundHalfAwayFromZero(
 }
 
 /**
- * Adds two numbers as scaled integers so the sum is the exact decimal: 4.1 + 0.615 is
- * 4.715, where `+` gives 4.715000000000001.
+ * Adds two numbers as scaled integers, so the sum is the exact decimal: 4.1 + 0.615 is
+ * 4.715, where `+` gives 4.715000000000001. Pass a negative `b` to subtract. A
+ * non-finite input gives what `a + b` gives.
+ *
+ * @example addDecimals(0.1, 0.2) // 0.3
  */
 export function addDecimals(a: number, b: number): number {
   if (!Number.isFinite(a) || !Number.isFinite(b)) return a + b;
@@ -175,8 +180,13 @@ export function roundNumberToNearest(
   return shiftDecimalPoint(multiple * scaledStep, -places);
 }
 
+/** How `calculateNumberPercentage` rounds its result. */
 export interface CalculateNumberPercentageOptions {
-  /** Decimal places. Defaults to 2; a non-finite count gives `NaN`. */
+  /**
+   * How many decimal places to round the percentage to, half away from zero. A
+   * non-finite count gives `NaN`.
+   * @default 2
+   */
   decimals?: number;
 }
 

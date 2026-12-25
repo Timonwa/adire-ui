@@ -3,38 +3,38 @@
   "components": [
     {
       "name": "Input",
-      "description": "Text field with label, helper/error wiring, and start/end adornments. The base look comes from forms.css; error state also styles via aria-invalid, so form libraries that only set the attribute get the same treatment.",
+      "description": "A native `<input>` with its label, description, error and character count wired to it. The error look comes from `aria-invalid`, so a form library that sets only the attribute gets it too.",
       "props": [
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "Muted helper line under the field"
+          "description": "A hint under the field, read with it by screen readers"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "Error message — aria-invalid + danger styling"
+          "description": "An error message under the description, which sets `aria-invalid` and the danger border"
         },
         {
           "name": "start",
           "type": "ReactNode",
           "required": false,
-          "description": "Adornment at the reading start (icon, prefix); its text is read as part of the description."
+          "description": "An icon or a prefix such as `$`, inside the field at its start. A prefix's text is read with the field as part of its description."
         },
         {
           "name": "end",
           "type": "ReactNode",
           "required": false,
-          "description": "Adornment at the reading end (icon, suffix), read like `start`."
+          "description": "An icon or a suffix such as `.com`, inside the field at its end. A suffix's text is read with the field, as `start`'s is."
         },
         {
           "name": "showCount",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Counts what is typed against maxLength"
+          "description": "Shows how many characters the field holds, against `maxLength` when set"
         },
         {
           "name": "size",
@@ -50,30 +50,37 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Field height (matches the Button ladder)"
+          "description": "The height, padding and text size together, matching Button's heights"
         },
         {
           "name": "type",
           "type": "HTMLInputTypeAttribute",
           "required": false,
-          "description": "Any native input type"
+          "description": "The native input type, such as `email` or `number`"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Dims the field and takes it out of the Tab order"
         },
         {
           "name": "required",
           "type": "boolean",
           "required": false,
-          "description": "Adds the * marker and native required"
+          "description": "Sets the native `required` attribute and shows an asterisk after the label"
         },
         {
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "Visible label; omit + aria-label for bare fields"
+          "description": "The visible label above the field. Leave it out and pass `aria-label` for a field with no visible label"
         },
         {
           "name": "aria-label",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "The field's accessible name when it has no visible label, such as a search field with an icon."
         }
       ],
       "passesThrough": [
@@ -85,7 +92,7 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Label, control and message in one field, wired together — nothing to connect by hand.",
+      "description": "Label, control and message in one field, wired together, with nothing to connect by hand.",
       "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"textbox\", { name: \"Email\" });\n    await userEvent.type(field, \"ada@lovelace.dev\");\n    await expect(field).toHaveValue(\"ada@lovelace.dev\");\n    await expect(args.onChange).toHaveBeenCalled();\n  },\n}"
     },
     {
@@ -121,7 +128,7 @@
     {
       "name": "WithStartAndEndContent",
       "kind": "example",
-      "description": "Start/end adornments — logical positions, so they mirror in RTL.",
+      "description": "Start and end adornments, placed by logical position so they mirror in right to left.",
       "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n      <Input {...args} label=\"Email\" start={<MailIcon />} />\n      <Input\n        {...args}\n        label=\"Price\"\n        type=\"number\"\n        placeholder=\"0.00\"\n        start={<span>$</span>}\n      />\n      <Input\n        {...args}\n        label=\"Domain\"\n        placeholder=\"acme\"\n        end={<span>.com</span>}\n      />\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* A prefix or suffix is part of the value, so it's read with the field. */\n    await expect(\n      canvas.getByRole(\"spinbutton\", { name: \"Price\" }),\n    ).toHaveAccessibleDescription(\"$\");\n    await expect(\n      canvas.getByRole(\"textbox\", { name: \"Domain\" }),\n    ).toHaveAccessibleDescription(\".com\");\n  },\n}"
     },
     {
@@ -139,7 +146,7 @@
     {
       "name": "NamedByAriaLabel",
       "kind": "example",
-      "description": "Bare field — no visible label, named via aria-label.",
+      "description": "A bare field with no visible label, named through `aria-label`.",
       "code": "{\n  args: { label: undefined, \"aria-label\": \"Search\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"textbox\", { name: \"Search\" })).toBeVisible();\n  },\n}"
     },
     {

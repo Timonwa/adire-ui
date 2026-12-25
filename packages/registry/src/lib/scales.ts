@@ -1,22 +1,17 @@
-export const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const; // The size ladder, smallest first.
-
-/* The shadcn CLI drops every comment above a file's first line of code, so the
-   file opens with SIZES and its explanation follows. */
-
-/**
+/*
  * Every vocabulary the components share: what each prop word means in classes.
  *
  * Edit here to change which token a word points at: send `RADII.md` to a larger step
  * and every component's `radius="md"` follows; send `GAP.lg` somewhere else and every
- * collection spaced by `lg` follows. To change what the steps are *worth* — rounder,
- * denser, larger type — edit the theme instead; that is a look, not a vocabulary.
+ * collection spaced by `lg` follows. To change what the steps are *worth* (rounder,
+ * denser, larger type), edit the theme instead; that is a look, not a vocabulary.
  *
  * Three layers, and this is the middle one:
  *
- *   1. `styles/themes/*.css`  — what the look is worth: the palette, the radius scale,
- *                               the density multiplier, the type scale, fonts, depth
- *   2. this file              — which token each prop word maps to, as classes
- *   3. the components         — which of those words they accept
+ *   1. the theme file    what the look is worth: the palette, the radius scale, the
+ *                        density, the type scale, fonts and depth
+ *   2. this file         which token each prop word maps to, as classes
+ *   3. the components    which of those words they accept
  *
  * A new brand color is layer 1, and so is a squarer or denser look. Layer 2 names the
  * step `md`; layer 1 sets what `md` is worth. A component that should refuse `full` is
@@ -27,12 +22,16 @@ export const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const; // T
  * all. Build one with a template string and it silently produces no CSS.
  *
  * To let a component take fewer values, narrow its prop rather than writing a second
- * map — `Exclude<Radius, "full">` keeps one vocabulary and makes the unwanted value a
+ * map: `Exclude<Radius, "full">` keeps one vocabulary and makes the unwanted value a
  * type error.
  */
+
+/** The size ladder, smallest first: the words a component's `size` prop takes. */
+export const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+/** A step on the size ladder, from `xs` to `3xl`. */
 export type Size = (typeof SIZES)[number];
 
-/** Tone families, in the order they appear in the docs. */
+/** The tone families, in the order the docs list them: `primary`, `secondary` and `neutral`, then the status tones. */
 export const TONES = [
   "primary",
   "secondary",
@@ -42,11 +41,12 @@ export const TONES = [
   "danger",
   "info",
 ] as const;
+/** A tone family. `success`, `warning`, `danger` and `info` mark a status; the others are for decoration. */
 export type Tone = (typeof TONES)[number];
 
 /**
- * The fixed decorative palette (--color-tint-*): for picking a color that means
- * nothing but "this one, not that one" — a label, a folder, a calendar. Apart from
+ * The fixed decorative palette (`--color-tint-*`), for a color that means nothing but
+ * "this one, not that one", such as a label, a folder or a calendar. Kept apart from
  * `TONES`, which carry meaning and must not be chosen for decoration.
  *
  * Store the `key`. It is stable, readable in a database and survives a re-theme;
@@ -67,9 +67,12 @@ export const SWATCHES = [
   { key: "red", token: "var(--color-tint-11)", label: "Red" },
 ] as const;
 
+/** A swatch's key, such as `teal`: the value to store. */
 export type SwatchKey = (typeof SWATCHES)[number]["key"];
+/** A swatch's CSS color, a `var(--color-tint-<n>)`. */
 export type SwatchToken = (typeof SWATCHES)[number]["token"];
 
+/** Maps each key to its CSS color, to paint a stored key. */
 export const SWATCH_TOKENS = Object.fromEntries(
   SWATCHES.map((swatch) => [swatch.key, swatch.token]),
 ) as Record<SwatchKey, SwatchToken>;
@@ -89,17 +92,17 @@ export const RADIUS_STEPS = [
   "3xl",
   "full",
 ] as const;
+/** A step on the rounding ladder, from `none` to `full`. */
 export type Radius = (typeof RADIUS_STEPS)[number];
 
 /**
- * `none` through `3xl` are steps on the theme's ladder, so a rounder or squarer theme
- * moves them. `full` is a shape rather than a step: an infinite radius, which CSS
- * clamps to a stadium on a box wider than it is tall and a circle on a square one.
- * Every theme renders it the same, because there is no number in it to change.
- *
- * A default belongs on the ladder. Reach for `full` only where the shape carries
- * meaning — a switch's travelling thumb, an avatar, a dot.
+ * The `rounded-*` class for each `radius` step. `none` through `3xl` are steps on the
+ * theme's ladder, so a rounder or squarer theme moves them; `full` is a shape, a pill
+ * or a circle, that every theme renders the same.
  */
+/* `full` is an infinite radius, which CSS clamps to a stadium on a box wider than it is
+   tall and a circle on a square one. A default belongs on the ladder: reach for `full`
+   only where the shape carries meaning, such as a switch's moving thumb, an avatar or a dot. */
 export const RADII: Record<Radius, string> = {
   none: "rounded-none",
   xs: "rounded-xs",
@@ -112,15 +115,16 @@ export const RADII: Record<Radius, string> = {
   full: "rounded-full",
 };
 
-/**
- * Space between items in a collection, as numbers. Some layouts are measured in
- * JavaScript rather than laid out by CSS — a justified photo grid computes its rows
- * in pixels — and those read this ladder, while CSS layouts read `GAP` below. Edit
- * both together, or the two kinds of layout stop matching.
- */
+/** The gap ladder: `none`, then the size ladder. */
 export const GAPS = ["none", ...SIZES] as const;
+/** A step on the gap ladder, from `none` to `3xl`. */
 export type Gap = (typeof GAPS)[number];
 
+/**
+ * The space between items at each gap step, in pixels, for layouts measured in
+ * JavaScript, such as a justified photo grid that computes its rows. CSS layouts read
+ * `GAP`; edit both together, or the two kinds of layout stop matching.
+ */
 export const GAP_PX: Record<Gap, number> = {
   none: 0,
   xs: 4,
@@ -132,7 +136,7 @@ export const GAP_PX: Record<Gap, number> = {
   "3xl": 40,
 };
 
-/** The same ladder as classes, for layouts CSS handles. Keep it in step with `GAP_PX`. */
+/** The `gap-*` class for each gap step, for layouts CSS handles. Keep it in step with `GAP_PX`. */
 export const GAP: Record<Gap, string> = {
   none: "gap-0",
   xs: "gap-1",
@@ -180,13 +184,8 @@ export const TARGET_FLOOR =
   "relative isolate before:absolute before:-z-10 before:inset-[min(0px,calc(50%-12px))]";
 
 /**
- * Text size per size step, in two ladders — pick by what a size step should buy.
- *
- * `TEXT` grows the text with the step, for components read one at a time: fields,
- * menus, messages. A NativeSelect and a Select at `md` read the same because both use it.
- *
- * `TEXT_DENSE` holds the text back, for components that show a lot at once: tables,
- * breadcrumbs, rows of pages. A step there buys density instead of room.
+ * The text size at each size step, growing with the step, for components read one at a
+ * time, such as menus and messages. `TEXT_DENSE` is the other ladder.
  */
 export const TEXT: Record<Size, string> = {
   xs: "text-xs",
@@ -198,6 +197,10 @@ export const TEXT: Record<Size, string> = {
   "3xl": "text-xl",
 };
 
+/**
+ * The text size at each size step, held back, for components that show a lot at once:
+ * tables, breadcrumbs, rows of pages. A step here buys density instead of room.
+ */
 export const TEXT_DENSE: Record<Size, string> = {
   xs: "text-xs",
   sm: "text-xs",
@@ -209,11 +212,10 @@ export const TEXT_DENSE: Record<Size, string> = {
 };
 
 /**
- * The height of a form control at each size step. Input, NativeSelect and Select all read
- * it, which is what makes them line up in one row — so change a height here and the
- * whole row keeps matching. Text fields share FIELD_TEXT below; a select adds room
- * for its chevron on top.
+ * The height of a form control at each size step. Input, NativeSelect and Select all
+ * read it, so they line up in one row, and a height changed here keeps the row matching.
  */
+/* Text fields share FIELD_TEXT for padding and type; a select adds room for its chevron on top. */
 export const FIELD_HEIGHT: Record<Size, string> = {
   xs: "h-7 py-0",
   sm: "h-8 py-0",
@@ -224,7 +226,7 @@ export const FIELD_HEIGHT: Record<Size, string> = {
   "3xl": "h-16 py-0",
 };
 
-/** A text field's padding and type at each step — Input, PasswordInput, SearchInput and InputSelect share it. */
+/** A text field's padding and text size at each size step, shared by Input, PasswordInput, SearchInput and InputSelect. */
 export const FIELD_TEXT: Record<Size, string> = {
   xs: "px-2.5 text-xs",
   sm: "px-3 text-sm",
@@ -235,7 +237,7 @@ export const FIELD_TEXT: Record<Size, string> = {
   "3xl": "px-6 text-xl",
 };
 
-/** The IconButton size for a control inside a field of each size — a reveal or clear button. */
+/** The IconButton size for a button inside a field at each size step, such as a reveal or clear button. */
 export const FIELD_BUTTON_SIZES: Record<Size, Size> = {
   xs: "xs",
   sm: "xs",
@@ -248,13 +250,13 @@ export const FIELD_BUTTON_SIZES: Record<Size, Size> = {
 
 /** How assertively a screen reader interrupts when something appears, quietest first. */
 export const LIVE_LEVELS = ["off", "polite", "assertive"] as const;
+/** How a message announces itself: `off`, `polite` or `assertive`. */
 export type Live = (typeof LIVE_LEVELS)[number];
 
 /**
- * The ARIA role that makes a message announce itself. `polite` waits for a pause,
- * `assertive` interrupts, and `off` adds no role at all — the right choice for
- * anything already on the page when it loads, since a live region only announces
- * changes made after it exists.
+ * The ARIA role for each live level: `polite` is `status`, which waits for a pause, and
+ * `assertive` is `alert`, which interrupts. `off` adds no role, the right choice for a
+ * message already on the page when it loads, since a live region only announces changes.
  */
 export const LIVE_ROLES: Record<Live, "alert" | "status" | undefined> = {
   off: undefined,
@@ -266,18 +268,21 @@ export const LIVE_ROLES: Record<Live, "alert" | "status" | undefined> = {
 export const PANEL = "border border-border bg-surface-raised shadow-3";
 
 /**
- * How wide an overlay panel may get: the same ladder on dialog, modal and side panel, so
- * the word means one thing. A panel that takes the whole viewport is not on this ladder —
- * that is a takeover, and only the side panel offers one.
+ * The steps an overlay panel's width takes: the size ladder, shared by Dialog, Modal and
+ * Drawer, so a word means one width on each.
  */
+/* A panel that takes the whole viewport isn't on this ladder: that's a takeover, which
+   only the side panel offers. */
 export const PANEL_WIDTHS = SIZES;
+/** A step on the panel width ladder, from `xs` to `3xl`. */
 export type PanelWidth = Size;
 
 /**
- * Widths, not a size: the type and padding inside a panel are its own `size`, so a wide
- * panel can still hold ordinary text. Steps climb faster than the type ladder does,
- * because a panel that is one step wider needs to be noticeably wider.
+ * The `max-w-*` class for each panel width step. The steps climb faster than the type
+ * ladder, because a panel one step wider needs to look wider.
  */
+/* Widths, not a size: the type and padding inside a panel are its own `size`, so a wide
+   panel can still hold ordinary text. */
 export const PANEL_WIDTH: Record<PanelWidth, string> = {
   xs: "max-w-xs",
   sm: "max-w-sm",
@@ -291,8 +296,9 @@ export const PANEL_WIDTH: Record<PanelWidth, string> = {
 /** The scrim behind a modal. `::backdrop` is the platform's own element. */
 export const SCRIM = "backdrop:bg-overlay";
 
-/** How a passive surface is painted — the three ways, in the docs' order. */
+/** The ways a passive surface, such as a badge, an alert or a card, is painted, in the docs' order. */
 export const PASSIVE_VARIANTS = ["solid", "soft", "outline"] as const;
+/** How a passive surface is painted: `solid`, `soft` or `outline`. */
 export type PassiveVariant = (typeof PASSIVE_VARIANTS)[number];
 
 /**
@@ -309,23 +315,16 @@ export const SOLID_TONES: Record<Tone, string> = {
   info: "bg-info text-on-info",
 };
 
-/**
- * Three tone matrices — `variant` × `tone` → classes. Pick by what the component is,
- * since a tone paints each one differently:
- *
- * `LABEL_TONES` for something that *is* the tone — a badge, a tag, an icon badge. A
- * brand tone tints the words as well as the fill.
- *
- * `MESSAGE_TONES` for something that *carries* a tone — an alert. Semantic tones tint
- * the words; brand tones leave them body-colored, so a long message stays readable.
- *
- * `SURFACE_TONES` for something the tone merely sits behind — a card. Words never
- * tint, because the content is the consumer's, and `neutral` uses the card tokens.
- *
- * Reach for the one that matches what the component is, and if none of the three fits,
- * that is the signal to keep a local map and say why in a comment.
+/*
+ * Three tone matrices, `variant` by `tone` to classes. Pick by what the component is,
+ * since a tone paints each one differently. If none of the three fits, keep a local map
+ * and say why in a comment.
  */
 
+/**
+ * The classes for each `variant` and `tone`, for something that *is* the tone, such as a
+ * badge, a tag or an icon badge. A brand tone tints the words as well as the fill.
+ */
 export const LABEL_TONES: Record<PassiveVariant, Record<Tone, string>> = {
   solid: SOLID_TONES,
   soft: {
@@ -348,6 +347,11 @@ export const LABEL_TONES: Record<PassiveVariant, Record<Tone, string>> = {
   },
 };
 
+/**
+ * The classes for each `variant` and `tone`, for something that *carries* a tone, such
+ * as an alert. Status tones tint the words; brand tones leave them in the body color,
+ * so a long message stays readable.
+ */
 export const MESSAGE_TONES: Record<PassiveVariant, Record<Tone, string>> = {
   solid: SOLID_TONES,
   soft: {
@@ -370,6 +374,11 @@ export const MESSAGE_TONES: Record<PassiveVariant, Record<Tone, string>> = {
   },
 };
 
+/**
+ * The classes for each `variant` and `tone`, for something the tone sits behind, such
+ * as a card. The content keeps the body color in every tone but a `soft` status tone,
+ * because it's yours; `outline` fills with the surface, and `neutral` uses the card tokens.
+ */
 export const SURFACE_TONES: Record<PassiveVariant, Record<Tone, string>> = {
   solid: SOLID_TONES,
   soft: {
@@ -439,15 +448,13 @@ export const ACCENT_TONES: Record<Tone, string> = {
 };
 
 /**
- * Ranked as a link, not as the palette: `primary` is how a link looks unless
- * you say otherwise, in the primary color; `secondary` is the alternative, in the
- * secondary color. Each reads its own theme token, so a theme can still re-point either.
- *
- * `none` is Link's default because the components that render it pass their own complete
- * className — a styled default would underline every link-shaped Button. It is
- * also why base resets anchors: a link inside a button must look like a button.
- * A link written in prose wants `primary`.
+ * The classes for each link `variant`: `primary` is an underlined link in the theme's
+ * link color, `secondary` the alternative in its secondary link color, and `none` adds
+ * nothing. A link in running text wants `primary`.
  */
+/* `none` is Link's default because the components that render it pass their own complete
+   className: a styled default would underline every link-shaped Button. It is also why
+   base resets anchors: a link inside a button must look like a button. */
 export const LINK_VARIANTS = {
   none: "",
   primary:
@@ -456,4 +463,5 @@ export const LINK_VARIANTS = {
     "text-link-secondary underline decoration-link-secondary/40 underline-offset-2 transition-colors hover:text-link-secondary-hover hover:decoration-2 hover:decoration-link-secondary-hover",
 } as const;
 
+/** A link variant: `none`, `primary` or `secondary`. */
 export type LinkVariant = keyof typeof LINK_VARIANTS;

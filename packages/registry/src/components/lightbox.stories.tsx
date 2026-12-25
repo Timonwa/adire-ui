@@ -40,13 +40,37 @@ const meta = {
     onClose: () => {},
   },
   argTypes: {
-    photos: { control: false },
-    index: { control: false, description: "Undefined when closed" },
-    onIndexChange: { control: false },
-    onClose: { control: false },
-    thumbnails: { control: "boolean" },
-    zoom: { control: "boolean" },
-    counter: { control: "boolean" },
+    photos: { control: false, description: "The photos to step through" },
+    index: {
+      control: false,
+      description:
+        "The index of the photo on screen, or undefined while the viewer is closed",
+    },
+    onIndexChange: {
+      control: false,
+      description: "Called with the new index when the reader moves",
+    },
+    onClose: {
+      control: false,
+      description: "Called when the reader closes the viewer",
+    },
+    thumbnails: {
+      control: "boolean",
+      description: "Shows a strip of thumbnails along the bottom",
+    },
+    zoom: {
+      control: "boolean",
+      description:
+        "Lets the reader zoom with a pinch, the wheel or a double-click",
+    },
+    counter: {
+      control: "boolean",
+      description: "Shows the photo's position, such as 3 of 12",
+    },
+    labels: {
+      control: false,
+      description: "The viewer's words, to replace its English defaults",
+    },
   },
   parameters: { layout: "centered" },
   render: function Render(args) {

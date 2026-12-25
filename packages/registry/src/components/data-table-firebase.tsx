@@ -161,7 +161,7 @@ const ARIA_SORT: Record<SortDirection, "ascending" | "descending"> = {
 export interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
   /** The columns, in order. */
   columns: DataColumn<Row>[];
-  /** The rows to show. DataTable pages them itself unless you pass `page`. */
+  /** The rows to show. DataTable pages them itself unless you pass `list`, `hasPreviousPage`, `hasNextPage`, `onNavigate` or `pageHref`. */
   rows: Row[];
   /** Returns a stable, unique id for a row. It's the React key and the id selection reports. */
   rowKey: (row: Row) => string;

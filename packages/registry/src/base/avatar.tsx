@@ -6,8 +6,11 @@ import { cn } from "@/lib/utils/cn";
 import { RADII, type Radius, type Size } from "@/lib/utils/scales";
 import { useImageComponent } from "@/ui/base/image";
 
+/** A value of `size`: the diameter and the initials' text size together, from `xs` to `3xl`. */
 export type AvatarSize = Size;
+/** A value of `radius`: the corners, from `none` to `full`. */
 export type AvatarRadius = Radius;
+/** A value of `tone`: the color behind the initials, or `auto` to pick one from the name. */
 export type AvatarTone =
   | "auto"
   | "primary"
@@ -76,14 +79,15 @@ function getWordInitial(word: string, locale: string | undefined): string {
   );
 }
 
+/** The options `getInitialsFromName` takes. */
 export interface GetInitialsFromNameOptions {
-  /** Casing rules, such as "tr"; none or an invalid one gives locale-free casing. */
+  /** The locale whose casing rules apply, such as `"tr"`. With none, or an invalid one, letters are uppercased without a locale. */
   locale?: string;
 }
 
 /**
- * Up to two initials: the first letter of the first and last words, uppercased —
- * "Ada Byron Lovelace" → "AL". A name with no letter or digit gives "".
+ * Returns up to two initials, the first letter of the first and last words, uppercased:
+ * `"Ada Byron Lovelace"` gives `"AL"`. A name with no letter or digit gives `""`.
  */
 export function getInitialsFromName(
   name: string | null | undefined,
@@ -101,7 +105,7 @@ export function getInitialsFromName(
   return first + last;
 }
 
-/** Deterministic tone from the name, so the same person is always the same color. */
+/** Returns the tone `tone="auto"` picks for a name, so the same name always gets the same color. */
 export function getAvatarToneFromName(
   name: string,
 ): Exclude<AvatarTone, "auto"> {
@@ -110,26 +114,32 @@ export function getAvatarToneFromName(
   return TONE_ORDER[hash % TONE_ORDER.length] ?? "neutral";
 }
 
+/** Avatar's props, plus a `<span>`'s attributes. */
 export interface AvatarProps extends ComponentProps<"span"> {
-  /** Image URL — wins over initials while it loads successfully. */
+  /** The photo's URL. It shows in place of the initials unless it fails to load. */
   src?: string | null;
-  /** Person's name — drives initials, the auto tone, and the default alt text. */
+  /** The person's name. It gives the initials, the color when `tone` is `auto`, and the default `alt`. */
   name?: string;
-  /** Image alt; defaults to the name. */
+  /** The photo's alt text and the avatar's accessible name, defaulting to `name`. Set `""` to hide a decorative avatar from screen readers. */
   alt?: string;
-  /** The accessible name when there's neither a name nor an alt ("Avatar"). */
+  /** The accessible name when there's neither `name` nor `alt`, such as for the silhouette. */
   fallbackLabel?: string;
+  /** Sets the diameter and the initials' text size together. */
   size?: AvatarSize;
+  /** The corners. Defaults to `full`, a circle. */
   radius?: AvatarRadius;
-  /** Initials-chip color; "auto" derives a stable tone from the name. */
+  /** The color behind the initials. `auto` picks one from `name`, so a person keeps the same color everywhere. */
   tone?: AvatarTone;
-  /** Overrides the ImageProvider's image component for this avatar's picture. */
+  /**
+   * The image component for this avatar's photo, in place of the one an `ImageProvider` sets.
+   * @default The ImageProvider's component, or "img"
+   */
   imageAs?: ElementType;
 }
 
 /**
- * Identity fallback ladder: image → initials → generic silhouette. A failed
- * image falls back to initials automatically instead of a broken-image glyph.
+ * Shows a person's photo, or their initials when there's no photo or it fails to load,
+ * or a silhouette when there's no name either.
  */
 export function Avatar({
   src,
@@ -152,6 +162,7 @@ export function Avatar({
 
   return (
     <span
+      /* The box holding the photo, the initials or the silhouette. */
       data-slot="avatar"
       className={cn(
         "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden align-middle font-semibold",
@@ -171,6 +182,7 @@ export function Avatar({
     >
       {showImage ? (
         createElement(imageAs ?? imageComponent, {
+          /* The photo, rendered through your image component. */
           "data-slot": "avatar-image",
           src: src ?? undefined,
           alt: alt ?? name ?? "",
@@ -181,6 +193,7 @@ export function Avatar({
         initials
       ) : (
         <svg
+          /* The silhouette shown when there's no photo and no name. */
           data-slot="avatar-icon"
           viewBox="0 0 24 24"
           fill="none"

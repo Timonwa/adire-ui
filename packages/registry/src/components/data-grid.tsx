@@ -30,53 +30,58 @@ const EMPTY_ICON = (
   </svg>
 );
 
+/** A value of `gap`: the space between items. */
 export type DataGridGap = Gap;
 
 /**
- * Paging is part of a grid, not an addition to it: the props come from the same
- * shared seam DataTable runs on, so a page is found the same way in both.
+ * DataGrid's props: its own, the paging and busy props DataTable also takes, and the outer
+ * `<div>`'s attributes. The paging props are shared, so a list pages the same way in both.
  */
 export interface DataGridProps<Row>
   extends PagingProps, BusyProps, Omit<ComponentProps<"div">, "children"> {
+  /** The items to show. DataGrid pages them itself unless you pass `page`. */
   items: Row[];
-  /** Stable identity per row — used as the React key. */
+  /** Returns a stable, unique id for an item. It's the React key. */
   itemKey: (item: Row) => string;
-  /** Your card. This block decides nothing about what an item looks like. */
+  /** Returns the card for one item. DataGrid lays the cards out and leaves what's inside them to you. */
   renderItem: (item: Row) => ReactNode;
-  /** Accessible name for the list — say what is in it. */
+  /** The list's name, such as "Patterns for sale". Required, because it names the list for screen readers. */
   label: string;
   /**
-   * Narrowest an item may get before the grid drops a column. Capped at 100%
-   * internally, so a single item can never be wider than its container.
+   * The narrowest an item gets before the grid drops a column, as a CSS length. An item is
+   * never wider than the grid, so a narrow screen shows one column.
    */
   minItemWidth?: string;
-  /** Space between items — the component's own scale is set by your card. */
+  /** The space between items. */
   gap?: DataGridGap;
+  /** Replaces the grid with a loading state, or with `renderSkeleton` placeholders, for the first fetch when there are no items to keep. */
   loading?: boolean;
+  /** How many `renderSkeleton` placeholders to draw while `loading`. */
   loadingCount?: number;
-  /** Replaces the default spinner with placeholders shaped like your card. */
+  /** Returns a placeholder shaped like your card, drawn `loadingCount` times while `loading`, in place of the default loading state. */
   renderSkeleton?: () => ReactNode;
-  /** Wording for the default loading state. */
+  /** The text the default loading state shows and announces. */
   loadingLabel?: string;
-  /** Replaces the default empty message entirely. */
+  /**
+   * Replaces the empty state shown when `items` is empty.
+   * @default An EmptyState with `emptyLabel` and `emptyDescriptionLabel`
+   */
   empty?: ReactNode;
-  /** Replaces the empty state's title. Pass `empty` to replace the panel. */
+  /** The empty state's title. Pass `empty` to replace the panel. */
   emptyLabel?: string;
-  /** Replaces the empty state's description. */
+  /** The empty state's description. */
   emptyDescriptionLabel?: string;
   /**
-   * Off for a list the host grows in place — a "load more" or an infinite
-   * scroll: every item shows, and there is no page bar.
+   * Pages the items and shows the paging bar. Turn it off for a list you grow in place,
+   * such as with a "Load more" button: every item shows, with no paging bar.
    */
   paged?: boolean;
 }
 
 /**
- * Responsive grid of cards — the same rows a data-table shows, presented as
- * cards instead. It owns the layout, the list semantics and the empty and
- * loading states; the card itself is yours, passed through `renderItem`.
- *
- * Pair it with view-toggle to let a reader switch between the two.
+ * Shows records as a grid of your own cards in a named list, with paging built in. It
+ * owns the layout, the list semantics and the loading, busy and empty states; each card
+ * comes from `renderItem`.
  */
 export function DataGrid<Row>({
   items,
@@ -127,7 +132,12 @@ export function DataGrid<Row>({
 
   if (!loading && items.length === 0) {
     return (
-      <div data-slot="data-grid" className={cn("w-full", className)} {...props}>
+      <div
+        /* The grid's box, holding the empty state when there are no items. */
+        data-slot="data-grid"
+        className={cn("w-full", className)}
+        {...props}
+      >
         {empty ?? (
           <EmptyState
             icon={EMPTY_ICON}
@@ -145,7 +155,12 @@ export function DataGrid<Row>({
 	   match your card. */
   if (loading && !renderSkeleton) {
     return (
-      <div data-slot="data-grid" className={cn("w-full", className)} {...props}>
+      <div
+        /* The grid's box, holding the loading state while `loading`. */
+        data-slot="data-grid"
+        className={cn("w-full", className)}
+        {...props}
+      >
         {/* delay={0}: the caller already decided items are on the way by setting
 					`loading`, so the wait is theirs to debounce. */}
         <LoadingState delay={0} label={loadingLabel} />
@@ -155,6 +170,7 @@ export function DataGrid<Row>({
 
   return (
     <BusyWrap
+      /* The grid's box, holding the list and the paging bar. */
       data-slot="data-grid"
       busy={busy}
       busyLabel={busyLabel}
@@ -164,6 +180,7 @@ export function DataGrid<Row>({
     >
       {/* role="list" survives list-none — Safari drops list semantics without it. */}
       <ul
+        /* The `<ul>` laid out as the grid. */
         data-slot="data-grid-list"
         role="list"
         aria-label={label}
@@ -176,13 +193,18 @@ export function DataGrid<Row>({
 					     the list is loading, but nothing pretends to be your card. */
             renderSkeleton
             ? Array.from({ length: loadingCount }, (_, index) => (
-                <li data-slot="data-grid-item" key={`skeleton-${index}`}>
+                <li
+                  /* One item, holding a `renderSkeleton` placeholder. */
+                  data-slot="data-grid-item"
+                  key={`skeleton-${index}`}
+                >
                   {renderSkeleton()}
                 </li>
               ))
             : null
           : (paged ? paging.visible : items).map((item) => (
               <li
+                /* One item, holding your card. */
                 data-slot="data-grid-item"
                 key={itemKey(item)}
                 className="min-w-0"

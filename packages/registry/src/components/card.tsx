@@ -16,12 +16,17 @@ import {
   type Tone,
 } from "@/lib/utils/scales";
 
+/** A value of `variant`: how the card is painted, as a fill, a tint or an outline. */
 export type CardVariant = "solid" | "soft" | "outline";
+/** A value of `tone`: the color family, such as `neutral` or `primary`. */
 export type CardTone = Tone;
+/** A value of `size`: the card's padding, from `xs` to `3xl`. */
 export type CardSize = Size;
+/** A value of `radius`: the corners, from `none` to `full`. */
 export type CardRadius = Radius;
-/** Matches the elevation token ramp, flattest first; "none" is a flat card. */
+/** Every `elevation` a Card takes: `none`, then your theme's shadow ramp from the flattest to the deepest. */
 export const ELEVATION_STEPS = ["none", "1", "2", "3", "4"] as const;
+/** A value of `elevation`: `none` adds no shadow, and `1` to `4` add a shadow from your theme's ramp. */
 export type CardElevation = (typeof ELEVATION_STEPS)[number];
 
 /* --card-pad is what the sections bleed against, so an image can reach the card's
@@ -44,47 +49,53 @@ const ELEVATIONS: Record<CardElevation, string> = {
   "4": "shadow-4",
 };
 
+/** The props that set a card's look, whether it renders a link or another element. */
 export interface CardAxes {
+  /** How the card is painted: `solid` fills it, `soft` tints it and `outline` draws its border on your theme's surface. */
   variant?: CardVariant;
+  /** The color family. With `soft`, `neutral` is your theme's card surface, read from its card tokens. */
   tone?: CardTone;
+  /** Sets the padding, which `CardImage` and a divided `CardFooter` reach past to the card's edge. */
   size?: CardSize;
+  /** The corners. Content that reaches the edge, such as a `CardImage`, is clipped to them. */
   radius?: CardRadius;
-  /** Drop shadow from the elevation ramp. The house panel carries its own. */
+  /** Adds a shadow from your theme's ramp. The `soft` `neutral` card has a shadow of its own, so it needs none. */
   elevation?: CardElevation;
 }
 
+/** The props every Card takes, whether it renders a link or another element. */
 export interface CardOwnProps extends CardAxes {
+  /** The card's content, such as a `CardHeader` and a `CardBody`. */
   children?: ReactNode;
 }
 
+/** Card's props: the look props, plus an `<a>`'s attributes with `href`, or the attributes of the element `as` names. */
 export type CardProps = CardOwnProps &
   (
     | ({
         /**
-         * Makes the whole card a link — the common "card opens a page" case. A linking
-         * card holds no other control, since a button or link inside an anchor is
-         * invalid HTML (4.1.2); a card with its own buttons leaves `href` off and
-         * links its title instead.
+         * Makes the whole card one link to this address. A link can't hold another link
+         * or a button, so a card with its own controls leaves `href` off and links its
+         * title instead.
          */
         href: string;
-        /** Swap in a router link (Next's `Link`) for client-side navigation. */
+        /**
+         * Replaces the router link for this one card, such as `"a"` so the browser handles the address.
+         * @default LinkProvider's link, or "a"
+         */
         linkAs?: ElementType;
       } & Omit<ComponentProps<"a">, "href">)
     | ({
         href?: undefined;
         linkAs?: never;
-        /** Semantic element — `article` for standalone content, `li` inside a list. */
+        /** The element the card renders, such as `article` for content that stands alone or `li` inside a list. */
         as?: ElementType;
       } & HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> })
   );
 
 /**
- * Surface panel every content card is built from. With `href` the whole card
- * becomes one link, which keeps a card's title, image and metadata inside a
- * single tab stop instead of three.
- *
- * A card is not interactive by itself: without `href` it takes no click handler
- * of its own, since a clickable div is invisible to a keyboard.
+ * A surface that groups content about one subject. With `href` the whole card is one
+ * link, so its title, image and text are one Tab stop instead of three.
  */
 export function Card({
   variant = "soft",
@@ -115,6 +126,7 @@ export function Card({
     const { href, linkAs, ...anchorProps } = rest;
     return (
       <Link
+        /* The card, or the link when it has `href`. */
         data-slot="card"
         as={linkAs}
         href={href}
@@ -134,23 +146,31 @@ export function Card({
 
   const { as: Element = "div", ...elementProps } = rest;
   return (
-    <Element data-slot="card" className={surface} {...elementProps}>
+    <Element
+      /* The card, or the link when it has `href`. */
+      data-slot="card"
+      className={surface}
+      {...elementProps}
+    >
       {children}
     </Element>
   );
 }
 
+/** The props of a card section: a `<div>`'s attributes. */
 export interface CardSectionProps extends ComponentProps<"div"> {
+  /** The section's content. */
   children?: ReactNode;
 }
 
 /**
- * Full-bleed media at the top of a card: it cancels the card's padding through
- * --card-pad, and the card's overflow-hidden trims it to the corner radius.
+ * Media at the top of a card, such as an `Image`. It reaches past the card's padding to
+ * its top and side edges, and the card clips it to its corners.
  */
 export function CardImage({ className, children, ...props }: CardSectionProps) {
   return (
     <div
+      /* The media at the top, reaching the card's edges. */
       data-slot="card-image"
       className={cn(
         "-mx-(--card-pad) -mt-(--card-pad) overflow-hidden",
@@ -163,11 +183,13 @@ export function CardImage({ className, children, ...props }: CardSectionProps) {
   );
 }
 
+/** CardHeader's props, plus a `<div>`'s attributes. */
 export interface CardHeaderProps extends CardSectionProps {
-  /** Sits at the reading end of the row — a badge, a menu button. */
+  /** Shows at the end of the header row, such as a Badge or a menu button. */
   action?: ReactNode;
 }
 
+/** The top row of a card: the title and description, with `action` at the end. */
 export function CardHeader({
   action,
   className,
@@ -176,13 +198,18 @@ export function CardHeader({
 }: CardHeaderProps) {
   return (
     <div
+      /* The row holding the title, the description and the action. */
       data-slot="card-header"
       className={cn("flex items-start justify-between gap-3", className)}
       {...props}
     >
       <div className="flex min-w-0 flex-col gap-1">{children}</div>
       {action && (
-        <div data-slot="card-actions" className="shrink-0">
+        <div
+          /* The box at the end of the header holding `action`. */
+          data-slot="card-actions"
+          className="shrink-0"
+        >
           {action}
         </div>
       )}
@@ -190,15 +217,18 @@ export function CardHeader({
   );
 }
 
-/** h1 is the page title — a card heading never outranks it. */
+/** A value of `headingLevel`: the level of a card's title heading. It starts at 2, since the page title is the `<h1>`. */
 export type CardHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
+/** CardTitle's props, plus a heading's attributes. */
 export interface CardTitleProps extends ComponentProps<"h3"> {
-  /** Match the page outline; cards in a list usually sit at the same level. */
+  /** The level of the title's heading. Match it to your page outline; cards in a list usually share one level. */
   headingLevel?: CardHeadingLevel;
+  /** The title text. */
   children?: ReactNode;
 }
 
+/** The card's title, as a heading that takes the card's text size and color rather than your theme's heading styles. */
 export function CardTitle({
   headingLevel = 3,
   className,
@@ -208,6 +238,7 @@ export function CardTitle({
   const Heading = `h${headingLevel}` as const;
   return (
     <Heading
+      /* The title heading. */
       data-slot="card-title"
       /* Inherits size and color so the card's own scale and tone win over the
 			   global heading styles. */
@@ -222,6 +253,7 @@ export function CardTitle({
   );
 }
 
+/** Text under the title, as a `<p>` in your theme's muted text color. */
 export function CardDescription({
   className,
   children,
@@ -229,6 +261,7 @@ export function CardDescription({
 }: CardSectionProps) {
   return (
     <p
+      /* The text under the title. */
       data-slot="card-description"
       className={cn("text-muted", className)}
       {...props}
@@ -238,9 +271,11 @@ export function CardDescription({
   );
 }
 
+/** The card's main content. It grows to fill the card, so a footer sits at the bottom of cards stretched to one height. */
 export function CardBody({ className, children, ...props }: CardSectionProps) {
   return (
     <div
+      /* The main content. */
       data-slot="card-body"
       className={cn("min-w-0 flex-1", className)}
       {...props}
@@ -250,11 +285,13 @@ export function CardBody({ className, children, ...props }: CardSectionProps) {
   );
 }
 
+/** CardFooter's props, plus a `<div>`'s attributes. */
 export interface CardFooterProps extends CardSectionProps {
-  /** Adds a rule that spans the card's full width, not just the padded box. */
+  /** Draws a rule above the footer across the card's full width, past its padding. */
   divided?: boolean;
 }
 
+/** A row at the bottom of a card for actions or details, which wraps onto more lines when it runs out of room. */
 export function CardFooter({
   divided = false,
   className,
@@ -263,6 +300,7 @@ export function CardFooter({
 }: CardFooterProps) {
   return (
     <div
+      /* The row at the bottom, for actions or details. */
       data-slot="card-footer"
       className={cn(
         "flex flex-wrap items-center gap-2",

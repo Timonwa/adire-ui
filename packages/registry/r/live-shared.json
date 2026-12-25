@@ -2,12 +2,12 @@
   "name": "live-shared",
   "type": "registry:ui",
   "title": "Live text (shared)",
-  "description": "The text of a live region, put in one commit after the region mounts, so screen readers announce it: a region that arrives already full is often read by none of them. Installed with Alert, EmptyState, LoadingState, ErrorState and Toast; not meant to be used directly.",
+  "description": "Renders a live region's text a moment after the region appears, so screen readers announce it. Installed with Alert, Toast, EmptyState, LoadingState and ErrorState; not meant to be used on its own.",
   "files": [
     {
       "path": "src/components/live-shared.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport type { ReactNode } from \"react\";\n\n/**\n * The text of a live region, put in one commit after the region mounts. Screen readers\n * announce a region's text when it changes, and a region that arrives already full is\n * often read by none of them, so an announcing panel renders its words through this.\n * Installed with the components that announce; not meant to be used directly.\n */\nexport function LiveText({ children }: { children: ReactNode }) {\n  const [isMounted, setIsMounted] = useState(false);\n  useEffect(() => setIsMounted(true), []);\n  return isMounted ? children : null;\n}\n"
+      "content": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport type { ReactNode } from \"react\";\n\n/**\n * Renders a live region's text one commit after the region mounts, because screen readers\n * often skip a region that arrives with its text already in it. Alert, Toast and the state\n * panels render their words through it; it isn't meant to be used on its own.\n */\nexport function LiveText({ children }: { children: ReactNode }) {\n  const [isMounted, setIsMounted] = useState(false);\n  useEffect(() => setIsMounted(true), []);\n  return isMounted ? children : null;\n}\n"
     }
   ]
 }

@@ -17,55 +17,60 @@ import { FOCUS_RING_INSET, type Size } from "@/lib/utils/scales";
 
 /* The panel's own vocabularies, re-exported under this component's name so a consumer
    narrowing a prop has one place to look. They are the shared ones, not copies. */
+/** The values `width` takes, from `xs` to `3xl`. */
 export const MODAL_WIDTHS = PANEL_WIDTHS;
+/** The values `radius` takes, from `none` to `2xl`. */
 export const MODAL_RADII = PANEL_RADII;
+/** A value of `width`: the panel's maximum width. */
 export type ModalWidth = PanelWidth;
+/** A value of `radius`: the panel's corners. */
 export type ModalRadius = PanelRadius;
+/** A value of `size`: the padding and the close button's size, from `xs` to `3xl`. */
 export type ModalSize = Size;
 
+/** Modal's props, plus the panel props it shares with Dialog and Drawer. */
 export interface ModalProps extends PanelAxes {
+  /** Whether the modal is open. Set it from your own state. */
   open: boolean;
+  /** Called when the reader closes the modal with the close button, a backdrop click or Escape. Set `open` to `false` in it. */
   onClose: () => void;
   /**
-   * Names it. A modal with no name is announced as "dialog" and nothing else — so give
-   * it this, or `labelledBy` where your content already shows a heading.
+   * The modal's accessible name. Without it or `labelledBy`, screen readers announce only
+   * "dialog". With `header` or `footer`, it also names the scrolling body.
    */
   label?: string;
   /**
-   * The id of a heading inside the modal that names it. Prefer this over `label` when
-   * there is one: a label repeating a visible heading is a second copy to keep in step,
-   * and the two drift.
+   * The id of a heading inside the modal that names it. Use it instead of `label` when the
+   * content shows a heading, so the name and the heading can't differ.
    */
   labelledBy?: string;
-  /** Off for content that should reach the panel's edges — a photo, a map, a table. */
+  /** Set to `false` to drop the padding, for content that meets the panel's edges, such as a photo or a map. */
   padded?: boolean;
-  /** Announced while `busy`, and the title on the layer over the dimmed content. */
+  /** Announced to screen readers while `busy`, and shown as the title of the layer over the dimmed content. */
   busyLabel?: string;
   /**
-   * A row pinned above the body, with the close button beside it. Giving this or
-   * `footer` turns the body into its own scrolling region between them.
+   * A row pinned above the body, with the close button beside it. With `header` or
+   * `footer`, the body scrolls on its own between them.
    */
   header?: ReactNode;
-  /** A row pinned below the body, for the actions. Dimmed and inert while `busy`. */
+  /** A row pinned below the body, for the actions. It's dimmed and blocked while `busy`. */
   footer?: ReactNode;
   /**
-   * Change it to remount the body, resetting its scroll position and the state inside —
+   * A key for the body. Change it to clear the body's state and scroll it back to the top,
    * for a modal that steps through records without closing.
    */
   bodyKey?: Key;
+  /** The modal's content. */
   children: ReactNode;
 }
 
 /**
- * The top layer with nothing in it: the same panel `dialog` is built on, with none of its
- * shape. Where a dialog fixes a header and a footer around a question, this fixes
- * neither, for the cases that are not questions — a photo, an editor, a form too long to
- * be a confirmation.
+ * A modal panel that holds your own content, such as a form, an editor or a photo. It's
+ * the panel Dialog is built on, without Dialog's title and buttons.
  *
- * Every axis it shares with `dialog` — width, rounding, size, and every way the panel can
- * and cannot be left — is the panel's, so the two never drift. Mark the control that
- * should hold focus first with `data-initial-focus`; without it the platform focuses the
- * first focusable thing inside, which is usually right.
+ * It's a native `<dialog>` opened with `showModal()`, so the browser traps focus, dims
+ * and blocks the page behind and closes it on Escape. Focus starts on the control marked
+ * `data-initial-focus`, or else on the first control inside.
  */
 export function Modal({
   padded = true,
@@ -84,7 +89,10 @@ export function Modal({
     return (
       <ModalPanel
         {...panel}
-        dialogProps={{ "data-slot": "modal" }}
+        dialogProps={{
+          /* The `<dialog>` element, which takes `className` and `ref`. */
+          "data-slot": "modal",
+        }}
         /* Each region carries its own padding, and only the body scrolls: the panel's
 				   own overflow would carry the header and footer away with long content. */
         padding="p-0"
@@ -94,6 +102,7 @@ export function Modal({
           <>
             {header !== undefined && (
               <div
+                /* The row pinned above the body, with `header` and the close button. */
                 data-slot="modal-header"
                 className={cn(
                   "flex shrink-0 items-start justify-between gap-4 border-b border-border",
@@ -108,6 +117,7 @@ export function Modal({
 						    in it, and named after the modal so it is not announced bare. */}
             <div
               key={bodyKey}
+              /* The body that scrolls between the header and the footer. */
               data-slot="modal-body"
               role="region"
               aria-labelledby={panel.labelledBy}
@@ -135,6 +145,7 @@ export function Modal({
             {footer !== undefined && (
               <div
                 ref={footerRef}
+                /* The row pinned below the body, with `footer`. */
                 data-slot="modal-footer"
                 className={cn("shrink-0 border-t border-border", pad)}
               >
@@ -160,7 +171,10 @@ export function Modal({
   return (
     <ModalPanel
       {...panel}
-      dialogProps={{ "data-slot": "modal" }}
+      dialogProps={{
+        /* The `<dialog>` element, which takes `className` and `ref`. */
+        "data-slot": "modal",
+      }}
       padding={padded ? undefined : "p-0"}
     >
       {(close) => (

@@ -14,6 +14,7 @@ import {
   type Size,
 } from "@/lib/utils/scales";
 
+/** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type SearchInputSize = Size;
 
 /* The clear button sits one step under the field, so it fits inside it. */
@@ -47,30 +48,53 @@ const CLEAR_ICON = (
   </svg>
 );
 
+/** The props SearchInput takes besides its name, plus every `<input>` attribute except `type` and `size`. */
 export interface SearchInputBaseProps extends Omit<
   ComponentProps<"input">,
   "type" | "size" | "aria-label"
 > {
-  /** Muted helper line, wired via aria-describedby. */
+  /** A hint under the field, such as what can be searched. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** Error message — sets aria-invalid and danger styling, and reads below the description. */
+  /** An error message under the description. It sets `aria-invalid` on the input and turns the border to the danger color. */
   error?: ReactNode;
+  /** Sets the field's height, padding and text size, and the clear button's size with them. */
   size?: SearchInputSize;
-  /** Results still arriving: a spinner shows, inside the clear button when there is one. */
+  /**
+   * Marks results as on their way: the input sets `aria-busy` and a spinner shows at the
+   * end, inside the clear button when there is one, which then ignores presses.
+   * @default false
+   */
   loading?: boolean;
-  /** Shows the clear button while there is text; called when it is pressed. */
+  /**
+   * Called when the clear button is pressed. Passing it shows the button while a
+   * controlled `value` holds text; set `value` to an empty string in it.
+   */
   onClear?: () => void;
+  /**
+   * The clear button's accessible name.
+   * @default "Clear search"
+   */
   clearLabel?: string;
 }
 
 /**
- * Requires either a visible `label` or an explicit `aria-label`: the type refuses a
- * field with no accessible name.
+ * SearchInput's props. Pass a visible `label` or an `aria-label`: the type refuses a
+ * field with neither, so every field has an accessible name.
  */
 export type SearchInputProps = SearchInputBaseProps &
   (
-    | { label: ReactNode; "aria-label"?: string }
-    | { label?: ReactNode; "aria-label": string }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label`. */
+        label: ReactNode;
+        /** The field's accessible name when it has no visible label, such as in a toolbar. */
+        "aria-label"?: string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label`. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label, such as in a toolbar. */
+        "aria-label": string;
+      }
   );
 
 interface SearchControlProps extends Omit<
@@ -101,6 +125,7 @@ function SearchControl({
     <span className="relative block">
       <span
         aria-hidden="true"
+        /* The magnifier icon inside the field at its start. */
         data-slot="search-input-icon"
         className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-subtle [&_svg]:size-[1.1em]"
       >
@@ -108,6 +133,7 @@ function SearchControl({
       </span>
       <input
         ref={mergedRef}
+        /* The search input itself. */
         data-slot="search-input"
         type="search"
         value={value}
@@ -153,10 +179,9 @@ function SearchControl({
 }
 
 /**
- * A search field: a magnifier at the start, a clear button that appears once there is
- * text, and a spinner while results are on their way. A real `type="search"` input, so
- * the platform's Escape-to-clear and history behave; the clear button is a control of
- * its own, which is why it cannot live in Input's decorative `end` slot.
+ * A native `type="search"` input with a magnifier at its start, a clear button once it
+ * holds text, and a spinner while results load. The clear button needs a controlled
+ * `value` and `onClear`.
  */
 export function SearchInput({
   label,

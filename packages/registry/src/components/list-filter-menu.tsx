@@ -35,74 +35,106 @@ const FILTER_ICON = (
   </svg>
 );
 
+/** Which way the list is sorted: `asc` for ascending, `desc` for descending. */
 export type ListFilterSortOrder = "asc" | "desc";
 
+/** One choice in a filter or in the sort's field list. */
 export interface ListFilterOption {
+  /** The value your code filters or sorts by. */
   value: string;
+  /** The text the reader sees. */
   label: string;
 }
 
-/** One value at a time, from a select. */
+/** A filter that takes one value at a time, shown as a Select. */
 export interface ListFilterSingleGroup {
-  /** Stable key, so a caller can tell which one changed. */
+  /** A stable key for the filter, used as its React key. */
   key: string;
+  /** The filter's name, shown as the Select's label. */
   label: string;
+  /** Leave it out, or pass `false`, for a filter that takes one value. */
   multiple?: false;
-  /** Every value the list can be narrowed to, the "all" sentinel included. */
+  /** Every value the list can be narrowed to, including the one that means "all", such as "Any status". */
   options: readonly ListFilterOption[];
+  /** The selected value. */
   value: string;
+  /** Called with the newly selected value. */
   onValueChange: (value: string) => void;
 }
 
-/** Several values at once, from checkboxes; none checked means all. */
+/** A filter that takes several values at once, shown as checkboxes; none checked means all. */
 export interface ListFilterMultiGroup {
+  /** A stable key for the filter, used as its React key. */
   key: string;
+  /** The filter's name, shown as the legend of its checkboxes. */
   label: string;
+  /** Marks the filter as taking several values. */
   multiple: true;
+  /** The values the list can be narrowed to, one checkbox each. */
   options: readonly ListFilterOption[];
+  /** The checked values. */
   values: readonly string[];
+  /** Called with the new list of checked values. */
   onValueChange: (values: string[]) => void;
 }
 
+/** One filter in `filters`: a single-value or a multi-value filter. */
 export type ListFilterGroup = ListFilterSingleGroup | ListFilterMultiGroup;
 
+/** The sort controls: the fields to sort by, and the order. */
 export interface ListFilterSort {
+  /** The fields the list can be sorted by. With one, the panel shows only the order. */
   options: readonly ListFilterOption[];
+  /** The field the list is sorted by. */
   sortBy: string;
+  /** The sort order. */
   sortOrder: ListFilterSortOrder;
+  /** Called with the field and order whenever either changes. */
   onValueChange: (sortBy: string, sortOrder: ListFilterSortOrder) => void;
 }
 
 /** The button that opens the panel: an icon for the whole menu, or text naming what it holds. */
 export type ListFilterMenuTrigger = "icon" | "text";
 
+/** ListFilterMenu's props. */
 export interface ListFilterMenuProps {
-  /** Every filter the list offers. A list with one passes one. */
+  /** The filters the panel shows, in order. A list with one filter passes one. */
   filters: readonly ListFilterGroup[];
-  /** Leave it out for a list that has one fixed order. */
+  /** The sort controls. Leave it out for a list with one fixed order. */
   sort?: ListFilterSort;
-  /** Whether anything is narrowed or re-sorted, so clearing is worth doing. */
+  /** Whether any filter or the sort is changed from its default. It adds a dot to the trigger, adds `appliedLabel` to its name and turns on the clear button. */
   isDirty?: boolean;
-  /** Leave it out for a panel with nothing to clear, such as the sort alone. */
+  /** Called when the reader presses the clear button. Leave it out for a panel with nothing to clear, such as the sort alone. */
   onReset?: () => void;
+  /** The button that opens the panel: `icon` for a filter icon with a tooltip, or `text` for a button showing `label`. */
   trigger?: ListFilterMenuTrigger;
+  /** Makes the panel's controls inert while your list fetches, without moving focus. */
   busy?: boolean;
+  /**
+   * Names the trigger and the panel.
+   * @default "Filter and sort" with `sort`, or "Filter"
+   */
   label?: string;
+  /** Added to the trigger's name while `isDirty`, such as "Filter, filters applied". */
   appliedLabel?: string;
+  /** The label of the sort field's Select. */
   sortByLabel?: string;
+  /** The label of the sort order control. */
   orderLabel?: string;
+  /** The ascending option's text. */
   ascendingLabel?: string;
+  /** The descending option's text. */
   descendingLabel?: string;
+  /** The clear button's text. */
   resetLabel?: string;
-  /** Lands on the trigger button. */
+  /** A ref to the trigger button. */
   ref?: Ref<HTMLButtonElement>;
 }
 
 /**
- * A list's filters and sort in one panel behind a single button. It carries all
- * of them at every width: a wide toolbar repeats some for one-click reach, and
- * a control that vanishes from the panel at a breakpoint is one a reader has to
- * learn two places for.
+ * A list's filters and sort in one panel behind a single button. It holds every
+ * control at every width: a wide toolbar can repeat some for one-click reach, but a
+ * control that leaves the panel at a breakpoint is one a reader has to learn two places for.
  */
 export function ListFilterMenu({
   filters,
@@ -149,6 +181,7 @@ export function ListFilterMenu({
             {isDirty && (
               <span
                 aria-hidden="true"
+                /* The dot on the trigger while filters are applied. */
                 data-slot="list-filter-menu-indicator"
                 className="size-1.5 rounded-full bg-accent"
               />
@@ -169,6 +202,7 @@ export function ListFilterMenu({
               {isDirty && (
                 <span
                   aria-hidden="true"
+                  /* The dot on the trigger while filters are applied. */
                   data-slot="list-filter-menu-indicator"
                   className="absolute end-1 top-1 size-1.5 rounded-full bg-accent"
                 />
@@ -184,6 +218,7 @@ export function ListFilterMenu({
            without a spinner, since the list being refetched says it's waiting. */
         <BusyWrap busy={busy} busyLabel="" spinner={false}>
           <div
+            /* The panel's column of filters, sort controls and clear button. */
             data-slot="list-filter-menu-content"
             className="flex flex-col gap-4"
           >

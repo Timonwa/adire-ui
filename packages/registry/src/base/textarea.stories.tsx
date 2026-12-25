@@ -18,30 +18,50 @@ const meta = {
   argTypes: {
     label: {
       control: "text",
-      description: "Visible label; omit + aria-label for bare fields",
+      description:
+        "The visible label above the field. Leave it out and pass `aria-label` for a field with no visible label",
     },
-    description: { control: "text", description: "Muted helper line" },
+    description: {
+      control: "text",
+      description: "A hint under the field, read with it by screen readers",
+    },
     error: {
       control: "text",
-      description: "Error message — aria-invalid + danger styling",
+      description:
+        "An error message under the description, which sets `aria-invalid` and the danger border",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Padding and text size",
+      description: "The padding and text size together",
     },
-    rows: { control: "number", description: "Initial visible rows" },
+    rows: {
+      control: "number",
+      description: "How many lines of text the field shows, 3 by default",
+    },
     autoGrow: {
       control: "boolean",
-      description: "Grows with content, no manual resize",
+      description:
+        "Grows the field with its content and turns off the resize handle",
     },
-    maxRows: { control: "number", description: "Upper bound for autoGrow" },
+    maxRows: {
+      control: "number",
+      description: "The most rows `autoGrow` grows to before the field scrolls",
+    },
     showCount: {
       control: "boolean",
-      description: "Character counter at the reading end",
+      description:
+        "Shows how many characters the field holds, against `maxLength` when set",
     },
-    maxLength: { control: "number" },
-    disabled: { control: "boolean" },
+    maxLength: {
+      control: "number",
+      description:
+        "The most characters the field accepts, which `showCount` counts against",
+    },
+    disabled: {
+      control: "boolean",
+      description: "Dims the field and takes it out of the Tab order",
+    },
   },
   render: (args) => (
     <div style={{ width: "24rem" }}>
@@ -88,7 +108,7 @@ export const WithError: Story = {
   },
 };
 
-/** Counter — turns danger at the limit. */
+/** The count, which turns to the danger color at the limit. */
 export const WithCount: Story = {
   args: { showCount: true, maxLength: 40, description: "Keep it short." },
   play: async ({ canvasElement }) => {
@@ -127,8 +147,8 @@ export const Required: Story = {
 };
 
 /**
- * Read-only, not disabled: the text still submits and stays selectable for copying —
- * the shape a generated changelog or a license block takes.
+ * Read-only, not disabled: the text still submits and stays selectable for copying, as a
+ * generated changelog or a license block needs.
  */
 export const ReadOnly: Story = {
   args: { readOnly: true, defaultValue: "Generated from the commit log." },
@@ -176,7 +196,7 @@ export const Disabled: Story = {
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
-/** Reachable by Tab, and typing lands in it — no focus trap, no lost keystrokes. */
+/** Reachable by Tab, and typing lands in it, with no focus trap and no lost keystrokes. */
 export const KeyboardReaches: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

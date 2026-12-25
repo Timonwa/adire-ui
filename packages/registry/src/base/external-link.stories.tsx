@@ -12,20 +12,29 @@ const meta = {
     announceNewTab: true,
   },
   argTypes: {
-    href: { control: "text" },
-    children: { control: "text" },
+    href: {
+      control: "text",
+      description: "The address on another site, opened in a new tab",
+    },
+    children: {
+      control: "text",
+      description: "The link text, which is its accessible name",
+    },
     hideIcon: {
       control: "boolean",
-      description: "Drops the trailing ↗ arrow that marks it external",
+      description:
+        "Removes the arrow after the text that marks the link as external",
     },
     announceNewTab: {
       control: "boolean",
-      description: "Screen-reader '(opens in new tab)' suffix",
+      description:
+        'Adds "(opens in new tab)" for screen readers; turn it off only when the text already says so',
     },
     variant: {
       control: "inline-radio",
       options: ["none", "primary", "secondary"],
-      description: "The same ranking Link uses; primary by default",
+      description:
+        "How the link looks, the same steps Link takes; primary by default",
     },
   },
 } satisfies Meta<typeof ExternalLink>;
@@ -57,7 +66,7 @@ export const WithoutIcon: Story = {
   args: { hideIcon: true },
 };
 
-/** Inside a sentence — inherits surrounding text size, underlines on hover. */
+/** Inside a sentence, at the text size around it; the underline thickens on hover. */
 export const Inline: Story = {
   render: (args) => (
     <p>

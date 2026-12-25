@@ -3,19 +3,19 @@
   "components": [
     {
       "name": "SearchInput",
-      "description": "A search field: a magnifier at the start, a clear button that appears once there is text, and a spinner while results are on their way. A real `type=\"search\"` input, so the platform's Escape-to-clear and history behave; the clear button is a control of its own, which is why it cannot live in Input's decorative `end` slot.",
+      "description": "A native `type=\"search\"` input with a magnifier at its start, a clear button once it holds text, and a spinner while results load. The clear button needs a controlled `value` and `onClear`.",
       "props": [
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "Muted helper line under the field"
+          "description": "A hint under the field, read with it through `aria-describedby`"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "Error message — aria-invalid + danger styling"
+          "description": "An error message under the hint; sets `aria-invalid` and the danger border"
         },
         {
           "name": "size",
@@ -31,36 +31,51 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Field height (Input's ladder)"
+          "description": "The field's height, padding and text size, on the same steps as Input"
         },
         {
           "name": "loading",
           "type": "boolean",
           "required": false,
-          "description": "Spinner, inside the clear button when there is one"
+          "default": "false",
+          "description": "Marks the field busy and shows a spinner, inside the clear button when there is one"
         },
         {
           "name": "onClear",
           "type": "() => void",
           "required": false,
-          "description": "Shows the clear button while there is text"
+          "description": "Called when the clear button is pressed; shows the button while the controlled `value` holds text"
         },
         {
           "name": "clearLabel",
           "type": "string",
           "required": false,
-          "description": "Name of the clear button"
+          "default": "\"Clear search\"",
+          "description": "The clear button's accessible name"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Disables the field and the clear button together"
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "description": "Sets the native `required` attribute and adds an asterisk to the label"
         },
         {
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "Visible label; omit + aria-label for bare fields"
+          "description": "The visible label above the field; leave it out only with `aria-label`"
         },
         {
           "name": "aria-label",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "The field's accessible name when it has no visible label, such as in a toolbar."
         }
       ],
       "passesThrough": [

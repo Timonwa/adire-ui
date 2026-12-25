@@ -11,7 +11,9 @@ import {
 import { cn } from "@/lib/utils/cn";
 import { FOCUS_RING_INSET, SCRIM, type Size } from "@/lib/utils/scales";
 
+/** A value of `edge`: the side the drawer comes in from. `start` and `end` follow the reading direction. */
 export type DrawerEdge = "start" | "end" | "top" | "bottom";
+/** A value of `size`: the padding, title, description and close button together, from `xs` to `3xl`. */
 export type DrawerSize = Size;
 
 /* Everything inside that has a size: the padding of each region, the heading and the
@@ -36,11 +38,13 @@ const SIZES: Record<
 
 /* The shared ladder, plus one step no other panel has: `full` is a takeover, and only a
    drawer is shaped to become one. */
+/** The values `depth` takes: the panel widths from `xs` to `3xl`, then `full`. */
 export const DRAWER_DEPTHS = [...PANEL_WIDTHS, "full"] as const;
+/** A value of `depth`: how far the drawer comes in. `full` covers the whole screen. */
 export type DrawerDepth = (typeof DRAWER_DEPTHS)[number];
 
 /* One ladder, two axes: `depth` is a width on the side edges and a height on the others,
-   which is why it is not called width. `full` is neither — it takes the whole viewport,
+   which is why it is not called width. `full` is neither: it takes the whole viewport,
    and drops the scrim, the border and the rounding with it, since nothing is left behind
    it to dim or to frame. */
 const DEPTHS: Record<DrawerDepth, { side: string; block: string }> = {
@@ -63,41 +67,40 @@ const EDGES: Record<DrawerEdge, string> = {
   bottom: "inset-x-0 bottom-0 mt-auto w-full rounded-t-lg",
 };
 
+/** Drawer's props, plus the panel props it shares with Dialog and Modal. */
 export interface DrawerProps extends PanelAxes {
+  /** Whether the drawer is open. Set it from your own state. */
   open: boolean;
+  /** Called when the reader closes the drawer with the close button, a backdrop click or Escape. Set `open` to `false` in it. */
   onClose: () => void;
-  /** Names the drawer, and shows as its heading. Required: a drawer says what it is. */
+  /** The heading, as an `<h2>`. It's also the drawer's accessible name. */
   title: ReactNode;
+  /** A line under the title. Screen readers read it after the title when the drawer opens. */
   description?: ReactNode;
+  /** The side the drawer comes in from. `end` is the right in a left-to-right page and the left in a right-to-left one. */
   edge?: DrawerEdge;
-  /** How far it comes in: a width on the side edges, a height on the others. */
+  /** How far the drawer comes in: its width from `start` or `end`, its height from `top` or `bottom`. */
   depth?: DrawerDepth;
-  /** Pinned below the body, for the drawer's actions. */
+  /** A row pinned below the body, for the drawer's actions. It stays in view while the body scrolls. */
   footer?: ReactNode;
   /**
-   * Drops the body's padding, for content that pins something to the top edge —
-   * a tab strip has to meet the header, and padding would leave a gap that the
-   * list then scrolls through. That content owns its own spacing.
+   * Set to `false` to drop the body's padding, for content pinned to the top of the body,
+   * such as a tab strip that has to meet the header. That content sets its own spacing.
    */
   padBody?: boolean;
-  /** Announced while `busy`, and the title on the layer over the blocked content. */
+  /** Announced to screen readers while `busy`, and shown as the title of the layer over the blocked content. */
   busyLabel?: string;
+  /** The drawer's content, in the body that scrolls. */
   children: ReactNode;
 }
 
 /**
- * A panel that comes in from an edge and holds the screen while it is open: filters,
- * a record's details, a form beside the list it belongs to. Modal, like a dialog —
- * the page behind is inert — but shaped as a surface with a heading, a scrolling body
- * and a footer, because what goes in it is usually work rather than a question.
+ * A modal panel that slides in from an edge of the screen, with a heading, a body that
+ * scrolls and an optional footer: for filters, a record's details or a form.
  *
- * `dismissible={false}` removes the close button, the backdrop click and Escape. That
- * button is also where focus starts, so mark whichever control should take it instead
- * with `data-initial-focus`.
- *
- * A real `<dialog>` again, so the focus trap and Escape are the platform's. It comes
- * from a logical edge: "end" is the right in English and the left in Arabic, which is
- * what a drawer should do without anyone thinking about it.
+ * It's a native `<dialog>` opened with `showModal()`, so the browser traps focus, blocks
+ * the page behind and closes it on Escape. Focus starts on the close button; with
+ * `dismissible={false}` there's none, so mark the control to start on `data-initial-focus`.
  */
 export function Drawer({
   open,
@@ -135,7 +138,11 @@ export function Drawer({
       describedBy={description ? descriptionId : undefined}
       /* Read by the stylesheet, which slides the drawer in from the edge it is pinned
 			   to — so it goes back the way it came rather than fading on the spot. */
-      dialogProps={{ "data-slot": "drawer", "data-edge": edge }}
+      dialogProps={{
+        /* The `<dialog>` element, which takes `className` and `ref`. */
+        "data-slot": "drawer",
+        "data-edge": edge,
+      }}
       /* The drawer's own geometry, in place of the panel's centered box: pinned to an
 			   edge rather than floated, and bounded on one axis by `depth`. */
       layout={cn(
@@ -163,6 +170,7 @@ export function Drawer({
       {(close) => (
         <>
           <div
+            /* The row with the title, the description and the close button. */
             data-slot="drawer-header"
             className={cn(
               "flex items-start justify-between gap-4 border-b border-border",
@@ -171,6 +179,7 @@ export function Drawer({
           >
             <div className="flex min-w-0 flex-col gap-1">
               <h2
+                /* The title. */
                 data-slot="drawer-title"
                 id={headingId}
                 className={cn("font-semibold text-heading", sizes.title)}
@@ -179,6 +188,7 @@ export function Drawer({
               </h2>
               {description && (
                 <p
+                  /* The description under the title. */
                   data-slot="drawer-description"
                   id={descriptionId}
                   className={cn("text-muted", sizes.description)}
@@ -191,6 +201,7 @@ export function Drawer({
 						    panel they did not ask a question of. */}
             {close && (
               <span
+                /* The box holding the close button. */
                 data-slot="drawer-close"
                 className="shrink-0"
                 data-initial-focus=""
@@ -209,6 +220,7 @@ export function Drawer({
             {/* Focusable so a keyboard reader can scroll a body with nothing focusable
                 in it (2.1.1), and named by the heading so it isn't announced bare. */}
             <div
+              /* The body that scrolls, holding `children`. */
               data-slot="drawer-body"
               role="region"
               aria-labelledby={headingId}
@@ -224,6 +236,7 @@ export function Drawer({
 
             {footer && (
               <div
+                /* The row pinned below the body, with `footer`. */
                 data-slot="drawer-footer"
                 className={cn(
                   "flex flex-wrap items-center justify-end gap-2 border-t border-border",

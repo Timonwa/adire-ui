@@ -38,26 +38,27 @@ const meta = {
     variant: {
       control: "select",
       options: [...PASSIVE_VARIANTS],
-      description: "How the tile is painted",
+      description: "How the tile is painted: a fill, a tint or an outline",
     },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Which color family it speaks",
+      description: "The color family of the tile and the icon",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Tile and icon size together",
+      description: "The tile's size and the icon's together",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Corner rounding",
+      description: "The corners, from `none` to `full`",
     },
     label: {
       control: "text",
-      description: "Accessible name; omit when purely decorative",
+      description:
+        "The accessible name, for an icon that means something on its own; without it, screen readers skip the tile",
     },
   },
 } satisfies Meta<typeof IconBadge>;
@@ -66,7 +67,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * An icon in a tinted box — for a status or category marker that carries no text of
+ * An icon in a tinted box, for a status or category marker that carries no text of
  * its own.
  */
 export const Default: Story = {};
@@ -119,7 +120,7 @@ export const Radii: Story = {
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
-/** Decorative by default — invisible to screen readers unless labeled. */
+/** Screen readers skip an icon badge unless it has a `label`. */
 export const OnlyLabeledIsAnnounced: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem" }}>

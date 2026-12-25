@@ -3,13 +3,13 @@
   "components": [
     {
       "name": "SwatchPicker",
-      "description": "A row of color swatches picking one decorative tint. Values are keys, which read plainly in a database and survive a re-theme — paint a stored one with `SWATCH_TOKENS[key]`. Clicking the selected swatch again clears it.",
+      "description": "A row of color swatches for picking one decorative color, such as a label's color. It reports a key, which reads plainly in a database and survives a change of theme; paint a stored key with `SWATCH_TOKENS[key]`. Pressing the chosen swatch again clears it.",
       "props": [
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Group name for assistive tech"
+          "description": "Names the group for screen readers, such as \"Pattern color\". It isn't shown."
         },
         {
           "name": "value",
@@ -30,13 +30,13 @@
           ],
           "required": false,
           "default": "\"\"",
-          "description": "Selected swatch key; empty = none"
+          "description": "The chosen swatch's key, such as `teal`, or an empty string for none."
         },
         {
           "name": "onValueChange",
           "type": "(value: SwatchKey | \"\") => void",
           "required": true,
-          "description": "Picked key, or \"\" when the selected swatch is toggled off."
+          "description": "Called with the key of the swatch the reader picks, or `\"\"` when they press the chosen swatch again to clear it."
         },
         {
           "name": "size",
@@ -52,19 +52,19 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Swatch diameter"
+          "description": "Sets each swatch's diameter. The hit area stays at least 24px at every size."
         },
         {
           "name": "getSwatchLabel",
           "type": "(label: string) => string",
           "required": false,
-          "description": "Rewords each swatch's accessible name"
+          "description": "Returns a swatch's accessible name from its English hue name, to translate the names or say what each color means."
         },
         {
           "name": "name",
           "type": "string",
           "required": false,
-          "description": "Submits the selected key with a form, under this name, through a hidden input."
+          "description": "Submits the chosen key with a form under this name, through a hidden input."
         }
       ],
       "passesThrough": [
@@ -88,7 +88,7 @@
     {
       "name": "CustomSwatchLabels",
       "kind": "example",
-      "description": "`getSwatchLabel` rewrites each swatch's accessible name — for a picker whose colors mean something in your app, or a UI that isn't in English. The hue name is passed in, so the wording stays tied to the color.",
+      "description": "`getSwatchLabel` rewrites each swatch's accessible name, for a picker whose colors mean something in your app or an interface that isn't in English. The hue name is passed in, so the wording stays tied to the color.",
       "code": "{\n  args: { getSwatchLabel: (label: string) => `${label} label` },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Teal label\" }),\n    ).toBeVisible();\n  },\n}"
     },
     {

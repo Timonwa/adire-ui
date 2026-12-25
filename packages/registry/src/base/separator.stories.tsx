@@ -12,13 +12,19 @@ const meta = {
     orientation: {
       control: "select",
       options: ["horizontal", "vertical"],
+      description:
+        "Whether the line runs across, between stacked content, or down, between items in a row",
     },
     decorative: {
       control: "boolean",
       description:
-        "Visual only (hidden from AT) vs a real separator role; ignored when label is set",
+        "Hides the line from screen readers; set `false` to announce it as a separator. Ignored with `label`",
     },
-    label: { control: "text", description: 'Centered text — the "OR" divider' },
+    label: {
+      control: "text",
+      description:
+        'Text centered on the line, such as "or", which also names the separator',
+    },
   },
   render: (args) => (
     <div style={{ width: "18rem" }}>
@@ -36,8 +42,8 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 /**
- * A rule with words in it — the "OR" between two ways of signing in. The text is real
- * content, so it stays readable to assistive tech.
+ * A rule with words in it, such as the "OR" between two ways of signing in. The text is
+ * real content, so it stays readable to assistive tech.
  */
 export const Labeled: Story = {
   args: { label: "OR" },
@@ -49,7 +55,7 @@ export const Labeled: Story = {
   },
 };
 
-/** Vertical — dividing inline items like toolbar groups. */
+/** A vertical rule, dividing items in a row such as toolbar groups. */
 export const Vertical: Story = {
   render: (args) => (
     <div
@@ -69,7 +75,7 @@ export const Vertical: Story = {
   ),
 };
 
-/** Meaningful structure — decorative=false exposes the separator role. */
+/** A rule that marks real structure: `decorative={false}` exposes the separator role. */
 export const AnnouncedAsSeparator: Story = {
   args: { decorative: false },
   play: async ({ canvasElement }) => {
@@ -85,7 +91,7 @@ export const AnnouncedAsSeparator: Story = {
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
-/** Decorative (default) — invisible to assistive tech. */
+/** A decorative rule, the default, is hidden from assistive tech. */
 export const Decorative: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

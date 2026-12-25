@@ -10,7 +10,9 @@ import {
   type Tone,
 } from "@/lib/utils/scales";
 
+/** A value of `tone`: the color of the selected radio's dot, such as `primary` or `danger`. */
 export type RadioTone = Tone;
+/** A value of `size`: the radio and its text together, from `xs` to `3xl`. */
 export type RadioSize = Size;
 
 const SIZES: Record<
@@ -41,38 +43,47 @@ const RadioGroupContext = createContext<RadioGroupContextValue>({
   size: "md",
 });
 
+/** A value of `orientation`: the radios in a column, or in a row that wraps. */
 export type RadioGroupOrientation = "vertical" | "horizontal";
 
+/** RadioGroup's props, plus every `<fieldset>` attribute. */
 export interface RadioGroupProps extends Omit<
   ComponentProps<"fieldset">,
   "onChange"
 > {
   /**
-   * Group caption — rendered as the fieldset's legend. Omit it only when the
-   * group is named another way (aria-label / aria-labelledby); an unnamed
-   * radio group is announced as just "group".
+   * The question the radios answer, rendered as the fieldset's `<legend>`. Leave it out
+   * only when `aria-label` or `aria-labelledby` names the group; an unnamed group is
+   * announced as "group".
    */
   label?: ReactNode;
-  /** Muted line under the legend, wired to the group through aria-describedby. */
+  /** A hint under the label. Screen readers read it on entering the group, through `aria-describedby`. */
   description?: ReactNode;
-  /** Reads below the description, and marks the group invalid. */
+  /** An error message under the description. It sets `aria-invalid` on the group. */
   error?: ReactNode;
-  /** Shared input name; auto-generated when omitted. */
+  /**
+   * The `name` every radio in the group submits under. With no value, the group makes one,
+   * so the radios still act as one set.
+   */
   name?: string;
-  /** Controlled selection — pairs with onValueChange. */
+  /** The selected radio's `value`, to control the selection. Pair it with `onValueChange`. */
   value?: string;
+  /** Called with a radio's `value` when the reader selects it, whether or not you pass `value`. */
   onValueChange?: (value: string) => void;
+  /** The color of the selected radio's dot, for every radio in the group. */
   tone?: RadioTone;
+  /** Sets the radios and the text size together, for every radio in the group. */
   size?: RadioSize;
+  /** Lays the radios out in a column, or in a row that wraps. */
   orientation?: RadioGroupOrientation;
   /**
-   * Marks the group and every radio in it. HTML has no required fieldset, so this
-   * reaches the inputs — where one required radio makes the whole group required.
+   * Requires a choice before the form submits, and shows an asterisk after the label.
+   * HTML has no required fieldset, so it sets `required` on every radio in the group.
    */
   required?: boolean;
 }
 
-/** Fieldset-semantic radio set — the legend names the group for everyone. */
+/** A `<fieldset>` that holds a set of Radios, names them with its `<legend>` and gives them one `name`, tone and size. */
 export function RadioGroup({
   label,
   description,
@@ -110,6 +121,7 @@ export function RadioGroup({
 
   return (
     <fieldset
+      /* The fieldset that holds the radios. */
       data-slot="radio-group"
       disabled={disabled}
       aria-describedby={describedBy}
@@ -119,6 +131,7 @@ export function RadioGroup({
     >
       {label && (
         <legend
+          /* The group's label, its legend. */
           data-slot="radio-group-label"
           className={cn("mb-2 font-medium text-text", sizes.label)}
         >
@@ -134,6 +147,7 @@ export function RadioGroup({
       )}
       {description && (
         <span
+          /* The hint under the group's label. */
           data-slot="radio-group-description"
           id={descriptionId}
           className={cn("mb-2 block text-muted", sizes.description)}
@@ -143,6 +157,7 @@ export function RadioGroup({
       )}
       {error && (
         <span
+          /* The group's error message under the hint. */
           data-slot="radio-group-error"
           id={errorId}
           /* An error that appears after submit must announce itself. */
@@ -178,27 +193,46 @@ export function RadioGroup({
   );
 }
 
+/** The props Radio takes besides its name, plus every `<input>` attribute except `size` and `type`. */
 export interface RadioBaseProps extends Omit<
   ComponentProps<"input">,
   "size" | "type" | "aria-label"
 > {
-  /** Muted helper line under the label, wired via aria-describedby. */
+  /** A hint under the label. Screen readers read it with the radio, through `aria-describedby`. It shows only with a visible `label`. */
   description?: ReactNode;
+  /**
+   * The color of this radio's dot when it's selected, in place of the group's.
+   * @default RadioGroup's tone, or "primary"
+   */
   tone?: RadioTone;
+  /**
+   * Sets this radio and its text size, in place of the group's.
+   * @default RadioGroup's size, or "md"
+   */
   size?: RadioSize;
 }
 
 /**
- * Carries either a visible `label` or an explicit `aria-label` — the type
- * refuses a nameless control.
+ * Radio's props. Pass a visible `label` or an `aria-label`: the type refuses a radio
+ * with neither, so every radio has an accessible name.
  */
 export type RadioProps = RadioBaseProps &
   (
-    | { label: ReactNode; "aria-label"?: string }
-    | { label?: ReactNode; "aria-label": string }
+    | {
+        /** The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label`. */
+        label: ReactNode;
+        /** The radio's accessible name when it has no visible label, such as a color swatch. */
+        "aria-label"?: string;
+      }
+    | {
+        /** The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label`. */
+        label?: ReactNode;
+        /** The radio's accessible name when it has no visible label, such as a color swatch. */
+        "aria-label": string;
+      }
   );
 
-/** One option — inherits name/tone/size/selection from its RadioGroup. */
+/** A native radio for one option in a RadioGroup, which gives it its `name`, tone, size and, when controlled, whether it's selected. */
 export function Radio({
   label,
   description,
@@ -228,6 +262,7 @@ export function Radio({
 
   const input = (
     <input
+      /* The radio itself. */
       data-slot="radio"
       type="radio"
       id={inputId}
@@ -273,6 +308,7 @@ export function Radio({
       {input}
       <span className="min-w-0">
         <label
+          /* The visible label beside the radio. */
           data-slot="radio-label"
           htmlFor={inputId}
           className={cn(
@@ -285,6 +321,7 @@ export function Radio({
         </label>
         {description && (
           <span
+            /* The hint under the radio's label. */
             data-slot="radio-description"
             id={descriptionId}
             className={cn("block text-muted", sizes.description)}

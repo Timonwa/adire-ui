@@ -3,52 +3,53 @@
   "components": [
     {
       "name": "Slider",
-      "description": "One value on a track that fills up to the thumb, such as a volume or an opacity. It's a native range, so the keys, form submission and what a screen reader says come from the browser; the fill is drawn from the value and starts at the end in right to left.",
+      "description": "One value on a track that fills up to the thumb, such as a volume or an opacity. It's a native range, so the keys, form submission and what a screen reader says come from the browser. In right to left, the track fills from the right.",
       "props": [
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Names the slider"
+          "description": "Names the slider, shown above it and read as its name"
         },
         {
           "name": "min",
           "type": "number",
           "required": false,
           "default": "0",
-          "description": "Lower bound"
+          "description": "The lowest value"
         },
         {
           "name": "max",
           "type": "number",
           "required": false,
           "default": "100",
-          "description": "Upper bound"
+          "description": "The highest value"
         },
         {
           "name": "step",
           "type": "number",
           "required": false,
           "default": "1",
-          "description": "Units per arrow key"
+          "description": "How far one arrow key moves the value, and the steps it snaps to"
         },
         {
           "name": "value",
           "type": "number",
           "required": false,
-          "description": "The value, when controlled"
+          "description": "The value, when you keep it in state"
         },
         {
           "name": "defaultValue",
           "type": "number",
           "required": false,
-          "description": "The starting value, when uncontrolled"
+          "default": "min",
+          "description": "The starting value, when Slider keeps the value itself"
         },
         {
           "name": "onValueChange",
           "type": "(value: number) => void",
           "required": false,
-          "description": "Receives the new value"
+          "description": "Called with the new value as the thumb moves"
         },
         {
           "name": "size",
@@ -64,7 +65,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Track, thumb and label ladder"
+          "description": "The track height, thumb size and label text"
         },
         {
           "name": "tone",
@@ -80,13 +81,14 @@
           ],
           "required": false,
           "default": "\"primary\"",
-          "description": "Fill and thumb color"
+          "description": "The color of the filled part of the track"
         },
         {
           "name": "disabled",
           "type": "boolean",
           "required": false,
-          "default": "false"
+          "default": "false",
+          "description": "Dims the slider and stops it from moving"
         },
         {
           "name": "name",
@@ -99,26 +101,26 @@
           "type": "(value: number) => string",
           "required": false,
           "default": "defaultFormatValue",
-          "description": "How the value reads, shown and spoken"
+          "description": "Formats the value shown beside the label and read aloud"
         },
         {
           "name": "hideValue",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Hides the value beside the label"
+          "description": "Hides the value beside the label; a screen reader still hears it"
         },
         {
           "name": "end",
           "type": "ReactNode",
           "required": false,
-          "description": "Beside the value, such as a button"
+          "description": "Content after the value, such as a lock or help button"
         },
         {
           "name": "ref",
           "type": "Ref<HTMLInputElement>",
           "required": false,
-          "description": "Allows getting a ref to the component instance.\nOnce the component unmounts, React will set `ref.current` to `null`\n(or call the ref with `null` if you passed a callback ref)."
+          "description": "A ref to the native range `<input>`. `className` goes on the outer box."
         }
       ],
       "passesThrough": [

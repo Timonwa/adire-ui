@@ -23,8 +23,7 @@ import {
   type Size,
 } from "@/lib/utils/scales";
 
-/* The rounding steps a floating panel accepts. `satisfies` checks each one is a real
-   radius. */
+/** The corner steps a popover accepts: `none`, then `sm` to `2xl`. A floating panel stops short of round. */
 export const POPOVER_RADII = [
   "none",
   "sm",
@@ -32,8 +31,10 @@ export const POPOVER_RADII = [
   "lg",
   "xl",
   "2xl",
-] as const satisfies readonly Radius[];
+] as const satisfies readonly Radius[]; // `satisfies` checks each one is a real radius.
+/** A value of `radius`: the panel's corners, `none` or `sm` to `2xl`. */
 export type PopoverRadius = (typeof POPOVER_RADII)[number];
+/** A value of `size`: the panel's width, padding and text size together, from `xs` to `3xl`. */
 export type PopoverSize = Size;
 
 const SIZES: Record<PopoverSize, { panel: string; close: Size }> = {
@@ -46,37 +47,47 @@ const SIZES: Record<PopoverSize, { panel: string; close: Size }> = {
   "3xl": { panel: "w-128 p-7", close: "md" },
 };
 
+/** Popover's props. */
 export interface PopoverProps {
   /**
-   * The control that opens it. It is rendered as given and wired for you —
-   * `aria-expanded`, `aria-controls`, and the click that toggles.
+   * The control that opens it, such as a Button. Popover renders it as given and adds
+   * `aria-expanded`, `aria-controls` and a click that toggles the panel; its own `onClick` still runs first.
    */
   trigger: ReactNode;
+  /** Whether the panel is open. Keep it in your state and update it from `onOpenChange`. */
   open: boolean;
+  /** Called with the new open state when the trigger is clicked, or with `false` on Escape, an outside press or the close button. */
   onOpenChange: (open: boolean) => void;
-  /** Names the panel. A region with content but no name is a dead end. */
+  /** The panel's accessible name, which a screen reader reads on entering it. With `showLabel`, it's also the visible heading. */
   label: string;
-  /** Shows the name as a heading inside the panel, with a close button beside it. */
+  /** Shows `label` as a heading at the top of the panel, with a close button beside it. */
   showLabel?: boolean;
+  /** The edge of the trigger the panel opens from. It flips to the opposite edge when there's no room. */
   side?: AnchorSide;
+  /** Where the panel sits along that edge: lined up with the trigger's start, center or end. */
   align?: AnchorAlign;
+  /** Sets the panel's width, padding and text size together. */
   size?: PopoverSize;
+  /** Rounds the panel's corners. */
   radius?: PopoverRadius;
+  /** The close button's accessible name, shown with `showLabel`. */
   closeLabel?: string;
+  /** Classes for the panel, merged after Popover's own. */
   className?: string;
+  /** What the panel holds: text, a form or any other controls. */
   children: ReactNode;
 }
 
 /**
  * A panel of content or controls anchored to what opened it, and non-modal: the page
- * behind stays live, so a reader can scroll it, click it, and keep working. That is
- * the whole difference from a dialog, and it decides everything else — no scrim, no
+ * behind stays live, so a reader can scroll it, click it and keep working. That is
+ * the whole difference from a dialog, and it decides everything else: no scrim, no
  * focus trap, Escape closes, a click outside closes, and focus goes into the panel
  * so its controls can be reached without a mouse.
  *
  * For choosing one value, use `Select`; for a list of actions, `Menu`; for a short
- * label on hover, `tooltip`. Reach for this when the content is neither a list nor a
- * sentence — a filter form, a profile card, a date picker.
+ * phrase on hover, `Tooltip`. Use Popover when the content is neither a list nor a
+ * sentence, such as a filter form, a profile card or a date picker.
  */
 export function Popover({
   trigger,
@@ -130,7 +141,12 @@ export function Popover({
 
   return (
     <>
-      <span ref={anchorRef} data-slot="popover-trigger" className="inline-flex">
+      <span
+        ref={anchorRef}
+        /* The wrapper around the trigger, which the panel is placed against. */
+        data-slot="popover-trigger"
+        className="inline-flex"
+      >
         {/* The popup state and the click go on the trigger itself: assistive tech reads
 				    the state from the button, and its own Enter and Space click it. No
 				    aria-haspopup: the panel is a group, not a dialog, menu or listbox. */}
@@ -149,6 +165,7 @@ export function Popover({
         ref={panelRef}
         popover="manual"
         id={panelId}
+        /* The panel, a named group in the top layer. */
         data-slot="popover"
         /* A named region, not a dialog: role="dialog" on a non-modal panel tells a
 				   screen reader the page behind is unavailable, which is untrue here. */
@@ -170,10 +187,15 @@ export function Popover({
       >
         {showLabel && (
           <div
+            /* The row holding the heading and the close button, with `showLabel`. */
             data-slot="popover-header"
             className="mb-2 flex items-start justify-between gap-3"
           >
-            <p data-slot="popover-title" className="font-semibold text-text">
+            <p
+              /* The heading, which shows `label`. */
+              data-slot="popover-title"
+              className="font-semibold text-text"
+            >
               {label}
             </p>
             <IconButton
@@ -200,7 +222,11 @@ export function Popover({
             </IconButton>
           </div>
         )}
-        <div ref={contentRef} data-slot="popover-body">
+        <div
+          ref={contentRef}
+          /* The box holding `children`. */
+          data-slot="popover-body"
+        >
           {children}
         </div>
       </div>

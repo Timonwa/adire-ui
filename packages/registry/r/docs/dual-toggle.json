@@ -3,37 +3,39 @@
   "components": [
     {
       "name": "DualToggle",
-      "description": "Two labeled values with a switch-style track between them (Monthly ⟷ Yearly). It looks like a Switch but is a two-option CHOICE, so it is built from real radios: arrow keys move between them, both labels are clickable, and screen readers announce a named group with a selected option instead of an ambiguous \"switch, off\". For on/off of a single setting, use Switch.",
+      "description": "A choice between two values, such as Retail and Wholesale, with a switch-style track between their labels. It's built from native radios, so arrow keys move between them and screen readers announce a named group with one option chosen. For one setting on or off, use Switch.",
       "props": [
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Group name for assistive tech"
+          "description": "Names the group for screen readers, such as \"Price\". It isn't shown."
         },
         {
           "name": "options",
           "type": "[DualToggleOption, DualToggleOption]",
           "required": true,
-          "description": "Exactly two options — reading-start side first."
+          "description": "The two options. The first sits at the reading start, the second at the end."
         },
         {
           "name": "value",
           "type": "string",
           "required": false,
-          "description": "Selected value; defaults to the first option."
+          "default": "The first option's `value`",
+          "description": "The chosen option's `value`. DualToggle keeps no state of its own, so pass back what `onValueChange` reports."
         },
         {
           "name": "onValueChange",
           "type": "(value: string) => void",
           "required": true,
-          "description": "Required — the control is always controlled, so without it nothing moves."
+          "description": "Called with an option's `value` when it's chosen from its label, the track or the arrow keys."
         },
         {
           "name": "name",
           "type": "string",
           "required": false,
-          "description": "Shared radio name; auto-generated when omitted."
+          "default": "An id from `useId`",
+          "description": "The radios' shared `name`, under which a form submits the chosen `value`."
         },
         {
           "name": "tone",
@@ -49,7 +51,7 @@
           ],
           "required": false,
           "default": "\"primary\"",
-          "description": "Track color when the end option is selected"
+          "description": "The color the track fills with when the second option is chosen."
         },
         {
           "name": "size",
@@ -65,13 +67,14 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Track, thumb, and label size"
+          "description": "Sets the track, thumb and option label sizes together."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "required": false,
-          "default": "false"
+          "default": "false",
+          "description": "Stops both options from being chosen, and takes them out of the Tab order."
         }
       ],
       "passesThrough": [
@@ -83,7 +86,7 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Click either label or the track — all three select.",
+      "description": "Click either label or the track: all three choose an option.",
       "code": "{\n  render: (args) => <BillingDemo tone={args.tone} size={args.size} />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByText(\"List\"));\n    await expect(canvas.getByText(\"Selected: list\")).toBeVisible();\n    await userEvent.click(canvas.getByText(\"Grid\"));\n    await expect(canvas.getByText(\"Selected: grid\")).toBeVisible();\n  },\n}"
     },
     {

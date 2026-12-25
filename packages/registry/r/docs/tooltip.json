@@ -3,25 +3,25 @@
   "components": [
     {
       "name": "Tooltip",
-      "description": "A short phrase about the control under the pointer or focus. Takes text only: a pointer cannot reach the tip without leaving the control that triggered it, so anything interactive inside would be unreachable. Use `popover` for content with controls in it. Wired with `aria-describedby`, so a screen reader reads the control's own name and then the tip. Hover waits out `delay`, focus shows it at once, and Escape dismisses it without moving the pointer, which WCAG 1.4.13 requires of any hover-triggered content.",
+      "description": "A short phrase about the control under the pointer or focus. Takes text only: a pointer cannot reach the tip without leaving the control that triggered it, so anything interactive inside would be unreachable. Use `Popover` for content with controls in it. Wired with `aria-describedby`, so a screen reader reads the control's own name and then the tip. Hover waits out `delay`, focus shows it at once, and Escape dismisses it without moving the pointer, which WCAG 1.4.13 requires of any hover-triggered content.",
       "props": [
         {
           "name": "children",
           "type": "ReactElement<OverlayTriggerProps>",
           "required": true,
-          "description": "The element it describes"
+          "description": "The one focusable element the tip describes, such as a Button"
         },
         {
           "name": "onClick",
           "type": "MouseEventHandler<HTMLElement>",
           "required": false,
-          "description": "Passed on to the child alongside its own `onClick`, for an overlay that wraps the tooltip."
+          "description": "Runs after the child's own `onClick`. A Popover or Menu wrapped around the Tooltip opens through it."
         },
         {
           "name": "content",
           "type": "ReactNode",
           "required": true,
-          "description": "The tip itself — a phrase, never controls."
+          "description": "The tip's text: a short phrase, never links or buttons"
         },
         {
           "name": "side",
@@ -33,7 +33,8 @@
             "bottom"
           ],
           "required": false,
-          "default": "\"top\""
+          "default": "\"top\"",
+          "description": "The edge of the child the tip opens from; it flips when there's no room"
         },
         {
           "name": "align",
@@ -44,7 +45,8 @@
             "end"
           ],
           "required": false,
-          "default": "\"center\""
+          "default": "\"center\"",
+          "description": "Where the tip sits along that edge"
         },
         {
           "name": "size",
@@ -59,27 +61,28 @@
             "3xl"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "The tip's padding and text size together"
         },
         {
           "name": "delay",
           "type": "number",
           "required": false,
           "default": "400",
-          "description": "Hover delay in ms; focus ignores it"
+          "description": "Milliseconds of hover before the tip shows; keyboard focus shows it at once"
         },
         {
           "name": "asLabel",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Names the control instead of describing it"
+          "description": "Makes the tip the child's accessible name instead of its description"
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
-          "description": "Classes for the anchor — `flex-1` or `w-full` where the child must fill a flex row"
+          "description": "Classes for the wrapper around the child, such as `flex-1` where the child must fill a flex row"
         }
       ],
       "passesThrough": []
@@ -95,7 +98,7 @@
     {
       "name": "FillingAFlexRow",
       "kind": "example",
-      "description": "In a flex row the anchor hugs its child, so a `w-full` child collapses to its content. `className=\"flex-1\"` lets the anchor take its share, as the plain wrapper beside it does. A grid track needs none of this — it stretches the anchor already.",
+      "description": "In a flex row the anchor hugs its child, so a `w-full` child collapses to its content. `className=\"flex-1\"` lets the anchor take its share, as the plain wrapper beside it does. A grid track needs none of this, since it stretches the anchor already.",
       "code": "{\n  render: (args) => (\n    <div className=\"flex w-full max-w-2xl gap-4\">\n      <Tooltip {...args} className=\"flex-1\">\n        <button\n          type=\"button\"\n          className=\"w-full rounded-md border border-border p-4\"\n        >\n          Tooltipped\n        </button>\n      </Tooltip>\n      <div className=\"flex-1\">\n        <button\n          type=\"button\"\n          className=\"w-full rounded-md border border-border p-4\"\n        >\n          Untooltipped\n        </button>\n      </div>\n    </div>\n  ),\n  parameters: { layout: \"padded\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const width = (name: string) =>\n      canvas.getByRole(\"button\", { name }).getBoundingClientRect().width;\n    await expect(width(\"Tooltipped\")).toBeCloseTo(width(\"Untooltipped\"), 0);\n  },\n}"
     },
     {
@@ -125,13 +128,13 @@
     {
       "name": "AsTheControlsName",
       "kind": "example",
-      "description": "`asLabel` names an icon-only control rather than describing it — for the case where the tip is the only name there is.",
+      "description": "`asLabel` names an icon-only control rather than describing it, for the case where the tip is the only name there is.",
       "code": "{\n  args: {\n    asLabel: true,\n    content: \"Archive palette\",\n    children: (\n      <IconButton label=\"Archive palette\" variant=\"ghost\" tone=\"neutral\">\n        <svg\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          strokeWidth=\"2\"\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n          aria-hidden=\"true\"\n        >\n          <rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" />\n          <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" />\n          <path d=\"M10 12h4\" />\n        </svg>\n      </IconButton>\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const trigger = canvas.getByRole(\"button\", { name: \"Archive palette\" });\n    trigger.focus();\n    /* Asserted through the wiring rather than by role: once the tip IS the\n\t\t   control's name, it stops being exposed as a node of its own. */\n    await waitFor(() => expect(trigger).toHaveAttribute(\"aria-labelledby\"));\n    const tip = document.getElementById(\n      trigger.getAttribute(\"aria-labelledby\") as string,\n    );\n    await expect(tip).toHaveTextContent(\"Archive palette\");\n  },\n}"
     },
     {
       "name": "FocusShowsItImmediately",
       "kind": "behavior",
-      "description": "Focus shows it at once — a reader who tabbed here has already asked for it."
+      "description": "Focus shows it at once: a reader who tabbed here has already asked for it."
     },
     {
       "name": "DescribesTheControl",

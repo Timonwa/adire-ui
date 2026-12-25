@@ -2,8 +2,11 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { Radius, Size, Tone } from "@/lib/utils/scales";
 
+/** A value of `tone`: the color of the selected option's text. */
 export type SegmentedControlTone = Tone;
+/** A value of `size`: each option's height, padding, text and icon size, from `xs` to `3xl`. */
 export type SegmentedControlSize = Size;
+/** A value of `radius`: the corners of the track, from `none` to `full`. */
 export type SegmentedControlRadius = Radius;
 
 /* Local: peer-checked: variants again. The selected segment sits raised on the track,
@@ -85,54 +88,61 @@ const TRACK_RADII: Record<
   full: { track: "rounded-full", segment: "rounded-full" },
 };
 
+/** One option in `options`. */
 export interface SegmentedControlOption {
+  /** The value `onValueChange` reports and a form submits when this option is chosen. Unique within the control. */
   value: string;
+  /** The option's text, which is also its accessible name. */
   label: ReactNode;
+  /** An icon before the text, sized to match `size`. Add `aria-hidden` to it, because the label names the option. */
   icon?: ReactNode;
+  /** Makes this option unavailable while the others stay available. */
   disabled?: boolean;
 }
 
+/** SegmentedControl's props, plus every `<fieldset>` attribute except `onChange` and `defaultValue`. */
 export interface SegmentedControlProps extends Omit<
   ComponentProps<"fieldset">,
   "onChange" | "defaultValue"
 > {
-  /** Group name for the legend — say what is being chosen ("Sort by"). */
+  /** The group's name, rendered as its `<legend>`: what the reader is choosing, such as "Sort by". */
   label: string;
-  /** Hides the legend visually while keeping it for assistive tech. */
+  /** Hides the legend from view. Screen readers still read it as the group's name. */
   hideLabel?: boolean;
   /**
-   * Draws each option as its icon alone; the label stays on as the accessible
-   * name and becomes the option's tooltip. An option with no `icon` keeps its text.
+   * Shows each option as its icon alone. The label stays as the accessible name, and a
+   * string label becomes the option's `title` tooltip. An option with no `icon` keeps its text.
    */
   hideOptionLabels?: boolean;
+  /** The options, in order, each with a `value` and a `label`. */
   options: SegmentedControlOption[];
   /**
-   * Radio group name. Required: it groups the inputs for arrow-key navigation
-   * and is the key the value arrives under on form submit.
+   * The `name` of every radio inside. It groups them for the arrow keys, and a form
+   * submits the chosen value under it. Use a different `name` for each control on a page.
    */
   name: string;
-  /** Uncontrolled starting value — works with no JavaScript at all. */
+  /** The option chosen at first, when you don't keep the value yourself. It works with no JavaScript. */
   defaultValue?: string;
-  /** Controlled value. Pair with onValueChange. */
+  /** The chosen option's value, when you keep it yourself. Pair it with `onValueChange`. */
   value?: string;
+  /** Called with the option's `value` when the reader chooses one. */
   onValueChange?: (value: string) => void;
+  /** The color of the selected option's text. */
   tone?: SegmentedControlTone;
+  /** Sets each option's height, padding, text size and icon size together. */
   size?: SegmentedControlSize;
+  /** Sets the track's corners. The selected option's corners sit one step tighter, so the two curves nest. */
   radius?: SegmentedControlRadius;
-  /** Stretch to fill the container, splitting the width evenly. */
+  /** Stretches the track to fill its container and shares the width between the options. */
   fullWidth?: boolean;
+  /** Disables every option, through the native `disabled` attribute on the `<fieldset>`. */
   disabled?: boolean;
 }
 
 /**
- * A row of mutually exclusive options — sort orders, filters, view modes.
- * Built from real radios in a fieldset, so arrow keys move between options, the
- * group is announced with its legend, and it submits inside a plain form. The
- * selected styling is `peer-checked:`, which means the uncontrolled version
- * needs no JavaScript and no client boundary.
- *
- * For exactly two options with a switch-style track, use dual-toggle. For
- * switching between panels of content, use tabs.
+ * A row of options where the reader picks one, such as a sort order or a view. It's a
+ * `<fieldset>` of native radios, so the arrow keys move between options and a form
+ * submits the choice. Uncontrolled, it needs no client JavaScript.
  */
 export function SegmentedControl({
   label,
@@ -157,6 +167,7 @@ export function SegmentedControl({
 
   return (
     <fieldset
+      /* The `<fieldset>` around the whole control. */
       data-slot="segmented-control"
       disabled={disabled}
       /* min-w-0 defeats the UA's fieldset { min-inline-size: min-content },
@@ -169,6 +180,7 @@ export function SegmentedControl({
       {...props}
     >
       <legend
+        /* The `<legend>` that names the group. */
         data-slot="segmented-control-label"
         className={cn(
           hideLabel
@@ -180,6 +192,7 @@ export function SegmentedControl({
       </legend>
 
       <div
+        /* The track that holds the options. */
         data-slot="segmented-control-track"
         className={cn(
           "inline-flex gap-0.5 bg-neutral-soft",
@@ -231,6 +244,7 @@ export function SegmentedControl({
               />
               <label
                 htmlFor={id}
+                /* One option: the label that draws it, with its radio hidden beside it. */
                 data-slot="segmented-control-item"
                 /* Tooltip only: the name comes from the text inside the label. */
                 title={

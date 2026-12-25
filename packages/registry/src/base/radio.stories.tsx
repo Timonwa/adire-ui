@@ -16,22 +16,23 @@ const meta = {
   argTypes: {
     label: {
       control: "text",
-      description: "Group caption (the fieldset legend)",
+      description: "The question the radios answer, rendered as the `<legend>`",
     },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Dot color via accent-color, inherited by every option",
+      description:
+        "The color of the selected dot, set through `accent-color`, for every radio",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Control and text size, inherited by every option",
+      description: "The radios and the text size together, for every radio",
     },
     orientation: {
       control: "select",
       options: ["vertical", "horizontal"],
-      description: "Stack or row layout",
+      description: "Lays the radios out in a column, or in a row that wraps",
     },
   },
   render: (args) => (
@@ -82,7 +83,7 @@ function ControlledDemo() {
   );
 }
 
-/** Group-level value/onValueChange — one state hook for the whole set. */
+/** `value` and `onValueChange` on the group, so one piece of state holds the whole set. */
 export const Controlled: Story = {
   render: () => <ControlledDemo />,
   play: async ({ canvasElement }) => {
@@ -92,7 +93,7 @@ export const Controlled: Story = {
   },
 };
 
-/** For two or three short options that read as one line — sizes, a billing cycle. */
+/** For two or three short options that read as one line, such as sizes or a billing cycle. */
 export const Horizontal: Story = {
   args: { orientation: "horizontal", label: "Size" },
   render: (args) => (
@@ -105,7 +106,7 @@ export const Horizontal: Story = {
 };
 
 /**
- * HTML has no required fieldset, so the group marks every radio in it — one required
+ * HTML has no required fieldset, so the group marks every radio in it: one required
  * radio is what makes the whole group required. The asterisk sits on the legend.
  */
 export const Required: Story = {
@@ -145,7 +146,7 @@ export const Sizes: Story = {
   ),
 };
 
-/** Disabling the group disables every option — native fieldset behavior. */
+/** Disabling the group disables every option, as a native fieldset does. */
 export const DisabledGroup: Story = {
   args: { disabled: true },
   play: async ({ canvasElement }) => {
@@ -192,7 +193,7 @@ export const WithDescriptionAndError: Story = {
    ────────────────────────────────────────────────────────────────────────── */
 
 /**
- * One tab stop for the whole group, then arrows move and select within it — the
+ * One tab stop for the whole group, then arrows move and select within it: the
  * platform's radio behavior, which a group of styled divs would have to reinvent.
  */
 export const KeyboardMovesWithinTheGroup: Story = {

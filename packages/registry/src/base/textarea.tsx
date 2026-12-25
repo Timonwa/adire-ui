@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils/cn";
 import { useMergedRefs } from "@/lib/utils/refs";
 import type { Size } from "@/lib/utils/scales";
 
+/** A value of `size`: the field's padding and text size, from `xs` to `3xl`. */
 export type TextareaSize = Size;
 
 /* Padding and text scale like Input; height comes from rows or auto-grow. */
@@ -34,36 +35,48 @@ const SIZES: Record<
   "3xl": { field: "px-6 py-4 text-xl", label: "text-xl", helper: "text-lg" },
 };
 
+/** The props Textarea takes besides its name, plus every `<textarea>` attribute. */
 export interface TextareaBaseProps extends Omit<
   ComponentProps<"textarea">,
   "aria-label"
 > {
-  /** Muted helper line, wired via aria-describedby. */
+  /** A hint under the field, such as a format or a rule. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** Error message — sets aria-invalid and danger styling, and reads below the description. */
+  /** An error message under the description. It sets `aria-invalid` on the textarea and turns the border to the danger color. */
   error?: ReactNode;
+  /** Sets the padding and text size together. The height comes from `rows`, or from the content with `autoGrow`. */
   size?: TextareaSize;
-  /** Grows with the content instead of scrolling; disables manual resize. */
+  /** Grows the field with its content instead of scrolling, and turns off the resize handle. */
   autoGrow?: boolean;
-  /** Upper bound for autoGrow, in rows. */
+  /** The most rows `autoGrow` grows to, after which the field scrolls. With no value, it keeps growing. */
   maxRows?: number;
-  /** Shows "n/maxLength" at the reading end of the helper row. */
+  /** Shows how many characters the field holds, against `maxLength` when you set it, under the field at its end. */
   showCount?: boolean;
 }
 
 /**
- * Requires either a visible `label` or an explicit `aria-label`: the type refuses a
- * field with no accessible name.
+ * Textarea's props. Pass a visible `label` or an `aria-label`: the type refuses a field
+ * with neither, so every field has an accessible name.
  */
 export type TextareaProps = TextareaBaseProps &
   (
-    | { label: ReactNode; "aria-label"?: string }
-    | { label?: ReactNode; "aria-label": string }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label`. */
+        label: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label"?: string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label`. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label": string;
+      }
   );
 
 /**
- * Multi-line field with Input's anatomy — label, helper/error wiring — plus
- * optional auto-grow and a character counter.
+ * A native `<textarea>` for text over more than one line, with its label, description,
+ * error and character count wired to it. It can grow with its content.
  */
 export function Textarea({
   label,
@@ -137,6 +150,7 @@ export function Textarea({
     <span className={cn("block", disabled && "opacity-70")}>
       {label && (
         <label
+          /* The visible label above the field. */
           data-slot="textarea-label"
           htmlFor={fieldId}
           className={cn("mb-1.5 block font-medium text-text", sizes.label)}
@@ -151,6 +165,7 @@ export function Textarea({
         </label>
       )}
       <textarea
+        /* The textarea itself. */
         data-slot="textarea"
         ref={mergedRef}
         id={fieldId}
@@ -186,6 +201,7 @@ export function Textarea({
           <span className="flex flex-col gap-1">
             {description && (
               <span
+                /* The hint under the field. */
                 data-slot="textarea-description"
                 id={descriptionId}
                 className="text-muted"
@@ -198,6 +214,7 @@ export function Textarea({
 							   hint stays put: the rule it states is what the reader needs
 							   most while fixing the error. */
               <span
+                /* The error message under the hint. */
                 data-slot="textarea-error"
                 id={errorId}
                 role="alert"
@@ -209,6 +226,7 @@ export function Textarea({
           </span>
           {showCount && (
             <span
+              /* The character count under the field at its end. */
               data-slot="textarea-count"
               id={countId}
               className={cn(

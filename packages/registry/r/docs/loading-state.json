@@ -3,28 +3,28 @@
   "components": [
     {
       "name": "LoadingState",
-      "description": "Stands in for content still being fetched, and announces the wait through a live region. Use it for the whole region; for placeholders shaped like the content that is coming, reach for Skeleton instead.",
+      "description": "Stands in for content still loading, with a spinner and a label it announces politely. For placeholders shaped like the content that's coming, use Skeleton instead.",
       "props": [
         {
           "name": "label",
           "type": "string",
           "required": false,
           "default": "\"Loading…\"",
-          "description": "Announced and shown under the spinner. Say what is loading, not just \"Loading\"."
+          "description": "The text shown under the spinner and announced"
         },
         {
           "name": "labelHidden",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Announces the label without showing it — for a spinner that speaks for itself."
+          "description": "Hides the label on screen and still announces it"
         },
         {
           "name": "delay",
           "type": "number",
           "required": false,
           "default": "250",
-          "description": "Milliseconds before the panel appears at all"
+          "description": "Milliseconds before anything renders; 0 shows the panel at once"
         },
         {
           "name": "size",
@@ -39,13 +39,14 @@
             "3xl"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "The padding, gaps, text and spinner size together"
         },
         {
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "A cancel button, if the wait is long"
+          "description": "Buttons under the label, such as a cancel button for a long wait"
         },
         {
           "name": "variant",
@@ -55,7 +56,9 @@
             "plain",
             "dashed"
           ],
-          "required": false
+          "required": false,
+          "default": "\"plain\"",
+          "description": "Whether the panel draws a box: none, a border or a dashed border"
         },
         {
           "name": "radius",
@@ -72,7 +75,8 @@
             "full"
           ],
           "required": false,
-          "description": "Applies to the outline and dashed variants"
+          "default": "\"lg\"",
+          "description": "The box's corners, for the outline and dashed variants"
         }
       ],
       "passesThrough": [
@@ -90,7 +94,7 @@
     {
       "name": "CustomMessage",
       "kind": "example",
-      "description": "Say what is loading — \"Loading\" alone tells the reader nothing.",
+      "description": "Say what is loading: \"Loading\" alone tells the reader nothing.",
       "code": "{\n  args: { label: \"Loading palettes…\" },\n}"
     },
     {
@@ -102,13 +106,13 @@
     {
       "name": "AppearsOnlyAfterTheDelay",
       "kind": "example",
-      "description": "A longer delay, for a fetch usually quicker than the default 250ms — nothing renders until it elapses, so a wait that resolves first never flashes a spinner.",
+      "description": "A longer delay, for a fetch usually quicker than the default 250ms. Nothing renders until it elapses, so a wait that resolves first never flashes a spinner.",
       "code": "{\n  args: { delay: 600 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.queryByRole(\"status\")).toBeNull();\n    await waitFor(() => expect(canvas.getByRole(\"status\")).toBeVisible(), {\n      timeout: 2000,\n    });\n  },\n}"
     },
     {
       "name": "AppearsImmediately",
       "kind": "example",
-      "description": "No delay, for a wait already known to be long — a report, an upload, a migration.",
+      "description": "No delay, for a wait already known to be long, such as a report, an upload or a migration.",
       "code": "{\n  args: { delay: 0 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"status\")).toBeVisible();\n  },\n}"
     },
     {

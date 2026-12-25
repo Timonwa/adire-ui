@@ -23,36 +23,49 @@ const meta = {
     variant: {
       control: "select",
       options: [...PASSIVE_VARIANTS],
-      description: "How the tag is painted",
+      description:
+        "How the tag is painted: a solid fill, a tint or an outline.",
     },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Which color family it speaks",
+      description:
+        "The color family. Use a status tone only when the tag marks that status.",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Height and text size",
+      description: "Sets the height, padding and text size together.",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Corner rounding",
+      description: "Sets the corners.",
     },
-    onRemove: { description: "Passing it renders the remove button" },
-    removeLabel: { control: "text", description: "Remove button name prefix" },
-    children: { control: "text" },
+    onRemove: {
+      description:
+        "Renders a remove button that calls this. Removing the tag is your code's job.",
+    },
+    removeLabel: {
+      control: "text",
+      description:
+        "The first word of the remove button's accessible name, which ends with the tag's text.",
+    },
+    children: {
+      control: "text",
+      description:
+        "The tag's text. Text that doesn't fit is cut off with an ellipsis.",
+    },
   },
 } satisfies Meta<typeof Tag>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A label for a thing the reader chose — a topic, a person, a saved filter. */
+/** A label for a thing the reader chose, such as a topic, a person or a saved filter. */
 export const Default: Story = {};
 
-/** The full variant × tone matrix. */
+/** Every variant in every tone. */
 export const VariantsAndTones: Story = {
   parameters: { layout: "padded" },
   render: (args) => (
@@ -109,7 +122,7 @@ export const Radii: Story = {
   ),
 };
 
-/** Removable — the remove button's name includes the tag text. */
+/** Removable: the remove button's name ends with the tag's text. */
 export const Removable: Story = {
   args: { onRemove: fn() },
   play: async ({ args, canvasElement }) => {

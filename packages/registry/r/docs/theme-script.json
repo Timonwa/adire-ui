@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "ThemeScript",
-      "description": "Sets [data-mode] and color-scheme on <html> BEFORE first paint, so a dark-mode visitor never sees a white flash, and native scrollbars and form controls match. Render it in <head> — anything that runs after hydration is already too late. In a client-only app, React renders after the first paint, so inline this script in index.html's <head> instead. The toggle itself is app state; this only resolves the initial value.",
+      "description": "An inline script that sets `data-mode` and `color-scheme` on `<html>` before the first paint, so a dark-mode reader never sees a light flash and native scrollbars and form controls match. Render it in `<head>` of a server-rendered app; anything that runs after hydration is too late. An app rendered only in the browser loads `adire-mode.js` from `index.html` instead. It sets only the starting mode; a toggle changes it later through `ThemeModeProvider` or `applyMode`.",
       "props": [
         {
           "name": "defaultMode",
@@ -15,7 +15,7 @@
           ],
           "required": false,
           "default": "\"system\"",
-          "description": "Used when nothing is stored yet — \"system\" follows the OS setting."
+          "description": "The mode used when nothing is saved yet. `system` follows the operating system's setting."
         },
         {
           "name": "mode",
@@ -32,7 +32,8 @@
           "name": "storageKey",
           "type": "string",
           "required": false,
-          "default": "MODE_KEY"
+          "default": "\"adire-mode\"",
+          "description": "The `localStorage` key the script reads the saved choice from. Match it on `ThemeModeProvider`."
         },
         {
           "name": "nonce",

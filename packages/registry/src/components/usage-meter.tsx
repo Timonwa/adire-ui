@@ -3,19 +3,24 @@ import { cn } from "@/lib/utils/cn";
 import { clampNumber, formatNumberWithLocale } from "@/lib/utils/number";
 import { FILL_TONES, type Size, type Tone } from "@/lib/utils/scales";
 
+/** A value of `size`: the bar's thickness and the text around it. */
 export type UsageMeterSize = Size;
 
 /* Forced colors drops the fill's background, so it takes Highlight there (1.4.11). */
 const FORCED_FILL = "forced-colors:bg-[Highlight]";
 
-/* The tones a resting meter takes. The meter applies success, warning and danger
-   itself as usage crosses a threshold. `satisfies` checks each one is a real tone. */
+/**
+ * The tones a meter below its thresholds takes. Success, warning and danger are left out,
+ * because the meter turns amber and red itself as usage crosses a threshold.
+ */
 export const USAGE_METER_TONES = [
   "primary",
   "secondary",
   "neutral",
   "info",
+  /* `satisfies` checks each one is a real tone. */
 ] as const satisfies readonly Tone[];
+/** A value of `tone`: the fill's color below the thresholds. */
 export type UsageMeterTone = (typeof USAGE_METER_TONES)[number];
 
 const SIZES: Record<
@@ -31,36 +36,44 @@ const SIZES: Record<
   "3xl": { track: "h-5", label: "text-xl", value: "text-lg", gap: "gap-3" },
 };
 
+/** UsageMeter's props, with the outer `<div>`'s attributes apart from `children`. */
 export interface UsageMeterProps extends Omit<
   ComponentProps<"div">,
   "children"
 > {
-  /** How much is used, in the same unit as `limit`. */
+  /** How much is used, in the same unit as `limit`. A value past `limit` shows how far over it is. */
   value: number;
+  /** The most that can be used, such as 10 for a 10 GB quota. */
   limit: number;
-  /** Names the quota — "Storage", "Seats", "API calls this month". */
+  /** Names the quota, such as "Storage", "Seats" or "API calls this month". It's also the meter's accessible name. */
   label: ReactNode;
   /**
-   * Formats both numbers for the line beside the label, and for the value a screen
-   * reader is told. Without it the raw numbers are shown, which reads poorly for
-   * bytes and money.
+   * Formats both numbers for the line beside the label and for screen readers, such as
+   * `"8.2 GB"`. Without it, the numbers are written in US English with no unit.
    */
   format?: (value: number) => string;
   /**
-   * Fraction used at which the bar turns amber, then red. A quota is not a progress
-   * bar: filling up is bad news, and the color is the first warning most people
-   * get. Pass `false` to keep one tone throughout.
+   * The fractions of `limit` at which the bar turns amber, then red. A quota filling up is
+   * bad news, and the color is the first warning most readers get. Pass `false` to keep `tone` throughout.
    */
   thresholds?: { warning: number; danger: number } | false;
+  /** The fill's color below the thresholds. */
   tone?: UsageMeterTone;
+  /** The bar's thickness and the text around it, from `xs` to `3xl`. */
   size?: UsageMeterSize;
-  /** Replaces the "8.2 GB of 10 GB" line entirely. */
+  /** Replaces the line beside the label, such as "742K of 1M this month". Screen readers still read `amountLabel`. */
   summary?: ReactNode;
-  /** One line under the bar — what happens at the limit. */
+  /** A line under the bar, such as what happens at the limit. Over the limit, the `overLabel` line replaces it. */
   description?: ReactNode;
-  /** The used and limit amounts, already formatted, as one line ("8.2 GB of 10 GB"). */
+  /**
+   * Writes the used and limit amounts, already formatted, as one line, for translation.
+   * @default "<used> of <limit>"
+   */
   amountLabel?: (used: string, limit: string) => string;
-  /** The amount over the limit, already formatted ("Over by 1.2 GB"). */
+  /**
+   * Writes the amount over the limit, already formatted, for translation.
+   * @default "Over by <amount>"
+   */
   overLabel?: (amount: string) => string;
 }
 
@@ -72,15 +85,10 @@ const DEFAULT_AMOUNT_LABEL = (used: string, limit: string) =>
 const DEFAULT_OVER_LABEL = (amount: string) => `Over by ${amount}`;
 
 /**
- * How much of a quota is spent: a labeled bar with the numbers beside it, which
- * warms to amber and then red as it fills.
- *
- * Renders `role="meter"` rather than a progress bar: a meter reports a level within a
- * range, where progress reports a task advancing to completion. Use `progress-bar` for
- * the latter.
- *
- * The numbers are always shown and repeated in `aria-valuetext`, so the state does not
- * depend on the color.
+ * Shows how much of a quota is used: a labeled bar with the numbers beside it, which turns
+ * amber and then red as it fills. It renders `role="meter"`, a level within a range; use
+ * ProgressBar for a task moving to completion. The numbers are always shown and read to
+ * screen readers, so the state never depends on color alone.
  */
 export function UsageMeter({
   value,
@@ -128,6 +136,7 @@ export function UsageMeter({
 
   return (
     <div
+      /* The box holding the label row, the bar and the description. */
       data-slot="usage-meter"
       className={cn("flex flex-col", sizes.gap, className)}
       {...props}
@@ -135,12 +144,14 @@ export function UsageMeter({
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span
           id={labelId}
+          /* The quota's name, which names the meter. */
           data-slot="usage-meter-label"
           className={cn("font-medium text-text", sizes.label)}
         >
           {label}
         </span>
         <span
+          /* The amounts beside the label, or `summary`. */
           data-slot="usage-meter-value"
           className={cn(
             "tabular-nums",
@@ -158,6 +169,7 @@ export function UsageMeter({
 
       <div
         role="meter"
+        /* The track, with the meter role. */
         data-slot="usage-meter-track"
         /* Held inside the range, which a meter's value must be; the real figure,
            over the limit too, is in aria-valuetext (4.1.2). */
@@ -178,6 +190,7 @@ export function UsageMeter({
         )}
       >
         <div
+          /* The filled part of the track. */
           data-slot="usage-meter-fill"
           className={cn(
             "h-full rounded-full transition-[width] duration-base",
@@ -191,6 +204,7 @@ export function UsageMeter({
       {hasDescription && (
         <p
           id={descriptionId}
+          /* The line under the bar: `description`, or how far over the limit it is. */
           data-slot="usage-meter-description"
           className={cn(sizes.value, over ? "text-danger-text" : "text-muted")}
         >

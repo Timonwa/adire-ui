@@ -3,32 +3,32 @@
   "components": [
     {
       "name": "NativeSelect",
-      "description": "The browser's own select with Input's anatomy — label, helper/error wiring, the height ladder — plus its own chevron (the native arrow can't be styled). Options are native children and the open list is the platform's, which on a phone is its own picker; for a list drawn from the theme, use Select.",
+      "description": "The browser's own `<select>`, with its label, description and error wired to it and a chevron of its own. Pass `<option>` elements as `children`; the open list is the platform's, which on a phone is its own picker. For a list drawn in your theme, use Select.",
       "props": [
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "Muted helper line"
+          "description": "A hint under the field, read with it by screen readers"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "Error message — aria-invalid + danger styling"
+          "description": "An error message under the description, which sets `aria-invalid` and the danger border"
         },
         {
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "description": "Disabled empty first option"
+          "description": "The text of a disabled first option with an empty value, shown until the reader picks one"
         },
         {
           "name": "loading",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Options still arriving — ignores changes + spinner"
+          "description": "Shows a spinner in place of the chevron and ignores changes, while the field keeps focus"
         },
         {
           "name": "size",
@@ -44,18 +44,31 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Field height (matches the Input/Button ladder)"
+          "description": "The height, padding and text size together, matching Input's and Button's heights"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Dims the field and takes it out of the Tab order"
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "description": "Sets the native `required` attribute and shows an asterisk after the label"
         },
         {
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "Visible label; omit + aria-label for bare fields"
+          "description": "The visible label above the field. Leave it out and pass `aria-label` for a field with no visible label"
         },
         {
           "name": "aria-label",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "The field's accessible name when it has no visible label."
         }
       ],
       "passesThrough": [
@@ -85,7 +98,7 @@
     {
       "name": "Grouped",
       "kind": "example",
-      "description": "Grouped options — native optgroup works untouched.",
+      "description": "Grouped options, through the native `<optgroup>`.",
       "code": "{\n  args: {\n    label: \"Reviewer\",\n    placeholder: \"Assign to…\",\n    children: (\n      <>\n        <optgroup label=\"Dyers\">\n          <option value=\"ada\">Ada</option>\n          <option value=\"grace\">Grace</option>\n        </optgroup>\n        <optgroup label=\"Curators\">\n          <option value=\"alan\">Alan</option>\n          <option value=\"kat\">Katherine</option>\n        </optgroup>\n      </>\n    ),\n  },\n}"
     },
     {

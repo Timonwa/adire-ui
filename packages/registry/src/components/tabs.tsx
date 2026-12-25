@@ -17,45 +17,53 @@ export type {
   TabsTone,
 } from "@/ui/components/tabs-shared";
 
-/** Whether moving focus also selects, or selection needs Enter/Space. */
+/** A value of `activation`: `automatic` selects a tab as the arrow keys reach it, `manual` waits for Enter or Space. */
 export type TabsActivation = "automatic" | "manual";
 
+/** One tab and its panel, as an entry in `items`. */
 export interface TabsItem {
+  /** The tab's unique id, which `value`, `defaultValue` and `onValueChange` use. */
   value: string;
+  /** The text on the tab, which also names its panel for screen readers. */
   label: ReactNode;
+  /** An icon before the label. Tabs sizes it to match `size`; add `aria-hidden` to it. */
   icon?: ReactNode;
-  /** After the label, and read as part of the tab's name ("Inbox 3"). */
+  /** A count or status after the label, such as a Badge. It's read as part of the tab's name ("Inbox 3"). */
   badge?: ReactNode;
+  /** Keeps the tab in the row but stops it being selected. The arrow keys skip it. */
   disabled?: boolean;
+  /** What the tab's panel shows when the tab is selected. */
   content: ReactNode;
 }
 
+/** Tabs' props, plus every `<div>` attribute except `onChange` and `defaultValue`. */
 export interface TabsProps
   extends Omit<ComponentProps<"div">, "onChange" | "defaultValue">, TabsAxes {
+  /** The tabs, in order, each with its label and its panel's content. */
   items: TabsItem[];
-  /** Accessible name for the tab list — say what the tabs switch between. */
+  /** The tab list's accessible name, saying what the tabs switch between, such as "Order details". */
   label: string;
-  /** Uncontrolled starting tab; defaults to the first enabled one. */
+  /**
+   * The `value` of the tab selected first, when you don't control the selection.
+   * @default The first tab that isn't disabled
+   */
   defaultValue?: string;
-  /** Controlled selection. Pair with onValueChange. */
+  /** The selected tab's `value`, to control the selection. Pair it with `onValueChange`. */
   value?: string;
+  /** Called with a tab's `value` when the reader selects it, whether or not you pass `value`. */
   onValueChange?: (value: string) => void;
-  /** Use "manual" when a panel is expensive — arrows then move focus only. */
+  /** Whether the arrow keys select the tab they reach. Use `manual` when a panel is slow to render, so the arrows only move focus. */
   activation?: TabsActivation;
-  /** For pinning the list when the panels scroll, or spacing it from its panels. */
+  /** Classes for the tab list, such as `sticky top-0` to keep it in view while the panels scroll. With `actions`, they go on the row that holds both. */
   listClassName?: string;
-  /** Controls at the end of the tab row, outside the tablist. Horizontal tabs only. */
+  /** Controls at the end of the tab row, outside the tab list, such as a button. Horizontal tabs only; vertical tabs leave them out. */
   actions?: ReactNode;
 }
 
 /**
- * Tabbed panels following the ARIA tabs pattern: arrow keys move between tabs,
- * Home/End jump to the ends, and every panel stays in the DOM so form state and
- * `aria-controls` survive a switch.
- *
- * When a tab navigates to a route instead of revealing a panel, use tabs-nav —
- * role="tab" would promise a panel that never appears. For choosing a value,
- * use segmented-control.
+ * A row of tabs that each show a panel on the same page, following the ARIA tabs pattern.
+ * The arrow keys move between tabs, and every panel stays in the DOM, so what the reader
+ * typed in one survives a switch. For tabs that go to other pages, use `TabsNav`.
  */
 export function Tabs({
   items,
@@ -130,6 +138,7 @@ export function Tabs({
     <div
       ref={listRef}
       role="tablist"
+      /* The tab list, holding the tabs. */
       data-slot="tabs-list"
       aria-label={label}
       aria-orientation={orientation}
@@ -146,6 +155,7 @@ export function Tabs({
             key={item.value}
             type="button"
             role="tab"
+            /* One tab, the button that selects its panel. */
             data-slot="tabs-trigger"
             id={`${baseId}-tab-${item.value}`}
             data-value={item.value}
@@ -162,7 +172,12 @@ export function Tabs({
             )}
           >
             {item.icon}
-            <span data-slot="tab-label">{item.label}</span>
+            <span
+              /* The tab's label text. */
+              data-slot="tab-label"
+            >
+              {item.label}
+            </span>
             <TabBadge>{item.badge}</TabBadge>
           </button>
         );
@@ -172,6 +187,7 @@ export function Tabs({
 
   return (
     <div
+      /* The box holding the tab list and every panel. */
       data-slot="tabs"
       className={cn(vertical && "flex items-start gap-4", className)}
       {...props}
@@ -185,6 +201,7 @@ export function Tabs({
         >
           {tabList}
           <div
+            /* The box holding the controls at the end of the tab row. */
             data-slot="tabs-actions"
             className="ms-auto my-1.5 flex shrink-0 items-center gap-2 self-center"
           >
@@ -199,6 +216,7 @@ export function Tabs({
         <div
           key={item.value}
           role="tabpanel"
+          /* One tab's panel. Only the selected tab's panel shows. */
           data-slot="tabs-panel"
           id={`${baseId}-panel-${item.value}`}
           aria-labelledby={`${baseId}-tab-${item.value}`}

@@ -13,24 +13,30 @@ import {
   type SegmentedControlTone,
 } from "@/ui/components/segmented-control";
 
+/** The toggle's sizes: the size ladder, from `xs` to `3xl`. */
 export type ThemeToggleSize = SegmentedControlSize;
+/** The color of the selected option in the `segmented` variant. */
 export type ThemeToggleTone = SegmentedControlTone;
+/** The corner steps the toggle takes. */
 export type ThemeToggleRadius = SegmentedControlRadius;
 
 /**
- * Two shapes for two places. `segmented` shows all three modes as a radio group — for a
+ * Two shapes for two places. `segmented` shows all three modes as a radio group, for a
  * settings page. `button` is one control that cycles through them, its icon showing the
- * mode in force — for a navbar, where there is room for one thing.
+ * mode in force, for a navbar where there is room for one thing.
  */
 export const THEME_TOGGLE_VARIANTS = ["segmented", "button"] as const;
+/** The toggle's shape: `segmented` (a radio group) or `button` (one button that cycles). */
 export type ThemeToggleVariant = (typeof THEME_TOGGLE_VARIANTS)[number];
 
+/** Every mode a toggle can offer, in the default order. */
 export const THEME_MODES = [
   "light",
   "dark",
   "system",
 ] as const satisfies readonly ThemeMode[];
 
+/** The visible words for each mode, which also name each option for screen readers. */
 export interface ThemeToggleLabels {
   light: ReactNode;
   dark: ReactNode;
@@ -90,13 +96,16 @@ const ICONS: Record<ThemeMode, ReactNode> = {
   ),
 };
 
+/** The props every `ThemeToggle` takes, whether the mode comes from the provider or from `mode`. */
 export interface ThemeToggleBaseProps {
   /**
    * The modes on offer, in the order the button cycles through them. Defaults
    * to all three; a product that wants no "follow the OS" passes `["light", "dark"]`.
    * A stored mode that is not on offer is treated as before the first.
+   * @default ["light", "dark", "system"]
    */
   modes?: readonly ThemeMode[];
+  /** The shape: `segmented` shows every mode as a radio, `button` is one button that cycles through them. */
   variant?: ThemeToggleVariant;
   /** `button` only: the mode's name beside the icon. Off, the button is the icon alone. */
   showLabel?: boolean;
@@ -106,15 +115,24 @@ export interface ThemeToggleBaseProps {
   label?: string;
   /** Shows the group's name ("Theme") as a visible legend; assistive tech hears it either way. */
   showGroupLabel?: boolean;
+  /**
+   * The words for each mode, merged over the English defaults.
+   * @default { light: "Light", dark: "Dark", system: "System" }
+   */
   labels?: Partial<ThemeToggleLabels>;
   /** Radio group name, for a form that submits the choice. */
   name?: string;
+  /** Sets the height, padding, text size and icon size together. */
   size?: ThemeToggleSize;
+  /** `segmented` only: the color of the selected option. */
   tone?: ThemeToggleTone;
   /** Unset, it takes the default of the button or segmented control it renders. */
   radius?: ThemeToggleRadius;
+  /** `segmented` only: stretches the track to fill its container. */
   fullWidth?: boolean;
+  /** Disables the toggle, through the native `disabled` attribute. */
   disabled?: boolean;
+  /** Classes for the button, or the `fieldset` of the segmented variant, merged after the toggle's own. */
   className?: string;
   /** Lands on the button, or the `fieldset` of the segmented variant. */
   ref?: Ref<HTMLElement>;
@@ -127,8 +145,9 @@ export interface ThemeToggleBaseProps {
 export type ThemeToggleProps = ThemeToggleBaseProps &
   (
     | {
-        /** The stored choice — "system" included, not the mode it resolves to. */
+        /** The stored choice, with `system` kept as `system` rather than the mode it resolves to. */
         mode: ThemeMode;
+        /** Called with the mode the reader picks. Save it and pass it back as `mode`. */
         onModeChange: (mode: ThemeMode) => void;
       }
     | { mode?: never; onModeChange?: never }
@@ -159,7 +178,7 @@ function getNodeText(node: ReactNode): string {
 }
 
 /**
- * Light, dark or follow the system, as one radio group — so arrow keys move between
+ * Light, dark or follow the system, as one radio group, so arrow keys move between
  * them and the choice is announced with its group. It owns no state: inside
  * `ThemeModeProvider` it reads and saves the provider's mode, and an app that keeps the
  * mode itself passes `mode` and `onModeChange` instead. Either way every toggle on a page
@@ -218,7 +237,12 @@ export function ThemeToggle({
     /* A changed aria-label isn't spoken on press, so a polite region already on the
        page says the new mode (4.1.3). */
     const status = (
-      <span role="status" data-slot="theme-toggle-status" className="sr-only">
+      <span
+        role="status"
+        /* The hidden live region that says the new mode after a press. */
+        data-slot="theme-toggle-status"
+        className="sr-only"
+      >
         {announcement}
       </span>
     );
@@ -226,6 +250,7 @@ export function ThemeToggle({
       <Button
         /* Sound: React only ever writes this button into the ref. */
         ref={ref as Ref<HTMLButtonElement>}
+        /* The button that cycles through the modes, with the mode's name beside its icon. */
         data-slot="theme-toggle"
         variant="ghost"
         tone="neutral"
@@ -238,6 +263,7 @@ export function ThemeToggle({
       >
         <span
           aria-hidden="true"
+          /* The mode's icon beside its name in the labeled button. */
           data-slot="theme-toggle-icon"
           className="inline-flex size-[1.15em] shrink-0 [&_svg]:size-full"
         >
@@ -248,6 +274,7 @@ export function ThemeToggle({
     ) : (
       <IconButton
         ref={ref as Ref<HTMLButtonElement>}
+        /* The icon-only button that cycles through the modes. */
         data-slot="theme-toggle"
         label={name}
         variant="ghost"
@@ -272,6 +299,7 @@ export function ThemeToggle({
   return (
     <SegmentedControl
       ref={ref as Ref<HTMLFieldSetElement>}
+      /* The `<fieldset>` of radios, one per mode, in the segmented variant. */
       data-slot="theme-toggle"
       label={label}
       hideLabel={!showGroupLabel}

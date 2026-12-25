@@ -40,28 +40,38 @@ const COUNT_SIZE: Record<AvatarSize, string> = {
   "3xl": "size-24",
 };
 
+/** One person in `people`. */
 export interface AvatarGroupPerson {
-  /** Drives initials, the auto tone, and the accessible name. */
+  /** The person's name. It gives the initials, the color when `tone` is `auto`, and the accessible name. */
   name: string;
+  /** The photo's URL. The initials show without one, or when it fails to load. */
   src?: string | null;
+  /** The photo's alt text, defaulting to `name`. */
   alt?: string;
 }
 
+/** AvatarGroup's props, plus a `<div>`'s attributes. */
 export interface AvatarGroupProps extends ComponentProps<"div"> {
+  /** The people to show, in order. Anyone past `maxVisible` is counted rather than shown. */
   people: AvatarGroupPerson[];
-  /** Accessible name for the list — "Attendees", "Reviewers". */
+  /** The list's accessible name, such as "Attendees" or "Reviewers". */
   label: string;
-  /** How many faces to show; anyone past this becomes the count. */
+  /** How many faces to show. Anyone past it is counted in a circle after the last face. */
   maxVisible?: number;
+  /** Sets each face's diameter, the count's size and the overlap together. */
   size?: AvatarSize;
+  /** The corners of each face and the count. Defaults to `full`, a circle. */
   radius?: AvatarRadius;
+  /** The color behind initials. `auto` picks one from each name, so a person keeps the same color everywhere. */
   tone?: AvatarTone;
-  /** Wording for the count of people not shown — read aloud in place of "+3". */
+  /**
+   * Returns the words a screen reader hears for the count, in place of the visible "+3".
+   * @default (count) => `${count} more`
+   */
   remainingLabel?: (count: number) => string;
   /**
-   * Color of the ring that cuts each face out of the one behind it. Defaults
-   * to the page background; pass `ring-card-bg` when the group sits on a card,
-   * or the ring will be the wrong color against that surface.
+   * The ring color around each face and the count, which cuts each one out of the one
+   * behind it. Match it to the surface the group sits on, such as `ring-card-bg` on a card.
    */
   ringClassName?: string;
 }
@@ -70,12 +80,8 @@ export interface AvatarGroupProps extends ComponentProps<"div"> {
 const defaultRemainingLabel = (count: number) => `${count} more`;
 
 /**
- * Overlapping row of faces with a count for the rest. A real list, so a screen
- * reader announces every name it shows and how many it did not — the overlap is
- * decoration and must not cost anyone the names.
- *
- * The ring around each face is the group's job, not the avatar's: it only exists
- * to cut the one behind it.
+ * A row of overlapping faces, with a count for anyone not shown. It renders a list,
+ * so a screen reader reads every name it shows and the count in words.
  */
 export function AvatarGroup({
   people,
@@ -93,9 +99,15 @@ export function AvatarGroup({
   const remaining = people.length - shown.length;
 
   return (
-    <div data-slot="avatar-group" className={className} {...props}>
+    <div
+      /* The box holding the list. */
+      data-slot="avatar-group"
+      className={className}
+      {...props}
+    >
       {/* role="list" survives list-none — Safari drops list semantics without it. */}
       <ul
+        /* The list, named by `label`. */
         data-slot="avatar-group-list"
         role="list"
         aria-label={label}
@@ -103,6 +115,7 @@ export function AvatarGroup({
       >
         {shown.map((person, index) => (
           <li
+            /* One list item, holding a face or the count. */
             data-slot="avatar-group-item"
             key={`${person.name}-${index}`}
             className={cn("shrink-0", index > 0 && OVERLAPS[size])}
@@ -121,10 +134,12 @@ export function AvatarGroup({
 
         {remaining > 0 && (
           <li
+            /* One list item, holding a face or the count. */
             data-slot="avatar-group-item"
             className={cn("shrink-0", OVERLAPS[size])}
           >
             <span
+              /* The circle showing how many people aren't shown. */
               data-slot="avatar-group-count"
               className={cn(
                 "flex items-center justify-center bg-neutral-soft font-medium text-text ring-2",

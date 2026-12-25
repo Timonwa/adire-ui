@@ -16,6 +16,7 @@ import {
    and two flags, and is told which way was asked for. Local mode slices a list in
    memory and drives the same flags from its own page index. */
 
+/** The paging props DataTable and DataGrid take, which `usePaging` and `PageBar` read. */
 export interface PagingProps {
   /**
    * Rows on one page. The component pages the rows it's given and keeps track of the
@@ -63,8 +64,8 @@ export interface PagingProps {
   /** The number of rows in the whole list, with `page`, for the range line's total. */
   totalRows?: number;
   /**
-   * Replaces the line saying which rows show ("11–20"), or false to drop it.
-   * @default "<from>–<to>"
+   * Replaces the line saying which rows show ("11–20 of 41"), or false to drop it.
+   * @default "<from>–<to> of <total>"
    */
   rangeLabel?: ReactNode | false;
   /**
@@ -74,22 +75,28 @@ export interface PagingProps {
   rowsPerPageLabel?: string;
 }
 
+/** What `usePaging` returns: the items to show, the range, and the handlers the page controls call. */
 export interface Paging<Item> {
+  /** Whether a page exists before this one: `hasPreviousPage` when you page, otherwise worked out from the list. */
   hasPrevious: boolean;
+  /** Whether a page exists after this one: `hasNextPage` when you page, otherwise worked out from the list. */
   hasNext: boolean;
+  /** The rows per page in use: `rowsPerPage` when you pass `onRowsPerPageChange`, otherwise the hook's own. */
   perPage: number;
-  /** The items for the current page — already sliced, or handed over untouched. */
+  /** The items for the current page: sliced from the list, or handed over untouched when you page. */
   visible: Item[];
   /** Local paging only; a cursor-paged host writes its own range line. */
   rangeLabel?: string;
   /** The range, said once the reader has moved to another page or page size. */
   announcement: ReactNode;
+  /** Moves one way: calls `onNavigate` when you page, otherwise moves the hook's own page. */
   navigate: (direction: CursorDirection) => void;
+  /** Changes the rows per page and calls `onRowsPerPageChange`; when the hook pages, it also returns to the first page. */
   setPerPage: (perPage: number) => void;
 }
 
 /**
- * The paging both DataTable and DataGrid run on — they differ in how an item is
+ * The paging both DataTable and DataGrid run on: they differ in how an item is
  * drawn, not in how a page is found. Local by default: the whole list is here and
  * gets sliced. Pass the flags (or `onNavigate` / `pageHref`) and the host owns it,
  * which is what a cursor-paged list needs.
@@ -208,10 +215,16 @@ function describeRows(page: number, perPage: number, total: number): string {
   return `${format(from)}–${format(to)} of ${format(total)}`;
 }
 
+/** PageBar's props: the paging props it reads, plus the hook's result and the landmark's name. */
 export interface PageBarProps<Item> extends PagingProps {
+  /** The result of `usePaging`, which the bar shows and moves. */
   paging: Paging<Item>;
-  /** Names the pagination landmark — say what is being paged. */
+  /** Names the pagination landmark: say what is being paged, such as "Orders pages". */
   label: string;
+  /**
+   * The size of the page controls, as Pagination's `size` takes it.
+   * @default "sm"
+   */
   size?: PaginationSize;
   /** Density classes from the host, so the bar matches what it sits under. */
   className?: string;
@@ -241,8 +254,9 @@ export function PageBar<Item>({
   return (
     /* Wrap rather than stack: the count and a pair of chevrons fit on one line at
        almost any width, and a bar that stacks the moment it is narrow wastes a row
-       for nothing. Whatever wraps keeps its side — the steps stay at the end. */
+       for nothing. Whatever wraps keeps its side: the steps stay at the end. */
     <div
+      /* The bar under the list, holding the count, the rows-per-page control and the steps. */
       data-slot="page-bar"
       className={cn(
         "flex flex-wrap items-center justify-between gap-x-4 gap-y-2",
@@ -251,7 +265,11 @@ export function PageBar<Item>({
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
         {rowsPerPageOptions.length > 0 && (
-          <span data-slot="page-bar-rows" className="flex items-center gap-1.5">
+          <span
+            /* The rows-per-page label and its Select, shown with `rowsPerPageOptions`. */
+            data-slot="page-bar-rows"
+            className="flex items-center gap-1.5"
+          >
             {rowsPerPageLabel}
             {/* Select, not NativeSelect: its list sits in the top layer, so the
                 table's own scroll box can't clip it. */}
@@ -268,7 +286,11 @@ export function PageBar<Item>({
           </span>
         )}
         {rangeText && (
-          <p data-slot="page-bar-count" className="tabular-nums">
+          <p
+            /* The line saying which rows show, such as "21–40 of 120". */
+            data-slot="page-bar-count"
+            className="tabular-nums"
+          >
             {rangeText}
           </p>
         )}

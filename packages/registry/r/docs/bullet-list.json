@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "BulletList",
-      "description": "Themed bulleted list with tone-colored dots — feature lists, benefit rows.",
+      "description": "A bulleted `<ul>` with dots in a tone's color, for feature lists and short points. Put each point in a `BulletListItem`.",
       "props": [
         {
           "name": "tone",
@@ -19,7 +19,7 @@
           ],
           "required": false,
           "default": "\"primary\"",
-          "description": "Dot color for the whole list; items can override per line"
+          "description": "The dots' color for the whole list; a `BulletListItem` can set its own"
         },
         {
           "name": "size",
@@ -35,7 +35,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Text size, dot size, and rhythm"
+          "description": "The text size, the dot size and the space between items together"
         }
       ],
       "passesThrough": [
@@ -44,6 +44,7 @@
     },
     {
       "name": "BulletListItem",
+      "description": "One point in a `BulletList`: an `<li>` with a dot before its content, sized by the list.",
       "props": [
         {
           "name": "tone",
@@ -58,7 +59,8 @@
             "info"
           ],
           "required": false,
-          "description": "Overrides the list's tone for this line only."
+          "default": "The list's tone",
+          "description": "The dot's color for this item only."
         }
       ],
       "passesThrough": [
@@ -82,7 +84,7 @@
     {
       "name": "MixedTones",
       "kind": "example",
-      "description": "Per-item overrides — a pros/cons list from one component.",
+      "description": "A tone on each item, for a list of pros and cons in one component.",
       "code": "{\n  render: (args) => (\n    <BulletList {...args}>\n      <BulletListItem tone=\"success\">Ships with every dye bath</BulletListItem>\n      <BulletListItem tone=\"success\">Dark mode included</BulletListItem>\n      <BulletListItem tone=\"danger\">Requires Tailwind v4</BulletListItem>\n      <BulletListItem tone=\"warning\">\n        Storybook optional but recommended\n      </BulletListItem>\n    </BulletList>\n  ),\n}"
     },
     {

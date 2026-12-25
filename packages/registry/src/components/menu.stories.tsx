@@ -37,21 +37,52 @@ const meta = {
     ),
   },
   argTypes: {
-    trigger: { control: false },
-    actions: { control: false },
-    open: { control: false },
-    onOpenChange: { control: false },
-    label: { control: "text", description: "Names the set of actions" },
+    trigger: {
+      control: false,
+      description:
+        "The control that opens the menu, such as a Button, wired with `aria-haspopup`, `aria-expanded` and a click that toggles",
+    },
+    actions: {
+      control: false,
+      description:
+        "The items, in order: each an action to run with `onSelect` or a page to open with `href`",
+    },
+    open: {
+      control: false,
+      description: "Whether the menu is open, kept in your state",
+    },
+    onOpenChange: {
+      control: false,
+      description:
+        "Called with the new open state on a trigger click, or `false` when an item runs or the menu is dismissed",
+    },
+    label: {
+      control: "text",
+      description:
+        "The menu's accessible name: what this set of actions is for",
+    },
     side: {
       control: "inline-radio",
       options: [...ANCHOR_SIDES],
+      description:
+        "The edge of the trigger the menu opens from; it flips when there's no room",
     },
-    align: { control: "inline-radio", options: [...ANCHOR_ALIGNS] },
+    align: {
+      control: "inline-radio",
+      options: [...ANCHOR_ALIGNS],
+      description: "Where the menu sits along that edge",
+    },
     size: {
       control: "select",
       options: [...SIZES],
+      description:
+        "The items' padding, the text size and the panel's width together",
     },
-    radius: { control: "select", options: [...MENU_RADII] },
+    radius: {
+      control: "select",
+      options: [...MENU_RADII],
+      description: "The panel's corners",
+    },
   },
   parameters: { layout: "centered" },
   render: function Render(args) {
@@ -64,7 +95,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Actions, not choices — focus moves onto the items, which is what separates a menu
+ * Actions, not choices: focus moves onto the items, which is what separates a menu
  * from a select.
  */
 export const Default: Story = {
@@ -305,7 +336,7 @@ export const Aligns: Story = {
   },
 };
 
-/** The rounding the panel accepts — a menu is a small surface, so it stops short of round. */
+/** The rounding the panel accepts. A menu is a small surface, so it stops short of round. */
 export const Radii: Story = {
   render: function Render(args) {
     const [openRadius, setOpenRadius] = useState<

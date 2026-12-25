@@ -335,7 +335,7 @@
           "name": "rangeLabel",
           "type": "ReactNode | false",
           "required": false,
-          "default": "\"<from>–<to>\"",
+          "default": "\"<from>–<to> of <total>\"",
           "description": "Replaces the line saying which rows show, or false"
         },
         {

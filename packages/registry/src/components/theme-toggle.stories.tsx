@@ -74,11 +74,30 @@ const meta = {
     },
     labels: { control: "object", description: "Wording of the three options" },
     name: { control: "text", description: "Radio group name" },
-    size: { control: "select", options: [...SIZES] },
-    tone: { control: "select", options: [...TONES] },
-    radius: { control: "select", options: [...RADIUS_STEPS] },
-    fullWidth: { control: "boolean" },
-    disabled: { control: "boolean" },
+    size: {
+      control: "select",
+      options: [...SIZES],
+      description: "Height, padding, text size and icon size together",
+    },
+    tone: {
+      control: "select",
+      options: [...TONES],
+      description: "Segmented shape: the color of the selected option",
+    },
+    radius: {
+      control: "select",
+      options: [...RADIUS_STEPS],
+      description:
+        "The corners; unset, the default of the button or segmented control",
+    },
+    fullWidth: {
+      control: "boolean",
+      description: "Segmented shape: stretches the track to fill its container",
+    },
+    disabled: {
+      control: "boolean",
+      description: "Disables the toggle through the native attribute",
+    },
   },
   decorators: [
     (Story) => (
@@ -168,7 +187,7 @@ export const KeptByTheApp: Story = {
 
 /**
  * One button for a navbar: the icon shows the mode in force, and a press moves to the
- * next — light, dark, system, round again. Its name says both.
+ * next (light, dark, system, then round again). Its name says both.
  */
 export const ButtonShape: Story = {
   args: { variant: "button", mode: "light", onModeChange: fn() },
@@ -269,7 +288,7 @@ export const LightAndDarkOnly: Story = {
 };
 
 /**
- * Two segmented toggles on one page — a desktop bar and a mobile menu, say — are two
+ * Two segmented toggles on one page, such as a desktop bar and a mobile menu, are two
  * radio groups, so choosing in one leaves the other alone.
  */
 export const TwoOnOnePage: Story = {

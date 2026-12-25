@@ -3,25 +3,26 @@
   "components": [
     {
       "name": "PhotoGrid",
-      "description": "A gallery in justified rows: photos keep their own proportions, and each row's height is computed so the row fills the width exactly. Nothing is cropped — the height gives, not the picture. The partition comes from `react-photo-album`, which solves it properly. Doing it in CSS alone means fixing every row to one height and cropping the difference, which is a tiled grid wearing a gallery's clothes. This component adds what that library leaves to you: the region's name, the tile's radius and captions, keyboard-openable tiles, a per-tile slot for your own controls, and the tokens. It shows pictures and reports which one was opened. Viewing one full-screen is Lightbox's job; a gallery that opens into one is the two of them together. Its parent needs a width of its own. The rows are laid out from the measured width, so inside a parent sized by its content — an `inline-block`, or a centring flex row with no width — it measures 0 and renders nothing. Give that parent a width.",
+      "description": "Shows photos in rows that fill the width, each photo at its own proportions, so none is cropped. The rows come from `react-photo-album`. It reports which photo was pressed; pair it with Lightbox to view one over the whole screen. Its parent needs a width of its own. The rows are laid out from the measured width, so inside a parent sized by its content, such as an `inline-block`, it renders nothing.",
       "props": [
         {
           "name": "photos",
           "type": "Photo[]",
-          "required": true
+          "required": true,
+          "description": "The photos, in order"
         },
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Accessible name for the list"
+          "description": "The gallery region's accessible name"
         },
         {
           "name": "rowHeight",
           "type": "number",
           "required": false,
           "default": "200",
-          "description": "Target height for a row, in px"
+          "description": "The height each row aims for, in pixels"
         },
         {
           "name": "gap",
@@ -37,7 +38,8 @@
             "none"
           ],
           "required": false,
-          "default": "\"sm\""
+          "default": "\"sm\"",
+          "description": "The space between photos"
         },
         {
           "name": "radius",
@@ -52,58 +54,60 @@
             "none"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "The corners of each photo"
         },
         {
           "name": "onPhotoClick",
           "type": "(index: number) => void",
           "required": false,
-          "description": "Makes each tile a button"
+          "description": "Makes each photo a button, called with its index when pressed"
         },
         {
           "name": "renderOverlay",
           "type": "(photo: Photo, index: number) => ReactNode",
           "required": false,
-          "description": "Your controls, per tile"
+          "description": "Your own controls over each photo"
         },
         {
           "name": "loading",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Bones in the same justified rows."
+          "description": "Shows a skeleton in the same rows, for a first load"
         },
         {
           "name": "empty",
           "type": "ReactNode",
           "required": false,
-          "description": "Shown when there are no photos"
+          "description": "What shows when there are no photos"
         },
         {
           "name": "breakpoints",
           "type": "readonly number[]",
           "required": false,
           "default": "DEFAULT_BREAKPOINTS",
-          "description": "Container widths to lay the rows out at on the server. Each gets its own layout,\nshown by a media query until the browser measures the real width, so photos\ndon't pop into place on hydration."
+          "description": "The container widths to lay the rows out at on the server"
         },
         {
           "name": "labels",
           "type": "Partial<PhotoGridLabels>",
-          "required": false
+          "required": false,
+          "description": "The grid's words, to replace its English defaults"
         },
         {
           "name": "busy",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Marks the data on screen as being replaced, such as after a page change, a filter or a\nrefetch. Unlike `loading`, the current content stays, dimmed and inert, so the list\ndoesn't flicker."
+          "description": "Dims and blocks the photos while new ones load"
         },
         {
           "name": "busyLabel",
           "type": "string",
           "required": false,
           "default": "\"Updating…\"",
-          "description": "Announced while busy, and the title on the blocking layer."
+          "description": "Announced while busy"
         },
         {
           "name": "spinner",
@@ -141,13 +145,14 @@
     },
     {
       "name": "PhotoGridSkeleton",
-      "description": "The same justified rows while the set loads. Announce loading on the page, not here.",
+      "description": "Placeholder rows in PhotoGrid's layout while the photos load, which PhotoGrid shows with `loading`. Screen readers skip it, so announce the loading elsewhere on the page.",
       "props": [
         {
           "name": "rowHeight",
           "type": "number",
           "required": false,
-          "default": "200"
+          "default": "200",
+          "description": "The height of each row of placeholders, in pixels."
         },
         {
           "name": "gap",
@@ -163,7 +168,8 @@
             "none"
           ],
           "required": false,
-          "default": "\"sm\""
+          "default": "\"sm\"",
+          "description": "The space between placeholders."
         },
         {
           "name": "radius",
@@ -178,17 +184,20 @@
             "none"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "The corners of each placeholder."
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the skeleton's outer box."
         },
         {
           "name": "ref",
           "type": "Ref<HTMLDivElement>",
-          "required": false
+          "required": false,
+          "description": "A ref to the skeleton's outer `<div>`."
         }
       ],
       "passesThrough": []
@@ -240,7 +249,7 @@
     {
       "name": "Busy",
       "kind": "example",
-      "description": "Refetching, where `loading` is a first load. The photos stay where they are, dimmed and inert — swapping a measured grid for bones and back is what makes an album jump on every filter.",
+      "description": "Refetching, where `loading` is a first load. The photos stay where they are, dimmed and inert: swapping a measured grid for bones and back is what makes an album jump on every filter.",
       "code": "{\n  args: { busy: true, busyLabel: \"Updating the album\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Still rendered, unlike `loading` — that is the whole difference. */\n    await expect(canvas.getAllByRole(\"img\").length).toBeGreaterThan(0);\n  },\n}"
     },
     {

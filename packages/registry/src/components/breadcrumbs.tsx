@@ -13,9 +13,11 @@ import {
   type Tone,
 } from "@/lib/utils/scales";
 
+/** A value of `tone`: the color of the current page's text, such as `primary` or `neutral`. */
 export type BreadcrumbsTone = Tone;
+/** A value of `size`: the text, icons, separators and spacing together, from `xs` to `3xl`. */
 export type BreadcrumbsSize = Size;
-/** How the trail behaves when it outgrows its container. */
+/** A value of `overflow`: `wrap` breaks a long trail onto more lines, `scroll` keeps it on one line that scrolls sideways. */
 export type BreadcrumbsOverflow = "wrap" | "scroll";
 
 /* Local: the tone marks where you are as text color alone — a trail is type, not
@@ -90,44 +92,55 @@ const ITEM_ROW = "min-h-[24px]";
    list still wraps whole crumbs first, since flex lines break at each crumb's full width. */
 const LABEL_WRAP = "min-w-0 wrap-anywhere";
 
+/** One level of the trail, as an entry in `items`. */
 export interface BreadcrumbEntry {
+  /** The text for this level. */
   label: ReactNode;
-  /** Omit on the last entry — the page you are on is not a place to navigate to. */
+  /** The address this level links to. The last entry is always text, so leave it off there; an entry without it shows as text. */
   href?: string;
-  /** Leading icon, typically a house on the first crumb. */
+  /** An icon before the label, such as a house on the first entry. Breadcrumbs sizes it to match `size`; add `aria-hidden` to it. */
   icon?: ReactNode;
 }
 
+/** Breadcrumbs' props, plus every `<nav>` attribute except `children`. */
 export interface BreadcrumbsProps extends Omit<
   ComponentProps<"nav">,
   "children"
 > {
+  /** The trail, from the top level down to the current page, which is the last entry. */
   items: BreadcrumbEntry[];
+  /** The color of the current page's text. The links keep the navigation text color. */
   tone?: BreadcrumbsTone;
+  /** Sets the text, icons, separators and spacing together. */
   size?: BreadcrumbsSize;
-  /** Replaces the chevron. Keep it direction-neutral or mirror it yourself. */
+  /** Replaces the chevron between entries, such as `"/"`. It isn't flipped in right-to-left, so pass one that points no way, or flip it yourself. */
   separator?: ReactNode;
-  /** Accessible name for the nav landmark — translate it. */
+  /** The navigation landmark's accessible name. */
   label?: string;
-  /** Swap in a router link (Next's `Link`) for client-side navigation. */
+  /**
+   * Replaces the router link for every link in the trail, such as `"a"` so the browser handles the addresses.
+   * @default LinkProvider's link, or "a"
+   */
   linkAs?: ElementType;
-  /** Wrap onto more lines, or scroll sideways, when the trail is too wide. */
+  /** What a trail too wide for its container does: wrap onto more lines, or scroll sideways on one line. */
   overflow?: BreadcrumbsOverflow;
-  /** Collapse past this many entries behind a … button. Off when unset. */
+  /** Hides the middle entries behind a "…" button once the trail has more entries than this. Unset, the trail never collapses. */
   maxItems?: number;
-  /** Entries always shown at the start of a collapsed trail. */
+  /** How many entries a collapsed trail keeps before the "…" button. */
   keepStart?: number;
-  /** Entries always shown at the end of a collapsed trail. */
+  /** How many entries a collapsed trail keeps after the "…" button, the current page included. */
   keepEnd?: number;
-  /** Accessible name for the … button. */
+  /**
+   * The "…" button's accessible name. The default counts the hidden entries.
+   * @default "Show <n> hidden levels"
+   */
   expandLabel?: string;
 }
 
 /**
- * Navigation trail: a `nav` landmark around an ordered list, with the current
- * page marked `aria-current="page"` and carrying the tone. The chevron mirrors
- * in RTL, separators are hidden from assistive tech, and a long trail either
- * wraps or collapses behind a … button rather than running off the screen.
+ * The trail of pages from the top of your app down to the current one: a `<nav>` landmark
+ * around an ordered list, with the current page as text marked `aria-current="page"`. A long
+ * trail wraps, scrolls or collapses behind a "…" button rather than running off the screen.
  */
 export function Breadcrumbs({
   items,
@@ -179,6 +192,7 @@ export function Breadcrumbs({
   const Separator = () =>
     separator ? (
       <span
+        /* The mark between two entries, hidden from screen readers. */
         data-slot="breadcrumbs-separator"
         aria-hidden="true"
         className="shrink-0 text-subtle"
@@ -189,6 +203,7 @@ export function Breadcrumbs({
       /* A sideways chevron points the wrong way in RTL, so it flips — unlike
 			   the accordion's vertical one. */
       <svg
+        /* The mark between two entries, hidden from screen readers. */
         data-slot="breadcrumbs-separator"
         viewBox="0 0 24 24"
         fill="none"
@@ -205,6 +220,7 @@ export function Breadcrumbs({
 
   return (
     <nav
+      /* The navigation landmark around the trail. */
       data-slot="breadcrumbs"
       aria-label={label}
       className={cn(TEXT_DENSE[size], className)}
@@ -213,6 +229,7 @@ export function Breadcrumbs({
       {/* role="list" survives list-none — Safari drops list semantics without it. */}
       <ol
         ref={listRef}
+        /* The ordered list of entries. */
         data-slot="breadcrumbs-list"
         role="list"
         className={cn(
@@ -227,12 +244,14 @@ export function Breadcrumbs({
           if (item === null) {
             return (
               <li
+                /* One entry, with the separator before it. */
                 data-slot="breadcrumbs-item"
                 key="collapsed"
                 className={cn("flex items-center", wrap && ITEM_ROW, sizes.gap)}
               >
                 <Separator />
                 <button
+                  /* The "…" button that shows the hidden entries. */
                   data-slot="breadcrumbs-expand"
                   type="button"
                   onClick={expand}
@@ -266,6 +285,7 @@ export function Breadcrumbs({
 
           return (
             <li
+              /* One entry, with the separator before it. */
               data-slot="breadcrumbs-item"
               key={`${index}-${item.href ?? ""}`}
               className={cn("flex items-center", wrap && ITEM_ROW, sizes.gap)}
@@ -274,6 +294,7 @@ export function Breadcrumbs({
 
               {isLast || !item.href ? (
                 <span
+                  /* An entry shown as text: the current page, or an entry with no `href`. */
                   data-slot="breadcrumbs-text"
                   aria-current={isLast ? "page" : undefined}
                   className={cn(

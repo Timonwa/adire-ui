@@ -15,25 +15,35 @@ const meta = {
   argTypes: {
     label: {
       control: "text",
-      description: "Visible label; omit + aria-label for bare switches",
+      description:
+        "The visible label, which also names the switch. Leave it out and pass `aria-label` for a switch with no visible label.",
     },
-    description: { control: "text", description: "Muted helper line" },
+    description: {
+      control: "text",
+      description:
+        "A muted line under the label, read as the switch's description. Shows only with a visible `label`.",
+    },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Checked track color",
+      description: "The color the track fills with when the switch is on.",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Track, thumb, and text size",
+      description:
+        "Sets the track, thumb, label and description sizes together.",
     },
     labelPlacement: {
       control: "select",
       options: ["start", "end"],
-      description: "Label before or after the control",
+      description: "The side of the switch the label sits on.",
     },
-    disabled: { control: "boolean" },
+    disabled: {
+      control: "boolean",
+      description:
+        "Stops the switch from changing and takes it out of the Tab order.",
+    },
   },
 } satisfies Meta<typeof Switch>;
 
@@ -74,7 +84,7 @@ export const WithDescription: Story = {
   },
 };
 
-/** Label first — sits snug against the control by default. */
+/** Label first, for a settings row. It sits against the switch unless the row is given `w-full`. */
 export const LabelStart: Story = {
   args: {
     labelPlacement: "start",
@@ -92,7 +102,7 @@ export const LabelStart: Story = {
 
 /**
  * Rare on a switch, since a switch takes effect immediately rather than being
- * submitted — but a consent toggle inside a form is the case that needs it.
+ * submitted. A consent switch inside a form is the case that needs it.
  */
 export const Required: Story = {
   args: {
@@ -149,7 +159,7 @@ export const Disabled: Story = {
   },
 };
 
-/** Bare switch — named via aria-label. */
+/** A switch with no visible label, named through `aria-label`. */
 export const NamedByAriaLabel: Story = {
   args: { label: undefined, "aria-label": "Dark mode" },
   play: async ({ canvasElement }) => {

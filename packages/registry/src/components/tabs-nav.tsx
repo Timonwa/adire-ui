@@ -14,33 +14,43 @@ export type {
   TabsTone,
 } from "@/ui/components/tabs-shared";
 
+/** One link in the row, as an entry in `items`. */
 export interface TabsNavItem {
-  /** Matched against `current` to mark the active route. */
+  /** The link's unique id. The one that matches `current` is marked as the page the reader is on. */
   value: string;
+  /** The text on the link. */
   label: ReactNode;
+  /** The address the link goes to. */
   href: string;
+  /** An icon before the label. TabsNav sizes it to match `size`; add `aria-hidden` to it. */
   icon?: ReactNode;
-  /** After the label, and read as part of the link's name ("Inbox 3"). */
+  /** A count or status after the label, such as a Badge. It's read as part of the link's name ("Inbox 3"). */
   badge?: ReactNode;
+  /** Keeps the entry in the row as a disabled link, with no address and no Tab stop. */
   disabled?: boolean;
 }
 
+/** TabsNav's props, plus every `<nav>` attribute except `children`. */
 export interface TabsNavProps
   extends Omit<ComponentProps<"nav">, "children">, TabsAxes {
+  /** The links, in order, each with its label and address. */
   items: TabsNavItem[];
-  /** Accessible name for the nav landmark — translate it. */
+  /** The navigation landmark's accessible name, such as "Account sections". */
   label: string;
-  /** `value` of the route currently open. */
+  /** The `value` of the item for the page the reader is on. That link gets the underline and `aria-current="page"`. */
   current: string;
-  /** Swap in a router link (Next's `Link`) for client-side navigation. */
+  /**
+   * Replaces the router link for every link in the row, such as `"a"` so the browser handles the addresses.
+   * @default LinkProvider's link, or "a"
+   */
   linkAs?: ElementType;
 }
 
 /**
- * Tabs that navigate: same strip as tabs, but a nav landmark of links with
- * `aria-current="page"` instead of the ARIA tabs pattern. A link that changes
- * the route is navigation, and role="tab" would promise a panel that never
- * appears. Needs no client boundary, so it can sit in a server layout.
+ * A row of links that looks like Tabs, for sections that are separate pages. It renders a
+ * `<nav>` landmark with the current page's link marked `aria-current="page"`, not the ARIA
+ * tabs pattern, since there's no panel to show. It needs no `"use client"`, so it can sit
+ * in a server-rendered layout.
  */
 export function TabsNav({
   items,
@@ -58,6 +68,7 @@ export function TabsNav({
 
   return (
     <nav
+      /* The navigation landmark around the links. */
       data-slot="tabs-nav"
       aria-label={label}
       className={className}
@@ -66,6 +77,7 @@ export function TabsNav({
       {/* role="list" survives list-none — Safari drops list semantics without it. */}
       <ul
         role="list"
+        /* The list holding the links. */
         data-slot="tabs-nav-list"
         className={cn(getTabListClasses(axes), "list-none")}
       >
@@ -87,23 +99,35 @@ export function TabsNav({
                 <span
                   role="link"
                   aria-disabled="true"
+                  /* One link, or a disabled entry with no address. */
                   data-slot="tabs-nav-item"
                   className={cn(styles, "opacity-50")}
                 >
                   {item.icon}
-                  <span data-slot="tab-label">{item.label}</span>
+                  <span
+                    /* The link's label text. */
+                    data-slot="tab-label"
+                  >
+                    {item.label}
+                  </span>
                   <TabBadge>{item.badge}</TabBadge>
                 </span>
               ) : (
                 <Link
                   as={linkAs}
+                  /* One link, or a disabled entry with no address. */
                   data-slot="tabs-nav-item"
                   href={item.href}
                   aria-current={isCurrent ? "page" : undefined}
                   className={cn(styles, "w-full")}
                 >
                   {item.icon}
-                  <span data-slot="tab-label">{item.label}</span>
+                  <span
+                    /* The link's label text. */
+                    data-slot="tab-label"
+                  >
+                    {item.label}
+                  </span>
                   <TabBadge>{item.badge}</TabBadge>
                 </Link>
               )}

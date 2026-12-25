@@ -167,11 +167,11 @@ function describeProps(checker, fn, descriptions) {
     const defaultTag = symbol
       .getJsDocTags(checker)
       .find((tag) => tag.name === "default");
+    /* A written @default says what readers should see, so it wins over the code's expression. */
     const defaultValue =
-      defaults.get(name) ??
       (defaultTag?.text
         ? ts.displayPartsToString(defaultTag.text).trim() || undefined
-        : undefined);
+        : undefined) ?? defaults.get(name);
     props.push({
       name,
       type: text,

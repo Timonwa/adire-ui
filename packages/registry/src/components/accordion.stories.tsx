@@ -46,35 +46,42 @@ const meta = {
     headingLevel: 3,
   },
   argTypes: {
-    items: { control: "object", description: "Panels, in display order" },
+    items: {
+      control: "object",
+      description:
+        "The panels, in the order they show, each with an `id`, a `title` and its `content`",
+    },
     variant: {
       control: "select",
       options: [...PASSIVE_VARIANTS],
-      description: "How each panel is painted",
+      description:
+        "How each panel is painted: `solid` fills it, `soft` tints it and `outline` draws its border",
     },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Which color family it speaks",
+      description: "The color family of each panel and its title",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Padding and text size",
+      description: "The padding and text size of each title and its content",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Corner rounding",
+      description: "The corners of each panel, from `none` to `full`",
     },
     headingLevel: {
       control: "select",
       options: [2, 3, 4, 5, 6],
-      description: "Heading rank inside each summary — match the page outline",
+      description:
+        "The level of each title's heading. Match it to your page outline",
     },
     exclusive: {
       control: "text",
-      description: "Group name that limits the accordion to one open panel",
+      description:
+        "A name that lets only one panel open at a time. Make it unique on the page",
     },
   },
   parameters: { layout: "padded" },
@@ -143,7 +150,7 @@ export const HeadingSemantics: Story = {
   },
 };
 
-/** One panel at a time — the browser closes the previous one, with no JavaScript. */
+/** One panel at a time: the browser closes the open one when another opens, with no JavaScript. */
 export const Exclusive: Story = {
   args: { exclusive: "faq" },
   play: async ({ canvasElement }) => {
@@ -158,7 +165,7 @@ export const Exclusive: Story = {
   },
 };
 
-/** One panel open on arrival — for the answer most readers came for. */
+/** One panel open on arrival, for the answer most readers came for. */
 export const DefaultOpen: Story = {
   args: {
     items: ITEMS.map((item, index) => ({ ...item, defaultOpen: index === 0 })),
@@ -251,7 +258,7 @@ export const ManualComposition: Story = {
    ────────────────────────────────────────────────────────────────────────── */
 
 /**
- * Reachable by keyboard with no tabindex of our own — `<summary>` is already in
+ * Reachable by keyboard with no tabindex of our own: `<summary>` is already in
  * the tab order, and Enter/Space activation is the element's native behavior.
  * That last part can't be asserted here: synthetic key events are untrusted, and
  * browsers only run native activation for trusted ones. Default covers the

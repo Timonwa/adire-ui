@@ -18,35 +18,77 @@ const meta = {
     live: "polite",
   },
   argTypes: {
-    title: { control: "text" },
-    description: { control: "text" },
-    retryLabel: { control: "text" },
-    detailsLabel: { control: "text" },
+    title: {
+      control: "text",
+      description: "The panel's lead line: what failed",
+    },
+    description: {
+      control: "text",
+      description: "The sentence under the title: what to do next",
+    },
+    retryLabel: { control: "text", description: "The retry button's text" },
+    detailsLabel: {
+      control: "text",
+      description:
+        "The disclosure's summary text, and the name of the box holding the details",
+    },
     details: {
       control: "text",
-      description: "Stack or request id, behind a disclosure",
+      description:
+        "A stack trace or request id, in a closed disclosure; text gets a copy button",
     },
-    copyLabel: { control: "text" },
-    copiedLabel: { control: "text" },
-    onRetry: { control: false, description: "Shows the retry button" },
+    copyLabel: {
+      control: "text",
+      description: "The copy button's accessible name",
+    },
+    copiedLabel: {
+      control: "text",
+      description:
+        "The copy button's accessible name after a copy, also announced",
+    },
+    onRetry: {
+      control: false,
+      description: "Shows a retry button and runs when it's pressed",
+    },
     size: {
       control: "select",
       options: [...SIZES],
+      description: "The padding, gaps, text and badge size together",
     },
     variant: {
       control: "inline-radio",
       options: [...STATE_VARIANTS],
+      description:
+        "Whether the panel draws a box: none, a border or a dashed border",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Applies to the outline and dashed variants",
+      description: "The box's corners, for the outline and dashed variants",
     },
-    live: { control: "inline-radio", options: [...LIVE_LEVELS] },
-    headingLevel: { control: "select", options: [undefined, 2, 3, 4, 5, 6] },
-    icon: { control: false },
-    media: { control: false },
-    actions: { control: false },
+    live: {
+      control: "inline-radio",
+      options: [...LIVE_LEVELS],
+      description:
+        "How a screen reader announces the title and description when the panel appears",
+    },
+    headingLevel: {
+      control: "select",
+      options: [undefined, 2, 3, 4, 5, 6],
+      description: "Renders the title as a heading at this level",
+    },
+    icon: {
+      control: false,
+      description: "The icon inside the badge, or false for no badge",
+    },
+    media: {
+      control: false,
+      description: "An illustration or icon in place of the badge",
+    },
+    actions: {
+      control: false,
+      description: "Buttons or links after the retry button",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof ErrorState>;
@@ -66,7 +108,7 @@ export const Default: Story = {
 };
 
 /**
- * Say what failed and match the icon to it when you know — the shipped wording
+ * Say what failed and match the icon to it when you know, since the shipped wording
  * and warning triangle can't. Any Lucide path works.
  */
 export const CustomMessageAndIcon: Story = {
@@ -95,7 +137,7 @@ export const CustomMessageAndIcon: Story = {
   },
 };
 
-/** In Next.js, pass `error.tsx`'s own `reset` as `onRetry`. */
+/** Pass your error boundary's reset as `onRetry`, such as the `reset` a Next.js `error.tsx` receives. */
 export const WithRetry: Story = {
   args: { onRetry: fn() },
   play: async ({ args, canvasElement }) => {
@@ -154,7 +196,7 @@ export const WithDetailsAsNodes: Story = {
   },
 };
 
-/** Assertive interrupts — reserve it for a failure that stops the task at hand. */
+/** Assertive interrupts, so reserve it for a failure that stops the task at hand. */
 export const AnnouncedAssertively: Story = {
   args: { live: "assertive" },
   play: async ({ canvasElement }) => {
@@ -216,7 +258,7 @@ export const Radii: Story = {
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
-/** Retry is reachable by Tab and fires on Enter — a failed page is recoverable
+/** Retry is reachable by Tab and fires on Enter, so a failed page is recoverable
  * without a mouse. */
 export const KeyboardRetries: Story = {
   args: { onRetry: fn() },

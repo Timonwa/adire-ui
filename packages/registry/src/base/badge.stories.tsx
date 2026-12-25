@@ -23,28 +23,28 @@ const meta = {
     variant: {
       control: "select",
       options: [...PASSIVE_VARIANTS],
-      description: "How the badge is painted",
+      description: "How the badge is painted: a fill, a tint or an outline",
     },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Which color family it speaks",
+      description: "The color family, such as `neutral` or `success`",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Padding and text size",
+      description: "The padding, text size and icon size together",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Corner rounding",
+      description: "The corners, from `none` to `full`",
     },
     dot: {
       control: "boolean",
-      description: "Leading status dot in the tone's color",
+      description: "Shows a dot in the tone's color before the text",
     },
-    children: { control: "text" },
+    children: { control: "text", description: "The text the badge shows" },
   },
 } satisfies Meta<typeof Badge>;
 
@@ -80,7 +80,7 @@ export const VariantsAndTones: Story = {
   ),
 };
 
-/** Status dots — the classic live/pending/failed row. */
+/** Status dots beside words that name each status, such as live, pending and failed. */
 export const WithDot: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.5rem" }}>
@@ -129,7 +129,7 @@ export const Radii: Story = {
   ),
 };
 
-/** Counts — the notification-number use. */
+/** A number, such as a count of unread messages. */
 export const Count: Story = {
   args: { children: "3", tone: "danger", variant: "solid", size: "sm" },
 };
@@ -143,8 +143,8 @@ export const Count: Story = {
 
 /**
  * The dot is decoration and carries no text, so the badge reads as its words alone.
- * Whatever a dot's color means has to be in those words — color is not something
- * a screen reader can pass on.
+ * Whatever a dot's color means has to be in those words, since a screen reader can't
+ * pass on a color.
  */
 export const DotIsNotAnnounced: Story = {
   args: { dot: true },

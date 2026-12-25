@@ -10,8 +10,11 @@ import {
   type Tone,
 } from "@/lib/utils/scales";
 
+/** A value of `tone`: the color family a selected chip shows. */
 export type ChipTone = Tone;
+/** A value of `size`: the height, padding, text size and icon size together, from `xs` to `3xl`. */
 export type ChipSize = Size;
+/** A value of `radius`: the corners, from `none` to `full`. */
 export type ChipRadius = Radius;
 
 /* Local: a chip's tone paints a pressed state — border, fill and text at once —
@@ -37,17 +40,21 @@ const SIZES: Record<ChipSize, string> = {
   "3xl": "h-12 gap-3 px-6 text-lg [&_svg]:size-4.5",
 };
 
+/** Chip's props. Every other `<button>` prop passes through, such as `onClick` and `disabled`. */
 export interface ChipProps extends ComponentProps<"button"> {
-  /** Required: a chip with no content has no accessible name. */
+  /** The chip's text, which is also its accessible name, so it's required. */
   children: ReactNode;
-  /** Pressed/selected state — shown with a check mark and announced via aria-pressed. */
+  /** Shows the chip as pressed, with a check mark and the tone's colors, and sets `aria-pressed`. Toggle it from `onClick`. */
   selected?: boolean;
+  /** The color family a selected chip shows. An unselected chip stays gray in every tone. */
   tone?: ChipTone;
+  /** Sets the height, padding, text size and icon size together. */
   size?: ChipSize;
+  /** Sets the corners. */
   radius?: ChipRadius;
 }
 
-/** Togglable button — filter rows, preset pickers. Passive labels are Badge/Tag. */
+/** A button that toggles on and off, such as a filter above a list. For a label that isn't pressed, use Tag or Badge. */
 export function Chip({
   selected = false,
   tone = "primary",
@@ -60,6 +67,7 @@ export function Chip({
 }: ChipProps) {
   return (
     <button
+      /* The chip's button. */
       data-slot="chip"
       type={type}
       aria-pressed={selected}
@@ -85,6 +93,7 @@ export function Chip({
       {/* The state in a shape as well as a tint, so it never rests on color alone (1.4.1). */}
       {selected && (
         <svg
+          /* The check mark a selected chip shows before its text. */
           data-slot="chip-check"
           aria-hidden="true"
           viewBox="0 0 24 24"

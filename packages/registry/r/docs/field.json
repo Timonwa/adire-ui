@@ -3,37 +3,38 @@
   "components": [
     {
       "name": "Field",
-      "description": "Wires a label, a description and an error to a control that does not carry them itself — our Select, a third-party editor, anything custom. It generates the ids, points `aria-describedby` at whichever lines are showing, and sets `aria-invalid` when there is an error. Input, Select and Textarea already own all of this, so they do not need it — pass their own `label`, `description` and `error` props instead. Use this for the controls that cannot, and `field-group` when several controls answer one question.",
+      "description": "Ties a label, a description and an error to one control that has no props for them, such as a control from another package or one you built. Input, Select and Textarea take `label`, `description` and `error` themselves, so they don't need it.",
       "props": [
         {
           "name": "ref",
           "type": "Ref<HTMLDivElement>",
           "required": false,
-          "description": "Lands on the wrapper; a ref for the control goes on the control itself."
+          "description": "Reaches the wrapping `<div>`. To reach the control, put a `ref` on the control itself."
         },
         {
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "Leave it out only when the control names itself with `aria-label`."
+          "description": "The visible label above the control, tied to it through `htmlFor`"
         },
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "Muted line under the control, wired through aria-describedby."
+          "description": "A hint under the control, read with it through `aria-describedby`"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "Reads below the description, and marks the control invalid."
+          "description": "An error message under the hint; sets `aria-invalid` on the control"
         },
         {
           "name": "required",
           "type": "boolean",
           "required": false,
-          "default": "false"
+          "default": "false",
+          "description": "Adds an asterisk to the label and sets `aria-required` on the control"
         },
         {
           "name": "size",
@@ -49,13 +50,13 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Sizes the label and the helper line. It does not resize the control: `size` on a\nnative input means character width, so setting it blindly on someone else's\ncomponent would break as often as it worked. Give the control the same size."
+          "description": "The text size of the label and the lines under the control, not the control's own size"
         },
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "description": "Exactly one control"
+          "description": "Exactly one control element, which Field gives its id and ARIA attributes"
         }
       ],
       "passesThrough": [
@@ -85,7 +86,7 @@
     {
       "name": "Required",
       "kind": "example",
-      "description": "Marks the label; set required on the control too, so assistive tech reports it.",
+      "description": "Marks the label with an asterisk and sets `aria-required` on the control. Set `required` on the control too for the browser's own validation.",
       "code": "{\n  args: { required: true, description: \"We need this to size your pages.\" },\n}"
     },
     {
@@ -103,13 +104,13 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "The field's own label and helper text. Pass size to the control as well — Field does not size what it wraps.",
+      "description": "The field's own label and helper text. Pass size to the control as well, because Field does not size what it wraps.",
       "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"22rem\" }}>\n      {SIZES.map((size) => (\n        <Field {...args} key={size} size={size} label={`Size ${size}`}>\n          <RowsSelect size={size} />\n        </Field>\n      ))}\n    </div>\n  ),\n}"
     },
     {
       "name": "LabelIsTiedToTheControl",
       "kind": "behavior",
-      "description": "The label points at the control's real id, so clicking the words focuses the control — which is the whole reason a wrapper cannot do this job."
+      "description": "The label points at the control's real id, so clicking the words focuses the control. A wrapper around the control can't do that."
     },
     {
       "name": "ValidatedWithAPlainForm",

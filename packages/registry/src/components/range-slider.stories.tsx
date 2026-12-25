@@ -47,60 +47,77 @@ const meta = {
   argTypes: {
     label: {
       control: "text",
-      description: "Legend; prefixes each thumb's name",
+      description: "The legend, and the start of each thumb's name",
     },
-    min: { control: "number", description: "Lower bound" },
-    max: { control: "number", description: "Upper bound" },
-    value: { control: "object", description: "[low, high]" },
-    onValueChange: { control: false, description: "Receives the new pair" },
+    min: { control: "number", description: "The lowest value" },
+    max: { control: "number", description: "The highest value" },
+    value: {
+      control: "object",
+      description: "The selected range as [low, high]",
+    },
+    onValueChange: {
+      control: false,
+      description:
+        "Called with the new [low, high] when a thumb moves or a bound is typed",
+    },
     step: {
       control: "number",
-      description: "Units per arrow key; ~1% of the span by default",
+      description:
+        "How far one arrow key moves a thumb; about 1% of the span by default",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Track, thumb and field ladder",
+      description: "The track height, thumb size, legend and fields",
     },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Fill and thumb color",
+      description:
+        "The color of the span between the thumbs, and the thumbs' rings",
     },
-    disabled: { control: "boolean" },
+    disabled: {
+      control: "boolean",
+      description: "Disables the thumbs and the typed fields",
+    },
     formatValue: {
       control: false,
-      description: "How a value reads in the summary and to a screen reader",
+      description: "Formats a value in the summary and for a screen reader",
     },
     formatFieldValue: {
       control: false,
-      description: "The typed field's text for a value",
+      description: "The text a typed field shows for a value",
     },
     parseFieldValue: {
       control: false,
-      description: "The value for the typed field's text",
+      description: "Reads a typed field's text as a value, or null",
     },
     hideFields: {
       control: "boolean",
-      description: "Drops the typed bounds under the track",
+      description: "Hides the typed fields under the track",
     },
     fieldLabels: {
       control: "object",
-      description: "Labels of the typed bounds",
+      description: "The labels of the two typed fields",
     },
     fieldStart: {
       control: false,
-      description: "Adornment at the start of each field",
+      description:
+        "Content at the start of each typed field, such as a currency sign",
     },
     fieldEnd: {
       control: false,
-      description: "Adornment at the end of each field",
+      description: "Content at the end of each typed field, such as a unit",
     },
     description: {
       control: "text",
-      description: "Muted line under the legend",
+      description: "A line under the legend, read with the group",
     },
-    error: { control: "text", description: "Marks the whole group invalid" },
+    error: {
+      control: "text",
+      description:
+        "An error under the legend that marks the whole group invalid",
+    },
   },
   render: (args) => <ControlledRange {...args} initial={args.value} />,
 } satisfies Meta<typeof RangeSlider>;
@@ -119,7 +136,7 @@ export const Default: Story = {
   },
 };
 
-/** Without the typed bounds — the compact form for a filter rail. */
+/** Without the typed fields: the compact form for a filter rail. */
 export const TrackOnly: Story = {
   args: { hideFields: true },
   play: async ({ canvasElement }) => {
@@ -128,7 +145,7 @@ export const TrackOnly: Story = {
   },
 };
 
-/** The whole span selected — the state a filter opens in. */
+/** The whole span selected, the state a filter opens in. */
 export const FullSpan: Story = {
   args: { value: [0, 100] },
 };

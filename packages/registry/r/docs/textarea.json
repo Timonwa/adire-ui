@@ -3,19 +3,19 @@
   "components": [
     {
       "name": "Textarea",
-      "description": "Multi-line field with Input's anatomy — label, helper/error wiring — plus optional auto-grow and a character counter.",
+      "description": "A native `<textarea>` for text over more than one line, with its label, description, error and character count wired to it. It can grow with its content.",
       "props": [
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "Muted helper line"
+          "description": "A hint under the field, read with it by screen readers"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "Error message — aria-invalid + danger styling"
+          "description": "An error message under the description, which sets `aria-invalid` and the danger border"
         },
         {
           "name": "size",
@@ -31,45 +31,58 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Padding and text size"
+          "description": "The padding and text size together"
         },
         {
           "name": "autoGrow",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Grows with content, no manual resize"
+          "description": "Grows the field with its content and turns off the resize handle"
         },
         {
           "name": "maxRows",
           "type": "number",
           "required": false,
-          "description": "Upper bound for autoGrow"
+          "description": "The most rows `autoGrow` grows to before the field scrolls"
         },
         {
           "name": "showCount",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Character counter at the reading end"
+          "description": "Shows how many characters the field holds, against `maxLength` when set"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Dims the field and takes it out of the Tab order"
+        },
+        {
+          "name": "maxLength",
+          "type": "number",
+          "required": false,
+          "description": "The most characters the field accepts, which `showCount` counts against"
         },
         {
           "name": "rows",
           "type": "number",
           "required": false,
           "default": "3",
-          "description": "Initial visible rows"
+          "description": "How many lines of text the field shows, 3 by default"
         },
         {
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "Visible label; omit + aria-label for bare fields"
+          "description": "The visible label above the field. Leave it out and pass `aria-label` for a field with no visible label"
         },
         {
           "name": "aria-label",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "The field's accessible name when it has no visible label."
         }
       ],
       "passesThrough": [
@@ -99,7 +112,7 @@
     {
       "name": "WithCount",
       "kind": "example",
-      "description": "Counter — turns danger at the limit.",
+      "description": "The count, which turns to the danger color at the limit.",
       "code": "{\n  args: { showCount: true, maxLength: 40, description: \"Keep it short.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.type(canvas.getByRole(\"textbox\"), \"Twelve chars\");\n    await expect(canvas.getByText(\"12/40\")).toBeVisible();\n  },\n}"
     },
     {
@@ -117,7 +130,7 @@
     {
       "name": "ReadOnly",
       "kind": "example",
-      "description": "Read-only, not disabled: the text still submits and stays selectable for copying — the shape a generated changelog or a license block takes.",
+      "description": "Read-only, not disabled: the text still submits and stays selectable for copying, as a generated changelog or a license block needs.",
       "code": "{\n  args: { readOnly: true, defaultValue: \"Generated from the commit log.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"textbox\", { name: /Release notes/ });\n    await expect(field).toHaveAttribute(\"readonly\");\n    field.focus();\n    await expect(field).toHaveFocus();\n  },\n}"
     },
     {
@@ -135,7 +148,7 @@
     {
       "name": "KeyboardReaches",
       "kind": "behavior",
-      "description": "Reachable by Tab, and typing lands in it — no focus trap, no lost keystrokes."
+      "description": "Reachable by Tab, and typing lands in it, with no focus trap and no lost keystrokes."
     },
     {
       "name": "CountFollowsAControlledValue",

@@ -3,13 +3,13 @@
   "components": [
     {
       "name": "Breadcrumbs",
-      "description": "Navigation trail: a `nav` landmark around an ordered list, with the current page marked `aria-current=\"page\"` and carrying the tone. The chevron mirrors in RTL, separators are hidden from assistive tech, and a long trail either wraps or collapses behind a … button rather than running off the screen.",
+      "description": "The trail of pages from the top of your app down to the current one: a `<nav>` landmark around an ordered list, with the current page as text marked `aria-current=\"page\"`. A long trail wraps, scrolls or collapses behind a \"…\" button rather than running off the screen.",
       "props": [
         {
           "name": "items",
           "type": "BreadcrumbEntry[]",
           "required": true,
-          "description": "Trail, root first"
+          "description": "The trail, from the top level down to the current page, which is the last entry"
         },
         {
           "name": "tone",
@@ -25,7 +25,7 @@
           ],
           "required": false,
           "default": "\"primary\"",
-          "description": "Color family for the current page"
+          "description": "The color of the current page's text"
         },
         {
           "name": "size",
@@ -41,26 +41,27 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Text, icon and separator size"
+          "description": "The text, icons, separators and spacing together"
         },
         {
           "name": "separator",
           "type": "ReactNode",
           "required": false,
-          "description": "Replaces the chevron"
+          "description": "Replaces the chevron between entries, such as a slash"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
           "default": "\"Breadcrumb\"",
-          "description": "Accessible name for the nav landmark"
+          "description": "The navigation landmark's accessible name"
         },
         {
           "name": "linkAs",
           "type": "ElementType",
           "required": false,
-          "description": "Router link component"
+          "default": "LinkProvider's link, or \"a\"",
+          "description": "Replaces the router link for every link in the trail"
         },
         {
           "name": "overflow",
@@ -71,33 +72,34 @@
           ],
           "required": false,
           "default": "\"wrap\"",
-          "description": "What a too-wide trail does"
+          "description": "What a trail too wide for its container does: wrap onto more lines, or scroll sideways"
         },
         {
           "name": "maxItems",
           "type": "number",
           "required": false,
-          "description": "Collapse past this many entries behind a … button"
+          "description": "Hides the middle entries behind a … button once the trail has more entries than this"
         },
         {
           "name": "keepStart",
           "type": "number",
           "required": false,
           "default": "1",
-          "description": "Entries always shown at the start of a collapsed trail."
+          "description": "How many entries a collapsed trail keeps before the … button"
         },
         {
           "name": "keepEnd",
           "type": "number",
           "required": false,
           "default": "1",
-          "description": "Entries always shown at the end of a collapsed trail."
+          "description": "How many entries a collapsed trail keeps after the … button"
         },
         {
           "name": "expandLabel",
           "type": "string",
           "required": false,
-          "description": "Accessible name for the … button."
+          "default": "\"Show <n> hidden levels\"",
+          "description": "The … button's accessible name, which by default counts the hidden entries"
         }
       ],
       "passesThrough": [
@@ -121,13 +123,13 @@
     {
       "name": "CustomSeparator",
       "kind": "example",
-      "description": "Any node works as a separator — keep it direction-neutral, as a slash is.",
+      "description": "Any node works as a separator. Keep it direction-neutral, as a slash is.",
       "code": "{\n  args: { separator: \"/\" },\n}"
     },
     {
       "name": "Wrapping",
       "kind": "example",
-      "description": "Wrapping is the default — a narrow container gets more lines, never a cut-off path.",
+      "description": "Wrapping is the default: a narrow container gets more lines, never a cut-off path.",
       "code": "{\n  args: { items: DEEP },\n  render: (args) => (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Breadcrumbs {...args} />\n    </div>\n  ),\n}"
     },
     {
@@ -151,19 +153,19 @@
     {
       "name": "SingleItem",
       "kind": "example",
-      "description": "One crumb, for a page with nothing above it — the trail renders rather than disappearing.",
+      "description": "One crumb, for a page with nothing above it. The trail renders rather than disappearing.",
       "code": "{\n  args: { items: [{ label: \"Dashboard\" }] },\n}"
     },
     {
       "name": "Tones",
       "kind": "example",
-      "description": "The links' color family. Neutral is the usual choice, since a trail is not the page's subject.",
+      "description": "The current page's color. The links keep the navigation text color in every tone.",
       "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {TONES.map((tone) => (\n        <Breadcrumbs\n          {...args}\n          key={tone}\n          tone={tone}\n          label={`Breadcrumb ${tone}`}\n          items={[\n            { label: tone, href: \"/\" },\n            { label: \"Section\", href: \"/section\" },\n            { label: \"Current\" },\n          ]}\n        />\n      ))}\n    </div>\n  ),\n}"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Text and separator together, on the dense ladder — a trail sits above content and should not compete with it.",
+      "description": "Text and separator together, on the dense ladder: a trail sits above content and should not compete with it.",
       "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <Breadcrumbs\n          {...args}\n          key={size}\n          size={size}\n          label={`Breadcrumb ${size}`}\n          items={[\n            { label: \"Home\", href: \"/\", icon: <HomeIcon /> },\n            { label: size, href: \"/size\" },\n            { label: \"Current\" },\n          ]}\n        />\n      ))}\n    </div>\n  ),\n}"
     },
     {
@@ -174,7 +176,7 @@
     {
       "name": "SeparatorsAreNotAnnounced",
       "kind": "behavior",
-      "description": "Separators are decoration — they must never reach the accessible name."
+      "description": "Separators are decoration, so they never reach the accessible name."
     },
     {
       "name": "KeyboardWalksTheTrail",

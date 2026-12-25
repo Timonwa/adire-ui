@@ -2,30 +2,27 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { LINK_VARIANTS, type LinkVariant } from "@/lib/utils/scales";
 
+/** ExternalLink's props: an `<a>`'s attributes, with `href` and `children` required. */
 export interface ExternalLinkProps extends Omit<ComponentProps<"a">, "href"> {
+  /** The address on another site. The link opens it in a new tab. */
   href: string;
+  /** The link text. Required, because it's the link's accessible name. */
   children: ReactNode;
-  /** Trailing ↗ arrow marking the link as external. Set false where a row of links
-   * is all external and the repeated arrow becomes noise. */
+  /** Removes the arrow after the text that marks the link as external, such as in a row where every link is external. */
   hideIcon?: boolean;
-  /** Set false only for trusted destinations that need the opener (rare). */
+  /** Adds "(opens in new tab)" for screen readers. Set `false` only when the link text already says so. */
   announceNewTab?: boolean;
   /**
-   * The same ranking Link uses. Defaults to `primary` rather than `none`,
-   * because an offsite link is always shown as a link — nothing composes this
-   * one the way Button and Card compose Link.
+   * How the link looks, the same steps Link takes. Defaults to `primary` rather than
+   * `none`, because nothing wraps ExternalLink the way Button and Card wrap Link.
    */
   variant?: LinkVariant;
 }
 
 /**
- * Anchor for offsite destinations: new tab, `rel` hardened against tab-napping, and
- * warning that it leaves the page — the arrow says so on screen, the sr-only note says
- * so aloud. Both are on by default: an external link is otherwise indistinguishable
- * from an internal one, and its cursor is the same pointer.
- *
- * Internal routes use Link instead, which is the seam a router plugs into. A
- * router has nothing to offer a destination on another origin.
+ * A link to another site that opens in a new tab with `rel="noopener noreferrer"`, and
+ * says so with an arrow on screen and a note for screen readers. Both are on by default,
+ * because an external link otherwise looks like an internal one. Use Link for pages in your app.
  */
 export function ExternalLink({
   href,
@@ -38,6 +35,7 @@ export function ExternalLink({
 }: ExternalLinkProps) {
   return (
     <a
+      /* The link. */
       data-slot="external-link"
       href={href}
       target="_blank"
@@ -51,6 +49,7 @@ export function ExternalLink({
       {announceNewTab && <span className="sr-only"> (opens in new tab)</span>}
       {!hideIcon && (
         <svg
+          /* The arrow after the text that marks the link as external. */
           data-slot="external-link-icon"
           viewBox="0 0 24 24"
           fill="none"

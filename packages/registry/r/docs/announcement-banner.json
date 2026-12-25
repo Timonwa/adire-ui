@@ -3,43 +3,46 @@
   "components": [
     {
       "name": "AnnouncementBanner",
-      "description": "Site-wide notice bar: the first thing on the page, above the header or hero and in normal flow, never over the content. Full-bleed and square so it meets the viewport edges. Holds text and one action, and renders as a named `aside`, since it is complementary to the page rather than part of it. `open` is the whole state and dismissal is a callback, so visibility is decided before render — read a cookie server-side and pass `open`. Deciding it from localStorage after mount flashes the banner on every load, then shifts the page down when it hides. For a message about the page's own content or a form, use alert. For a promotional block inside the content, compose a Card.",
+      "description": "A site-wide notice bar at the top of the page, above the header, such as for a launch or a holiday closing. It renders a named `aside` holding a message and one action, or one link.",
       "props": [
         {
           "name": "open",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Render nothing when false"
+          "description": "Whether the bar renders at all; false renders nothing"
         },
         {
           "name": "closeLabel",
           "type": "string",
           "required": false,
-          "default": "\"Close announcement\""
+          "default": "\"Close announcement\"",
+          "description": "The close button's accessible name"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
           "default": "\"Announcement\"",
-          "description": "Accessible name for the region"
+          "description": "The accessible name of the aside; a bar with href is named by its text"
         },
         {
           "name": "icon",
           "type": "ReactNode",
-          "required": false
+          "required": false,
+          "description": "An icon before the message, hidden from screen readers"
         },
         {
           "name": "backgroundImage",
           "type": "string",
           "required": false,
-          "description": "Photo behind the bar. Comes with a scrim and light text, because contrast\nover an image you have not seen cannot be guaranteed any other way."
+          "description": "The address of a photo behind the bar, with a scrim and light text"
         },
         {
           "name": "children",
           "type": "ReactNode",
-          "required": false
+          "required": false,
+          "description": "The message"
         },
         {
           "name": "variant",
@@ -50,7 +53,8 @@
             "outline"
           ],
           "required": false,
-          "default": "\"soft\""
+          "default": "\"soft\"",
+          "description": "How strongly the bar is painted: a fill, a tint or a border"
         },
         {
           "name": "tone",
@@ -65,7 +69,8 @@
             "info"
           ],
           "required": false,
-          "default": "\"primary\""
+          "default": "\"primary\"",
+          "description": "The color family"
         },
         {
           "name": "size",
@@ -80,7 +85,8 @@
             "3xl"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "The padding, text and icon size together"
         },
         {
           "name": "radius",
@@ -97,7 +103,8 @@
             "full"
           ],
           "required": false,
-          "default": "\"none\""
+          "default": "\"none\"",
+          "description": "The corners; none meets the edges of the screen"
         },
         {
           "name": "elevation",
@@ -111,24 +118,25 @@
           ],
           "required": false,
           "default": "\"none\"",
-          "description": "Drop shadow from the elevation ramp. The house panel carries its own."
+          "description": "The shadow, for a bar set inside the page"
         },
         {
           "name": "href",
           "type": "string",
           "required": false,
-          "description": "Makes the whole bar one link"
+          "description": "Makes the whole bar one link, with no action or close button"
         },
         {
           "name": "linkAs",
           "type": "ElementType",
           "required": false,
-          "description": "Overrides the router component for this one link — see Base/Link"
+          "description": "Replaces the router's link for this bar, such as \"a\" for a plain anchor"
         },
         {
           "name": "action",
           "type": "never",
-          "required": false
+          "required": false,
+          "description": "One link or button after the message"
         },
         {
           "name": "onClose",
@@ -157,7 +165,7 @@
     {
       "name": "WithIconAndAction",
       "kind": "example",
-      "description": "An icon to catch the eye and one link out — the shape most product announcements take.",
+      "description": "An icon to catch the eye and one link out: the shape most product announcements take.",
       "code": "{\n  args: {\n    icon: <SparkIcon />,\n    action: (\n      <Link href=\"/workshops\" className=\"font-semibold underline\">\n        See dates\n      </Link>\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"link\", { name: \"See dates\" })).toBeVisible();\n  },\n}"
     },
     {
@@ -211,7 +219,7 @@
     {
       "name": "Elevations",
       "kind": "example",
-      "description": "Lifts the bar off the page — for one inset in content, not flush at the top.",
+      "description": "Lifts the bar off the page, for one inset in content rather than flush at the top.",
       "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.25rem\", padding: \"1rem\" }}>\n      {ELEVATION_STEPS.map((elevation) => (\n        <AnnouncementBanner\n          {...args}\n          key={elevation}\n          elevation={elevation}\n          radius=\"lg\"\n          label={`elevation ${elevation}`}\n        >\n          {`Elevation ${elevation}`}\n        </AnnouncementBanner>\n      ))}\n    </div>\n  ),\n}"
     },
     {

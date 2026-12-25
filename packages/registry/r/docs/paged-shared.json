@@ -8,13 +8,14 @@
         {
           "name": "paging",
           "type": "Paging<Item>",
-          "required": true
+          "required": true,
+          "description": "The result of `usePaging`, which the bar shows and moves."
         },
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Names the pagination landmark — say what is being paged."
+          "description": "Names the pagination landmark: say what is being paged, such as \"Orders pages\"."
         },
         {
           "name": "size",
@@ -29,7 +30,8 @@
             "3xl"
           ],
           "required": false,
-          "default": "\"sm\""
+          "default": "\"sm\"",
+          "description": "The size of the page controls, as Pagination's `size` takes it."
         },
         {
           "name": "className",
@@ -47,7 +49,7 @@
           "name": "rowsPerPageOptions",
           "type": "number[]",
           "required": false,
-          "default": "[]",
+          "default": "[], so no control shows",
           "description": "Shows a rows-per-page control with these choices. It's off by default, because each\nchange refetches at the reader's size: useful in an admin table, noise on a public list."
         },
         {
@@ -55,7 +57,7 @@
           "type": "number",
           "required": false,
           "default": "1, kept by the component",
-          "description": "The current page, for a list your server pages. Pass it with only that page's rows\nand DataTable stops slicing. It needs `totalRows` or `hasNextPage`."
+          "description": "The current page, for a list your server pages. Pass it with only that page's rows\nand the component stops slicing. It needs `totalRows` or `hasNextPage`."
         },
         {
           "name": "totalRows",

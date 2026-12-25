@@ -6,7 +6,7 @@
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination (Firebase)",
-      "description": "Cursor pagination for a Firestore-backed list: first/previous/next/last as directions rather than page numbers, because a cursor knows only where it is, not how far along. Same variants, sizes and link/callback modes as the offset one.",
+      "description": "Previous and next controls for a list paged by Firestore cursor, with first and last in the edges shape. It takes whether a page exists each way and reports a direction rather than a page number, since a cursor knows where it is, not how far along. Pass href for links or onNavigate for buttons.",
       "registryDependencies": ["@adire/cn", "@adire/link", "@adire/scales"],
       "files": [
         {
@@ -19,7 +19,7 @@
       "name": "paged-shared",
       "type": "registry:ui",
       "title": "Paging, Firebase (shared)",
-      "description": "The paging the Firebase data-table and data-grid both run on: usePaging with cursor flags instead of a row count, and the PageBar it renders. Installed with either; not meant to be used directly.",
+      "description": "The paging the cursor-paged DataTable and DataGrid share. It holds the usePaging hook, with Previous and Next flags in place of a row count, and PageBar, the count line, rows-per-page control and page controls under the list.",
       "registryDependencies": [
         "@adire-firebase/pagination",
         "@adire/cn",
@@ -37,7 +37,7 @@
       "name": "data-grid",
       "type": "registry:ui",
       "title": "Data grid (Firebase)",
-      "description": "The data-grid for a Firestore-backed list: identical in every way but its paging, which reports direction and two flags rather than a page number and a total, because a cursor query has no count.",
+      "description": "The data-grid for a Firestore-backed list. It's the same in every way but its paging, which reports a direction and takes two flags rather than a page number and a total, because a cursor query has no count.",
       "registryDependencies": [
         "@adire-firebase/paged-shared",
         "@adire/busy-shared",

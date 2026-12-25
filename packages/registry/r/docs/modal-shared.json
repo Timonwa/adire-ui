@@ -3,12 +3,13 @@
   "components": [
     {
       "name": "PanelClose",
-      "description": "The close button, for the composition to place. The panel does not put it anywhere itself: only the thing being composed knows what it sits beside — a dialog puts it on the heading's line, a modal hangs it in the corner over arbitrary content. Placing it from the panel meant reserving room across the whole panel, which pushed the body and the footer in from the edge as well.",
+      "description": "The panel's close button, an IconButton with an X icon. `ModalPanel` hands it to its children to place, since only the component built on it knows what the button sits beside.",
       "props": [
         {
           "name": "label",
           "type": "string",
-          "required": true
+          "required": true,
+          "description": "The button's accessible name."
         },
         {
           "name": "size",
@@ -22,84 +23,93 @@
             "2xl",
             "3xl"
           ],
-          "required": true
+          "required": true,
+          "description": "The button's size, which `PANEL_SIZE` picks for each panel `size`."
         },
         {
           "name": "disabled",
           "type": "boolean",
-          "required": false
+          "required": false,
+          "description": "Keeps the button focusable but ignores presses, while the panel is `busy`."
         },
         {
           "name": "onClose",
           "type": "() => void",
-          "required": true
+          "required": true,
+          "description": "Called when the button is pressed and not `disabled`."
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes merged with the button's own."
         }
       ],
       "passesThrough": []
     },
     {
       "name": "ModalPanel",
+      "description": "The modal surface Dialog, Modal and Drawer are built on: a native `<dialog>` opened with `showModal()`, with the shared widths, corners, padding and close button, and every way the panel can and can't be closed.",
       "props": [
         {
           "name": "open",
           "type": "boolean",
-          "required": true
+          "required": true,
+          "description": "Whether the panel is open. Set it from your own state."
         },
         {
           "name": "onClose",
           "type": "() => void",
-          "required": true
+          "required": true,
+          "description": "Called when the reader closes the panel: the close button, a backdrop click or Escape."
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Names the panel where nothing inside it does."
+          "description": "The panel's accessible name, for a panel with no heading to name it."
         },
         {
           "name": "labelledBy",
           "type": "string",
           "required": false,
-          "description": "The id of the heading that names it, for a panel that has one."
+          "description": "The id of a heading inside the panel that names it. Used instead of `label` when set."
         },
         {
           "name": "describedBy",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "The id of the element that describes the panel, read after its name."
         },
         {
           "name": "initialFocus",
           "type": "RefObject<HTMLElement | null>",
-          "required": false
+          "required": false,
+          "description": "A ref to the control that takes focus when the panel opens, in place of one marked `data-initial-focus`."
         },
         {
           "name": "padding",
           "type": "string",
           "required": false,
-          "description": "Extra padding classes when the caller lays out its own regions."
+          "description": "Padding classes that replace the panel's own, for a component that pads its own regions."
         },
         {
           "name": "layout",
           "type": "string",
           "required": false,
-          "description": "Where the panel sits and how it is bounded, for a composition that is not a centered\nbox — a drawer pinned to an edge. Replaces the floating-panel geometry entirely,\nincluding the width ladder, so a caller passing this owns its own measure."
+          "description": "Classes for where the panel sits and how big it is, for a panel that isn't a centered\nbox, such as a drawer pinned to an edge. They replace the centered box's classes,\n`width` and `radius` included."
         },
         {
           "name": "dialogProps",
           "type": "Record<string, string | undefined>",
           "required": false,
-          "description": "Anything the composition needs on the dialog itself, like a data attribute."
+          "description": "Attributes for the `<dialog>` element itself, such as its `data-slot`."
         },
         {
           "name": "children",
           "type": "ReactNode | ((close: ReactNode) => ReactNode)",
           "required": true,
-          "description": "Given the close button to place, or null when the panel cannot be dismissed. The\npanel decides whether there is one and how big; the composition decides where."
+          "description": "The panel's content, or a function given the close button to place, which is `null`\nwhen the panel has none. The panel decides whether there's a button and its size."
         },
         {
           "name": "width",
@@ -115,7 +125,7 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "How wide the panel may get, from the shared ladder."
+          "description": "The panel's maximum width, from `xs` to `3xl`. It doesn't change the text size, which `size` sets."
         },
         {
           "name": "radius",
@@ -129,7 +139,8 @@
             "none"
           ],
           "required": false,
-          "default": "\"lg\""
+          "default": "\"lg\"",
+          "description": "The panel's corners, from `none` to `2xl`."
         },
         {
           "name": "size",
@@ -145,52 +156,54 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Padding and the close button — everything about the panel that has a size."
+          "description": "Sets the padding and the close button's size together."
         },
         {
           "name": "dismissible",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Set false when the panel must be finished rather than dismissed: no close button,\nno backdrop click, and Escape does nothing. What is inside then owns the only way\nout, so give it one."
+          "description": "Set to `false` for a panel the reader has to finish: it removes the close button and\nthe backdrop click, and Escape does nothing. Give the content its own way out."
         },
         {
           "name": "busy",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Something inside is running. Locks every way out — the close button, the backdrop\nand Escape — so the panel cannot be dismissed out from under work already started."
+          "description": "Marks work inside as running. The close button, a backdrop click and Escape stop\nclosing the panel, so it can't be closed while the work runs."
         },
         {
           "name": "hideClose",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Takes the close button away; a panel that isn't dismissible has none anyway."
+          "description": "Removes the close button. The backdrop click and Escape still close the panel."
         },
         {
           "name": "closeLabel",
           "type": "string",
           "required": false,
-          "default": "\"Close\""
+          "default": "\"Close\"",
+          "description": "The close button's accessible name."
         },
         {
           "name": "closeOnBackdrop",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Off for a panel that should only be left through a control inside it."
+          "description": "Set to `false` so a click on the backdrop doesn't close the panel. The close button and Escape still do."
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the `<dialog>` element, merged with the panel's own."
         },
         {
           "name": "ref",
           "type": "Ref<HTMLDialogElement>",
           "required": false,
-          "description": "Lands on the `<dialog>` element."
+          "description": "A ref to the `<dialog>` element."
         }
       ],
       "passesThrough": []

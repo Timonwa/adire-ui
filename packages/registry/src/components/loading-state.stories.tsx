@@ -18,28 +18,39 @@ const meta = {
     variant: "plain",
   },
   argTypes: {
-    label: { control: "text" },
-    labelHidden: { control: "boolean" },
+    label: {
+      control: "text",
+      description: "The text shown under the spinner and announced",
+    },
+    labelHidden: {
+      control: "boolean",
+      description: "Hides the label on screen and still announces it",
+    },
     delay: {
       control: "number",
-      description: "Milliseconds before the panel appears at all",
+      description:
+        "Milliseconds before anything renders; 0 shows the panel at once",
     },
     size: {
       control: "select",
       options: [...SIZES],
+      description: "The padding, gaps, text and spinner size together",
     },
     variant: {
       control: "inline-radio",
       options: [...STATE_VARIANTS],
+      description:
+        "Whether the panel draws a box: none, a border or a dashed border",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Applies to the outline and dashed variants",
+      description: "The box's corners, for the outline and dashed variants",
     },
     actions: {
       control: false,
-      description: "A cancel button, if the wait is long",
+      description:
+        "Buttons under the label, such as a cancel button for a long wait",
     },
   },
   parameters: { layout: "padded" },
@@ -60,7 +71,7 @@ export const Default: Story = {
   },
 };
 
-/** Say what is loading — "Loading" alone tells the reader nothing. */
+/** Say what is loading: "Loading" alone tells the reader nothing. */
 export const CustomMessage: Story = {
   args: { label: "Loading palettes…" },
 };
@@ -79,7 +90,7 @@ export const LabelHidden: Story = {
 };
 
 /**
- * A longer delay, for a fetch usually quicker than the default 250ms — nothing renders
+ * A longer delay, for a fetch usually quicker than the default 250ms. Nothing renders
  * until it elapses, so a wait that resolves first never flashes a spinner.
  */
 export const AppearsOnlyAfterTheDelay: Story = {
@@ -93,7 +104,7 @@ export const AppearsOnlyAfterTheDelay: Story = {
   },
 };
 
-/** No delay, for a wait already known to be long — a report, an upload, a migration. */
+/** No delay, for a wait already known to be long, such as a report, an upload or a migration. */
 export const AppearsImmediately: Story = {
   args: { delay: 0 },
   play: async ({ canvasElement }) => {

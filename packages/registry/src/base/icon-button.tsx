@@ -12,9 +12,13 @@ import {
   type ButtonVariant,
 } from "@/ui/base/button";
 
+/** A value of `variant`: how much the button stands out, the same steps Button takes. */
 export type IconButtonVariant = ButtonVariant;
+/** A value of `tone`: the color family, such as `neutral` or `danger`. */
 export type IconButtonTone = ButtonTone;
+/** A value of `size`: the square's side and the icon's size together, from `xs` to `3xl`. */
 export type IconButtonSize = ButtonSize;
+/** A value of `radius`: the corners, from `none` to `full`. */
 export type IconButtonRadius = ButtonRadius;
 
 /* Square boxes matching Button's height ladder; the icon scales with the box. */
@@ -28,20 +32,26 @@ const SIZES: Record<IconButtonSize, string> = {
   "3xl": "size-16 [&_svg]:size-8",
 };
 
+/** The props an IconButton takes whether it renders a `<button>` or, with `href`, an `<a>`. */
 export interface IconButtonCommonProps {
   /**
-   * Accessible name — REQUIRED. An icon-only control is meaningless to a
-   * screen reader without it ("button" tells a user nothing).
+   * The button's accessible name, set as `aria-label`. Required, because the icon
+   * gives a screen reader nothing to read.
    */
   label: string;
+  /** How much the button stands out. `ghost` suits a close or toolbar button. */
   variant?: IconButtonVariant;
+  /** The color family. Use `danger` for an action that deletes something. */
   tone?: IconButtonTone;
+  /** Sets the square's side and the icon's size together, matching Button's height at each step. */
   size?: IconButtonSize;
+  /** The corners. `full` makes a round button. */
   radius?: IconButtonRadius;
+  /** Shows a spinner in place of the icon and ignores clicks, while keeping the button focusable and setting `aria-busy`. */
   loading?: boolean;
 }
 
-/** With `href` it renders as an anchor, same as Button. */
+/** IconButton's props: the common props, plus a `<button>`'s attributes, or an `<a>`'s when you pass `href`. */
 export type IconButtonProps =
   | (IconButtonCommonProps &
       Omit<ComponentProps<"button">, "aria-label"> & {
@@ -49,12 +59,16 @@ export type IconButtonProps =
       })
   | (IconButtonCommonProps &
       Omit<ComponentProps<"a">, "aria-label"> & {
-        /** Router link for this instance; the default lives in link.tsx. */
+        /**
+         * Replaces the router link for this one button, such as `"a"` so the browser handles the address.
+         * @default LinkProvider's link, or "a"
+         */
         linkAs?: ElementType;
+        /** Renders a link to this address, styled as an icon button, instead of a `<button>`. */
         href: string;
       });
 
-/** Square button for a single icon — the label is the screen reader's text. */
+/** A square button for one icon, with `label` as its accessible name, or a link when you pass `href`. */
 export function IconButton(props: IconButtonProps) {
   const {
     label,
@@ -83,6 +97,7 @@ export function IconButton(props: IconButtonProps) {
     };
     return (
       <Link
+        /* The icon button, or the link when it has `href`. */
         data-slot="icon-button"
         as={linkAs}
         href={href}
@@ -103,6 +118,7 @@ export function IconButton(props: IconButtonProps) {
   } = rest as ComponentProps<"button">;
   return (
     <button
+      /* The icon button, or the link when it has `href`. */
       data-slot="icon-button"
       type={type}
       aria-label={label}

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { IconBadge } from "@/ui/base/icon-badge";
 import { StatePanel, type StatePanelProps } from "@/ui/components/state-shared";
 
-/* Lucide `inbox` — the generic "nothing has arrived here" icon. */
+/* Lucide `inbox`: the generic "nothing has arrived here" icon. */
 const DEFAULT_ICON = (
   <svg
     viewBox="0 0 24 24"
@@ -18,19 +18,19 @@ const DEFAULT_ICON = (
   </svg>
 );
 
+/** EmptyState's props: the shared panel props, plus `icon`. */
 export interface EmptyStateProps extends StatePanelProps {
-  /** Icon inside the badge, or false for no badge at all. */
+  /**
+   * The icon inside the badge above the title, or `false` for no badge. Pass `media`
+   * instead for an illustration that shouldn't sit in a badge.
+   * @default An inbox icon
+   */
   icon?: ReactNode | false;
 }
 
 /**
- * Stands in for content that isn't there — an unfiled list, a search with no
- * matches, a feature not started yet. Say what is missing and give the one action
- * that fills it; "No results" alone leaves the reader with nowhere to go.
- *
- * Ships generic wording, so <EmptyState /> alone is already usable — override both,
- * and pass `description={null}` for a title on its own. Pass `media` instead of
- * `icon` for an illustration that shouldn't sit in a badge.
+ * Stands in for content that isn't there, such as an empty list or a search with no
+ * matches. Say what's missing and offer the action that fills it.
  */
 export function EmptyState({
   icon,
@@ -42,6 +42,7 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <StatePanel
+      /* The panel, built on StatePanel, with its parts as `state-panel-*` slots. */
       data-slot="empty-state"
       size={size}
       title={title}
