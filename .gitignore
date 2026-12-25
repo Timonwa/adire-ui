@@ -17,6 +17,8 @@ packages/cli/dist/
 
 # Agent working copies (subagents run in their own checkout here)
 .claude/worktrees/
+# Scratch folders agents make for one-off checks, such as typechecking copied examples
+.tmp-*/
 
 # Turborepo cache
 .turbo/
