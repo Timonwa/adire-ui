@@ -4,7 +4,7 @@
   "title": "Overlay",
   "description": "A scrim that covers the viewport and dims and blurs the page, for a panel you build without a <dialog>. It reads the theme's --overlay color, has no role or focus of its own, and renders nothing when visible is false.",
   "registryDependencies": [
-    "@adire/cn"
+    "@adire-ui/cn"
   ],
   "files": [
     {

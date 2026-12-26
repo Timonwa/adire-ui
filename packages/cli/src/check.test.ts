@@ -12,7 +12,7 @@ import { measureThemeContrast } from "./contrast.js";
 import type { Io } from "./prompt.js";
 
 function write(files: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), "adire-check-"));
+  const root = mkdtempSync(join(tmpdir(), "adire-ui-check-"));
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), content);
@@ -259,21 +259,24 @@ describe("warnContrast", () => {
 describe("runCheck", () => {
   const project = (themeCss: string) =>
     write({
-      "adire.json": JSON.stringify({
+      "adire-ui.json": JSON.stringify({
         theme: "mine",
         stylesheet: "src/app/globals.css",
-        css: "src/app/adire",
+        css: "src/app/adire-ui",
         ui: { dir: "src/ui", import: "@/ui" },
         lib: { dir: "src/lib", import: "@/lib" },
         installed: {},
       }),
-      "src/app/globals.css": `@import "tailwindcss";\n@import "./adire/index.css";\n@import "./overrides.css";\n`,
+      "src/app/globals.css": `@import "tailwindcss";\n@import "./adire-ui/index.css";\n@import "./overrides.css";\n`,
       "src/app/overrides.css": ":root { --brand: #000; }\n",
-      "src/app/adire/theme-variables.json": JSON.stringify(["--bg", "--text"]),
-      "src/app/adire/themes/mine.css": themeCss,
+      "src/app/adire-ui/theme-variables.json": JSON.stringify([
+        "--bg",
+        "--text",
+      ]),
+      "src/app/adire-ui/themes/mine.css": themeCss,
     });
 
-  it("checks the project's themes from adire.json, counting what the app's own stylesheets declare", async () => {
+  it("checks the project's themes from adire-ui.json, counting what the app's own stylesheets declare", async () => {
     const dir = project(
       theme({ "--glass-bg": "#ffffff", "--x": "var(--brand)" }).replace(
         "--glass-bg: #ffffff;",
@@ -304,7 +307,7 @@ describe("runCheck", () => {
         {
           cwd: dir,
           kind: "contrast",
-          paths: ["src/app/adire/themes/mine.css"],
+          paths: ["src/app/adire-ui/themes/mine.css"],
         },
         alone.io,
       ),
@@ -319,10 +322,10 @@ describe("runCheck", () => {
     expect(logs.some((line) => line.includes("contrast"))).toBe(false);
   });
 
-  it("explains what's missing without adire.json or theme-variables.json", async () => {
+  it("explains what's missing without adire-ui.json or theme-variables.json", async () => {
     const bare = makeIo();
     expect(await runCheck({ cwd: write({}) }, bare.io)).toBe(1);
-    expect(bare.logs[0]).toContain("Run npx adire init first");
+    expect(bare.logs[0]).toContain("Run npx adire-ui init first");
 
     const dir = write({ "themes/x.css": theme() });
     const noList = makeIo();
@@ -360,7 +363,7 @@ describe("runCheck", () => {
       },
       io,
     );
-    const named = /npx adire add (\S+) --overwrite/.exec(logs[0] ?? "")?.[1];
+    const named = /npx adire-ui add (\S+) --overwrite/.exec(logs[0] ?? "")?.[1];
     expect(named).toBeDefined();
     expect(ships(named)).toBe(true);
     // A name the manifest lacks fails the same check.

@@ -3,11 +3,11 @@ title: "ThemeModeProvider"
 description: "Keeps light, dark or system mode current after the page loads, saves the reader's choice, and gives toggles and your own code the mode through useThemeMode."
 ---
 
-ThemeModeProvider keeps the page's mode current once it has loaded. [ThemeScript](/docs/theme-modes/theme-script) or `adire-mode.js` sets the first mode before the page paints; the provider takes over from there. It saves a new choice and updates `data-mode` on `<html>`. While the choice is `system`, it follows the system setting, and it hears a choice made in another tab.
+ThemeModeProvider keeps the page's mode current once it has loaded. [ThemeScript](/docs/theme-modes/theme-script) or `adire-ui-mode.js` sets the first mode before the page paints; the provider takes over from there. It saves a new choice and updates `data-mode` on `<html>`. While the choice is `system`, it follows the system setting, and it hears a choice made in another tab.
 
 ## Install
 
-`npx adire add theme-toggle` installs ThemeModeProvider along with ThemeToggle. To install the provider alone, run:
+`npx adire-ui add theme-toggle` installs ThemeModeProvider along with ThemeToggle. To install the provider alone, run:
 
 <Install item="theme-mode-provider" />
 
@@ -15,7 +15,7 @@ It uses ThemeScript's helpers to read, apply and save the mode.
 
 ## Usage
 
-Import ThemeModeProvider from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+Import ThemeModeProvider from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
 import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
@@ -131,7 +131,7 @@ export function NightDyeingButton() {
 <ThemeModeProvider defaultMode="dark">{children}</ThemeModeProvider>
 ```
 
-`adire-mode.js` always defaults to `system`. In an app that loads it, change its `d="system"` to match, or keep `system`.
+`adire-ui-mode.js` always defaults to `system`. In an app that loads it, change its `d="system"` to match, or keep `system`.
 
 ### Keep the choice in your own storage
 
@@ -147,7 +147,7 @@ The provider still sets `data-mode` from `mode`, and resolves `system` from the 
 
 ### Save the choice under your own key
 
-`storageKey` is the `localStorage` key the choice is saved under. It defaults to `"adire-mode"`, the same key ThemeScript reads. Change both together:
+`storageKey` is the `localStorage` key the choice is saved under. It defaults to `"adire-ui-mode"`, the same key ThemeScript reads. Change both together:
 
 ```tsx
 <ThemeModeProvider storageKey="pattern-book-mode">{children}</ThemeModeProvider>

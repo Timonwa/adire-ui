@@ -4,11 +4,11 @@
   "title": "Dialog",
   "description": "Asks the reader one question in a modal panel, with its consequence and a cancel and a confirm button. Focus starts on cancel, so Enter never confirms by accident, and confirmDisabled holds the confirm button until something inside is done.",
   "registryDependencies": [
-    "@adire/busy-shared",
-    "@adire/button",
-    "@adire/cn",
-    "@adire/modal-shared",
-    "@adire/scales"
+    "@adire-ui/busy-shared",
+    "@adire-ui/button",
+    "@adire-ui/cn",
+    "@adire-ui/modal-shared",
+    "@adire-ui/scales"
   ],
   "files": [
     {

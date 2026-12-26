@@ -4,11 +4,11 @@
   "title": "Card — Storybook story",
   "description": "Optional: the Card story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/badge",
-    "@adire/button",
-    "@adire/card",
-    "@adire/image",
-    "@adire/scales"
+    "@adire-ui/badge",
+    "@adire-ui/button",
+    "@adire-ui/card",
+    "@adire-ui/image",
+    "@adire-ui/scales"
   ],
   "files": [
     {

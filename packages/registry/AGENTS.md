@@ -1,14 +1,14 @@
 # AGENTS.md: the registry
 
-This package, `adire-ui`, is the library: the component sources in `src/`, the styles and theme sources, the `@adire` manifest (`registry.json`) and the `@adire-firebase` manifest (`firebase/registry.json`). `pnpm build` writes each manifest item's `registryDependencies` and the `-story` items from the source files, then `r/`, `tokens/` and `src/css/themes/`; the CLI installs from `r/`. The rules are in the root [AGENTS.md](../../AGENTS.md).
+This package, `adire-ui-registry`, is the library: the component sources in `src/`, the styles and theme sources, the `@adire-ui` manifest (`registry.json`) and the `@adire-ui-firebase` manifest (`firebase/registry.json`). `pnpm build` writes each manifest item's `registryDependencies` and the `-story` items from the source files, then `r/`, `tokens/` and `src/css/themes/`; the CLI installs from `r/`. The rules are in the root [AGENTS.md](../../AGENTS.md).
 
 Run these from the repo root:
 
 ```bash
-pnpm --filter adire-ui build            # the manifests' dependencies and story items, themes, tokens, theme variables, then r/ and r/firebase/, then the MCP server's docs in r/docs/ (needs the CLI built)
-pnpm --filter adire-ui test             # the integrity checks in tests/, in Node
-pnpm --filter adire-ui check:css        # compile app.css (Tailwind, then src/css/index.css) and every built theme
-pnpm --filter adire-ui typecheck        # tsc over src/, tests/ and tokens/
+pnpm --filter adire-ui-registry build            # the manifests' dependencies and story items, themes, tokens, theme variables, then r/ and r/firebase/, then the MCP server's docs in r/docs/ (needs the CLI built)
+pnpm --filter adire-ui-registry test             # the integrity checks in tests/, in Node.js
+pnpm --filter adire-ui-registry check:css        # compile app.css (Tailwind CSS, then src/css/index.css) and every built theme
+pnpm --filter adire-ui-registry typecheck        # tsc over src/, tests/ and tokens/
 pnpm serve:registry                     # serve r/ at http://127.0.0.1:8765/r
 ```
 

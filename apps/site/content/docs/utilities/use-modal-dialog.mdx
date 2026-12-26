@@ -8,14 +8,14 @@ description: "Opens a native dialog as a modal from a React open value, reports 
 `useModalDialog` ships in the `modal-shared` item. [Dialog](/docs/components/dialog), [Modal](/docs/components/modal) and [Drawer](/docs/components/drawer) install it for you. To add it on its own, run:
 
 ```bash
-npx adire add modal-shared
+npx adire-ui add modal-shared
 ```
 
 The item also installs [IconButton](/docs/base/icon-button), [`cn`](/docs/utilities/cn), [`refs`](/docs/utilities/refs) and [`scales`](/docs/utilities/scales), which the panel in the same file uses.
 
 ## Usage
 
-Import the hook from the `components` folder in your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+Import the hook from the `components` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
 import { useModalDialog } from "@/ui/components/modal-shared";

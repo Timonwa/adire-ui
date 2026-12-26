@@ -1,9 +1,9 @@
 ---
 title: "Use your own fonts"
-description: "Load your fonts in your app, then set --font-family, --font-family-display and --font-family-mono so every Adire theme uses them."
+description: "Load your fonts in your app, then set --font-family, --font-family-display and --font-family-mono so every Adire UI theme uses them."
 ---
 
-Adire's themes load no fonts, so a theme never adds a font download you didn't choose. Load your fonts the way your app already does, then set three CSS variables that every theme reads before its own font stack.
+Adire UI's themes load no fonts, so a theme never adds a font download you didn't choose. Load your fonts the way your app already does, then set three CSS variables that every theme reads before its own font stack.
 
 ## The font variables
 
@@ -15,7 +15,7 @@ Each theme reads these variables from your app. Set only the ones you need:
 | `--font-family-display` | Headings, `h1` to `h6`                                                             |
 | `--font-family-mono`    | Inline `code`, `samp` and `kbd`                                                    |
 
-The theme puts each variable first in a stack and follows it with fonts that most devices already have. The default theme, for example, writes `--font-sans` as `var(--font-family, system-ui), system-ui, -apple-system, "Segoe UI", …`, so with no `--font-family` set, text uses the system font. These stacks are Tailwind's `--font-sans`, `--font-display` and `--font-mono`, so the `font-sans` and `font-mono` utilities follow your fonts too.
+The theme puts each variable first in a stack and follows it with fonts that most devices already have. The default theme, for example, writes `--font-sans` as `var(--font-family, system-ui), system-ui, -apple-system, "Segoe UI", …`, so with no `--font-family` set, text uses the system font. These stacks are Tailwind CSS's `--font-sans`, `--font-display` and `--font-mono`, so the `font-sans` and `font-mono` utilities follow your fonts too.
 
 ## Set your fonts
 
@@ -72,22 +72,22 @@ export default function RootLayout({
 }
 ```
 
-Keep the rest of your layout as it is, such as the `ThemeScript` that `adire init` added to `<head>`.
+Keep the rest of your layout as it is, such as the `ThemeScript` that `adire-ui init` added to `<head>`.
 
 ## Remove a font your starter sets
 
-A rule outside a cascade layer beats Adire's `font-family`, which sits in `@layer base`. Some app starters set one in their stylesheet, such as `body { font-family: Arial, Helvetica, sans-serif; }`. With that rule in place, your page keeps the starter's font whatever you set. Delete the `font-family` line from the starter's rule.
+A rule outside a cascade layer beats Adire UI's `font-family`, which sits in `@layer base`. Some app starters set one in their stylesheet, such as `body { font-family: Arial, Helvetica, sans-serif; }`. With that rule in place, your page keeps the starter's font whatever you set. Delete the `font-family` line from the starter's rule.
 
 ## Match the weights your style uses
 
-Each [style](/docs/theming/styles) sets the weights Adire's components use: `--font-weight-normal`, `--font-weight-medium`, `--font-weight-semibold` and `--font-weight-bold`, and `--heading-weight` for headings. Some styles use weights between the usual hundreds, such as Balanced's 450 and 650. A variable font, or a font loaded with a `font-weight` range, renders those weights exactly. A font with only a few static weights renders the nearest one it has.
+Each [style](/docs/theming/styles) sets the weights Adire UI's components use: `--font-weight-normal`, `--font-weight-medium`, `--font-weight-semibold` and `--font-weight-bold`, and `--heading-weight` for headings. Some styles use weights between the usual hundreds, such as Balanced's 450 and 650. A variable font, or a font loaded with a `font-weight` range, renders those weights exactly. A font with only a few static weights renders the nearest one it has.
 
 ## Change the theme's fallback fonts
 
 The fonts after your variable in each stack are the theme's own. To change them, pick a **Heading font** and a **Body font** in the [theme builder](/builder) and apply only the fonts to your theme:
 
 ```bash
-npx adire init --preset <code> --only fonts
+npx adire-ui init --preset <code> --only fonts
 ```
 
 Replace `<code>` with the builder's preset code. You can also edit `--font-sans`, `--font-display` and `--font-mono` in the `@theme` block of your theme file. Keep the `var(--font-family…)` at the start of each, so the variables you set still win.

@@ -1,6 +1,6 @@
 ---
 title: "cn"
-description: "Joins class names and drops the earlier of two clashing Tailwind classes, so a `className` passed in last wins, as in Adire's components."
+description: "Joins class names and drops the earlier of two clashing Tailwind CSS classes, so a `className` passed in last wins, as in Adire UI's components."
 ---
 
 ## Install
@@ -8,10 +8,10 @@ description: "Joins class names and drops the earlier of two clashing Tailwind c
 cn is the `cn` item. Almost every component installs it for you, because each one merges its `className` through it. To add it on its own, run:
 
 ```bash
-npx adire add cn
+npx adire-ui add cn
 ```
 
-It installs as `utils/cn.ts` in your `lib` folder, the one [adire.json](/docs/cli/adire-json) names, and adds the `clsx` and `tailwind-merge` packages to your app.
+It installs as `utils/cn.ts` in your `lib` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names, and adds the `clsx` and `tailwind-merge` packages to your app.
 
 ## Usage
 
@@ -21,7 +21,7 @@ Import cn from your `lib` folder:
 import { cn } from "@/lib/utils/cn";
 ```
 
-Pass it the classes in order, and it returns one string. Where two Tailwind classes set the same thing, the later one stays:
+Pass it the classes in order, and it returns one string. Where two Tailwind CSS classes set the same thing, the later one stays:
 
 ```tsx
 cn("rounded-md px-4 py-2", "px-8"); // "rounded-md py-2 px-8"
@@ -31,7 +31,7 @@ cn("rounded-md px-4 py-2", "px-8"); // "rounded-md py-2 px-8"
 
 Use cn wherever you build a `className` from more than one source, such as a base set of classes, a condition and a caller's `className`. For the class names themselves, use one of these:
 
-- **[scales](/docs/utilities/scales)** maps Adire's prop words, such as `md` or `danger`, to their classes. Use it in a component of your own that takes the same props.
+- **[scales](/docs/utilities/scales)** maps Adire UI's prop words, such as `md` or `danger`, to their classes. Use it in a component of your own that takes the same props.
 - **[getButtonClasses](/docs/base/button#style-another-element-as-a-button)** returns Button's classes for an element that can't be a Button.
 
 ## Examples
@@ -63,7 +63,7 @@ An object adds each key whose value is true. Use it when several classes each fo
 
 ### Let your caller's classes win
 
-Pass the caller's `className` last, as every Adire component does. A class in it then replaces the matching default, and every other default stays:
+Pass the caller's `className` last, as every Adire UI component does. A class in it then replaces the matching default, and every other default stays:
 
 ```tsx title="components/price-tag.tsx"
 import type { ComponentProps } from "react";
@@ -102,7 +102,7 @@ The definition and doc comment of cn, read from `lib/cn.ts`:
 
 <Cards>
   <Card title="scales" href="/docs/utilities/scales">
-    The size, radius, tone and gap words Adire's components share, mapped to
+    The size, radius, tone and gap words Adire UI's components share, mapped to
     their classes.
   </Card>
   <Card title="Style a component's parts" href="/docs/guides/style-parts">
@@ -116,6 +116,6 @@ The definition and doc comment of cn, read from `lib/cn.ts`:
     element.
   </Card>
   <Card title="Customize with overrides.css" href="/docs/theming/overrides">
-    The stylesheet for your own changes to Adire's components.
+    The stylesheet for your own changes to Adire UI's components.
   </Card>
 </Cards>

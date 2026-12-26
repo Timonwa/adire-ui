@@ -4,11 +4,11 @@
   "title": "Theme toggle",
   "description": "Light, dark or follow the system, as a radio group for a settings page or one button that cycles for a navbar. Reads and saves ThemeModeProvider's mode, or takes mode and onModeChange from an app that keeps it.",
   "registryDependencies": [
-    "@adire/button",
-    "@adire/icon-button",
-    "@adire/segmented-control",
-    "@adire/theme-mode-provider",
-    "@adire/theme-script"
+    "@adire-ui/button",
+    "@adire-ui/icon-button",
+    "@adire-ui/segmented-control",
+    "@adire-ui/theme-mode-provider",
+    "@adire-ui/theme-script"
   ],
   "files": [
     {

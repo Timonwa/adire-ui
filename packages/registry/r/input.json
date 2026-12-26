@@ -4,8 +4,8 @@
   "title": "Input",
   "description": "A text field for one line, with its label, hint, error and character count wired to it. It takes an icon or a prefix inside, and its heights match Button's.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/scales"
   ],
   "files": [
     {

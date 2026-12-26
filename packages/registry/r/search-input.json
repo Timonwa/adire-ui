@@ -4,12 +4,12 @@
   "title": "Search input",
   "description": "A native search input with a magnifier at its start, a button that clears the text and a spinner while results load. The clear button shows while a controlled value holds text and onClear is set, and returns focus to the input. The type refuses a field with no accessible name.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/field",
-    "@adire/icon-button",
-    "@adire/refs",
-    "@adire/scales",
-    "@adire/spinner"
+    "@adire-ui/cn",
+    "@adire-ui/field",
+    "@adire-ui/icon-button",
+    "@adire-ui/refs",
+    "@adire-ui/scales",
+    "@adire-ui/spinner"
   ],
   "files": [
     {

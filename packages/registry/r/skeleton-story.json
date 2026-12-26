@@ -4,7 +4,7 @@
   "title": "Skeleton — Storybook story",
   "description": "Optional: the Skeleton story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/skeleton"
+    "@adire-ui/skeleton"
   ],
   "files": [
     {

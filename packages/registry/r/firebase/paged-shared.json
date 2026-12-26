@@ -4,10 +4,10 @@
   "title": "Paging, Firebase (shared)",
   "description": "The paging the cursor-paged DataTable and DataGrid share. It holds the usePaging hook, with Previous and Next flags in place of a row count, and PageBar, the count line, rows-per-page control and page controls under the list.",
   "registryDependencies": [
-    "@adire-firebase/pagination",
-    "@adire/cn",
-    "@adire/number",
-    "@adire/select"
+    "@adire-ui-firebase/pagination",
+    "@adire-ui/cn",
+    "@adire-ui/number",
+    "@adire-ui/select"
   ],
   "files": [
     {

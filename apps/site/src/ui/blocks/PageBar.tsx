@@ -38,7 +38,7 @@ export function PageBar({ groupTitle, headings }: PageBarProps) {
   return (
     /* The list opens inside the sticky bar, so it stays put while the page scrolls under it. */
     <div className="sticky top-16 z-10 xl:hidden">
-      {/* Adire's scrim, under the bar and over the page, so the list stands apart in either
+      {/* Adire UI's scrim, under the bar and over the page, so the list stands apart in either
           mode; a tap on it closes the list, and Esc is the keyboard's way. */}
       <Overlay
         visible={isTocOpen}

@@ -1,5 +1,5 @@
 import { Children, isValidElement, type ReactNode } from "react";
-import { Tabs as AdireTabs } from "@/ui/components/tabs";
+import { Tabs as AdireUiTabs } from "@/ui/components/tabs";
 
 export interface TabProps {
   /** Matches an entry in Tabs' `items`; without one, the tab takes the `items` entry at its place. */
@@ -25,7 +25,7 @@ export interface TabsProps {
 export function Tabs({ items, label, defaultValue, children }: TabsProps) {
   const tabs = Children.toArray(children).filter(isValidElement<TabProps>);
   return (
-    <AdireTabs
+    <AdireUiTabs
       label={label ?? items.join(", ")}
       defaultValue={defaultValue}
       size="sm"

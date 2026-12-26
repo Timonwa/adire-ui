@@ -4,7 +4,7 @@ import { BuilderPageContent } from "@/components/builder/BuilderPageContent";
 export const metadata: Metadata = {
   title: "Theme builder",
   description:
-    "Pick a style, colors and fonts, see them on Adire's components, and take the preset code to npx adire init --preset.",
+    "Pick a style, colors and fonts, see them on Adire UI's components, and take the preset code to npx adire-ui init --preset.",
 };
 
 export default function BuilderPage() {

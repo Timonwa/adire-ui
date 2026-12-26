@@ -6,7 +6,7 @@ import { planMcpConfig } from "./mcp-config.js";
 import { PendingFiles } from "./setup.js";
 
 const project = (...markers: string[]) => {
-  const dir = mkdtempSync(join(tmpdir(), "adire-mcp-config-"));
+  const dir = mkdtempSync(join(tmpdir(), "adire-ui-mcp-config-"));
   for (const marker of markers) {
     /* A name with an extension is a file (CLAUDE.md, .mcp.json); the rest are folders (.cursor). */
     if (/.\.[a-z]+$/i.test(marker)) writeFileSync(join(dir, marker), "");
@@ -35,15 +35,15 @@ describe("planMcpConfig", () => {
     const pending = new PendingFiles();
     const plan = planMcpConfig(dir, pending);
     expect(plan.added).toEqual(["Claude Code", "Cursor", "VS Code"]);
-    const command = { command: "npx", args: ["-y", "adire", "mcp"] };
+    const command = { command: "npx", args: ["-y", "adire-ui", "mcp"] };
     expect(written(pending, dir, ".mcp.json")).toEqual({
-      mcpServers: { adire: command },
+      mcpServers: { "adire-ui": command },
     });
     expect(written(pending, dir, ".cursor/mcp.json")).toEqual({
-      mcpServers: { adire: command },
+      mcpServers: { "adire-ui": command },
     });
     expect(written(pending, dir, ".vscode/mcp.json")).toEqual({
-      servers: { adire: { type: "stdio", ...command } },
+      servers: { "adire-ui": { type: "stdio", ...command } },
     });
   });
 
@@ -61,18 +61,20 @@ describe("planMcpConfig", () => {
     expect(written(pending, dir, ".cursor/mcp.json")).toEqual({
       mcpServers: {
         github: { command: "gh-mcp" },
-        adire: { command: "npx", args: ["-y", "adire", "mcp"] },
+        "adire-ui": { command: "npx", args: ["-y", "adire-ui", "mcp"] },
       },
       other: 1,
     });
   });
 
-  it("leaves a file that already has Adire's server, even set up differently", () => {
+  it("leaves a file that already has Adire UI's server, even set up differently", () => {
     const dir = project(".mcp.json");
     writeFileSync(
       join(dir, ".mcp.json"),
       JSON.stringify({
-        mcpServers: { adire: { command: "node", args: ["cli.js", "mcp"] } },
+        mcpServers: {
+          "adire-ui": { command: "node", args: ["cli.js", "mcp"] },
+        },
       }),
     );
     const pending = new PendingFiles();

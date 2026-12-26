@@ -4,11 +4,11 @@
   "title": "Tooltip — Storybook story",
   "description": "Optional: the Tooltip story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/button",
-    "@adire/icon-button",
-    "@adire/overlay-shared",
-    "@adire/scales",
-    "@adire/tooltip"
+    "@adire-ui/button",
+    "@adire-ui/icon-button",
+    "@adire-ui/overlay-shared",
+    "@adire-ui/scales",
+    "@adire-ui/tooltip"
   ],
   "files": [
     {

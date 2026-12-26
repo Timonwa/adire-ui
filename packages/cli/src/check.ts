@@ -46,12 +46,12 @@ const FROM_THE_APP = new Set([
   "--font-family-mono",
 ]);
 
-/* The variables every theme must declare: generated from Adire's themes, installed beside themes/. */
+/* The variables every theme must declare: generated from Adire UI's themes, installed beside themes/. */
 function readRequired(themePath: string): string[] {
   const path = join(dirname(themePath), "..", "theme-variables.json");
   if (!existsSync(path)) {
     throw new CheckError(
-      `${path} is missing. Reinstall Adire's css with: npx adire add css --overwrite`,
+      `${path} is missing. Reinstall Adire UI's css with: npx adire-ui add css --overwrite`,
     );
   }
   const value: unknown = JSON.parse(readFileSync(path, "utf8"));
@@ -123,7 +123,7 @@ function readContrastOptions(themePath: string): ContrastOptions {
 /** Every pair measured in light and dark; a pair that doesn't resolve fails rather than being skipped. */
 export function checkContrast(
   themePath: string,
-  /* The app's own stylesheets, which load after Adire's and so win over the theme. */
+  /* The app's own stylesheets, which load after Adire UI's and so win over the theme. */
   appLayers: string[] = [],
 ): {
   failures: string[];
@@ -179,11 +179,11 @@ export function warnContrast(themePath: string, io: Io): void {
   }
   if (failures.length === 0) return;
   io.log(
-    `\nContrast warning: ${failures.length === 1 ? "one color pair" : `${failures.length} color pairs`} in ${basename(themePath)} ${failures.length === 1 ? "is" : "are"} below WCAG AA. The theme is installed and works; change these colors in that file when you can, then run npx adire check contrast.\n${failures.map((line) => `  - ${line}`).join("\n")}`,
+    `\nContrast warning: ${failures.length === 1 ? "one color pair" : `${failures.length} color pairs`} in ${basename(themePath)} ${failures.length === 1 ? "is" : "are"} below WCAG AA. The theme is installed and works; change these colors in that file when you can, then run npx adire-ui check contrast.\n${failures.map((line) => `  - ${line}`).join("\n")}`,
   );
 }
 
-/** The app's stylesheet and the files it imports beside it (Adire's own excepted), in the order they load. */
+/** The app's stylesheet and the files it imports beside it (Adire UI's own excepted), in the order they load. */
 function appStylesheets(
   root: string,
   stylesheet: string,
@@ -215,7 +215,7 @@ export async function runCheck(options: CheckOptions, io: Io): Promise<number> {
       const config = root ? readConfig(root) : null;
       if (!root || !config) {
         throw new CheckError(
-          "Adire isn't set up here yet. Run npx adire init first, or pass theme files to check.",
+          "Adire UI isn't set up here yet. Run npx adire-ui init first, or pass theme files to check.",
         );
       }
       const themes = join(root, config.css, "themes");

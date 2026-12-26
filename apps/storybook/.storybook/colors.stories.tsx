@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Page, Section, Swatch } from "./foundation-shared";
 
-/* Literal utilities, not names built at render: Tailwind emits a theme variable only
+/* Literal utilities, not names built at render: Tailwind CSS emits a theme variable only
    where a class uses it, so a swatch has to be the class a developer types. */
 const RAMPS = {
   primary: [

@@ -1,4 +1,4 @@
-// Writes the variables every theme must declare, for adire check. Generated from the
+// Writes the variables every theme must declare, for adire-ui check. Generated from the
 // shipped themes and installed with the styles, so an app's check always matches the
 // version of the styles it has.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";

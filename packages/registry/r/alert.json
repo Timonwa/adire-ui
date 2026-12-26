@@ -4,12 +4,12 @@
   "title": "Alert",
   "description": "Shows a message about the content beside it, such as a saved form or a failed payment. Takes a tone with a matching icon, a title, actions and a close button, and `live` sets how screen readers announce it.",
   "registryDependencies": [
-    "@adire/button",
-    "@adire/cn",
-    "@adire/icon-button",
-    "@adire/live-shared",
-    "@adire/refs",
-    "@adire/scales"
+    "@adire-ui/button",
+    "@adire-ui/cn",
+    "@adire-ui/icon-button",
+    "@adire-ui/live-shared",
+    "@adire-ui/refs",
+    "@adire-ui/scales"
   ],
   "files": [
     {

@@ -4,8 +4,8 @@
   "title": "Swatch picker",
   "description": "Picks one decorative color from a row of swatches and reports it as a key, such as `teal`. A stored key reads plainly and survives a theme change; paint it with `SWATCH_TOKENS`, and press the chosen swatch again to clear it.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/scales"
   ],
   "files": [
     {

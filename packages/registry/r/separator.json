@@ -4,7 +4,7 @@
   "title": "Separator",
   "description": "A line in your theme's border color that divides content, across or down, with optional text such as \"or\" in the middle. Screen readers skip it unless you set decorative to false or give it a label.",
   "registryDependencies": [
-    "@adire/cn"
+    "@adire-ui/cn"
   ],
   "files": [
     {

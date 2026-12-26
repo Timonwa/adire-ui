@@ -219,7 +219,7 @@ export function composeTheme({
   if (name) {
     css = css.replace(
       /^\/\* Theme: [^\n]*(\n {3}[^\n]+)*/,
-      `/* Theme: ${name.theme}, made with Adire's theme builder (preset ${name.code}).`,
+      `/* Theme: ${name.theme}, made with Adire UI's theme builder (preset ${name.code}).`,
     );
   }
   if (parts.includes("style")) css = applyStyle(css, style, preset);

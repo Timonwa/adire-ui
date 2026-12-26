@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { ThemeScript, applyMode, readStoredMode } from "@/ui/base/theme-script";
-import modeScriptFile from "../public/adire-mode.js?raw";
+import modeScriptFile from "../public/adire-ui-mode.js?raw";
 
 const KEY = "theme-script-test";
 
@@ -126,7 +126,7 @@ describe("ThemeScript", () => {
   });
 });
 
-describe("adire-mode.js", () => {
+describe("adire-ui-mode.js", () => {
   it("is ThemeScript's default script, for apps that load it from index.html", () => {
     /* Two copies of one script: this fails the moment either changes alone. */
     const markup = renderToStaticMarkup(createElement(ThemeScript, {}));

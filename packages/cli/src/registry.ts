@@ -2,18 +2,18 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const REPOSITORY = "Timonwa/adire-ui";
-const TAG_PREFIX = "adire-ui@";
+const TAG_PREFIX = "adire-ui-registry@";
 
-/** The registry as Adire's repository holds it at a branch or tag. */
+/** The registry as Adire UI's repository holds it at a branch or tag. */
 export function registryAt(ref: string): string {
   return `https://raw.githubusercontent.com/${REPOSITORY}/${ref}/packages/registry/r`;
 }
 
-/** The highest x.y.z among `adire-ui@x.y.z` tag refs; prerelease and other tags are skipped. */
+/** The highest x.y.z among `adire-ui-registry@x.y.z` tag refs; prerelease and other tags are skipped. */
 export function newestRelease(refs: string[]): string | null {
   let newest: number[] | null = null;
   for (const ref of refs) {
-    const match = ref.match(/(?:^|\/)adire-ui@(\d+\.\d+\.\d+)$/);
+    const match = ref.match(/(?:^|\/)adire-ui-registry@(\d+\.\d+\.\d+)$/);
     if (!match?.[1]) continue;
     const version = match[1].split(".").map(Number);
     const step = version.findIndex((part, i) => part !== newest?.[i]);
@@ -29,9 +29,9 @@ export function newestRelease(refs: string[]): string | null {
 
 const TAGS_API = `https://api.github.com/repos/${REPOSITORY}/git/matching-refs/tags/${TAG_PREFIX}`;
 const OVERRIDE_HINT =
-  "Pass --registry or set ADIRE_REGISTRY to install from another copy of the registry.";
+  "Pass --registry or set ADIRE_UI_REGISTRY to install from another copy of the registry.";
 
-/** The newest release's registry, read from GitHub's tag list; null before Adire's first release. */
+/** The newest release's registry, read from GitHub's tag list; null before Adire UI's first release. */
 export async function latestRelease(): Promise<{
   version: string;
   registry: string;
@@ -43,7 +43,7 @@ export async function latestRelease(): Promise<{
     });
   } catch {
     throw new RegistryError(
-      `Couldn't reach GitHub to find Adire's latest release. ${OVERRIDE_HINT}`,
+      `Couldn't reach GitHub to find Adire UI's latest release. ${OVERRIDE_HINT}`,
     );
   }
   if (!response.ok) {
@@ -52,7 +52,7 @@ export async function latestRelease(): Promise<{
         ? "GitHub's rate limit for this network was reached"
         : `GitHub answered ${response.status}`;
     throw new RegistryError(
-      `Couldn't find Adire's latest release: ${reason}. ${OVERRIDE_HINT}`,
+      `Couldn't find Adire UI's latest release: ${reason}. ${OVERRIDE_HINT}`,
     );
   }
   const refs: unknown = await response.json();
@@ -71,15 +71,15 @@ export async function latestRelease(): Promise<{
 let latest: ReturnType<typeof latestRelease> | undefined;
 
 /**
- * The registry a command reads: the one it was given (--registry, ADIRE_REGISTRY or
- * adire.json), else the newest release's tag, looked up once per run.
+ * The registry a command reads: the one it was given (--registry, ADIRE_UI_REGISTRY or
+ * adire-ui.json), else the newest release's tag, looked up once per run.
  */
 export async function chooseRegistry(
   given: string | undefined,
   cwd: string,
   notify?: (message: string) => void,
 ): Promise<string> {
-  /* A folder is made absolute, so adire.json means the same from any directory. */
+  /* A folder is made absolute, so adire-ui.json means the same from any directory. */
   if (given !== undefined) return isUrl(given) ? given : resolve(cwd, given);
   latest ??= latestRelease();
   const release = await latest.catch((error: unknown) => {
@@ -88,14 +88,16 @@ export async function chooseRegistry(
   });
   if (release) return release.registry;
   /* Before the first release there's no tag to read, so main is the only registry there is. */
-  notify?.("Adire has no release yet, so this reads the registry from main.");
+  notify?.(
+    "Adire UI has no release yet, so this reads the registry from main.",
+  );
   return registryAt("main");
 }
 
 /* Each namespace's folder under the registry base. */
 const NAMESPACES: Record<string, string> = {
-  "@adire": "",
-  "@adire-firebase": "firebase",
+  "@adire-ui": "",
+  "@adire-ui-firebase": "firebase",
 };
 
 export interface FetchedFile {
@@ -105,7 +107,7 @@ export interface FetchedFile {
 }
 
 export interface FetchedItem {
-  /** Namespaced: "@adire/button". */
+  /** Namespaced: "@adire-ui/button". */
   id: string;
   name: string;
   type: string;
@@ -131,15 +133,15 @@ export interface RegistryIndex {
 
 export class RegistryError extends Error {}
 
-/** "button" and "@adire/button" are the same item; another namespace must be named. */
+/** "button" and "@adire-ui/button" are the same item; another namespace must be named. */
 export function toItemId(name: string): string {
-  return name.startsWith("@") ? name : `@adire/${name}`;
+  return name.startsWith("@") ? name : `@adire-ui/${name}`;
 }
 
-/** How adire.json names an item: Adire's own by name, another namespace's by full id, so names can't collide. */
+/** How adire-ui.json names an item: Adire UI's own by name, another namespace's by full id, so names can't collide. */
 export function recordedName(name: string): string {
   const id = toItemId(name);
-  return id.startsWith("@adire/") ? id.slice("@adire/".length) : id;
+  return id.startsWith("@adire-ui/") ? id.slice("@adire-ui/".length) : id;
 }
 
 /**
@@ -151,14 +153,14 @@ export function releaseRegistry(base: string, version: string): string | null {
   const match = base.match(
     /^(https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/)[^/]+(\/.*)$/,
   );
-  return match ? `${match[1]}adire-ui@${version}${match[2]}` : null;
+  return match ? `${match[1]}adire-ui-registry@${version}${match[2]}` : null;
 }
 
 function locate(base: string, id: string): string {
   const match = id.match(/^(@[a-z0-9-]+)\/([a-z0-9-]+)$/);
   const folder = match?.[1] === undefined ? undefined : NAMESPACES[match[1]];
   if (!match?.[2] || folder === undefined) {
-    throw new RegistryError(`"${id}" isn't an Adire item name.`);
+    throw new RegistryError(`"${id}" isn't an Adire UI item name.`);
   }
   return [base.replace(/\/$/, ""), folder, `${match[2]}.json`]
     .filter(Boolean)
@@ -203,7 +205,7 @@ export async function fetchIndex(base: string): Promise<RegistryIndex> {
     : join(base, "registry.json");
   const value = await readJson(location);
   if (!isRecord(value) || !Array.isArray(value.items)) {
-    throw new RegistryError(`${location} isn't an Adire registry.`);
+    throw new RegistryError(`${location} isn't an Adire UI registry.`);
   }
   return value as unknown as RegistryIndex;
 }

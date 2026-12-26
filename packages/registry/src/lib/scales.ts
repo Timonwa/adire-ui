@@ -17,7 +17,7 @@
  * step `md`; layer 1 sets what `md` is worth. A component that should refuse `full` is
  * layer 3.
  *
- * The maps are TypeScript rather than CSS because Tailwind compiles the classes it
+ * The maps are TypeScript rather than CSS because Tailwind CSS compiles the classes it
  * finds in source: a class name has to appear here as a literal string to exist at
  * all. Build one with a template string and it silently produces no CSS.
  *

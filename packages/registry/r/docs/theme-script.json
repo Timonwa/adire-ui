@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "ThemeScript",
-      "description": "An inline script that sets `data-mode` and `color-scheme` on `<html>` before the first paint, so a dark-mode reader never sees a light flash and native scrollbars and form controls match. Render it in `<head>` of a server-rendered app; anything that runs after hydration is too late. An app rendered only in the browser loads `adire-mode.js` from `index.html` instead. It sets only the starting mode; a toggle changes it later through `ThemeModeProvider` or `applyMode`.",
+      "description": "An inline script that sets `data-mode` and `color-scheme` on `<html>` before the first paint, so a dark-mode reader never sees a light flash and native scrollbars and form controls match. Render it in `<head>` of a server-rendered app; anything that runs after hydration is too late. An app rendered only in the browser loads `adire-ui-mode.js` from `index.html` instead. It sets only the starting mode; a toggle changes it later through `ThemeModeProvider` or `applyMode`.",
       "props": [
         {
           "name": "defaultMode",
@@ -32,7 +32,7 @@
           "name": "storageKey",
           "type": "string",
           "required": false,
-          "default": "\"adire-mode\"",
+          "default": "\"adire-ui-mode\"",
           "description": "The `localStorage` key the script reads the saved choice from. Match it on `ThemeModeProvider`."
         },
         {

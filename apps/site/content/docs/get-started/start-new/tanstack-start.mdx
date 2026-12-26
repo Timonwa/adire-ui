@@ -1,10 +1,10 @@
 ---
-title: "Start a new TanStack Start app with Adire"
+title: "Start a new TanStack Start app with Adire UI"
 sidebarTitle: "TanStack Start"
-description: "Create a TanStack Start app, set Adire up with init, replace the starter's own mode switch, and connect TanStack Router's Link."
+description: "Create a TanStack Start app, set Adire UI up with init, replace the starter's own mode switch, and connect TanStack Router's Link."
 ---
 
-This page takes you from an empty folder to a TanStack Start app that renders Adire's components. The app switches between light and dark mode and navigates through TanStack Router's `Link`. You need Node.js 22 or later.
+This page takes you from an empty folder to a TanStack Start app that renders Adire UI's components. The app switches between light and dark mode and navigates through TanStack Router's `Link`. You need Node.js 22 or later.
 
 <Steps>
 <Step>
@@ -26,41 +26,41 @@ cd my-app
 </Step>
 <Step>
 
-### Set Adire up
+### Set Adire UI up
 
 Run [`init`](/docs/cli/init). It lists every file it plans to create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd> to apply them:
 
 ```bash
-npx adire init
+npx adire-ui init
 ```
 
-`init` writes Adire's stylesheets and the default theme to `src/adire/`, and [`adire.json`](/docs/cli/adire-json) to the app's folder. Components install to `src/ui/` and helpers to `src/lib/`. It adds Adire's import to `src/styles.css`, after the scaffold's font import and Tailwind's line:
+`init` writes Adire UI's stylesheets and the default theme to `src/adire-ui/`, and [`adire-ui.json`](/docs/cli/adire-ui-json) to the app's folder. Components install to `src/ui/` and helpers to `src/lib/`. It adds Adire UI's import to `src/styles.css`, after the scaffold's font import and Tailwind CSS's line:
 
 ```css title="src/styles.css"
 @import "tailwindcss";
-@import "./adire/index.css";
+@import "./adire-ui/index.css";
 ```
 
 It also installs [ThemeScript](/docs/theme-modes/theme-script) and renders it first in the `<head>` of `src/routes/__root.tsx`, before `<HeadContent />`, and adds `suppressHydrationWarning` to `<html>`.
 
-The scaffold makes a `.vscode/` folder, so `init` also writes `.vscode/mcp.json` with Adire's [MCP server](/docs/cli/mcp) for VS Code. It's part of the same plan, so you see it before you answer. Delete the file if you don't want it.
+The scaffold makes a `.vscode/` folder, so `init` also writes `.vscode/mcp.json` with Adire UI's [MCP server](/docs/cli/mcp) for VS Code. It's part of the same plan, so you see it before you answer. Delete the file if you don't want it.
 
 </Step>
 <Step>
 
 ### Remove the starter's mode switch
 
-The standard scaffold has its own light and dark mode: a `THEME_INIT_SCRIPT` in `src/routes/__root.tsx`, rendered through `<ScriptOnce>`, and a theme toggle in its header. It saves the choice under another key and sets a class rather than Adire's `data-mode`, so the two systems would fight.
+The standard scaffold has its own light and dark mode: a `THEME_INIT_SCRIPT` in `src/routes/__root.tsx`, rendered through `<ScriptOnce>`, and a theme toggle in its header. It saves the choice under another key and sets a class rather than Adire UI's `data-mode`, so the two systems would fight.
 
-1. In `src/routes/__root.tsx`, delete `THEME_INIT_SCRIPT` and the `<ScriptOnce>` that renders it. Keep Adire's `<ThemeScript />`.
-2. Remove the scaffold's theme toggle from its header. Adire's `ThemeToggle` replaces it in a later step.
+1. In `src/routes/__root.tsx`, delete `THEME_INIT_SCRIPT` and the `<ScriptOnce>` that renders it. Keep Adire UI's `<ThemeScript />`.
+2. Remove the scaffold's theme toggle from its header. Adire UI's `ThemeToggle` replaces it in a later step.
 
 </Step>
 <Step>
 
 ### Remove the starter's link color
 
-The scaffold's `src/styles.css` has an `a { color: … }` rule outside any CSS layer. It wins over Tailwind's utilities, so a Button with `href`, which renders an `<a>`, takes the starter's link color instead of its own. Delete the rule, or give it a selector that only matches your own links.
+The scaffold's `src/styles.css` has an `a { color: … }` rule outside any CSS layer. It wins over Tailwind CSS's utilities, so a Button with `href`, which renders an `<a>`, takes the starter's link color instead of its own. Delete the rule, or give it a selector that only matches your own links.
 
 </Step>
 <Step>
@@ -70,7 +70,7 @@ The scaffold's `src/styles.css` has an `a { color: … }` rule outside any CSS l
 Add a button and a light and dark toggle. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge`:
 
 ```bash
-npx adire add button theme-toggle
+npx adire-ui add button theme-toggle
 ```
 
 </Step>
@@ -78,9 +78,9 @@ npx adire add button theme-toggle
 
 ### Wire the providers
 
-Add the providers to the root document in `src/routes/__root.tsx`, inside `<body>`. `ThemeModeProvider` keeps the mode in step for the toggle. `LinkProvider` makes every Adire link navigate through TanStack Router's `Link`.
+Add the providers to the root document in `src/routes/__root.tsx`, inside `<body>`. `ThemeModeProvider` keeps the mode in step for the toggle. `LinkProvider` makes every Adire UI link navigate through TanStack Router's `Link`.
 
-Adire's `Link` passes `href`, and TanStack Router's `Link` takes `to`, so a two-line wrapper passes one as the other:
+Adire UI's `Link` passes `href`, and TanStack Router's `Link` takes `to`, so a two-line wrapper passes one as the other:
 
 ```tsx title="src/routes/__root.tsx"
 import type { ComponentProps } from "react";
@@ -88,7 +88,7 @@ import { Link as RouterLink } from "@tanstack/react-router";
 import { LinkProvider } from "@/ui/base/link";
 import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
 
-// Adire's Link passes `href`; TanStack Router's Link takes `to`.
+// Adire UI's Link passes `href`; TanStack Router's Link takes `to`.
 function AppLink({
   href,
   ...props
@@ -102,7 +102,7 @@ function AppLink({
 </ThemeModeProvider>;
 ```
 
-Keep the scaffold's devtools and `<Scripts />` after the providers, as they are. TanStack Router's `to` accepts the `href` string, but links through Adire aren't checked against your route tree. TanStack Start has no image component, so there's no `ImageProvider` to set up. [Connect your router](/docs/guides/connect-your-router) covers `LinkProvider` in more depth.
+Keep the scaffold's devtools and `<Scripts />` after the providers, as they are. TanStack Router's `to` accepts the `href` string, but links through Adire UI aren't checked against your route tree. TanStack Start has no image component, so there's no `ImageProvider` to set up. [Connect your router](/docs/guides/connect-your-router) covers `LinkProvider` in more depth.
 
 </Step>
 <Step>
@@ -139,7 +139,7 @@ Start the dev server:
 npm run dev
 ```
 
-Open the address it prints. The page shows the toggle and a button in Adire's default theme. Choose dark in the toggle and the page switches to dark mode. Reload, and it opens in dark mode with no flash of light. A Button whose `href` is the current page gets `aria-current="page"` from TanStack Router's `Link`.
+Open the address it prints. The page shows the toggle and a button in Adire UI's default theme. Choose dark in the toggle and the page switches to dark mode. Reload, and it opens in dark mode with no flash of light. A Button whose `href` is the current page gets `aria-current="page"` from TanStack Router's `Link`.
 
 </Step>
 </Steps>
@@ -148,5 +148,5 @@ Open the address it prints. The page shows the toggle and a button in Adire's de
 
 - [Add your first component](/docs/get-started/first-component) walks through choosing and using a component.
 - [Set up modes](/docs/theme-modes) covers light, dark and high contrast, and keeping the reader's choice.
-- [Images](/docs/guides/images) covers Adire's `Image` in an app with no image component of its own.
+- [Images](/docs/guides/images) covers Adire UI's `Image` in an app with no image component of its own.
 - [init](/docs/cli/init) lists every option, such as starting from your own theme with `--preset`.

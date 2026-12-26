@@ -4,12 +4,12 @@
   "title": "Data grid",
   "description": "Shows records as a grid of your own cards in a named list, with paging built in. It owns the layout, the list semantics and the loading, busy and empty states, pages with the same props as data-table, and takes each card from renderItem.",
   "registryDependencies": [
-    "@adire/busy-shared",
-    "@adire/cn",
-    "@adire/empty-state",
-    "@adire/loading-state",
-    "@adire/paged-shared",
-    "@adire/scales"
+    "@adire-ui/busy-shared",
+    "@adire-ui/cn",
+    "@adire-ui/empty-state",
+    "@adire-ui/loading-state",
+    "@adire-ui/paged-shared",
+    "@adire-ui/scales"
   ],
   "files": [
     {

@@ -4,9 +4,9 @@
   "title": "State panel (shared)",
   "description": "The panel EmptyState, LoadingState and ErrorState are built on: media, title, description and actions in one centered stack, with their shared size, variant, radius and announcement settings. Installed with any of the three; not meant to be used on its own.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/live-shared",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/live-shared",
+    "@adire-ui/scales"
   ],
   "files": [
     {

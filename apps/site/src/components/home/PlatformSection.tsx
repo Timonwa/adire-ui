@@ -6,7 +6,7 @@ const TILE = "flex min-h-64 flex-col gap-6 bg-surface-raised p-7";
 /* Tall enough for the overlay each tile opens, which stays inside its frame. */
 const FRAME = "h-56";
 
-/** The browser's own elements under Adire's overlays and disclosures, each one to try. */
+/** The browser's own elements under Adire UI's overlays and disclosures, each one to try. */
 export function PlatformSection() {
   return (
     <section className="mx-auto max-w-6xl px-6 pt-36">

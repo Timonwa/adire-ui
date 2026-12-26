@@ -4,10 +4,10 @@
   "title": "Slider",
   "description": "One value on a track that fills up to the thumb, such as a depth, a volume or an opacity. It's a native range input, so the keys, form submission and what a screen reader says come from the browser, and the track fills from the right in right to left. It shares its track and thumb sizes with range-slider.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/label",
-    "@adire/number",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/label",
+    "@adire-ui/number",
+    "@adire-ui/scales"
   ],
   "files": [
     {

@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { BuildError, buildRegistry, validateManifest } from "./build.js";
 
 function makeRegistry(files: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), "adire-build-"));
+  const root = mkdtempSync(join(tmpdir(), "adire-ui-build-"));
   for (const [path, content] of Object.entries(files)) {
     const full = join(root, path);
     mkdirSync(dirname(full), { recursive: true });
@@ -35,7 +35,7 @@ const sources = {
 };
 
 const manifest = (items: unknown[]) =>
-  JSON.stringify({ name: "adire", homepage: "https://example.com", items });
+  JSON.stringify({ name: "adire-ui", homepage: "https://example.com", items });
 
 const readJson = (path: string): unknown =>
   JSON.parse(readFileSync(path, "utf8"));
@@ -46,7 +46,7 @@ describe("buildRegistry", () => {
       ...sources,
       "registry.json": manifest([
         item("button", {
-          registryDependencies: ["@adire/cn"],
+          registryDependencies: ["@adire-ui/cn"],
           dependencies: ["clsx"],
         }),
         {
@@ -69,7 +69,7 @@ describe("buildRegistry", () => {
       title: "button",
       description: "The button.",
       dependencies: ["clsx"],
-      registryDependencies: ["@adire/cn"],
+      registryDependencies: ["@adire-ui/cn"],
       files: [
         {
           path: "src/base/button.tsx",
@@ -80,7 +80,7 @@ describe("buildRegistry", () => {
     });
     const index = readJson(join(root, "r/registry.json"));
     expect(index).toMatchObject({
-      name: "adire",
+      name: "adire-ui",
       homepage: "https://example.com",
     });
     expect(JSON.stringify(index)).not.toContain('"content"');
@@ -180,12 +180,12 @@ describe("validateManifest", () => {
     expect(
       problemsFor([
         item("button", {
-          registryDependencies: ["cn", "@adire/missing", "@other/thing"],
+          registryDependencies: ["cn", "@adire-ui/missing", "@other/thing"],
         }),
       ]),
     ).toEqual([
-      `"button": dependency "cn" must be namespaced, like "@adire/cn".`,
-      `"button": dependency "@adire/missing" isn't in this registry.`,
+      `"button": dependency "cn" must be namespaced, like "@adire-ui/cn".`,
+      `"button": dependency "@adire-ui/missing" isn't in this registry.`,
     ]);
   });
 });

@@ -18,23 +18,23 @@ interface Demo {
 const DEMOS: Demo[] = [
   {
     value: "init",
-    command: "npx adire init",
+    command: "npx adire-ui init",
     lines: [
       { text: "Which theme? " },
       { text: "Create:" },
-      { text: "  src/app/adire/index.css", tone: "quiet" },
-      { text: "  src/app/adire/themes/default.css", tone: "quiet" },
-      { text: "  adire.json", tone: "quiet" },
+      { text: "  src/app/adire-ui/index.css", tone: "quiet" },
+      { text: "  src/app/adire-ui/themes/default.css", tone: "quiet" },
+      { text: "  adire-ui.json", tone: "quiet" },
       { text: "Change:" },
       { text: "  src/app/globals.css", tone: "quiet" },
       { text: "  src/app/layout.tsx", tone: "quiet" },
       { text: "Make these changes? " },
-      { text: "Adire is set up with the default theme.", tone: "ok" },
+      { text: "Adire UI is set up with the default theme.", tone: "ok" },
     ],
   },
   {
     value: "add",
-    command: "npx adire add button",
+    command: "npx adire-ui add button",
     lines: [
       { text: "Create:" },
       { text: "  src/ui/base/button.tsx", tone: "quiet" },
@@ -49,10 +49,10 @@ const DEMOS: Demo[] = [
   },
   {
     value: "diff",
-    command: "npx adire diff button",
+    command: "npx adire-ui diff button",
     lines: [
       { text: "--- src/ui/base/button.tsx (yours)", tone: "quiet" },
-      { text: "+++ src/ui/base/button.tsx (Adire's)", tone: "quiet" },
+      { text: "+++ src/ui/base/button.tsx (Adire UI's)", tone: "quiet" },
       { text: "@@ -44,3 +44,3 @@", tone: "hunk" },
       { text: "   solid: {" },
       {
@@ -64,17 +64,17 @@ const DEMOS: Demo[] = [
   },
   {
     value: "theme",
-    command: "npx adire theme my-theme",
+    command: "npx adire-ui theme my-theme",
     lines: [
       { text: "Change:" },
-      { text: "  src/app/adire/index.css", tone: "quiet" },
+      { text: "  src/app/adire-ui/index.css", tone: "quiet" },
       { text: "Make these changes? " },
       { text: "The active theme is now my-theme.", tone: "ok" },
     ],
   },
   {
     value: "check",
-    command: "npx adire check",
+    command: "npx adire-ui check",
     lines: [
       { text: "mine: every variable declared", tone: "ok" },
       {
@@ -137,7 +137,7 @@ function CliDemo({ demo }: { demo: Demo }) {
         </p>
       </div>
       <div className="h-80 overflow-hidden p-6">
-        <p className="mb-4 text-xs text-base-400">Adire answers</p>
+        <p className="mb-4 text-xs text-base-400">Adire UI answers</p>
         <div className="font-mono text-xs leading-6">
           {demo.lines.slice(0, printed).map((line) => (
             <p
@@ -156,7 +156,7 @@ function CliDemo({ demo }: { demo: Demo }) {
   );
 }
 
-/** The CLI's commands, each with what you type and what Adire answers. */
+/** The CLI's commands, each with what you type and what Adire UI answers. */
 export function CliSection() {
   const [selected, setSelected] = useState(DEMOS[0]?.value ?? "");
   return (

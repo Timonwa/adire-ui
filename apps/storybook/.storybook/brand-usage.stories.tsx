@@ -2,23 +2,23 @@ import type { CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import {
-  ADIRE_LOGO_PALETTES,
-  AdireLogo,
-  type AdireLogoColor,
-} from "@adire/brand";
-import iconSvg from "@adire/brand/svg/icon.svg?url";
-import iconLightSvg from "@adire/brand/svg/icon-light.svg?url";
-import logoSvg from "@adire/brand/svg/logo.svg?url";
-import logoLightSvg from "@adire/brand/svg/logo-light.svg?url";
-import appleIconPng from "@adire/brand/rasters/apple-icon.png?url";
-import bannerXPng from "@adire/brand/rasters/banner-x.png?url";
-import bannerXLightPng from "@adire/brand/rasters/banner-x-light.png?url";
-import faviconIco from "@adire/brand/rasters/favicon.ico?url";
-import icon512Png from "@adire/brand/rasters/icon-512.png?url";
-import iconLight512Png from "@adire/brand/rasters/icon-light-512.png?url";
-import iconPng from "@adire/brand/rasters/icon.png?url";
-import logoPng from "@adire/brand/rasters/logo.png?url";
-import logoLightPng from "@adire/brand/rasters/logo-light.png?url";
+  ADIRE_UI_LOGO_PALETTES,
+  AdireUiLogo,
+  type AdireUiLogoColor,
+} from "@adire-ui/brand";
+import iconSvg from "@adire-ui/brand/svg/icon.svg?url";
+import iconLightSvg from "@adire-ui/brand/svg/icon-light.svg?url";
+import logoSvg from "@adire-ui/brand/svg/logo.svg?url";
+import logoLightSvg from "@adire-ui/brand/svg/logo-light.svg?url";
+import appleIconPng from "@adire-ui/brand/rasters/apple-icon.png?url";
+import bannerXPng from "@adire-ui/brand/rasters/banner-x.png?url";
+import bannerXLightPng from "@adire-ui/brand/rasters/banner-x-light.png?url";
+import faviconIco from "@adire-ui/brand/rasters/favicon.ico?url";
+import icon512Png from "@adire-ui/brand/rasters/icon-512.png?url";
+import iconLight512Png from "@adire-ui/brand/rasters/icon-light-512.png?url";
+import iconPng from "@adire-ui/brand/rasters/icon.png?url";
+import logoPng from "@adire-ui/brand/rasters/logo.png?url";
+import logoLightPng from "@adire-ui/brand/rasters/logo-light.png?url";
 import { Page, Section } from "./foundation-shared";
 
 const meta = {
@@ -43,8 +43,8 @@ const MODES = [
 const ICON_HEIGHTS = [16, 24, 32, 48] as const;
 
 /* The files carry fixed colors, so their previews sit on the color each was drawn for. */
-const backdrop = (color: AdireLogoColor): CSSProperties => ({
-  background: ADIRE_LOGO_PALETTES[color].cutout,
+const backdrop = (color: AdireUiLogoColor): CSSProperties => ({
+  background: ADIRE_UI_LOGO_PALETTES[color].cutout,
 });
 
 const BRAND_FILES = [
@@ -122,10 +122,10 @@ export const OnEachMode: Story = {
                 data-mode={"mode" in panel ? panel.mode : undefined}
                 className="flex flex-col items-start gap-5 rounded-lg border border-border bg-bg p-6"
               >
-                <AdireLogo color={panel.color} height={32} />
+                <AdireUiLogo color={panel.color} height={32} />
                 <div className="flex items-end gap-4">
                   {ICON_HEIGHTS.map((height) => (
-                    <AdireLogo
+                    <AdireUiLogo
                       key={height}
                       variant="icon"
                       color={panel.color}
@@ -199,7 +199,7 @@ export const Downloads: Story = {
       </Section>
       <Section
         title="Icon and social files"
-        description="Rendered from icon.svg and the logos by pnpm --filter @adire/brand generate. The icon's own tile color fills each square, since every platform masks it to its own shape."
+        description="Rendered from icon.svg and the logos by pnpm --filter @adire-ui/brand generate. The icon's own tile color fills each square, since every platform masks it to its own shape."
       >
         <ul className="flex flex-col divide-y divide-border">
           {RASTER_FILES.map(([name, url, use]) => (

@@ -1,6 +1,6 @@
 // Renders every brand file from the four authored SVGs in svg/, so a logo change is
-// one SVG edit and a re-run: `pnpm --filter @adire/brand generate`. Writes the path
-// data the AdireLogo component draws (src/adire-logo-paths.ts) and every raster in
+// one SVG edit and a re-run: `pnpm --filter @adire-ui/brand generate`. Writes the path
+// data the AdireUiLogo component draws (src/adire-ui-logo-paths.ts) and every raster in
 // rasters/. Commit what it writes.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -76,7 +76,7 @@ for (const color of ["dark", "light"]) {
 
 const { logo } = parsed;
 await writeFile(
-  root("src/adire-logo-paths.ts"),
+  root("src/adire-ui-logo-paths.ts"),
   `/* Written by scripts/generate-brand-assets.mjs from svg/: edit the SVGs and re-run it,
    never these values. */
 export const MARK_SIZE = ${logo.tileSize};
@@ -90,7 +90,7 @@ export const WORDMARK_PATH =
 
 /* Keyed by the artwork's color, as the files are: dark artwork for light backgrounds.
    The cutout is the rings, and the page color the artwork was drawn for. */
-export const ADIRE_LOGO_PALETTES = {
+export const ADIRE_UI_LOGO_PALETTES = {
   dark: { artwork: "${parsed.logo.artwork}", cutout: "${parsed.logo.cutout}" },
   light: { artwork: "${parsed["logo-light"].artwork}", cutout: "${parsed["logo-light"].cutout}" },
 } as const;
@@ -235,7 +235,7 @@ for (const [name, buffer] of Object.entries(outputs)) {
 }
 
 /* The site serves its own copies, so nothing it ships reads from this package at run time.
-   Next reads icon.svg and apple-icon.png from app/ by name; favicon.ico and the logos are
+   Next.js reads icon.svg and apple-icon.png from app/ by name; favicon.ico and the logos are
    plain files in public/. */
 const SITE = "../../apps/site";
 const siteCopies = {
@@ -250,4 +250,4 @@ for (const [path, content] of Object.entries(siteCopies)) {
   await writeFile(root(`${SITE}/${path}`), content);
   console.log(`apps/site/${path}`);
 }
-console.log("src/adire-logo-paths.ts");
+console.log("src/adire-ui-logo-paths.ts");

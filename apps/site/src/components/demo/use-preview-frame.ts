@@ -13,7 +13,7 @@ function onPagePing(send: () => void) {
     if (
       event.origin === window.location.origin &&
       isPreviewMessage(event.data) &&
-      event.data.type === "adire:ping"
+      event.data.type === "adire-ui:ping"
     )
       send();
   };
@@ -24,7 +24,7 @@ function onPagePing(send: () => void) {
 export interface PreviewFrameState {
   /** The args or seeds the parent page sent; empty until it sends any. */
   args: Record<string, unknown>;
-  /** A theme the parent page made, worn over Adire's default; null for the default. */
+  /** A theme the parent page made, worn over Adire UI's default; null for the default. */
   themeCss: string | null;
 }
 
@@ -49,9 +49,9 @@ export function usePreviewFrame(
       )
         return;
       const message = event.data;
-      if (message.type === "adire:ping") sayReady();
-      else if (message.type === "adire:mode") reflectMode(message.mode);
-      else if (message.type === "adire:args") {
+      if (message.type === "adire-ui:ping") sayReady();
+      else if (message.type === "adire-ui:mode") reflectMode(message.mode);
+      else if (message.type === "adire-ui:args") {
         setState((current) => ({ ...current, args: message.args }));
         onArgsMessage(message.args);
       } else setState((current) => ({ ...current, themeCss: message.css }));

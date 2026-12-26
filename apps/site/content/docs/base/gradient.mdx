@@ -17,7 +17,7 @@ export default function Backdrop() {
 
 ## Usage
 
-Import Gradient from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+Import Gradient from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
 import { Gradient } from "@/ui/base/gradient";
@@ -204,7 +204,7 @@ Gradient handles these, on top of what [Accessibility](/docs/guides/accessibilit
 
 Your part:
 
-- Check the contrast of text on a gradient against every stop, in light and dark mode. [`adire check contrast`](/docs/cli/check) checks your theme's color pairs, not text on a gradient.
+- Check the contrast of text on a gradient against every stop, in light and dark mode. [`adire-ui check contrast`](/docs/cli/check) checks your theme's color pairs, not text on a gradient.
 - Put text on a bold preset in the ramp's 50 step, such as `text-primary-50`, which stays light in both modes.
 - Don't carry meaning in the gradient alone, such as its colors or its direction. Say it in text.
 - Set `as` to a heading only when the text is a heading in your page's outline.

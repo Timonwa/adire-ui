@@ -277,7 +277,7 @@ function contrast(one: string, two: string) {
 
 /**
  * On, the thumb holds 3:1 against every tone's fill (1.4.11), in each mode the pass
- * renders. Off is the thumb on the field, which `adire check contrast` measures.
+ * renders. Off is the thumb on the field, which `adire-ui check contrast` measures.
  */
 export const ThumbStandsOutFromEveryTone: Story = {
   render: () => (

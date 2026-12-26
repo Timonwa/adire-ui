@@ -8,12 +8,12 @@ description: "Keeps focus off the page body while content is inert during a wait
 `useFocusHeldWhileInert` ships in the `busy-shared` item, with `BusyWrap`, the busy state built on it. [DataTable](/docs/components/data-table), [DataGrid](/docs/components/data-grid), [PhotoGrid](/docs/components/photo-grid), [ListFilterMenu](/docs/components/list-filter-menu), [Dialog](/docs/components/dialog), [Modal](/docs/components/modal) and [Drawer](/docs/components/drawer) install it for you. To add it on its own, run:
 
 ```bash
-npx adire add busy-shared
+npx adire-ui add busy-shared
 ```
 
 ## Usage
 
-Import the hook from the `components` folder in your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+Import the hook from the `components` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
 import { useFocusHeldWhileInert } from "@/ui/components/busy-shared";
@@ -150,6 +150,6 @@ Your part:
     Give focus back to a popover's opener when it closes.
   </Card>
   <Card title="Accessibility" href="/docs/guides/accessibility">
-    What every Adire component handles for keyboard and screen reader users.
+    What every Adire UI component handles for keyboard and screen reader users.
   </Card>
 </Cards>

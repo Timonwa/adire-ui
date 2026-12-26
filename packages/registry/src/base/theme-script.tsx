@@ -4,7 +4,7 @@ export type ThemeMode = "light" | "dark" | "system";
 /** The `localStorage` key the mode is saved under. It's namespaced because another library or
     the app's own code may already use "theme". Pass `storageKey` when two apps share an origin
     and must not share a choice. */
-export const MODE_KEY = "adire-mode";
+export const MODE_KEY = "adire-ui-mode";
 
 /** The props of `ThemeScript`. */
 export interface ThemeScriptProps {
@@ -17,7 +17,7 @@ export interface ThemeScriptProps {
   mode?: ThemeMode;
   /**
    * The `localStorage` key the script reads the saved choice from. Match it on `ThemeModeProvider`.
-   * @default "adire-mode"
+   * @default "adire-ui-mode"
    */
   storageKey?: string;
   /** For a strict Content-Security-Policy that only runs inline scripts carrying it. */
@@ -39,7 +39,7 @@ function toInlineScriptJson(value: unknown) {
  * An inline script that sets `data-mode` and `color-scheme` on `<html>` before the first paint,
  * so a dark-mode reader never sees a light flash and native scrollbars and form controls match.
  * Render it in `<head>` of a server-rendered app; anything that runs after hydration is too late.
- * An app rendered only in the browser loads `adire-mode.js` from `index.html` instead.
+ * An app rendered only in the browser loads `adire-ui-mode.js` from `index.html` instead.
  * It sets only the starting mode; a toggle changes it later through `ThemeModeProvider` or `applyMode`.
  */
 export function ThemeScript({

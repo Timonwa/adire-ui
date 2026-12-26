@@ -1,9 +1,9 @@
 ---
 title: "Change default text"
-description: "Replace the English text Adire's components show and announce, such as button names and empty states, per use or for your whole app."
+description: "Replace the English text Adire UI's components show and announce, such as button names and empty states, per use or for your whole app."
 ---
 
-The words an Adire component shows or announces on its own, such as a close button's name or a table's empty state, default to English. You replace them through a prop on each use, or once for your whole app in your own code.
+The words an Adire UI component shows or announces on its own, such as a close button's name or a table's empty state, default to English. You replace them through a prop on each use, or once for your whole app in your own code.
 
 ## Find the text a component shows
 
@@ -102,7 +102,7 @@ Components that show a number format it in `en-US` by default, such as "1,250". 
 - **[RangeSlider](/docs/components/range-slider)** takes `formatValue` for the shown values and `formatFieldValue` for its number fields.
 - **[UsageMeter](/docs/components/usage-meter)** takes `format`.
 
-[`formatNumberWithLocale`](/docs/utilities/number) from Adire's `number` utility takes a `locale` and any `Intl.NumberFormat` option:
+[`formatNumberWithLocale`](/docs/utilities/number) from Adire UI's `number` utility takes a `locale` and any `Intl.NumberFormat` option:
 
 ```tsx
 import { Slider } from "@/ui/components/slider";
@@ -129,7 +129,7 @@ The range under [DataTable](/docs/components/data-table) and [DataGrid](/docs/co
 
 Passing the same labels on every use repeats them. There are two ways to set them once:
 
-- **Wrap the component** in a file of your own that passes your labels, and use the wrapper everywhere. The labels can come from your translation library or from constants. This keeps Adire's file as it was installed, so an [update](/docs/get-started/install-and-update) replaces it with no merge conflicts.
+- **Wrap the component** in a file of your own that passes your labels, and use the wrapper everywhere. The labels can come from your translation library or from constants. This keeps Adire UI's file as it was installed, so an [update](/docs/get-started/install-and-update) replaces it with no merge conflicts.
 - **Edit the defaults in the installed file.** Each component is your own code in your `ui` folder. Changing a default there, such as Toast's `closeLabel = "Close"`, changes every use.
 
 A wrapper that sets Dialog's buttons in French:

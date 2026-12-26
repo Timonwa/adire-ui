@@ -1,14 +1,14 @@
 # Contributing to Adire UI
 
-This guide covers changes to Adire itself: its components, themes, stories and the `adire` CLI. To use Adire in an app, start with the [docs](docs/index.md). The project's conventions, from prop names to CSS variables, are in [AGENTS.md](AGENTS.md); this guide gives the workflow and links there for the rules.
+This guide covers changes to Adire UI itself: its components, themes, stories and its CLI. To use Adire UI in an app, start with the [docs](docs/index.md). The project's conventions, from prop names to CSS variables, are in [AGENTS.md](AGENTS.md); this guide gives the workflow and links there for the rules.
 
 Open an issue before a larger change, such as a new component or a renamed prop, so the approach is agreed first. A typo or a clear bug can go straight to a pull request. Report a security problem privately, as [SECURITY.md](SECURITY.md) describes.
 
 ## Set up the repository
 
-You need Node.js 22 or later. CI runs Node 24, the version in `.nvmrc`. Corepack installs pnpm at the version pinned in `package.json`.
+You need Node.js 22 or later. CI runs Node.js 24, the version in `.nvmrc`. Corepack installs pnpm at the version pinned in `package.json`.
 
-The repository is a pnpm workspace: the components, styles and themes are in `packages/registry/`, the `adire` CLI in `packages/cli/` and Storybook in `apps/storybook/`. Run every command from the root.
+The repository is a pnpm workspace: the components, styles and themes are in `packages/registry/`, Adire UI's CLI in `packages/cli/` and Storybook in `apps/storybook/`. Run every command from the root.
 
 Install the dependencies and start Storybook:
 
@@ -30,9 +30,9 @@ Before every commit, run `pnpm check:quick` (formatting, lint and types) and the
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm typecheck`      | Type-checks every package                                                                                                                     |
 | `pnpm check:format`   | Checks formatting with Prettier; `pnpm format` fixes it                                                                                       |
-| `pnpm check:css`      | Compiles `index.css` and every theme with Tailwind                                                                                            |
-| `pnpm check:theme`    | Runs `adire check theme`: every theme declares every variable                                                                                 |
-| `pnpm check:contrast` | Runs `adire check contrast`: every theme's color pairs pass WCAG AA                                                                           |
+| `pnpm check:css`      | Compiles `index.css` and every theme with Tailwind CSS                                                                                        |
+| `pnpm check:theme`    | Runs `adire-ui check theme`: every theme declares every variable                                                                              |
+| `pnpm check:contrast` | Runs `adire-ui check contrast`: every theme's color pairs pass WCAG AA                                                                        |
 | `pnpm build`          | Builds the CLI, then the themes, the tokens, the theme variable list and the registry files in `packages/registry/r/`                         |
 | `pnpm test`           | Runs the CLI tests, the checks in `packages/registry/tests/`, the unit tests, the screen-reader tests, and every story in every pass with Axe |
 
@@ -44,7 +44,7 @@ Before every commit, run `pnpm check:quick` (formatting, lint and types) and the
 
 ```bash
 cd apps/storybook
-ADIRE_PASS=rtl pnpm exec vitest run --project storybook ../../packages/registry/src/base/switch.stories.tsx
+ADIRE_UI_PASS=rtl pnpm exec vitest run --project storybook ../../packages/registry/src/base/switch.stories.tsx
 ```
 
 The pass names are in `apps/storybook/.storybook/passes.ts`. In Storybook, the toolbar's Mode, Direction and Style switches show a story the same way.
@@ -56,8 +56,8 @@ Every component also needs:
 
 Two checks need a person to look:
 
-- **Forced colors, right-to-left, dark and Compact:** run `pnpm build-storybook`, then `pnpm --filter @adire/storybook gallery`, and open `apps/storybook/storybook-gallery/index.html`. It holds a screenshot of every story in each of those passes.
-- **A real screen reader:** run `npx @guidepup/setup` once to let your terminal control VoiceOver. Then run `pnpm --filter @adire/storybook screen-reader voiceover`, and read `apps/storybook/storybook-screen-reader/voiceover.md`. VoiceOver speaks and takes the keyboard while it runs. The Screen readers workflow in the Actions tab does the same with NVDA on Windows.
+- **Forced colors, right-to-left, dark and Compact:** run `pnpm build-storybook`, then `pnpm --filter @adire-ui/storybook gallery`, and open `apps/storybook/storybook-gallery/index.html`. It holds a screenshot of every story in each of those passes.
+- **A real screen reader:** run `npx @guidepup/setup` once to let your terminal control VoiceOver. Then run `pnpm --filter @adire-ui/storybook screen-reader voiceover`, and read `apps/storybook/storybook-screen-reader/voiceover.md`. VoiceOver speaks and takes the keyboard while it runs. The Screen readers workflow in the Actions tab does the same with NVDA on Windows.
 
 ## Branch, commit and open a pull request
 
@@ -77,9 +77,9 @@ A pull request that changes the components, styles, themes or manifests in `pack
 pnpm changeset
 ```
 
-Pick the package the change affects: `adire-ui` for components, styles and themes, or `adire` for the CLI. Then pick the bump and write one line on what changed, from the user's side. Pick the bump semver calls for: patch for a fix, minor for a feature, major for a breaking change. While a package is below 1.0, a breaking change is a minor bump instead. A change that touches those folders but changes nothing a user gets, such as a code comment, passes with `pnpm changeset --empty`.
+Pick the package the change affects: `adire-ui-registry` for components, styles and themes, or `adire-ui` for the CLI. Then pick the bump and write one line on what changed, from the user's side. Pick the bump semver calls for: patch for a fix, minor for a feature, major for a breaking change. While a package is below 1.0, a breaking change is a minor bump instead. A change that touches those folders but changes nothing a user gets, such as a code comment, passes with `pnpm changeset --empty`.
 
-The changesets collect on `main` until a release. Changesets then opens a `chore(release): version packages` pull request; merging it bumps each version, writes the changelogs, tags `adire-ui@x.y.z` and publishes `adire` to npm. `npx adire` installs from the newest `adire-ui@x.y.z` tag, so work merged to `main` reaches apps only when it's released.
+The changesets collect on `main` until a release. Changesets then opens a `chore(release): version packages` pull request; merging it bumps each version, writes the changelogs, tags `adire-ui-registry@x.y.z` and publishes `adire-ui` to npm. `npx adire-ui` installs from the newest `adire-ui-registry@x.y.z` tag, so work merged to `main` reaches apps only when it's released.
 
 ## Add a component
 
@@ -128,7 +128,7 @@ Write story copy in the world of adire cloth: dyers, patterns, markets. `package
 
 Each theme is built from a style in `packages/registry/styles/` (corners, spacing, type, depth, motion) and the theme's colors and fonts in `packages/registry/themes/`, which names its style on its first line. `pnpm build` writes the result to `packages/registry/src/css/themes/`; edit the sources, not the built files. Each theme declares every variable, with light, dark and high-contrast blocks, so a new variable goes into every theme. `packages/registry/themes/default.css` (the default theme: the Soft style in cyan, yellow and slate) is the starting point for a new theme, and its header describes the file's shape. Every theme in `packages/registry/themes/` ships, so a new theme also needs a `theme-<name>` item in `packages/registry/registry.json` and a row in `docs/theming.md`. Each theme's header names the theme builder preset it was made from, and a test fails unless that preset writes the theme back exactly, so make a theme's colors and fonts in the builder rather than by hand.
 
-After a theme change, run `pnpm build` to regenerate the variable list and the tokens, then `pnpm verify`. `pnpm check:theme` and `pnpm check:contrast` run the same `adire check` that apps run on their own themes.
+After a theme change, run `pnpm build` to regenerate the variable list and the tokens, then `pnpm verify`. `pnpm check:theme` and `pnpm check:contrast` run the same `adire-ui check` that apps run on their own themes.
 
 ## Test an install against your changes
 
@@ -154,4 +154,4 @@ When a change affects what an app installs, try it in a scratch app before you o
    node <path-to-adire-ui>/packages/cli/dist/index.js init --registry http://127.0.0.1:8765/r
    ```
 
-`init` saves the address in the app's `adire.json`, so later `add` commands install from your local registry too. Setting `ADIRE_REGISTRY=http://127.0.0.1:8765/r` instead of `--registry` works the same way.
+`init` saves the address in the app's `adire-ui.json`, so later `add` commands install from your local registry too. Setting `ADIRE_UI_REGISTRY=http://127.0.0.1:8765/r` instead of `--registry` works the same way.

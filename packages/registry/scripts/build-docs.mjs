@@ -1,4 +1,4 @@
-// Writes r/docs/<item>.json (and r/firebase/docs/) for Adire's MCP server: each component's
+// Writes r/docs/<item>.json (and r/firebase/docs/) for Adire UI's MCP server: each component's
 // props, its stories and what each shows, and the shared word sets.
 // Read from the source with the TypeScript compiler, so an answer can't drift from the code.
 import {

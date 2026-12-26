@@ -4,9 +4,9 @@
   "title": "Textarea — Storybook story",
   "description": "Optional: the Textarea story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/button",
-    "@adire/scales",
-    "@adire/textarea"
+    "@adire-ui/button",
+    "@adire-ui/scales",
+    "@adire-ui/textarea"
   ],
   "files": [
     {

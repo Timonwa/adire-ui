@@ -7,10 +7,10 @@ import { PASSES, PASS_NAMES, isPassName } from "./.storybook/passes.ts";
 const registry = (path: string) =>
   fileURLToPath(new URL(`../../packages/registry/${path}`, import.meta.url));
 
-const passName = process.env.ADIRE_PASS ?? "light";
+const passName = process.env.ADIRE_UI_PASS ?? "light";
 if (!isPassName(passName)) {
   throw new Error(
-    `ADIRE_PASS="${passName}" is not a pass. Use one of: ${PASS_NAMES.join(", ")}.`,
+    `ADIRE_UI_PASS="${passName}" is not a pass. Use one of: ${PASS_NAMES.join(", ")}.`,
   );
 }
 const pass = PASSES[passName];
@@ -27,7 +27,7 @@ const browser = (
 
 /* Stories ARE the component tests: the storybook project renders every story
    in a real browser and runs its play function; a11y violations fail the run.
-   ADIRE_PASS picks the mode, direction, style or browser it runs in (.storybook/passes.ts);
+   ADIRE_UI_PASS picks the mode, direction, style or browser it runs in (.storybook/passes.ts);
    one project read from the environment, not one per pass, because Storybook's own
    Run tests button fails on two storybook projects (storybookjs/storybook#37109). */
 export default defineConfig({
@@ -59,7 +59,7 @@ export default defineConfig({
             configDir: fileURLToPath(new URL("./.storybook", import.meta.url)),
           }),
         ],
-        define: { __ADIRE_PASS__: JSON.stringify(passName) },
+        define: { __ADIRE_UI_PASS__: JSON.stringify(passName) },
         test: {
           name: "storybook",
           browser: browser(pass.browser, pass.context),

@@ -33,7 +33,7 @@ export default function Price() {
 
 ## Usage
 
-Import InputSelect, and the `InputSelectOption` type for the select's options, from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+Import InputSelect, and the `InputSelectOption` type for the select's options, from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
 import {
@@ -61,7 +61,7 @@ const currencies: InputSelectOption[] = [
 />;
 ```
 
-The select is Adire's [Select](/docs/components/select), so it's installed with InputSelect and works with the same keys. With no `selectDefaultValue` or `selectValue`, it starts on the first option that isn't disabled. InputSelect fills the width of its container, so set the width on a wrapper.
+The select is Adire UI's [Select](/docs/components/select), so it's installed with InputSelect and works with the same keys. With no `selectDefaultValue` or `selectValue`, it starts on the first option that isn't disabled. InputSelect fills the width of its container, so set the width on a wrapper.
 
 ## When to use it
 
@@ -401,7 +401,7 @@ export function English() {
 
 InputSelect handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- The input is a native `<input>` and the select is Adire's [Select](/docs/components/select), so each keeps its own role, keys and form behavior. They're two Tab stops, in reading order.
+- The input is a native `<input>` and the select is Adire UI's [Select](/docs/components/select), so each keeps its own role, keys and form behavior. They're two Tab stops, in reading order.
 - The type requires a `label` or an `aria-label` for the input, and `selectLabel` is required, so both controls always have a name. The visible `label` is a `<label>` tied to the input.
 - The hint and the error reach both controls through `aria-describedby`. Ids you pass in `aria-describedby` stay, ahead of these.
 - `error` sets `aria-invalid` on both controls, and the error renders with `role="alert"`.

@@ -4,10 +4,10 @@
   "title": "Busy overlay (shared)",
   "description": "The busy state for data being replaced. The content on screen stays, dimmed and inert, while a live region announces the wait, and focus waits beside it and goes back when the wait ends. DataTable, DataGrid, PhotoGrid, ListFilterMenu, Dialog, Modal and Drawer install it.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/refs",
-    "@adire/scales",
-    "@adire/spinner"
+    "@adire-ui/cn",
+    "@adire-ui/refs",
+    "@adire-ui/scales",
+    "@adire-ui/spinner"
   ],
   "files": [
     {

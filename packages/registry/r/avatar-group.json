@@ -4,9 +4,9 @@
   "title": "Avatar group",
   "description": "A row of overlapping avatars with a count for anyone not shown. It renders a named list, so a screen reader reads each person's name and hears the count in words, such as \"2 more\", worded through `remainingLabel`. `ringClassName` matches the ring around each face to the surface the group sits on.",
   "registryDependencies": [
-    "@adire/avatar",
-    "@adire/cn",
-    "@adire/scales"
+    "@adire-ui/avatar",
+    "@adire-ui/cn",
+    "@adire-ui/scales"
   ],
   "files": [
     {

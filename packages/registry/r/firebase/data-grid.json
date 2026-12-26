@@ -4,12 +4,12 @@
   "title": "Data grid (Firebase)",
   "description": "The data-grid for a Firestore-backed list. It's the same in every way but its paging, which reports a direction and takes two flags rather than a page number and a total, because a cursor query has no count.",
   "registryDependencies": [
-    "@adire-firebase/paged-shared",
-    "@adire/busy-shared",
-    "@adire/cn",
-    "@adire/empty-state",
-    "@adire/loading-state",
-    "@adire/scales"
+    "@adire-ui-firebase/paged-shared",
+    "@adire-ui/busy-shared",
+    "@adire-ui/cn",
+    "@adire-ui/empty-state",
+    "@adire-ui/loading-state",
+    "@adire-ui/scales"
   ],
   "files": [
     {

@@ -1,25 +1,25 @@
 ---
 title: "Token reference"
-description: "Every CSS variable an Adire theme declares, by group: color ramps, roles, tones, shadows, fonts, seeds, type, radius, motion, headings and layering."
+description: "Every CSS variable an Adire UI theme declares, by group: color ramps, roles, tones, shadows, fonts, seeds, type, radius, motion, headings and layering."
 ---
 
-Every Adire theme declares the same tokens, so a component that reads a token works in any theme. Each token is a CSS variable in your theme file. Components read most of them through Tailwind utilities, such as `bg-accent` for `--accent` or `rounded-lg` for `--radius-lg`.
+Every Adire UI theme declares the same tokens, so a component that reads a token works in any theme. Each token is a CSS variable in your theme file. Components read most of them through Tailwind CSS utilities, such as `bg-accent` for `--accent` or `rounded-lg` for `--radius-lg`.
 
-The full list of names is in `adire/theme-variables.json` beside your theme, which `npx adire check theme` checks each theme against. [How theming works](/docs/theming) explains how the groups fit together, and [Customize with overrides.css](/docs/theming/overrides) covers changing a token.
+The full list of names is in `adire-ui/theme-variables.json` beside your theme, which `npx adire-ui check theme` checks each theme against. [How theming works](/docs/theming) explains how the groups fit together, and [Customize with overrides.css](/docs/theming/overrides) covers changing a token.
 
 ## Color ramps
 
 A ramp is one color in 11 steps: `50`, `100` to `900` in hundreds, and `950`. Each is named `--color-<family>-<step>` and has a utility for every color property, such as `bg-primary-500` or `text-base-700`. The theme declares these ramps in its `@theme` block:
 
-| Family      | What it is                                                                                                     |
-| ----------- | -------------------------------------------------------------------------------------------------------------- |
-| `primary`   | The theme's main color. The `accent` roles point at it.                                                        |
-| `secondary` | The theme's supporting color.                                                                                  |
-| `base`      | The theme's gray, for surfaces, text and borders. Named `base` so Tailwind's `neutral` palette stays as it is. |
-| `success`   | Green, for success states. The same in every theme.                                                            |
-| `warning`   | Amber, for warnings. The same in every theme.                                                                  |
-| `danger`    | Red, for errors and destructive actions. The same in every theme.                                              |
-| `info`      | Blue, for neutral information. The same in every theme.                                                        |
+| Family      | What it is                                                                                                         |
+| ----------- | ------------------------------------------------------------------------------------------------------------------ |
+| `primary`   | The theme's main color. The `accent` roles point at it.                                                            |
+| `secondary` | The theme's supporting color.                                                                                      |
+| `base`      | The theme's gray, for surfaces, text and borders. Named `base` so Tailwind CSS's `neutral` palette stays as it is. |
+| `success`   | Green, for success states. The same in every theme.                                                                |
+| `warning`   | Amber, for warnings. The same in every theme.                                                                      |
+| `danger`    | Red, for errors and destructive actions. The same in every theme.                                                  |
+| `info`      | Blue, for neutral information. The same in every theme.                                                            |
 
 Components never read a ramp directly; they read roles, which point at ramp steps.
 
@@ -105,7 +105,7 @@ Not every tone has every role. This table lists which roles each tone's name tak
 | `danger`    | `danger`    | Fill, strong, soft, soft hover, text, on, background, border |
 | `info`      | `info`      | Fill, strong, soft, soft hover, text, on, background, border |
 
-Each role is a color utility of its own name, such as `bg-accent-soft` or `text-on-danger`. The `neutral` fill is the exception: its utility is `bg-neutral-tone`, so it doesn't replace Tailwind's `neutral` palette.
+Each role is a color utility of its own name, such as `bg-accent-soft` or `text-on-danger`. The `neutral` fill is the exception: its utility is `bg-neutral-tone`, so it doesn't replace Tailwind CSS's `neutral` palette.
 
 ## Shadows
 
@@ -131,7 +131,7 @@ The theme's font stacks read your app's font variables first. [Use your own font
 | `--font-display` | `font-display` | Headings. Reads `--font-family-display`, then `--font-family`. |
 | `--font-mono`    | `font-mono`    | Inline `code`, `samp` and `kbd`. Reads `--font-family-mono`.   |
 
-The style sets the weights components use. Each has a Tailwind utility:
+The style sets the weights components use. Each has a Tailwind CSS utility:
 
 | Token                    | Utility         |
 | ------------------------ | --------------- |
@@ -144,24 +144,24 @@ The style sets the weights components use. Each has a Tailwind utility:
 
 A seed is a value a group of tokens is calculated from. Change a seed and its group follows. [Styles](/docs/theming/styles) describes what each style sets them to:
 
-| Token             | What it sets                                                              |
-| ----------------- | ------------------------------------------------------------------------- |
-| `--radius`        | The corners. Every radius step is a multiple of it.                       |
-| `--density`       | The spacing unit inside Adire's components, for padding, gaps and heights |
-| `--type-root`     | The body text size, `--text-base`                                         |
-| `--type-ratio`    | The ratio between neighboring text steps                                  |
-| `--prose-leading` | The body line height                                                      |
-| `--type-tighten`  | How much the line height shrinks per text step above the body size        |
-| `--depth-y`       | The vertical offset of a shadow                                           |
-| `--depth-blur`    | The blur of a shadow                                                      |
-| `--depth-alpha`   | The opacity of a shadow                                                   |
-| `--duration-base` | The base duration of motion                                               |
+| Token             | What it sets                                                                 |
+| ----------------- | ---------------------------------------------------------------------------- |
+| `--radius`        | The corners. Every radius step is a multiple of it.                          |
+| `--density`       | The spacing unit inside Adire UI's components, for padding, gaps and heights |
+| `--type-root`     | The body text size, `--text-base`                                            |
+| `--type-ratio`    | The ratio between neighboring text steps                                     |
+| `--prose-leading` | The body line height                                                         |
+| `--type-tighten`  | How much the line height shrinks per text step above the body size           |
+| `--depth-y`       | The vertical offset of a shadow                                              |
+| `--depth-blur`    | The blur of a shadow                                                         |
+| `--depth-alpha`   | The opacity of a shadow                                                      |
+| `--duration-base` | The base duration of motion                                                  |
 
 Two more values sit beside the seeds and aren't calculated: `--type-floor`, the smallest text size, and `--blur-sm`, the overlay's backdrop blur.
 
 ## Radius steps
 
-Each radius step is a multiple of `--radius`, and each is a Tailwind `rounded-*` utility. Component `radius` props take the same steps:
+Each radius step is a multiple of `--radius`, and each is a Tailwind CSS `rounded-*` utility. Component `radius` props take the same steps:
 
 | Token          | Utility       | Value             |
 | -------------- | ------------- | ----------------- |
@@ -175,7 +175,7 @@ Each radius step is a multiple of `--radius`, and each is a Tailwind `rounded-*`
 
 ## Type steps
 
-Each text step is `--type-root` multiplied or divided by `--type-ratio`, and each is a Tailwind `text-*` utility. Each step also has a line height, `--text-<step>--line-height`, which tightens by `--type-tighten` per step above `base` and never goes under 1:
+Each text step is `--type-root` multiplied or divided by `--type-ratio`, and each is a Tailwind CSS `text-*` utility. Each step also has a line height, `--text-<step>--line-height`, which tightens by `--type-tighten` per step above `base` and never goes under 1:
 
 | Token         | Utility     | Size                            |
 | ------------- | ----------- | ------------------------------- |
@@ -191,7 +191,7 @@ Each text step is `--type-root` multiplied or divided by `--type-ratio`, and eac
 
 ## Motion
 
-The durations are multiples of `--duration-base`, and the easing curves decide how movement feels. Adire's animations and transitions read both. This table gives each token and its utility:
+The durations are multiples of `--duration-base`, and the easing curves decide how movement feels. Adire UI's animations and transitions read both. This table gives each token and its utility:
 
 | Token                | Utility            | What it's for                                            |
 | -------------------- | ------------------ | -------------------------------------------------------- |

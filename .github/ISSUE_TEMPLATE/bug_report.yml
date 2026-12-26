@@ -15,7 +15,7 @@ body:
     attributes:
       label: Where
       description: The component, the theme, or the CLI command you ran.
-      placeholder: data-table, or npx adire add search-input
+      placeholder: data-table, or npx adire-ui add search-input
     validations:
       required: true
   - type: textarea
@@ -29,17 +29,17 @@ body:
     validations:
       required: true
   - type: input
-    id: adire-version
+    id: adire-ui-version
     attributes:
-      label: adire version
-      description: From `npx adire --version`.
+      label: adire-ui version
+      description: From `npx adire-ui --version`.
     validations:
       required: true
   - type: textarea
     id: installed
     attributes:
       label: Installed items
-      description: The affected items' lines from `npx adire list`.
+      description: The affected items' lines from `npx adire-ui list`.
       render: text
   - type: dropdown
     id: theme

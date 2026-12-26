@@ -10,7 +10,7 @@ import { AccordionItem } from "@/ui/components/accordion";
 import { SearchInput } from "@/ui/components/search-input";
 import type { DocsLink, DocsNav } from "@/lib/types";
 
-/* Next serves pages with a trailing slash; the nav's hrefs have none. */
+/* Next.js serves pages with a trailing slash; the nav's hrefs have none. */
 export const normalizePath = (path: string) => path.replace(/\/$/, "") || "/";
 
 const contains = (link: DocsLink, path: string): boolean =>

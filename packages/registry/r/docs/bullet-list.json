@@ -85,7 +85,7 @@
       "name": "MixedTones",
       "kind": "example",
       "description": "A tone on each item, for a list of pros and cons in one component.",
-      "code": "{\n  render: (args) => (\n    <BulletList {...args}>\n      <BulletListItem tone=\"success\">Ships with every dye bath</BulletListItem>\n      <BulletListItem tone=\"success\">Dark mode included</BulletListItem>\n      <BulletListItem tone=\"danger\">Requires Tailwind v4</BulletListItem>\n      <BulletListItem tone=\"warning\">\n        Storybook optional but recommended\n      </BulletListItem>\n    </BulletList>\n  ),\n}"
+      "code": "{\n  render: (args) => (\n    <BulletList {...args}>\n      <BulletListItem tone=\"success\">Ships with every dye bath</BulletListItem>\n      <BulletListItem tone=\"success\">Dark mode included</BulletListItem>\n      <BulletListItem tone=\"danger\">Requires Tailwind CSS v4</BulletListItem>\n      <BulletListItem tone=\"warning\">\n        Storybook optional but recommended\n      </BulletListItem>\n    </BulletList>\n  ),\n}"
     },
     {
       "name": "Sizes",

@@ -4,7 +4,7 @@
   "title": "List filter menu — Storybook story",
   "description": "Optional: the ListFilterMenu story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/list-filter-menu"
+    "@adire-ui/list-filter-menu"
   ],
   "files": [
     {

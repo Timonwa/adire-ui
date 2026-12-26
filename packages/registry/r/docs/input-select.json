@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "InputSelect",
-      "description": "An input and a select in one frame, such as an amount and its currency or a phone number and its dial code. The frame carries the border and focus ring; the input and Adire's Select inside are bare, so they read as one field while each stays a real control.",
+      "description": "An input and a select in one frame, such as an amount and its currency or a phone number and its dial code. The frame carries the border and focus ring; the input and Adire UI's Select inside are bare, so they read as one field while each stays a real control.",
       "props": [
         {
           "name": "description",

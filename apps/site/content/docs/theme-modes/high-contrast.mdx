@@ -1,9 +1,9 @@
 ---
 title: "High contrast"
-description: "How Adire's themes answer the system's increase-contrast setting in light and dark, and how to test, check and change the stronger colors."
+description: "How Adire UI's themes answer the system's increase-contrast setting in light and dark, and how to test, check and change the stronger colors."
 ---
 
-Every Adire theme answers the operating system's increase-contrast setting with stronger colors, in light and dark mode alike. Text then reaches a contrast ratio of 7:1 and controls 4.5:1, with no code of yours.
+Every Adire UI theme answers the operating system's increase-contrast setting with stronger colors, in light and dark mode alike. Text then reaches a contrast ratio of 7:1 and controls 4.5:1, with no code of yours.
 
 ## What changes
 
@@ -27,14 +27,14 @@ Turn the setting on, then look through your app in light and dark mode:
 2. Reload your app. Roles such as `--muted` and `--border-strong` change to stronger colors, so secondary text and borders stand out more against the page.
 3. Switch to the other mode with your [ThemeToggle](/docs/theme-modes/theme-toggle), and check it there too.
 
-Windows' contrast themes turn on forced colors mode, which replaces the page's colors with the system's own. That's a separate setting from increased contrast; Adire's components stay readable in it, and [Accessibility](/docs/guides/accessibility) covers it.
+Windows' contrast themes turn on forced colors mode, which replaces the page's colors with the system's own. That's a separate setting from increased contrast; Adire UI's components stay readable in it, and [Accessibility](/docs/guides/accessibility) covers it.
 
 ## Check the contrast
 
-`npx adire check contrast` measures each color pair in your themes. For a theme with increased-contrast blocks, it measures them too, against 7:1 for text and 4.5:1 for controls:
+`npx adire-ui check contrast` measures each color pair in your themes. For a theme with increased-contrast blocks, it measures them too, against 7:1 for text and 4.5:1 for controls:
 
 ```bash
-npx adire check contrast
+npx adire-ui check contrast
 ```
 
 It also reads your stylesheet and `overrides.css` on top of each theme, so a color you change there is measured as well. [check](/docs/cli/check) covers its output.
@@ -46,7 +46,7 @@ The theme file is yours, so you can change any role in its increased-contrast bl
 1. Find the role in the `@media (prefers-contrast: more)` block's `:root` and change it for light mode.
 2. Change it in the `[data-mode="dark"]` block inside the same media query for dark mode.
 3. Copy the dark value into the block inside `@media (prefers-contrast: more) and (prefers-color-scheme: dark)`, so the two dark blocks match.
-4. Run `npx adire check contrast` to confirm the pair still reaches its target.
+4. Run `npx adire-ui check contrast` to confirm the pair still reaches its target.
 
 When you change a role in light or dark mode, check whether the increased-contrast blocks set it too. They come later in the file and win while the setting is on.
 
@@ -54,7 +54,7 @@ A theme from the [theme builder](/builder) writes these blocks from your colors,
 
 ## Style your own elements for high contrast
 
-Your own classes can use theme roles, which follow the setting with no extra work. For a change only high contrast needs, Tailwind's `contrast-more:` variant applies a class while the setting is on:
+Your own classes can use theme roles, which follow the setting with no extra work. For a change only high contrast needs, Tailwind CSS's `contrast-more:` variant applies a class while the setting is on:
 
 ```tsx
 <p className="text-subtle contrast-more:text-text">Last dyed in March</p>

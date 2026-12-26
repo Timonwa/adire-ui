@@ -7,10 +7,10 @@
     "react-photo-album"
   ],
   "registryDependencies": [
-    "@adire/busy-shared",
-    "@adire/cn",
-    "@adire/scales",
-    "@adire/skeleton"
+    "@adire-ui/busy-shared",
+    "@adire-ui/cn",
+    "@adire-ui/scales",
+    "@adire-ui/skeleton"
   ],
   "files": [
     {

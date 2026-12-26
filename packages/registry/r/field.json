@@ -4,8 +4,8 @@
   "title": "Field",
   "description": "Ties a label, a hint and an error to one control that has no props for them, such as a control you built or one from another package. It gives the control an id, aria-describedby, aria-invalid and aria-required, and points its label at that id. Input, Select and Textarea take these props themselves and don't need it.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/scales"
   ],
   "files": [
     {

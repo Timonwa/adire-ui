@@ -4,8 +4,8 @@
   "title": "Chip",
   "description": "A button that toggles on and off, such as a filter above a list. A selected chip shows a check mark and its tone's colors and sets `aria-pressed`; an unselected one stays gray.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/scales"
   ],
   "files": [
     {

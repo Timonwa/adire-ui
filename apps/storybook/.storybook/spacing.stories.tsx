@@ -56,7 +56,7 @@ export const Steps: Story = {
     <Page>
       <Section
         title="Spacing"
-        description="All padding, gaps and control heights are multiples of one unit. Inside Adire's components the unit is the theme's --density, so p-4 there is four units and h-10 is ten; change it and every component tightens or loosens together. Your own classes, outside them, keep Tailwind's 0.25rem (4px), shown here."
+        description="All padding, gaps and control heights are multiples of one unit. Inside Adire UI's components the unit is the theme's --density, so p-4 there is four units and h-10 is ten; change it and every component tightens or loosens together. Your own classes, outside them, keep Tailwind CSS's 0.25rem (4px), shown here."
       >
         <div className="flex flex-col gap-2">
           {SPACING_STEPS.map((step) => (
@@ -130,7 +130,7 @@ export const Radius: Story = {
 };
 
 /**
- * --density reaches only Adire's components (anything with data-slot), so the same
+ * --density reaches only Adire UI's components (anything with data-slot), so the same
  * p-4 is twice as roomy inside one when the density is doubled, and unchanged outside.
  */
 export const DensityStaysInsideComponents: Story = {
@@ -155,13 +155,14 @@ export const DensityStaysInsideComponents: Story = {
             data-testid="inside"
             className="rounded-sm border border-dashed border-border-strong bg-surface-raised p-4 text-sm"
           >
-            Inside an Adire component: p-4
+            Inside an Adire UI component: p-4
           </div>
         </div>
       </div>
       <p className="text-sm text-muted">
-        <code className="font-mono">--density</code> only reaches Adire&apos;s
-        components, so the same class gives twice the room inside one here.
+        <code className="font-mono">--density</code> only reaches Adire
+        UI&apos;s components, so the same class gives twice the room inside one
+        here.
       </p>
     </div>
   ),

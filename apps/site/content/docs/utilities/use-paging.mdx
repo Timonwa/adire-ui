@@ -8,12 +8,12 @@ description: "Works out which page of a list to show, its items and its range li
 `usePaging` ships in the `paged-shared` item, with `PageBar`, the bar of page controls it feeds. [DataTable](/docs/components/data-table) and [DataGrid](/docs/components/data-grid) install it for you. To add it on its own, run:
 
 ```bash
-npx adire add paged-shared
+npx adire-ui add paged-shared
 ```
 
 ## Usage
 
-Import the hook and the bar from the `components` folder in your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+Import the hook and the bar from the `components` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
 import { PageBar, usePaging } from "@/ui/components/paged-shared";

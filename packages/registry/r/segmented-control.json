@@ -4,8 +4,8 @@
   "title": "Segmented control",
   "description": "A row of options where the reader picks one, such as a sort order or a view. It's a fieldset of native radios, so the arrow keys move between options, the legend names the group and a form submits the choice. With defaultValue it needs no client JavaScript. Options can show their icon alone, keeping the label as the accessible name.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/scales"
   ],
   "files": [
     {

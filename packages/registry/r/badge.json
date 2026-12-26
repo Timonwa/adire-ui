@@ -4,8 +4,8 @@
   "title": "Badge",
   "description": "A short label for a status, a category or a count, as a fill, a tint or an outline in any tone, with an optional status dot. For a label the reader presses, use chip.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/scales"
   ],
   "files": [
     {

@@ -1,5 +1,5 @@
 {
-  "extends": "@adire/typescript-config/registry.json",
+  "extends": "@adire-ui/typescript-config/registry.json",
   "compilerOptions": {
     "allowImportingTsExtensions": true
   },

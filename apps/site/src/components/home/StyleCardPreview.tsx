@@ -38,7 +38,7 @@ function scopeStyle({
   } as CSSProperties;
 }
 
-/** "Your design system"'s card: a real Adire card in the seeds the style controls beside it choose. */
+/** "Your design system"'s card: a real Adire UI card in the seeds the style controls beside it choose. */
 export function StyleCardPreview({ seeds }: { seeds: StyleSeeds }) {
   return (
     <div className="bg-surface-raised flex min-h-80 items-center justify-center px-8">

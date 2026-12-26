@@ -1,4 +1,4 @@
-/* How each package manager runs a package's binary without installing it, as in `npx adire`. */
+/* How each package manager runs a package's binary without installing it, as in `npx adire-ui`. */
 export const PACKAGE_RUNNERS = {
   npm: { label: "npm", run: "npx" },
   pnpm: { label: "pnpm", run: "pnpm dlx" },

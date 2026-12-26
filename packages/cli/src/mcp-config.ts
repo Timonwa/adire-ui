@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { PendingFiles } from "./setup.js";
 
-const COMMAND = { command: "npx", args: ["-y", "adire", "mcp"] };
+const COMMAND = { command: "npx", args: ["-y", "adire-ui", "mcp"] };
 
 /* Each AI coding tool's project-level MCP file, written only where the project already uses that tool. */
 export const EDITORS = [
@@ -30,9 +30,9 @@ export const EDITORS = [
 ] as const;
 
 export interface McpConfigPlan {
-  /** The tools whose file gains Adire's server. */
+  /** The tools whose file gains Adire UI's server. */
   added: string[];
-  /** Files Adire couldn't safely edit, such as JSON with comments, for the user. */
+  /** Files Adire UI couldn't safely edit, such as JSON with comments, for the user. */
   manual: string[];
 }
 
@@ -40,7 +40,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Adds Adire's MCP server to the project's AI tool configs in `dir`, keeping every other server. */
+/** Adds Adire UI's MCP server to the project's AI tool configs in `dir`, keeping every other server. */
 export function planMcpConfig(
   dir: string,
   pending: PendingFiles,
@@ -61,17 +61,17 @@ export function planMcpConfig(
       }
       if (!isRecord(parsed)) {
         plan.manual.push(
-          `Add Adire's MCP server to ${editor.file} under "${editor.key}": "adire": ${JSON.stringify(editor.entry)}`,
+          `Add Adire UI's MCP server to ${editor.file} under "${editor.key}": "adire-ui": ${JSON.stringify(editor.entry)}`,
         );
         continue;
       }
       config = parsed;
     }
     const servers = isRecord(config[editor.key]) ? config[editor.key] : {};
-    if (isRecord(servers) && "adire" in servers) continue;
+    if (isRecord(servers) && "adire-ui" in servers) continue;
     pending.write(
       path,
-      `${JSON.stringify({ ...config, [editor.key]: { ...(servers as object), adire: editor.entry } }, null, 2)}\n`,
+      `${JSON.stringify({ ...config, [editor.key]: { ...(servers as object), "adire-ui": editor.entry } }, null, 2)}\n`,
     );
     plan.added.push(editor.name);
   }

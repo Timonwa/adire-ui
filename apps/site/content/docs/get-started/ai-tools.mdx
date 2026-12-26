@@ -1,17 +1,17 @@
 ---
-title: "Use Adire with AI tools"
-description: "Give your AI coding tool Adire's components, props and tokens through the MCP server, llms.txt and each docs page's Markdown copy."
+title: "Use Adire UI with AI tools"
+description: "Give your AI coding tool Adire UI's components, props and tokens through the MCP server, llms.txt and each docs page's Markdown copy."
 ---
 
-Adire gives AI coding tools two sources to build from: the MCP server, which answers from the registry and your app, and the website's docs as Markdown. Set up the MCP server in your editor, and point a chat assistant at the docs.
+Adire UI gives AI coding tools two sources to build from: the MCP server, which answers from the registry and your app, and the website's docs as Markdown. Set up the MCP server in your editor, and point a chat assistant at the docs.
 
-## What Adire gives AI tools
+## What Adire UI gives AI tools
 
 The MCP server answers about your app as it is, and the docs explain how each component and command works:
 
 | What                   | Where                                            | What the tool gets                                                                                                                            |
 | ---------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| The MCP server         | `npx -y adire mcp`, started by your editor       | Every item in the registry, each component's props and examples, the import paths in your app, what you've installed and your theme's tokens. |
+| The MCP server         | `npx -y adire-ui mcp`, started by your editor    | Every item in the registry, each component's props and examples, the import paths in your app, what you've installed and your theme's tokens. |
 | `llms.txt`             | `https://adire-ui.vercel.app/llms.txt`           | Every docs page's title and description, grouped as in the sidebar, each with a link to the page's Markdown copy.                             |
 | A page's Markdown copy | `https://adire-ui.vercel.app/markdown/<slug>.md` | One docs page as Markdown, with its code samples and tables.                                                                                  |
 | Copy page              | The button above each docs page's title          | The page's Markdown copy on your clipboard, or the page opened in an assistant.                                                               |
@@ -22,16 +22,16 @@ Your installed components are also files in your app, so a tool that reads your 
 
 ## Connect the MCP server
 
-The MCP server lets the assistant in your editor look up components and tokens while it writes code. It reads `adire.json`, so its answers use your app's import paths and your own theme file.
+The MCP server lets the assistant in your editor look up components and tokens while it writes code. It reads `adire-ui.json`, so its answers use your app's import paths and your own theme file.
 
 [`init`](/docs/cli/init) adds the server for Claude Code, Cursor and VS Code when your project already has their files, such as a `CLAUDE.md` or a `.cursor/` folder. For any other tool, or to add it yourself, [Connect the MCP server](/docs/get-started/mcp-server) has the config for each.
 
-When the tool connects, the server tells it how to build with Adire:
+When the tool connects, the server tells it how to build with Adire UI:
 
-- Start from Adire's components, and call `get_component` for a component's props and import path.
-- Choose looks through props such as `tone`, `size`, `radius` and `variant`, not Tailwind colors or sizes.
-- Where raw classes are needed, use the theme's tokens through Tailwind utilities such as `bg-accent`.
-- Never edit Adire's base stylesheets. Change your theme file or `overrides.css` instead.
+- Start from Adire UI's components, and call `get_component` for a component's props and import path.
+- Choose looks through props such as `tone`, `size`, `radius` and `variant`, not Tailwind CSS colors or sizes.
+- Where raw classes are needed, use the theme's tokens through Tailwind CSS utilities such as `bg-accent`.
+- Never edit Adire UI's base stylesheets. Change your theme file or `overrides.css` instead.
 
 ## Point an assistant at the docs
 

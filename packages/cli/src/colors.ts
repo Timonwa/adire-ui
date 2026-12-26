@@ -302,7 +302,7 @@ export const GRAY_SWATCHES: Readonly<Record<string, string>> =
   );
 
 /* OKLCH lightness and relative chroma per step, averaged over the hue presets
-   and over the gray presets (Tailwind's palettes), so a custom ramp lands
+   and over the gray presets (Tailwind CSS's palettes), so a custom ramp lands
    where a preset would and its roles take the same steps. */
 interface Ladder {
   lightness: readonly number[];
@@ -411,7 +411,7 @@ function rampFromHex(hex: string, ladder: Ladder): Ramp {
   );
 }
 
-/* ---- Contrast, measured the way `adire check contrast` measures it ---- */
+/* ---- Contrast, measured the way `adire-ui check contrast` measures it ---- */
 
 const luminance = (rgb: Rgb) => {
   const [r, g, b] = rgb.map(toLinear) as Rgb;

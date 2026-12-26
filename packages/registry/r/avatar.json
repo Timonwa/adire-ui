@@ -4,9 +4,9 @@
   "title": "Avatar",
   "description": "Shows a person's photo, their initials or a silhouette. The initials take a color picked from the name, so a person keeps one color everywhere, and a photo that fails to load falls back to the initials.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/image",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/image",
+    "@adire-ui/scales"
   ],
   "files": [
     {

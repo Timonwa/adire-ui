@@ -38,7 +38,7 @@ describe("readCatalogs", () => {
 
 describe("getInstallCommand", () => {
   const workspace = () => {
-    const root = mkdtempSync(join(tmpdir(), "adire-catalog-"));
+    const root = mkdtempSync(join(tmpdir(), "adire-ui-catalog-"));
     writeFileSync(join(root, "pnpm-workspace.yaml"), WORKSPACE);
     const app = join(root, "apps", "web");
     mkdirSync(app, { recursive: true });

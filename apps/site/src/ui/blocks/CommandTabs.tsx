@@ -11,11 +11,11 @@ import {
   type PackageManager,
 } from "@/lib/constants";
 
-/** One `adire` command in a dark panel, with a tab for each package manager's way of running it. */
+/** One `adire-ui` command in a dark panel, with a tab for each package manager's way of running it. */
 export function CommandTabs({ command }: { command: string }) {
   const [selected, setSelected] = useState<PackageManager>("npm");
   const commandFor = (manager: PackageManager) =>
-    `${PACKAGE_RUNNERS[manager].run} adire ${command}`;
+    `${PACKAGE_RUNNERS[manager].run} adire-ui ${command}`;
   return (
     /* A dark-mode island, so the tabs and the copy button take dark tokens on the dark panel. */
     <CodeSurface tone="dark">

@@ -23,7 +23,7 @@ import { ComponentSlots } from "@/components/docs/ComponentSlots";
 import { ThemeList } from "@/components/docs/ThemeList";
 
 interface ItemBlockProps {
-  /** The registry item, as `npx adire add` takes it: "button" or "@adire-firebase/data-table". */
+  /** The registry item, as `npx adire-ui add` takes it: "button" or "@adire-ui-firebase/data-table". */
   item: string;
 }
 
@@ -89,7 +89,7 @@ export const DOCS_BLOCKS: MDXComponents = {
   PageGrid,
   Releases,
   ThemeList,
-  /* A component's blocks name its registry item, as `npx adire add` takes it, like Fumadocs'
+  /* A component's blocks name its registry item, as `npx adire-ui add` takes it, like Fumadocs'
      <AutoTypeTable path name />; an unknown item throws, so the build fails on it. */
   Install: ({ item }: ItemBlockProps) => {
     const entry = resolveBlockItem(item);

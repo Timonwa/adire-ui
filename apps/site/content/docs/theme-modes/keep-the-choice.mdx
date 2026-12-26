@@ -1,13 +1,13 @@
 ---
 title: "Keep the reader's choice"
-description: "Where Adire saves the reader's light, dark or system choice, how it's restored before the page paints, and how to keep it in a cookie or an account instead."
+description: "Where Adire UI saves the reader's light, dark or system choice, how it's restored before the page paints, and how to keep it in a cookie or an account instead."
 ---
 
-Adire saves the reader's mode in the browser's `localStorage` and restores it before the next page paints, with no code of yours. To make the choice follow the reader across devices, keep it on your server instead, such as in a cookie or the reader's account.
+Adire UI saves the reader's mode in the browser's `localStorage` and restores it before the next page paints, with no code of yours. To make the choice follow the reader across devices, keep it on your server instead, such as in a cookie or the reader's account.
 
 ## How the choice is saved
 
-The choice is saved under the `localStorage` key `adire-mode`, exported as `MODE_KEY`, as one of `light`, `dark` or `system`. Two things write it:
+The choice is saved under the `localStorage` key `adire-ui-mode`, exported as `MODE_KEY`, as one of `light`, `dark` or `system`. Two things write it:
 
 - `setMode` from [ThemeModeProvider](/docs/theme-modes/theme-mode-provider), which [ThemeToggle](/docs/theme-modes/theme-toggle) calls when the reader picks a mode.
 - `applyMode` from ThemeScript's file, for a control of your own without the provider.
@@ -20,11 +20,11 @@ Nothing is saved until the reader makes a choice. Loading a page never writes th
 
 On every page load, a script in `<head>` reads the key before anything is drawn:
 
-1. It reads `adire-mode` from `localStorage`. A missing value, or one that isn't `light`, `dark` or `system`, falls back to the default, `system`.
+1. It reads `adire-ui-mode` from `localStorage`. A missing value, or one that isn't `light`, `dark` or `system`, falls back to the default, `system`.
 2. It resolves `system` to `light` or `dark` from the `prefers-color-scheme` media query.
 3. It sets `data-mode` and `color-scheme` on `<html>`.
 
-A server-rendered app runs this as [ThemeScript](/docs/theme-modes/theme-script), an inline script in the root layout. An app rendered only in the browser loads the same code from `public/adire-mode.js`, through the first `<script>` tag in `index.html`'s `<head>`. `npx adire init` sets up the one your app needs.
+A server-rendered app runs this as [ThemeScript](/docs/theme-modes/theme-script), an inline script in the root layout. An app rendered only in the browser loads the same code from `public/adire-ui-mode.js`, through the first `<script>` tag in `index.html`'s `<head>`. `npx adire-ui init` sets up the one your app needs.
 
 Once React runs, ThemeModeProvider reads the same key and keeps the page in step. It hears a choice made in another tab through the browser's `storage` event, and follows the system setting while the choice is `system`.
 
@@ -44,7 +44,7 @@ Pass the same `storageKey` to ThemeScript and ThemeModeProvider, such as when tw
 <ThemeModeProvider storageKey="pattern-book-mode">{children}</ThemeModeProvider>
 ```
 
-`adire-mode.js` reads `adire-mode` and defaults to `system`, written into the file. In an app that loads it, edit `"adire-mode"` and `d="system"` in `public/adire-mode.js` to match your key and default.
+`adire-ui-mode.js` reads `adire-ui-mode` and defaults to `system`, written into the file. In an app that loads it, edit `"adire-ui-mode"` and `d="system"` in `public/adire-ui-mode.js` to match your key and default.
 
 ## Keep the choice on your server
 
@@ -74,7 +74,7 @@ These steps keep the choice in a cookie in a Next.js app. The same pattern works
          mode={mode}
          onModeChange={(next) => {
            setMode(next);
-           document.cookie = `adire-mode=${next}; path=/; max-age=31536000; samesite=lax`;
+           document.cookie = `adire-ui-mode=${next}; path=/; max-age=31536000; samesite=lax`;
          }}
        >
          {children}
@@ -96,7 +96,7 @@ These steps keep the choice in a cookie in a Next.js app. The same pattern works
    }: {
      children: React.ReactNode;
    }) {
-     const saved = (await cookies()).get("adire-mode")?.value;
+     const saved = (await cookies()).get("adire-ui-mode")?.value;
      const mode: ThemeMode =
        saved === "light" || saved === "dark" ? saved : "system";
      return (
@@ -114,7 +114,7 @@ These steps keep the choice in a cookie in a Next.js app. The same pattern works
 
    Reading a cookie renders the layout for each request rather than once at build time.
 
-3. Pick a mode with a [ThemeToggle](/docs/theme-modes/theme-toggle) inside the provider, then reload the page. The page opens in the mode you picked, and `localStorage` holds no `adire-mode` key.
+3. Pick a mode with a [ThemeToggle](/docs/theme-modes/theme-toggle) inside the provider, then reload the page. The page opens in the mode you picked, and `localStorage` holds no `adire-ui-mode` key.
 
 To keep the choice in the reader's account instead, read it from your data where the layout reads the cookie. Save it to your server in `onModeChange`.
 

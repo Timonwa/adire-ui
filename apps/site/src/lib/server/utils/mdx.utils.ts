@@ -25,7 +25,7 @@ function linesFrom(meta: string): Set<number> {
 /* The fence's meta, as Fumadocs reads it: `title="src/app/globals.css"` names the file and
    `{2}` highlights lines, so content needs no component for either. */
 const fenceMeta: ShikiTransformer = {
-  name: "adire:fence-meta",
+  name: "adire-ui:fence-meta",
   pre(node) {
     const meta = this.options.meta?.__raw ?? "";
     node.properties["data-language"] = this.options.lang;

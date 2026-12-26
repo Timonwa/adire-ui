@@ -74,13 +74,13 @@ describe("addToHead", () => {
     const html = `<html>\n  <head>\n    <meta charset="UTF-8" />\n  </head>\n</html>\n`;
     const once = addToHead(
       html,
-      `<script src="/adire-mode.js"></script>`,
-      "adire-mode.js",
+      `<script src="/adire-ui-mode.js"></script>`,
+      "adire-ui-mode.js",
     );
     expect(once).toBe(
-      `<html>\n  <head>\n    <script src="/adire-mode.js"></script>\n    <meta charset="UTF-8" />\n  </head>\n</html>\n`,
+      `<html>\n  <head>\n    <script src="/adire-ui-mode.js"></script>\n    <meta charset="UTF-8" />\n  </head>\n</html>\n`,
     );
-    expect(addToHead(once ?? "", "<script></script>", "adire-mode.js")).toBe(
+    expect(addToHead(once ?? "", "<script></script>", "adire-ui-mode.js")).toBe(
       once,
     );
     expect(addToHead("<div></div>", "x", "x")).toBeNull();
@@ -89,7 +89,7 @@ describe("addToHead", () => {
 
 describe("planDarkMode", () => {
   const app = (files: Record<string, string>) => {
-    const root = mkdtempSync(join(tmpdir(), "adire-dark-"));
+    const root = mkdtempSync(join(tmpdir(), "adire-ui-dark-"));
     for (const [path, content] of Object.entries(files)) {
       mkdirSync(dirname(join(root, path)), { recursive: true });
       writeFileSync(join(root, path), content);
@@ -110,9 +110,9 @@ describe("planDarkMode", () => {
     expect(plan.manual).toBeNull();
     expect(
       plan.writes.map((write) => toPosix(write.path.slice(root.length + 1))),
-    ).toEqual(["public/adire-mode.js", "index.html"]);
+    ).toEqual(["public/adire-ui-mode.js", "index.html"]);
     expect(plan.writes[1]?.content).toContain(
-      `<head>\n    <script src="/adire-mode.js"></script>`,
+      `<head>\n    <script src="/adire-ui-mode.js"></script>`,
     );
   });
 

@@ -1,17 +1,20 @@
 export {
-  ADIRE_LOGO_COLORS,
-  ADIRE_LOGO_VARIANTS,
-  AdireLogo,
-  AdireLogoArtwork,
-  getAdireLogoViewBox,
-  type AdireLogoArtworkProps,
-  type AdireLogoColor,
-  type AdireLogoProps,
-  type AdireLogoVariant,
-} from "./adire-logo";
-export { AdireLogoImage, type AdireLogoImageProps } from "./adire-logo-image";
+  ADIRE_UI_LOGO_COLORS,
+  ADIRE_UI_LOGO_VARIANTS,
+  AdireUiLogo,
+  AdireUiLogoArtwork,
+  getAdireUiLogoViewBox,
+  type AdireUiLogoArtworkProps,
+  type AdireUiLogoColor,
+  type AdireUiLogoProps,
+  type AdireUiLogoVariant,
+} from "./adire-ui-logo";
 export {
-  ADIRE_LOGO_PALETTES,
+  AdireUiLogoImage,
+  type AdireUiLogoImageProps,
+} from "./adire-ui-logo-image";
+export {
+  ADIRE_UI_LOGO_PALETTES,
   LOGO_VIEWBOX,
   LOGO_WIDTH,
   MARK_RADIUS,
@@ -19,4 +22,4 @@ export {
   RING_RADII,
   RING_STROKE_WIDTH,
   WORDMARK_PATH,
-} from "./adire-logo-paths";
+} from "./adire-ui-logo-paths";

@@ -1,19 +1,19 @@
 ---
 title: "check"
-description: "Check your themes: every variable Adire reads is declared, and every color pair passes WCAG AA contrast in light, dark and high contrast."
+description: "Check your themes: every variable Adire UI reads is declared, and every color pair passes WCAG AA contrast in light, dark and high contrast."
 ---
 
-`check` checks your theme files: that each declares every variable Adire's components read, and that each color pair passes WCAG AA contrast. It changes nothing.
+`check` checks your theme files: that each declares every variable Adire UI's components read, and that each color pair passes WCAG AA contrast. It changes nothing.
 
 ## Usage
 
 Run `check` in your app's folder:
 
 ```bash
-npx adire check [theme|contrast] [files...]
+npx adire-ui check [theme|contrast] [files...]
 ```
 
-The first word picks one check: `theme` runs only the variables check and `contrast` only the contrast check. Leave it out to run both. Replace `[files...]` with paths to theme files, from the folder you run it in. Leave them out to check every `.css` file in your app's `adire/themes/` folder.
+The first word picks one check: `theme` runs only the variables check and `contrast` only the contrast check. Leave it out to run both. Replace `[files...]` with paths to theme files, from the folder you run it in. Leave them out to check every `.css` file in your app's `adire-ui/themes/` folder.
 
 `check` exits with code `1` when any theme fails and `0` when every theme passes, so it can run in CI. It needs [`init`](/docs/cli/init) to have run first only when you don't name files.
 
@@ -21,11 +21,11 @@ The first word picks one check: `theme` runs only the variables check and `contr
 
 The variables check, `theme`, reads each theme file and fails when:
 
-- a variable listed in `adire/theme-variables.json` isn't declared anywhere in the file;
+- a variable listed in `adire-ui/theme-variables.json` isn't declared anywhere in the file;
 - the file reads a variable with `var()` that neither it nor your app's stylesheets declare. `--font-family`, `--font-family-display` and `--font-family-mono` are exceptions, because your app sets them;
 - the file has no `[data-mode="dark"]` block or no `@theme inline` block.
 
-The contrast check, `contrast`, measures each pair of colors Adire's components put together, such as `--text` on `--bg`, in light and dark. Text pairs need 4.5:1 and focus rings and borders 3:1. When the theme has high-contrast blocks, it also measures them, at 7:1 for text and 4.5:1 for controls. A pair whose variable doesn't resolve fails, and `--bg` must be opaque.
+The contrast check, `contrast`, measures each pair of colors Adire UI's components put together, such as `--text` on `--bg`, in light and dark. Text pairs need 4.5:1 and focus rings and borders 3:1. When the theme has high-contrast blocks, it also measures them, at 7:1 for text and 4.5:1 for controls. A pair whose variable doesn't resolve fails, and `--bg` must be opaque.
 
 When you don't name files, `check` also reads your app's main stylesheet and the local `.css` files it imports. It applies them on top of each theme, the way the browser does, so it measures a color you override in `overrides.css`.
 
@@ -39,10 +39,10 @@ Run both checks together. A variable declared in one mode but missing from anoth
 
 ### Check every theme in your app
 
-Run `check` with no arguments to run both checks on every theme in `adire/themes/`:
+Run `check` with no arguments to run both checks on every theme in `adire-ui/themes/`:
 
 ```bash
-npx adire check
+npx adire-ui check
 ```
 
 Each theme gets a line for each check, such as `default: every variable declared`. A failing pair starts with `FAIL`, names the theme, the mode and what the pair is used for, then gives its ratio against the minimum. For example, `FAIL brand/light body text` is the body text in the `brand` theme's light mode.
@@ -52,10 +52,10 @@ Each theme gets a line for each check, such as `default: every variable declared
 Name the check and the file to check one theme:
 
 ```bash
-npx adire check contrast src/app/adire/themes/brand.css
+npx adire-ui check contrast src/app/adire-ui/themes/brand.css
 ```
 
-Pass the path to a file inside your app's `adire/themes/` folder. `check` reads `theme-variables.json` from the theme file's parent folder, so a theme file kept anywhere else fails with `<path>/theme-variables.json is missing.`
+Pass the path to a file inside your app's `adire-ui/themes/` folder. `check` reads `theme-variables.json` from the theme file's parent folder, so a theme file kept anywhere else fails with `<path>/theme-variables.json is missing.`
 
 ### Accept a pair that fails on purpose
 
@@ -67,7 +67,7 @@ Add a `<theme>.contrast.json` file beside a theme, such as `brand.contrast.json`
 
 This file accepts the body text pair and says why:
 
-```json title="src/app/adire/themes/brand.contrast.json"
+```json title="src/app/adire-ui/themes/brand.contrast.json"
 {
   "accept": [
     {
@@ -85,16 +85,16 @@ An accepted pair prints as `accepted` with its reason instead of `FAIL`. An entr
 
 These are the messages `check` stops with, and what to do about each:
 
-| Message                                                                                             | Fix                                                                                                                    |
-| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `Adire isn't set up here yet. Run npx adire init first, or pass theme files to check.`              | Run [`init`](/docs/cli/init), or name the theme files to check.                                                        |
-| `No theme found to check.`                                                                          | Add a theme to `adire/themes/`, such as with [`npx adire theme <name>`](/docs/cli/theme).                              |
-| `<path> doesn't exist.`                                                                             | `check` takes file paths, not theme names. Pass the path to the `.css` file, such as `src/app/adire/themes/brand.css`. |
-| `<path>/theme-variables.json is missing. Reinstall Adire's css with: npx adire add css --overwrite` | Move the theme into your app's `adire/themes/` folder. If it's there, run the command the message gives.               |
-| `FAIL <theme>: <variable> is not declared`                                                          | Copy the variable's line from `adire/themes/default.css` into your theme.                                              |
-| `FAIL <theme>/<mode> <pair>: <variable> does not resolve`                                           | Declare the variable in that mode's block of your theme.                                                               |
-| `FAIL <theme>/<mode> <pair>: <ratio> < <minimum>`                                                   | Change one of the pair's colors in your theme until the ratio reaches the minimum.                                     |
-| `<path>: every accepted pair needs a reason (<pairs>)`                                              | Add a `reason` to each entry in `accept`.                                                                              |
+| Message                                                                                                   | Fix                                                                                                                       |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `Adire UI isn't set up here yet. Run npx adire-ui init first, or pass theme files to check.`              | Run [`init`](/docs/cli/init), or name the theme files to check.                                                           |
+| `No theme found to check.`                                                                                | Add a theme to `adire-ui/themes/`, such as with [`npx adire-ui theme <name>`](/docs/cli/theme).                           |
+| `<path> doesn't exist.`                                                                                   | `check` takes file paths, not theme names. Pass the path to the `.css` file, such as `src/app/adire-ui/themes/brand.css`. |
+| `<path>/theme-variables.json is missing. Reinstall Adire UI's css with: npx adire-ui add css --overwrite` | Move the theme into your app's `adire-ui/themes/` folder. If it's there, run the command the message gives.               |
+| `FAIL <theme>: <variable> is not declared`                                                                | Copy the variable's line from `adire-ui/themes/default.css` into your theme.                                              |
+| `FAIL <theme>/<mode> <pair>: <variable> does not resolve`                                                 | Declare the variable in that mode's block of your theme.                                                                  |
+| `FAIL <theme>/<mode> <pair>: <ratio> < <minimum>`                                                         | Change one of the pair's colors in your theme until the ratio reaches the minimum.                                        |
+| `<path>: every accepted pair needs a reason (<pairs>)`                                                    | Add a `reason` to each entry in `accept`.                                                                                 |
 
 ## Related
 
@@ -106,7 +106,8 @@ These are the messages `check` stops with, and what to do about each:
     The high-contrast modes and the ratios their colors need.
   </Card>
   <Card title="Accessibility" href="/docs/guides/accessibility">
-    What every Adire component does for accessibility, and what's left to you.
+    What every Adire UI component does for accessibility, and what's left to
+    you.
   </Card>
   <Card title="theme" href="/docs/cli/theme">
     Switch themes; it runs the contrast check on the new theme.

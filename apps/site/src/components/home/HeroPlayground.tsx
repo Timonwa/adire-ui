@@ -44,7 +44,7 @@ const START: State = {
 const pick = <T extends string>(options: readonly T[], value: string) =>
   options.find((option) => option === value);
 
-/** The hero's live Button: Adire's own, with a few of its props to change. */
+/** The hero's live Button: Adire UI's own, with a few of its props to change. */
 export function HeroPlayground() {
   const [state, setState] = useState<State>(START);
   const label = state.label || "Save order";

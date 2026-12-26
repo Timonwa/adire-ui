@@ -8,17 +8,17 @@ const imports = [...css.matchAll(/@import\s+"([^"]+)"/g)].map(
   ([, path]) => path ?? "",
 );
 
-const ADIRE_CSS = "../../../../packages/registry/src/css/index.css";
+const ADIRE_UI_CSS = "../../../../packages/registry/src/css/index.css";
 const LILAC = "../../../../packages/registry/src/css/themes/lilac.css";
 
 describe("the site's stylesheet", () => {
-  /* The order `adire init` sets up in any app: Tailwind's layers first, then Adire's CSS. */
-  it("imports Tailwind, then Adire's index.css from its source, then Adire's lilac theme", () => {
-    expect(imports.slice(0, 3)).toEqual(["tailwindcss", ADIRE_CSS, LILAC]);
-    /* Adire's partials never load except through index.css; the theme is one Adire ships. */
+  /* The order `adire-ui init` sets up in any app: Tailwind CSS's layers first, then Adire UI's CSS. */
+  it("imports Tailwind CSS, then Adire UI's index.css from its source, then Adire UI's lilac theme", () => {
+    expect(imports.slice(0, 3)).toEqual(["tailwindcss", ADIRE_UI_CSS, LILAC]);
+    /* Adire UI's partials never load except through index.css; the theme is one Adire UI ships. */
     expect(
       imports.slice(1).filter((path) => path.includes("packages/registry")),
-    ).toEqual([ADIRE_CSS, LILAC]);
+    ).toEqual([ADIRE_UI_CSS, LILAC]);
   });
 
   it("imports only files that exist", () => {
@@ -28,7 +28,7 @@ describe("the site's stylesheet", () => {
     expect(missing).toEqual([]);
   });
 
-  /* What `adire check theme` runs on an app's theme, against the variables Adire's themes declare. */
+  /* What `adire-ui check theme` runs on an app's theme, against the variables Adire UI's themes declare. */
 });
 
 describe("the preview frames' stylesheets", () => {
@@ -40,7 +40,7 @@ describe("the preview frames' stylesheets", () => {
     );
   };
 
-  it("gives the builder's and Themes page's frames Adire's CSS in its default theme", () => {
-    expect(importsOf("./demo.css")).toEqual(["tailwindcss", ADIRE_CSS]);
+  it("gives the builder's and Themes page's frames Adire UI's CSS in its default theme", () => {
+    expect(importsOf("./demo.css")).toEqual(["tailwindcss", ADIRE_UI_CSS]);
   });
 });

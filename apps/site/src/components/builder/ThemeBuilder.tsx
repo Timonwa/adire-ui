@@ -42,7 +42,7 @@ export function ThemeBuilder({
   version,
 }: {
   sources: BuilderSources;
-  /** adire-ui's version, or "unreleased" before its first release. */
+  /** adire-ui-registry's version, or "unreleased" before its first release. */
   version: string;
 }) {
   const searchParams = useSearchParams();
@@ -205,7 +205,7 @@ export function ThemeBuilder({
             <ContrastStatus failures={failures} />
             <span className="flex h-7 items-center gap-1.5 text-subtle max-sm:hidden">
               <Tag aria-hidden="true" className="size-3.5" />
-              adire-ui <span className="font-mono">{version}</span>
+              adire-ui-registry <span className="font-mono">{version}</span>
             </span>
             <div className="ms-auto flex min-h-7 items-center gap-1">
               <WidthPicker value={width} onValueChange={setWidth} />

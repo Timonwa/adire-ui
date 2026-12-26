@@ -128,7 +128,7 @@ export type InputSelectProps = InputSelectBaseProps &
 /**
  * An input and a select in one frame, such as an amount and its currency or a phone
  * number and its dial code. The frame carries the border and focus ring; the input
- * and Adire's Select inside are bare, so they read as one field while each stays a
+ * and Adire UI's Select inside are bare, so they read as one field while each stays a
  * real control.
  */
 export function InputSelect({
@@ -180,7 +180,7 @@ export function InputSelect({
     "rounded-none border-0 bg-transparent shadow-none hover:border-0 focus:border-0 focus:shadow-none focus:ring-0 focus:outline-hidden",
   );
 
-  /* Adire's Select, bare inside the frame: its list is drawn from the theme and sits in
+  /* Adire UI's Select, bare inside the frame: its list is drawn from the theme and sits in
      the top layer, so the frame's overflow can't clip it. With no placeholder it starts
      on the first option, as a native select would. */
   const select = (

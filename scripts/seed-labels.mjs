@@ -25,7 +25,7 @@ const LABELS = [
   {
     name: "area: cli",
     color: "1D76DB",
-    description: "The adire command-line tool",
+    description: "The adire-ui command-line tool",
   },
   {
     name: "area: storybook",

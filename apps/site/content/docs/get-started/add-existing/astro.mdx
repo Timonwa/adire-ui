@@ -1,10 +1,10 @@
 ---
-title: "Add Adire to an existing Astro app"
+title: "Add Adire UI to an existing Astro app"
 sidebarTitle: "Astro"
-description: "Set Adire up in an Astro site you already have: run init, make sure every page imports the stylesheet and ThemeScript, then render components as islands."
+description: "Set Adire UI up in an Astro site you already have: run init, make sure every page imports the stylesheet and ThemeScript, then render components as islands."
 ---
 
-This page adds Adire to an Astro site that you already have. You end with Adire's components rendering in your theme and a light and dark toggle. Astro renders React components to HTML, and only the ones you mark with a `client:` directive run in the browser. You need Node.js 22 or later.
+This page adds Adire UI to an Astro site that you already have. You end with Adire UI's components rendering in your theme and a light and dark toggle. Astro renders React components to HTML, and only the ones you mark with a `client:` directive run in the browser. You need Node.js 22 or later.
 
 <Steps>
 <Step>
@@ -13,9 +13,9 @@ This page adds Adire to an Astro site that you already have. You end with Adire'
 
 [`init`](/docs/cli/init) reads your project before it changes anything. Check these three things first, so you know what it does:
 
-- **React and Tailwind CSS:** with neither, `init` installs `@astrojs/react`, React and Tailwind CSS v4, and adds `react()` and Tailwind's Vite plugin to `astro.config.mjs`. When your config isn't shaped the way `init` can edit safely, it lists `Run npx astro add react tailwind, then adire init again.` under `Left for you to do`. Do that, then run `init` again.
+- **React and Tailwind CSS:** with neither, `init` installs `@astrojs/react`, React and Tailwind CSS v4, and adds `react()` and Tailwind CSS's Vite plugin to `astro.config.mjs`. When your config isn't shaped the way `init` can edit safely, it lists `Run npx astro add react tailwind, then adire-ui init again.` under `Left for you to do`. Do that, then run `init` again.
 - **The import alias:** without a `paths` alias, `init` adds `"@/*": ["./src/*"]` to `tsconfig.json`, with the JSX options React needs.
-- **The stylesheet and layout:** with no stylesheet that imports Tailwind, `init` creates `src/styles/global.css`. With one, such as the file `astro add tailwind` writes, it adds Adire's import there.
+- **The stylesheet and layout:** with no stylesheet that imports Tailwind CSS, `init` creates `src/styles/global.css`. With one, such as the file `astro add tailwind` writes, it adds Adire UI's import there.
 
 </Step>
 <Step>
@@ -25,17 +25,17 @@ This page adds Adire to an Astro site that you already have. You end with Adire'
 In your site's folder, run `init`. It lists every file it plans to create or change and the packages it installs, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd> to apply them:
 
 ```bash
-npx adire init
+npx adire-ui init
 ```
 
-`init` writes Adire's stylesheets and the default theme to `src/styles/adire/`, and [`adire.json`](/docs/cli/adire-json) to the site's folder. Your stylesheet then holds Adire's import after Tailwind's:
+`init` writes Adire UI's stylesheets and the default theme to `src/styles/adire-ui/`, and [`adire-ui.json`](/docs/cli/adire-ui-json) to the site's folder. Your stylesheet then holds Adire UI's import after Tailwind CSS's:
 
 ```css title="src/styles/global.css"
 @import "tailwindcss";
-@import "./adire/index.css";
+@import "./adire-ui/index.css";
 ```
 
-It also installs [ThemeScript](/docs/theme-modes/theme-script) and renders it first in the `<head>` of your layout, or of your page when the site has no layout. When your site has a `.vscode/` folder, it writes `.vscode/mcp.json` with Adire's [MCP server](/docs/cli/mcp), in the same plan. Delete it if you don't want it.
+It also installs [ThemeScript](/docs/theme-modes/theme-script) and renders it first in the `<head>` of your layout, or of your page when the site has no layout. When your site has a `.vscode/` folder, it writes `.vscode/mcp.json` with Adire UI's [MCP server](/docs/cli/mcp), in the same plan. Delete it if you don't want it.
 
 </Step>
 <Step>
@@ -66,7 +66,7 @@ Render `<ThemeScript />` as the first child of the layout's `<head>`.
 Add a button and a light and dark toggle. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge` with your package manager:
 
 ```bash
-npx adire add button theme-toggle
+npx adire-ui add button theme-toggle
 ```
 
 </Step>
@@ -114,14 +114,14 @@ import { ModeControls } from "../components/ModeControls";
 </Layout>
 ```
 
-Astro has no router link, since a plain `<a>` navigates, so you don't need `LinkProvider`. For images, pass the `src` from `getImage()` to Adire's `Image`. Set `shimmer={false}` on an `Image` with no `client:` directive, since its shimmer stops only when JavaScript runs. [Images](/docs/guides/images) covers it.
+Astro has no router link, since a plain `<a>` navigates, so you don't need `LinkProvider`. For images, pass the `src` from `getImage()` to Adire UI's `Image`. Set `shimmer={false}` on an `Image` with no `client:` directive, since its shimmer stops only when JavaScript runs. [Images](/docs/guides/images) covers it.
 
 </Step>
 <Step>
 
 ### Run the site
 
-Start your dev server, such as with `npm run dev`, and open the address it prints. The toggle and the button show in Adire's default theme, and choosing dark in the toggle switches the page to dark mode.
+Start your dev server, such as with `npm run dev`, and open the address it prints. The toggle and the button show in Adire UI's default theme, and choosing dark in the toggle switches the page to dark mode.
 
 To typecheck `.astro` files with `astro check`, install `@astrojs/check` and `typescript` as dev dependencies if your site doesn't have them.
 
@@ -132,5 +132,5 @@ To typecheck `.astro` files with `astro check`, install `@astrojs/check` and `ty
 
 - [Add your first component](/docs/get-started/first-component) walks through choosing and using a component.
 - [Set up modes](/docs/theme-modes) covers light, dark and high contrast, and keeping the reader's choice.
-- [Images](/docs/guides/images) covers Adire's `Image` and optimized image sources.
+- [Images](/docs/guides/images) covers Adire UI's `Image` and optimized image sources.
 - [init](/docs/cli/init) lists every option and the messages it can stop with.

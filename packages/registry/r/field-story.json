@@ -4,11 +4,11 @@
   "title": "Field — Storybook story",
   "description": "Optional: the Field story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/button",
-    "@adire/field",
-    "@adire/input",
-    "@adire/scales",
-    "@adire/select"
+    "@adire-ui/button",
+    "@adire-ui/field",
+    "@adire-ui/input",
+    "@adire-ui/scales",
+    "@adire-ui/select"
   ],
   "files": [
     {

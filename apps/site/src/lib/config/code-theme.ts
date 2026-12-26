@@ -3,7 +3,7 @@
  * CSS variable that globals.css maps to a role, so code follows the mode it sits in.
  */
 export const CODE_THEME_OPTIONS = {
-  name: "adire",
+  name: "adire-ui",
   variablePrefix: "--code-",
   variableDefaults: {},
   fontStyle: true,

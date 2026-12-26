@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
 import { findConfigRoot } from "./add.js";
-import { readConfig, type AdireConfig } from "./config.js";
+import { readConfig, type AdireUiConfig } from "./config.js";
 import { parseScopes } from "./contrast.js";
 import { rewriteImports, targetFor } from "./install.js";
 import {
@@ -26,11 +26,11 @@ export const PROTOCOL_VERSIONS = [
   "2024-11-05",
 ];
 
-const INSTRUCTIONS = `Adire UI is a themeable React component library for Tailwind CSS v4. Components install into the app as source it owns, with npx adire add <name>.
-Before writing UI, call list_components and build from Adire's components. Call get_component for a component's props, its examples and the import path; choose looks through its props (tone, size, radius, variant) rather than writing Tailwind colors or sizes.
-When raw classes are needed, use the theme's tokens through Tailwind utilities (bg-accent, text-on-accent, border-border, rounded-md); call get_tokens to see them. Never edit Adire's base stylesheets: change the app's theme file or overrides.css.`;
+const INSTRUCTIONS = `Adire UI is a themeable React component library for Tailwind CSS v4. Components install into the app as source it owns, with npx adire-ui add <name>.
+Before writing UI, call list_components and build from Adire UI's components. Call get_component for a component's props, its examples and the import path; choose looks through its props (tone, size, radius, variant) rather than writing Tailwind CSS colors or sizes.
+When raw classes are needed, use the theme's tokens through Tailwind CSS utilities (bg-accent, text-on-accent, border-border, rounded-md); call get_tokens to see them. Never edit Adire UI's base stylesheets: change the app's theme file or overrides.css.`;
 
-const NAMESPACES = ["@adire", "@adire-firebase"] as const;
+const NAMESPACES = ["@adire-ui", "@adire-ui-firebase"] as const;
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
@@ -50,7 +50,7 @@ interface Response {
 
 export interface McpOptions {
   cwd: string;
-  /** --registry, ahead of ADIRE_REGISTRY and adire.json. */
+  /** --registry, ahead of ADIRE_UI_REGISTRY and adire-ui.json. */
   registry?: string;
 }
 
@@ -60,9 +60,9 @@ type Tier = (typeof TIERS)[number];
 const TOOLS = [
   {
     name: "list_components",
-    title: "List Adire's components",
+    title: "List Adire UI's components",
     description:
-      "Every item Adire's registry offers: components, utilities, themes and styles, each with its tier, what it is, and whether this app has it installed.",
+      "Every item Adire UI's registry offers: components, utilities, themes and styles, each with its tier, what it is, and whether this app has it installed.",
     inputSchema: {
       type: "object",
       properties: {
@@ -84,7 +84,7 @@ const TOOLS = [
   },
   {
     name: "get_component",
-    title: "Get an Adire component",
+    title: "Get an Adire UI component",
     description:
       "One item's props (type, allowed values, default, what each does), the native elements it passes other props to, its examples (with code on request), the behavior its tests guarantee, the install command, the import path in this app, and on request its source as it installs.",
     inputSchema: {
@@ -93,7 +93,7 @@ const TOOLS = [
         name: {
           type: "string",
           description:
-            'The item, such as "button" or "data-table"; a Firebase twin as "@adire-firebase/data-table"',
+            'The item, such as "button" or "data-table"; a Firebase twin as "@adire-ui-firebase/data-table"',
         },
         examples: {
           type: "boolean",
@@ -115,14 +115,14 @@ const TOOLS = [
     name: "get_tokens",
     title: "Get the theme's tokens",
     description:
-      "The design tokens of this app's theme (its own file when installed, so an edited or custom theme shows as it is), or a named Adire theme, as CSS variables with their values, plus the shared word sets component props take (sizes, tones, radius steps).",
+      "The design tokens of this app's theme (its own file when installed, so an edited or custom theme shows as it is), or a named Adire UI theme, as CSS variables with their values, plus the shared word sets component props take (sizes, tones, radius steps).",
     inputSchema: {
       type: "object",
       properties: {
         theme: {
           type: "string",
           description:
-            "The theme, such as default; defaults to the app's theme in adire.json",
+            "The theme, such as default; defaults to the app's theme in adire-ui.json",
         },
         mode: {
           type: "string",
@@ -145,9 +145,9 @@ class ToolError extends Error {}
 
 interface Context {
   registry: string;
-  /** The folder holding adire.json, when the app has one. */
+  /** The folder holding adire-ui.json, when the app has one. */
   root: string | null;
-  config: AdireConfig | null;
+  config: AdireUiConfig | null;
 }
 
 /* Read on every call, so an install or theme change mid-session shows in the next answer. */
@@ -155,7 +155,7 @@ async function context(options: McpOptions): Promise<Context> {
   const root = findConfigRoot(options.cwd);
   const config = root ? readConfig(root) : null;
   const registry = await chooseRegistry(
-    options.registry ?? process.env.ADIRE_REGISTRY ?? config?.registry,
+    options.registry ?? process.env.ADIRE_UI_REGISTRY ?? config?.registry,
     root ?? options.cwd,
   );
   return { registry, root, config };
@@ -195,7 +195,7 @@ async function listItems(
   const listed: Json[] = [];
   for (const namespace of NAMESPACES) {
     const base =
-      namespace === "@adire"
+      namespace === "@adire-ui"
         ? registry
         : `${registry.replace(/[/\\]$/, "")}/firebase`;
     let index;
@@ -203,7 +203,7 @@ async function listItems(
       index = await fetchIndex(base);
     } catch (error) {
       /* A fork or local build may have no Firebase twins. */
-      if (namespace !== "@adire" && error instanceof RegistryError) continue;
+      if (namespace !== "@adire-ui" && error instanceof RegistryError) continue;
       throw error;
     }
     for (const item of index.items) {
@@ -214,7 +214,7 @@ async function listItems(
         `${item.name} ${item.title} ${item.description}`.toLowerCase();
       if (!words.every((word) => text.includes(word))) continue;
       const name =
-        namespace === "@adire" ? item.name : `${namespace}/${item.name}`;
+        namespace === "@adire-ui" ? item.name : `${namespace}/${item.name}`;
       listed.push({
         name,
         tier,
@@ -235,14 +235,14 @@ async function getComponent(
 ): Promise<Json> {
   if (typeof args.name !== "string" || args.name === "")
     throw new ToolError("Name the item, such as button.");
-  const name = args.name.replace(/^@adire\//, "");
+  const name = args.name.replace(/^@adire-ui\//, "");
   let item;
   try {
     item = await fetchItem(registry, name);
   } catch (error) {
     if (error instanceof RegistryError)
       throw new ToolError(
-        `Adire has no item "${name}". Call list_components for the names.`,
+        `Adire UI has no item "${name}". Call list_components for the names.`,
       );
     throw error;
   }
@@ -267,7 +267,7 @@ async function getComponent(
     title: item.title,
     description: item.description,
     tier: tierOf(item),
-    install: `npx adire add ${recorded}`,
+    install: `npx adire-ui add ${recorded}`,
     ...(config ? { installed: recorded in config.installed } : {}),
     ...(imports.length
       ? { import: imports.length === 1 ? imports[0]! : imports }
@@ -275,7 +275,7 @@ async function getComponent(
     ...(config
       ? {}
       : {
-          note: "No adire.json here: run npx adire init first; imports follow the aliases it sets up.",
+          note: "No adire-ui.json here: run npx adire-ui init first; imports follow the aliases it sets up.",
         }),
     dependsOn: item.registryDependencies,
     ...(item.dependencies.length ? { packages: item.dependencies } : {}),
@@ -317,7 +317,7 @@ const MODES = [
   "high-contrast-dark",
 ] as const;
 
-/* The theme as the app has it: its own file when installed (an edited or custom theme), else Adire's copy. */
+/* The theme as the app has it: its own file when installed (an edited or custom theme), else Adire UI's copy. */
 async function themeCss(
   { registry, config, root }: Context,
   theme: string,
@@ -331,7 +331,9 @@ async function themeCss(
   try {
     const item = await fetchItem(registry, `theme-${theme}`);
     const file = item.files.find((f) => f.path.endsWith(`/${theme}.css`));
-    return file ? { css: file.content, from: `Adire's ${theme} theme` } : null;
+    return file
+      ? { css: file.content, from: `Adire UI's ${theme} theme` }
+      : null;
   } catch (error) {
     if (error instanceof RegistryError) return null;
     throw error;
@@ -350,7 +352,7 @@ async function getTokens(
   const found = await themeCss(context, theme);
   if (!found) {
     throw new ToolError(
-      `There's no theme "${theme}" in this app or in Adire. Call list_components with tier "theme" for Adire's.`,
+      `There's no theme "${theme}" in this app or in Adire UI. Call list_components with tier "theme" for Adire UI's.`,
     );
   }
   const scopes = parseScopes(found.css);
@@ -374,7 +376,7 @@ async function getTokens(
     mode,
     from: found.from,
     usage:
-      "Use tokens through the Tailwind utilities named after them (bg-accent, text-on-accent, border-border, rounded-md, shadow-md), never their raw values. Prefer a component's props, which take the word sets.",
+      "Use tokens through the Tailwind CSS utilities named after them (bg-accent, text-on-accent, border-border, rounded-md, shadow-md), never their raw values. Prefer a component's props, which take the word sets.",
     tokens,
     ...(scales?.wordSets ? { wordSets: scales.wordSets as Json } : {}),
   };
@@ -420,7 +422,7 @@ export async function handleMessage(
             ? asked
             : PROTOCOL_VERSIONS[0],
         capabilities: { tools: {} },
-        serverInfo: { name: "adire", title: "Adire UI", version },
+        serverInfo: { name: "adire-ui", title: "Adire UI", version },
         instructions: INSTRUCTIONS,
       });
     }
@@ -451,7 +453,7 @@ export async function handleMessage(
         const text =
           error instanceof ToolError || error instanceof RegistryError
             ? error.message
-            : `Adire's MCP server failed: ${error instanceof Error ? error.message : String(error)}`;
+            : `Adire UI's MCP server failed: ${error instanceof Error ? error.message : String(error)}`;
         return reply({ content: [{ type: "text", text }], isError: true });
       }
     }

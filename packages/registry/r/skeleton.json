@@ -4,7 +4,7 @@
   "title": "Skeleton",
   "description": "Shows a shimmering placeholder in the shape of content that's still loading: a line of text, a stack of lines, a circle or a rectangle. It's hidden from screen readers, so mark the region it fills with aria-busy.",
   "registryDependencies": [
-    "@adire/cn"
+    "@adire-ui/cn"
   ],
   "files": [
     {

@@ -50,7 +50,7 @@ async function tokens(options: TokensOptions, io: Io): Promise<number> {
   const config = root ? readConfig(root) : null;
   if (!root || !config) {
     throw new TokensError(
-      "Adire isn't set up here yet. Run npx adire init first.",
+      "Adire UI isn't set up here yet. Run npx adire-ui init first.",
     );
   }
   const theme = options.theme ?? config.theme;

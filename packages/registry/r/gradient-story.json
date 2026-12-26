@@ -4,7 +4,7 @@
   "title": "Gradient — Storybook story",
   "description": "Optional: the Gradient story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/gradient"
+    "@adire-ui/gradient"
   ],
   "files": [
     {

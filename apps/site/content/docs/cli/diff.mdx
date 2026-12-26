@@ -1,6 +1,6 @@
 ---
 title: "diff"
-description: "See how your installed component files differ from Adire's current version, line by line, before you update."
+description: "See how your installed component files differ from Adire UI's current version, line by line, before you update."
 ---
 
 `diff` shows how your installed files differ from the registry's current version, line by line. It changes nothing.
@@ -10,16 +10,16 @@ description: "See how your installed component files differ from Adire's current
 Run `diff` in your app's folder, with the names of the items to compare:
 
 ```bash
-npx adire diff [items...] [options]
+npx adire-ui diff [items...] [options]
 ```
 
 Replace `[items...]` with one or more installed item names, such as `button`. Leave them out to compare every installed item.
 
 ## What it shows
 
-For each file that differs, `diff` prints a unified diff with three lines of context. Your copy is marked `(yours)` and its lines start with `-`. The registry's current version is marked `(Adire's)` and its lines start with `+`.
+For each file that differs, `diff` prints a unified diff with three lines of context. Your copy is marked `(yours)` and its lines start with `-`. The registry's current version is marked `(Adire UI's)` and its lines start with `+`.
 
-When every file matches, `diff` says `No differences: your files match Adire's.` A file that `adire.json` records but your app no longer has shows as `<path>: missing here`.
+When every file matches, `diff` says `No differences: your files match Adire UI's.` A file that `adire-ui.json` records but your app no longer has shows as `<path>: missing here`.
 
 `diff` exits with code `0` whether or not files differ.
 
@@ -38,28 +38,28 @@ When every file matches, `diff` says `No differences: your files match Adire's.`
 Name the item to compare its files:
 
 ```bash
-npx adire diff button
+npx adire-ui diff button
 ```
 
-When you've added a line to `button.tsx`, the output starts with `--- src/ui/base/button.tsx (yours)` and `+++ src/ui/base/button.tsx (Adire's)`. It shows your line with a `-` in front. The `-` means the registry's copy doesn't have it.
+When you've added a line to `button.tsx`, the output starts with `--- src/ui/base/button.tsx (yours)` and `+++ src/ui/base/button.tsx (Adire UI's)`. It shows your line with a `-` in front. The `-` means the registry's copy doesn't have it.
 
 ### Check before you update
 
 Run `diff` with no names to compare every installed item, then decide what [`update`](/docs/cli/add#update-installed-items) should merge or replace:
 
 ```bash
-npx adire diff
+npx adire-ui diff
 ```
 
 ## Errors and fixes
 
 These are the messages `diff` stops with, and what to do about each:
 
-| Message                                                     | Fix                                                                                |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `Adire isn't set up here yet. Run npx adire init first.`    | Run [`init`](/docs/cli/init), or run `diff` in the folder that holds `adire.json`. |
-| `<name> isn't installed. Add it with: npx adire add <name>` | Check the name with [`list`](/docs/cli/list).                                      |
-| `Not found: <address>/<name>.json`                          | The registry no longer has this item. Remove it with [`remove`](/docs/cli/remove). |
+| Message                                                        | Fix                                                                                   |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `Adire UI isn't set up here yet. Run npx adire-ui init first.` | Run [`init`](/docs/cli/init), or run `diff` in the folder that holds `adire-ui.json`. |
+| `<name> isn't installed. Add it with: npx adire-ui add <name>` | Check the name with [`list`](/docs/cli/list).                                         |
+| `Not found: <address>/<name>.json`                             | The registry no longer has this item. Remove it with [`remove`](/docs/cli/remove).    |
 
 Other errors reading the registry, such as `Couldn't reach <address>`, are on [Registry](/docs/cli/registry#errors-and-fixes).
 
@@ -67,7 +67,8 @@ Other errors reading the registry, such as `Couldn't reach <address>`, are on [R
 
 <Cards>
   <Card title="list" href="/docs/cli/list">
-    See every installed item and which ones differ from Adire's current version.
+    See every installed item and which ones differ from Adire UI's current
+    version.
   </Card>
   <Card title="add" href="/docs/cli/add">
     Install components, and bring installed items up to date with update.

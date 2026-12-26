@@ -7,7 +7,7 @@ import { Stage } from "../Stage";
 import { usePreviewFrame, useReportToPage } from "../use-preview-frame";
 import { DIALOG_ORDER } from "./landing-demo.data";
 
-/** Adire's Dialog: a real modal inside its frame, so focus moves in, Tab stays inside, and Esc returns it. */
+/** Adire UI's Dialog: a real modal inside its frame, so focus moves in, Tab stays inside, and Esc returns it. */
 export function DialogDemo() {
   usePreviewFrame();
   const [isOpen, setIsOpen] = useState(false);

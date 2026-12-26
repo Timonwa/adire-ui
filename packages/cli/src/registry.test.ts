@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const TAG_URL =
-  "https://raw.githubusercontent.com/Timonwa/adire-ui/adire-ui@0.10.0/packages/registry/r";
+  "https://raw.githubusercontent.com/Timonwa/adire-ui/adire-ui-registry@0.10.0/packages/registry/r";
 const MAIN_URL =
   "https://raw.githubusercontent.com/Timonwa/adire-ui/main/packages/registry/r";
 
@@ -30,7 +30,11 @@ afterEach(() => {
 describe("newestRelease", () => {
   it("compares versions by number, not as text", async () => {
     const { newestRelease } = await load();
-    const tags = refs("adire-ui@0.9.0", "adire-ui@0.10.0", "adire-ui@0.2.5");
+    const tags = refs(
+      "adire-ui-registry@0.9.0",
+      "adire-ui-registry@0.10.0",
+      "adire-ui-registry@0.2.5",
+    );
     expect(newestRelease(tags.map((tag) => tag.ref))).toBe("0.10.0");
     expect(newestRelease(tags.map((tag) => tag.ref))).not.toBe("0.9.0");
   });
@@ -39,10 +43,10 @@ describe("newestRelease", () => {
     const { newestRelease } = await load();
     expect(
       newestRelease([
-        "refs/tags/adire-ui@1.0.0",
-        "refs/tags/adire-ui@0.99.99",
-        "refs/tags/adire-ui@1.0.10",
-        "refs/tags/adire-ui@1.0.9",
+        "refs/tags/adire-ui-registry@1.0.0",
+        "refs/tags/adire-ui-registry@0.99.99",
+        "refs/tags/adire-ui-registry@1.0.10",
+        "refs/tags/adire-ui-registry@1.0.9",
       ]),
     ).toBe("1.0.10");
   });
@@ -51,20 +55,23 @@ describe("newestRelease", () => {
     const { newestRelease } = await load();
     expect(
       newestRelease([
-        "refs/tags/adire-ui@0.3.0",
-        "refs/tags/adire-ui@0.4.0-next.1",
-        "refs/tags/adire@9.0.0",
-        "refs/tags/adire-ui@latest",
+        "refs/tags/adire-ui-registry@0.3.0",
+        "refs/tags/adire-ui-registry@0.4.0-next.1",
+        "refs/tags/adire-ui@9.0.0",
+        "refs/tags/adire-ui-registry@latest",
       ]),
     ).toBe("0.3.0");
-    expect(newestRelease(["refs/tags/adire@9.0.0"])).toBeNull();
+    expect(newestRelease(["refs/tags/adire-ui@9.0.0"])).toBeNull();
     expect(newestRelease([])).toBeNull();
   });
 });
 
 describe("latestRelease", () => {
-  it("reads the newest adire-ui tag's registry from GitHub", async () => {
-    const fetch = answer(200, refs("adire-ui@0.9.0", "adire-ui@0.10.0"));
+  it("reads the newest adire-ui-registry tag's registry from GitHub", async () => {
+    const fetch = answer(
+      200,
+      refs("adire-ui-registry@0.9.0", "adire-ui-registry@0.10.0"),
+    );
     vi.stubGlobal("fetch", fetch);
     const { latestRelease } = await load();
     expect(await latestRelease()).toEqual({
@@ -72,7 +79,7 @@ describe("latestRelease", () => {
       registry: TAG_URL,
     });
     expect(String(fetch.mock.calls[0]?.at(0))).toBe(
-      "https://api.github.com/repos/Timonwa/adire-ui/git/matching-refs/tags/adire-ui@",
+      "https://api.github.com/repos/Timonwa/adire-ui/git/matching-refs/tags/adire-ui-registry@",
     );
   });
 
@@ -88,7 +95,7 @@ describe("latestRelease", () => {
     const failure = latestRelease();
     await expect(failure).rejects.toBeInstanceOf(RegistryError);
     await expect(failure).rejects.toThrow(
-      /rate limit.*--registry.*ADIRE_REGISTRY/,
+      /rate limit.*--registry.*ADIRE_UI_REGISTRY/,
     );
   });
 
@@ -101,7 +108,7 @@ describe("latestRelease", () => {
     );
     const { latestRelease } = await load();
     await expect(latestRelease()).rejects.toThrow(
-      /Couldn't reach GitHub.*ADIRE_REGISTRY/,
+      /Couldn't reach GitHub.*ADIRE_UI_REGISTRY/,
     );
   });
 
@@ -114,7 +121,7 @@ describe("latestRelease", () => {
 
 describe("chooseRegistry", () => {
   it("uses a given registry without asking GitHub", async () => {
-    const fetch = answer(200, refs("adire-ui@1.0.0"));
+    const fetch = answer(200, refs("adire-ui-registry@1.0.0"));
     vi.stubGlobal("fetch", fetch);
     const { chooseRegistry } = await load();
     expect(await chooseRegistry("https://example.com/r", "/app")).toBe(
@@ -127,7 +134,10 @@ describe("chooseRegistry", () => {
   });
 
   it("reads the newest release, looking it up once per run", async () => {
-    const fetch = answer(200, refs("adire-ui@0.9.0", "adire-ui@0.10.0"));
+    const fetch = answer(
+      200,
+      refs("adire-ui-registry@0.9.0", "adire-ui-registry@0.10.0"),
+    );
     vi.stubGlobal("fetch", fetch);
     const notify = vi.fn();
     const { chooseRegistry } = await load();
@@ -152,13 +162,15 @@ describe("chooseRegistry", () => {
       .fn()
       .mockResolvedValueOnce(new Response("{}", { status: 503 }))
       .mockResolvedValueOnce(
-        new Response(JSON.stringify(refs("adire-ui@0.2.0")), { status: 200 }),
+        new Response(JSON.stringify(refs("adire-ui-registry@0.2.0")), {
+          status: 200,
+        }),
       );
     vi.stubGlobal("fetch", fetch);
     const { chooseRegistry } = await load();
     await expect(chooseRegistry(undefined, "/app")).rejects.toThrow(/503/);
     expect(await chooseRegistry(undefined, "/app")).toContain(
-      "/adire-ui@0.2.0/",
+      "/adire-ui-registry@0.2.0/",
     );
   });
 });
@@ -167,9 +179,13 @@ describe("releaseRegistry", () => {
   it("reads an older release from its own tag when installs come from a tag", async () => {
     const { releaseRegistry } = await load();
     const older = releaseRegistry(TAG_URL, "0.9.0");
-    expect(older).toBe(TAG_URL.replace("adire-ui@0.10.0", "adire-ui@0.9.0"));
+    expect(older).toBe(
+      TAG_URL.replace("adire-ui-registry@0.10.0", "adire-ui-registry@0.9.0"),
+    );
     expect(older).not.toContain("0.10.0");
-    expect(releaseRegistry(MAIN_URL, "0.9.0")).toContain("/adire-ui@0.9.0/");
+    expect(releaseRegistry(MAIN_URL, "0.9.0")).toContain(
+      "/adire-ui-registry@0.9.0/",
+    );
     expect(releaseRegistry(TAG_URL, "unreleased")).toBeNull();
   });
 });

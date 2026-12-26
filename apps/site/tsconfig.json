@@ -1,5 +1,5 @@
 {
-  "extends": "@adire/typescript-config/nextjs.json",
+  "extends": "@adire-ui/typescript-config/nextjs.json",
   "include": [
     "next-env.d.ts",
     "**/*.ts",
@@ -10,7 +10,7 @@
   ],
   "exclude": ["node_modules"],
   "compilerOptions": {
-    // Adire's imports resolve to its source in packages/registry, the paths registry code writes;
+    // Adire UI's imports resolve to its source in packages/registry, the paths registry code writes;
     // the longest match wins, so the site's own docs/ folders and src/ keep theirs.
     "paths": {
       "@/ui/base/docs": ["./src/ui/base/docs/index.ts"],
@@ -24,7 +24,7 @@
       "@/lib/utils/number": ["../../packages/registry/src/lib/number.ts"],
       "@/lib/utils/refs": ["../../packages/registry/src/lib/refs.ts"],
       "@/*": ["./src/*"],
-      "@adire/cli/*": ["../../packages/cli/src/*"]
+      "@adire-ui/cli/*": ["../../packages/cli/src/*"]
     }
   }
 }

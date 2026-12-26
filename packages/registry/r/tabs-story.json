@@ -4,10 +4,10 @@
   "title": "Tabs — Storybook story",
   "description": "Optional: the Tabs story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/badge",
-    "@adire/button",
-    "@adire/scales",
-    "@adire/tabs"
+    "@adire-ui/badge",
+    "@adire-ui/button",
+    "@adire-ui/scales",
+    "@adire-ui/tabs"
   ],
   "files": [
     {

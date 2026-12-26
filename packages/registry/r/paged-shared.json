@@ -4,10 +4,10 @@
   "title": "Paging (shared)",
   "description": "The paging DataTable and DataGrid share. It holds the usePaging hook, which works out the page, its items and its range for a list paged in memory or by your server, and PageBar, the count line, rows-per-page control and page controls under the list.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/number",
-    "@adire/pagination",
-    "@adire/select"
+    "@adire-ui/cn",
+    "@adire-ui/number",
+    "@adire-ui/pagination",
+    "@adire-ui/select"
   ],
   "files": [
     {

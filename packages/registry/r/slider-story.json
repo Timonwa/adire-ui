@@ -4,8 +4,8 @@
   "title": "Slider — Storybook story",
   "description": "Optional: the Slider story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/scales",
-    "@adire/slider"
+    "@adire-ui/scales",
+    "@adire-ui/slider"
   ],
   "files": [
     {

@@ -1,9 +1,9 @@
 ---
 title: "Style a component's parts"
-description: "Target any part of an Adire component by its data-slot in your overrides.css, for every use or one, including its states and the components inside it."
+description: "Target any part of an Adire UI component by its data-slot in your overrides.css, for every use or one, including its states and the components inside it."
 ---
 
-Every part of an Adire component carries a `data-slot` attribute, such as `card-header` or `tabs-trigger`. Target it in your `overrides.css` to change that part everywhere, without editing the component's file.
+Every part of an Adire UI component carries a `data-slot` attribute, such as `card-header` or `tabs-trigger`. Target it in your `overrides.css` to change that part everywhere, without editing the component's file.
 
 ## Find a part's slot
 
@@ -24,7 +24,7 @@ Your browser's developer tools show the same attributes on the rendered elements
 
 ## Change a part for every use
 
-Write the rule in your `overrides.css`, the stylesheet your app imports after `adire/index.css`. [Customize with overrides.css](/docs/theming/overrides) covers setting the file up. This makes every card title heavier and every card footer tinted:
+Write the rule in your `overrides.css`, the stylesheet your app imports after `adire-ui/index.css`. [Customize with overrides.css](/docs/theming/overrides) covers setting the file up. This makes every card title heavier and every card footer tinted:
 
 ```css title="overrides.css"
 [data-slot="card-title"] {
@@ -40,12 +40,12 @@ Use your theme's variables, such as `var(--color-bg-subtle)`, rather than raw co
 
 ## Know which rule wins
 
-Adire's own classes are Tailwind utilities, which sit in Tailwind's `utilities` layer. A rule in `overrides.css` outside any `@layer` wins over every layered rule, whatever its specificity. So an override always beats the component's own classes, and also a utility you pass through `className` for the same property.
+Adire UI's own classes are Tailwind CSS utilities, which sit in Tailwind CSS's `utilities` layer. A rule in `overrides.css` outside any `@layer` wins over every layered rule, whatever its specificity. So an override always beats the component's own classes, and also a utility you pass through `className` for the same property.
 
 To let one use differ from your override, pick one of these:
 
 - **Scope the override** to where it applies, such as `.checkout [data-slot="button"]`.
-- **Mark the class important** with Tailwind's `!` suffix, such as `className="px-8!"`, which beats a rule that isn't important.
+- **Mark the class important** with Tailwind CSS's `!` suffix, such as `className="px-8!"`, which beats a rule that isn't important.
 - **Leave that property out** of the override, and set it per use through `className` instead.
 
 ## Change one use
@@ -66,7 +66,7 @@ Some components take a class prop for another part, named for it, such as Image'
 
 ## Style a part's states
 
-Adire marks a part's state with the attribute a screen reader also reads, so you style the state the reader hears. Target the attribute beside the slot:
+Adire UI marks a part's state with the attribute a screen reader also reads, so you style the state the reader hears. Target the attribute beside the slot:
 
 ```css title="overrides.css"
 [data-slot="tabs-trigger"][aria-selected="true"] {
@@ -78,7 +78,7 @@ Adire marks a part's state with the attribute a screen reader also reads, so you
 }
 ```
 
-These are the attributes Adire's components set for state:
+These are the attributes Adire UI's components set for state:
 
 | Attribute       | Set on                                                                                                        |
 | --------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -104,7 +104,7 @@ A component inside another keeps its own slot. Dialog's buttons are Buttons, so 
 
 ## Change the component's file instead
 
-Every installed component is your own file in your `ui` folder, so you can also edit its classes there. Edit the file when the change is the component's new look everywhere and you'd rather read it beside the markup. Use `overrides.css` when you want Adire's file to stay as it was installed, so an [update](/docs/get-started/install-and-update) replaces that component's file with no merge conflicts.
+Every installed component is your own file in your `ui` folder, so you can also edit its classes there. Edit the file when the change is the component's new look everywhere and you'd rather read it beside the markup. Use `overrides.css` when you want Adire UI's file to stay as it was installed, so an [update](/docs/get-started/install-and-update) replaces that component's file with no merge conflicts.
 
 ## Next steps
 

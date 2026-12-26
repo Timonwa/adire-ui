@@ -4,8 +4,8 @@
   "title": "Switch",
   "description": "Turns one setting on or off. It renders a native checkbox with `role=\"switch\"`, drawn as a track and thumb in any tone and size, with an optional description and a thumb that mirrors in right to left.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/scales"
   ],
   "files": [
     {

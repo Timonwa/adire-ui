@@ -4,9 +4,9 @@
   "title": "Native select",
   "description": "The browser's own select, with its label, hint and error wired to it and a chevron at its end. The open list is the platform's, which on a phone is its own picker; for a list drawn in your theme, use Select.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/scales",
-    "@adire/spinner"
+    "@adire-ui/cn",
+    "@adire-ui/scales",
+    "@adire-ui/spinner"
   ],
   "files": [
     {

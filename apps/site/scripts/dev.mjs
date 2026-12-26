@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 const SITE = fileURLToPath(new URL("..", import.meta.url));
-// Next's own entry, run by this Node, so Windows needs no shell to find a `next` binary.
+// Next.js's own entry, run by this Node.js, so Windows needs no shell to find a `next` binary.
 const NEXT = createRequire(import.meta.url).resolve("next/dist/bin/next");
 
 const run = (args) =>

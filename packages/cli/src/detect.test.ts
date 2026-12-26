@@ -15,7 +15,7 @@ import {
 
 /** Writes a small fake project into a fresh temporary folder and returns its path. */
 function makeProject(files: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), "adire-detect-"));
+  const root = mkdtempSync(join(tmpdir(), "adire-ui-detect-"));
   for (const [path, content] of Object.entries(files)) {
     const full = join(root, path);
     mkdirSync(dirname(full), { recursive: true });
@@ -172,7 +172,7 @@ describe("detectSourceAlias", () => {
 });
 
 describe("findTailwindStylesheets", () => {
-  it("finds every stylesheet that imports Tailwind, wherever it is, nearest first", () => {
+  it("finds every stylesheet that imports Tailwind CSS, wherever it is, nearest first", () => {
     const dir = makeProject({
       "app/globals.css": `@import "tailwindcss";\n`,
       "src/styles/extra.css": `@import 'tailwindcss';`,
@@ -188,7 +188,7 @@ describe("findTailwindStylesheets", () => {
 
   it("ignores an import that only appears in a comment", () => {
     const dir = makeProject({
-      "adire.css": `/* Import after:\n   @import "tailwindcss";\n*/\n@import "./themes.css";`,
+      "adire-ui.css": `/* Import after:\n   @import "tailwindcss";\n*/\n@import "./themes.css";`,
     });
     expect(findTailwindStylesheets(dir)).toEqual([]);
   });
@@ -310,11 +310,11 @@ describe("detectProject", () => {
       sourceAlias: { prefix: "@/", dir: "src" },
       stylesheets: [join(dir, "src/app/globals.css")],
       workspace: null,
-      adireConfig: null,
+      adireUiConfig: null,
     });
   });
 
-  it("finds a monorepo app's stylesheet and Tailwind in the shared UI package", () => {
+  it("finds a monorepo app's stylesheet and Tailwind CSS in the shared UI package", () => {
     const root = makeProject({
       "package.json": JSON.stringify({
         workspaces: ["apps/*", "packages/*"],
@@ -325,7 +325,7 @@ describe("detectProject", () => {
         { name: "web" },
       ),
       "apps/web/components.json": "{}",
-      "apps/web/adire.json": `{ "theme": "river" }`,
+      "apps/web/adire-ui.json": `{ "theme": "river" }`,
       "packages/ui/package.json": manifest(
         { react: "19", tailwindcss: "^4" },
         { name: "@workspace/ui" },
@@ -337,7 +337,7 @@ describe("detectProject", () => {
       tailwind: 4,
       stylesheets: [join(root, "packages/ui/src/styles/globals.css")],
       workspace: { role: "app" },
-      adireConfig: { theme: "river" },
+      adireUiConfig: { theme: "river" },
     });
   });
 });

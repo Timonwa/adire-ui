@@ -4,12 +4,12 @@
   "title": "Data table — Storybook story",
   "description": "Optional: the DataTable story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/badge",
-    "@adire/button",
-    "@adire/data-table",
-    "@adire/list-controls-shared",
-    "@adire/pagination",
-    "@adire/scales"
+    "@adire-ui/badge",
+    "@adire-ui/button",
+    "@adire-ui/data-table",
+    "@adire-ui/list-controls-shared",
+    "@adire-ui/pagination",
+    "@adire-ui/scales"
   ],
   "files": [
     {

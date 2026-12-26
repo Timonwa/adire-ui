@@ -19,7 +19,7 @@ function read(source: string, name: string): string {
   return source.match(new RegExp(`--${name}:\\s*([^;]+);`))?.[1]?.trim() ?? "";
 }
 
-/** Each style's corners, spacing unit and shadow drop, read from Adire's style files. */
+/** Each style's corners, spacing unit and shadow drop, read from Adire UI's style files. */
 export function getStyleSeeds(): StyleSeeds[] {
   return ORDER.map((id) => {
     const source = readStyle(id);

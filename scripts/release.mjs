@@ -15,9 +15,11 @@ const { version } = JSON.parse(
 );
 
 if (version === "0.0.0") {
-  console.log("adire is still 0.0.0, so there is no version to publish yet.");
+  console.log(
+    "adire-ui is still 0.0.0, so there is no version to publish yet.",
+  );
 } else {
-  execSync("pnpm --filter adire build", { stdio: "inherit" });
+  execSync("pnpm --filter adire-ui build", { stdio: "inherit" });
   // changeset publish skips versions already on npm, so a retry after a transient npm
   // failure publishes only what's left.
   for (let attempt = 1; ; attempt++) {

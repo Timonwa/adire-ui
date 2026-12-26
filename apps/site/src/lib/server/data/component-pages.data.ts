@@ -33,11 +33,11 @@ interface ManifestItem {
 }
 
 const MANIFESTS: Record<string, { items: ManifestItem[] }> = {
-  "@adire": registry,
-  "@adire-firebase": firebaseRegistry,
+  "@adire-ui": registry,
+  "@adire-ui-firebase": firebaseRegistry,
 };
 
-/* The registry's item for a full id such as "@adire/cn", which is what `npx adire add` installs. */
+/* The registry's item for a full id such as "@adire-ui/cn", which is what `npx adire-ui add` installs. */
 function findInstallItem(id: string): ManifestItem | null {
   const [namespace = "", name] = id.split("/");
   return (
@@ -46,7 +46,7 @@ function findInstallItem(id: string): ManifestItem | null {
   );
 }
 
-/** What `npx adire add <item>` writes and brings. */
+/** What `npx adire-ui add <item>` writes and brings. */
 export function getInstallDetails(entry: ComponentEntry): InstallDetails {
   const dependencies =
     findInstallItem(toItemId(entry.item))?.registryDependencies ?? [];

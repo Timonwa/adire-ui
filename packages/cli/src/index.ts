@@ -15,31 +15,31 @@ import { runMcp } from "./mcp.js";
 import { createTerminalIo, type Io } from "./prompt.js";
 import { version } from "./version.js";
 
-export const HELP = `adire ${version}
+export const HELP = `adire-ui ${version}
 
 Install Adire UI's components into your React app.
 
 Usage:
-  npx adire init            set up Adire in this project and install a theme
-  npx adire add <items...>  install components, for example: npx adire add button data-table
-  npx adire remove <items...>
-                            uninstall components, keeping files others still use
-  npx adire update [items...]
-                            bring installed items to Adire's latest version,
-                            merging it into files you edited
-  npx adire theme [name]    switch the active theme, or list the themes
-  npx adire list            what's installed, and what differs from Adire's current version
-  npx adire diff [items...] how your installed files differ from Adire's current version
-  npx adire tokens [theme] write a theme as Figma variables, one file per mode
-                            (default: the active theme, into figma-tokens/<theme>/)
-  npx adire check [theme|contrast] [files...]
-                            check your themes: every variable declared, contrast at WCAG AA
-  npx adire mcp             serve Adire's components, props and tokens to AI coding
-                            tools, as an MCP server over stdio
+  npx adire-ui init            set up Adire UI in this project and install a theme
+  npx adire-ui add <items...>  install components, for example: npx adire-ui add button data-table
+  npx adire-ui remove <items...>
+                               uninstall components, keeping files others still use
+  npx adire-ui update [items...]
+                               bring installed items to Adire UI's latest version,
+                               merging it into files you edited
+  npx adire-ui theme [name]    switch the active theme, or list the themes
+  npx adire-ui list            what's installed, and what differs from Adire UI's current version
+  npx adire-ui diff [items...] how your installed files differ from Adire UI's current version
+  npx adire-ui tokens [theme]  write a theme as Figma variables, one file per mode
+                               (default: the active theme, into figma-tokens/<theme>/)
+  npx adire-ui check [theme|contrast] [files...]
+                               check your themes: every variable declared, contrast at WCAG AA
+  npx adire-ui mcp             serve Adire UI's components, props and tokens to AI coding
+                               tools, as an MCP server over stdio
 
 For maintainers:
-  npx adire build [manifest] [--output r]
-                            build the registry files from a manifest (default registry.json)
+  npx adire-ui build [manifest] [--output r]
+                               build the registry files from a manifest (default registry.json)
 
 Options for init, add and update:
   --theme <name>       init: the theme to install (default: default)
@@ -49,9 +49,9 @@ Options for init, add and update:
                        to your theme file, such as --only colors,fonts
   -y, --yes            apply without asking
   --dry-run            only show what would change
-  --overwrite          replace files that differ from Adire's, instead of
+  --overwrite          replace files that differ from Adire UI's, instead of
                        keeping or merging your edits
-  --registry <url>     install from another copy of Adire's registry, such as
+  --registry <url>     install from another copy of Adire UI's registry, such as
                        a local build or a fork (a URL or a folder)
 
 Options for tokens:

@@ -104,8 +104,8 @@ describe("a component page's copy", () => {
   });
 
   it("holds the install commands", () => {
-    expect(button).toContain("- npm: `npx adire add button`");
-    expect(button).toContain("- pnpm: `pnpm dlx adire add button`");
+    expect(button).toContain("- npm: `npx adire-ui add button`");
+    expect(button).toContain("- pnpm: `pnpm dlx adire-ui add button`");
     expect(button).not.toContain("<Install");
   });
 
@@ -153,14 +153,14 @@ describe("an item block in the copy", () => {
 
   it("renders the item its tag names, whichever page it's on", () => {
     const markdown = toMarkdown(
-      '<PropsTable item="theme-toggle" />\n\n<Install item="@adire-firebase/data-table" />',
+      '<PropsTable item="theme-toggle" />\n\n<Install item="@adire-ui-firebase/data-table" />',
       blocks,
     );
     expect(markdown).toMatch(/^\| `variant` \| /m);
     expect(markdown).toContain(
-      "- npm: `npx adire add @adire-firebase/data-table`",
+      "- npm: `npx adire-ui add @adire-ui-firebase/data-table`",
     );
-    expect(markdown).not.toContain("npx adire add data-table`");
+    expect(markdown).not.toContain("npx adire-ui add data-table`");
   });
 
   it("fails on an unknown or missing item instead of dropping the block", () => {
@@ -180,7 +180,7 @@ describe("an item block in the copy", () => {
 
   it("fills the theme-mode and Firebase pages' blocks", () => {
     const toggle = pageMarkdown("theme-modes/theme-toggle");
-    expect(toggle).toContain("- npm: `npx adire add theme-toggle`");
+    expect(toggle).toContain("- npm: `npx adire-ui add theme-toggle`");
     expect(toggle).toMatch(/^\| `theme-toggle-status` \| /m);
     const table = pageMarkdown("firebase/data-table");
     expect(table).toMatch(/^\| `hasNextPage` \| /m);

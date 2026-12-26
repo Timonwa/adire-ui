@@ -4,11 +4,11 @@
   "title": "Announcement banner",
   "description": "Shows news about your whole site in a bar at the top of the page, above the header. Renders a named `aside` with a message, one action and a close button, or one link with `href`. `backgroundImage` adds a photo with a dark layer and light text.",
   "registryDependencies": [
-    "@adire/card",
-    "@adire/cn",
-    "@adire/icon-button",
-    "@adire/refs",
-    "@adire/scales"
+    "@adire-ui/card",
+    "@adire-ui/cn",
+    "@adire-ui/icon-button",
+    "@adire-ui/refs",
+    "@adire-ui/scales"
   ],
   "files": [
     {

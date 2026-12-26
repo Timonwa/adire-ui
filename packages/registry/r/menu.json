@@ -4,10 +4,10 @@
   "title": "Menu",
   "description": "A list of actions behind a button, each running an action or opening a page. It follows the ARIA menu pattern: arrow keys move focus between items and wrap, Home and End jump, typing jumps to a label, Escape closes and returns focus, and Tab closes and moves on. Items can have separators, group headings, icons, shortcuts and a danger or success tone.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/link",
-    "@adire/overlay-shared",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/link",
+    "@adire-ui/overlay-shared",
+    "@adire-ui/scales"
   ],
   "files": [
     {

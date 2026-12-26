@@ -4,8 +4,8 @@
   "title": "Bullet list",
   "description": "A bulleted list with dots in a tone's color, for feature lists and short points. Each item can set its own tone, and screen readers still read it as a list.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/scales"
   ],
   "files": [
     {

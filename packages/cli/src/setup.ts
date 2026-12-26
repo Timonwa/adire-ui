@@ -30,10 +30,10 @@ export class PendingFiles {
 export interface SetupResult {
   /** npm packages the setup needs in the app. */
   dependencies: string[];
-  /** Tailwind's major version once set up. */
+  /** Tailwind CSS's major version once set up. */
   tailwind: number | null;
   sourceAlias: SourceAlias | null;
-  /** Stylesheets importing Tailwind once set up. */
+  /** Stylesheets importing Tailwind CSS once set up. */
   stylesheets: string[];
   /** Steps the setup couldn't do safely, for the user. */
   manual: string[];
@@ -66,9 +66,9 @@ const STYLESHEET_HOSTS: Partial<
 };
 
 /**
- * Fills in what a fresh starter lacks for Adire: Tailwind v4 (with the framework's
+ * Fills in what a fresh starter lacks for Adire UI: Tailwind CSS v4 (with the framework's
  * plugin and a stylesheet importing it) and an "@/" alias. Writes into `pending`;
- * a monorepo is left as it is, since its Tailwind lives in the shared package.
+ * a monorepo is left as it is, since its Tailwind CSS lives in the shared package.
  */
 export function planSetup(
   project: ProjectInfo,
@@ -102,7 +102,7 @@ export function planSetup(
       if (viteConfig && edited !== null) pending.write(viteConfig, edited);
       else
         result.manual.push(
-          `Add Tailwind's Vite plugin to your Vite config: import tailwindcss from "@tailwindcss/vite", then tailwindcss() in plugins.`,
+          `Add Tailwind CSS's Vite plugin to your Vite config: import tailwindcss from "@tailwindcss/vite", then tailwindcss() in plugins.`,
         );
       result.dependencies.push("tailwindcss", "@tailwindcss/vite");
     } else {
@@ -160,7 +160,7 @@ export function planSetup(
   return result;
 }
 
-/* The app's stylesheet gets Tailwind's import at the top; without one, a new stylesheet is created and imported. */
+/* The app's stylesheet gets Tailwind CSS's import at the top; without one, a new stylesheet is created and imported. */
 function addTailwindStylesheet(
   project: ProjectInfo,
   pending: PendingFiles,
@@ -219,7 +219,7 @@ function findClosing(source: string, open: number): number {
   return -1;
 }
 
-/** Imports Tailwind's Vite plugin and adds it to `plugins`; null when there's no plugins list to extend. */
+/** Imports Tailwind CSS's Vite plugin and adds it to `plugins`; null when there's no plugins list to extend. */
 export function addVitePlugin(source: string): string | null {
   if (source.includes("@tailwindcss/vite")) return source;
   const plugins = /plugins\s*:\s*\[/.exec(source);
@@ -312,7 +312,7 @@ export function addToFrontmatter(source: string, line: string): string {
   return `${source.slice(0, open[0].length)}${withLine}${source.slice(close + 1)}`;
 }
 
-/** Adds React's integration and Tailwind's Vite plugin to astro.config; null when its shape isn't the starter's. */
+/** Adds React's integration and Tailwind CSS's Vite plugin to astro.config; null when its shape isn't the starter's. */
 export function addAstroConfig(
   source: string,
   { react, tailwind }: { react: boolean; tailwind: boolean },
@@ -383,7 +383,7 @@ function setUpAstro(
     : null;
   if (!configPath || edited === null) {
     result.manual.push(
-      `Run npx astro add${needsReact ? " react" : ""}${needsTailwind ? " tailwind" : ""}, then adire init again.`,
+      `Run npx astro add${needsReact ? " react" : ""}${needsTailwind ? " tailwind" : ""}, then adire-ui init again.`,
     );
     return;
   }

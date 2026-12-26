@@ -1,10 +1,10 @@
 ---
-title: "Start a new Astro app with Adire"
+title: "Start a new Astro app with Adire UI"
 sidebarTitle: "Astro"
-description: "Create an Astro app with React and Tailwind CSS, set Adire up with init, import its stylesheet in your layout, and render components as islands."
+description: "Create an Astro app with React and Tailwind CSS, set Adire UI up with init, import its stylesheet in your layout, and render components as islands."
 ---
 
-This page takes you from an empty folder to an Astro site that renders Adire's components and switches between light and dark mode. Astro renders React components to HTML, and only the ones you mark with a `client:` directive run in the browser. You need Node.js 22 or later.
+This page takes you from an empty folder to an Astro site that renders Adire UI's components and switches between light and dark mode. Astro renders React components to HTML, and only the ones you mark with a `client:` directive run in the browser. You need Node.js 22 or later.
 
 <Steps>
 <Step>
@@ -23,7 +23,7 @@ Move into its folder:
 cd my-app
 ```
 
-Then add React and Tailwind CSS with Astro's own command. It writes `src/styles/global.css` with Tailwind's import:
+Then add React and Tailwind CSS with Astro's own command. It writes `src/styles/global.css` with Tailwind CSS's import:
 
 ```bash
 npx astro add react tailwind --yes
@@ -32,21 +32,21 @@ npx astro add react tailwind --yes
 </Step>
 <Step>
 
-### Set Adire up
+### Set Adire UI up
 
 Run [`init`](/docs/cli/init). It lists every file it plans to create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd> to apply them:
 
 ```bash
-npx adire init
+npx adire-ui init
 ```
 
 `init` makes these changes:
 
-- **Adire's stylesheets:** it writes them and the default theme to `src/styles/adire/`, and adds Adire's import to `src/styles/global.css`, after Tailwind's.
+- **Adire UI's stylesheets:** it writes them and the default theme to `src/styles/adire-ui/`, and adds Adire UI's import to `src/styles/global.css`, after Tailwind CSS's.
 - **The import alias:** it adds `"@/*": ["./src/*"]` to `paths` in `tsconfig.json`. Components install to `src/ui/` and helpers to `src/lib/`.
 - **Modes:** it installs [ThemeScript](/docs/theme-modes/theme-script) and renders it first in the `<head>` of `src/layouts/Layout.astro`. Each page then has its light or dark mode before it paints. Astro renders it at build time.
-- **AI tools:** the template has a `.vscode/` folder, so `init` writes `.vscode/mcp.json` with Adire's [MCP server](/docs/cli/mcp) for VS Code, in the same plan. Delete it if you don't want it.
-- **adire.json:** it records your folders, aliases and theme in [`adire.json`](/docs/cli/adire-json).
+- **AI tools:** the template has a `.vscode/` folder, so `init` writes `.vscode/mcp.json` with Adire UI's [MCP server](/docs/cli/mcp) for VS Code, in the same plan. Delete it if you don't want it.
+- **adire-ui.json:** it records your folders, aliases and theme in [`adire-ui.json`](/docs/cli/adire-ui-json).
 
 </Step>
 <Step>
@@ -62,7 +62,7 @@ import { ThemeScript } from "@/ui/base/theme-script";
 ---
 ```
 
-Every page that uses this layout then gets Adire's styles and `ThemeScript`.
+Every page that uses this layout then gets Adire UI's styles and `ThemeScript`.
 
 </Step>
 <Step>
@@ -72,7 +72,7 @@ Every page that uses this layout then gets Adire's styles and `ThemeScript`.
 Add a button and a light and dark toggle. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge`:
 
 ```bash
-npx adire add button theme-toggle
+npx adire-ui add button theme-toggle
 ```
 
 </Step>
@@ -127,7 +127,7 @@ Astro has no router link, since a plain `<a>` navigates, so you don't need `Link
 
 ### Optional: show an optimized image
 
-`astro:assets`' `<Image>` is an Astro component, so it can't render inside React or go into `ImageProvider`. Run `getImage()` in the frontmatter and pass its `src` to Adire's `Image` instead. Add `image` first with `npx adire add image`:
+`astro:assets`' `<Image>` is an Astro component, so it can't render inside React or go into `ImageProvider`. Run `getImage()` in the frontmatter and pass its `src` to Adire UI's `Image` instead. Add `image` first with `npx adire-ui add image`:
 
 ```astro title="src/pages/index.astro"
 ---
@@ -153,7 +153,7 @@ Start Astro's dev server:
 npm run dev
 ```
 
-Open the address it prints. The page shows the toggle and a button in Adire's default theme. Choose dark in the toggle and the page switches to dark mode. Reload, and it opens in dark mode with no flash of light.
+Open the address it prints. The page shows the toggle and a button in Adire UI's default theme. Choose dark in the toggle and the page switches to dark mode. Reload, and it opens in dark mode with no flash of light.
 
 </Step>
 </Steps>
@@ -162,5 +162,5 @@ Open the address it prints. The page shows the toggle and a button in Adire's de
 
 - [Add your first component](/docs/get-started/first-component) walks through choosing and using a component.
 - [Set up modes](/docs/theme-modes) covers light, dark and high contrast, and keeping the reader's choice.
-- [Images](/docs/guides/images) covers Adire's `Image` and your own image component.
+- [Images](/docs/guides/images) covers Adire UI's `Image` and your own image component.
 - [init](/docs/cli/init) lists every option, such as starting from your own theme with `--preset`.

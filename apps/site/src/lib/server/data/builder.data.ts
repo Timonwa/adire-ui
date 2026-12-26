@@ -18,7 +18,7 @@ function snap(name: SliderName, value: number): number {
   return Number(stepped.toFixed(range.decimals));
 }
 
-/** Adire's default theme, each style's file and its seeds as slider values, for the theme builder. */
+/** Adire UI's default theme, each style's file and its seeds as slider values, for the theme builder. */
 export function getBuilderSources(): BuilderSources {
   const styles = Object.fromEntries(
     STYLES.map((style): [Style, BuilderSources["styles"][Style]] => {

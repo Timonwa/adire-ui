@@ -1,9 +1,9 @@
 ---
 title: "Make your own theme"
-description: "Build a theme in Adire's theme builder, write it into your app with one command or by hand, then check its variables and contrast."
+description: "Build a theme in Adire UI's theme builder, write it into your app with one command or by hand, then check its variables and contrast."
 ---
 
-Make a theme in the [theme builder](/builder), then write it into your app with `npx adire init --preset`. The builder shows each change on a sample app as you make it, and records every setting in a short preset code. [How theming works](/docs/theming) explains what a theme holds.
+Make a theme in the [theme builder](/builder), then write it into your app with `npx adire-ui init --preset`. The builder shows each change on a sample app as you make it, and records every setting in a short preset code. [How theming works](/docs/theming) explains what a theme holds.
 
 ## Build the theme in the builder
 
@@ -26,7 +26,7 @@ The page's address holds the preset as `/builder?preset=<code>`, so you can book
 
 Select **Get code**. It offers four outputs:
 
-- **Command:** the `adire init` command that writes the theme into your app. The next section covers it.
+- **Command:** the `adire-ui init` command that writes the theme into your app. The next section covers it.
 - **Prompt:** the same command as an instruction for an AI coding tool, for an existing app or a new one.
 - **Theme CSS:** the theme file itself, to paste in by hand.
 - **Figma tokens:** the theme as Figma variables. [Design tokens for Figma](/docs/resources/figma-tokens) covers them.
@@ -35,37 +35,37 @@ Select **Get code**. It offers four outputs:
 
 ## Write the theme into your app
 
-Run the command in your app's folder. Which command depends on whether Adire is set up there.
+Run the command in your app's folder. Which command depends on whether Adire UI is set up there.
 
-### In an app without Adire
+### In an app without Adire UI
 
-`init` with `--preset` sets Adire up and writes your theme as the active one:
+`init` with `--preset` sets Adire UI up and writes your theme as the active one:
 
 ```bash
-npx adire init --preset <code> --name <name>
+npx adire-ui init --preset <code> --name <name>
 ```
 
 Replace `<code>` with the preset code and `<name>` with the theme's name. The name takes lowercase letters, digits and hyphens, and starts with a letter. Without `--name`, the theme is called `custom`.
 
-The command writes the theme to `adire/themes/<name>.css` beside your stylesheet, sets it as the active theme in `adire/index.css` and sets `theme` in [adire.json](/docs/cli/adire-json). [init](/docs/cli/init) covers the rest of what it sets up.
+The command writes the theme to `adire-ui/themes/<name>.css` beside your stylesheet, sets it as the active theme in `adire-ui/index.css` and sets `theme` in [adire-ui.json](/docs/cli/adire-ui-json). [init](/docs/cli/init) covers the rest of what it sets up.
 
-### In an app with Adire set up
+### In an app with Adire UI set up
 
 Write the theme file, then make it active with `theme`:
 
 1. Write the theme file:
 
    ```bash
-   npx adire init --preset <code> --name <name>
+   npx adire-ui init --preset <code> --name <name>
    ```
 
 2. Make it the active theme:
 
    ```bash
-   npx adire theme <name>
+   npx adire-ui theme <name>
    ```
 
-   The second command rewrites the theme line in `adire/index.css`. Run it even though the first command sets `theme` in `adire.json`: on an app that's already set up, `init` leaves `index.css` importing the previous theme.
+   The second command rewrites the theme line in `adire-ui/index.css`. Run it even though the first command sets `theme` in `adire-ui.json`: on an app that's already set up, `init` leaves `index.css` importing the previous theme.
 
 If a theme file with that name already exists and differs, `init` stops without writing. Run it again with another `--name`, or with `--overwrite` to replace the file.
 
@@ -74,31 +74,31 @@ If a theme file with that name already exists and differs, `init` stops without 
 `--only` applies the style, the colors or the fonts from a preset to your active theme file, and keeps the rest of the file:
 
 ```bash
-npx adire init --preset <code> --only colors,fonts
+npx adire-ui init --preset <code> --only colors,fonts
 ```
 
 `--only` takes `style`, `colors` and `fonts`, separated by commas. It changes the active theme file in place, so the theme stays active, and it keeps the file's header comment. In the builder's **Get code**, uncheck parts under **Apply** to get this command.
 
 ### Paste the theme file by hand
 
-Copy **Theme CSS** from **Get code** and save it as `adire/themes/<name>.css` beside your stylesheet. Then make it active:
+Copy **Theme CSS** from **Get code** and save it as `adire-ui/themes/<name>.css` beside your stylesheet. Then make it active:
 
 ```bash
-npx adire theme <name>
+npx adire-ui theme <name>
 ```
 
 ## Check the theme
 
-In your app's folder, run `check` to check every theme in `adire/themes/`:
+In your app's folder, run `check` to check every theme in `adire-ui/themes/`:
 
 ```bash
-npx adire check
+npx adire-ui check
 ```
 
 It runs two checks, and you can run either alone:
 
-- `npx adire check theme` checks that each theme declares every variable in `adire/theme-variables.json`, the list Adire installs with its stylesheets.
-- `npx adire check contrast` measures each color pair against WCAG AA in light and dark. In increased contrast, it asks for 7:1 for text and 4.5:1 for controls.
+- `npx adire-ui check theme` checks that each theme declares every variable in `adire-ui/theme-variables.json`, the list Adire UI installs with its stylesheets.
+- `npx adire-ui check contrast` measures each color pair against WCAG AA in light and dark. In increased contrast, it asks for 7:1 for text and 4.5:1 for controls.
 
 Run the whole `check`, or both checks, after editing a theme by hand. `check theme` counts a variable as declared when any mode declares it, so a variable missing from one mode block passes it. `check contrast` reports that variable as one that doesn't resolve. The command exits with 1 when a theme fails. [check](/docs/cli/check) covers its output and options.
 
@@ -118,6 +118,6 @@ Leave the `@theme inline` block as it is: it maps roles to utility names, so cha
 
 - [Use your own fonts](/docs/theming/fonts): load the fonts your theme names.
 - [Customize with overrides.css](/docs/theming/overrides): change one component without editing the theme.
-- [Themes](/docs/theming/themes): switch between your theme and Adire's.
+- [Themes](/docs/theming/themes): switch between your theme and Adire UI's.
 - [Design tokens for Figma](/docs/resources/figma-tokens): take your theme into Figma as variables.
 - [High contrast](/docs/theme-modes/high-contrast): what the increased-contrast blocks change.

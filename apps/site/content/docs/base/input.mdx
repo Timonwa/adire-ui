@@ -21,7 +21,7 @@ export default function PatternName() {
 
 ## Usage
 
-Import Input from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+Import Input from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
 import { Input } from "@/ui/base/input";
@@ -142,7 +142,7 @@ export default function StartAndEnd() {
     <div className="grid w-full max-w-sm gap-4">
       <Input label="Email" type="email" start={<Mail />} />
       <Input label="Price" type="number" placeholder="0.00" start="$" />
-      <Input label="Shop address" placeholder="adire-house" end=".com" />
+      <Input label="Shop address" placeholder="adire-ui-house" end=".com" />
     </div>
   );
 }

@@ -35,7 +35,10 @@ const preset: Preset = {
 };
 
 const write = (css: string) => {
-  const path = join(mkdtempSync(join(tmpdir(), "adire-custom-")), "theme.css");
+  const path = join(
+    mkdtempSync(join(tmpdir(), "adire-ui-custom-")),
+    "theme.css",
+  );
   writeFileSync(path, css);
   return path;
 };
@@ -98,7 +101,7 @@ describe("composeTheme", () => {
     });
     expect(
       named.startsWith(
-        "/* Theme: indigo, made with Adire's theme builder (preset AQAe).\n",
+        "/* Theme: indigo, made with Adire UI's theme builder (preset AQAe).\n",
       ),
     ).toBe(true);
     expect(named).not.toContain("Theme: default");
@@ -162,7 +165,7 @@ describe("composeTheme", () => {
   });
 });
 
-describe("every theme Adire ships", () => {
+describe("every theme Adire UI ships", () => {
   /* Each theme's header names its preset; the preset writes the theme back exactly. */
   const dir = join(root, "src", "css", "themes");
   const themes = readdirSync(dir).filter((file) => file.endsWith(".css"));

@@ -4,9 +4,9 @@
   "title": "Usage meter",
   "description": "Shows how much of a quota is used: a labeled bar with the amounts beside it that turns amber and then red as it fills. It renders a meter rather than a progress bar, and reads the amounts to screen readers. The thresholds can be set or turned off, and an amount over the limit is shown in words.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/number",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/number",
+    "@adire-ui/scales"
   ],
   "files": [
     {

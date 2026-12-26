@@ -12,7 +12,7 @@ The component, prop or behavior, in a sentence or two.
 
 ## Why you need it
 
-What you're building, and what Adire can't do for it today.
+What you're building, and what Adire UI can't do for it today.
 
 ## How it could work
 

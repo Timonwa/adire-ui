@@ -4,8 +4,8 @@
   "title": "Breadcrumbs — Storybook story",
   "description": "Optional: the Breadcrumbs story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/breadcrumbs",
-    "@adire/scales"
+    "@adire-ui/breadcrumbs",
+    "@adire-ui/scales"
   ],
   "files": [
     {

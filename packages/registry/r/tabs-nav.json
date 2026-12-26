@@ -4,9 +4,9 @@
   "title": "Tabs navigation",
   "description": "A row of links that looks like tabs, for sections that are each their own page. It renders a nav landmark with the current page's link marked aria-current=\"page\", and needs no \"use client\", so it can sit in a server-rendered layout.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/link",
-    "@adire/tabs-shared"
+    "@adire-ui/cn",
+    "@adire-ui/link",
+    "@adire-ui/tabs-shared"
   ],
   "files": [
     {

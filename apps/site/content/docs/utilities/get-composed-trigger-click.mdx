@@ -8,12 +8,12 @@ description: "Joins a trigger's own onClick with the click that opens an overlay
 `getComposedTriggerClick` ships in the `overlay-shared` item. [Popover](/docs/components/popover), [Tooltip](/docs/components/tooltip) and [Menu](/docs/components/menu) install it for you. To add it on its own, run:
 
 ```bash
-npx adire add overlay-shared
+npx adire-ui add overlay-shared
 ```
 
 ## Usage
 
-Import the helper from the `components` folder in your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+Import the helper from the `components` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
 import { getComposedTriggerClick } from "@/ui/components/overlay-shared";

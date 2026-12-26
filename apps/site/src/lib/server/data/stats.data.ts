@@ -12,7 +12,7 @@ export interface LibraryStats {
   playTests: number;
 }
 
-/** Adire's components, and the test counts the registry's build writes (r/storybook.json), for the landing page. */
+/** Adire UI's components, and the test counts the registry's build writes (r/storybook.json), for the landing page. */
 export function getLibraryStats(): LibraryStats {
   const components = listComponentPages();
   return {

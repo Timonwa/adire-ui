@@ -7,7 +7,7 @@ import { Stage } from "../Stage";
 import { usePreviewFrame, useReportToPage } from "../use-preview-frame";
 import { toastTitle } from "./landing-demo.data";
 
-/** Adire's Toaster, fed from this demo alone, in the corner of its own frame; toasts leave on their own and wait while hovered. */
+/** Adire UI's Toaster, fed from this demo alone, in the corner of its own frame; toasts leave on their own and wait while hovered. */
 export function ToastDemo() {
   usePreviewFrame();
   const [toasts, setToasts] = useState<Toast[]>([]);

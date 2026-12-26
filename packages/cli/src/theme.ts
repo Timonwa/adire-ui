@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { findConfigRoot } from "./add.js";
-import { type AdireConfig, hashContent, readConfig } from "./config.js";
+import { type AdireUiConfig, hashContent, readConfig } from "./config.js";
 import { applyWrites, configChange, describePlan } from "./init.js";
 import type { FileChange } from "./install.js";
 import { rewriteImports, targetFor } from "./install.js";
@@ -46,11 +46,11 @@ async function switchTheme(options: ThemeOptions, io: Io): Promise<number> {
   const config = root ? readConfig(root) : null;
   if (!root || !config) {
     throw new ThemeError(
-      "Adire isn't set up here yet. Run npx adire init first.",
+      "Adire UI isn't set up here yet. Run npx adire-ui init first.",
     );
   }
   const registry = await chooseRegistry(
-    options.registry ?? process.env.ADIRE_REGISTRY ?? config.registry,
+    options.registry ?? process.env.ADIRE_UI_REGISTRY ?? config.registry,
     options.cwd,
     (message) => io.log(message),
   );
@@ -77,7 +77,7 @@ async function switchTheme(options: ThemeOptions, io: Io): Promise<number> {
       [
         `Installed: ${installed.map((theme) => (theme === config.theme ? `${theme} (active)` : theme)).join(", ") || "none"}`,
         ...(more.length > 0 ? [`Not installed: ${more.join(", ")}`] : []),
-        "Switch with: npx adire theme <name>",
+        "Switch with: npx adire-ui theme <name>",
       ].join("\n"),
     );
     return 0;
@@ -92,11 +92,11 @@ async function switchTheme(options: ThemeOptions, io: Io): Promise<number> {
   const stylesPath = join(root, config.css, "index.css");
   if (!existsSync(stylesPath)) {
     throw new ThemeError(
-      `${stylesPath} is missing. Run npx adire init to set Adire up again.`,
+      `${stylesPath} is missing. Run npx adire-ui init to set Adire UI up again.`,
     );
   }
   const writes: FileChange[] = [];
-  const updated: AdireConfig = {
+  const updated: AdireUiConfig = {
     ...config,
     theme: name,
     installed: { ...config.installed },
@@ -130,7 +130,7 @@ async function switchTheme(options: ThemeOptions, io: Io): Promise<number> {
   }
   if (switched !== styles)
     writes.push({ path: stylesPath, content: switched, before: styles });
-  /* The theme line is Adire's to change, so an unedited index.css stays unedited after it. */
+  /* The theme line is Adire UI's to change, so an unedited index.css stays unedited after it. */
   const css = updated.installed.css;
   const stylesTarget = posix.join(config.css, "index.css");
   if (css?.files[stylesTarget] === hashContent(styles)) {

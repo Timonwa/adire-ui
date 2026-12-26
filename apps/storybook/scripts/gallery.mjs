@@ -115,8 +115,8 @@ server.close();
 
 writeFileSync(
   join(out, "index.html"),
-  `<!doctype html><meta charset="utf-8"><title>Adire story gallery</title>
+  `<!doctype html><meta charset="utf-8"><title>Adire UI story gallery</title>
 <style>body{font:14px system-ui;margin:24px}nav a{margin-inline-end:12px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px}figure{margin:0;border:1px solid #ccc;padding:8px}img{width:100%}figcaption{margin-top:6px}</style>
-<h1>Adire story gallery</h1><nav>${passes.map((name) => `<a href="#${name}">${name}</a>`).join("")}</nav>${sections.join("")}`,
+<h1>Adire UI story gallery</h1><nav>${passes.map((name) => `<a href="#${name}">${name}</a>`).join("")}</nav>${sections.join("")}`,
 );
 console.log(`Open ${join(out, "index.html")}`);

@@ -4,8 +4,8 @@
   "title": "Dual toggle — Storybook story",
   "description": "Optional: the DualToggle story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/dual-toggle",
-    "@adire/scales"
+    "@adire-ui/dual-toggle",
+    "@adire-ui/scales"
   ],
   "files": [
     {

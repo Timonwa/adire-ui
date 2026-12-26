@@ -17,11 +17,11 @@ import {
   REGISTRY_DIR,
 } from "@/lib/server/data/registry.data";
 
-/* Adire's source, read with the site's own tsconfig, whose paths point Adire's imports at it. */
+/* Adire UI's source, read with the site's own tsconfig, whose paths point Adire UI's imports at it. */
 const SITE_DIR = process.cwd();
 /* TypeScript reports file names with forward slashes on every platform. */
 const toPosixDir = (path: string) => `${path.split(sep).join("/")}/`;
-const ADIRE_SOURCE = toPosixDir(join(REGISTRY_DIR, "src"));
+const ADIRE_UI_SOURCE = toPosixDir(join(REGISTRY_DIR, "src"));
 
 /* One program over the whole registry, built once per build process and shared by every page. */
 let program: ts.Program | null = null;
@@ -72,10 +72,10 @@ function docOf(symbol: ts.Symbol, checker: ts.TypeChecker): string {
     .trim();
 }
 
-/* Props declared in Adire's source; the native element's attributes are summed up in one line instead. */
-function isAdireDeclaration(declaration: ts.Declaration): boolean {
+/* Props declared in Adire UI's source; the native element's attributes are summed up in one line instead. */
+function isAdireUiDeclaration(declaration: ts.Declaration): boolean {
   const fileName = declaration.getSourceFile().fileName;
-  return fileName.startsWith(ADIRE_SOURCE);
+  return fileName.startsWith(ADIRE_UI_SOURCE);
 }
 
 /** The defaults a component destructures its props with, as written in the source. */
@@ -185,9 +185,9 @@ function isAbsentInBranch(symbol: ts.Symbol, checker: ts.TypeChecker): boolean {
 }
 
 function typeText(symbol: ts.Symbol, checker: ts.TypeChecker): string {
-  /* Adire's own declaration first: `href: string` on the link, not the anchor's optional one. */
+  /* Adire UI's own declaration first: `href: string` on the link, not the anchor's optional one. */
   const declaration =
-    symbol.declarations?.find(isAdireDeclaration) ?? symbol.declarations?.[0];
+    symbol.declarations?.find(isAdireUiDeclaration) ?? symbol.declarations?.[0];
   if (
     declaration &&
     (ts.isPropertySignature(declaration) ||
@@ -234,7 +234,7 @@ export function getProps(
 }
 
 /**
- * Whether a component's props type takes props Adire doesn't declare itself, such as an
+ * Whether a component's props type takes props Adire UI doesn't declare itself, such as an
  * element's attributes or `ref`; false for one like ThemeScript, whose table is all it takes.
  */
 export function takesOtherProps(entry: ComponentEntry): boolean {
@@ -254,7 +254,9 @@ export function takesOtherProps(entry: ComponentEntry): boolean {
   return branches.some((branch) =>
     checker
       .getPropertiesOfType(branch)
-      .some((symbol) => !(symbol.declarations ?? []).some(isAdireDeclaration)),
+      .some(
+        (symbol) => !(symbol.declarations ?? []).some(isAdireUiDeclaration),
+      ),
   );
 }
 
@@ -273,7 +275,7 @@ function readProps(
     for (const symbol of checker.getPropertiesOfType(branch)) {
       if (props.has(symbol.name) || isAbsentInBranch(symbol, checker)) continue;
       const declarations = symbol.declarations ?? [];
-      if (!declarations.some(isAdireDeclaration)) continue;
+      if (!declarations.some(isAdireUiDeclaration)) continue;
       /* Required only when every shape needs it: `href` is the link's, not the button's. */
       const isRequired = branches.every((candidate) => {
         const found = checker.getPropertyOfType(candidate, symbol.name);
@@ -406,11 +408,11 @@ function literalUnion(type: ts.Type, checker: ts.TypeChecker): string | null {
   return type.types.map((member) => checker.typeToString(member)).join(" | ");
 }
 
-/* An object type's fields that Adire declares, so a native element's attributes stay out. */
+/* An object type's fields that Adire UI declares, so a native element's attributes stay out. */
 function membersOf(type: ts.Type, checker: ts.TypeChecker): ExportMember[] {
   return checker
     .getPropertiesOfType(type)
-    .filter((member) => (member.declarations ?? []).some(isAdireDeclaration))
+    .filter((member) => (member.declarations ?? []).some(isAdireUiDeclaration))
     .map((member) => ({
       name: member.name,
       type: typeText(member, checker),

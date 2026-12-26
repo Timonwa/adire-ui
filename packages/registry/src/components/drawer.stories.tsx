@@ -24,7 +24,7 @@ function Details() {
         ["Swatches", "12"],
         ["Published", "4 March 2026"],
         ["Lowest contrast", "4.8:1"],
-        ["Registry path", "@adire/indigo-wax"],
+        ["Registry path", "@adire-ui/indigo-wax"],
       ].map(([term, value]) => (
         <div key={term} className="col-span-2 grid grid-cols-subgrid">
           <dt className="text-muted">{term}</dt>
@@ -45,7 +45,7 @@ function Fields() {
       <Input label="Published after" placeholder="2026-01-01" />
       <Input label="Swatches" placeholder="12" />
       <Input label="Contrast at least" placeholder="4.5" />
-      <Input label="Registry path" placeholder="@adire/indigo-wax" />
+      <Input label="Registry path" placeholder="@adire-ui/indigo-wax" />
     </div>
   );
 }

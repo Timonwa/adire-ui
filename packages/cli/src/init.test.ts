@@ -38,7 +38,7 @@ const fresh = (prefix: string) => mkdtempSync(join(tmpdir(), prefix));
 
 /** A small registry built the way the real one is: styles, three themes with the default, a component and a helper. */
 function makeRegistry(): string {
-  const root = write(fresh("adire-registry-"), {
+  const root = write(fresh("adire-ui-registry-"), {
     "src/css/index.css": `/* The active theme */\n@import "./themes/sand.css";\n@import "./base.css";\n`,
     "src/css/base.css": "body {}\n",
     "src/css/themes/default.css": ":root { --accent: cyan; }\n",
@@ -49,7 +49,7 @@ function makeRegistry(): string {
     "src/base/theme-script.tsx": "export const ThemeScript = () => null;\n",
     "package.json": JSON.stringify({ version: "0.3.0" }),
     "registry.json": JSON.stringify({
-      name: "adire",
+      name: "adire-ui",
       items: [
         {
           name: "css",
@@ -66,7 +66,7 @@ function makeRegistry(): string {
           type: "registry:item",
           title: theme,
           description: `The ${theme} theme.`,
-          registryDependencies: ["@adire/css"],
+          registryDependencies: ["@adire-ui/css"],
           files: [
             {
               path: `src/css/themes/${theme}.css`,
@@ -94,7 +94,7 @@ function makeRegistry(): string {
           type: "registry:ui",
           title: "Button",
           description: "A button.",
-          registryDependencies: ["@adire/cn"],
+          registryDependencies: ["@adire-ui/cn"],
           files: [{ path: "src/base/button.tsx", type: "registry:ui" }],
         },
       ],
@@ -124,7 +124,7 @@ function makeIo(answers: { select?: number; confirm?: boolean } = {}) {
 }
 
 const nextApp = (extra: Record<string, string> = {}) =>
-  write(fresh("adire-app-"), {
+  write(fresh("adire-ui-app-"), {
     "package.json": JSON.stringify({
       dependencies: { next: "16", react: "19", tailwindcss: "^4" },
       packageManager: "npm@11.0.0",
@@ -139,7 +139,7 @@ const read = (root: string, path: string) =>
   readFileSync(join(root, path), "utf8");
 
 describe("runInit", () => {
-  it("sets up a single app: stylesheets beside the app's, the import after Tailwind, and adire.json", async () => {
+  it("sets up a single app: stylesheets beside the app's, the import after Tailwind CSS, and adire-ui.json", async () => {
     const app = nextApp();
     const { io } = makeIo();
     expect(
@@ -147,12 +147,12 @@ describe("runInit", () => {
     ).toBe(0);
 
     expect(read(app, "src/app/globals.css")).toBe(
-      `@import "tailwindcss";\n@import "./adire/index.css";\n@import "./overrides.css";\n`,
+      `@import "tailwindcss";\n@import "./adire-ui/index.css";\n@import "./overrides.css";\n`,
     );
-    expect(read(app, "src/app/adire/index.css")).toContain(
+    expect(read(app, "src/app/adire-ui/index.css")).toContain(
       `@import "./themes/river.css";`,
     );
-    expect(read(app, "src/app/adire/themes/river.css")).toContain("teal");
+    expect(read(app, "src/app/adire-ui/themes/river.css")).toContain("teal");
     expect(read(app, "src/ui/base/theme-script.tsx")).toContain("ThemeScript");
     expect(read(app, "src/app/layout.tsx")).toBe(
       `import "./globals.css";\nimport { ThemeScript } from "@/ui/base/theme-script";\n\nexport default function RootLayout({ children }) {\n  return (\n    <html suppressHydrationWarning lang="en">\n      <head>\n        <ThemeScript />\n      </head>\n      <body>{children}</body>\n    </html>\n  );\n}\n`,
@@ -160,7 +160,7 @@ describe("runInit", () => {
     expect(readConfig(app)).toEqual({
       theme: "river",
       stylesheet: "src/app/globals.css",
-      css: "src/app/adire",
+      css: "src/app/adire-ui",
       ui: { dir: "src/ui", import: "@/ui" },
       lib: { dir: "src/lib", import: "@/lib" },
       registry,
@@ -181,13 +181,13 @@ describe("runInit", () => {
     const again = makeIo();
     expect(await runInit({ cwd: app, registry, yes: true }, again.io)).toBe(0);
     expect(again.logs).toEqual([
-      "Adire is already set up here; nothing to change.",
+      "Adire UI is already set up here; nothing to change.",
     ]);
 
     const dry = nextApp();
     await runInit({ cwd: dry, registry, dryRun: true }, makeIo().io);
     expect(readConfig(dry)).toBeNull();
-    expect(read(dry, "src/app/globals.css")).not.toContain("adire");
+    expect(read(dry, "src/app/globals.css")).not.toContain("adire-ui");
   });
 
   it("writes nothing when the user says no", async () => {
@@ -203,17 +203,23 @@ describe("runInit", () => {
     expect(await runInit({ cwd: app, registry, yes: true }, io)).toBe(0);
     expect(questions).toEqual([]);
     expect(readConfig(app)?.theme).toBe("default");
-    expect(read(app, "src/app/adire/themes/default.css")).toContain("cyan");
-    expect(existsSync(join(app, "src/app/adire/themes/river.css"))).toBe(false);
+    expect(read(app, "src/app/adire-ui/themes/default.css")).toContain("cyan");
+    expect(existsSync(join(app, "src/app/adire-ui/themes/river.css"))).toBe(
+      false,
+    );
   });
 
-  it("adds Adire's MCP server for the AI tools the project uses, and suggests it otherwise", async () => {
+  it("adds Adire UI's MCP server for the AI tools the project uses, and suggests it otherwise", async () => {
     const app = nextApp({ ".vscode/settings.json": "{}" });
     const { io, logs } = makeIo();
     expect(await runInit({ cwd: app, registry, yes: true }, io)).toBe(0);
     expect(JSON.parse(read(app, ".vscode/mcp.json"))).toEqual({
       servers: {
-        adire: { type: "stdio", command: "npx", args: ["-y", "adire", "mcp"] },
+        "adire-ui": {
+          type: "stdio",
+          command: "npx",
+          args: ["-y", "adire-ui", "mcp"],
+        },
       },
     });
     expect(logs.at(-1)).toContain("MCP server is set up for VS Code");
@@ -222,7 +228,7 @@ describe("runInit", () => {
     const quiet = makeIo();
     await runInit({ cwd: plain, registry, yes: true }, quiet.io);
     expect(existsSync(join(plain, ".mcp.json"))).toBe(false);
-    expect(quiet.logs.at(-1)).toContain("npx -y adire mcp");
+    expect(quiet.logs.at(-1)).toContain("npx -y adire-ui mcp");
   });
 
   it("rejects a theme that doesn't exist", async () => {
@@ -235,7 +241,7 @@ describe("runInit", () => {
     expect(readConfig(app)).toBeNull();
   });
 
-  it("stops with a reason when the project can't take Adire yet", async () => {
+  it("stops with a reason when the project can't take Adire UI yet", async () => {
     const cases: [Record<string, string>, string][] = [
       [
         { "package.json": JSON.stringify({ dependencies: { vite: "8" } }) },
@@ -252,14 +258,14 @@ describe("runInit", () => {
     ];
     for (const [files, reason] of cases) {
       const { io, logs } = makeIo();
-      const dir = write(fresh("adire-app-"), files);
+      const dir = write(fresh("adire-ui-app-"), files);
       expect(await runInit({ cwd: dir, registry, yes: true }, io)).toBe(1);
       expect(logs.join("\n")).toContain(reason);
     }
   });
 
   it("puts everything in the shared UI package of a monorepo, and lets apps import it", async () => {
-    const root = write(fresh("adire-mono-"), {
+    const root = write(fresh("adire-ui-mono-"), {
       "package.json": JSON.stringify({
         workspaces: ["apps/*", "packages/*"],
         packageManager: "npm@11",
@@ -289,14 +295,14 @@ describe("runInit", () => {
     const ui = join(root, "packages/ui");
     expect(readConfig(ui)).toMatchObject({
       stylesheet: "src/styles/globals.css",
-      css: "src/styles/adire",
+      css: "src/styles/adire-ui",
       ui: { dir: "src", import: "@acme/ui" },
       lib: { dir: "src/lib", import: "@acme/ui/lib" },
     });
     expect(readConfig(join(root, "apps/web"))).toBeNull();
     /* The app builds this stylesheet but only scans its own folder, hence the @source. */
     expect(read(ui, "src/styles/globals.css")).toBe(
-      `@import "tailwindcss";\n@import "./adire/index.css";\n@source "..";\n`,
+      `@import "tailwindcss";\n@import "./adire-ui/index.css";\n@source "..";\n`,
     );
     expect(JSON.parse(read(ui, "package.json")).exports).toEqual({
       "./globals.css": "./src/styles/globals.css",
@@ -311,7 +317,7 @@ describe("planInstall", () => {
   const config = {
     theme: "sand",
     stylesheet: "src/app/globals.css",
-    css: "src/app/adire",
+    css: "src/app/adire-ui",
     ui: { dir: "src/ui", import: "@/ui" },
     lib: { dir: "src/lib", import: "@/lib" },
     installed: {},
@@ -326,12 +332,12 @@ describe("planInstall", () => {
     );
     expect(targetFor("src/lib/cn.ts", config)).toBe("src/lib/utils/cn.ts");
     expect(targetFor("src/css/themes/river.css", config)).toBe(
-      "src/app/adire/themes/river.css",
+      "src/app/adire-ui/themes/river.css",
     );
     expect(targetFor("registry/scripts/check.mjs", config)).toBeNull();
   });
 
-  it("rewrites only Adire's import paths", () => {
+  it("rewrites only Adire UI's import paths", () => {
     const monorepo = {
       ...config,
       ui: { dir: "src", import: "@acme/ui" },
@@ -461,7 +467,7 @@ describe("runAdd", () => {
       kept.io,
     );
     expect(read(app, "src/ui/base/button.tsx")).toBe("mine\n");
-    expect(kept.logs.join("\n")).toContain("npx adire update brings them");
+    expect(kept.logs.join("\n")).toContain("npx adire-ui update brings them");
 
     await runAdd(
       {
@@ -485,10 +491,10 @@ describe("runAdd", () => {
         makeIo().io,
       ),
     ).toBe(0);
-    expect(read(app, "src/app/adire/themes/river.css")).toBe(
+    expect(read(app, "src/app/adire-ui/themes/river.css")).toBe(
       ":root { --accent: teal; }\n",
     );
-    expect(read(app, "src/app/adire/index.css")).toContain(
+    expect(read(app, "src/app/adire-ui/index.css")).toContain(
       `@import "./themes/sand.css";`,
     );
     expect(readConfig(app)).toMatchObject({
@@ -506,7 +512,7 @@ describe("runAdd", () => {
       ),
     ).toBe(1);
     expect(bare.logs).toEqual([
-      "Adire isn't set up here yet. Run npx adire init first.",
+      "Adire UI isn't set up here yet. Run npx adire-ui init first.",
     ]);
 
     const missing = makeIo();
@@ -530,7 +536,7 @@ describe("runTheme", () => {
     return app;
   };
   const themeLine = (app: string) =>
-    read(app, "src/app/adire/index.css").match(/themes\/[a-z-]+\.css/)?.[0];
+    read(app, "src/app/adire-ui/index.css").match(/themes\/[a-z-]+\.css/)?.[0];
 
   it("installs the theme's file, changes the one line in styles.css and records the choice", async () => {
     const app = await setUp();
@@ -539,7 +545,7 @@ describe("runTheme", () => {
       await runTheme({ cwd: app, registry, name: "river", yes: true }, io),
     ).toBe(0);
     expect(themeLine(app)).toBe("themes/river.css");
-    expect(read(app, "src/app/adire/themes/river.css")).toContain("teal");
+    expect(read(app, "src/app/adire-ui/themes/river.css")).toContain("teal");
     expect(readConfig(app)).toMatchObject({
       theme: "river",
       installed: { "theme-river": at("0.3.0") },
@@ -553,11 +559,14 @@ describe("runTheme", () => {
 
   it("switches to a theme the project made itself, and lists it", async () => {
     const app = await setUp();
-    writeFileSync(join(app, "src/app/adire/themes/indigo.css"), ":root {}\n");
+    writeFileSync(
+      join(app, "src/app/adire-ui/themes/indigo.css"),
+      ":root {}\n",
+    );
     const list = makeIo();
     await runTheme({ cwd: app, registry }, list.io);
     expect(list.logs[0]).toBe(
-      "Installed: sand (active), indigo\nNot installed: default, river\nSwitch with: npx adire theme <name>",
+      "Installed: sand (active), indigo\nNot installed: default, river\nSwitch with: npx adire-ui theme <name>",
     );
     await runTheme(
       { cwd: app, registry, name: "indigo", yes: true },
@@ -605,7 +614,7 @@ describe("runList and runDiff", () => {
     const list = makeIo();
     expect(await runList({ cwd: app, registry }, list.io)).toBe(0);
     expect(list.logs[0]?.split("\n")).toEqual([
-      "button        0.3.0  differs from Adire's (adire diff button)",
+      "button        0.3.0  differs from Adire UI's (adire-ui diff button)",
       "cn            0.3.0  up to date",
       "css           0.3.0  up to date",
       "theme-sand    0.3.0  up to date",
@@ -617,7 +626,7 @@ describe("runList and runDiff", () => {
     expect(diff.logs).toEqual([
       [
         "--- src/ui/base/button.tsx (yours)",
-        "+++ src/ui/base/button.tsx (Adire's)",
+        "+++ src/ui/base/button.tsx (Adire UI's)",
         "@@ -1,4 +1,4 @@",
         " /* kept */",
         ' import { cn } from "@/lib/utils/cn";',
@@ -628,14 +637,16 @@ describe("runList and runDiff", () => {
     ]);
     const clean = makeIo();
     await runDiff({ cwd: app, registry, items: ["cn"] }, clean.io);
-    expect(clean.logs).toEqual(["No differences: your files match Adire's."]);
+    expect(clean.logs).toEqual([
+      "No differences: your files match Adire UI's.",
+    ]);
   });
 
   it("says when a newer release exists", async () => {
     const app = await setUp();
-    const config = JSON.parse(read(app, "adire.json"));
+    const config = JSON.parse(read(app, "adire-ui.json"));
     config.installed.button.version = "0.2.0";
-    writeFileSync(join(app, "adire.json"), JSON.stringify(config));
+    writeFileSync(join(app, "adire-ui.json"), JSON.stringify(config));
     const { io, logs } = makeIo();
     await runList({ cwd: app, registry }, io);
     expect(logs[0]).toContain("button        0.2.0  0.3.0 available");
@@ -648,7 +659,7 @@ describe("unifiedDiff", () => {
     const latest = local.replace("line 10", "line ten");
     expect(unifiedDiff("a.ts", local, latest).split("\n")).toEqual([
       "--- a.ts (yours)",
-      "+++ a.ts (Adire's)",
+      "+++ a.ts (Adire UI's)",
       "@@ -8,7 +8,7 @@",
       " line 7",
       " line 8",
@@ -690,7 +701,7 @@ describe("runRemove", () => {
     expect(logs.at(-1)).toBe("Removed button.");
   });
 
-  it("refuses an item another installed item still needs, and Adire's own setup", async () => {
+  it("refuses an item another installed item still needs, and Adire UI's own setup", async () => {
     const app = await setUp();
     const needed = makeIo();
     expect(
@@ -720,7 +731,7 @@ describe("runRemove", () => {
         setup.io,
       ),
     ).toBe(1);
-    expect(setup.logs[0]).toContain("part of Adire's setup");
+    expect(setup.logs[0]).toContain("part of Adire UI's setup");
   });
 
   it("asks before deleting a file you edited, and keeps it when you say no", async () => {
@@ -773,23 +784,24 @@ describe("runInit --preset", () => {
         io,
       ),
     ).toBe(0);
-    const theme = read(app, "src/app/adire/themes/dye-house.css");
+    const theme = read(app, "src/app/adire-ui/themes/dye-house.css");
     expect(theme).toContain(`(preset ${code})`);
     expect(theme).toContain("==== Style: Compact");
-    expect(read(app, "src/app/adire/index.css")).toContain(
+    expect(read(app, "src/app/adire-ui/index.css")).toContain(
       `@import "./themes/dye-house.css";`,
     );
     expect(readConfig(app)?.theme).toBe("dye-house");
     /* No ready-made theme file comes with it. */
-    expect(existsSync(join(app, "src/app/adire/themes/default.css"))).toBe(
+    expect(existsSync(join(app, "src/app/adire-ui/themes/default.css"))).toBe(
       false,
     );
     const required = JSON.parse(
-      read(app, "src/app/adire/theme-variables.json"),
+      read(app, "src/app/adire-ui/theme-variables.json"),
     ) as string[];
     expect(findThemeProblems(theme, required)).toEqual([]);
     expect(
-      checkContrast(join(app, "src/app/adire/themes/dye-house.css")).failures,
+      checkContrast(join(app, "src/app/adire-ui/themes/dye-house.css"))
+        .failures,
     ).toEqual([]);
   });
 
@@ -812,7 +824,7 @@ describe("runInit --preset", () => {
     ).toBe(1);
     expect(logs.join("\n")).toContain("That preset code doesn't work");
 
-    write(app, { "src/app/adire/themes/custom.css": "/* mine */\n" });
+    write(app, { "src/app/adire-ui/themes/custom.css": "/* mine */\n" });
     const second = makeIo();
     expect(
       await runInit(
@@ -821,7 +833,9 @@ describe("runInit --preset", () => {
       ),
     ).toBe(1);
     expect(second.logs.join("\n")).toContain("already exists");
-    expect(read(app, "src/app/adire/themes/custom.css")).toBe("/* mine */\n");
+    expect(read(app, "src/app/adire-ui/themes/custom.css")).toBe(
+      "/* mine */\n",
+    );
     /* Negative check: --overwrite replaces it. */
     expect(
       await runInit(
@@ -829,7 +843,7 @@ describe("runInit --preset", () => {
         makeIo().io,
       ),
     ).toBe(0);
-    expect(read(app, "src/app/adire/themes/custom.css")).toContain(
+    expect(read(app, "src/app/adire-ui/themes/custom.css")).toContain(
       "==== Style: Compact",
     );
   });
@@ -848,7 +862,7 @@ describe("runInit --preset", () => {
         makeIo().io,
       ),
     ).toBe(0);
-    const path = "src/app/adire/themes/dye-house.css";
+    const path = "src/app/adire-ui/themes/dye-house.css";
     const first = read(app, path);
     const fonts = (css: string) => css.match(/--font-sans:[^;]+;/)?.[0];
     const other = encodePreset({
@@ -872,13 +886,15 @@ describe("runInit --preset", () => {
     expect(second).toContain("==== Style: Compact");
     expect(fonts(second)).toBe(fonts(first));
     expect(second).toContain(`(preset ${code})`);
-    expect(existsSync(join(app, "src/app/adire/themes/custom.css"))).toBe(
+    expect(existsSync(join(app, "src/app/adire-ui/themes/custom.css"))).toBe(
       false,
     );
     expect(
       findThemeProblems(
         second,
-        JSON.parse(read(app, "src/app/adire/theme-variables.json")) as string[],
+        JSON.parse(
+          read(app, "src/app/adire-ui/theme-variables.json"),
+        ) as string[],
       ),
     ).toEqual([]);
     expect(checkContrast(join(app, path)).failures).toEqual([]);
@@ -909,7 +925,7 @@ describe("runInit --preset", () => {
         makeIo().io,
       ),
     ).toBe(0);
-    const theme = read(app, "src/app/adire/themes/custom.css");
+    const theme = read(app, "src/app/adire-ui/themes/custom.css");
     expect(theme).toContain(`(preset ${code})`);
     /* The style is the default theme's, since --only left it out. */
     expect(theme).toContain("==== Style: Soft");
@@ -933,6 +949,6 @@ describe("runInit --preset", () => {
     const output = logs.join("\n");
     expect(output).toContain("--only goes with --preset");
     expect(output).toContain("not colours");
-    expect(existsSync(join(app, "adire.json"))).toBe(false);
+    expect(existsSync(join(app, "adire-ui.json"))).toBe(false);
   });
 });

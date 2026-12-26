@@ -4,8 +4,8 @@
   "title": "Toast — Storybook story",
   "description": "Optional: the Toast story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/button",
-    "@adire/toast"
+    "@adire-ui/button",
+    "@adire-ui/toast"
   ],
   "files": [
     {

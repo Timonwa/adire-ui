@@ -4,8 +4,8 @@
   "title": "Radio",
   "description": "Native radios in a RadioGroup, a fieldset whose legend names the set. The group gives every radio its name, tone and size, and controls the selection with `value` and `onValueChange`.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/scales"
   ],
   "files": [
     {

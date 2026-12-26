@@ -1,9 +1,9 @@
 ---
 title: "Server components"
-description: "Render Adire's components from React Server Components, and know which props need a client file of your own, such as handlers and state."
+description: "Render Adire UI's components from React Server Components, and know which props need a client file of your own, such as handlers and state."
 ---
 
-A server page can render every Adire component in a framework with React Server Components, such as the Next.js App Router. The limit is on props: a server page can't pass a function to a component that runs on the client. Put the parts that need functions or state in client files of your own, and keep the rest of the page on the server.
+A server page can render every Adire UI component in a framework with React Server Components, such as the Next.js App Router. The limit is on props: a server page can't pass a function to a component that runs on the client. Put the parts that need functions or state in client files of your own, and keep the rest of the page on the server.
 
 In an app without React Server Components, such as a Vite app, `"use client"` has no effect, and nothing on this page applies.
 
@@ -168,6 +168,6 @@ export function Providers({ children }: { children: ReactNode }) {
 
 ## Next steps
 
-- [Connect your router](/docs/guides/connect-your-router) sets the link every Adire link renders through.
+- [Connect your router](/docs/guides/connect-your-router) sets the link every Adire UI link renders through.
 - [ThemeScript](/docs/theme-modes/theme-script) covers setting the mode before the first paint in a server-rendered app.
 - [Show records in a table](/docs/guides/tables) builds a full table from your API.
