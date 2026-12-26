@@ -159,7 +159,7 @@ In a single app, it fills in what a fresh starter lacks:
 - React's integration in an Astro project.
 - An `@/*` alias in `tsconfig.json` when there is none, and the setting that makes Vite read it.
 
-The dark-mode script goes where it runs before the first paint. In an app rendered on the server, such as a React Router or TanStack Start app, `init` adds `<ThemeScript />` to the root layout's `<head>`. In an app rendered only in the browser, such as a Vite app, it copies `adire-ui-mode.js` into `public/` and loads it from `index.html`. Anything `init` can't edit safely, it lists at the end under "Left for you to do".
+The dark-mode script goes where it runs before the first paint. In an app rendered on the server, such as a React Router or TanStack Start app, `init` adds `<ThemeScript />` to the root layout's `<head>`. In an app rendered only in the browser, such as a Vite app, or a setup `init` doesn't recognize, it copies `adire-ui-mode.js` into `public/` and loads it from `index.html` when the app has one. Anything `init` can't edit safely, it lists at the end under "Left for you to do".
 
 `init` stops when it can't find or add React, Tailwind CSS v4 or an import alias, and says which is missing.
 
