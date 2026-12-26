@@ -18,7 +18,7 @@ import {
   detectProject,
   detectSourceAlias,
 } from "./detect.js";
-import { isClientOnly, planDarkMode } from "./dark-mode.js";
+import { planDarkMode, usesModeScriptFile } from "./dark-mode.js";
 import { planMcpConfig } from "./mcp-config.js";
 import { PendingFiles, planSetup } from "./setup.js";
 import { type FileChange, type InstallPlan, planInstall } from "./install.js";
@@ -141,7 +141,7 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     project.workspace?.role === "ui" || project.workspace?.role === "root"
       ? null
       : project.dir;
-  const modeItem = isClientOnly(project.framework)
+  const modeItem = usesModeScriptFile(project.framework)
     ? "theme-mode-script"
     : "theme-script";
   const items = await resolveItems(registry, [

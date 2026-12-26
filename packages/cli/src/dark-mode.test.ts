@@ -88,6 +88,7 @@ describe("addToHead", () => {
 });
 
 describe("planDarkMode", () => {
+  const SCRIPT = "/* mode */\n(function(){})()\n";
   const app = (files: Record<string, string>) => {
     const root = mkdtempSync(join(tmpdir(), "adire-ui-dark-"));
     for (const [path, content] of Object.entries(files)) {
@@ -128,6 +129,30 @@ describe("planDarkMode", () => {
         null,
       ).manual,
     ).toContain("<ThemeScript />");
-    expect(planDarkMode(app({}), "unknown", IMPORT, null).writes).toEqual([]);
+  });
+
+  it("gives a setup it doesn't recognize the script file, and a step to load it when there's no index.html", () => {
+    const root = app({});
+    const plan = planDarkMode(root, "unknown", IMPORT, SCRIPT);
+    expect(
+      plan.writes.map((write) => toPosix(write.path.slice(root.length + 1))),
+    ).toEqual(["public/adire-ui-mode.js"]);
+    expect(plan.manual).toContain(`<script src="/adire-ui-mode.js"></script>`);
+    expect(plan.manual).not.toContain("ThemeScript");
+  });
+
+  it("writes the script file for a client-only app whose page it can't edit, such as one with no index.html", () => {
+    const root = app({});
+    const plan = planDarkMode(root, "vite", IMPORT, SCRIPT);
+    expect(
+      plan.writes.map((write) => toPosix(write.path.slice(root.length + 1))),
+    ).toEqual(["public/adire-ui-mode.js"]);
+    expect(plan.manual).toContain("<head>");
+  });
+
+  it("keeps ThemeScript, and no script file, for a server-rendered framework", () => {
+    const plan = planDarkMode(app({}), "next", IMPORT, SCRIPT);
+    expect(plan.writes).toEqual([]);
+    expect(plan.manual).toContain("<ThemeScript />");
   });
 });
