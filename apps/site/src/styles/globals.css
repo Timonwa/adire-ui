@@ -32,9 +32,19 @@
 }
 
 /* Browsers break after a hyphen, which splits a token like --danger-soft into two
-   that read as different names; the site's inline code is short enough to stay whole. */
+   that read as different names, so inline code stays whole. Code of several words
+   (rehypeWrappingInlineCode marks it) wraps between words instead, each line drawn as
+   its own pill. */
 @layer base {
   :not(pre) > code {
+    white-space: nowrap;
+  }
+  :not(pre) > code.wraps {
+    white-space: normal;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  :not(pre) > code.wraps > span {
     white-space: nowrap;
   }
 }

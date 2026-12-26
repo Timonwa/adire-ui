@@ -1,7 +1,12 @@
 import { createProcessor } from "@mdx-js/mdx";
 import { describe, expect, it } from "vitest";
 import { exampleId } from "../../../../scripts/example-id.mjs";
-import { remarkPreviewFences, type MdastNode } from "./mdx.utils";
+import {
+  rehypeWrappingInlineCode,
+  remarkPreviewFences,
+  type HastNode,
+  type MdastNode,
+} from "./mdx.utils";
 
 const BLOCK =
   'import { Button } from "@/ui/base/button";\n\nexport default function Demo() {\n  return <Button>Dye</Button>;\n}';
@@ -63,6 +68,42 @@ describe("remarkPreviewFences", () => {
       "heading",
       "code",
       "code",
+    ]);
+  });
+});
+
+describe("rehypeWrappingInlineCode", () => {
+  const code = (value: string): HastNode => ({
+    type: "element",
+    tagName: "code",
+    properties: {},
+    children: [{ type: "text", value }],
+  });
+
+  it("splits inline code of several words into unbreakable words", () => {
+    const inline = code("Adire needs Tailwind CSS v4.");
+    rehypeWrappingInlineCode()({ type: "root", children: [inline] });
+    expect(inline.properties).toEqual({ className: ["wraps"] });
+    const words = (inline.children ?? []).filter(
+      (child) => child.tagName === "span",
+    );
+    expect(words).toHaveLength(5);
+    expect(
+      (inline.children ?? []).map((child) => JSON.stringify(child)).join(""),
+    ).toContain("Tailwind");
+  });
+
+  it("leaves one-word inline code and code in a block as they are", () => {
+    const token = code("--danger-soft");
+    const block = code("npx adire add button");
+    rehypeWrappingInlineCode()({
+      type: "root",
+      children: [token, { type: "element", tagName: "pre", children: [block] }],
+    });
+    expect(token.properties).toEqual({});
+    expect(token.children).toEqual([{ type: "text", value: "--danger-soft" }]);
+    expect(block.children).toEqual([
+      { type: "text", value: "npx adire add button" },
     ]);
   });
 });

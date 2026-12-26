@@ -6,7 +6,6 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const DOCS = "apps/site/content/docs";
-const FOLDERS = ["base", "components", "utilities"];
 const PLACEHOLDER = /^description:\s*"Coming soon\."\s*$/m;
 
 const manifest = JSON.parse(
@@ -37,14 +36,12 @@ const noPage = missing.filter(
   (page) => !documentedElsewhere.includes(page.split("/")[1]),
 );
 
-const unwritten = FOLDERS.flatMap((folder) =>
-  readdirSync(join(DOCS, folder))
-    .filter((file) => file.endsWith(".mdx") && file !== "index.mdx")
-    .filter((file) =>
-      PLACEHOLDER.test(readFileSync(join(DOCS, folder, file), "utf8")),
-    )
-    .map((file) => `${folder}/${file.replace(/\.mdx$/, "")}`),
-);
+/* Every page under docs, index pages included, so an unwritten page anywhere shows up. */
+const unwritten = readdirSync(DOCS, { recursive: true })
+  .filter((file) => file.endsWith(".mdx"))
+  .filter((file) => PLACEHOLDER.test(readFileSync(join(DOCS, file), "utf8")))
+  .map((file) => file.replace(/\.mdx$/, ""))
+  .sort();
 
 console.log(`No page yet (${noPage.length}):`);
 for (const page of noPage) console.log(`  ${page}`);
