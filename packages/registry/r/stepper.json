@@ -4,9 +4,9 @@
   "title": "Stepper",
   "description": "Progress through a flow as an ordered list of finished, current and upcoming steps, with the current one marked aria-current=\"step\" and each finished one named in words. Read-only by default; pass onStepChange or href and finished steps become controls in a nav landmark. StepperList and StepperItem number steps that hold any content, such as a how-to's.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/link",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/link",
+    "@adire-ui/scales"
   ],
   "files": [
     {

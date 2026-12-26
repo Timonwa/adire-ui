@@ -12,7 +12,7 @@ import { CopyButton } from "@/ui/components/docs";
 
 export type CodeTone = "light" | "dark";
 
-/* A dark panel is a dark-mode island: Adire's dark tokens apply inside it in either mode. */
+/* A dark panel is a dark-mode island: Adire UI's dark tokens apply inside it in either mode. */
 const CODE_TONES: Record<CodeTone, { frame: string; mode?: "dark" }> = {
   light: { frame: "border-border bg-surface-raised" },
   dark: { frame: "border-base-800 bg-base-950 text-base-50", mode: "dark" },

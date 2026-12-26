@@ -4,8 +4,8 @@
   "title": "External link",
   "description": "A link to another site that opens in a new tab with rel=\"noopener noreferrer\". It marks the link with an arrow that mirrors in right-to-left layouts, and tells screen readers it opens a new tab.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/scales"
   ],
   "files": [
     {

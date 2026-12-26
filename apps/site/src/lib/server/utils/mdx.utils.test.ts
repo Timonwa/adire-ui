@@ -81,21 +81,21 @@ describe("rehypeWrappingInlineCode", () => {
   });
 
   it("splits inline code of several words into unbreakable words", () => {
-    const inline = code("Adire needs Tailwind CSS v4.");
+    const inline = code("Adire UI needs Tailwind CSS v4.");
     rehypeWrappingInlineCode()({ type: "root", children: [inline] });
     expect(inline.properties).toEqual({ className: ["wraps"] });
     const words = (inline.children ?? []).filter(
       (child) => child.tagName === "span",
     );
-    expect(words).toHaveLength(5);
+    expect(words).toHaveLength(6);
     expect(
       (inline.children ?? []).map((child) => JSON.stringify(child)).join(""),
-    ).toContain("Tailwind");
+    ).toContain('"Tailwind"');
   });
 
   it("leaves one-word inline code and code in a block as they are", () => {
     const token = code("--danger-soft");
-    const block = code("npx adire add button");
+    const block = code("npx adire-ui add button");
     rehypeWrappingInlineCode()({
       type: "root",
       children: [token, { type: "element", tagName: "pre", children: [block] }],
@@ -103,7 +103,7 @@ describe("rehypeWrappingInlineCode", () => {
     expect(token.properties).toEqual({});
     expect(token.children).toEqual([{ type: "text", value: "--danger-soft" }]);
     expect(block.children).toEqual([
-      { type: "text", value: "npx adire add button" },
+      { type: "text", value: "npx adire-ui add button" },
     ]);
   });
 });

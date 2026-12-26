@@ -65,7 +65,7 @@ export interface ThemeModeProviderProps {
   defaultMode?: ThemeMode;
   /**
    * The `localStorage` key the choice is saved under. Defaults to the same one `ThemeScript` reads.
-   * @default "adire-mode"
+   * @default "adire-ui-mode"
    */
   storageKey?: string;
   /**

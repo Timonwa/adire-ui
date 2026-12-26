@@ -48,6 +48,6 @@ const names = new Set(packages.items.map((item) => item.name));
 print({
   any: names.size > 0,
   everything: false,
-  storybook: names.has("@adire/storybook"),
-  cli: names.has("adire"),
+  storybook: names.has("@adire-ui/storybook"),
+  cli: names.has("adire-ui"),
 });

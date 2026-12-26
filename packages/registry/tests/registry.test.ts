@@ -4,13 +4,13 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { buildDocs, DOCS_BUILDS } from "../scripts/build-docs.mjs";
 
-/* What breaks a consumer's `adire add` is invisible locally: a file the manifest names
+/* What breaks a consumer's `adire-ui add` is invisible locally: a file the manifest names
    but nobody wrote, a dependency that resolves to nothing, an import the manifest never
    declares. These read the manifest against the tree. */
 
 interface Item {
   name: string;
-  /** `@adire/button` or `@adire-firebase/data-table` — a name is unique only within its registry. */
+  /** `@adire-ui/button` or `@adire-ui-firebase/data-table` — a name is unique only within its registry. */
   id: string;
   /** Where `pnpm build` writes this item's JSON. */
   out: string;
@@ -25,10 +25,10 @@ interface Item {
 /* Two registries: the Firebase twins live under their own namespace, and install
    under their -firebase file names beside the regular components. */
 const MANIFESTS = [
-  { file: "registry.json", namespace: "@adire", out: "r" },
+  { file: "registry.json", namespace: "@adire-ui", out: "r" },
   {
     file: "firebase/registry.json",
-    namespace: "@adire-firebase",
+    namespace: "@adire-ui-firebase",
     out: "r/firebase",
   },
 ];
@@ -38,7 +38,7 @@ const items: Item[] = MANIFESTS.flatMap(({ file, namespace, out }) =>
   ),
 );
 const byId = new Map(items.map((item) => [item.id, item]));
-const OUR_NAMESPACE = /^@adire(-firebase)?\//;
+const OUR_NAMESPACE = /^@adire-ui(-firebase)?\//;
 
 /** The file names an item installs, without extension — what an import resolves to. */
 const installs = (item: Item | undefined) =>
@@ -107,7 +107,7 @@ describe("the manifest and the tree agree", () => {
 });
 
 describe("dependencies resolve", () => {
-  it("points every @adire dependency at an item that exists", () => {
+  it("points every @adire-ui dependency at an item that exists", () => {
     const dangling: string[] = [];
     for (const item of items) {
       for (const dependency of item.registryDependencies ?? []) {
@@ -160,7 +160,7 @@ describe("dependencies resolve", () => {
       for (const dependency of item.registryDependencies ?? []) {
         const name = dependency.replace(/^@[^/]+\//, "");
         if (imported.has(name)) continue;
-        /* Or by the file it installs: @adire-firebase/paged-shared is paged-firebase-shared. */
+        /* Or by the file it installs: @adire-ui-firebase/paged-shared is paged-firebase-shared. */
         if (
           installs(byId.get(dependency)).some(
             (file) => file && imported.has(file),
@@ -301,7 +301,7 @@ describe("the stylesheet structure", () => {
   });
 
   it("ships index.css with the css item, and each theme only its own file", () => {
-    /* adire theme switches by changing the theme line in index.css, so a theme
+    /* adire-ui theme switches by changing the theme line in index.css, so a theme
 		   ships nothing else: installing a second one never changes the choice. */
     const css = items.find((item) => item.name === "css");
     const paths = css?.files?.map((file) => file.path) ?? [];
@@ -454,13 +454,16 @@ describe("the two registries", () => {
 		   pagers, and the app would have no way to tell which one it imports. */
     const twins = ["data-table", "data-grid", "pagination", "paged-shared"];
     const pulled: string[] = [];
-    for (const item of items.filter((i) => i.id.startsWith("@adire-firebase/")))
+    for (const item of items.filter((i) =>
+      i.id.startsWith("@adire-ui-firebase/"),
+    ))
       for (const id of closure(item.id))
         /* The twins and their stories exactly: a prefix would also catch shared parts
 				   such as data-table-shared, which both tables install. */
         if (
           twins.some(
-            (twin) => id === `@adire/${twin}` || id === `@adire/${twin}-story`,
+            (twin) =>
+              id === `@adire-ui/${twin}` || id === `@adire-ui/${twin}-story`,
           )
         )
           pulled.push(`${item.id} -> ${id}`);

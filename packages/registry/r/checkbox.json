@@ -4,9 +4,9 @@
   "title": "Checkbox",
   "description": "A native checkbox with its label and hint wired to it, in every tone and size. It has a mixed state for a Select all box, and a 24-pixel target when it has no visible label.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/refs",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/refs",
+    "@adire-ui/scales"
   ],
   "files": [
     {

@@ -7,10 +7,10 @@
     "@floating-ui/dom"
   ],
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/refs",
-    "@adire/scales",
-    "@adire/spinner"
+    "@adire-ui/cn",
+    "@adire-ui/refs",
+    "@adire-ui/scales",
+    "@adire-ui/spinner"
   ],
   "files": [
     {

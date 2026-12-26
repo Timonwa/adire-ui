@@ -4,9 +4,9 @@
   "title": "Alert — Storybook story",
   "description": "Optional: the Alert story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/alert",
-    "@adire/button",
-    "@adire/scales"
+    "@adire-ui/alert",
+    "@adire-ui/button",
+    "@adire-ui/scales"
   ],
   "files": [
     {

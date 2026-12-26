@@ -4,7 +4,7 @@ import { CopyCommand } from "./CopyCommand";
 import { HeroPlayground } from "./HeroPlayground";
 import { ROUTES } from "@/lib/config";
 
-/** The first screen: what Adire is, the way in, and a Button to try. */
+/** The first screen: what Adire UI is, the way in, and a Button to try. */
 export function HeroSection({
   base,
   components,
@@ -51,7 +51,10 @@ export function HeroSection({
           >
             Get started
           </Link>
-          <CopyCommand command="npx adire init" className="bg-surface-raised" />
+          <CopyCommand
+            command="npx adire-ui init"
+            className="bg-surface-raised"
+          />
         </div>
       </div>
       <div className="relative mx-auto mt-20 max-w-5xl px-6">

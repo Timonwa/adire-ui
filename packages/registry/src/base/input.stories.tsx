@@ -303,7 +303,7 @@ export const RightToLeft: Story = {
       <Input
         {...args}
         label="Domain"
-        placeholder="adire"
+        placeholder="adire-ui"
         start={<MailIcon />}
         end={<span>.com</span>}
       />

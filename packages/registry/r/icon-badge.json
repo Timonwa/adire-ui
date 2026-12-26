@@ -4,8 +4,8 @@
   "title": "Icon badge",
   "description": "One icon in a tinted tile, for feature lists, stat cards and empty states. Screen readers skip it unless you pass a label.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/scales"
   ],
   "files": [
     {

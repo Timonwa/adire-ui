@@ -1,9 +1,9 @@
 ---
 title: "Use your image component"
-description: "Set your framework's image component once with ImageProvider, so Adire's Image and Avatar render through its resizing and lazy loading."
+description: "Set your framework's image component once with ImageProvider, so Adire UI's Image and Avatar render through its resizing and lazy loading."
 ---
 
-Adire's [Image](/docs/base/image) and [Avatar](/docs/base/avatar) render their picture through one image component. By default it's a plain `<img>`. Wrap your app in `ImageProvider` with your framework's image component, such as `next/image`. Both then render through it and get its resizing, format conversion and lazy loading.
+Adire UI's [Image](/docs/base/image) and [Avatar](/docs/base/avatar) render their picture through one image component. By default it's a plain `<img>`. Wrap your app in `ImageProvider` with your framework's image component, such as `next/image`. Both then render through it and get its resizing, format conversion and lazy loading.
 
 ## Set the image component
 
@@ -17,7 +17,7 @@ import { ImageProvider } from "@/ui/base/image";
 
 The component receives an `<img>`'s props. Image passes `src`, `alt`, `loading`, `decoding`, `className`, `onLoad`, `onError` and any other `<img>` prop you give it. Avatar passes `src`, `alt`, `className` and `onError`. The frame sets the size and shape, so neither passes `width` or `height` unless you give them to Image. A component that needs a size or a fill mode gets a small wrapper in your app that supplies it.
 
-Put `ImageProvider` in your own file, never in `ui/base/image.tsx`. `npx adire add image --overwrite` restores Adire's file, and a component set there would go with it.
+Put `ImageProvider` in your own file, never in `ui/base/image.tsx`. `npx adire-ui add image --overwrite` restores Adire UI's file, and a component set there would go with it.
 
 ## Next.js
 
@@ -30,7 +30,7 @@ import type { ComponentProps, ReactNode } from "react";
 import NextImage from "next/image";
 import { ImageProvider } from "@/ui/base/image";
 
-// next/image needs a size or `fill`; Adire's frame is `relative`, so fill it unless a size is given.
+// next/image needs a size or `fill`; Adire UI's frame is `relative`, so fill it unless a size is given.
 function FrameImage(props: ComponentProps<typeof NextImage>) {
   return props.width && props.height ? (
     <NextImage {...props} />
@@ -52,7 +52,7 @@ Set a `sizes` that matches how wide your images show, in place of `100vw`, so th
 
 ## Astro
 
-Astro's `<Image>` from `astro:assets` is an Astro component, so React can't render it, and it can't go into `ImageProvider`. Instead, optimize the file with `getImage()` in the page's frontmatter, and pass its `src` to Adire's Image:
+Astro's `<Image>` from `astro:assets` is an Astro component, so React can't render it, and it can't go into `ImageProvider`. Instead, optimize the file with `getImage()` in the page's frontmatter, and pass its `src` to Adire UI's Image:
 
 ```astro title="src/pages/index.astro"
 ---
@@ -88,7 +88,7 @@ An app whose framework has no image component, such as a Vite, React Router or T
 
 ## Follow the provider in your own components
 
-`useImageComponent()` returns the component the nearest `ImageProvider` set, or `"img"` outside one. Use it in your own components that show a picture, so they render through the same component as Adire's:
+`useImageComponent()` returns the component the nearest `ImageProvider` set, or `"img"` outside one. Use it in your own components that show a picture, so they render through the same component as Adire UI's:
 
 ```tsx
 import { useImageComponent } from "@/ui/base/image";

@@ -4,9 +4,9 @@
   "title": "Avatar group — Storybook story",
   "description": "Optional: the AvatarGroup story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/avatar-group",
-    "@adire/card",
-    "@adire/scales"
+    "@adire-ui/avatar-group",
+    "@adire-ui/card",
+    "@adire-ui/scales"
   ],
   "files": [
     {

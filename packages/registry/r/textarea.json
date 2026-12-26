@@ -4,9 +4,9 @@
   "title": "Textarea",
   "description": "A text field for several lines, with its label, hint, error and character count wired to it. It can grow with its content up to `maxRows`.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/refs",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/refs",
+    "@adire-ui/scales"
   ],
   "files": [
     {

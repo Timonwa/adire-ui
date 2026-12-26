@@ -4,8 +4,8 @@
   "title": "Tabs",
   "description": "Tabs that each show a panel on the same page, following the ARIA tabs pattern. The arrow keys move between tabs, Home and End jump to the ends, and every panel stays in the page so what the reader typed survives a switch. Horizontal or vertical, with automatic or manual selection.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/tabs-shared"
+    "@adire-ui/cn",
+    "@adire-ui/tabs-shared"
   ],
   "files": [
     {

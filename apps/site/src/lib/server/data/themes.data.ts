@@ -64,7 +64,7 @@ function parseHeader(name: string, source: string): ThemeSummary {
   };
 }
 
-/** Every theme Adire ships, the default first, then in the registry's order: a new theme item shows with no change here. */
+/** Every theme Adire UI ships, the default first, then in the registry's order: a new theme item shows with no change here. */
 export function listThemes(): ThemeSummary[] {
   const names = registry.items.flatMap((item) => {
     const [file, ...rest] = item.files;

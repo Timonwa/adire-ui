@@ -1,4 +1,4 @@
-/** Pure helpers: Adire's own from its source (cn, scales, number, refs) and the site's. */
+/** Pure helpers: Adire UI's own from its source (cn, scales, number, refs) and the site's. */
 export {
   COLORS,
   FONTS,
@@ -29,7 +29,7 @@ export {
   type SliderName,
   type Style,
   type ThemePart,
-} from "./adire-cli.utils";
+} from "./adire-ui-cli.utils";
 export { defaultPreset, shufflePreset } from "./builder-preset.utils";
 export { cn } from "@/lib/utils/cn";
 export { checkThemeContrast, type ContrastFailure } from "./contrast.utils";

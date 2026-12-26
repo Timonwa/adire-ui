@@ -1,5 +1,5 @@
 /* --- Utility classes ---
-   Single-purpose classes components and apps compose with Tailwind utilities.
+   Single-purpose classes components and apps compose with Tailwind CSS utilities.
    Motion tokens and keyframes live in animations.css; tokens in the theme files (themes/). */
 
 /* Hide scrollbars while keeping the element scrollable (carousels, chip rows). */
@@ -72,7 +72,7 @@
 /* Card surface — translucent panel used by cards and link rows. */
 @utility card-surface {
   background: var(--color-card-bg);
-  /* Split from the `border` shorthand so a Tailwind hover:border-* utility in
+  /* Split from the `border` shorthand so a Tailwind CSS hover:border-* utility in
 	   the same layer can override just the color. */
   border-width: 1px;
   border-style: solid;

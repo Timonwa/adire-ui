@@ -1,9 +1,9 @@
 ---
 title: "Accessibility"
-description: "What every Adire component handles for keyboard, screen reader and low-vision readers to meet WCAG 2.2 AA, and what stays with your app."
+description: "What every Adire UI component handles for keyboard, screen reader and low-vision readers to meet WCAG 2.2 AA, and what stays with your app."
 ---
 
-Adire's components are built to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA. Each component's page adds what that component handles on top, with a table of its keys.
+Adire UI's components are built to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA. Each component's page adds what that component handles on top, with a table of its keys.
 
 ## What every component handles
 
@@ -16,7 +16,7 @@ These hold for every component, so the component pages don't repeat them:
 - **Targets of at least 24 by 24 pixels.** A small control, such as a checkbox or a close button, gets an invisible hit area that reaches that size. How it looks doesn't change.
 - **State in words, not only color.** Errors, the current page, the selected tab and a pressed toggle change color. Each also sets an attribute a screen reader reads, such as `aria-invalid` or `aria-current`.
 - **Announcements that wait their turn.** A message that appears later, such as a toast, a field error or a table's result count, is a live region. `polite` waits for a pause, and `assertive` interrupts only for what can't wait.
-- **Contrast that passes in every mode.** Every theme's text and control colors meet AA contrast in light, dark and both high-contrast modes. `npx adire check contrast` checks a theme of your own the same way, as [check](/docs/cli/check) covers.
+- **Contrast that passes in every mode.** Every theme's text and control colors meet AA contrast in light, dark and both high-contrast modes. `npx adire-ui check contrast` checks a theme of your own the same way, as [check](/docs/cli/check) covers.
 - **Forced colors.** In Windows High Contrast and other forced-color modes, components keep their borders, focus rings and form controls visible.
 - **Reduced motion.** When the reader asks for less motion, every animation and transition finishes at once.
 - **Right to left.** Layout, sideways icons and arrow keys follow the reading direction, as [Right to left](/docs/guides/right-to-left) covers.
@@ -33,13 +33,13 @@ You can open each component's stories in [Storybook](https://adire-ui-storybook.
 
 ## What stays with you
 
-Adire covers each component. These belong to your app:
+Adire UI covers each component. These belong to your app:
 
 - **The page's structure:** a `lang` on `<html>`, a unique `<title>` per page, one `<h1>`, headings in order and landmarks such as `<header>`, `<nav>` and `<main>`.
 - **The words:** a `label` that says what each control does, `alt` text that says what each image shows and errors that say how to fix the problem. [Build a form](/docs/guides/forms) covers fields and errors.
 - **Focus after a change you make,** such as moving focus to the new page's heading after a route change. After a failed submit, move it to the first field with an error.
-- **Your own markup:** anything you build around Adire's components, such as a custom card or an icon in your own button, needs the same care: a native element, a name, a visible focus ring and more than color to show state.
-- **Your own theme's colors.** Run `npx adire check contrast` after changing a theme, and fix any pair it reports. [Make your own theme](/docs/theming/make-your-own) covers it.
+- **Your own markup:** anything you build around Adire UI's components, such as a custom card or an icon in your own button, needs the same care: a native element, a name, a visible focus ring and more than color to show state.
+- **Your own theme's colors.** Run `npx adire-ui check contrast` after changing a theme, and fix any pair it reports. [Make your own theme](/docs/theming/make-your-own) covers it.
 - **Your own motion:** check `prefers-reduced-motion` in animations you write.
 - **Testing your app:** go through each page with only the keyboard, then with a screen reader, such as VoiceOver on macOS or NVDA on Windows.
 

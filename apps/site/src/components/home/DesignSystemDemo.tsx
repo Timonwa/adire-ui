@@ -19,7 +19,7 @@ const PAIRS: [string, string, string][] = [
 const round = (value: number, places: number) =>
   Number(value.toFixed(places)).toString();
 
-/** Pick a style or move a seed, and a real Adire card follows; the override it makes is beside it. */
+/** Pick a style or move a seed, and a real Adire UI card follows; the override it makes is beside it. */
 export function DesignSystemDemo({
   styles,
   initial,
@@ -147,13 +147,13 @@ export function DesignSystemDemo({
         <CodeFrame
           bare
           tone="dark"
-          copyText="npx adire check"
+          copyText="npx adire-ui check"
           frameClassName="border-t"
           className="text-xs text-base-300"
         >
           <code>
             <span className="line">
-              <span className="text-base-400 select-none">$</span> npx adire
+              <span className="text-base-400 select-none">$</span> npx adire-ui
               check
             </span>
             <span className="line text-success-300">

@@ -340,7 +340,7 @@ export const Tones: Story = {
       success: {
         title: "Palette published",
         description:
-          "Indigo Wax is live, and installs as @adire/indigo-wax. Nothing left to do.",
+          "Indigo Wax is live, and installs as @adire-ui/indigo-wax. Nothing left to do.",
         confirm: "View it in the registry",
       },
       info: {

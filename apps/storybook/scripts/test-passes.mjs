@@ -2,7 +2,7 @@
 // with any Vitest flags passed through (`--maxWorkers=2`).
 // With no names it runs every pass but `light`, which `vitest run` already covers.
 // It runs them all before failing, so one run lists every pass that broke.
-// ADIRE_SKIP_PASSES=1 runs only the canary: CI runs each pass in its own parallel job.
+// ADIRE_UI_SKIP_PASSES=1 runs only the canary: CI runs each pass in its own parallel job.
 import { spawnSync } from "node:child_process";
 import { PASS_NAMES as known } from "../.storybook/passes.ts";
 
@@ -27,7 +27,7 @@ const canary = spawnSync(
   ["exec", "vitest", "run", "--project", "storybook", ...flags, "canary/"],
   {
     encoding: "utf8",
-    env: { ...process.env, ADIRE_CANARY: "1" },
+    env: { ...process.env, ADIRE_UI_CANARY: "1" },
     shell: process.platform === "win32",
   },
 );
@@ -44,9 +44,9 @@ if (canary.status === 0 || missing.length > 0) {
 }
 console.log("The canary failed as expected: axe is running.");
 
-if (process.env.ADIRE_SKIP_PASSES === "1") {
+if (process.env.ADIRE_UI_SKIP_PASSES === "1") {
   console.log(
-    `\nSkipped the passes (ADIRE_SKIP_PASSES=1): ${passes.join(", ")}`,
+    `\nSkipped the passes (ADIRE_UI_SKIP_PASSES=1): ${passes.join(", ")}`,
   );
   process.exit(0);
 }
@@ -59,7 +59,7 @@ for (const pass of passes) {
     ["exec", "vitest", "run", "--project", "storybook", ...flags],
     {
       stdio: "inherit",
-      env: { ...process.env, ADIRE_PASS: pass },
+      env: { ...process.env, ADIRE_UI_PASS: pass },
       shell: process.platform === "win32",
     },
   );

@@ -33,11 +33,11 @@ The previews on this page can't call Firestore. Each one keeps a local list of p
 
 ## Install
 
-Pagination installs from the Firebase registry, by its full name. Set Adire up with [`init`](/docs/cli/init) first, then run:
+Pagination installs from the Firebase registry, by its full name. Set Adire UI up with [`init`](/docs/cli/init) first, then run:
 
-<Install item="@adire-firebase/pagination" />
+<Install item="@adire-ui-firebase/pagination" />
 
-It installs `pagination-firebase.tsx` into your `ui/components/` folder, with [Link](/docs/base/link) and the [`cn`](/docs/utilities/cn) and [`scales`](/docs/utilities/scales) helpers from Adire's own registry. [Firebase](/docs/firebase) covers the registry.
+It installs `pagination-firebase.tsx` into your `ui/components/` folder, with [Link](/docs/base/link) and the [`cn`](/docs/utilities/cn) and [`scales`](/docs/utilities/scales) helpers from Adire UI's own registry. [Firebase](/docs/firebase) covers the registry.
 
 ## Usage
 
@@ -66,7 +66,7 @@ Use this Pagination under a list you lay out yourself and read from Firestore by
 
 - **[DataTable](/docs/firebase/data-table)** shows records in a table paged by cursor, with these controls under it.
 - **[DataGrid](/docs/firebase/data-grid)** shows records as cards paged by cursor, with the same controls.
-- **[Pagination](/docs/components/pagination)**, Adire's own, takes a page number and a page count, for a list that knows how many pages it has.
+- **[Pagination](/docs/components/pagination)**, Adire UI's own, takes a page number and a page count, for a list that knows how many pages it has.
 
 ## Examples
 
@@ -361,7 +361,7 @@ These keys come from the browser, since each control is a button or a link:
 <Pagination className="mt-6" hasPrevious hasNext onNavigate={loadPage} />
 ```
 
-To change every Pagination, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This Pagination has the same slot names as Adire's own, so one rule styles both. For example, to set the summary in a lighter weight:
+To change every Pagination, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This Pagination has the same slot names as Adire UI's own, so one rule styles both. For example, to set the summary in a lighter weight:
 
 ```css
 [data-slot="pagination-summary"] {
@@ -375,13 +375,13 @@ Pagination is your own file in `ui/components/pagination-firebase.tsx`, so you c
 
 ### Props
 
-<PropsTable item="@adire-firebase/pagination" />
+<PropsTable item="@adire-ui-firebase/pagination" />
 
 Pass exactly one of `onNavigate` and `href`.
 
 ### Slots
 
-<SlotsTable item="@adire-firebase/pagination" />
+<SlotsTable item="@adire-ui-firebase/pagination" />
 
 ### Tokens
 
@@ -402,7 +402,7 @@ Pagination reads these tokens from your [theme](/docs/theming/themes). The [Toke
 
 ### Types and exports
 
-<TypesAndExports item="@adire-firebase/pagination" />
+<TypesAndExports item="@adire-ui-firebase/pagination" />
 
 ## Related
 

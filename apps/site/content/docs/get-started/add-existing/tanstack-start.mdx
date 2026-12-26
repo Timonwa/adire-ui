@@ -1,10 +1,10 @@
 ---
-title: "Add Adire to an existing TanStack Start app"
+title: "Add Adire UI to an existing TanStack Start app"
 sidebarTitle: "TanStack Start"
-description: "Set Adire up in a TanStack Start app you already have: run init, remove any second mode system and global link color, then connect TanStack Router's Link."
+description: "Set Adire UI up in a TanStack Start app you already have: run init, remove any second mode system and global link color, then connect TanStack Router's Link."
 ---
 
-This page adds Adire to a TanStack Start app that you already have. You end with Adire's components rendering in your theme, a light and dark toggle, and links going through TanStack Router. You need Node.js 22 or later and React.
+This page adds Adire UI to a TanStack Start app that you already have. You end with Adire UI's components rendering in your theme, a light and dark toggle, and links going through TanStack Router. You need Node.js 22 or later and React.
 
 <Steps>
 <Step>
@@ -13,7 +13,7 @@ This page adds Adire to a TanStack Start app that you already have. You end with
 
 [`init`](/docs/cli/init) reads your project before it changes anything. Check these three things first, so you know what it does:
 
-- **Tailwind CSS:** Adire needs Tailwind CSS v4. With no Tailwind, `init` installs `tailwindcss` and `@tailwindcss/vite`, and adds `tailwindcss()` to your Vite config's plugins. On Tailwind v3, upgrade to v4 first.
+- **Tailwind CSS:** Adire UI needs Tailwind CSS v4. With no Tailwind CSS, `init` installs `tailwindcss` and `@tailwindcss/vite`, and adds `tailwindcss()` to your Vite config's plugins. On Tailwind CSS v3, upgrade to v4 first.
 - **The import alias:** `init` reads a `paths` alias from `tsconfig.json`, such as `"@/*"`, and installs through it. When `tsconfig.json` lists both `#/*` and `@/*`, it uses `@/*`.
 - **The stylesheet:** your main stylesheet is the one with `@import "tailwindcss";`, such as `src/styles.css`. When more than one file has it, `init` asks which, so run it in a terminal.
 
@@ -25,42 +25,42 @@ This page adds Adire to a TanStack Start app that you already have. You end with
 In your app's folder, run `init`. It lists every file it plans to create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd> to apply them:
 
 ```bash
-npx adire init
+npx adire-ui init
 ```
 
-`init` writes Adire's stylesheets and the default theme to an `adire/` folder beside your main stylesheet, and [`adire.json`](/docs/cli/adire-json) to the app's folder. It adds one line right after Tailwind's:
+`init` writes Adire UI's stylesheets and the default theme to an `adire-ui/` folder beside your main stylesheet, and [`adire-ui.json`](/docs/cli/adire-ui-json) to the app's folder. It adds one line right after Tailwind CSS's:
 
 ```css title="src/styles.css"
 @import "tailwindcss";
-@import "./adire/index.css";
+@import "./adire-ui/index.css";
 ```
 
 It installs [ThemeScript](/docs/theme-modes/theme-script) and renders it first in the `<head>` of `src/routes/__root.tsx`, and adds `suppressHydrationWarning` to `<html>`. It writes the import in double quotes with a semicolon, so run your formatter if your files use another style.
 
-When your app has a `.vscode/` folder, `init` also writes `.vscode/mcp.json` with Adire's [MCP server](/docs/cli/mcp), in the same plan. Delete it if you don't want it.
+When your app has a `.vscode/` folder, `init` also writes `.vscode/mcp.json` with Adire UI's [MCP server](/docs/cli/mcp), in the same plan. Delete it if you don't want it.
 
 </Step>
 <Step>
 
 ### Remove a second mode system
 
-If your root already sets light and dark mode, remove it so only Adire's sets the mode. An app from TanStack's standard scaffold has one: a `THEME_INIT_SCRIPT` in `src/routes/__root.tsx`, rendered through `<ScriptOnce>`, and a theme toggle in its header. It saves the choice under another key and sets a class rather than Adire's `data-mode`.
+If your root already sets light and dark mode, remove it so only Adire UI's sets the mode. An app from TanStack's standard scaffold has one: a `THEME_INIT_SCRIPT` in `src/routes/__root.tsx`, rendered through `<ScriptOnce>`, and a theme toggle in its header. It saves the choice under another key and sets a class rather than Adire UI's `data-mode`.
 
-1. In `src/routes/__root.tsx`, delete your mode script and whatever renders it, such as `THEME_INIT_SCRIPT` and its `<ScriptOnce>`. Keep Adire's `<ThemeScript />`.
-2. Remove your own theme toggle. Adire's `ThemeToggle` replaces it in a later step.
+1. In `src/routes/__root.tsx`, delete your mode script and whatever renders it, such as `THEME_INIT_SCRIPT` and its `<ScriptOnce>`. Keep Adire UI's `<ThemeScript />`.
+2. Remove your own theme toggle. Adire UI's `ThemeToggle` replaces it in a later step.
 
 </Step>
 <Step>
 
-### Clear the CSS that overrides Adire
+### Clear the CSS that overrides Adire UI
 
-CSS outside any layer wins over Tailwind's utilities and Adire's base styles. Look through your main stylesheet, after Adire's import, for these:
+CSS outside any layer wins over Tailwind CSS's utilities and Adire UI's base styles. Look through your main stylesheet, after Adire UI's import, for these:
 
 - **A global link color,** such as the standard scaffold's `a { color: … }`. A Button with `href` renders an `<a>`, so it takes that color instead of its own. Delete the rule, or give it a selector that only matches your own links.
 - **Page colors and font on `:root`, `html` or `body`.**
-- **Variables with Adire's names,** such as `--accent`, `--border`, `--bg`, `--text` or `--radius`, and a second `@custom-variant dark`.
+- **Variables with Adire UI's names,** such as `--accent`, `--border`, `--bg`, `--text` or `--radius`, and a second `@custom-variant dark`.
 
-Rules such as `box-sizing`, `min-height` or `body { margin: 0 }` don't touch Adire's colors or font, so they can stay.
+Rules such as `box-sizing`, `min-height` or `body { margin: 0 }` don't touch Adire UI's colors or font, so they can stay.
 
 </Step>
 <Step>
@@ -70,7 +70,7 @@ Rules such as `box-sizing`, `min-height` or `body { margin: 0 }` don't touch Adi
 Add a button and a light and dark toggle. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge` with your package manager:
 
 ```bash
-npx adire add button theme-toggle
+npx adire-ui add button theme-toggle
 ```
 
 </Step>
@@ -78,7 +78,7 @@ npx adire add button theme-toggle
 
 ### Wire the providers
 
-Add the providers to your root document in `src/routes/__root.tsx`, inside `<body>`. Adire's `Link` passes `href`, and TanStack Router's `Link` takes `to`, so a two-line wrapper passes one as the other:
+Add the providers to your root document in `src/routes/__root.tsx`, inside `<body>`. Adire UI's `Link` passes `href`, and TanStack Router's `Link` takes `to`, so a two-line wrapper passes one as the other:
 
 ```tsx title="src/routes/__root.tsx"
 import type { ComponentProps } from "react";
@@ -86,7 +86,7 @@ import { Link as RouterLink } from "@tanstack/react-router";
 import { LinkProvider } from "@/ui/base/link";
 import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
 
-// Adire's Link passes `href`; TanStack Router's Link takes `to`.
+// Adire UI's Link passes `href`; TanStack Router's Link takes `to`.
 function AppLink({
   href,
   ...props
@@ -100,7 +100,7 @@ function AppLink({
 </ThemeModeProvider>;
 ```
 
-Keep `<Scripts />` after the providers. TanStack Router's `to` accepts the `href` string, but links through Adire aren't checked against your route tree. [Connect your router](/docs/guides/connect-your-router) covers `LinkProvider` in more depth.
+Keep `<Scripts />` after the providers. TanStack Router's `to` accepts the `href` string, but links through Adire UI aren't checked against your route tree. [Connect your router](/docs/guides/connect-your-router) covers `LinkProvider` in more depth.
 
 </Step>
 <Step>
@@ -131,7 +131,7 @@ function Home() {
 
 ### Run the app
 
-Start your dev server, such as with `npm run dev`, and open the address it prints. The toggle and the button show in Adire's default theme. Choosing dark in the toggle switches the page to dark mode, and the button is a link rendered by TanStack Router's `Link`.
+Start your dev server, such as with `npm run dev`, and open the address it prints. The toggle and the button show in Adire UI's default theme. Choosing dark in the toggle switches the page to dark mode, and the button is a link rendered by TanStack Router's `Link`.
 
 </Step>
 </Steps>
@@ -140,5 +140,5 @@ Start your dev server, such as with `npm run dev`, and open the address it print
 
 - [Add your first component](/docs/get-started/first-component) walks through choosing and using a component.
 - [Set up modes](/docs/theme-modes) covers light, dark and high contrast, and keeping the reader's choice.
-- [Images](/docs/guides/images) covers Adire's `Image` in an app with no image component of its own.
+- [Images](/docs/guides/images) covers Adire UI's `Image` in an app with no image component of its own.
 - [init](/docs/cli/init) lists every option and the messages it can stop with.

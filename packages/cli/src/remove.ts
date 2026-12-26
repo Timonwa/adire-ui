@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { findConfigRoot } from "./add.js";
-import { type AdireConfig, hashContent, readConfig } from "./config.js";
+import { type AdireUiConfig, hashContent, readConfig } from "./config.js";
 import { applyWrites, configChange } from "./init.js";
 import type { Io } from "./prompt.js";
 import {
@@ -23,11 +23,11 @@ export interface RemoveOptions {
 
 class RemoveError extends Error {}
 
-/* Styles and themes are Adire's setup, not components; removing them would break every component. */
+/* Styles and themes are Adire UI's setup, not components; removing them would break every component. */
 const SETUP = new Set(["css"]);
 
 /**
- * Removes items and the files adire.json records for them, so an item the registry has
+ * Removes items and the files adire-ui.json records for them, so an item the registry has
  * since dropped can still go. A file is kept when an item still installed needs it, and an
  * item another installed item depends on is refused, naming who needs it. npm packages are
  * left alone: other code in the project may use them.
@@ -50,18 +50,18 @@ export async function runRemove(
 async function remove(options: RemoveOptions, io: Io): Promise<number> {
   if (options.items.length === 0) {
     throw new RemoveError(
-      "Name what to remove, for example: npx adire remove button",
+      "Name what to remove, for example: npx adire-ui remove button",
     );
   }
   const root = findConfigRoot(options.cwd);
   const config = root ? readConfig(root) : null;
   if (!root || !config) {
     throw new RemoveError(
-      "Adire isn't set up here yet. Run npx adire init first.",
+      "Adire UI isn't set up here yet. Run npx adire-ui init first.",
     );
   }
   const registry = await chooseRegistry(
-    options.registry ?? process.env.ADIRE_REGISTRY ?? config.registry,
+    options.registry ?? process.env.ADIRE_UI_REGISTRY ?? config.registry,
     options.cwd,
     (message) => io.log(message),
   );
@@ -72,7 +72,7 @@ async function remove(options: RemoveOptions, io: Io): Promise<number> {
       throw new RemoveError(`${name} isn't installed.`);
     if (SETUP.has(name) || name.startsWith("theme-")) {
       throw new RemoveError(
-        `${name} is part of Adire's setup, not a component; switch themes with npx adire theme instead.`,
+        `${name} is part of Adire UI's setup, not a component; switch themes with npx adire-ui theme instead.`,
       );
     }
   }
@@ -153,7 +153,7 @@ async function remove(options: RemoveOptions, io: Io): Promise<number> {
   }
 
   for (const file of deletable) rmSync(join(root, file.path));
-  const updated: AdireConfig = {
+  const updated: AdireUiConfig = {
     ...config,
     installed: Object.fromEntries(
       Object.entries(config.installed).filter(([name]) => !removing.has(name)),

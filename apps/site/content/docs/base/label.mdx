@@ -22,7 +22,7 @@ export default function DyerName() {
 
 ## Usage
 
-Import Label from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+Import Label from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
 import { Label } from "@/ui/base/label";
@@ -198,7 +198,7 @@ Label handles these, on top of what [Accessibility](/docs/guides/accessibility) 
 - It renders a native `<label>`, so with `htmlFor` its text names the control and a click on it focuses the control.
 - The `required` asterisk is `aria-hidden`, so the control's name stays the caption's words.
 - The hint sits outside the `<label>`, so a note or a count never joins the control's name.
-- [`adire check contrast`](/docs/cli/check) checks the hint's `--subtle` color against the page background, in light and dark.
+- [`adire-ui check contrast`](/docs/cli/check) checks the hint's `--subtle` color against the page background, in light and dark.
 
 Your part:
 

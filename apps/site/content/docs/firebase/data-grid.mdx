@@ -57,11 +57,11 @@ The previews on this page can't call Firestore. Each one reads pages from a loca
 
 ## Install
 
-DataGrid installs from the Firebase registry, by its full name. Set Adire up with [`init`](/docs/cli/init) first, then run:
+DataGrid installs from the Firebase registry, by its full name. Set Adire UI up with [`init`](/docs/cli/init) first, then run:
 
-<Install item="@adire-firebase/data-grid" />
+<Install item="@adire-ui-firebase/data-grid" />
 
-It installs `data-grid-firebase.tsx` into your `ui/components/` folder, with the cursor paging it runs on (`paged-firebase-shared.tsx` and [Pagination](/docs/firebase/pagination)'s `pagination-firebase.tsx`). From Adire's own registry, it brings [EmptyState](/docs/components/empty-state), [LoadingState](/docs/components/loading-state), [Select](/docs/components/select) and the helpers they use. [Firebase](/docs/firebase) covers the registry.
+It installs `data-grid-firebase.tsx` into your `ui/components/` folder, with the cursor paging it runs on (`paged-firebase-shared.tsx` and [Pagination](/docs/firebase/pagination)'s `pagination-firebase.tsx`). From Adire UI's own registry, it brings [EmptyState](/docs/components/empty-state), [LoadingState](/docs/components/loading-state), [Select](/docs/components/select) and the helpers they use. [Firebase](/docs/firebase) covers the registry.
 
 ## Usage
 
@@ -87,7 +87,7 @@ Pass this page's `items` from your query, a `label` that names the list, `itemKe
 
 `onNavigate` reports `"first"`, `"previous"`, `"next"` or `"last"`, and your code fetches that page with the cursor it holds for that direction. Once you pass any of `hasPreviousPage`, `hasNextPage`, `onNavigate` or `pageHref`, DataGrid shows the items as given and stops slicing them. Pass none of them and it pages the items you give it in memory.
 
-The label is required, because it's the list's name for screen readers. DataGrid renders a `<ul>` with each card in an `<li>`, and fits as many columns as the width allows. Everything but the paging works as in Adire's own [DataGrid](/docs/components/data-grid).
+The label is required, because it's the list's name for screen readers. DataGrid renders a `<ul>` with each card in an `<li>`, and fits as many columns as the width allows. Everything but the paging works as in Adire UI's own [DataGrid](/docs/components/data-grid).
 
 ## When to use it
 
@@ -95,7 +95,7 @@ Use this DataGrid for records read from Firestore by cursor that read better as 
 
 - **[DataTable](/docs/firebase/data-table)** shows the same kind of records as rows in a table, paged by cursor.
 - **[Pagination](/docs/firebase/pagination)** gives the cursor page controls alone, for a list you lay out yourself.
-- **[DataGrid](/docs/components/data-grid)**, Adire's own, pages by page number, for a list that knows its total.
+- **[DataGrid](/docs/components/data-grid)**, Adire UI's own, pages by page number, for a list that knows its total.
 
 ## Examples
 
@@ -612,7 +612,7 @@ DataGrid's own controls are the page controls. Your cards keep the keys of whate
 />
 ```
 
-To change every grid, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This DataGrid has the same slot names as Adire's own, so one rule styles both. For example, to make every card in a row the same height:
+To change every grid, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This DataGrid has the same slot names as Adire UI's own, so one rule styles both. For example, to make every card in a row the same height:
 
 ```css
 [data-slot="data-grid-item"] > * {
@@ -626,11 +626,11 @@ DataGrid is your own file in `ui/components/data-grid-firebase.tsx`, so you can 
 
 ### Props
 
-<PropsTable item="@adire-firebase/data-grid" />
+<PropsTable item="@adire-ui-firebase/data-grid" />
 
 ### Slots
 
-<SlotsTable item="@adire-firebase/data-grid" />
+<SlotsTable item="@adire-ui-firebase/data-grid" />
 
 The page controls inside the bar keep [Pagination](/docs/firebase/pagination#slots)'s own slots.
 
@@ -647,7 +647,7 @@ DataGrid reads these tokens from your [theme](/docs/theming/themes). The cards a
 
 ### Types and exports
 
-<TypesAndExports item="@adire-firebase/data-grid" />
+<TypesAndExports item="@adire-ui-firebase/data-grid" />
 
 The paging props come from `paged-firebase-shared.tsx`, which installs with DataGrid:
 

@@ -16,7 +16,7 @@ export const Article: Story = {
     <Page>
       <Section
         title="Prose"
-        description='For HTML you don&apos;t write element by element. Add class="prose" to the wrapper; Tailwind emits the rules only where a page uses it.'
+        description='For HTML you don&apos;t write element by element. Add class="prose" to the wrapper; Tailwind CSS emits the rules only where a page uses it.'
       >
         <article className="prose">
           <h2>Indigo Wax, a palette in twelve dips</h2>

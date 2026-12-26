@@ -122,7 +122,7 @@ export const FontsAndWeights: Story = {
       </Section>
       <Section
         title="Weights"
-        description="The four font weights the library uses. Tailwind's other weights still exist, but nothing here is designed with them."
+        description="The four font weights the library uses. Tailwind CSS's other weights still exist, but nothing here is designed with them."
       >
         <div className="flex flex-col gap-2">
           {WEIGHTS.map(([weight, value]) => (

@@ -1,6 +1,10 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, relative, resolve, sep } from "node:path";
-import { type AdireConfig, type InstalledItem, hashContent } from "./config.js";
+import {
+  type AdireUiConfig,
+  type InstalledItem,
+  hashContent,
+} from "./config.js";
 import { mergeThreeWay } from "./diff.js";
 import {
   type FetchedFile,
@@ -21,7 +25,7 @@ export interface InstallPlan {
   writes: FileChange[];
   /** Files that exist with your edits; left alone unless overwriting. */
   conflicts: FileChange[];
-  /** Edited files merged with Adire's new version, written with conflict markers where both changed the same lines. */
+  /** Edited files merged with Adire UI's new version, written with conflict markers where both changed the same lines. */
   merged: { path: string; conflicts: number }[];
   /** Files an item installed before and no longer ships, unedited (or overwriting): deleted. */
   deletes: string[];
@@ -31,14 +35,14 @@ export interface InstallPlan {
   dependencies: string[];
   /** Files no command installs yet, by registry path. */
   unplaced: string[];
-  /** What adire.json records for each item after the install, by recorded name. */
+  /** What adire-ui.json records for each item after the install, by recorded name. */
   installed: Record<string, InstalledItem>;
 }
 
 /* Where a file installs follows from where it lives in the registry, not from the manifest. */
 const FOLDERS: [
   prefix: string,
-  place: (config: AdireConfig, rest: string) => string,
+  place: (config: AdireUiConfig, rest: string) => string,
 ][] = [
   ["src/base/", (config, rest) => posix.join(config.ui.dir, "base", rest)],
   [
@@ -49,10 +53,10 @@ const FOLDERS: [
   ["src/css/", (config, rest) => posix.join(config.css, rest)],
 ];
 
-/** The path a registry file installs to, relative to adire.json, with forward slashes on every system; null for files no command places. */
+/** The path a registry file installs to, relative to adire-ui.json, with forward slashes on every system; null for files no command places. */
 export function targetFor(
   registryPath: string,
-  config: AdireConfig,
+  config: AdireUiConfig,
 ): string | null {
   for (const [prefix, place] of FOLDERS) {
     if (registryPath.startsWith(prefix))
@@ -62,16 +66,16 @@ export function targetFor(
 }
 
 /** A registry file's content as the CLI writes it into this project. */
-export function contentFor(file: FetchedFile, config: AdireConfig): string {
+export function contentFor(file: FetchedFile, config: AdireUiConfig): string {
   const content = rewriteImports(file.content, config);
-  /* The theme line is the project's choice, so it always follows adire.json, even on a reinstall. */
+  /* The theme line is the project's choice, so it always follows adire-ui.json, even on a reinstall. */
   return file.path === "src/css/index.css"
     ? (setActiveTheme(content, config.theme) ?? content)
     : content;
 }
 
 /** Swaps the registry's own import paths ("@/ui/…", "@/lib/…") for the project's. */
-export function rewriteImports(content: string, config: AdireConfig): string {
+export function rewriteImports(content: string, config: AdireUiConfig): string {
   return content.replace(
     /(["'])@\/(ui|lib)\//g,
     (_, quote: string, kind: "ui" | "lib") => {
@@ -101,7 +105,7 @@ function declaredDependencies(dir: string): Set<string> {
 const packageName = (spec: string) => spec.replace(/(?!^)@.*$/, "");
 
 export interface InstallOptions {
-  /** The registry version the items come from, recorded in adire.json. */
+  /** The registry version the items come from, recorded in adire-ui.json. */
   version: string;
   overwrite?: boolean;
   /** Update: replace files you haven't edited and delete ones items no longer ship. Add only creates. */
@@ -112,7 +116,7 @@ export interface InstallOptions {
 
 /**
  * What installing the items would change, read from disk but writing nothing. Add only
- * creates missing files. Update also replaces files that still hold what Adire wrote,
+ * creates missing files. Update also replaces files that still hold what Adire UI wrote,
  * merges edited ones when their base is given, and deletes files items no longer ship
  * unless something still imports them. An item that keeps any file keeps its old version
  * and those files' hashes, so a later update still knows what you started from.
@@ -120,7 +124,7 @@ export interface InstallOptions {
 export function planInstall(
   items: FetchedItem[],
   root: string,
-  config: AdireConfig,
+  config: AdireUiConfig,
   { version, overwrite = false, upgrade = false, bases }: InstallOptions,
 ): InstallPlan {
   const plan: InstallPlan = {
@@ -178,14 +182,14 @@ export function planInstall(
       const baseContent = base?.[target];
       if (baseContent === undefined) {
         plan.conflicts.push({ path, content, before });
-        /* Your own file was never Adire's, so there's nothing to record for it. */
+        /* Your own file was never Adire UI's, so there's nothing to record for it. */
         delete files[target];
         kept = true;
         continue;
       }
       const merge = mergeThreeWay(baseContent, before, content, {
         ours: "yours",
-        theirs: `Adire ${version}`,
+        theirs: `Adire UI ${version}`,
       });
       if (merge.content === before) continue;
       plan.writes.push({ path, content: merge.content, before });
@@ -200,7 +204,7 @@ export function planInstall(
         edited && !overwrite
           ? "has your edits; --overwrite deletes it"
           : !upgrade && !overwrite
-            ? "npx adire update deletes it"
+            ? "npx adire-ui update deletes it"
             : null;
       if (reason) plan.leftovers.push({ path, reason });
       else outgoing.push({ path, target, item: name });
@@ -300,14 +304,14 @@ function projectRoot(root: string): string {
 
 /**
  * For each file about to be deleted, the project files that still import it, by relative
- * path or by an import ending in its path under Adire's folder (an alias or a package
+ * path or by an import ending in its path under Adire UI's folder (an alias or a package
  * name). Files the install rewrites are read as rewritten; a file kept because something
  * imports it keeps what it imports too.
  */
 function findImporters(
   outgoing: { path: string; target: string }[],
   root: string,
-  config: AdireConfig,
+  config: AdireUiConfig,
   pending: Map<string, string>,
 ): Map<string, string[]> {
   const found = new Map<string, string[]>();

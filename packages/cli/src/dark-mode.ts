@@ -4,7 +4,7 @@ import type { Framework } from "./detect.js";
 import type { FileChange } from "./install.js";
 import { ASTRO_HOSTS, addToFrontmatter } from "./setup.js";
 
-export const MODE_SCRIPT_FILE = "adire-mode.js";
+export const MODE_SCRIPT_FILE = "adire-ui-mode.js";
 
 /* Each framework's root layout, as its starter creates it. */
 const ROOT_LAYOUTS: Partial<Record<Framework, string[]>> = {

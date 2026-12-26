@@ -4,8 +4,8 @@
   "title": "Spinner",
   "description": "Shows that something is loading with a spinning circle in the surrounding text color. Give it a label to announce the wait to screen readers in a status region; leave it out inside a component that already announces, such as a loading Button.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/scales"
   ],
   "files": [
     {

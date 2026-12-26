@@ -137,7 +137,7 @@ function HouseMenu() {
   );
 }
 
-/** Indigo House, a dye house's dashboard built only from Adire's components, which the theme being made dresses. */
+/** Indigo House, a dye house's dashboard built only from Adire UI's components, which the theme being made dresses. */
 export function IndigoHouse() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 

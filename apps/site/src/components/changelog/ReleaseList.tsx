@@ -10,8 +10,8 @@ type Filter = ReleasePackage | "all";
 
 const FILTERS: { value: Filter; label: string }[] = [
   { value: "all", label: "All" },
-  { value: "cli", label: "CLI (adire)" },
-  { value: "ui", label: "Components (adire-ui)" },
+  { value: "cli", label: "CLI (adire-ui)" },
+  { value: "ui", label: "Components (adire-ui-registry)" },
 ];
 
 const PACKAGE_BADGES: Record<

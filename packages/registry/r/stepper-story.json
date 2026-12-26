@@ -4,9 +4,9 @@
   "title": "Stepper — Storybook story",
   "description": "Optional: the Stepper story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/button",
-    "@adire/scales",
-    "@adire/stepper"
+    "@adire-ui/button",
+    "@adire-ui/scales",
+    "@adire-ui/stepper"
   ],
   "files": [
     {

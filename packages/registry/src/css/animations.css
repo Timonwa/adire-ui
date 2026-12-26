@@ -12,7 +12,7 @@
    here for the app that installs these files and wants it. Do not delete a keyframe
    for want of an internal consumer. */
 
-/* Transition durations from the theme. Tailwind generates duration-<number> from a
+/* Transition durations from the theme. Tailwind CSS generates duration-<number> from a
    bare value rather than from a token, so these three are declared as utilities. */
 @utility duration-fast {
   transition-duration: var(--duration-fast);

@@ -5,7 +5,7 @@ import { getDemoUrl } from "@/lib/utils";
 import { quote } from "@/components/demo/home/landing-demo.data";
 import { ComponentDemoPanel, DemoHint } from "./ComponentDemoPanel";
 
-/** Adire's Toaster, fed from its demo alone; toasts leave on their own and wait while hovered. */
+/** Adire UI's Toaster, fed from its demo alone; toasts leave on their own and wait while hovered. */
 export function ToastDemoPanel() {
   const [latest, setLatest] = useState<string | null>(null);
   return (

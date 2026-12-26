@@ -4,12 +4,12 @@
    preset is AQcUUAQHAQYFHP8vcYb_NXVf_2qEif8OSGVsdmV0aWNhIE5ldWX_DkhlbHZldGljYSBOZXVl.
    Suits calm, clear products: travel, health and finance.
 
-   Install and activate it with `npx adire theme ocean`; the file is then yours to
+   Install and activate it with `npx adire-ui theme ocean`; the file is then yours to
    edit. Its layers follow the default theme, whose header explains each one. */
 
 /* ============================================================
-   Layer 1 — The brand, registered on top of Tailwind. Everything here is
-   additive except the font wiring (an override by design): Tailwind's own
+   Layer 1 — The brand, registered on top of Tailwind CSS. Everything here is
+   additive except the font wiring (an override by design): Tailwind CSS's own
    palettes, radius, and scales all stay available. Utilities work for every
    ramp: bg-primary-500, text-secondary-700, border-base-200, …
    ============================================================ */
@@ -58,7 +58,7 @@
   --color-secondary-950: #152e25;
 
   /* Foundation — the brand's grays, a sea-tinted gray
-	   (Tailwind's own neutral/gray/slate/stone/zinc remain untouched). */
+	   (Tailwind CSS's own neutral/gray/slate/stone/zinc remain untouched). */
   --color-base-50: #f9fafb;
   --color-base-100: #f2f5f6;
   --color-base-200: #e0e7e9;
@@ -524,7 +524,7 @@
   }
 }
 
-/* Expose semantics as Tailwind utilities (bg-accent, text-muted, border-border,
+/* Expose semantics as Tailwind CSS utilities (bg-accent, text-muted, border-border,
    shadow-cta, rounded-lg, …). `inline` because the values reference vars that
    change with [data-mode]. */
 /* High contrast — the OS's "increase contrast" setting. Only the roles that carry

@@ -1,5 +1,5 @@
 /* Writes the parts of registry.json and firebase/registry.json that the source already
-   says: each item's @adire dependencies, read from its files' imports, and one
+   says: each item's @adire-ui dependencies, read from its files' imports, and one
    `<name>-story` item per story file, placed after its component. Titles, descriptions
    and the files of every other item stay hand-written. Runs first in `pnpm build`. */
 
@@ -8,8 +8,8 @@ import { basename, join } from "node:path";
 import prettier from "prettier";
 
 const MANIFESTS = [
-  { file: "registry.json", namespace: "@adire" },
-  { file: "firebase/registry.json", namespace: "@adire-firebase" },
+  { file: "registry.json", namespace: "@adire-ui" },
+  { file: "firebase/registry.json", namespace: "@adire-ui-firebase" },
 ];
 const FIREBASE = "-firebase";
 const IMPORT =
@@ -45,9 +45,9 @@ function dependenciesOf(item, namespace) {
       if (id && id !== self) found.add(id);
     }
   }
-  /* Anything outside Adire's namespaces is a choice no import can show, so it stays. */
+  /* Anything outside Adire UI's namespaces is a choice no import can show, so it stays. */
   const other = (item.registryDependencies ?? []).filter(
-    (dependency) => !/^@adire(-firebase)?\//.test(dependency),
+    (dependency) => !/^@adire-ui(-firebase)?\//.test(dependency),
   );
   return [...found, ...other].sort();
 }
@@ -97,7 +97,7 @@ function storyItemFor(component, path, namespace) {
 }
 
 for (const manifest of manifests) {
-  const isFirebase = manifest.namespace === "@adire-firebase";
+  const isFirebase = manifest.namespace === "@adire-ui-firebase";
   const storyOf = (component) =>
     stories.find(
       (path) =>

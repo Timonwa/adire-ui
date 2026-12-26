@@ -1,5 +1,5 @@
 {
-  "name": "adire-ui",
+  "name": "adire-ui-registry",
   "version": "0.0.0",
   "private": true,
   "description": "Adire UI — a themeable component registry for React and Tailwind CSS; components install into your app as source you own.",
@@ -14,8 +14,8 @@
     "serve": "node scripts/serve-registry.mjs"
   },
   "devDependencies": {
-    "adire": "workspace:*",
-    "@adire/typescript-config": "workspace:*",
+    "adire-ui": "workspace:*",
+    "@adire-ui/typescript-config": "workspace:*",
     "typescript": "catalog:"
   }
 }

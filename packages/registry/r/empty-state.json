@@ -4,8 +4,8 @@
   "title": "Empty state",
   "description": "Takes the place of a list, table or region with nothing in it, with an icon badge, a title, a description and actions. Its default words work as they are; `live` announces it when it replaces content.",
   "registryDependencies": [
-    "@adire/icon-badge",
-    "@adire/state-shared"
+    "@adire-ui/icon-badge",
+    "@adire-ui/state-shared"
   ],
   "files": [
     {

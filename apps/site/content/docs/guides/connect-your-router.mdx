@@ -1,9 +1,9 @@
 ---
 title: "Connect your router"
-description: "Set your router's link once with LinkProvider, so every Adire link, from Button to Breadcrumbs, moves between pages without a full reload."
+description: "Set your router's link once with LinkProvider, so every Adire UI link, from Button to Breadcrumbs, moves between pages without a full reload."
 ---
 
-Adire's components render internal links through one [Link](/docs/base/link) component. By default it renders a plain `<a>`, so the browser reloads the whole page on every move. Wrap your app in `LinkProvider` with your router's link, and every Adire link navigates through your router instead.
+Adire UI's components render internal links through one [Link](/docs/base/link) component. By default it renders a plain `<a>`, so the browser reloads the whole page on every move. Wrap your app in `LinkProvider` with your router's link, and every Adire UI link navigates through your router instead.
 
 ## Which components it covers
 
@@ -28,9 +28,9 @@ import { LinkProvider } from "@/ui/base/link";
 <LinkProvider component={RouterLink}>{children}</LinkProvider>;
 ```
 
-Adire's Link passes the address as `href`. A router whose link takes `href`, such as Next.js's, goes in as it is. A router whose link takes `to`, such as React Router's or TanStack Router's, needs a short wrapper that passes one as the other.
+Adire UI's Link passes the address as `href`. A router whose link takes `href`, such as Next.js's, goes in as it is. A router whose link takes `to`, such as React Router's or TanStack Router's, needs a short wrapper that passes one as the other.
 
-Put `LinkProvider` in your own file, never in `ui/base/link.tsx`. `npx adire add link --overwrite` restores Adire's file, and a router set there would go with it.
+Put `LinkProvider` in your own file, never in `ui/base/link.tsx`. `npx adire-ui add link --overwrite` restores Adire UI's file, and a router set there would go with it.
 
 ## Next.js
 
@@ -76,7 +76,7 @@ Your pages stay Server Components. A Button with `href` renders from a server pa
 
 ## React Router
 
-React Router's `Link` takes `to`, so wrap it in a component that passes `href` as `to`. In framework mode, put the wrapper and the provider in `app/root.tsx`, around the children in `Layout`. The imports use the `~/` alias that React Router's starter sets up and `init` records in `adire.json`:
+React Router's `Link` takes `to`, so wrap it in a component that passes `href` as `to`. In framework mode, put the wrapper and the provider in `app/root.tsx`, around the children in `Layout`. The imports use the `~/` alias that React Router's starter sets up and `init` records in `adire-ui.json`:
 
 ```tsx title="app/root.tsx"
 import type { ComponentProps } from "react";
@@ -90,7 +90,7 @@ import {
 import { LinkProvider } from "~/ui/base/link";
 import { ThemeScript } from "~/ui/base/theme-script";
 
-// Adire's Link passes `href`; React Router's Link takes `to`.
+// Adire UI's Link passes `href`; React Router's Link takes `to`.
 function AppLink({
   href,
   ...props
@@ -138,7 +138,7 @@ import { ThemeScript } from "@/ui/base/theme-script";
 
 // The starter's Route = createRootRoute({ ..., shellComponent: RootDocument }) stays as it is.
 
-// Adire's Link passes `href`; TanStack Router's Link takes `to`.
+// Adire UI's Link passes `href`; TanStack Router's Link takes `to`.
 function AppLink({
   href,
   ...props
@@ -162,11 +162,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 }
 ```
 
-`href` is typed as `string`, which TanStack's typed `to` accepts. The cost is that a link through Adire isn't checked against your route tree, so a misspelled path still compiles.
+`href` is typed as `string`, which TanStack's typed `to` accepts. The cost is that a link through Adire UI isn't checked against your route tree, so a misspelled path still compiles.
 
 ## Apps with no client-side router
 
-An app whose links are plain page loads, such as an Astro site or a Vite app with no router, needs no `LinkProvider`. Adire's default `<a>` is the right element there.
+An app whose links are plain page loads, such as an Astro site or a Vite app with no router, needs no `LinkProvider`. Adire UI's default `<a>` is the right element there.
 
 ## Use a plain link for one address
 
@@ -182,4 +182,4 @@ To skip the router for one link, such as a file download or a page your router d
 
 - [Link](/docs/base/link) lists the props Link takes, including its `variant` for links in running text.
 - [Use your image component](/docs/guides/images) sets your framework's image component the same way, with `ImageProvider`.
-- [Server components](/docs/guides/server-components) covers which Adire components render on the server and which need a client file.
+- [Server components](/docs/guides/server-components) covers which Adire UI components render on the server and which need a client file.

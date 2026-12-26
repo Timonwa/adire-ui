@@ -1,10 +1,10 @@
 @import "tailwindcss";
-/* Adire's CSS from its source, as an app imports its installed copy: right after Tailwind. */
+/* Adire UI's CSS from its source, as an app imports its installed copy: right after Tailwind CSS. */
 @import "../../../../packages/registry/src/css/index.css";
-/* Adire's lilac theme as it ships, after index.css's default theme so lilac's variables win. */
+/* Adire UI's lilac theme as it ships, after index.css's default theme so lilac's variables win. */
 @import "../../../../packages/registry/src/css/themes/lilac.css";
 
-/* Adire's components and the docs examples, outside the app's folder or gitignored. */
+/* Adire UI's components and the docs examples, outside the app's folder or gitignored. */
 @source "../../../../packages/registry/src";
 @source not "../../../../packages/registry/src/**/*.stories.tsx";
 @source "../generated/examples";
@@ -12,7 +12,7 @@
 /* Code highlighting: each token is a variable (lib/config/code-theme.ts) mapped to a
    role here, so code takes the colors of the mode it sits in, dark panels included. */
 @layer base {
-  /* Declared on every mode scope, and read from the roles rather than Tailwind's --color-* copies,
+  /* Declared on every mode scope, and read from the roles rather than Tailwind CSS's --color-* copies,
      which resolve once at the root: so a dark island takes its own colors. */
   :root,
   [data-mode] {

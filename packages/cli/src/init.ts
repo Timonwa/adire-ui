@@ -7,7 +7,7 @@ import {
 } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import {
-  type AdireConfig,
+  type AdireUiConfig,
   CONFIG_FILE,
   readConfig,
   serializeConfig,
@@ -62,13 +62,13 @@ export interface InitOptions {
 export const DEFAULT_THEME = "default";
 const PRESET_THEME = "custom";
 
-/** Where Adire lives in this project: the folder holding adire.json, and the package it belongs to. */
+/** Where Adire UI lives in this project: the folder holding adire-ui.json, and the package it belongs to. */
 export interface Layout {
   root: string;
   /** The shared UI package in a monorepo; null in a single app. */
   uiPackage: WorkspacePackage | null;
-  ui: AdireConfig["ui"];
-  lib: AdireConfig["lib"];
+  ui: AdireUiConfig["ui"];
+  lib: AdireUiConfig["lib"];
 }
 
 export class InitError extends Error {}
@@ -106,7 +106,7 @@ async function init(options: InitOptions, io: Io): Promise<number> {
   const existing = readConfig(layout.root);
   const stylesheet = await chooseStylesheet(project, layout, existing, io);
   const givenRegistry =
-    options.registry ?? process.env.ADIRE_REGISTRY ?? existing?.registry;
+    options.registry ?? process.env.ADIRE_UI_REGISTRY ?? existing?.registry;
   const registry = await chooseRegistry(givenRegistry, options.cwd, (message) =>
     io.log(message),
   );
@@ -127,10 +127,10 @@ async function init(options: InitOptions, io: Io): Promise<number> {
       )
     : chooseTheme(themes, options.theme ?? existing?.theme);
 
-  const config: AdireConfig = {
+  const config: AdireUiConfig = {
     theme,
     stylesheet: toPosix(relative(layout.root, stylesheet)),
-    css: toPosix(relative(layout.root, join(dirname(stylesheet), "adire"))),
+    css: toPosix(relative(layout.root, join(dirname(stylesheet), "adire-ui"))),
     ui: layout.ui,
     lib: layout.lib,
     ...(givenRegistry === undefined ? {} : { registry }),
@@ -175,7 +175,7 @@ async function init(options: InitOptions, io: Io): Promise<number> {
       )
     : {
         writes: [],
-        manual: "Run adire init in your app to set up dark mode there.",
+        manual: "Run adire-ui init in your app to set up dark mode there.",
       };
   for (const change of darkMode.writes)
     pending.write(change.path, change.content);
@@ -196,7 +196,7 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     plan.deletes.length === 0 &&
     plan.dependencies.length === 0
   ) {
-    io.log("Adire is already set up here; nothing to change.");
+    io.log("Adire UI is already set up here; nothing to change.");
     return 0;
   }
   describePlan(plan, project.dir, io);
@@ -228,9 +228,9 @@ async function init(options: InitOptions, io: Io): Promise<number> {
   const tools =
     mcp.added.length > 0
       ? `\n\nAdire's MCP server is set up for ${mcp.added.join(" and ")}, so it can look up components, props and tokens.`
-      : "\n\nUsing an AI coding tool? Add npx -y adire mcp as an MCP server, so it can look up components, props and tokens.";
+      : "\n\nUsing an AI coding tool? Add npx -y adire-ui mcp as an MCP server, so it can look up components, props and tokens.";
   io.log(
-    `Adire is set up with the ${theme} theme. Add components with: npx adire add button${tools}${manual.length > 0 ? `\n\nLeft for you to do:\n${manual.map((step) => `  - ${step}`).join("\n")}` : ""}`,
+    `Adire UI is set up with the ${theme} theme. Add components with: npx adire-ui add button${tools}${manual.length > 0 ? `\n\nLeft for you to do:\n${manual.map((step) => `  - ${step}`).join("\n")}` : ""}`,
   );
   return 0;
 }
@@ -281,7 +281,7 @@ function readParts(
 async function planPresetTheme(
   registry: string,
   root: string,
-  config: AdireConfig,
+  config: AdireUiConfig,
   theme: string,
   preset: Preset,
   {
@@ -329,22 +329,22 @@ async function planPresetTheme(
 function checkRequirements(project: ProjectInfo): void {
   if (!project.hasReact) {
     throw new InitError(
-      "Adire needs React, and this project doesn't use it yet.",
+      "Adire UI needs React, and this project doesn't use it yet.",
     );
   }
   if (project.tailwind === null) {
     throw new InitError(
-      "Adire needs Tailwind CSS v4, and this project doesn't use Tailwind yet.",
+      "Adire UI needs Tailwind CSS v4, and this project doesn't use Tailwind CSS yet.",
     );
   }
   if (project.tailwind < 4) {
     throw new InitError(
-      `Adire needs Tailwind CSS v4; this project uses v${project.tailwind}.`,
+      `Adire UI needs Tailwind CSS v4; this project uses v${project.tailwind}.`,
     );
   }
 }
 
-/** Single app: Adire beside the app's code. Monorepo: everything in the shared UI package. */
+/** Single app: Adire UI beside the app's code. Monorepo: everything in the shared UI package. */
 export async function chooseLayout(
   project: ProjectInfo,
   io: Io,
@@ -392,7 +392,7 @@ export async function chooseLayout(
   const alias = project.sourceAlias;
   if (!alias) {
     throw new InitError(
-      'Adire needs an import alias such as "@/*" in tsconfig.json, and this project has none yet.',
+      'Adire UI needs an import alias such as "@/*" in tsconfig.json, and this project has none yet.',
     );
   }
   const prefix = alias.prefix.replace(/\/$/, "");
@@ -407,7 +407,7 @@ export async function chooseLayout(
 async function chooseStylesheet(
   project: ProjectInfo,
   layout: Layout,
-  existing: AdireConfig | null,
+  existing: AdireUiConfig | null,
   io: Io,
 ): Promise<string> {
   if (existing) {
@@ -422,7 +422,7 @@ async function chooseStylesheet(
   const [only] = candidates;
   if (!only) {
     throw new InitError(
-      'No stylesheet here imports Tailwind (@import "tailwindcss";).',
+      'No stylesheet here imports Tailwind CSS (@import "tailwindcss";).',
     );
   }
   if (candidates.length === 1) return only;
@@ -436,7 +436,7 @@ async function chooseStylesheet(
   );
 }
 
-/* init asks nothing about themes: it installs the default, and `adire theme <name>` switches later. */
+/* init asks nothing about themes: it installs the default, and `adire-ui theme <name>` switches later. */
 function chooseTheme(themes: string[], chosen: string | undefined): string {
   if (chosen) {
     if (!themes.includes(chosen)) {
@@ -467,7 +467,7 @@ async function ask<T>(
 /** The edits to the project's own files: the import in its stylesheet and, in a monorepo, the package's exports. */
 function planProjectEdits(
   layout: Layout,
-  config: AdireConfig,
+  config: AdireUiConfig,
   stylesheet: string,
   pending: PendingFiles,
 ): void {
@@ -513,7 +513,7 @@ function planProjectEdits(
   }
 }
 
-export function configChange(root: string, config: AdireConfig): FileChange {
+export function configChange(root: string, config: AdireUiConfig): FileChange {
   const path = join(root, CONFIG_FILE);
   return {
     path,
@@ -556,19 +556,19 @@ export function describePlan(plan: InstallPlan, root: string, io: Io): void {
       .map((c) => show(c.path)),
   );
   list(
-    "Merge Adire's changes into your edits",
+    "Merge Adire UI's changes into your edits",
     plan.merged.map(
       (file) =>
         `${show(file.path)}${file.conflicts > 0 ? ` (${file.conflicts} conflict${file.conflicts === 1 ? "" : "s"} to resolve between the <<<<<<< and >>>>>>> markers)` : ""}`,
     ),
   );
-  list("Delete (no longer part of Adire)", plan.deletes.map(show));
+  list("Delete (no longer part of Adire UI)", plan.deletes.map(show));
   list(
-    "Keep (yours differs from Adire's; --overwrite replaces it)",
+    "Keep (yours differs from Adire UI's; --overwrite replaces it)",
     plan.conflicts.map((c) => show(c.path)),
   );
   list(
-    "Keep (no longer part of Adire)",
+    "Keep (no longer part of Adire UI)",
     plan.leftovers.map(
       (leftover) => `${show(leftover.path)}: ${leftover.reason}`,
     ),

@@ -2,7 +2,7 @@ title: "[Q&A] "
 body:
   - type: markdown
     attributes:
-      value: Ask how to do something with Adire. For something that's broken, open a bug report in Issues instead.
+      value: Ask how to do something with Adire UI. For something that's broken, open a bug report in Issues instead.
   - type: textarea
     id: goal
     attributes:
@@ -18,10 +18,10 @@ body:
     validations:
       required: true
   - type: input
-    id: adire-version
+    id: adire-ui-version
     attributes:
-      label: adire version
-      description: From `npx adire --version`.
+      label: adire-ui version
+      description: From `npx adire-ui --version`.
   - type: dropdown
     id: framework
     attributes:

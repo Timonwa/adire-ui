@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { findConfigRoot, installDependencies } from "./add.js";
-import { type AdireConfig, hashContent, readConfig } from "./config.js";
+import { type AdireUiConfig, hashContent, readConfig } from "./config.js";
 import {
   applyDeletes,
   applyWrites,
@@ -58,11 +58,11 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
   const existing = root ? readConfig(root) : null;
   if (!root || !existing) {
     throw new UpdateError(
-      "Adire isn't set up here yet. Run npx adire init first.",
+      "Adire UI isn't set up here yet. Run npx adire-ui init first.",
     );
   }
   const registry = await chooseRegistry(
-    options.registry ?? process.env.ADIRE_REGISTRY ?? existing.registry,
+    options.registry ?? process.env.ADIRE_UI_REGISTRY ?? existing.registry,
     options.cwd,
     (message) => io.log(message),
   );
@@ -74,7 +74,7 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
   for (const name of names) {
     if (!(name in existing.installed)) {
       throw new UpdateError(
-        `${name} isn't installed. Add it with: npx adire add ${name}`,
+        `${name} isn't installed. Add it with: npx adire-ui add ${name}`,
       );
     }
   }
@@ -88,7 +88,7 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
     } catch (error) {
       if (!(error instanceof RegistryError)) throw error;
       io.log(
-        `${name} is no longer part of Adire; delete its files with: npx adire remove ${name}`,
+        `${name} is no longer part of Adire UI; delete its files with: npx adire-ui remove ${name}`,
       );
     }
   }
@@ -108,7 +108,7 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
     upgrade: true,
     bases,
   });
-  const config: AdireConfig = {
+  const config: AdireUiConfig = {
     ...existing,
     installed: { ...existing.installed, ...plan.installed },
   };
@@ -123,7 +123,7 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
     if (plan.conflicts.length > 0 || plan.leftovers.length > 0) {
       describePlan(plan, options.cwd, io);
       io.log(keptNote(version));
-    } else io.log(`Everything is up to date with Adire ${version}.`);
+    } else io.log(`Everything is up to date with Adire UI ${version}.`);
     if (configWrite.content !== configWrite.before && !options.dryRun) {
       applyWrites([configWrite]);
     }
@@ -149,8 +149,8 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
   const conflicted = plan.merged.filter((file) => file.conflicts > 0);
   io.log(
     conflicted.length > 0
-      ? `Updated to Adire ${version}. Resolve the conflicts between the <<<<<<< and >>>>>>> markers in:\n${conflicted.map((file) => `  ${show(root, file.path)}`).join("\n")}`
-      : `Updated to Adire ${version}.`,
+      ? `Updated to Adire UI ${version}. Resolve the conflicts between the <<<<<<< and >>>>>>> markers in:\n${conflicted.map((file) => `  ${show(root, file.path)}`).join("\n")}`
+      : `Updated to Adire UI ${version}.`,
   );
   return 0;
 }
@@ -159,17 +159,17 @@ const show = (root: string, path: string) =>
   relative(root, path).split(sep).join("/");
 
 const keptNote = (version: string) =>
-  `Files you edited are kept when the version you installed can't be read to merge from. See the difference with npx adire diff, or replace them with Adire ${version} with --overwrite.`;
+  `Files you edited are kept when the version you installed can't be read to merge from. See the difference with npx adire-ui diff, or replace them with Adire UI ${version} with --overwrite.`;
 
 /**
  * For each item with files you edited, those files as the version you installed wrote
- * them: the base of a three-way merge. A file whose base doesn't hash to what adire.json
+ * them: the base of a three-way merge. A file whose base doesn't hash to what adire-ui.json
  * recorded (its import aliases changed since, say) gets none, so it's kept, not mis-merged.
  */
 async function findBases(
   items: FetchedItem[],
   root: string,
-  config: AdireConfig,
+  config: AdireUiConfig,
   registry: string,
   version: string,
   options: UpdateOptions,

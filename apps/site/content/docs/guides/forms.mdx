@@ -1,9 +1,9 @@
 ---
 title: "Build a form"
-description: "Label every field, submit each control's value with the form, and show hints and errors that screen readers read, with Adire's form controls."
+description: "Label every field, submit each control's value with the form, and show hints and errors that screen readers read, with Adire UI's form controls."
 ---
 
-Adire's form controls render native elements, or carry a hidden native one, so a plain `<form>` reads every value through `FormData`. The steps work with any way your app handles a submit, such as React's form actions, a route action or a form library.
+Adire UI's form controls render native elements, or carry a hidden native one, so a plain `<form>` reads every value through `FormData`. The steps work with any way your app handles a submit, such as React's form actions, a route action or a form library.
 
 ## Label every field
 
@@ -154,7 +154,7 @@ FieldGroup takes its own `description` and `error` for the whole group. `disable
 
 ## Label a control from somewhere else
 
-A control with no `label`, `description` or `error` props, such as a date picker from another package or one you built, goes inside a [Field](/docs/components/field). Field gives the control an `id`, `aria-describedby`, `aria-invalid` and `aria-required`, so its label, hint and error are tied to it as on Adire's own fields:
+A control with no `label`, `description` or `error` props, such as a date picker from another package or one you built, goes inside a [Field](/docs/components/field). Field gives the control an `id`, `aria-describedby`, `aria-invalid` and `aria-required`, so its label, hint and error are tied to it as on Adire UI's own fields:
 
 ```tsx
 <Field label="Dye day" description="The day the cloth goes in." error={error}>
@@ -178,7 +178,7 @@ While the submit runs, set `loading` on the submit [Button](/docs/base/button), 
 
 ## What stays with you
 
-Adire labels, describes and marks each field. These stay in your code:
+Adire UI labels, describes and marks each field. These stay in your code:
 
 - Checking the values, on the client, on the server or both.
 - Moving focus to the first field with an error after a failed submit, so a keyboard reader finds it.

@@ -1,23 +1,23 @@
 ---
 title: "Customize with overrides.css"
-description: "Change Adire's components across your app from one stylesheet of your own, by slot or by token, without editing Adire's files or your theme."
+description: "Change Adire UI's components across your app from one stylesheet of your own, by slot or by token, without editing Adire UI's files or your theme."
 ---
 
-`overrides.css` is a stylesheet your app owns, imported after Adire's. Put a rule there to change a component everywhere it appears, or to change a token for one component or one area of a page. Adire never installs or edits it, so no install or update can undo your changes.
+`overrides.css` is a stylesheet your app owns, imported after Adire UI's. Put a rule there to change a component everywhere it appears, or to change a token for one component or one area of a page. Adire UI never installs or edits it, so no install or update can undo your changes.
 
 To change a value for your whole app in every mode, such as a color role, edit your theme file instead. [How theming works](/docs/theming) covers which file holds what.
 
 ## Add overrides.css
 
-Create `overrides.css` beside your app's main stylesheet, the one that imports Tailwind, and import it on the line after Adire's:
+Create `overrides.css` beside your app's main stylesheet, the one that imports Tailwind CSS, and import it on the line after Adire UI's:
 
 ```css title="globals.css"
 @import "tailwindcss";
-@import "./adire/index.css";
+@import "./adire-ui/index.css";
 @import "./overrides.css";
 ```
 
-`adire init` added the first two lines. Keep the order: Tailwind first, then Adire, then your overrides. Your stylesheet may have another name, such as `src/index.css`; [adire.json](/docs/cli/adire-json) names it as `stylesheet`.
+`adire-ui init` added the first two lines. Keep the order: Tailwind CSS first, then Adire UI, then your overrides. Your stylesheet may have another name, such as `src/index.css`; [adire-ui.json](/docs/cli/adire-ui-json) names it as `stylesheet`.
 
 ## Change a component everywhere
 
@@ -51,13 +51,13 @@ A component reads its colors and sizes from tokens, and a token set on an elemen
 }
 ```
 
-The first rule gives every card a different surface. The second makes every button smaller: Adire's components size their padding, gaps and heights from `--density`. Each component page lists the tokens it reads under **Tokens**, such as [Button's tokens](/docs/base/button#tokens).
+The first rule gives every card a different surface. The second makes every button smaller: Adire UI's components size their padding, gaps and heights from `--density`. Each component page lists the tokens it reads under **Tokens**, such as [Button's tokens](/docs/base/button#tokens).
 
 A token set in a component's slot reaches only what reads it inside that component. Values your theme calculates on `:root`, such as the radius steps from `--radius`, don't follow a change made on a slot. Change those in your theme file.
 
 ## Change a token for one area
 
-Set a token on your own element to change every Adire component inside it. This makes a dense sidebar:
+Set a token on your own element to change every Adire UI component inside it. This makes a dense sidebar:
 
 ```css title="overrides.css"
 .dense {
@@ -65,7 +65,7 @@ Set a token on your own element to change every Adire component inside it. This 
 }
 ```
 
-Then add the class to the wrapper, such as `<aside className="dense">`. Your own Tailwind classes inside keep Tailwind's spacing, because `--density` applies only inside Adire's components.
+Then add the class to the wrapper, such as `<aside className="dense">`. Your own Tailwind CSS classes inside keep Tailwind CSS's spacing, because `--density` applies only inside Adire UI's components.
 
 ## Change one instance
 
@@ -75,7 +75,7 @@ For one use of a component, pass `className` instead. Every component merges you
 <Button className="px-8">Start dyeing</Button>
 ```
 
-A token works per use too, through Tailwind's arbitrary property syntax:
+A token works per use too, through Tailwind CSS's arbitrary property syntax:
 
 ```tsx
 <Button className="[--density:0.2rem]">Save the pattern</Button>
@@ -83,19 +83,19 @@ A token works per use too, through Tailwind's arbitrary property syntax:
 
 ## Know what wins
 
-Rules in `overrides.css` sit outside any cascade layer. Adire's base styles sit in `@layer base`, and Tailwind's utilities, which components style with, sit in `@layer utilities`. A rule outside every layer beats a rule in any layer, so:
+Rules in `overrides.css` sit outside any cascade layer. Adire UI's base styles sit in `@layer base`, and Tailwind CSS's utilities, which components style with, sit in `@layer utilities`. A rule outside every layer beats a rule in any layer, so:
 
-- A rule in `overrides.css` beats Adire's base styles and a component's own classes.
-- It also beats a `className` you pass, when both set the same property. To let one instance win, add Tailwind's important modifier to that class, such as `className="tracking-normal!"`.
+- A rule in `overrides.css` beats Adire UI's base styles and a component's own classes.
+- It also beats a `className` you pass, when both set the same property. To let one instance win, add Tailwind CSS's important modifier to that class, such as `className="tracking-normal!"`.
 
-The same goes for any other unlayered rule in your stylesheet. An app starter's `body { font-family: … }` or `:root { --background: … }` beats Adire's base styles too; remove what you don't want.
+The same goes for any other unlayered rule in your stylesheet. An app starter's `body { font-family: … }` or `:root { --background: … }` beats Adire UI's base styles too; remove what you don't want.
 
 ## Check your overrides
 
-`npx adire check` reads your stylesheet and the files it imports, `overrides.css` included. It lays them on top of each theme in the order your app loads them. A color role you change for the whole page there is measured against WCAG AA with the rest of the theme:
+`npx adire-ui check` reads your stylesheet and the files it imports, `overrides.css` included. It lays them on top of each theme in the order your app loads them. A color role you change for the whole page there is measured against WCAG AA with the rest of the theme:
 
 ```bash
-npx adire check
+npx adire-ui check
 ```
 
 [check](/docs/cli/check) covers its output.

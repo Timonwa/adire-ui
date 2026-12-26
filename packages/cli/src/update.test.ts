@@ -43,11 +43,11 @@ function release(version: string, items: Item[]): string {
     { name: "cn", path: "src/lib/cn.ts", content: "export const cn = 1;\n" },
     ...items,
   ];
-  const root = write(fresh(`adire-${version}-`), {
+  const root = write(fresh(`adire-ui-${version}-`), {
     "package.json": JSON.stringify({ version }),
     ...Object.fromEntries(all.map((item) => [item.path, item.content])),
     "registry.json": JSON.stringify({
-      name: "adire",
+      name: "adire-ui",
       items: all.map((item) => ({
         name: item.name,
         type: "registry:ui",
@@ -66,7 +66,7 @@ const button = (content: string, path = "src/base/button.tsx"): Item => ({
   name: "button",
   path,
   content,
-  needs: ["@adire/cn"],
+  needs: ["@adire-ui/cn"],
 });
 const badge: Item = {
   name: "badge",
@@ -93,17 +93,17 @@ const io = () => {
   return { io: value, logs };
 };
 
-/** An app with Adire set up and button and badge installed from 0.1.0. */
+/** An app with Adire UI set up and button and badge installed from 0.1.0. */
 async function app(): Promise<string> {
-  const root = write(fresh("adire-app-"), {
+  const root = write(fresh("adire-ui-app-"), {
     "package.json": JSON.stringify({
       dependencies: { react: "19" },
       packageManager: "npm@11.0.0",
     }),
-    "adire.json": JSON.stringify({
+    "adire-ui.json": JSON.stringify({
       theme: "sand",
       stylesheet: "src/styles.css",
-      css: "src/adire",
+      css: "src/adire-ui",
       ui: { dir: "src/ui", import: "@/ui" },
       lib: { dir: "src/lib", import: "@/lib" },
       installed: {},
@@ -128,7 +128,7 @@ const read = (root: string, path: string) =>
   readFileSync(join(root, path), "utf8");
 const BUTTON = "src/ui/base/button.tsx";
 
-describe("adire.json's record", () => {
+describe("adire-ui.json's record", () => {
   it("records each item's version and a hash of each file it wrote", async () => {
     const root = await app();
     const button = readConfig(root)?.installed.button;
@@ -171,11 +171,11 @@ describe("runUpdate", () => {
       BUTTON_2.replace("@/lib/utils", "@/lib/utils"),
     );
     expect(readConfig(root)?.installed.button?.version).toBe("0.2.0");
-    expect(logs.join("\n")).toContain("badge is no longer part of Adire");
-    expect(logs.at(-1)).toBe("Updated to Adire 0.2.0.");
+    expect(logs.join("\n")).toContain("badge is no longer part of Adire UI");
+    expect(logs.at(-1)).toBe("Updated to Adire UI 0.2.0.");
   });
 
-  it("merges Adire's changes into your edits when they touch lines apart (next-door lines conflict, as in Git)", async () => {
+  it("merges Adire UI's changes into your edits when they touch lines apart (next-door lines conflict, as in Git)", async () => {
     const root = await app();
     writeFileSync(
       join(root, BUTTON),
@@ -185,17 +185,19 @@ describe("runUpdate", () => {
     expect(read(root, BUTTON)).toBe(
       BUTTON_2.replace("Button()", "Button(props)"),
     );
-    expect(logs.join("\n")).toContain("Merge Adire's changes into your edits");
+    expect(logs.join("\n")).toContain(
+      "Merge Adire UI's changes into your edits",
+    );
     expect(readConfig(root)?.installed.button?.version).toBe("0.2.0");
   });
 
-  it("writes conflict markers where you and Adire changed the same line", async () => {
+  it("writes conflict markers where you and Adire UI changed the same line", async () => {
     const root = await app();
     writeFileSync(join(root, BUTTON), BUTTON_1.replace(`"accent"`, `"danger"`));
     const { logs } = await update(root);
     const merged = read(root, BUTTON);
     expect(merged).toContain(
-      `<<<<<<< yours\n  const tone = "danger";\n=======\n  const tone = "neutral";\n>>>>>>> Adire 0.2.0\n`,
+      `<<<<<<< yours\n  const tone = "danger";\n=======\n  const tone = "neutral";\n>>>>>>> Adire UI 0.2.0\n`,
     );
     expect(merged).toContain("export const BUTTON = true;");
     expect(logs.at(-1)).toContain("Resolve the conflicts");
@@ -227,7 +229,7 @@ describe("runUpdate", () => {
     await update(root);
     const again = await update(root);
     expect(again.logs.at(-1)).toBe(
-      "Everything is up to date with Adire 0.2.0.",
+      "Everything is up to date with Adire UI 0.2.0.",
     );
   });
 });
@@ -296,7 +298,7 @@ describe("dropped and moved items", () => {
     const logs = await addMoved(root);
     expect(read(root, BUTTON)).toBe(BUTTON_1);
     expect(existsSync(join(root, NEW))).toBe(true);
-    expect(logs).toContain(`${BUTTON}: npx adire update deletes it`);
+    expect(logs).toContain(`${BUTTON}: npx adire-ui update deletes it`);
     const list = io();
     await runList({ cwd: root, registry: moved }, list.io);
     expect(list.logs[0]).toContain(`no longer ships ${BUTTON}`);

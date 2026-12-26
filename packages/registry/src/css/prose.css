@@ -1,7 +1,7 @@
 /* --- Prose ---
    Long-form HTML nobody writes element by element — markdown, CMS output, a
    rich-text editor's value. Opt in with class="prose" on the wrapper. It is an
-   @utility, so Tailwind emits it only where a page uses the class: shipping it
+   @utility, so Tailwind CSS emits it only where a page uses the class: shipping it
    costs a project nothing until it does. Headings, paragraphs, inline code, kbd,
    mark and hr already come from typography.css; this adds the rest. */
 

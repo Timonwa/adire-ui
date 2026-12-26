@@ -6,7 +6,7 @@ import jsxA11y from "eslint-plugin-jsx-a11y";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Accessibility at error on the site's own code: a page that fails it doesn't ship. Adire's
+  // Accessibility at error on the site's own code: a page that fails it doesn't ship. Adire UI's
   // components live in packages/registry, held to their own Axe and keyboard tests.
   // The plugin is already registered by eslint-config-next.
   {

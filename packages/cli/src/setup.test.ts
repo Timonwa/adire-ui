@@ -15,7 +15,7 @@ import {
 } from "./setup.js";
 
 function makeProject(files: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), "adire-setup-"));
+  const root = mkdtempSync(join(tmpdir(), "adire-ui-setup-"));
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), content);
@@ -87,7 +87,7 @@ describe("tsconfig edits", () => {
 });
 
 describe("Astro edits", () => {
-  it("adds React and Tailwind to the starter's empty config", () => {
+  it("adds React and Tailwind CSS to the starter's empty config", () => {
     const config = `// @ts-check\nimport { defineConfig } from 'astro/config';\n\nexport default defineConfig({});\n`;
     expect(addAstroConfig(config, { react: true, tailwind: true })).toBe(
       `// @ts-check\nimport { defineConfig } from 'astro/config';\nimport react from '@astrojs/react';\nimport tailwindcss from '@tailwindcss/vite';\n\nexport default defineConfig({\n  integrations: [react()],\n  vite: {\n    plugins: [tailwindcss()],\n  },\n});\n`,
@@ -119,7 +119,7 @@ describe("Astro edits", () => {
 });
 
 describe("planSetup", () => {
-  it("sets up Tailwind and the alias in a bare Vite app, on the stylesheet main.tsx imports", () => {
+  it("sets up Tailwind CSS and the alias in a bare Vite app, on the stylesheet main.tsx imports", () => {
     const dir = makeProject({
       "package.json": JSON.stringify({
         dependencies: { react: "19", vite: "8" },
@@ -194,7 +194,7 @@ describe("planSetup", () => {
     );
   });
 
-  it("adds React and Tailwind to an Astro starter, importing the stylesheet from the page", () => {
+  it("adds React and Tailwind CSS to an Astro starter, importing the stylesheet from the page", () => {
     const dir = makeProject({
       "package.json": JSON.stringify({ dependencies: { astro: "7" } }),
       "astro.config.mjs": `import { defineConfig } from 'astro/config';\n\nexport default defineConfig({});\n`,
@@ -236,7 +236,7 @@ describe("planSetup", () => {
       ...files,
     });
 
-  it("adds Tailwind to the stylesheet TanStack Start loads with ?url, without importing it again", () => {
+  it("adds Tailwind CSS to the stylesheet TanStack Start loads with ?url, without importing it again", () => {
     const root = `import { createRootRoute } from '@tanstack/react-router'\n\nimport appCss from '../styles.css?url'\n\nexport const Route = createRootRoute({})\n`;
     const dir = tanstackStart({
       "src/routes/__root.tsx": root,

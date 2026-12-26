@@ -17,7 +17,7 @@ export default function SaveThePattern() {
 
 ## Usage
 
-Import Button from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+Import Button from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
 import { Button } from "@/ui/base/button";
@@ -286,7 +286,7 @@ Button handles these, on top of what [Accessibility](/docs/guides/accessibility)
 - `disabled` sets the native attribute, which takes the button out of the Tab order.
 - `loading` keeps the button focusable and sets `aria-busy` and `aria-disabled`. It ignores clicks and stops a submit button from submitting.
 - The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
-- [`adire check contrast`](/docs/cli/check) checks each tone's label against its fill, in light and dark.
+- [`adire-ui check contrast`](/docs/cli/check) checks each tone's label against its fill, in light and dark.
 
 Your part:
 

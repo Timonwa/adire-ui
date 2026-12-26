@@ -4,8 +4,9 @@ import "./app.css";
 import "./preview-themes.css";
 
 /* Set by vitest.config.ts for a test pass; absent in Storybook itself. */
-declare const __ADIRE_PASS__: string | undefined;
-const passName = typeof __ADIRE_PASS__ === "string" ? __ADIRE_PASS__ : "light";
+declare const __ADIRE_UI_PASS__: string | undefined;
+const passName =
+  typeof __ADIRE_UI_PASS__ === "string" ? __ADIRE_UI_PASS__ : "light";
 const pass: Pass = isPassName(passName) ? PASSES[passName] : PASSES.light;
 
 /* Mode, direction and style are attributes on <html>, the way an app sets them, so the
@@ -95,7 +96,7 @@ const preview: Preview = {
           "Foundations",
           [
             "Brand",
-            ["AdireLogo", "Usage", "Rules"],
+            ["AdireUiLogo", "Usage", "Rules"],
             "Styles",
             "Colors",
             "Typography",

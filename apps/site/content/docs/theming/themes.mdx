@@ -1,9 +1,9 @@
 ---
 title: "Themes"
-description: "Every theme Adire ships, each a style with its own colors and fonts, shown on the same sample app, with the command to install and switch to it."
+description: "Every theme Adire UI ships, each a style with its own colors and fonts, shown on the same sample app, with the command to install and switch to it."
 ---
 
-Each theme here is a [style](/docs/theming/styles) with its own colors and fonts, shown on Indigo House, a sample app. `npx adire init` installs the default theme, and one command installs any other and makes it active. To make a theme of your own, open its preset in the [theme builder](/builder) or start from scratch there; [Make your own theme](/docs/theming/make-your-own) covers it.
+Each theme here is a [style](/docs/theming/styles) with its own colors and fonts, shown on Indigo House, a sample app. `npx adire-ui init` installs the default theme, and one command installs any other and makes it active. To make a theme of your own, open its preset in the [theme builder](/builder) or start from scratch there; [Make your own theme](/docs/theming/make-your-own) covers it.
 
 <ThemeList />
 
@@ -12,51 +12,51 @@ Each theme here is a [style](/docs/theming/styles) with its own colors and fonts
 In your app's folder, run `theme` with the theme's name:
 
 ```bash
-npx adire theme <name>
+npx adire-ui theme <name>
 ```
 
 Replace `<name>` with a theme's name, such as `ocean`. The command shows the files it changes and asks before it writes them. It does these things:
 
-1. Installs the theme's file as `adire/themes/<name>.css` beside your stylesheet, unless your app has it already. It never overwrites a theme file you have.
-2. Rewrites the theme line in `adire/index.css`, such as `@import "./themes/ocean.css";`, so the new theme is active.
-3. Sets `theme` in [adire.json](/docs/cli/adire-json) and records the theme there.
+1. Installs the theme's file as `adire-ui/themes/<name>.css` beside your stylesheet, unless your app has it already. It never overwrites a theme file you have.
+2. Rewrites the theme line in `adire-ui/index.css`, such as `@import "./themes/ocean.css";`, so the new theme is active.
+3. Sets `theme` in [adire-ui.json](/docs/cli/adire-ui-json) and records the theme there.
 4. Checks the new theme's color pairs against WCAG AA and prints a warning for any pair below it. The theme is still installed.
 
 The previous theme's file stays in your app, so you can switch back. Where the command can't ask, such as in CI, add `--yes` to apply the changes without a prompt.
 
-To switch themes in an app that's already set up, use `npx adire theme <name>`, not `npx adire init --theme <name>`. `init --theme` is for the first setup. [theme](/docs/cli/theme) lists every option.
+To switch themes in an app that's already set up, use `npx adire-ui theme <name>`, not `npx adire-ui init --theme <name>`. `init --theme` is for the first setup. [theme](/docs/cli/theme) lists every option.
 
 ### List the themes
 
-Run `theme` with no name to see which themes your app has, which one is active and which Adire ships:
+Run `theme` with no name to see which themes your app has, which one is active and which Adire UI ships:
 
 ```bash
-npx adire theme
+npx adire-ui theme
 ```
 
-The list includes any theme file you've added to `adire/themes/` yourself.
+The list includes any theme file you've added to `adire-ui/themes/` yourself.
 
 ### Install a theme without switching
 
-`npx adire add theme-<name>` installs a theme's file and leaves the active theme as it is:
+`npx adire-ui add theme-<name>` installs a theme's file and leaves the active theme as it is:
 
 ```bash
-npx adire add theme-ocean
+npx adire-ui add theme-ocean
 ```
 
-Switch to it later with `npx adire theme ocean`.
+Switch to it later with `npx adire-ui theme ocean`.
 
 ## Edit a theme
 
 An installed theme is your app's own file, so you can change any value in it. The CLI never overwrites a theme file you've changed. Each theme's header comment names its style, its colors and its theme builder preset.
 
-To keep Adire's version as it is, copy the file to a name of your own, such as `adire/themes/brand.css`, then make the copy active:
+To keep Adire UI's version as it is, copy the file to a name of your own, such as `adire-ui/themes/brand.css`, then make the copy active:
 
 ```bash
-npx adire theme brand
+npx adire-ui theme brand
 ```
 
-Then run `npx adire check` to check that the theme declares every variable and that its colors pass WCAG AA. [Make your own theme](/docs/theming/make-your-own) covers the order to change things in, and [check](/docs/cli/check) covers the command.
+Then run `npx adire-ui check` to check that the theme declares every variable and that its colors pass WCAG AA. [Make your own theme](/docs/theming/make-your-own) covers the order to change things in, and [check](/docs/cli/check) covers the command.
 
 ## Fonts
 

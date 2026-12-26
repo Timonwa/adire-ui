@@ -4,9 +4,9 @@
   "title": "Tooltip",
   "description": "A short phrase about a control, shown when the pointer rests on it or it takes focus. It's wired as the control's description, or its name with asLabel. The pointer can move onto the tip, and Escape hides it without moving focus.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/overlay-shared",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/overlay-shared",
+    "@adire-ui/scales"
   ],
   "files": [
     {

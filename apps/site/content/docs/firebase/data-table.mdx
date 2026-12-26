@@ -39,11 +39,11 @@ The previews on this page can't call Firestore. Each one reads pages from a loca
 
 ## Install
 
-DataTable installs from the Firebase registry, by its full name. Set Adire up with [`init`](/docs/cli/init) first, then run:
+DataTable installs from the Firebase registry, by its full name. Set Adire UI up with [`init`](/docs/cli/init) first, then run:
 
-<Install item="@adire-firebase/data-table" />
+<Install item="@adire-ui-firebase/data-table" />
 
-It installs `data-table-firebase.tsx` into your `ui/components/` folder, with the cursor paging it runs on (`paged-firebase-shared.tsx` and [Pagination](/docs/firebase/pagination)'s `pagination-firebase.tsx`). From Adire's own registry, it brings the toolbar and list state Adire's own DataTable uses: `data-table-shared.tsx` and [useListControls](/docs/utilities/use-list-controls). It also brings [Checkbox](/docs/base/checkbox), [Tooltip](/docs/components/tooltip), [EmptyState](/docs/components/empty-state), [LoadingState](/docs/components/loading-state) and the helpers they use. [Firebase](/docs/firebase) covers the registry.
+It installs `data-table-firebase.tsx` into your `ui/components/` folder, with the cursor paging it runs on (`paged-firebase-shared.tsx` and [Pagination](/docs/firebase/pagination)'s `pagination-firebase.tsx`). From Adire UI's own registry, it brings the toolbar and list state Adire UI's own DataTable uses: `data-table-shared.tsx` and [useListControls](/docs/utilities/use-list-controls). It also brings [Checkbox](/docs/base/checkbox), [Tooltip](/docs/components/tooltip), [EmptyState](/docs/components/empty-state), [LoadingState](/docs/components/loading-state) and the helpers they use. [Firebase](/docs/firebase) covers the registry.
 
 ## Usage
 
@@ -82,7 +82,7 @@ const columns: DataColumn<Order>[] = [
 
 `onNavigate` reports `"first"`, `"previous"`, `"next"` or `"last"`, and your code fetches that page with the cursor it holds for that direction. Once you pass `list` or any of `hasPreviousPage`, `hasNextPage`, `onNavigate` or `pageHref`, DataTable shows the rows as given and stops slicing them. Pass none of them and it pages the rows you give it in memory, 10 at a time.
 
-The caption is required, because it's the table's name for screen readers. DataTable never sorts, filters or selects the rows by itself: it reports what the reader asked for, and your code runs the query. Everything but the paging works as in Adire's own [DataTable](/docs/components/data-table).
+The caption is required, because it's the table's name for screen readers. DataTable never sorts, filters or selects the rows by itself: it reports what the reader asked for, and your code runs the query. Everything but the paging works as in Adire UI's own [DataTable](/docs/components/data-table).
 
 ## When to use it
 
@@ -90,7 +90,7 @@ Use this DataTable for records read from Firestore by cursor that the reader com
 
 - **[DataGrid](/docs/firebase/data-grid)** shows the same kind of records as cards, paged by cursor.
 - **[Pagination](/docs/firebase/pagination)** gives the cursor page controls alone, for a list you lay out yourself.
-- **[DataTable](/docs/components/data-table)**, Adire's own, pages by page number, for a list that knows its total.
+- **[DataTable](/docs/components/data-table)**, Adire UI's own, pages by page number, for a list that knows its total.
 
 ## Examples
 
@@ -715,7 +715,7 @@ These keys work on the table's parts:
 />
 ```
 
-To change every table, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This DataTable has the same slot names as Adire's own, so one rule styles both. For example, to set the header row's text in small capitals:
+To change every table, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This DataTable has the same slot names as Adire UI's own, so one rule styles both. For example, to set the header row's text in small capitals:
 
 ```css
 [data-slot="data-table-head"] {
@@ -729,11 +729,11 @@ DataTable is your own file in `ui/components/data-table-firebase.tsx`, so you ca
 
 ### Props
 
-<PropsTable item="@adire-firebase/data-table" />
+<PropsTable item="@adire-ui-firebase/data-table" />
 
 ### Slots
 
-<SlotsTable item="@adire-firebase/data-table" />
+<SlotsTable item="@adire-ui-firebase/data-table" />
 
 The page controls keep [Pagination](/docs/firebase/pagination#slots)'s own slots.
 
@@ -759,7 +759,7 @@ DataTable reads these tokens from your [theme](/docs/theming/themes). The [Token
 
 ### Types and exports
 
-<TypesAndExports item="@adire-firebase/data-table" />
+<TypesAndExports item="@adire-ui-firebase/data-table" />
 
 The paging props come from `paged-firebase-shared.tsx`, which installs with DataTable:
 

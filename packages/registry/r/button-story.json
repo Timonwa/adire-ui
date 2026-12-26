@@ -4,8 +4,8 @@
   "title": "Button — Storybook story",
   "description": "Optional: the Button story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/button",
-    "@adire/scales"
+    "@adire-ui/button",
+    "@adire-ui/scales"
   ],
   "files": [
     {

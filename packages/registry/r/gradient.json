@@ -4,7 +4,7 @@
   "title": "Gradient",
   "description": "Paints a decorative gradient from your theme's colors behind content or through a heading's text. Linear, radial or conic, with presets from the theme's color ramps or your own stops.",
   "registryDependencies": [
-    "@adire/cn"
+    "@adire-ui/cn"
   ],
   "files": [
     {

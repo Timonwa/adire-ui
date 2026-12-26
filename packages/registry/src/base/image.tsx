@@ -40,7 +40,7 @@ const FITS: Record<ImageFit, string> = {
  * It receives the props an <img> would: src, alt, width, height, loading,
  * className, onLoad and onError. A component that needs more, such as fixed
  * dimensions or a fill mode, gets a small wrapper in your app that supplies them.
- * At your app's root, not in this file: `adire add --overwrite` restores this file.
+ * At your app's root, not in this file: `adire-ui add --overwrite` restores this file.
  */
 const ImageComponentContext = createContext<ElementType>("img");
 

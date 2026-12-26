@@ -82,7 +82,7 @@ function installMarkdown(entry: ComponentEntry): string {
     : "";
   const commands = PACKAGE_MANAGERS.map(
     (manager) =>
-      `- ${PACKAGE_RUNNERS[manager].label}: ${code(`${PACKAGE_RUNNERS[manager].run} adire add ${entry.item}`)}`,
+      `- ${PACKAGE_RUNNERS[manager].label}: ${code(`${PACKAGE_RUNNERS[manager].run} adire-ui add ${entry.item}`)}`,
   );
   return `${lead}${commands.join("\n")}`;
 }
@@ -174,14 +174,14 @@ function themesMarkdown(): string {
         theme.colors.length > 0 &&
           `- Colors: ${theme.colors.map((color) => `${code(color.hex)} (${color.name})`).join(", ")}`,
         fonts && `- Fonts: ${fonts}`,
-        `- Install: ${code(`npx adire theme ${theme.name}`)}`,
+        `- Install: ${code(`npx adire-ui theme ${theme.name}`)}`,
         theme.preset &&
           `- Preset: ${code(theme.preset)} ([open in the builder](${ROUTES.site.builder}?preset=${theme.preset}))`,
         `- Preview: [open full preview](${getThemePreviewUrl(theme.name)})`,
       ].filter((line): line is string => typeof line === "string");
       return [
         `## ${theme.title}`,
-        theme.isDefault && `Installed by ${code("npx adire init")}.`,
+        theme.isDefault && `Installed by ${code("npx adire-ui init")}.`,
         theme.suits && `Suits ${theme.suits}`,
         details.join("\n"),
       ]

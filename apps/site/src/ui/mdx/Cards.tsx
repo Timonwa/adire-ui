@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Card as AdireCard } from "@/ui/components/card";
+import { Card as AdireUiCard } from "@/ui/components/card";
 
 export interface CardsProps {
   children?: ReactNode;
@@ -39,7 +39,7 @@ export function Card({ title, href, icon, children }: CardProps) {
   );
   const isExternal = href !== undefined && /^https?:\/\//.test(href);
   return (
-    <AdireCard
+    <AdireUiCard
       variant="outline"
       radius="xl"
       size="sm"
@@ -52,6 +52,6 @@ export function Card({ title, href, icon, children }: CardProps) {
     >
       {body}
       {isExternal && <span className="sr-only"> (opens in new tab)</span>}
-    </AdireCard>
+    </AdireUiCard>
   );
 }

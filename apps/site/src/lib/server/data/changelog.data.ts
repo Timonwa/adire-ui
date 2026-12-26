@@ -8,8 +8,12 @@ const ROOT = join(process.cwd(), "../..");
 
 /* The changelogs Changesets writes when a version PR merges. */
 const PACKAGES: { pkg: ReleasePackage; name: string; file: string }[] = [
-  { pkg: "cli", name: "adire", file: "packages/cli/CHANGELOG.md" },
-  { pkg: "ui", name: "adire-ui", file: "packages/registry/CHANGELOG.md" },
+  { pkg: "cli", name: "adire-ui", file: "packages/cli/CHANGELOG.md" },
+  {
+    pkg: "ui",
+    name: "adire-ui-registry",
+    file: "packages/registry/CHANGELOG.md",
+  },
 ];
 
 /* The day the version's heading entered the file; null where git history isn't there, as in a shallow clone. */

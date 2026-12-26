@@ -4,10 +4,10 @@
   "title": "Pagination",
   "description": "Previous and next controls for a paged list, with a summary or a row of page numbers between them, in a nav landmark with the current page marked aria-current=\"page\". Four shapes: worded, summary, numbers and edges. Pass href for links or onPageChange for buttons, never both; it slices no data, only reports the page asked for.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/link",
-    "@adire/number",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/link",
+    "@adire-ui/number",
+    "@adire-ui/scales"
   ],
   "files": [
     {

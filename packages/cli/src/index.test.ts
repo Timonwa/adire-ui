@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HELP, runCli } from "./index.js";
 import { version } from "./version.js";
 
-describe("adire", () => {
+describe("adire-ui", () => {
   it("shows help with no command", async () => {
     await expect(runCli([])).resolves.toEqual({ code: 0, output: HELP });
   });

@@ -1,9 +1,9 @@
-/* The theme builder's and the Themes page's frames: Adire's CSS from its source in its default
+/* The theme builder's and the Themes page's frames: Adire UI's CSS from its source in its default
    theme, the base a chosen theme goes over. The site's stylesheet never loads here, since a
    frame is a page of its own. */
 @import "tailwindcss" source(none);
 @import "../../../../packages/registry/src/css/index.css";
-/* What the frames render: Adire's source and the demo pages. */
+/* What the frames render: Adire UI's source and the demo pages. */
 @source "../../../../packages/registry/src";
 @source not "../../../../packages/registry/src/**/*.stories.tsx";
 @source "../components/demo";

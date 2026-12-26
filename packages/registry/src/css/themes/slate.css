@@ -3,12 +3,12 @@
    builder preset is AQMKJwIHAQMGDP9HWmv_W2ue_3eGlAAA.
    Suits dense, practical screens: dashboards, admin panels and developer tools.
 
-   Install and activate it with `npx adire theme slate`; the file is then yours to
+   Install and activate it with `npx adire-ui theme slate`; the file is then yours to
    edit. Its layers follow the default theme, whose header explains each one. */
 
 /* ============================================================
-   Layer 1 — The brand, registered on top of Tailwind. Everything here is
-   additive except the font wiring (an override by design): Tailwind's own
+   Layer 1 — The brand, registered on top of Tailwind CSS. Everything here is
+   additive except the font wiring (an override by design): Tailwind CSS's own
    palettes, radius, and scales all stay available. Utilities work for every
    ramp: bg-primary-500, text-secondary-700, border-base-200, …
    ============================================================ */
@@ -56,7 +56,7 @@
   --color-secondary-950: #21273c;
 
   /* Foundation — the brand's grays, a cool graphite
-	   (Tailwind's own neutral/gray/slate/stone/zinc remain untouched). */
+	   (Tailwind CSS's own neutral/gray/slate/stone/zinc remain untouched). */
   --color-base-50: #f9fafb;
   --color-base-100: #f3f5f6;
   --color-base-200: #e2e6ea;
@@ -143,9 +143,9 @@
 
   /* Multiplied by every radius step. */
   --radius: 0.25rem;
-  /* The spacing unit inside Adire's components: every padding, gap and control
+  /* The spacing unit inside Adire UI's components: every padding, gap and control
      height there is a multiple of it (h-10 is ten). The app's own classes keep
-     Tailwind's 0.25rem. */
+     Tailwind CSS's 0.25rem. */
   --density: 0.219rem;
   /* Body size, and the ratio between neighboring type steps. */
   --type-root: 0.9375rem;
@@ -225,7 +225,7 @@
   --duration-fast: calc(var(--duration-base) * 0.6);
   --duration-slow: calc(var(--duration-base) * 1.75);
 
-  /* The weights the library styles against. Tailwind's other five — thin,
+  /* The weights the library styles against. Tailwind CSS's other five — thin,
 	   extralight, light, extrabold, black — keep their own values. */
   --font-weight-normal: 400;
   --font-weight-medium: 500;
@@ -650,7 +650,7 @@
   }
 }
 
-/* Expose semantics as Tailwind utilities (bg-accent, text-muted, border-border,
+/* Expose semantics as Tailwind CSS utilities (bg-accent, text-muted, border-border,
    shadow-cta, rounded-lg, …). `inline` because the values reference vars that
    change with [data-mode]. */
 /* High contrast — the OS's "increase contrast" setting. Only the roles that carry

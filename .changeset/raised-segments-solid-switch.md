@@ -1,5 +1,5 @@
 ---
-"adire-ui": minor
+"adire-ui-registry": minor
 ---
 
 SegmentedControl, Switch, Badge, Tabs and TabsNav take the look the website's design draws for them.
@@ -10,4 +10,4 @@ SegmentedControl, Switch, Badge, Tabs and TabsNav take the look the website's de
 - Switch: the track is a solid fill in both states, gray when off and the tone's color when on, and the thumb is a raised white circle that moves to the other side.
 - Button's story has controls for `disabled`, `start` and `end`, and its text reads "Dye the cloth". `href` is left out of the controls. New `Variants` and `Tones` stories show each on its own.
 
-Run `npx adire add segmented-control switch badge tabs tabs-nav --overwrite` to take the new look. If you edited any of these files, `npx adire diff segmented-control switch badge tabs tabs-nav` shows what changed first.
+Run `npx adire-ui add segmented-control switch badge tabs tabs-nav --overwrite` to take the new look. If you edited any of these files, `npx adire-ui diff segmented-control switch badge tabs tabs-nav` shows what changed first.

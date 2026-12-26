@@ -6,7 +6,7 @@ import {
   composeTheme,
   figmaTokenFiles,
   themeTokenSets,
-} from "@/lib/utils/adire-cli.utils";
+} from "@/lib/utils/adire-ui-cli.utils";
 import { defaultPreset } from "@/lib/utils/builder-preset.utils";
 
 /* The workspace's built default theme, the one the builder starts from. */

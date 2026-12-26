@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // ThemeScript sets data-mode and color-scheme on <html> before React hydrates.
-    // Tells Next 16 the smooth scrolling is base.css's, so it turns it off and jumps a new page to the top.
+    // Tells Next.js 16 the smooth scrolling is base.css's, so it turns it off and jumps a new page to the top.
     <html
       lang="en"
       data-scroll-behavior="smooth"

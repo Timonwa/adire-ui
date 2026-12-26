@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type AdireConfig, CONFIG_FILE, readConfig } from "./config.js";
+import { type AdireUiConfig, CONFIG_FILE, readConfig } from "./config.js";
 import { detectProject } from "./detect.js";
 import {
   applyDeletes,
@@ -38,7 +38,7 @@ export interface AddOptions {
 class AddError extends Error {}
 
 /**
- * The folder holding adire.json: the project itself, or — run from an app or the root
+ * The folder holding adire-ui.json: the project itself, or — run from an app or the root
  * of a monorepo — the shared UI package init set up.
  */
 export function findConfigRoot(cwd: string): string | null {
@@ -51,7 +51,7 @@ export function findConfigRoot(cwd: string): string | null {
   const [only] = withConfig;
   if (withConfig.length > 1) {
     throw new AddError(
-      `Several packages here have an adire.json (${withConfig.map((pkg) => pkg.name).join(", ")}); run adire add inside the one to add to.`,
+      `Several packages here have an adire-ui.json (${withConfig.map((pkg) => pkg.name).join(", ")}); run adire-ui add inside the one to add to.`,
     );
   }
   return only?.dir ?? null;
@@ -73,18 +73,18 @@ export async function runAdd(options: AddOptions, io: Io): Promise<number> {
 async function add(options: AddOptions, io: Io): Promise<number> {
   if (options.items.length === 0) {
     throw new AddError(
-      "Name what to add, for example: npx adire add button data-table",
+      "Name what to add, for example: npx adire-ui add button data-table",
     );
   }
   const root = findConfigRoot(options.cwd);
   const existing = root ? readConfig(root) : null;
   if (!root || !existing) {
     throw new AddError(
-      "Adire isn't set up here yet. Run npx adire init first.",
+      "Adire UI isn't set up here yet. Run npx adire-ui init first.",
     );
   }
   const registry = await chooseRegistry(
-    options.registry ?? process.env.ADIRE_REGISTRY ?? existing.registry,
+    options.registry ?? process.env.ADIRE_UI_REGISTRY ?? existing.registry,
     options.cwd,
     (message) => io.log(message),
   );
@@ -95,7 +95,7 @@ async function add(options: AddOptions, io: Io): Promise<number> {
     version: index.version ?? "unreleased",
     overwrite: options.overwrite,
   });
-  const config: AdireConfig = {
+  const config: AdireUiConfig = {
     ...existing,
     installed: { ...existing.installed, ...plan.installed },
   };
@@ -148,7 +148,7 @@ async function add(options: AddOptions, io: Io): Promise<number> {
 }
 
 const UPDATE_NOTE =
-  "add doesn't change files you already have: npx adire update brings them to Adire's current version, merging in your edits.";
+  "add doesn't change files you already have: npx adire-ui update brings them to Adire UI's current version, merging in your edits.";
 
 /** Installs the npm packages the items need, saying how to finish by hand when it fails. */
 export function installDependencies(

@@ -4,9 +4,9 @@
   "title": "Progress bar",
   "description": "Shows how far along a task is as a bar screen readers read as progress, or a sweeping bar when the length is unknown. Values are clamped, and it can show the percentage beside the bar.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/number",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/number",
+    "@adire-ui/scales"
   ],
   "files": [
     {

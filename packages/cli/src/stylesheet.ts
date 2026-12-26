@@ -12,9 +12,9 @@ export function toCssPath(fromFile: string, toFile: string): string {
 }
 
 /**
- * Adds `@import "<path>";` on the line after Tailwind's import, so Adire's styles load
+ * Adds `@import "<path>";` on the line after Tailwind CSS's import, so Adire UI's styles load
  * before the app's own and the app's overrides win. Returns the stylesheet unchanged
- * when the import is already there; null when there is no Tailwind import to follow.
+ * when the import is already there; null when there is no Tailwind CSS import to follow.
  */
 export function addImportAfterTailwind(
   css: string,
@@ -31,7 +31,7 @@ export function addImportAfterTailwind(
 }
 
 /**
- * In a monorepo the app builds the shared package's stylesheet, and Tailwind only scans
+ * In a monorepo the app builds the shared package's stylesheet, and Tailwind CSS only scans
  * the app's own folder for class names, so the package's components need an @source.
  * Skipped when an existing @source already covers the folder.
  */

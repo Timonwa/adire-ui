@@ -25,7 +25,7 @@ export default function PricingLink() {
 
 ## Usage
 
-Import Link from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+Import Link from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
 import { Link } from "@/ui/base/link";
@@ -188,7 +188,7 @@ Link handles these, on top of what [Accessibility](/docs/guides/accessibility) c
 - `href` is required, so Link is never an anchor without an address, which the keyboard would skip.
 - `primary` and `secondary` underline the link at rest, so it isn't shown by color alone.
 - The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
-- [`adire check contrast`](/docs/cli/check) checks the `--link` and `--link-secondary` colors and their hovers against the page background, in light and dark.
+- [`adire-ui check contrast`](/docs/cli/check) checks the `--link` and `--link-secondary` colors and their hovers against the page background, in light and dark.
 
 Your part:
 

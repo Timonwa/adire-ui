@@ -7,15 +7,15 @@ ThemeScript renders an inline `<script>` that runs while the browser reads `<hea
 
 ## Install
 
-`npx adire init` installs ThemeScript and renders it in your root layout when it detects a server-rendered app. To install it yourself, run:
+`npx adire-ui init` installs ThemeScript and renders it in your root layout when it detects a server-rendered app. To install it yourself, run:
 
 <Install item="theme-script" />
 
-An app rendered only in the browser loads `adire-mode.js` from `index.html` instead, which `init` sets up; [Keep the reader's choice](/docs/theme-modes/keep-the-choice) covers it.
+An app rendered only in the browser loads `adire-ui-mode.js` from `index.html` instead, which `init` sets up; [Keep the reader's choice](/docs/theme-modes/keep-the-choice) covers it.
 
 ## Usage
 
-Import ThemeScript from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+Import ThemeScript from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
 import { ThemeScript } from "@/ui/base/theme-script";
@@ -49,7 +49,7 @@ The script changes attributes on `<html>` before React hydrates, so the server's
 
 Use ThemeScript once, in the root layout of a server-rendered app. For anything else, use one of these:
 
-- **`adire-mode.js`** does the same job in an app rendered only in the browser, such as a Vite app, where a component renders too late. [Keep the reader's choice](/docs/theme-modes/keep-the-choice) covers it.
+- **`adire-ui-mode.js`** does the same job in an app rendered only in the browser, such as a Vite app, where a component renders too late. [Keep the reader's choice](/docs/theme-modes/keep-the-choice) covers it.
 - **[ThemeModeProvider](/docs/theme-modes/theme-mode-provider)** keeps the mode current after the page loads, and saves a new choice.
 - **[ThemeToggle](/docs/theme-modes/theme-toggle)** is the control a reader changes the mode with.
 
@@ -77,7 +77,7 @@ Here `savedMode` is a `ThemeMode` your server read. [Keep the reader's choice](/
 
 ### Save the choice under your own key
 
-`storageKey` is the `localStorage` key the script reads. It defaults to `MODE_KEY`, `"adire-mode"`. Change it when two apps share an origin and must not share a choice, and pass the same key to `ThemeModeProvider`:
+`storageKey` is the `localStorage` key the script reads. It defaults to `MODE_KEY`, `"adire-ui-mode"`. Change it when two apps share an origin and must not share a choice, and pass the same key to `ThemeModeProvider`:
 
 ```tsx
 <ThemeScript storageKey="pattern-book-mode" />

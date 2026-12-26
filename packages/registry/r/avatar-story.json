@@ -4,9 +4,9 @@
   "title": "Avatar — Storybook story",
   "description": "Optional: the Avatar story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/avatar",
-    "@adire/image",
-    "@adire/scales"
+    "@adire-ui/avatar",
+    "@adire-ui/image",
+    "@adire-ui/scales"
   ],
   "files": [
     {

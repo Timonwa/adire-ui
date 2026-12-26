@@ -4,12 +4,12 @@
   "title": "Error state",
   "description": "Takes the place of content that failed to load, with a warning badge, a retry button and technical details in a closed disclosure that copy in one click. Render it as your error boundary's fallback and pass its reset as `onRetry`; it's announced politely by default.",
   "registryDependencies": [
-    "@adire/button",
-    "@adire/cn",
-    "@adire/icon-badge",
-    "@adire/icon-button",
-    "@adire/scales",
-    "@adire/state-shared"
+    "@adire-ui/button",
+    "@adire-ui/cn",
+    "@adire-ui/icon-badge",
+    "@adire-ui/icon-button",
+    "@adire-ui/scales",
+    "@adire-ui/state-shared"
   ],
   "files": [
     {

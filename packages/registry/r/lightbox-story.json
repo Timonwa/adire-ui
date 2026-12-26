@@ -4,8 +4,8 @@
   "title": "Lightbox — Storybook story",
   "description": "Optional: the Lightbox story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/lightbox",
-    "@adire/photo-grid"
+    "@adire-ui/lightbox",
+    "@adire-ui/photo-grid"
   ],
   "files": [
     {

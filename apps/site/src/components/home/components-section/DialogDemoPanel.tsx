@@ -5,7 +5,7 @@ import { getDemoUrl } from "@/lib/utils";
 import { DIALOG_ORDER, quote } from "@/components/demo/home/landing-demo.data";
 import { ComponentDemoPanel, DemoHint } from "./ComponentDemoPanel";
 
-/** Adire's Dialog: a real modal, so focus moves in, Tab stays inside, and Esc returns it. */
+/** Adire UI's Dialog: a real modal, so focus moves in, Tab stays inside, and Esc returns it. */
 export function DialogDemoPanel() {
   const [isOpen, setIsOpen] = useState(false);
   return (

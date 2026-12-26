@@ -203,7 +203,8 @@ export function SearchDialog({
               Search runs on the built site
             </p>
             <p className="mt-1 text-muted">
-              Run <code>pnpm --filter @adire/site preview</code> to try it here.
+              Run <code>pnpm --filter @adire-ui/site preview</code> to try it
+              here.
             </p>
           </div>
         )}

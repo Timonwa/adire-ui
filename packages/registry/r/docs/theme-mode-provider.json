@@ -27,7 +27,7 @@
           "name": "storageKey",
           "type": "string",
           "required": false,
-          "default": "\"adire-mode\"",
+          "default": "\"adire-ui-mode\"",
           "description": "The `localStorage` key the choice is saved under. Defaults to the same one `ThemeScript` reads."
         },
         {

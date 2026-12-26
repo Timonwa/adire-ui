@@ -4,12 +4,12 @@
   "title": "Data grid — Storybook story",
   "description": "Optional: the DataGrid story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/badge",
-    "@adire/card",
-    "@adire/data-grid",
-    "@adire/pagination",
-    "@adire/scales",
-    "@adire/skeleton"
+    "@adire-ui/badge",
+    "@adire-ui/card",
+    "@adire-ui/data-grid",
+    "@adire-ui/pagination",
+    "@adire-ui/scales",
+    "@adire-ui/skeleton"
   ],
   "files": [
     {

@@ -8,7 +8,7 @@ const OFFERS = [
   { title: "Open in an assistant", detail: "Claude, ChatGPT and more" },
 ];
 
-/** How an assistant reads Adire's docs. */
+/** How an assistant reads Adire UI's docs. */
 export function AiSection() {
   return (
     <section className="mx-auto max-w-6xl px-6 pt-36">
@@ -17,8 +17,8 @@ export function AiSection() {
           <SectionHeading accent="reads the docs">Your AI tool</SectionHeading>
           <p className="text-lg text-muted">
             Every docs page has a plain-text copy, llms.txt lists them all, and
-            Copy page sends any page to your assistant, so it builds from
-            Adire&apos;s own docs instead of guessing.
+            Copy page sends any page to your assistant, so it builds from Adire
+            UI&apos;s own docs instead of guessing.
           </p>
           <ul className="grid grid-cols-2 gap-3 text-sm">
             {OFFERS.map((offer) => (

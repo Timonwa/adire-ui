@@ -1,5 +1,5 @@
-// Serves the built registry (r/) on this machine, so `adire` can install from it before
-// the registry is public: ADIRE_REGISTRY=http://127.0.0.1:8765/r npx adire init
+// Serves the built registry (r/) on this machine, so `adire-ui` can install from it before
+// the registry is public: ADIRE_UI_REGISTRY=http://127.0.0.1:8765/r npx adire-ui init
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { join, normalize, sep } from "node:path";
@@ -32,7 +32,9 @@ createServer((request, response) => {
   console.info(`200 ${path}`);
 }).listen(PORT, "127.0.0.1", () => {
   console.info(
-    `Registry at http://127.0.0.1:${PORT}/r — point adire at it with:`,
+    `Registry at http://127.0.0.1:${PORT}/r — point adire-ui at it with:`,
   );
-  console.info(`  ADIRE_REGISTRY=http://127.0.0.1:${PORT}/r npx adire init`);
+  console.info(
+    `  ADIRE_UI_REGISTRY=http://127.0.0.1:${PORT}/r npx adire-ui init`,
+  );
 });

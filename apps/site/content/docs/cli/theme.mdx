@@ -10,10 +10,10 @@ description: "Switch your app's active theme, list the themes you can install an
 Run `theme` in your app's folder with the name of a theme:
 
 ```bash
-npx adire theme [name] [options]
+npx adire-ui theme [name] [options]
 ```
 
-Replace `[name]` with a theme's name, such as `ocean`. [Themes](/docs/theming/themes) shows each of Adire's themes. Leave the name out to list the themes instead.
+Replace `[name]` with a theme's name, such as `ocean`. [Themes](/docs/theming/themes) shows each of Adire UI's themes. Leave the name out to list the themes instead.
 
 `theme` shows its plan, then asks `Make these changes? [Y/n]` before writing anything.
 
@@ -21,13 +21,13 @@ Replace `[name]` with a theme's name, such as `ocean`. [Themes](/docs/theming/th
 
 When you switch, `theme` plans these changes:
 
-- **The theme file:** it writes the theme's file to `adire/themes/` when your app doesn't have it. It never replaces a theme file that's already there.
-- **adire/index.css:** it rewrites the theme line, the one import that names the active theme.
-- **adire.json:** it sets `theme` to the new name and records the theme item.
+- **The theme file:** it writes the theme's file to `adire-ui/themes/` when your app doesn't have it. It never replaces a theme file that's already there.
+- **adire-ui/index.css:** it rewrites the theme line, the one import that names the active theme.
+- **adire-ui.json:** it sets `theme` to the new name and records the theme item.
 
-The theme you switch from keeps its file in `adire/themes/`. After switching, `theme` checks the new theme's colors and prints a warning for each pair below WCAG AA contrast. The switch happens either way.
+The theme you switch from keeps its file in `adire-ui/themes/`. After switching, `theme` checks the new theme's colors and prints a warning for each pair below WCAG AA contrast. The switch happens either way.
 
-A theme here is one of Adire's themes in the registry, or any `.css` file in your app's `adire/themes/` folder. A theme you made, such as a copy of `default.css` saved as `brand.css`, is listed and switched to the same way.
+A theme here is one of Adire UI's themes in the registry, or any `.css` file in your app's `adire-ui/themes/` folder. A theme you made, such as a copy of `default.css` saved as `brand.css`, is listed and switched to the same way.
 
 ## Options
 
@@ -46,44 +46,44 @@ A theme here is one of Adire's themes in the registry, or any `.css` file in you
 Run `theme` without a name to see the themes your app has, the active one and the ones you can install:
 
 ```bash
-npx adire theme
+npx adire-ui theme
 ```
 
-The list has an `Installed` line, with `(active)` after the active theme, and a `Not installed` line with the rest of Adire's themes.
+The list has an `Installed` line, with `(active)` after the active theme, and a `Not installed` line with the rest of Adire UI's themes.
 
-### Switch to one of Adire's themes
+### Switch to one of Adire UI's themes
 
 Name the theme to install it and make it active:
 
 ```bash
-npx adire theme ember
+npx adire-ui theme ember
 ```
 
-The plan creates `adire/themes/ember.css` and changes `adire/index.css` and `adire.json`. The theme line in `adire/index.css` then reads:
+The plan creates `adire-ui/themes/ember.css` and changes `adire-ui/index.css` and `adire-ui.json`. The theme line in `adire-ui/index.css` then reads:
 
-```css title="adire/index.css"
+```css title="adire-ui/index.css"
 @import "./themes/ember.css";
 ```
 
 ### Switch to a theme you made
 
-Save your theme as a `.css` file in `adire/themes/`, then switch to it by its file name without `.css`:
+Save your theme as a `.css` file in `adire-ui/themes/`, then switch to it by its file name without `.css`:
 
 ```bash
-npx adire theme brand
+npx adire-ui theme brand
 ```
 
-[Make your own theme](/docs/theming/make-your-own) covers writing one. When a color pair in your file is below WCAG AA, `theme` still switches and lists each pair under `Contrast warning`. Change those colors in the file, then run [`npx adire check contrast`](/docs/cli/check).
+[Make your own theme](/docs/theming/make-your-own) covers writing one. When a color pair in your file is below WCAG AA, `theme` still switches and lists each pair under `Contrast warning`. Change those colors in the file, then run [`npx adire-ui check contrast`](/docs/cli/check).
 
 ## Export a theme to Figma
 
 `tokens` writes a theme as Figma variables, one file per mode, so a design file uses the same colors, sizes and fonts as your app:
 
 ```bash
-npx adire tokens [theme] [options]
+npx adire-ui tokens [theme] [options]
 ```
 
-Replace `[theme]` with the name of a theme in your app's `adire/themes/` folder. Without it, `tokens` exports the active theme. It writes into `figma-tokens/<theme>/`, in the folder you run it from, with one file per mode:
+Replace `[theme]` with the name of a theme in your app's `adire-ui/themes/` folder. Without it, `tokens` exports the active theme. It writes into `figma-tokens/<theme>/`, in the folder you run it from, with one file per mode:
 
 - `light.tokens.json`
 - `dark.tokens.json`
@@ -103,7 +103,7 @@ Replace `[theme]` with the name of a theme in your app's `adire/themes/` folder.
 To export the `ember` theme into `design/figma/ember/`:
 
 ```bash
-npx adire tokens ember -o design/figma
+npx adire-ui tokens ember -o design/figma
 ```
 
 After writing, `tokens` prints how to import the files:
@@ -118,19 +118,19 @@ In Figma, open the Variables view, create a new, empty collection, and drag all 
 
 These are the messages `theme` and `tokens` stop with, and what to do about each:
 
-| Message                                                                    | Fix                                                                                                    |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `There's no theme called "<name>". Themes: <names>.`                       | Use one of the theme names the message lists.                                                          |
-| `There's no theme called "<name>" in <folder>. Themes: <names>.`           | `tokens` exports only themes in your app. Install the theme with `npx adire theme <name>` first.       |
-| `<folder>/index.css is missing. Run npx adire init to set Adire up again.` | Run [`init`](/docs/cli/init) to write Adire's stylesheets again.                                       |
-| `<path> has no theme line (@import "./themes/<name>.css";) to change.`     | Add the theme line back to `adire/index.css`, or run `npx adire init --overwrite` to restore the file. |
-| `Run it again with --yes to apply these changes without a prompt.`         | Run the command in a terminal to answer the question, or pass `--yes`.                                 |
+| Message                                                                          | Fix                                                                                                          |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `There's no theme called "<name>". Themes: <names>.`                             | Use one of the theme names the message lists.                                                                |
+| `There's no theme called "<name>" in <folder>. Themes: <names>.`                 | `tokens` exports only themes in your app. Install the theme with `npx adire-ui theme <name>` first.          |
+| `<folder>/index.css is missing. Run npx adire-ui init to set Adire UI up again.` | Run [`init`](/docs/cli/init) to write Adire UI's stylesheets again.                                          |
+| `<path> has no theme line (@import "./themes/<name>.css";) to change.`           | Add the theme line back to `adire-ui/index.css`, or run `npx adire-ui init --overwrite` to restore the file. |
+| `Run it again with --yes to apply these changes without a prompt.`               | Run the command in a terminal to answer the question, or pass `--yes`.                                       |
 
 ## Related
 
 <Cards>
   <Card title="Themes" href="/docs/theming/themes">
-    Each of Adire's themes, shown on the same sample app.
+    Each of Adire UI's themes, shown on the same sample app.
   </Card>
   <Card title="Make your own theme" href="/docs/theming/make-your-own">
     Build a theme from a style, colors and fonts.

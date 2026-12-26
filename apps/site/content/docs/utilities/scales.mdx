@@ -1,6 +1,6 @@
 ---
 title: "scales"
-description: "The size, radius, tone and gap words Adire's components share, each mapped to its Tailwind classes, for your own components that take the same props."
+description: "The size, radius, tone and gap words Adire UI's components share, each mapped to its Tailwind CSS classes, for your own components that take the same props."
 ---
 
 ## Install
@@ -8,10 +8,10 @@ description: "The size, radius, tone and gap words Adire's components share, eac
 scales is the `scales` item. Almost every component installs it for you, because each reads its size, radius and tone classes from it. To add it on its own, run:
 
 ```bash
-npx adire add scales
+npx adire-ui add scales
 ```
 
-It installs as `utils/scales.ts` in your `lib` folder, the one [adire.json](/docs/cli/adire-json) names. It has no dependencies.
+It installs as `utils/scales.ts` in your `lib` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names. It has no dependencies.
 
 ## Usage
 
@@ -31,7 +31,7 @@ Each ladder also has a constant listing its words in order, such as `SIZES` and 
 
 ## When to use it
 
-Use scales when a component of your own takes Adire's `size`, `radius`, `tone` or `variant` words. Then `md` or `danger` looks the same on yours as on Adire's. Alongside it, use these:
+Use scales when a component of your own takes Adire UI's `size`, `radius`, `tone` or `variant` words. Then `md` or `danger` looks the same on yours as on Adire UI's. Alongside it, use these:
 
 - **[cn](/docs/utilities/cn)** joins the classes from scales with your own and a caller's `className`.
 - **[Styles](/docs/theming/styles)** set what each step is worth, such as how round `md` is or how much space `lg` gives. scales only says which class each word points at.

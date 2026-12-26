@@ -4,8 +4,8 @@
   "title": "Image — Storybook story",
   "description": "Optional: the Image story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/image",
-    "@adire/scales"
+    "@adire-ui/image",
+    "@adire-ui/scales"
   ],
   "files": [
     {

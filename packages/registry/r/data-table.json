@@ -4,19 +4,19 @@
   "title": "Data table",
   "description": "Rows of records in a real table, with paging built in. Sorting and selection report to your code instead of changing the rows, so a list your server pages is sorted on the server. With useListControls it adds a toolbar for search, filters and sort, removable filter chips and an announced result count. Rows can open a page or carry their own actions, and DataTableSkeleton holds the table's shape while its rows load.",
   "registryDependencies": [
-    "@adire/busy-shared",
-    "@adire/checkbox",
-    "@adire/cn",
-    "@adire/data-table-shared",
-    "@adire/empty-state",
-    "@adire/link",
-    "@adire/list-controls-shared",
-    "@adire/loading-state",
-    "@adire/paged-shared",
-    "@adire/pagination",
-    "@adire/scales",
-    "@adire/skeleton",
-    "@adire/tooltip"
+    "@adire-ui/busy-shared",
+    "@adire-ui/checkbox",
+    "@adire-ui/cn",
+    "@adire-ui/data-table-shared",
+    "@adire-ui/empty-state",
+    "@adire-ui/link",
+    "@adire-ui/list-controls-shared",
+    "@adire-ui/loading-state",
+    "@adire-ui/paged-shared",
+    "@adire-ui/pagination",
+    "@adire-ui/scales",
+    "@adire-ui/skeleton",
+    "@adire-ui/tooltip"
   ],
   "files": [
     {

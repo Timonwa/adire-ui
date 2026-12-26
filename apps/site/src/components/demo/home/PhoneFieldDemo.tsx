@@ -6,7 +6,7 @@ import { Stage } from "../Stage";
 import { usePreviewFrame } from "../use-preview-frame";
 import { FIELD_ERROR, FIELDS, isFieldState } from "./landing-demo.data";
 
-/** Adire's Input in the state the page's switch sends, with the label, hint and error wired to it. */
+/** Adire UI's Input in the state the page's switch sends, with the label, hint and error wired to it. */
 export function PhoneFieldDemo() {
   const { args } = usePreviewFrame();
   const state = isFieldState(args.state) ? args.state : "idle";

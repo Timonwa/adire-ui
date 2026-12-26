@@ -4,8 +4,8 @@
   "title": "Dual toggle",
   "description": "Chooses between two named values, such as Retail and Wholesale, with a switch-style track between their labels. It's built from native radios, so it announces as a choice rather than an on or off switch.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/scales"
   ],
   "files": [
     {

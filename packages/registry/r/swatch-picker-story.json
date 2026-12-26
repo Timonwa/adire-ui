@@ -4,8 +4,8 @@
   "title": "Swatch picker — Storybook story",
   "description": "Optional: the SwatchPicker story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/scales",
-    "@adire/swatch-picker"
+    "@adire-ui/scales",
+    "@adire-ui/swatch-picker"
   ],
   "files": [
     {

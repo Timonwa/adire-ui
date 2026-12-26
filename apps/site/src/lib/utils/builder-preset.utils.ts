@@ -9,7 +9,7 @@ import {
   colorRamp,
   type Preset,
   type SliderName,
-} from "./adire-cli.utils";
+} from "./adire-ui-cli.utils";
 import type { BuilderSources, LockName } from "@/lib/types";
 
 /* The default theme's own colors, as the custom values the builder opens with. */

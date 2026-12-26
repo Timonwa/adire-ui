@@ -4,9 +4,9 @@
   "title": "Tag",
   "description": "Labels something chosen, such as a keyword, an applied filter or a person. It takes an optional icon and remove button, and the button's name includes the tag's text.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/refs",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/refs",
+    "@adire-ui/scales"
   ],
   "files": [
     {

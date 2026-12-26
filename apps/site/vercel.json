@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "pnpm install",
-  "buildCommand": "cd ../.. && pnpm turbo run build --filter=@adire/site",
+  "buildCommand": "cd ../.. && pnpm turbo run build --filter=@adire-ui/site",
   "outputDirectory": "out",
   "ignoreCommand": "bash ../../scripts/vercel-ignore.sh . ../../packages/cli ../../packages/registry ../../packages/typescript-config ../../package.json ../../pnpm-workspace.yaml ../../pnpm-lock.yaml ../../turbo.json",
   "git": {

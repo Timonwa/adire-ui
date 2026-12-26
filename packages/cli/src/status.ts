@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
 import { findConfigRoot } from "./add.js";
-import { type AdireConfig, readConfig } from "./config.js";
+import { type AdireUiConfig, readConfig } from "./config.js";
 import { contentFor, targetFor } from "./install.js";
 import type { Io } from "./prompt.js";
 import {
@@ -25,7 +25,7 @@ export interface StatusOptions {
 class StatusError extends Error {}
 
 export interface FileStatus {
-  /** Relative to adire.json. */
+  /** Relative to adire-ui.json. */
   path: string;
   /** Null when the installed copy is missing. */
   local: string | null;
@@ -35,7 +35,7 @@ export interface FileStatus {
 /** An installed file next to the registry's current version of it, as the CLI would write it. */
 export function compareItem(
   root: string,
-  config: AdireConfig,
+  config: AdireUiConfig,
   item: FetchedItem,
 ): FileStatus[] {
   const files: FileStatus[] = [];
@@ -57,10 +57,10 @@ async function load(options: StatusOptions, io: Io) {
   const config = root ? readConfig(root) : null;
   if (!root || !config)
     throw new StatusError(
-      "Adire isn't set up here yet. Run npx adire init first.",
+      "Adire UI isn't set up here yet. Run npx adire-ui init first.",
     );
   const registry = await chooseRegistry(
-    options.registry ?? process.env.ADIRE_REGISTRY ?? config.registry,
+    options.registry ?? process.env.ADIRE_UI_REGISTRY ?? config.registry,
     options.cwd,
     (message) => io.log(message),
   );
@@ -86,7 +86,7 @@ export function runList(options: StatusOptions, io: Io): Promise<number> {
     const names = Object.keys(config.installed);
     if (names.length === 0) {
       io.log(
-        "Nothing is installed yet. Add components with: npx adire add button",
+        "Nothing is installed yet. Add components with: npx adire-ui add button",
       );
       return 0;
     }
@@ -112,24 +112,24 @@ export function runList(options: StatusOptions, io: Io): Promise<number> {
         );
         const states = [
           ...(latestVersion && installed !== latestVersion
-            ? [`${latestVersion} available (adire update ${name})`]
+            ? [`${latestVersion} available (adire-ui update ${name})`]
             : []),
           ...(missing > 0
             ? [`${missing} file${missing === 1 ? "" : "s"} missing`]
             : []),
           ...(differing > 0 && !(latestVersion && installed !== latestVersion)
-            ? [`differs from Adire's (adire diff ${name})`]
+            ? [`differs from Adire UI's (adire-ui diff ${name})`]
             : []),
           ...(leftover.length > 0
             ? [
-                `no longer ships ${leftover.join(", ")} (adire update ${name} deletes ${leftover.length === 1 ? "it" : "them"})`,
+                `no longer ships ${leftover.join(", ")} (adire-ui update ${name} deletes ${leftover.length === 1 ? "it" : "them"})`,
               ]
             : []),
         ];
         state = states.join("; ") || "up to date";
       } catch (error) {
         if (!(error instanceof RegistryError)) throw error;
-        state = `no longer in the registry (adire remove ${name})`;
+        state = `no longer in the registry (adire-ui remove ${name})`;
       }
       rows.push([name, installed, state]);
     }
@@ -158,7 +158,7 @@ export function runDiff(options: StatusOptions, io: Io): Promise<number> {
     for (const name of names) {
       if (!(recordedName(name) in config.installed)) {
         throw new StatusError(
-          `${name} isn't installed. Add it with: npx adire add ${name}`,
+          `${name} isn't installed. Add it with: npx adire-ui add ${name}`,
         );
       }
       for (const file of compareItem(
@@ -175,12 +175,13 @@ export function runDiff(options: StatusOptions, io: Io): Promise<number> {
         );
       }
     }
-    if (differences === 0) io.log("No differences: your files match Adire's.");
+    if (differences === 0)
+      io.log("No differences: your files match Adire UI's.");
     return 0;
   });
 }
 
-/** A unified diff of the installed copy (-) against Adire's current version (+), three lines of context. */
+/** A unified diff of the installed copy (-) against Adire UI's current version (+), three lines of context. */
 export function unifiedDiff(
   path: string,
   local: string,
@@ -198,7 +199,7 @@ export function unifiedDiff(
     if (last && start <= last[1]) last[1] = end;
     else hunks.push([start, end]);
   }
-  const output = [`--- ${path} (yours)`, `+++ ${path} (Adire's)`];
+  const output = [`--- ${path} (yours)`, `+++ ${path} (Adire UI's)`];
   for (const [start, end] of hunks) {
     const before = lines.slice(0, start);
     const oldStart = before.filter((entry) => entry.kind !== "+").length + 1;

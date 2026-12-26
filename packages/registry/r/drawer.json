@@ -4,10 +4,10 @@
   "title": "Drawer",
   "description": "A modal panel that slides in from an edge of the screen, with a title, a body that scrolls and an optional footer. start and end follow the reading direction, and depth=\"full\" covers the whole screen.",
   "registryDependencies": [
-    "@adire/busy-shared",
-    "@adire/cn",
-    "@adire/modal-shared",
-    "@adire/scales"
+    "@adire-ui/busy-shared",
+    "@adire-ui/cn",
+    "@adire-ui/modal-shared",
+    "@adire-ui/scales"
   ],
   "files": [
     {

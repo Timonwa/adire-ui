@@ -4,10 +4,10 @@
   "title": "Popover",
   "description": "A panel of text or controls beside the button that opened it, without blocking the page behind. Focus moves into the panel, and Escape, a click outside or tabbing away closes it and hands focus back. The panel is a named group in the top layer, so no scrolling container can clip it.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/icon-button",
-    "@adire/overlay-shared",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/icon-button",
+    "@adire-ui/overlay-shared",
+    "@adire-ui/scales"
   ],
   "files": [
     {

@@ -4,9 +4,9 @@
   "title": "Card",
   "description": "A surface that groups content about one subject, with CardImage, CardHeader, CardTitle, CardDescription, CardBody and CardFooter as separate parts. An image reaches the card's edges and a divided footer's rule spans its full width at every size. With `href` the whole card is one link and one Tab stop.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/link",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/link",
+    "@adire-ui/scales"
   ],
   "files": [
     {

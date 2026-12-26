@@ -29,19 +29,19 @@
     "check:contrast": { "dependsOn": ["^build"] },
     "test": {
       "dependsOn": ["^build", "build"],
-      "env": ["ADIRE_PASS", "ADIRE_SKIP_PASSES"],
+      "env": ["ADIRE_UI_PASS", "ADIRE_UI_SKIP_PASSES"],
       "outputs": []
     },
-    "@adire/site#build": {
+    "@adire-ui/site#build": {
       "dependsOn": ["^build"],
       "cache": false,
       "outputs": ["out/**", ".next/**", "!.next/cache/**"]
     },
-    "@adire/site#typecheck": {
+    "@adire-ui/site#typecheck": {
       "dependsOn": ["transit", "^build"],
       "cache": false
     },
-    "@adire/site#test": { "dependsOn": ["^build"], "outputs": [] },
+    "@adire-ui/site#test": { "dependsOn": ["^build"], "outputs": [] },
     "test:coverage": { "dependsOn": ["^build"], "outputs": ["coverage/**"] },
     "storybook": { "cache": false, "persistent": true },
     "dev": { "cache": false, "persistent": true },

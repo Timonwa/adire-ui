@@ -4,8 +4,8 @@
   "title": "Label",
   "description": "A caption for a form control you lay out yourself, with an optional required asterisk and a hint that stays out of the control's accessible name. Input, Checkbox and the other fields render their own.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/scales"
   ],
   "files": [
     {

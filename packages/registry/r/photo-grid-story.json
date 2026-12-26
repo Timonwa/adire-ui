@@ -4,11 +4,11 @@
   "title": "Photo grid — Storybook story",
   "description": "Optional: the PhotoGrid story with interaction tests, for projects that run Storybook.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/empty-state",
-    "@adire/lightbox",
-    "@adire/photo-grid",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/empty-state",
+    "@adire-ui/lightbox",
+    "@adire-ui/photo-grid",
+    "@adire-ui/scales"
   ],
   "files": [
     {

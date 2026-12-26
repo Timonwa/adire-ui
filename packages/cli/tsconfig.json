@@ -1,5 +1,5 @@
 {
-  "extends": "@adire/typescript-config/node.json",
+  "extends": "@adire-ui/typescript-config/node.json",
   "compilerOptions": {
     "exactOptionalPropertyTypes": false,
     "outDir": "dist",

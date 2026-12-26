@@ -4,7 +4,7 @@
 // typecheck covers every example.
 //
 // A block is a whole file, as a reader would paste it: imports through the app's aliases and an
-// `export default` component. Its Adire imports resolve to packages/registry/src through the site's
+// `export default` component. Its Adire UI imports resolve to packages/registry/src through the site's
 // tsconfig paths, as written. Files in content/examples/ (shared sample data) are written beside
 // them the same way, imported as "./<name>".
 import {
@@ -42,22 +42,22 @@ export function* mdxFiles(dir) {
 /* Every way a module names another: `from "…"`, `import "…"` and `import("…")`, in either quote. */
 const SPECIFIER =
   /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(["'])(@\/[^"']*)\2/g;
-/* What `npx adire add` installs in an app: a component file, or one of Adire's helpers. The site's
+/* What `npx adire-ui add` installs in an app: a component file, or one of Adire UI's helpers. The site's
    own files share these aliases (`@/ui/base/docs`, `@/lib/utils/index`), so they're named exactly. */
-const ADIRE_IMPORT =
+const ADIRE_UI_IMPORT =
   /^@\/(?:ui\/(?:base|components)\/(?!docs$)[\w-]+|lib\/utils\/(?:cn|scales|number|refs))$/;
 
 /**
- * Returns an example's code as written, after checking each `@/` import is one of Adire's. Any other
+ * Returns an example's code as written, after checking each `@/` import is one of Adire UI's. Any other
  * is the site's own code, which a reader doesn't have, so it fails the build with its page and line.
  */
 export function checkImports(code, file, firstLine = 1) {
   for (const match of code.matchAll(SPECIFIER)) {
     const specifier = match[3];
-    if (ADIRE_IMPORT.test(specifier)) continue;
+    if (ADIRE_UI_IMPORT.test(specifier)) continue;
     const line = firstLine + code.slice(0, match.index).split("\n").length - 1;
     throw new Error(
-      `${file}:${line}: an example can't import "${specifier}". Import Adire through @/ui/… or @/lib/utils/…, as an app does, and shared sample data as "./<name>".`,
+      `${file}:${line}: an example can't import "${specifier}". Import Adire UI through @/ui/… or @/lib/utils/…, as an app does, and shared sample data as "./<name>".`,
     );
   }
   return code;

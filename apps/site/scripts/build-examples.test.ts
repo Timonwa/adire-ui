@@ -68,7 +68,7 @@ describe("every docs example", () => {
 });
 
 describe("checkImports", () => {
-  it("keeps every import form of Adire's @/ui/… and @/lib/utils/… as written", () => {
+  it("keeps every import form of Adire UI's @/ui/… and @/lib/utils/… as written", () => {
     const code = [
       'import { Button } from "@/ui/base/button";',
       "import { cn } from '@/lib/utils/cn';",
@@ -96,8 +96,8 @@ describe("checkImports", () => {
     ).toThrow(/a\.mdx:1:/);
   });
 
-  /* The site's own UI shares Adire's aliases, but a reader's app doesn't have it. */
-  it("fails on the site's own files under Adire's aliases", () => {
+  /* The site's own UI shares Adire UI's aliases, but a reader's app doesn't have it. */
+  it("fails on the site's own files under Adire UI's aliases", () => {
     for (const specifier of [
       "@/ui/base/docs",
       "@/ui/components/docs/CopyButton",

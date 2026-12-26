@@ -70,7 +70,7 @@ export interface DemoStateSwitchProps {
   onValueChange: (value: string) => void;
 }
 
-/** The "State" row above a demo: Adire's SegmentedControl, as it draws by default. */
+/** The "State" row above a demo: Adire UI's SegmentedControl, as it draws by default. */
 export function DemoStateSwitch({
   label,
   name,

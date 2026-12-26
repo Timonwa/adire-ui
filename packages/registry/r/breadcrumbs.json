@@ -4,9 +4,9 @@
   "title": "Breadcrumbs",
   "description": "The trail of pages from the top of your app down to the current one. It renders a nav landmark around an ordered list, with the current page as text marked aria-current=\"page\", and a long trail wraps, scrolls or collapses behind a \"…\" button.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/link",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/link",
+    "@adire-ui/scales"
   ],
   "files": [
     {

@@ -1,6 +1,6 @@
 ---
 title: "Styles"
-description: "What each of Adire's styles sets for corners, spacing, type, shadows and motion, and how to change the style your theme uses."
+description: "What each of Adire UI's styles sets for corners, spacing, type, shadows and motion, and how to change the style your theme uses."
 ---
 
 A _style_ is the look of a theme without its colors: corners, spacing, type sizes, shadows, motion, heading sizes and layering. Every theme is built on one style, and any style works with any colors and fonts. [How theming works](/docs/theming) covers how a style and colors make a theme.
@@ -10,7 +10,7 @@ A _style_ is the look of a theme without its colors: corners, spacing, type size
 A style sets a few seeds, and each seed decides a group of values:
 
 - **Corners:** `--radius`. Every radius step from `--radius-xs` to `--radius-3xl` is a multiple of it, so `rounded-md` is `--radius` and `rounded-2xl` is twice it.
-- **Spacing:** `--density`, the spacing unit inside Adire's components. Every padding, gap and control height in a component is a multiple of it. Your app's own classes keep Tailwind's spacing.
+- **Spacing:** `--density`, the spacing unit inside Adire UI's components. Every padding, gap and control height in a component is a multiple of it. Your app's own classes keep Tailwind CSS's spacing.
 - **Type:** `--type-root`, the body text size, and `--type-ratio`, the ratio between neighboring text steps from `--text-xs` to `--text-4xl`. `--prose-leading` sets the body line height, and `--type-tighten` how much it shrinks per step up.
 - **Shadows:** `--depth-y`, `--depth-blur` and `--depth-alpha`, the offset, blur and opacity that the shadow steps `shadow-1` to `shadow-4` multiply.
 - **Motion:** `--duration-base`. `--duration-fast` and `--duration-slow` are multiples of it.
@@ -46,7 +46,7 @@ Each style is one file in `packages/registry/styles/`, named for the style, such
 
 Your theme file holds its style's values between two pairs of markers, one in its `@theme` block and one in its `:root` block. In the default theme, the first pair reads:
 
-```css title="adire/themes/default.css"
+```css title="adire-ui/themes/default.css"
 /* ==== Style: Soft (corners, spacing, type, depth, motion) ==== */
 /* The seeds, such as --radius and --density, and the steps calculated from them */
 /* ==== End of style ==== */
@@ -67,7 +67,7 @@ This keeps your theme's colors and fonts, and replaces only its style:
 3. In your app's folder, run the command it shows:
 
    ```bash
-   npx adire init --preset <code> --only style
+   npx adire-ui init --preset <code> --only style
    ```
 
    Replace `<code>` with the preset code from the builder. The command rewrites the values between the `Style:` markers in your active theme file, and keeps its colors, fonts and header comment.
@@ -80,11 +80,11 @@ Edit a seed between the `Style:` markers in your theme file, such as `--radius: 
 
 ### Switch to a theme on another style
 
-Each of Adire's themes names its style, and `npx adire theme <name>` installs one and makes it active. This replaces your colors and fonts too. [Themes](/docs/theming/themes) shows each theme's style.
+Each of Adire UI's themes names its style, and `npx adire-ui theme <name>` installs one and makes it active. This replaces your colors and fonts too. [Themes](/docs/theming/themes) shows each theme's style.
 
 ## Next steps
 
-- [Themes](/docs/theming/themes): Adire's themes, each a style with its own colors and fonts.
+- [Themes](/docs/theming/themes): Adire UI's themes, each a style with its own colors and fonts.
 - [Make your own theme](/docs/theming/make-your-own): pick a style, colors and fonts in the theme builder and write the theme into your app.
 - [Token reference](/docs/theming/tokens): every variable a style sets, by group.
 - [How theming works](/docs/theming): how a style and colors make a theme file.

@@ -11,9 +11,9 @@ import { ThemePreviewFrame } from "./ThemePreviewMode";
 const TERM = "text-sm font-medium text-muted";
 const DETAIL = "text-sm text-text";
 
-/** One of Adire's themes: its name and what it suits, Indigo House wearing it, what it's made of, and the ways to use it. */
+/** One of Adire UI's themes: its name and what it suits, Indigo House wearing it, what it's made of, and the ways to use it. */
 export function ThemeEntry({ theme }: { theme: ThemeSummary }) {
-  const command = `npx adire theme ${theme.name}`;
+  const command = `npx adire-ui theme ${theme.name}`;
 
   return (
     <section
@@ -30,7 +30,7 @@ export function ThemeEntry({ theme }: { theme: ThemeSummary }) {
         </h2>
         {theme.isDefault && (
           <Badge tone="neutral" variant="soft" size="sm">
-            Installed by <code className="font-mono">npx adire init</code>
+            Installed by <code className="font-mono">npx adire-ui init</code>
           </Badge>
         )}
       </div>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseChangelog } from "@/lib/server/data/changelog.data";
 
-const SOURCE = `# adire-ui
+const SOURCE = `# adire-ui-registry
 
 ## 0.4.1
 
@@ -22,17 +22,20 @@ const SOURCE = `# adire-ui
 `;
 
 describe("a Changesets changelog read as releases", () => {
-  const releases = parseChangelog(SOURCE, "ui", "adire-ui", (version) =>
-    version === "0.4.1" ? "2026-12-21" : null,
+  const releases = parseChangelog(
+    SOURCE,
+    "ui",
+    "adire-ui-registry",
+    (version) => (version === "0.4.1" ? "2026-12-21" : null),
   );
 
   it("reads each version, its id and its date", () => {
     expect(releases.map((release) => release.name)).toEqual([
-      "adire-ui 0.4.1",
-      "adire-ui 0.4.0",
+      "adire-ui-registry 0.4.1",
+      "adire-ui-registry 0.4.0",
     ]);
     expect(releases[0]).toMatchObject({
-      id: "adire-ui-0-4-1",
+      id: "adire-ui-registry-0-4-1",
       date: "2026-12-21",
     });
     expect(releases[1]?.date).toBeNull();
@@ -52,6 +55,8 @@ describe("a Changesets changelog read as releases", () => {
   });
 
   it("finds nothing in a file with no versions", () => {
-    expect(parseChangelog("# adire-ui\n", "ui", "adire-ui")).toEqual([]);
+    expect(
+      parseChangelog("# adire-ui-registry\n", "ui", "adire-ui-registry"),
+    ).toEqual([]);
   });
 });

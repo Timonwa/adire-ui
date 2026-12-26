@@ -4,14 +4,14 @@
   "title": "Data table parts (shared)",
   "description": "The parts a table with a list state draws around itself: the toolbar (title, search form, one button for filters and sort), removable filter chips, the \"nothing matches\" state and a polite announcement of the result count. Installed with DataTable; not meant to be used directly.",
   "registryDependencies": [
-    "@adire/button",
-    "@adire/cn",
-    "@adire/empty-state",
-    "@adire/list-controls-shared",
-    "@adire/list-filter-menu",
-    "@adire/number",
-    "@adire/search-input",
-    "@adire/tag"
+    "@adire-ui/button",
+    "@adire-ui/cn",
+    "@adire-ui/empty-state",
+    "@adire-ui/list-controls-shared",
+    "@adire-ui/list-filter-menu",
+    "@adire-ui/number",
+    "@adire-ui/search-input",
+    "@adire-ui/tag"
   ],
   "files": [
     {

@@ -89,14 +89,14 @@ export function GetCodeDialog({
   const isPartial = chosen.length < THEME_PARTS.length;
   const run = PACKAGE_RUNNERS[runner].run;
   const init = isPartial
-    ? `${run} adire init --preset ${code} --only ${chosen.join(",")}`
-    : `${run} adire init --preset ${code} --name ${file}`;
-  const check = `${run} adire check`;
+    ? `${run} adire-ui init --preset ${code} --only ${chosen.join(",")}`
+    : `${run} adire-ui init --preset ${code} --name ${file}`;
+  const check = `${run} adire-ui check`;
 
   const prompts: Record<Project, string> = {
     existing: isPartial
-      ? `In this React app, apply the ${joinParts(chosen)} of an Adire UI theme preset to the app's active Adire theme by running \`${init}\`. Then run \`${check}\` and fix anything it reports.`
-      : `In this React app, set up Adire UI with my theme by running \`${init}\`. If Adire isn't set up yet, this installs its stylesheets and writes the theme to adire/themes/${file}.css; if it is, it adds the theme and makes it active. Then run \`${check}\` and fix anything it reports.`,
+      ? `In this React app, apply the ${joinParts(chosen)} of an Adire UI theme preset to the app's active Adire UI theme by running \`${init}\`. Then run \`${check}\` and fix anything it reports.`
+      : `In this React app, set up Adire UI with my theme by running \`${init}\`. If Adire UI isn't set up yet, this installs its stylesheets and writes the theme to adire-ui/themes/${file}.css; if it is, it adds the theme and makes it active. Then run \`${check}\` and fix anything it reports.`,
     new: `Create a new React app with Tailwind CSS v4, using the framework I ask for (such as Next.js, Vite or React Router). Then, in the new app, set up Adire UI with my theme by running \`${init}\`, and run \`${check}\` and fix anything it reports.`,
   };
   /* The box shows only the tokens, so the file reads at a glance; Copy takes the whole file,
@@ -111,7 +111,7 @@ export function GetCodeDialog({
     output === "command" ? init : output === "prompt" ? prompts[project] : css;
 
   const titleId = useId();
-  /* The same conversion as `npx adire tokens`, run on this theme file: one file per mode,
+  /* The same conversion as `npx adire-ui tokens`, run on this theme file: one file per mode,
      zipped, because a browser asks before a page saves several files at once. */
   const download = () => {
     const files = figmaTokenFiles(themeTokenSets(css));
@@ -146,7 +146,7 @@ export function GetCodeDialog({
               Get code
             </h2>
             <p className="mt-1 text-sm text-muted">
-              Apply this theme with Adire&apos;s CLI, hand it to an AI tool,
+              Apply this theme with Adire UI&apos;s CLI, hand it to an AI tool,
               copy the theme file, or take it into Figma.
             </p>
           </div>
@@ -242,7 +242,7 @@ export function GetCodeDialog({
           <div className="flex flex-wrap items-center gap-2 border-b border-border bg-bg-inset px-3 py-1.5">
             <span className="font-mono text-xs text-muted">
               {output === "css"
-                ? `adire/themes/${file}.css`
+                ? `adire-ui/themes/${file}.css`
                 : output === "figma"
                   ? `${file}-figma-tokens.zip`
                   : output === "prompt"

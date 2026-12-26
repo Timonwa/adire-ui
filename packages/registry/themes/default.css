@@ -5,8 +5,8 @@
    Suits any app, as a neutral starting point.
 
    A working start for a theme of your own: install and activate it with
-   `npx adire theme default`, copy the file to a name of your own, switch to the
-   copy with `npx adire theme <name>`, then change values.
+   `npx adire-ui theme default`, copy the file to a name of your own, switch to the
+   copy with `npx adire-ui theme <name>`, then change values.
    It runs as-is: a cyan app with the library's full behavior, so every edit shows
    up immediately instead of arriving all at once at the end.
 
@@ -30,12 +30,12 @@
    utility names — editing it renames classes. And the DERIVED values are computed
    from the seeds; pinning one to a literal takes that step out of the arithmetic.
 
-   Run `npx adire check` after editing: it fails on a token you left out and on a
+   Run `npx adire-ui check` after editing: it fails on a token you left out and on a
    color pair that drops below WCAG AA, or below the high-contrast targets. */
 
 /* ============================================================
-   Layer 1 — The brand, registered on top of Tailwind. Everything here is
-   additive except the font wiring (an override by design): Tailwind's own
+   Layer 1 — The brand, registered on top of Tailwind CSS. Everything here is
+   additive except the font wiring (an override by design): Tailwind CSS's own
    palettes, radius, and scales all stay available. Utilities work for every
    ramp: bg-primary-500, text-secondary-700, border-base-200, …
    ============================================================ */
@@ -83,7 +83,7 @@
   --color-secondary-950: #432004;
 
   /* Foundation — the brand's grays, a cool blue-gray
-	   (Tailwind's own neutral/gray/slate/stone/zinc remain untouched). */
+	   (Tailwind CSS's own neutral/gray/slate/stone/zinc remain untouched). */
   --color-base-50: #f8fafc;
   --color-base-100: #f1f5f9;
   --color-base-200: #e2e8f0;
@@ -549,7 +549,7 @@
   }
 }
 
-/* Expose semantics as Tailwind utilities (bg-accent, text-muted, border-border,
+/* Expose semantics as Tailwind CSS utilities (bg-accent, text-muted, border-border,
    shadow-cta, rounded-lg, …). `inline` because the values reference vars that
    change with [data-mode]. */
 /* High contrast — the OS's "increase contrast" setting. Only the roles that carry

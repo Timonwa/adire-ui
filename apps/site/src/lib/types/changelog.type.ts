@@ -10,7 +10,7 @@ export interface ReleaseGroup {
 export interface Release {
   id: string;
   pkg: ReleasePackage;
-  /** "adire 0.3.1" or "adire-ui 0.4.1". */
+  /** "adire-ui 0.3.1" or "adire-ui-registry 0.4.1". */
   name: string;
   version: string;
   /** The day the version landed, as YYYY-MM-DD, when git can tell. */

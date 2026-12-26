@@ -17,7 +17,7 @@ export default function InStock() {
 
 ## Usage
 
-Import Badge from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+Import Badge from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
 import { Badge } from "@/ui/base/badge";
@@ -240,7 +240,7 @@ Badge handles these, on top of what [Accessibility](/docs/guides/accessibility) 
 - It renders a `<span>` with no role, so a screen reader reads its text as part of the content around it.
 - The dot is hidden from screen readers, so the badge reads as its text alone.
 - In forced colors mode, the dot takes the system text color, so it doesn't disappear.
-- [`adire check contrast`](/docs/cli/check) checks each tone's text against its fill, in light and dark.
+- [`adire-ui check contrast`](/docs/cli/check) checks each tone's text against its fill, in light and dark.
 
 Your part:
 

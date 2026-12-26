@@ -6,17 +6,17 @@ import registryPackage from "../../../../../../packages/registry/package.json";
 import firebaseRegistry from "../../../../../../packages/registry/firebase/registry.json";
 import registry from "../../../../../../packages/registry/registry.json";
 
-/* Adire's source in the workspace: every component, theme and style the site shows comes from here. */
+/* Adire UI's source in the workspace: every component, theme and style the site shows comes from here. */
 export const REGISTRY_DIR = join(process.cwd(), "../../packages/registry");
 
-/** adire-ui's version, or "unreleased" while it is still 0.0.0, before its first release. */
+/** adire-ui-registry's version, or "unreleased" while it is still 0.0.0, before its first release. */
 export function getRegistryVersion(): string {
   return registryPackage.version === "0.0.0"
     ? "unreleased"
     : registryPackage.version;
 }
 
-/** A component's source file, the one `npx adire add` installs. */
+/** A component's source file, the one `npx adire-ui add` installs. */
 export function getComponentSourcePath(entry: { path: string }): string {
   return join(REGISTRY_DIR, ...entry.path.split("/"));
 }
@@ -65,16 +65,16 @@ interface Manifest {
 
 /* Each registry's namespace, as the CLI's NAMESPACES names them (packages/cli/src/registry.ts). */
 const MANIFESTS: { namespace: string; manifest: Manifest }[] = [
-  { namespace: "@adire", manifest: registry },
-  { namespace: "@adire-firebase", manifest: firebaseRegistry },
+  { namespace: "@adire-ui", manifest: registry },
+  { namespace: "@adire-ui-firebase", manifest: firebaseRegistry },
 ];
 
-/** "button" and "@adire/button" are the same item; another namespace must be named, as the CLI's toItemId reads it. */
+/** "button" and "@adire-ui/button" are the same item; another namespace must be named, as the CLI's toItemId reads it. */
 export function toItemId(item: string): string {
-  return item.startsWith("@") ? item : `@adire/${item}`;
+  return item.startsWith("@") ? item : `@adire-ui/${item}`;
 }
 
-/** Every component in every registry, shared internals included, keyed by its full id ("@adire/button"). */
+/** Every component in every registry, shared internals included, keyed by its full id ("@adire-ui/button"). */
 const REGISTRY_COMPONENTS = new Map<string, ComponentEntry>(
   MANIFESTS.flatMap(({ namespace, manifest }) =>
     manifest.items.flatMap((item): [string, ComponentEntry][] => {
@@ -86,7 +86,7 @@ const REGISTRY_COMPONENTS = new Map<string, ComponentEntry>(
         [
           id,
           {
-            item: namespace === "@adire" ? item.name : id,
+            item: namespace === "@adire-ui" ? item.name : id,
             name: item.name,
             title: toExportName(item.name),
             description: item.description,
@@ -109,13 +109,13 @@ export function isSharedPart(entry: ComponentEntry): boolean {
   return entry.name.endsWith("-shared");
 }
 
-/** The component an item name points to, as `npx adire add` reads it, or null when no registry has it. */
+/** The component an item name points to, as `npx adire-ui add` reads it, or null when no registry has it. */
 export function findRegistryComponent(item: string): ComponentEntry | null {
   return REGISTRY_COMPONENTS.get(toItemId(item)) ?? null;
 }
 
 /**
- * The component a docs block's `item` names: "button", or "@adire-firebase/data-table" for
+ * The component a docs block's `item` names: "button", or "@adire-ui-firebase/data-table" for
  * another registry. Throws on a missing or unknown name, so a page naming a wrong item fails
  * the build instead of rendering an empty block.
  */
@@ -131,7 +131,7 @@ export function resolveBlockItem(item: string | undefined): ComponentEntry {
   return entry;
 }
 
-/** Every component a reader can install from Adire's own registry, in each tier, sorted by name: what the catalogs list. */
+/** Every component a reader can install from Adire UI's own registry, in each tier, sorted by name: what the catalogs list. */
 export const COMPONENTS: ComponentEntry[] = [...REGISTRY_COMPONENTS.values()]
   .filter(
     (entry) =>

@@ -5,13 +5,13 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SEMANTIC_COLORS, THEME_TOKENS } from "../tokens/token-names";
 
-/* Tailwind emits only the classes it recognizes, so a class it does not recognize
+/* Tailwind CSS emits only the classes it recognizes, so a class it does not recognize
    disappears without a word — which is how 73 duration-base usages ran at the wrong
    speed for months. Compiling and reading back is the only way to know a class did
    anything at all. */
 
 const CSS = (() => {
-  const out = join(mkdtempSync(join(tmpdir(), "adire-classes-")), "out.css");
+  const out = join(mkdtempSync(join(tmpdir(), "adire-ui-classes-")), "out.css");
   execFileSync("pnpm", ["exec", "tailwindcss", "-i", "app.css", "-o", out], {
     stdio: "pipe",
   });
@@ -29,7 +29,7 @@ function sources(dir: string): string[] {
   });
 }
 
-/* Prefixes whose value comes from a theme token rather than from Tailwind's own
+/* Prefixes whose value comes from a theme token rather than from Tailwind CSS's own
    vocabulary — the ones a typo would silently kill. */
 const THEMED =
   /^(bg|text|border|outline|ring|fill|stroke|shadow|rounded|duration|ease|animate|z|from|via|to|decoration|divide|accent|caret|placeholder)-/;
@@ -76,7 +76,7 @@ describe("every themed class the components use", () => {
       const selector = selectorFor(cls);
       /* What may follow a class in a selector: a space, another selector, a
 			   pseudo, an attribute (which is how an aria-* variant compiles), a
-			   combinator, the end of an :is() (Tailwind 4.3.5 writes peer-* variants
+			   combinator, the end of an :is() (Tailwind CSS 4.3.5 writes peer-* variants
 			   as :is(:where(.peer):checked ~ .class)), or the end of the selector. */
       const emitted = [" ", ",", ":", "{", ">", "+", "~", "[", ")", "\n"].some(
         (next) => CSS.includes(selector + next),
@@ -109,7 +109,7 @@ const declared = (prefix: string) =>
 const SIZE_TOKENS = declared("text");
 
 describe("text-* utilities", () => {
-  /* Tailwind makes text-<name> from both --color-<name> and --text-<name>, and the
+  /* Tailwind CSS makes text-<name> from both --color-<name> and --text-<name>, and the
      color wins: a size token named like a color sets the text's color instead. */
   it("never share a name between a color and a font size", () => {
     const colors = declared("color");
@@ -152,7 +152,7 @@ describe("the generated token contract", () => {
       for (const [, name = ""] of source.matchAll(/var\((--[a-z0-9-]+)\)/g)) {
         if (hooks.includes(name)) continue;
         if ((THEME_TOKENS as readonly string[]).includes(name)) continue;
-        /* Tailwind's own variables, which the theme does not own. */
+        /* Tailwind CSS's own variables, which the theme does not own. */
         if (name.startsWith("--tw-")) continue;
         /* The variables a slider sets for the native range in forms.css, not tokens. */
         if (name.startsWith("--slider-")) continue;

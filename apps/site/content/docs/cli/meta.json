@@ -11,7 +11,7 @@
     "check",
     "mcp",
     "build",
-    "adire-json",
+    "adire-ui-json",
     "registry"
   ]
 }

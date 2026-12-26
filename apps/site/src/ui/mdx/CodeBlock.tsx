@@ -30,7 +30,7 @@ export interface CodeBlockProps extends ComponentProps<"pre"> {
   "data-title"?: string;
 }
 
-/** Every fenced code block: commands dark, `npx adire` with package-manager tabs, files light with their name. */
+/** Every fenced code block: commands dark, `npx adire-ui` with package-manager tabs, files light with their name. */
 export function CodeBlock({
   "data-language": dataLanguage,
   "data-title": title,
@@ -56,8 +56,9 @@ export function CodeBlock({
     );
   }
 
-  /* One `npx adire` command gets a tab for each package manager. */
-  const command = isShell && isOneLine && text.trim().match(/^npx adire (.+)$/);
+  /* One `npx adire-ui` command gets a tab for each package manager. */
+  const command =
+    isShell && isOneLine && text.trim().match(/^npx adire-ui (.+)$/);
   if (command && command[1]) {
     return (
       <div className="not-prose">

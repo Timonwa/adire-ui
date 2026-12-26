@@ -4,7 +4,7 @@ import type { InstallDetails } from "@/lib/server/data/component-pages.data";
 
 export interface ComponentInstallProps {
   title: string;
-  /** The name `npx adire add` takes, such as "@adire-firebase/data-table". */
+  /** The name `npx adire-ui add` takes, such as "@adire-ui-firebase/data-table". */
   item: string;
   install: InstallDetails;
 }
@@ -19,7 +19,7 @@ function joinWithAnd(parts: ReactNode[]): ReactNode {
   ));
 }
 
-/** What `adire add <item>` brings with it, and the command for each package manager. */
+/** What `adire-ui add <item>` brings with it, and the command for each package manager. */
 export function ComponentInstall({
   title,
   item,

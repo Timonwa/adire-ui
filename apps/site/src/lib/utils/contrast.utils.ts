@@ -1,4 +1,4 @@
-import { measureThemeContrast, type Scope } from "adire/dist/contrast.js";
+import { measureThemeContrast, type Scope } from "adire-ui/dist/contrast.js";
 
 export interface ContrastFailure {
   foreground: string;

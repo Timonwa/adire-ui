@@ -21,7 +21,7 @@ export interface DemoFrameProps {
   mode?: PreviewMode;
   /** The demo's settings, sent as they change. */
   args?: Record<string, unknown>;
-  /** A theme for the demo to wear over Adire's default. */
+  /** A theme for the demo to wear over Adire UI's default. */
   themeCss?: string;
   /** Takes the height the demo reports (its `reportHeight` element) as the frame's min-height. */
   fitHeight?: boolean;
@@ -51,14 +51,14 @@ export function DemoFrame({
   const frameRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
-    post(frameRef.current, { type: "adire:mode", mode });
+    post(frameRef.current, { type: "adire-ui:mode", mode });
   }, [mode]);
   useEffect(() => {
-    if (args) post(frameRef.current, { type: "adire:args", args });
+    if (args) post(frameRef.current, { type: "adire-ui:args", args });
   }, [args]);
   useEffect(() => {
     if (themeCss !== undefined)
-      post(frameRef.current, { type: "adire:theme", css: themeCss });
+      post(frameRef.current, { type: "adire-ui:theme", css: themeCss });
   }, [themeCss]);
 
   const [contentHeight, setContentHeight] = useState<number>();
@@ -74,10 +74,10 @@ export function DemoFrame({
       return;
     }
     if (!isPreviewReady(data)) return;
-    const messages: PreviewMessage[] = [{ type: "adire:mode", mode }];
-    if (args) messages.push({ type: "adire:args", args });
+    const messages: PreviewMessage[] = [{ type: "adire-ui:mode", mode }];
+    if (args) messages.push({ type: "adire-ui:args", args });
     if (themeCss !== undefined)
-      messages.push({ type: "adire:theme", css: themeCss });
+      messages.push({ type: "adire-ui:theme", css: themeCss });
     for (const message of messages) post(frameRef.current, message);
   });
   useEffect(() => {
@@ -87,7 +87,7 @@ export function DemoFrame({
     }
     window.addEventListener("message", onMessage);
     /* A frame that loaded before this page hydrated has said it's ready already, so ask again. */
-    post(frameRef.current, { type: "adire:ping" });
+    post(frameRef.current, { type: "adire-ui:ping" });
     return () => window.removeEventListener("message", onMessage);
   }, []);
 

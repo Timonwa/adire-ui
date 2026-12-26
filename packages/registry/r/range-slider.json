@@ -4,11 +4,11 @@
   "title": "Range slider",
   "description": "A low and a high value on one track, with two thumbs to drag and a typed field for each, inside a fieldset with one legend. Each thumb has the slider role, its bounds and a formatted value for screen readers. The step, snapping, key and parsing helpers are exported, and the typed fields can be hidden for a compact filter row.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/field-group",
-    "@adire/input",
-    "@adire/number",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/field-group",
+    "@adire-ui/input",
+    "@adire-ui/number",
+    "@adire-ui/scales"
   ],
   "files": [
     {

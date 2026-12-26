@@ -2,12 +2,12 @@ title: "[Show and tell] "
 body:
   - type: markdown
     attributes:
-      value: Share something you built with Adire, such as an app, a page or a theme of your own.
+      value: Share something you built with Adire UI, such as an app, a page or a theme of your own.
   - type: textarea
     id: what
     attributes:
       label: What you built
-      description: What it is, and the Adire components or theme it uses.
+      description: What it is, and the Adire UI components or theme it uses.
     validations:
       required: true
   - type: input

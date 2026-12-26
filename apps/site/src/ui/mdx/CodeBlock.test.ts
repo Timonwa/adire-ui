@@ -25,7 +25,7 @@ describe("CodeBlock", () => {
     const html = renderToStaticMarkup(
       shiki(
         "css",
-        ['@import "tailwindcss";', '@import "./adire/index.css";'],
+        ['@import "tailwindcss";', '@import "./adire-ui/index.css";'],
         "src/app/globals.css",
       ),
     );
@@ -36,10 +36,12 @@ describe("CodeBlock", () => {
     expect(html).not.toContain('data-mode="dark"');
   });
 
-  it("gives one npx adire command a tab for each package manager", () => {
-    const html = renderToStaticMarkup(shiki("bash", ["npx adire add button"]));
-    expect(html).toContain("pnpm dlx adire add button");
-    expect(html).toContain("bunx adire add button");
+  it("gives one npx adire-ui command a tab for each package manager", () => {
+    const html = renderToStaticMarkup(
+      shiki("bash", ["npx adire-ui add button"]),
+    );
+    expect(html).toContain("pnpm dlx adire-ui add button");
+    expect(html).toContain("bunx adire-ui add button");
   });
 
   it("draws other shell code dark, without package-manager tabs", () => {
@@ -51,9 +53,9 @@ describe("CodeBlock", () => {
   });
 
   it("draws a one-line sh fence as a plain command", () => {
-    const html = renderToStaticMarkup(shiki("sh", ["npx adire add button"]));
+    const html = renderToStaticMarkup(shiki("sh", ["npx adire-ui add button"]));
     expect(html).toContain('data-mode="dark"');
-    expect(html).toContain("$ </span>npx adire add button");
+    expect(html).toContain("$ </span>npx adire-ui add button");
     expect(html).not.toContain("pnpm dlx");
     expect(html).not.toContain("Copy");
   });

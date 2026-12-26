@@ -14,19 +14,19 @@ import { runTokens } from "./tokens.js";
 const THEME = `:root { --accent: #0092b8; --radius: 0.5rem; }\n[data-mode="dark"] { --accent: #00d3f2; }\n`;
 
 function app(): string {
-  const root = mkdtempSync(join(tmpdir(), "adire-tokens-"));
+  const root = mkdtempSync(join(tmpdir(), "adire-ui-tokens-"));
   const files: Record<string, string> = {
     "package.json": "{}",
-    "adire.json": JSON.stringify({
+    "adire-ui.json": JSON.stringify({
       theme: "sea",
       stylesheet: "src/styles.css",
-      css: "src/adire",
+      css: "src/adire-ui",
       ui: { dir: "src/ui", import: "@/ui" },
       lib: { dir: "src/lib", import: "@/lib" },
       installed: {},
     }),
-    "src/adire/themes/sea.css": THEME,
-    "src/adire/themes/sand.css": THEME.replace("#0092b8", "#a65f00"),
+    "src/adire-ui/themes/sea.css": THEME,
+    "src/adire-ui/themes/sand.css": THEME.replace("#0092b8", "#a65f00"),
   };
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });

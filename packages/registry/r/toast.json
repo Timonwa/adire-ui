@@ -4,11 +4,11 @@
   "title": "Toast",
   "description": "Shows a short message in a corner of the screen after an action, then removes it. Call `toast()` from any code with no provider, or pass `toasts` and `onDismiss` from your own state. Timers pause while the pointer or focus is inside, and a toast with an action stays until closed.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/icon-button",
-    "@adire/live-shared",
-    "@adire/refs",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/icon-button",
+    "@adire-ui/live-shared",
+    "@adire-ui/refs",
+    "@adire-ui/scales"
   ],
   "files": [
     {

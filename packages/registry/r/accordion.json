@@ -4,8 +4,8 @@
   "title": "Accordion",
   "description": "Panels that open and close, built on native <details> and <summary> elements, each with a real heading for its title. Accordion takes a list of items, AccordionItem builds a panel by hand, and `exclusive` lets one panel open at a time. It uses no client JavaScript, so a server component can render it.",
   "registryDependencies": [
-    "@adire/cn",
-    "@adire/scales"
+    "@adire-ui/cn",
+    "@adire-ui/scales"
   ],
   "files": [
     {

@@ -17,7 +17,7 @@ export function StartSection() {
             Start with
           </SectionHeading>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <CopyCommand command="npx adire init" className="bg-bg" />
+            <CopyCommand command="npx adire-ui init" className="bg-bg" />
             <Link
               href={ROUTES.docs.installation}
               className="inline-flex h-11 items-center rounded-lg bg-heading px-5 text-sm font-medium text-bg transition-opacity hover:opacity-90"

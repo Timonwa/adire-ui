@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** A docs page's content, with the design's heading sizes over Adire's prose styles. */
+/** A docs page's content, with the design's heading sizes over Adire UI's prose styles. */
 export function DocsBody({
   className,
   children,

@@ -4,10 +4,10 @@
   "title": "Modal",
   "description": "A modal panel for your own content, such as a form, an editor or a photo. It takes widths from xs to 3xl, optional padding, and an optional header and footer that stay in view while the body scrolls.",
   "registryDependencies": [
-    "@adire/busy-shared",
-    "@adire/cn",
-    "@adire/modal-shared",
-    "@adire/scales"
+    "@adire-ui/busy-shared",
+    "@adire-ui/cn",
+    "@adire-ui/modal-shared",
+    "@adire-ui/scales"
   ],
   "files": [
     {

@@ -34,14 +34,14 @@ export interface ProjectInfo {
   framework: Framework;
   packageManager: PackageManager;
   hasReact: boolean;
-  /** Tailwind's major version, or null when the project doesn't use it. */
+  /** Tailwind CSS's major version, or null when the project doesn't use it. */
   tailwind: number | null;
   sourceAlias: SourceAlias | null;
-  /** Absolute paths of stylesheets importing Tailwind, in the project and any UI package; several means init asks. */
+  /** Absolute paths of stylesheets importing Tailwind CSS, in the project and any UI package; several means init asks. */
   stylesheets: string[];
   workspace: Workspace | null;
-  /** An existing adire.json, from an earlier init, which init updates rather than replaces. */
-  adireConfig: Record<string, unknown> | null;
+  /** An existing adire-ui.json, from an earlier init, which init updates rather than replaces. */
+  adireUiConfig: Record<string, unknown> | null;
 }
 
 const SKIPPED_DIRS = new Set([
@@ -276,7 +276,7 @@ export function detectSourceAlias(dir: string): SourceAlias | null {
 
 const TAILWIND_IMPORT = /@import\s+["']tailwindcss["']/;
 
-/** Every stylesheet under the folder that imports Tailwind, nearest first, as absolute paths. */
+/** Every stylesheet under the folder that imports Tailwind CSS, nearest first, as absolute paths. */
 export function findTailwindStylesheets(dir: string): string[] {
   const found: { path: string; depth: number }[] = [];
   const walk = (current: string, depth: number) => {
@@ -313,7 +313,7 @@ function readTailwindMajor(dir: string): number | null {
   return major === undefined ? null : Number(major);
 }
 
-/** Tailwind's major version across the folders that make up the project, or null without it. */
+/** Tailwind CSS's major version across the folders that make up the project, or null without it. */
 export function detectTailwind(dirs: string[]): number | null {
   for (const dir of dirs) {
     const major = readTailwindMajor(dir);
@@ -444,12 +444,12 @@ export function detectWorkspace(dir: string): Workspace | null {
 export function detectProject(dir: string): ProjectInfo {
   const project = resolve(dir);
   const workspace = detectWorkspace(project);
-  /* In a monorepo the stylesheet and Tailwind usually live in the shared UI package, not the app. */
+  /* In a monorepo the stylesheet and Tailwind CSS usually live in the shared UI package, not the app. */
   const uiDirs =
     workspace?.role === "app"
       ? workspace.uiCandidates.map((pkg) => pkg.dir)
       : [];
-  /* Run from the UI package, Tailwind may be declared only by the app that compiles it. */
+  /* Run from the UI package, Tailwind CSS may be declared only by the app that compiles it. */
   const dirs = [
     project,
     ...uiDirs,
@@ -466,6 +466,6 @@ export function detectProject(dir: string): ProjectInfo {
     sourceAlias: detectSourceAlias(project),
     stylesheets: [project, ...uiDirs].flatMap(findTailwindStylesheets),
     workspace,
-    adireConfig: readRecord(join(project, "adire.json")),
+    adireUiConfig: readRecord(join(project, "adire-ui.json")),
   };
 }
