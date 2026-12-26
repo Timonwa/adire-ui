@@ -253,7 +253,7 @@ describe("get_component", () => {
     expect(tone).toMatchObject({
       type: "ButtonTone",
       required: false,
-      description: "Which color family it speaks",
+      description: "The color family, such as `primary` or `danger`",
     });
     expect(tone?.values).toContain("danger");
     expect(component?.props.find((prop) => prop.name === "size")?.default).toBe(
