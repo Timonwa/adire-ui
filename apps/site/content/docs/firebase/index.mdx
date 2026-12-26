@@ -1,6 +1,5 @@
 ---
-title: "Firebase"
-sidebarTitle: "Overview"
+title: "Overview"
 description: "DataTable, DataGrid and Pagination for lists read from Firestore by cursor, with Previous and Next in place of page numbers, from Adire's Firebase registry."
 ---
 
@@ -64,7 +63,17 @@ DataTable and DataGrid still take `page` and `totalRows` when you know them, to 
 
 Each page covers one component, with live examples driven by local data shaped like a cursor query's answer:
 
-<PageGrid folder="firebase" />
+<Cards>
+  <Card title="DataTable" href="/docs/firebase/data-table">
+    Shows records read from Firestore in a real `<table>`, paged by cursor with Previous and Next, with sorting, selection and an optional toolbar.
+  </Card>
+  <Card title="DataGrid" href="/docs/firebase/data-grid">
+    Shows records read from Firestore as a grid of your own cards, paged by cursor with Previous and Next, with loading, busy and empty states.
+  </Card>
+  <Card title="Pagination" href="/docs/firebase/pagination">
+    Previous and next controls for a list paged by Firestore cursor: it takes whether a page exists each way and reports the direction the reader asked for.
+  </Card>
+</Cards>
 
 ## Related
 

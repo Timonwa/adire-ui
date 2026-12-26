@@ -1,6 +1,6 @@
 ---
-title: "CLI"
-description: "Run Adire's CLI with npx adire to set up your app, install components as your own files, switch themes and check them."
+title: "Overview"
+description: "Run Adire's CLI with `npx adire` to set up your app, install components as your own files, switch themes and check them."
 ---
 
 Adire's CLI, `adire` on npm, sets Adire up in your React app and installs components into it as source files you own. It records your app's folders, theme and installed items in [adire.json](/docs/cli/adire-json), and reads components from [Adire's registry](/docs/cli/registry).
@@ -99,7 +99,52 @@ When an install fails, the files are already written. The CLI prints the install
 
 Each command and file the CLI reads has its own page. Two commands are covered on another command's page: `update` under [`add`](/docs/cli/add#update-installed-items), and `tokens` under [`theme`](/docs/cli/theme#export-a-theme-to-figma).
 
-<PageGrid folder="cli" />
+<Cards>
+  <Card title="init" href="/docs/cli/init">
+    Set Adire up in your React app: its stylesheets, a theme, dark mode before
+    the first paint and the adire.json file.
+  </Card>
+  <Card title="add" href="/docs/cli/add">
+    Install components into your app as your own source files, with every item
+    they need, and bring installed items up to date with update.
+  </Card>
+  <Card title="remove" href="/docs/cli/remove">
+    Uninstall components from your app, keeping every file another installed
+    item still uses.
+  </Card>
+  <Card title="theme" href="/docs/cli/theme">
+    Switch your app's active theme, list the themes you can install and export a
+    theme as Figma variables with tokens.
+  </Card>
+  <Card title="list" href="/docs/cli/list">
+    See every item installed in your app, its version and whether it matches
+    Adire's current version or has an update.
+  </Card>
+  <Card title="diff" href="/docs/cli/diff">
+    See how your installed component files differ from Adire's current version,
+    line by line, before you update.
+  </Card>
+  <Card title="check" href="/docs/cli/check">
+    Check your themes: every variable Adire reads is declared, and every color
+    pair passes WCAG AA contrast in light, dark and high contrast.
+  </Card>
+  <Card title="mcp" href="/docs/cli/mcp">
+    Serve Adire's components, props, examples and your theme's tokens to AI
+    coding tools, as an MCP server your editor starts.
+  </Card>
+  <Card title="build" href="/docs/cli/build">
+    Build registry files from a manifest, for maintainers of Adire's registry or
+    a fork that the CLI installs from.
+  </Card>
+  <Card title="adire.json" href="/docs/cli/adire-json">
+    The file where the CLI records your app's folders, import aliases, active
+    theme, registry and every installed item with its files.
+  </Card>
+  <Card title="Registry" href="/docs/cli/registry">
+    Where the CLI reads Adire's components from, the order it picks an address
+    in and how to install from a local build.
+  </Card>
+</Cards>
 
 ## Related
 
