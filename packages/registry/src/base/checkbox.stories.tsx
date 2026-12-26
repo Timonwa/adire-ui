@@ -17,27 +17,33 @@ const meta = {
   argTypes: {
     label: {
       control: "text",
-      description: "Visible label; omit + aria-label for box-only",
+      description:
+        "The visible label beside the box. Leave it out and pass `aria-label` for a box on its own",
     },
     description: {
       control: "text",
-      description: "Muted helper line under the label",
+      description:
+        "A hint under the label, read with the checkbox by screen readers",
     },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Check color via accent-color",
+      description: "The color of the ticked box, set through `accent-color`",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Box and text size",
+      description: "The box and the text size together",
     },
     indeterminate: {
       control: "boolean",
-      description: "Mixed state for select-all parents",
+      description:
+        "Shows the mixed state, for a Select all box when only some items are ticked",
     },
-    disabled: { control: "boolean" },
+    disabled: {
+      control: "boolean",
+      description: "Dims the checkbox and takes it out of the Tab order",
+    },
   },
 } satisfies Meta<typeof Checkbox>;
 
@@ -155,7 +161,7 @@ export const Sizes: Story = {
   ),
 };
 
-/** Box only — no visible label, named via aria-label instead. */
+/** A box on its own with no visible label, named through `aria-label` instead. */
 export const NamedByAriaLabel: Story = {
   args: { label: undefined, "aria-label": "Select row" },
   play: async ({ canvasElement }) => {

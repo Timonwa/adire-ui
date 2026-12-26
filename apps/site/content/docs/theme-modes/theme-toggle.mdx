@@ -1,4 +1,429 @@
 ---
 title: "ThemeToggle"
-description: "Coming soon."
+description: "Lets the reader pick light, dark or system mode, as a radio group for a settings page or one button that cycles through the modes for a navbar."
 ---
+
+```tsx preview
+import { useState } from "react";
+import { ThemeToggle } from "@/ui/components/theme-toggle";
+import type { ThemeMode } from "@/ui/base/theme-script";
+
+export default function PickAMode() {
+  const [mode, setMode] = useState<ThemeMode>("system");
+  return <ThemeToggle mode={mode} onModeChange={setMode} />;
+}
+```
+
+## Install
+
+<Install item="theme-toggle" />
+
+## Usage
+
+Import ThemeToggle from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { ThemeToggle } from "@/ui/components/theme-toggle";
+```
+
+Render it anywhere inside [ThemeModeProvider](/docs/theme-modes/theme-mode-provider). It reads the provider's mode and saves the reader's choice through it:
+
+```tsx
+<ThemeToggle />
+```
+
+ThemeToggle is a client component, so a server page can render it as it is. Without a provider around it, pass `mode` and `onModeChange` instead; with neither, it throws an error that says so. The examples on this page pass `mode` and `onModeChange`, so trying them doesn't change this page's own mode.
+
+## When to use it
+
+Use ThemeToggle to let the reader choose light, dark or system mode. For anything else, use one of these:
+
+- **[SegmentedControl](/docs/components/segmented-control)** picks one of a few options of your own. ThemeToggle's `segmented` variant is built on it.
+- **[Switch](/docs/base/switch)** turns a setting on or off. A light and dark switch would hide the system option.
+- **`setMode`** from [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) changes the mode from a control of your own, such as a menu item.
+
+## Examples
+
+### Show it as one button
+
+`variant="button"` renders one button that cycles through the modes: light, dark, system, then light again. Its icon shows the mode in force, which suits a navbar with room for one control. The default, `segmented`, shows every mode as a radio.
+
+```tsx preview
+import { useState } from "react";
+import { ThemeToggle } from "@/ui/components/theme-toggle";
+import type { ThemeMode } from "@/ui/base/theme-script";
+
+export default function OneButton() {
+  const [mode, setMode] = useState<ThemeMode>("light");
+  return <ThemeToggle variant="button" mode={mode} onModeChange={setMode} />;
+}
+```
+
+### Show the mode's name on the button
+
+`showLabel` puts the mode's name beside the icon in the `button` variant. Without it, the button shows the icon alone and keeps the name for screen readers.
+
+```tsx preview
+import { useState } from "react";
+import { ThemeToggle } from "@/ui/components/theme-toggle";
+import type { ThemeMode } from "@/ui/base/theme-script";
+
+export default function ButtonWithName() {
+  const [mode, setMode] = useState<ThemeMode>("dark");
+  return (
+    <ThemeToggle
+      variant="button"
+      showLabel
+      mode={mode}
+      onModeChange={setMode}
+    />
+  );
+}
+```
+
+### Show the mode a press switches to
+
+`showNextMode` makes the `button` variant show and name the mode a press switches to, rather than the one in force. In light mode it shows a moon and "Dark mode", and its name is "Switch to Dark mode". This reads as an action, which suits a menu.
+
+```tsx preview
+import { useState } from "react";
+import { ThemeToggle } from "@/ui/components/theme-toggle";
+import type { ThemeMode } from "@/ui/base/theme-script";
+
+export default function NextModeButton() {
+  const [mode, setMode] = useState<ThemeMode>("light");
+  return (
+    <ThemeToggle
+      variant="button"
+      showLabel
+      showNextMode
+      modes={["light", "dark"]}
+      labels={{ light: "Light mode", dark: "Dark mode" }}
+      mode={mode}
+      onModeChange={setMode}
+    />
+  );
+}
+```
+
+### Offer only light and dark
+
+`modes` sets which modes are on offer, in the order the button cycles through them. It defaults to `["light", "dark", "system"]`. With `["light", "dark"]`, a reader whose saved choice is `system` sees the mode it resolved to, and the first press moves on from there.
+
+```tsx preview
+import { useState } from "react";
+import { ThemeToggle } from "@/ui/components/theme-toggle";
+import type { ThemeMode } from "@/ui/base/theme-script";
+
+export default function TwoModes() {
+  const [mode, setMode] = useState<ThemeMode>("light");
+  return (
+    <ThemeToggle modes={["light", "dark"]} mode={mode} onModeChange={setMode} />
+  );
+}
+```
+
+### Show the group's name
+
+`label` names the radio group, and defaults to "Theme". The name is hidden on screen and read by screen readers. `showGroupLabel` shows it as a visible legend, for a settings page where the row needs its name.
+
+```tsx preview
+import { useState } from "react";
+import { ThemeToggle } from "@/ui/components/theme-toggle";
+import type { ThemeMode } from "@/ui/base/theme-script";
+
+export default function NamedGroup() {
+  const [mode, setMode] = useState<ThemeMode>("system");
+  return (
+    <ThemeToggle
+      label="Pattern book theme"
+      showGroupLabel
+      mode={mode}
+      onModeChange={setMode}
+    />
+  );
+}
+```
+
+### Change the words
+
+`labels` replaces the word for any mode, merged over the defaults "Light", "Dark" and "System". The words name each radio, and the button's accessible name and announcement use them too.
+
+```tsx preview
+import { useState } from "react";
+import { ThemeToggle } from "@/ui/components/theme-toggle";
+import type { ThemeMode } from "@/ui/base/theme-script";
+
+export default function OwnWords() {
+  const [mode, setMode] = useState<ThemeMode>("system");
+  return (
+    <ThemeToggle
+      labels={{ light: "Day", dark: "Night", system: "Auto" }}
+      mode={mode}
+      onModeChange={setMode}
+    />
+  );
+}
+```
+
+### Set the size
+
+`size` sets the height, padding, text size and icon size together, from `xs` to `3xl`. It defaults to `sm`.
+
+```tsx preview
+import { useState } from "react";
+import { ThemeToggle } from "@/ui/components/theme-toggle";
+import type { ThemeMode } from "@/ui/base/theme-script";
+
+export default function Sizes() {
+  const [mode, setMode] = useState<ThemeMode>("system");
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <ThemeToggle
+        size="xs"
+        label="Theme xs"
+        mode={mode}
+        onModeChange={setMode}
+      />
+      <ThemeToggle
+        size="sm"
+        label="Theme sm"
+        mode={mode}
+        onModeChange={setMode}
+      />
+      <ThemeToggle
+        size="md"
+        label="Theme md"
+        mode={mode}
+        onModeChange={setMode}
+      />
+      <ThemeToggle
+        size="lg"
+        label="Theme lg"
+        mode={mode}
+        onModeChange={setMode}
+      />
+      <ThemeToggle
+        size="xl"
+        label="Theme xl"
+        mode={mode}
+        onModeChange={setMode}
+      />
+      <ThemeToggle
+        size="2xl"
+        label="Theme 2xl"
+        mode={mode}
+        onModeChange={setMode}
+      />
+      <ThemeToggle
+        size="3xl"
+        label="Theme 3xl"
+        mode={mode}
+        onModeChange={setMode}
+      />
+    </div>
+  );
+}
+```
+
+### Choose a tone
+
+`tone` sets the color of the selected option's text in the `segmented` variant, from `primary`, the default, to `info`. The `button` variant is always a ghost neutral button.
+
+```tsx preview
+import { useState } from "react";
+import { ThemeToggle } from "@/ui/components/theme-toggle";
+import type { ThemeMode } from "@/ui/base/theme-script";
+
+export default function Tones() {
+  const [mode, setMode] = useState<ThemeMode>("dark");
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <ThemeToggle
+        tone="primary"
+        label="Theme primary"
+        mode={mode}
+        onModeChange={setMode}
+      />
+      <ThemeToggle
+        tone="secondary"
+        label="Theme secondary"
+        mode={mode}
+        onModeChange={setMode}
+      />
+      <ThemeToggle
+        tone="neutral"
+        label="Theme neutral"
+        mode={mode}
+        onModeChange={setMode}
+      />
+      <ThemeToggle
+        tone="success"
+        label="Theme success"
+        mode={mode}
+        onModeChange={setMode}
+      />
+      <ThemeToggle
+        tone="warning"
+        label="Theme warning"
+        mode={mode}
+        onModeChange={setMode}
+      />
+      <ThemeToggle
+        tone="danger"
+        label="Theme danger"
+        mode={mode}
+        onModeChange={setMode}
+      />
+      <ThemeToggle
+        tone="info"
+        label="Theme info"
+        mode={mode}
+        onModeChange={setMode}
+      />
+    </div>
+  );
+}
+```
+
+### Keep the mode yourself
+
+`mode` and `onModeChange` together make ThemeToggle controlled: it shows `mode` and calls `onModeChange` with the reader's pick, and saves nothing itself. Pass both or neither; TypeScript rejects one without the other. Use them when your app keeps the mode, such as in a cookie, or to show a toggle outside a provider. [Keep the reader's choice](/docs/theme-modes/keep-the-choice) covers saving it, and the examples on this page all work this way.
+
+`mode` is the reader's choice, with `system` kept as `system`. Pass the choice rather than the mode it resolved to, so the System option stays checked.
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the options run from right to left, so Light sits at the right. The icons don't flip, and the browser reverses the arrow keys for the native radios. This example uses Arabic labels ("Light", "Dark" and "System"), with `lang="ar"` so screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { useState } from "react";
+import { ThemeToggle } from "@/ui/components/theme-toggle";
+import type { ThemeMode } from "@/ui/base/theme-script";
+
+export default function RightToLeft() {
+  const [mode, setMode] = useState<ThemeMode>("light");
+  return (
+    <div dir="rtl" lang="ar">
+      <ThemeToggle
+        label="المظهر"
+        labels={{ light: "فاتح", dark: "داكن", system: "النظام" }}
+        mode={mode}
+        onModeChange={setMode}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  const [mode, setMode] = useState<ThemeMode>("light");
+  return (
+    <div>
+      <ThemeToggle
+        label="Appearance"
+        labels={{ light: "Light", dark: "Dark", system: "System" }}
+        mode={mode}
+        onModeChange={setMode}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+ThemeToggle handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The `segmented` variant is a `<fieldset>` of native radios with a `<legend>`. Screen readers announce the group's name, each mode, its position and whether it's checked.
+- The legend stays in the accessibility tree when `showGroupLabel` is off, so the group always has a name.
+- Each radio group gets its own name from `useId`. Two toggles on one page, such as one in a header and one in a menu, stay two groups.
+- The `button` variant's accessible name says the mode in force and the next one, such as "Theme: Light. Switch to Dark". With `showNextMode`, it's the action alone, such as "Switch to Dark mode".
+- After a press, the `button` variant says the new mode through a polite status region. The region is on the page from the start and silent until the first press.
+- Icons are hidden from screen readers; the words carry the meaning, so the mode isn't shown by an icon alone.
+
+Your part:
+
+- Keep `system` on offer unless your product has a reason not to, so readers can follow their device's setting.
+- Write `label` and `labels` in your app's language, since they're spoken as well as shown.
+- Pass `mode` as the reader's choice, not the resolved mode, so the checked option and the name match what they picked.
+
+### Keyboard
+
+These keys come from the browser's native radios and buttons:
+
+| Key                                | What it does                                                                   |
+| ---------------------------------- | ------------------------------------------------------------------------------ |
+| <kbd>Tab</kbd>                     | Moves focus to the checked radio in the `segmented` variant, or to the button. |
+| Arrow keys                         | In the `segmented` variant, move to the next or previous mode and choose it.   |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | In the `button` variant, switch to the next mode.                              |
+
+## Styling
+
+`className` adds your classes after the toggle's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. It lands on the button, or on the `<fieldset>` of the `segmented` variant:
+
+```tsx
+<ThemeToggle className="ms-auto" />
+```
+
+To change every theme toggle, target its slot in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example:
+
+```css
+[data-slot="theme-toggle"] {
+  min-width: 12rem;
+}
+```
+
+The `segmented` variant renders [SegmentedControl](/docs/components/segmented-control), which keeps its own `segmented-control-*` slots for the track and options.
+
+ThemeToggle is your own file in `ui/components/theme-toggle.tsx`, so you can also edit it directly, such as to swap its icons. To change ThemeToggle for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="theme-toggle" />
+
+### Slots
+
+<SlotsTable item="theme-toggle" />
+
+### Tokens
+
+ThemeToggle reads these tokens from your [theme](/docs/theming/themes), through SegmentedControl and Button. The selected text row shows the `primary` tone; the other tones read their own `-text` role, and `neutral` reads `--heading`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                    | Used for                                                              |
+| ---------------------------------------- | --------------------------------------------------------------------- |
+| `--neutral-soft`, `--neutral-soft-hover` | The `segmented` track and an option on hover; the button's hover fill |
+| `--surface-raised`, `--elevation-1`      | The selected option's fill and shadow                                 |
+| `--accent-text`                          | The selected option's text                                            |
+| `--nav-item`, `--nav-item-hover`         | The other options' text and their hover                               |
+| `--muted`, `--text`                      | The button's icon and label, and their hover                          |
+| `--border-focus`                         | The focus ring                                                        |
+| `--radius`                               | The corners at every `radius` step from `xs` to `3xl`                 |
+| `--type-root`, `--type-ratio`            | The text size at each `size`                                          |
+| `--density`                              | The height and padding                                                |
+
+### Types and exports
+
+<TypesAndExports item="theme-toggle" />
+
+## Related
+
+<Cards>
+  <Card title="ThemeModeProvider" href="/docs/theme-modes/theme-mode-provider">
+    Keeps the mode current and saves the choice ThemeToggle makes.
+  </Card>
+  <Card title="ThemeScript" href="/docs/theme-modes/theme-script">
+    Sets the first mode before the page paints, so the toggle and the page
+    agree.
+  </Card>
+  <Card title="SegmentedControl" href="/docs/components/segmented-control">
+    A row of options of your own, the control the segmented variant is built on.
+  </Card>
+  <Card
+    title="Keep the reader's choice"
+    href="/docs/theme-modes/keep-the-choice"
+  >
+    Save the choice in a cookie or an account instead of the browser.
+  </Card>
+</Cards>

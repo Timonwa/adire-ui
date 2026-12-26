@@ -1,4 +1,602 @@
 ---
 title: "DataGrid"
-description: "Coming soon."
+description: "Shows records as a grid of your own cards in a named list, with paging built in and loading, busy and empty states."
 ---
+
+```tsx preview
+import { DataGrid } from "@/ui/components/data-grid";
+import { naira, patterns, type Pattern } from "./patterns";
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+      <p className="text-sm text-muted">{pattern.dyer}</p>
+      <p className="mt-2 text-sm">{naira.format(pattern.price)}</p>
+    </article>
+  );
+}
+
+export default function PatternGrid() {
+  return (
+    <DataGrid
+      label="Patterns for sale"
+      items={patterns}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <PatternCard pattern={pattern} />}
+      minItemWidth="12rem"
+      rowsPerPage={6}
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="data-grid" />
+
+## Usage
+
+Import DataGrid from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { DataGrid } from "@/ui/components/data-grid";
+```
+
+Pass DataGrid the `items` and a `label` that names the list. `itemKey` returns each item's unique id, and `renderItem` returns the card for one item:
+
+```tsx
+<DataGrid
+  label="Patterns for sale"
+  items={patterns}
+  itemKey={(pattern) => pattern.id}
+  renderItem={(pattern) => <PatternCard pattern={pattern} />}
+/>
+```
+
+The label is required, because it's the list's name for screen readers. DataGrid renders a `<ul>` with each card in an `<li>`, and fits as many columns as the width allows. It decides nothing about the card itself: `renderItem` returns whatever your app draws, such as a [Card](/docs/components/card).
+
+DataGrid shows 12 items a page and adds the page controls under the grid. It pages with the same props as [DataTable](/docs/components/data-table), so a list pages the same way in both.
+
+## When to use it
+
+Use DataGrid for records that read better as a block than as a line, such as products with a photo or profiles with an avatar. For anything else, use one of these:
+
+- **[DataTable](/docs/components/data-table)** shows the same kind of records as rows in a table, for comparing them across the same columns.
+- **[PhotoGrid](/docs/components/photo-grid)** shows a grid of photos, which you can open in a [Lightbox](/docs/components/lightbox).
+- **[Pagination](/docs/components/pagination)** gives the page controls alone, for a list you lay out yourself.
+- **[useListControls](/docs/utilities/use-list-controls)** gives the search, filter, sort and paging state alone, for a list you build yourself.
+
+## Examples
+
+### Set the column width
+
+`minItemWidth` sets the narrowest a card gets before the grid drops a column, as a CSS length. It defaults to `16rem`. A card is never wider than the grid, so a narrow screen shows one column.
+
+```tsx preview
+import { DataGrid } from "@/ui/components/data-grid";
+import { naira, patterns, type Pattern } from "./patterns";
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+      <p className="text-sm text-muted">{naira.format(pattern.price)}</p>
+    </article>
+  );
+}
+
+export default function ColumnWidth() {
+  return (
+    <DataGrid
+      label="Patterns for sale"
+      items={patterns.slice(0, 6)}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <PatternCard pattern={pattern} />}
+      minItemWidth="9rem"
+    />
+  );
+}
+```
+
+### Set the gap
+
+`gap` sets the space between cards, from `none` to `3xl`. It defaults to `md`. A wider gap fits fewer cards on a row.
+
+```tsx preview
+import { DataGrid, type DataGridGap } from "@/ui/components/data-grid";
+import { patterns, type Pattern } from "./patterns";
+
+const GAPS: DataGridGap[] = ["none", "sm", "md", "xl"];
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+    </article>
+  );
+}
+
+export default function Gaps() {
+  return (
+    <div className="grid w-full gap-8">
+      {GAPS.map((gap) => (
+        <DataGrid
+          key={gap}
+          label={`Patterns with gap ${gap}`}
+          gap={gap}
+          items={patterns.slice(0, 3)}
+          itemKey={(pattern) => pattern.id}
+          renderItem={(pattern) => <PatternCard pattern={pattern} />}
+          minItemWidth="8rem"
+          paged={false}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Change the items per page
+
+`rowsPerPage` sets how many cards a page shows. `rowsPerPageOptions` adds a control under the grid for the reader to choose, and a new choice goes back to page one. The control is labeled "Items per page" unless you set `rowsPerPageLabel`.
+
+```tsx preview
+import { DataGrid } from "@/ui/components/data-grid";
+import { patterns, type Pattern } from "./patterns";
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+      <p className="text-sm text-muted">{pattern.market}</p>
+    </article>
+  );
+}
+
+export default function ItemsPerPage() {
+  return (
+    <DataGrid
+      label="Patterns for sale"
+      items={patterns}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <PatternCard pattern={pattern} />}
+      minItemWidth="10rem"
+      rowsPerPage={4}
+      rowsPerPageOptions={[4, 8, 12]}
+    />
+  );
+}
+```
+
+### Choose the page controls
+
+`paginationVariant` sets the shape of the page controls, as [Pagination](/docs/components/pagination)'s `variant` takes it. It defaults to `summary`, two arrows beside the range line. `numbers` gives a control for each page, so any page is one click away:
+
+```tsx preview
+import { DataGrid } from "@/ui/components/data-grid";
+import { patterns, type Pattern } from "./patterns";
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+    </article>
+  );
+}
+
+export default function PageControls() {
+  return (
+    <DataGrid
+      label="Patterns for sale"
+      items={patterns}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <PatternCard pattern={pattern} />}
+      minItemWidth="8rem"
+      rowsPerPage={3}
+      paginationVariant="numbers"
+    />
+  );
+}
+```
+
+`rangeLabel` replaces the line that says which items show, such as "1–3 of 12", and `false` drops it.
+
+### Page on your server
+
+When your server pages the list, pass `page` and only that page's items, and DataGrid stops slicing. `totalRows` gives the count for the range line and page numbers, and `onPageChange` reports the page the reader asked for, for you to fetch.
+
+```tsx preview
+import { useState } from "react";
+import { DataGrid } from "@/ui/components/data-grid";
+import { patterns, type Pattern } from "./patterns";
+
+const PAGE_SIZE = 4;
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+      <p className="text-sm text-muted">{pattern.dyer}</p>
+    </article>
+  );
+}
+
+export default function ServerPaging() {
+  const [page, setPage] = useState(1);
+  // Stands in for a request that returns one page of items.
+  const items = patterns.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  return (
+    <DataGrid
+      label="Patterns for sale"
+      items={items}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <PatternCard pattern={pattern} />}
+      minItemWidth="10rem"
+      rowsPerPage={PAGE_SIZE}
+      page={page}
+      totalRows={patterns.length}
+      onPageChange={setPage}
+    />
+  );
+}
+```
+
+`pageHref` returns each page's address instead, so the page controls are links, for a list whose page lives in the URL.
+
+### Page without a total
+
+When your API returns no count, pass `hasNextPage` instead of `totalRows`. The range line drops the total it can't know, and the controls show only Previous and Next.
+
+```tsx preview
+import { useState } from "react";
+import { DataGrid } from "@/ui/components/data-grid";
+import { patterns, type Pattern } from "./patterns";
+
+const PAGE_SIZE = 4;
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+      <p className="text-sm text-muted">{pattern.dyer}</p>
+    </article>
+  );
+}
+
+export default function NoTotal() {
+  const [page, setPage] = useState(1);
+  // Stands in for a request that returns one page and whether another follows.
+  const items = patterns.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const hasNextPage = page * PAGE_SIZE < patterns.length;
+
+  return (
+    <DataGrid
+      label="Patterns for sale"
+      items={items}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <PatternCard pattern={pattern} />}
+      minItemWidth="10rem"
+      rowsPerPage={PAGE_SIZE}
+      page={page}
+      hasNextPage={hasNextPage}
+      onPageChange={setPage}
+    />
+  );
+}
+```
+
+### Grow the list in place
+
+`paged={false}` shows every item you pass and drops the page controls. Use it for a list you grow yourself, such as with a "Load more" button or an infinite scroll:
+
+```tsx preview
+import { useState } from "react";
+import { DataGrid } from "@/ui/components/data-grid";
+import { patterns, type Pattern } from "./patterns";
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+    </article>
+  );
+}
+
+export default function LoadMore() {
+  const [count, setCount] = useState(4);
+
+  return (
+    <div className="grid w-full gap-4">
+      <DataGrid
+        label="Patterns for sale"
+        items={patterns.slice(0, count)}
+        itemKey={(pattern) => pattern.id}
+        renderItem={(pattern) => <PatternCard pattern={pattern} />}
+        minItemWidth="8rem"
+        paged={false}
+      />
+      {count < patterns.length && (
+        <button
+          type="button"
+          className="justify-self-center rounded-md border border-border px-4 py-2 text-sm"
+          onClick={() => setCount(count + 4)}
+        >
+          Load more patterns
+        </button>
+      )}
+    </div>
+  );
+}
+```
+
+### Show a loading state
+
+`loading` replaces the grid with a [LoadingState](/docs/components/loading-state), a spinner and a line of text, for the first fetch when there are no items to show. `loadingLabel` sets the text, which is also announced.
+
+```tsx preview
+import { DataGrid } from "@/ui/components/data-grid";
+import type { Pattern } from "./patterns";
+
+export default function Loading() {
+  return (
+    <DataGrid<Pattern>
+      label="Patterns for sale"
+      items={[]}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => pattern.name}
+      loading
+      loadingLabel="Loading patterns…"
+    />
+  );
+}
+```
+
+### Hold the cards' shape while loading
+
+`renderSkeleton` returns a placeholder shaped like your card, and DataGrid draws it `loadingCount` times while `loading`, 6 by default, in place of the loading state. The list carries `aria-busy` meanwhile. Hide the placeholder from screen readers with `aria-hidden`:
+
+```tsx preview
+import { DataGrid } from "@/ui/components/data-grid";
+import type { Pattern } from "./patterns";
+
+export default function SkeletonCards() {
+  return (
+    <DataGrid<Pattern>
+      label="Patterns for sale"
+      items={[]}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => pattern.name}
+      minItemWidth="10rem"
+      loading
+      loadingCount={3}
+      renderSkeleton={() => (
+        <div
+          aria-hidden
+          className="grid gap-2 rounded-lg border border-border p-4"
+        >
+          <div className="h-5 w-24 rounded bg-neutral-soft" />
+          <div className="h-4 w-32 rounded bg-neutral-soft" />
+        </div>
+      )}
+    />
+  );
+}
+```
+
+### Show that new items are on the way
+
+`busy` is for a fetch that replaces cards already on screen, such as a new page: the cards stay, dimmed and inert, so the grid doesn't flicker and the reader can't press a card that's about to change. `busyLabel` is announced, and a spinner shows over the cards.
+
+```tsx preview
+import { DataGrid } from "@/ui/components/data-grid";
+import { patterns, type Pattern } from "./patterns";
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+    </article>
+  );
+}
+
+export default function Busy() {
+  return (
+    <DataGrid
+      label="Patterns for sale"
+      items={patterns.slice(0, 4)}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <PatternCard pattern={pattern} />}
+      minItemWidth="8rem"
+      busy
+      busyLabel="Updating patterns"
+    />
+  );
+}
+```
+
+`spinner={false}` drops the spinner, for a page where something else already shows the wait.
+
+### Write your own empty state
+
+With no items, DataGrid shows an [EmptyState](/docs/components/empty-state) in place of the grid, and no empty list is left behind. `emptyLabel` and `emptyDescriptionLabel` change its words, and `empty` replaces it with your own content:
+
+```tsx preview
+import { DataGrid } from "@/ui/components/data-grid";
+import type { Pattern } from "./patterns";
+
+export default function Empty() {
+  return (
+    <DataGrid<Pattern>
+      label="Patterns for sale"
+      items={[]}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => pattern.name}
+      emptyLabel="No patterns yet"
+      emptyDescriptionLabel="Patterns show here once a dyer lists one."
+    />
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the first card sits at the right, and the page controls move to the left end of the bar. This example uses Arabic pattern names and dyers ("Moon and stars", "Stitched waves" and "Folded squares"), with `lang="ar"` so screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { DataGrid } from "@/ui/components/data-grid";
+
+type Item = { id: string; name: string; dyer: string };
+
+const items: Item[] = [
+  { id: "1", name: "قمر ونجوم", dyer: "آدا لوفليس" },
+  { id: "2", name: "أمواج مخيطة", dyer: "غريس هوبر" },
+  { id: "3", name: "مربعات مطوية", dyer: "كاثرين جونسون" },
+];
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="w-full">
+      <DataGrid
+        label="النقوش المعروضة للبيع"
+        items={items}
+        itemKey={(item) => item.id}
+        renderItem={(item) => (
+          <article className="rounded-lg border border-border p-4">
+            <h3 className="font-semibold">{item.name}</h3>
+            <p className="text-sm text-muted">{item.dyer}</p>
+          </article>
+        )}
+        minItemWidth="9rem"
+        rowsPerPage={2}
+        rangeLabel={false}
+      />
+    </div>
+  );
+}
+
+const englishItems: Item[] = [
+  { id: "1", name: "Moon and stars", dyer: "Ada Lovelace" },
+  { id: "2", name: "Stitched waves", dyer: "Grace Hopper" },
+  { id: "3", name: "Folded squares", dyer: "Katherine Johnson" },
+];
+
+export function English() {
+  return (
+    <div className="w-full">
+      <DataGrid
+        label="Patterns for sale"
+        items={englishItems}
+        itemKey={(item) => item.id}
+        renderItem={(item) => (
+          <article className="rounded-lg border border-border p-4">
+            <h3 className="font-semibold">{item.name}</h3>
+            <p className="text-sm text-muted">{item.dyer}</p>
+          </article>
+        )}
+        minItemWidth="9rem"
+        rowsPerPage={2}
+        rangeLabel={false}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+DataGrid handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a `<ul role="list">` named by `label`, with each card in an `<li>`. A screen reader announces the list and how many items it holds, and can move between them. `role="list"` keeps the list's meaning in Safari, which drops it from an unstyled list.
+- The page controls sit in a navigation landmark named after the list, such as "Patterns for sale pages".
+- Moving to another page or page size announces which items show, such as "5–8 of 12", without moving focus.
+- `loading` shows a status message with `loadingLabel`. With `renderSkeleton`, the list carries `aria-busy` instead.
+- With `busy`, the cards can't be clicked or focused, `busyLabel` is announced, and focus held inside the grid comes back when the wait ends.
+- The empty state is announced when it appears, and no empty list is left for a screen reader to find.
+
+Your part:
+
+- Write a `label` that says what the items are, such as "Patterns for sale".
+- Give each card a heading at the level that fits your page, so a screen reader user can jump between cards.
+- Hide `renderSkeleton` placeholders from screen readers with `aria-hidden`.
+- Name each control inside a card after its item, such as "Buy Moon and stars". Otherwise a screen reader hears "Buy" on every card.
+
+### Keyboard
+
+DataGrid's own controls are the page controls. Your cards keep the keys of whatever they hold:
+
+| Key              | What it does                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves through the controls in each card, then the items-per-page control and page controls. |
+| <kbd>Enter</kbd> | Presses a focused page control, or follows it when the controls are links.                  |
+| <kbd>Space</kbd> | Presses a focused page control, or opens the items-per-page control.                        |
+
+## Styling
+
+`className` adds your classes to DataGrid's outer box, which holds the list and the page controls, merged with [`cn`](/docs/utilities/cn), so yours win where they clash:
+
+```tsx
+<DataGrid
+  className="rounded-xl bg-surface-raised p-4"
+  label="Patterns for sale"
+  items={patterns}
+  itemKey={(pattern) => pattern.id}
+  renderItem={(pattern) => <PatternCard pattern={pattern} />}
+/>
+```
+
+To change every grid, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to make every card in a row the same height:
+
+```css
+[data-slot="data-grid-item"] > * {
+  height: 100%;
+}
+```
+
+DataGrid is your own file in `ui/components/data-grid.tsx`, so you can also edit it directly. To change DataGrid for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="data-grid" />
+
+### Slots
+
+<SlotsTable item="data-grid" />
+
+### Tokens
+
+DataGrid reads these tokens from your [theme](/docs/theming/themes). The cards are yours, and the loading, empty and page controls read their own components' tokens. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                                  |
+| ----------------------------- | --------------------------------------------------------- |
+| `--border`                    | The rule above the page controls                          |
+| `--muted`                     | The range line and the items-per-page label               |
+| `--type-root`, `--type-ratio` | The text size of the page controls' bar                   |
+| `--density`                   | The space between cards at each `gap`, and around the bar |
+
+### Types and exports
+
+<TypesAndExports item="data-grid" />
+
+## Related
+
+<Cards>
+  <Card title="DataTable" href="/docs/components/data-table">
+    The same records as rows in a table, with the same paging.
+  </Card>
+  <Card title="Card" href="/docs/components/card">
+    A box with a header, body and footer, for the cards `renderItem` returns.
+  </Card>
+  <Card title="Pagination" href="/docs/components/pagination">
+    The page controls on their own, for a list you lay out yourself.
+  </Card>
+  <Card title="useListControls" href="/docs/utilities/use-list-controls">
+    The search, filter, sort and paging state behind a list.
+  </Card>
+  <Card title="usePaging" href="/docs/utilities/use-paging">
+    The hook behind DataGrid's paging, for a paged list you lay out yourself.
+  </Card>
+</Cards>

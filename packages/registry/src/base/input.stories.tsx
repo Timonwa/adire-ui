@@ -26,41 +26,49 @@ const meta = {
   argTypes: {
     label: {
       control: "text",
-      description: "Visible label; omit + aria-label for bare fields",
+      description:
+        "The visible label above the field. Leave it out and pass `aria-label` for a field with no visible label",
     },
     description: {
       control: "text",
-      description: "Muted helper line under the field",
+      description: "A hint under the field, read with it by screen readers",
     },
     error: {
       control: "text",
-      description: "Error message — aria-invalid + danger styling",
+      description:
+        "An error message under the description, which sets `aria-invalid` and the danger border",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Field height (matches the Button ladder)",
+      description:
+        "The height, padding and text size together, matching Button's heights",
     },
     required: {
       control: "boolean",
-      description: "Adds the * marker and native required",
+      description:
+        "Sets the native `required` attribute and shows an asterisk after the label",
     },
     showCount: {
       control: "boolean",
-      description: "Counts what is typed against maxLength",
+      description:
+        "Shows how many characters the field holds, against `maxLength` when set",
     },
-    disabled: { control: "boolean" },
-    type: { control: "text", description: "Any native input type" },
+    disabled: {
+      control: "boolean",
+      description: "Dims the field and takes it out of the Tab order",
+    },
+    type: {
+      control: "text",
+      description: "The native input type, such as `email` or `number`",
+    },
   },
 } satisfies Meta<typeof Input>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Label, control and message in one field, wired together — nothing to connect by
- * hand.
- */
+/** Label, control and message in one field, wired together, with nothing to connect by hand. */
 export const Default: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -155,7 +163,7 @@ export const ReadOnly: Story = {
   },
 };
 
-/** Start/end adornments — logical positions, so they mirror in RTL. */
+/** Start and end adornments, placed by logical position so they mirror in right to left. */
 export const WithStartAndEndContent: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem", maxWidth: "20rem" }}>
@@ -210,7 +218,7 @@ export const Disabled: Story = {
   },
 };
 
-/** Bare field — no visible label, named via aria-label. */
+/** A bare field with no visible label, named through `aria-label`. */
 export const NamedByAriaLabel: Story = {
   args: { label: undefined, "aria-label": "Search" },
   play: async ({ canvasElement }) => {

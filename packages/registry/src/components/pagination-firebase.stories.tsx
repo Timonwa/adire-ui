@@ -31,39 +31,82 @@ const meta = {
   argTypes: {
     hasPrevious: {
       control: "boolean",
-      description: "The API says a page exists behind",
+      description:
+        "Whether a page exists before this one, as your query reports",
     },
     hasNext: {
       control: "boolean",
-      description: "The API says a page exists ahead",
+      description:
+        "Whether a page exists after this one, as your query reports",
     },
     summary: {
       control: "text",
-      description: "Read between the steps; the host formats it",
+      description:
+        'The text between the controls, such as "Page 3", formatted by your code',
     },
-    size: { control: "select", options: [...SIZES] },
-    radius: { control: "select", options: [...RADIUS_STEPS] },
+    size: {
+      control: "select",
+      options: [...SIZES],
+      description:
+        "The controls' height, padding, text size and icon size together",
+    },
+    radius: {
+      control: "select",
+      options: [...RADIUS_STEPS],
+      description: "The corners of each control",
+    },
     variant: {
       control: "inline-radio",
       options: [...PAGINATION_VARIANTS],
-      description: "Which shape the control takes",
+      description:
+        "The shape the controls take: `worded`, `summary` or `edges`",
     },
     previousWord: {
       control: "text",
-      description: "Wording in the worded shape",
+      description:
+        "The visible word on the previous control, in the `worded` shape",
     },
-    nextWord: { control: "text" },
-    label: { control: "text", description: "Names the nav landmark" },
-    previousLabel: { control: "text" },
-    nextLabel: { control: "text" },
-    firstLabel: { control: "text", description: "Edges shape" },
-    lastLabel: { control: "text", description: "Edges shape" },
-    onNavigate: { control: false, description: "Which way was asked for" },
+    nextWord: {
+      control: "text",
+      description:
+        "The visible word on the next control, in the `worded` shape",
+    },
+    label: {
+      control: "text",
+      description: "The navigation landmark's accessible name",
+    },
+    previousLabel: {
+      control: "text",
+      description: "The previous control's accessible name",
+    },
+    nextLabel: {
+      control: "text",
+      description: "The next control's accessible name",
+    },
+    firstLabel: {
+      control: "text",
+      description:
+        "The first-page control's accessible name, in the `edges` shape",
+    },
+    lastLabel: {
+      control: "text",
+      description:
+        "The last-page control's accessible name, in the `edges` shape",
+    },
+    onNavigate: {
+      control: false,
+      description:
+        "Called with the way the reader asked to go, when the controls are buttons",
+    },
     href: {
       control: false,
-      description: "Renders real links instead of buttons",
+      description:
+        "Returns the address for a direction and makes the controls links",
     },
-    linkAs: { control: false },
+    linkAs: {
+      control: false,
+      description: "Replaces the router link for every link in the controls",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof Pagination>;
@@ -205,12 +248,12 @@ export const Radii: Story = {
   ),
 };
 
-/** No summary — for a bar that already says where the reader is. */
+/** No summary, for a bar that already says where the reader is. */
 export const WithoutSummary: Story = {
   args: { summary: undefined },
 };
 
-/** The three shapes together, at one width, so the choice is a comparison. */
+/** Every shape together, at one width, so the choice is a comparison. */
 export const Shapes: Story = {
   render: (args) => (
     <div className="grid w-96 max-w-full gap-4">
@@ -226,7 +269,7 @@ export const Shapes: Story = {
   ),
 };
 
-/** Chevrons around the summary — the same idea as worded, in less room. */
+/** Chevrons around the summary: the same idea as worded, in less room. */
 export const SummaryShape: Story = {
   args: { variant: "summary" },
 };

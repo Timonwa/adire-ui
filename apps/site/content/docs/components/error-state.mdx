@@ -1,4 +1,512 @@
 ---
 title: "ErrorState"
-description: "Coming soon."
+description: "Takes the place of content that failed to load, with a retry button, technical details the reader can copy, and an announcement for screen readers."
 ---
+
+```tsx preview
+import { ErrorState } from "@/ui/components/error-state";
+
+export default function OrdersFailed() {
+  return (
+    <ErrorState
+      title="The orders didn't load"
+      description="Check your connection, then try again."
+      onRetry={() => {}}
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="error-state" />
+
+## Usage
+
+Import ErrorState from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { ErrorState } from "@/ui/components/error-state";
+```
+
+Render it in place of the content that failed. Give it a `title` that says what failed, a `description` that says what to do next and an `onRetry` that loads it again:
+
+```tsx
+<ErrorState
+  title="The orders didn't load"
+  description="Check your connection, then try again."
+  onRetry={loadOrders}
+/>
+```
+
+ErrorState renders a centered `<div>` with a warning icon in a badge, the title, the description and a retry button. With no props, it shows "Something went wrong" and "We couldn't load this. Try again in a moment.", so it works before you write your own words. It shows the error; catching it is your app's job. Render it as your error boundary's fallback, and pass the boundary's reset function as `onRetry`. In Next.js, for example, that's the `reset` an `error.tsx` file receives.
+
+## When to use it
+
+Use ErrorState where content failed to load, such as a list whose request returned an error, or a whole page. For anything else, use one of these:
+
+- **[Alert](/docs/components/alert)** shows an error beside content that's still on the page, such as a form that didn't save.
+- **[Toast](/docs/components/toast)** reports an action's result in a corner of the screen and leaves on its own.
+- **[EmptyState](/docs/components/empty-state)** takes the place of content that loaded but has nothing in it.
+- **[LoadingState](/docs/components/loading-state)** takes the place of content that's still loading.
+
+## Examples
+
+### Say what failed
+
+`title` and `description` replace the default words, and `icon` replaces the warning triangle in the badge. Say what failed and what the reader can do. When you know the cause, match the icon to it, such as a signal icon for a lost connection. `icon={false}` removes the badge, and `media` replaces it with anything you pass, such as an illustration. This example uses `lucide-react`, and any icon that renders an `svg` works the same way.
+
+```tsx preview
+import { WifiOff } from "lucide-react";
+import { ErrorState } from "@/ui/components/error-state";
+
+export default function Offline() {
+  return (
+    <ErrorState
+      icon={<WifiOff />}
+      title="You're offline"
+      description="We couldn't reach the market. Check your connection."
+      onRetry={() => {}}
+    />
+  );
+}
+```
+
+### Let the reader try again
+
+`onRetry` adds a retry button and runs when it's pressed. `retryLabel` sets its text and defaults to "Try again". When the retry replaces the panel, the focused button goes with it. Move focus to what renders next, such as its heading with `tabIndex={-1}` or its first control. Otherwise a keyboard user starts again from the top of the page.
+
+```tsx preview
+import { useState } from "react";
+import { ErrorState } from "@/ui/components/error-state";
+
+export default function Retry() {
+  const [attempts, setAttempts] = useState(0);
+
+  return (
+    <ErrorState
+      title="The price list didn't load"
+      description={
+        attempts === 0
+          ? "Try again in a moment."
+          : `Still failing after ${attempts} tries. Try again later.`
+      }
+      onRetry={() => setAttempts((count) => count + 1)}
+      retryLabel="Load the price list"
+    />
+  );
+}
+```
+
+### Add more actions
+
+`actions` adds buttons or links after the retry button, such as a way to contact you:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { ErrorState } from "@/ui/components/error-state";
+
+export default function MoreActions() {
+  return (
+    <ErrorState
+      title="Your order didn't go through"
+      description="You weren't charged. Try again, or ask the dye works for help."
+      onRetry={() => {}}
+      actions={
+        <Button href="#" variant="ghost" tone="neutral">
+          Contact Ada's dye works
+        </Button>
+      }
+    />
+  );
+}
+```
+
+### Show technical details
+
+`details` puts a stack trace, request id or other detail in a disclosure under the description, closed until the reader opens it. When `details` is a string, a copy button copies it, so the reader can paste it into a bug report. `detailsLabel` names the disclosure and the box inside it, and `copyLabel` and `copiedLabel` name the copy button before and after a copy.
+
+```tsx preview
+import { ErrorState } from "@/ui/components/error-state";
+
+export default function Details() {
+  return (
+    <ErrorState
+      title="The dye log didn't load"
+      onRetry={() => {}}
+      details={
+        "TypeError: Cannot read properties of undefined (reading 'batch')\n  at DyeLog (dye-log.tsx:42:19)\n  Request 8f21c0"
+      }
+    />
+  );
+}
+```
+
+`details` can also hold elements, such as a list, for detail that reads better formatted. The copy button shows only for a string, since only text goes on the clipboard.
+
+### Make the title a heading
+
+`headingLevel` renders the title as a heading from `<h1>` to `<h6>`, so it joins the outline screen reader users move through. Without it, the title is a paragraph. Use `1` when the panel is the whole page, such as an error page. Use a lower level when it fills a section with no heading of its own.
+
+```tsx preview
+import { ErrorState } from "@/ui/components/error-state";
+
+export default function SectionHeading() {
+  return (
+    <ErrorState
+      headingLevel={2}
+      title="This page didn't load"
+      description="Try again, or go back to the market."
+      onRetry={() => {}}
+    />
+  );
+}
+```
+
+### Choose how it's announced
+
+`live` sets how a screen reader announces the title and description when the panel appears. It defaults to `polite`, because an error that replaces content is worth hearing. Use `assertive` for a failure that stops the reader's task, and `off` for a panel already on the page at load.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { ErrorState } from "@/ui/components/error-state";
+
+export default function Announced() {
+  const [isFailed, setIsFailed] = useState(false);
+
+  return (
+    <div className="grid w-full justify-items-center gap-4">
+      <Button onClick={() => setIsFailed(true)}>Pay for the order</Button>
+      {isFailed && (
+        <ErrorState
+          live="assertive"
+          title="The payment didn't go through"
+          description="You weren't charged. Try another card."
+          onRetry={() => setIsFailed(false)}
+        />
+      )}
+    </div>
+  );
+}
+```
+
+### Draw a box
+
+`variant` sets whether the panel draws a box: `plain`, the default, draws none, `outline` draws a border and `dashed` draws a dashed border. A box keeps the shape of the region that failed, such as a card in a dashboard.
+
+```tsx preview
+import { ErrorState } from "@/ui/components/error-state";
+
+export default function Variants() {
+  return (
+    <div className="grid w-full gap-4 sm:grid-cols-3">
+      <ErrorState variant="plain" live="off" title="Plain" description={null} />
+      <ErrorState
+        variant="outline"
+        live="off"
+        title="Outline"
+        description={null}
+      />
+      <ErrorState
+        variant="dashed"
+        live="off"
+        title="Dashed"
+        description={null}
+      />
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the padding, gaps, text and badge size together, from `xs` to `3xl`. It defaults to `md`. Match it to the region the panel takes the place of, such as `sm` inside a card and `xl` for a whole page.
+
+```tsx preview
+import { ErrorState } from "@/ui/components/error-state";
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full gap-4">
+      <ErrorState
+        size="xs"
+        variant="outline"
+        live="off"
+        title="xs"
+        description={null}
+      />
+      <ErrorState
+        size="sm"
+        variant="outline"
+        live="off"
+        title="sm"
+        description={null}
+      />
+      <ErrorState
+        size="md"
+        variant="outline"
+        live="off"
+        title="md"
+        description={null}
+      />
+      <ErrorState
+        size="lg"
+        variant="outline"
+        live="off"
+        title="lg"
+        description={null}
+      />
+      <ErrorState
+        size="xl"
+        variant="outline"
+        live="off"
+        title="xl"
+        description={null}
+      />
+      <ErrorState
+        size="2xl"
+        variant="outline"
+        live="off"
+        title="2xl"
+        description={null}
+      />
+      <ErrorState
+        size="3xl"
+        variant="outline"
+        live="off"
+        title="3xl"
+        description={null}
+      />
+    </div>
+  );
+}
+```
+
+The panels in these examples set `live="off"`, because they're on the page when it loads.
+
+### Round the corners
+
+`radius` sets the corners of the `outline` and `dashed` boxes, from `none` to `full`, and defaults to `lg`. Every step from `xs` to `3xl` is worked out from the `--radius` your [style](/docs/theming/styles) sets.
+
+```tsx preview
+import { ErrorState } from "@/ui/components/error-state";
+
+export default function Radii() {
+  return (
+    <div className="grid w-full gap-4 sm:grid-cols-3">
+      <ErrorState
+        radius="none"
+        variant="outline"
+        live="off"
+        icon={false}
+        title="none"
+        description={null}
+      />
+      <ErrorState
+        radius="xs"
+        variant="outline"
+        live="off"
+        icon={false}
+        title="xs"
+        description={null}
+      />
+      <ErrorState
+        radius="sm"
+        variant="outline"
+        live="off"
+        icon={false}
+        title="sm"
+        description={null}
+      />
+      <ErrorState
+        radius="md"
+        variant="outline"
+        live="off"
+        icon={false}
+        title="md"
+        description={null}
+      />
+      <ErrorState
+        radius="lg"
+        variant="outline"
+        live="off"
+        icon={false}
+        title="lg"
+        description={null}
+      />
+      <ErrorState
+        radius="xl"
+        variant="outline"
+        live="off"
+        icon={false}
+        title="xl"
+        description={null}
+      />
+      <ErrorState
+        radius="2xl"
+        variant="outline"
+        live="off"
+        icon={false}
+        title="2xl"
+        description={null}
+      />
+      <ErrorState
+        radius="3xl"
+        variant="outline"
+        live="off"
+        icon={false}
+        title="3xl"
+        description={null}
+      />
+      <ErrorState
+        radius="full"
+        variant="outline"
+        live="off"
+        icon={false}
+        title="full"
+        description={null}
+      />
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the panel stays centered and the actions run from the right. The copy button sits at the left of the details box, its end. This example uses an Arabic title, description and labels ("The dye log didn't load", "Try again in a moment.", "Try again", "Error details", "Copy" and "Copied"). `lang="ar"` makes screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
+
+```tsx preview
+import { ErrorState } from "@/ui/components/error-state";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="w-full">
+      <ErrorState
+        live="off"
+        title="لم يتم تحميل سجل الصباغة"
+        description="حاول مرة أخرى بعد قليل."
+        onRetry={() => {}}
+        retryLabel="حاول مرة أخرى"
+        details="TypeError: Cannot read properties of undefined (reading 'batch')"
+        detailsLabel="تفاصيل الخطأ"
+        copyLabel="نسخ"
+        copiedLabel="تم النسخ"
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="w-full">
+      <ErrorState
+        live="off"
+        title="The dye log didn't load"
+        description="Try again in a moment."
+        onRetry={() => {}}
+        retryLabel="Try again"
+        details="TypeError: Cannot read properties of undefined (reading 'batch')"
+        detailsLabel="Error details"
+        copyLabel="Copy"
+        copiedLabel="Copied"
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+ErrorState handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- `live` defaults to `polite`, so the title and description are a `status` region. They arrive a moment after the region does, so screen readers announce the failure.
+- Only the title and description are announced. The retry button, actions and details sit outside the region.
+- The badge and its icon are hidden from screen readers, so the words carry the message.
+- The retry button is a native button, so it works with <kbd>Enter</kbd> and <kbd>Space</kbd>.
+- The details sit in a native `<details>` disclosure, closed by default, which the browser opens with the keyboard.
+- The box holding the details is a named region in the Tab order, so a long stack trace scrolls with the keyboard.
+- A copy is announced through a status message beside the copy button, since a focused button's changed name isn't reliably read out. When the browser refuses the clipboard, the text stays on screen to select by hand.
+
+Your part:
+
+- Write a title that says what failed and a description that says what to do next.
+- After a retry, move focus to what replaces the panel, such as its heading with `tabIndex={-1}`.
+- Set `live` to `off` for a panel on the page when it loads, such as an error page. Set it to `assertive` only for a failure that stops the reader's task.
+- Keep secrets and personal data out of `details`, since the reader can see and copy it.
+- Set `headingLevel` when the panel is the whole page or a section with no heading of its own.
+
+### Keyboard
+
+ErrorState takes no keys of its own beyond those of its native elements. These keys work on its parts:
+
+| Key              | What it does                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the details' summary, then to the details box and copy button when they're open, then to the retry button and actions. |
+| <kbd>Enter</kbd> | Opens or closes the details, or presses the focused button.                                                                           |
+| <kbd>Space</kbd> | Opens or closes the details, or presses the focused button.                                                                           |
+| Arrow keys       | Scroll the details box when it has focus.                                                                                             |
+
+## Styling
+
+`className` adds your classes to the panel after ErrorState's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `min-h-80` keeps the panel as tall as the content it stands in for:
+
+```tsx
+<ErrorState className="min-h-80 justify-center" onRetry={loadOrders} />
+```
+
+To change every error state, target its parts in your `overrides.css`; [Slots](#slots) lists the panel's own slots. Its title, description and actions come from `state-shared.tsx`, which ErrorState, [EmptyState](/docs/components/empty-state) and [LoadingState](/docs/components/loading-state) share, as `state-panel-title`, `state-panel-description`, `state-panel-text` and `state-panel-actions`. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to let a long stack trace show more lines before it scrolls:
+
+```css
+[data-slot="error-state-details-text"] {
+  max-height: 20rem;
+}
+```
+
+ErrorState is your own file in `ui/components/error-state.tsx`, so you can also edit it directly. To change ErrorState for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="error-state" />
+
+### Slots
+
+<SlotsTable item="error-state" />
+
+### Tokens
+
+ErrorState reads these tokens from your [theme](/docs/theming/themes), some through [IconBadge](/docs/base/icon-badge) and [Button](/docs/base/button). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                            | Used for                                                                     |
+| -------------------------------- | ---------------------------------------------------------------------------- |
+| `--heading`                      | The title                                                                    |
+| `--muted`                        | The description, the details' summary and the details' text                  |
+| `--danger-soft`, `--danger-text` | The badge's fill and its icon                                                |
+| `--border-strong`, `--text`      | The retry button's border and text                                           |
+| `--neutral-soft`                 | The retry button's hover                                                     |
+| `--bg-inset`                     | The details box's fill                                                       |
+| `--border`                       | The `outline` and `dashed` borders                                           |
+| `--border-focus`                 | The focus ring on the details' summary and box                               |
+| `--radius`                       | The corners of the box at every `radius` step, the badge and the details box |
+| `--type-root`, `--type-ratio`    | The text size at each `size`                                                 |
+| `--density`                      | The padding and gaps at each `size`                                          |
+
+### Types and exports
+
+<TypesAndExports item="error-state" />
+
+## Related
+
+<Cards>
+  <Card title="EmptyState" href="/docs/components/empty-state">
+    The panel for content that loaded but has nothing in it.
+  </Card>
+  <Card title="LoadingState" href="/docs/components/loading-state">
+    The panel for content that's still loading, with a spinner and a label.
+  </Card>
+  <Card title="Alert" href="/docs/components/alert">
+    An error beside content that's still on the page, such as a form.
+  </Card>
+</Cards>

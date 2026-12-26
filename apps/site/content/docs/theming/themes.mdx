@@ -1,18 +1,70 @@
 ---
 title: "Themes"
-description: "A theme is a style plus colors and fonts, and each one here is shown on the same sample app."
+description: "Every theme Adire ships, each a style with its own colors and fonts, shown on the same sample app, with the command to install and switch to it."
 ---
 
-Install any of them with one command, or make your own in the [theme builder](/builder).
+Each theme here is a [style](/docs/theming/styles) with its own colors and fonts, shown on Indigo House, a sample app. `npx adire init` installs the default theme, and one command installs any other and makes it active. To make a theme of your own, open its preset in the [theme builder](/builder) or start from scratch there; [Make your own theme](/docs/theming/make-your-own) covers it.
 
 <ThemeList />
 
-## Install a theme
+## Install and switch a theme
+
+In your app's folder, run `theme` with the theme's name:
 
 ```bash
 npx adire theme <name>
 ```
 
-The command installs the theme's file if your app doesn't have it yet, then makes it active by rewriting the theme line in Adire's `index.css`. The file is then yours to edit, and the CLI never overwrites a file you've changed.
+Replace `<name>` with a theme's name, such as `ocean`. The command shows the files it changes and asks before it writes them. It does these things:
 
-Themes load no fonts. Each theme's fonts are stacks of faces already on the reader's device, and your app can load its own through `--font-family`; see [Use your own fonts](/docs/theming/fonts).
+1. Installs the theme's file as `adire/themes/<name>.css` beside your stylesheet, unless your app has it already. It never overwrites a theme file you have.
+2. Rewrites the theme line in `adire/index.css`, such as `@import "./themes/ocean.css";`, so the new theme is active.
+3. Sets `theme` in [adire.json](/docs/cli/adire-json) and records the theme there.
+4. Checks the new theme's color pairs against WCAG AA and prints a warning for any pair below it. The theme is still installed.
+
+The previous theme's file stays in your app, so you can switch back. Where the command can't ask, such as in CI, add `--yes` to apply the changes without a prompt.
+
+To switch themes in an app that's already set up, use `npx adire theme <name>`, not `npx adire init --theme <name>`. `init --theme` is for the first setup. [theme](/docs/cli/theme) lists every option.
+
+### List the themes
+
+Run `theme` with no name to see which themes your app has, which one is active and which Adire ships:
+
+```bash
+npx adire theme
+```
+
+The list includes any theme file you've added to `adire/themes/` yourself.
+
+### Install a theme without switching
+
+`npx adire add theme-<name>` installs a theme's file and leaves the active theme as it is:
+
+```bash
+npx adire add theme-ocean
+```
+
+Switch to it later with `npx adire theme ocean`.
+
+## Edit a theme
+
+An installed theme is your app's own file, so you can change any value in it. The CLI never overwrites a theme file you've changed. Each theme's header comment names its style, its colors and its theme builder preset.
+
+To keep Adire's version as it is, copy the file to a name of your own, such as `adire/themes/brand.css`, then make the copy active:
+
+```bash
+npx adire theme brand
+```
+
+Then run `npx adire check` to check that the theme declares every variable and that its colors pass WCAG AA. [Make your own theme](/docs/theming/make-your-own) covers the order to change things in, and [check](/docs/cli/check) covers the command.
+
+## Fonts
+
+Themes load no fonts. Each theme names a stack of fonts that most devices already have, such as `system-ui` or `"Helvetica Neue"`, and reads your app's `--font-family` before them. Load your own fonts and pass them to the theme as [Use your own fonts](/docs/theming/fonts) describes.
+
+## Next steps
+
+- [Make your own theme](/docs/theming/make-your-own): build a theme in the theme builder and write it into your app.
+- [Styles](/docs/theming/styles): what the style under each theme sets.
+- [Use your own fonts](/docs/theming/fonts): load fonts and set `--font-family`.
+- [Design tokens for Figma](/docs/resources/figma-tokens): take a theme into Figma as variables.

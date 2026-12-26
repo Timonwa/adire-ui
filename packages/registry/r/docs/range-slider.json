@@ -3,43 +3,44 @@
   "components": [
     {
       "name": "RangeSlider",
-      "description": "Two thumbs on one track with the bounds typed beside them, inside a real fieldset. The thumbs are custom because two native ranges cannot share a track; each still carries the slider role, its bounds, and a value text a person would say.",
+      "description": "A low and a high value on one track, with two thumbs and a typed field for each, inside a `<fieldset>`. The thumbs are custom because two native ranges can't share a track; each still has the slider role, its bounds and a formatted value for screen readers.",
       "props": [
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Legend; prefixes each thumb's name"
+          "description": "The legend, and the start of each thumb's name"
         },
         {
           "name": "min",
           "type": "number",
           "required": true,
-          "description": "Lower bound"
+          "description": "The lowest value"
         },
         {
           "name": "max",
           "type": "number",
           "required": true,
-          "description": "Upper bound"
+          "description": "The highest value"
         },
         {
           "name": "value",
           "type": "RangeSliderValue",
           "required": true,
-          "description": "[low, high]"
+          "description": "The selected range as [low, high]"
         },
         {
           "name": "onValueChange",
           "type": "(value: RangeSliderValue) => void",
           "required": true,
-          "description": "Receives the new pair"
+          "description": "Called with the new [low, high] when a thumb moves or a bound is typed"
         },
         {
           "name": "step",
           "type": "number",
           "required": false,
-          "description": "Units per arrow key; ~1% of the span by default"
+          "default": "About 1% of the span, never below 1",
+          "description": "How far one arrow key moves a thumb; about 1% of the span by default"
         },
         {
           "name": "size",
@@ -55,7 +56,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Track, thumb and field ladder"
+          "description": "The track height, thumb size, legend and fields"
         },
         {
           "name": "tone",
@@ -71,78 +72,79 @@
           ],
           "required": false,
           "default": "\"primary\"",
-          "description": "Fill and thumb color"
+          "description": "The color of the span between the thumbs, and the thumbs' rings"
         },
         {
           "name": "disabled",
           "type": "boolean",
           "required": false,
-          "default": "false"
+          "default": "false",
+          "description": "Disables the thumbs and the typed fields"
         },
         {
           "name": "formatValue",
           "type": "(value: number) => string",
           "required": false,
           "default": "defaultFormatValue",
-          "description": "How a value reads in the summary and to a screen reader"
+          "description": "Formats a value in the summary and for a screen reader"
         },
         {
           "name": "formatFieldValue",
           "type": "(value: number) => string",
           "required": false,
           "default": "defaultFormatFieldValue",
-          "description": "The typed field's text for a value"
+          "description": "The text a typed field shows for a value"
         },
         {
           "name": "parseFieldValue",
           "type": "(text: string) => number | null",
           "required": false,
           "default": "parseRangeFieldValue",
-          "description": "The value for the typed field's text"
+          "description": "Reads a typed field's text as a value, or null"
         },
         {
           "name": "hideFields",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Drops the typed bounds under the track"
+          "description": "Hides the typed fields under the track"
         },
         {
           "name": "fieldLabels",
           "type": "{ low: ReactNode; high: ReactNode }",
           "required": false,
           "default": "{ low: \"Minimum\", high: \"Maximum\" }",
-          "description": "Labels of the typed bounds"
+          "description": "The labels of the two typed fields"
         },
         {
           "name": "fieldStart",
           "type": "ReactNode",
           "required": false,
-          "description": "Adornment at the start of each field"
+          "description": "Content at the start of each typed field, such as a currency sign"
         },
         {
           "name": "fieldEnd",
           "type": "ReactNode",
           "required": false,
-          "description": "Adornment at the end of each field"
+          "description": "Content at the end of each typed field, such as a unit"
         },
         {
           "name": "name",
           "type": "string",
           "required": false,
-          "description": "Submits both bounds with a form under this name, low then high: `FormData.getAll(name)`."
+          "description": "Submits both bounds with a form under this name, low then high, so `FormData.getAll(name)` reads them."
         },
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "Muted line under the legend"
+          "description": "A line under the legend, read with the group"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "Marks the whole group invalid"
+          "description": "An error under the legend that marks the whole group invalid"
         },
         {
           "name": "layout",
@@ -153,13 +155,13 @@
             "columns"
           ],
           "required": false,
-          "description": "\"stack\" runs down, \"row\" wraps along, \"columns\" fills a responsive grid — for\naddress lines and the like, where four short fields on one line read better\nthan four rows."
+          "description": "How the controls are arranged: `stack` runs down, `row` wraps along a line, and\n`columns` fills a grid that drops columns as the space narrows, for short fields\nsuch as address lines."
         },
         {
           "name": "minColumnWidth",
           "type": "string",
           "required": false,
-          "description": "Narrowest a column may get in the \"columns\" layout before one drops."
+          "description": "The narrowest a column gets in the `columns` layout before the grid drops a column, as a CSS length."
         }
       ],
       "passesThrough": [
@@ -177,13 +179,13 @@
     {
       "name": "TrackOnly",
       "kind": "example",
-      "description": "Without the typed bounds — the compact form for a filter rail.",
+      "description": "Without the typed fields: the compact form for a filter rail.",
       "code": "{\n  args: { hideFields: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.queryByRole(\"textbox\")).not.toBeInTheDocument();\n  },\n}"
     },
     {
       "name": "FullSpan",
       "kind": "example",
-      "description": "The whole span selected — the state a filter opens in.",
+      "description": "The whole span selected, the state a filter opens in.",
       "code": "{\n  args: { value: [0, 100] },\n}"
     },
     {

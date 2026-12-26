@@ -1,5 +1,175 @@
 ---
 title: "Start a new Next.js app with Adire"
 sidebarTitle: "Next.js"
-description: "Coming soon."
+description: "Create a Next.js app, set Adire up with init, add a button and a light and dark toggle, and connect Next's Link and Image."
 ---
+
+This page takes you from an empty folder to a Next.js app that renders Adire's components. The app switches between light and dark mode and navigates through Next's `Link`. You need Node.js 22 or later.
+
+<Steps>
+<Step>
+
+### Create the app
+
+Create the app with Next's own scaffolder. These options give a TypeScript app with the App Router, Tailwind CSS, a `src/` folder and the `@/*` import alias:
+
+```bash
+npx create-next-app@latest my-app --ts --tailwind --app --src-dir --eslint --import-alias "@/*" --use-npm --yes
+```
+
+Then move into its folder:
+
+```bash
+cd my-app
+```
+
+</Step>
+<Step>
+
+### Set Adire up
+
+Run [`init`](/docs/cli/init). It lists every file it plans to create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd> to apply them:
+
+```bash
+npx adire init
+```
+
+`init` writes Adire's stylesheets and the default theme to `src/app/adire/`, and [`adire.json`](/docs/cli/adire-json) to the app's folder. It adds one line to `src/app/globals.css`, after Tailwind's:
+
+```css title="src/app/globals.css"
+@import "tailwindcss";
+@import "./adire/index.css";
+```
+
+It also installs [ThemeScript](/docs/theme-modes/theme-script) and renders it in the `<head>` of `src/app/layout.tsx`, so the page has its light or dark mode before it paints. It adds `suppressHydrationWarning` to `<html>`, because the script sets an attribute there before React hydrates.
+
+</Step>
+<Step>
+
+### Remove the starter's page styles
+
+The starter's `src/app/globals.css` sets its own page colors and font, outside any CSS layer, so they win over Adire's. They also follow the system's dark setting rather than Adire's mode. Delete these from `src/app/globals.css`:
+
+- the `:root` block that sets `--background` and `--foreground`;
+- the `@media (prefers-color-scheme: dark)` block;
+- the `body` rule that sets `background`, `color` and `font-family`.
+
+Keep the two `@import` lines. Put your own CSS after them, in your own `overrides.css`, as [Customize with overrides.css](/docs/theming/overrides) covers.
+
+</Step>
+<Step>
+
+### Add components
+
+Add a button, a light and dark toggle and an image. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge`:
+
+```bash
+npx adire add button theme-toggle image
+```
+
+The files go to `src/ui/base/`, `src/ui/components/` and `src/lib/utils/`.
+
+</Step>
+<Step>
+
+### Wire the providers
+
+Create `src/app/providers.tsx`. `ThemeModeProvider` keeps the mode in step for the toggle. `LinkProvider` makes every Adire link navigate through Next's `Link`. `ImageProvider` renders every Adire `Image` through `next/image`.
+
+The providers take components as props, and a Server Component can't pass a function to a Client Component. So they go in a file marked `"use client"`. `next/image` needs a size or `fill`, and Adire's `Image` passes neither, so a small wrapper adds `fill`:
+
+```tsx title="src/app/providers.tsx"
+"use client";
+
+import type { ComponentProps, ReactNode } from "react";
+import NextImage from "next/image";
+import NextLink from "next/link";
+import { ImageProvider } from "@/ui/base/image";
+import { LinkProvider } from "@/ui/base/link";
+import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
+
+// next/image needs a size or `fill`; Adire's frame is `relative`, so fill it unless a size is given.
+function FrameImage(props: ComponentProps<typeof NextImage>) {
+  return props.width && props.height ? (
+    <NextImage {...props} />
+  ) : (
+    <NextImage fill sizes="100vw" {...props} />
+  );
+}
+
+export function Providers({ children }: { children: ReactNode }) {
+  return (
+    <ThemeModeProvider>
+      <LinkProvider component={NextLink}>
+        <ImageProvider component={FrameImage}>{children}</ImageProvider>
+      </LinkProvider>
+    </ThemeModeProvider>
+  );
+}
+```
+
+Then wrap the page in `src/app/layout.tsx`, inside `<body>`. Leave the `<head>` with `ThemeScript` as `init` wrote it:
+
+```tsx title="src/app/layout.tsx"
+import { Providers } from "./providers";
+
+// In RootLayout's return:
+<body className="min-h-full flex flex-col">
+  <Providers>{children}</Providers>
+</body>;
+```
+
+[Connect your router](/docs/guides/connect-your-router) and [Images](/docs/guides/images) cover both providers in more depth.
+
+</Step>
+<Step>
+
+### Use the components
+
+Replace `src/app/page.tsx` with a page that uses them. It stays a Server Component: Button, Image and ThemeToggle can all render from one.
+
+```tsx title="src/app/page.tsx"
+import { Button } from "@/ui/base/button";
+import { Image } from "@/ui/base/image";
+import { ThemeToggle } from "@/ui/components/theme-toggle";
+
+export default function Home() {
+  return (
+    <main className="flex flex-col gap-4 p-8">
+      <ThemeToggle />
+      <Button href="/patterns">See the patterns</Button>
+      <Image
+        src="/cloth.png"
+        alt="Indigo cloth"
+        aspect="square"
+        wrapperClassName="w-48"
+      />
+    </main>
+  );
+}
+```
+
+Put an image named `cloth.png` in `public/`, or change `src` to one you have. A remote image also needs Next's `images.remotePatterns`. [Server Components](/docs/guides/server-components) covers which Adire components need a client file of their own, such as a Dialog with its open state.
+
+</Step>
+<Step>
+
+### Run the app
+
+Start Next's dev server:
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000`. The page shows the toggle, a button and the image in Adire's default theme. Choose dark in the toggle and the page switches to dark mode. Reload, and it opens in dark mode with no flash of light. The button is a link rendered by Next's `Link`.
+
+</Step>
+</Steps>
+
+## Next steps
+
+- [Add your first component](/docs/get-started/first-component) walks through choosing and using a component.
+- [Set up modes](/docs/theme-modes) covers light, dark and high contrast, and keeping the reader's choice.
+- [Themes](/docs/theming/themes) shows the themes you can switch to with `npx adire theme <name>`.
+- [init](/docs/cli/init) lists every option, such as starting from your own theme with `--preset`.

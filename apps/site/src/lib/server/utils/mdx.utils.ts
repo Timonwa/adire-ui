@@ -87,6 +87,50 @@ export function remarkPreviewFences() {
   };
 }
 
+export interface HastNode {
+  type: string;
+  tagName?: string;
+  value?: string;
+  properties?: Record<string, unknown>;
+  children?: HastNode[];
+}
+
+/* Inline code of several words, such as a quoted error message, may wrap between its words;
+   each word stays whole, so a token like --danger-soft never splits at its hyphen. */
+export function rehypeWrappingInlineCode() {
+  return (tree: HastNode) => {
+    const visit = (node: HastNode, inPre: boolean) => {
+      const isPre = inPre || node.tagName === "pre";
+      const only = node.children?.[0];
+      if (
+        !isPre &&
+        node.tagName === "code" &&
+        node.children?.length === 1 &&
+        only?.type === "text" &&
+        /\s/.test(only.value?.trim() ?? "")
+      ) {
+        node.properties = { ...node.properties, className: ["wraps"] };
+        node.children = (only.value ?? "")
+          .split(/(\s+)/)
+          .filter(Boolean)
+          .map((part) =>
+            /^\s+$/.test(part)
+              ? { type: "text", value: part }
+              : {
+                  type: "element",
+                  tagName: "span",
+                  properties: {},
+                  children: [{ type: "text", value: part }],
+                },
+          );
+        return;
+      }
+      node.children?.forEach((child) => visit(child, isPre));
+    };
+    visit(tree, false);
+  };
+}
+
 /**
  * One docs page's MDX, compiled here rather than by the bundler, as Fumadocs does: the
  * bundler can only pass plain options to the compiler, so plugins with functions (the fence
@@ -99,6 +143,7 @@ export const compileMdx = cache(async (source: string): Promise<MDXContent> => {
     remarkPlugins: [remarkGfm, remarkPreviewFences],
     rehypePlugins: [
       rehypeSlug,
+      rehypeWrappingInlineCode,
       [
         rehypeShiki,
         {

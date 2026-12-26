@@ -17,16 +17,12 @@ import {
 } from "@/lib/utils/scales";
 
 /**
- * Drives a native `<dialog>` as a modal from a React `open` prop.
+ * Opens the `<dialog>` in `dialogRef` with `showModal()` when `open` turns true and closes
+ * it when `open` turns false. It calls `onClose` only when the dialog closes itself, such
+ * as on Escape, and puts focus back on whatever had it before the dialog opened.
  *
- * `showModal()` supplies the top layer, the focus trap, the `::backdrop` element,
- * inert content behind and Escape-to-close. This hook keeps `open` and the element's
- * real state in step in both directions, and returns focus to whatever opened it.
- *
- * The one behavior the platform does not give reliably: `showModal()` focuses the
- * first `autofocus` element, but React sets that attribute at mount, so an element
- * already in the tree when the dialog opens is never focused by it. Mark the control
- * that should start with focus `data-initial-focus` instead, or pass a ref.
+ * Focus starts on `initialFocus`, or else on the element marked `data-initial-focus`:
+ * React's `autoFocus` does nothing on a control already mounted when the dialog opens.
  */
 export function useModalDialog(
   dialogRef: RefObject<HTMLDialogElement | null>,
@@ -59,7 +55,7 @@ export function useModalDialog(
     if (!dialog) return;
 
     /* `close` fires for Escape and for the platform's own close, so the state that
-		   drives it has to hear about both — otherwise `open` says true forever and the
+		   drives it has to hear about both. Otherwise `open` says true forever and the
 		   dialog can never be reopened. */
     const onNativeClose = () => {
       /* A late close from the cleanup below, arriving after the dialog reopened. */
@@ -83,9 +79,9 @@ export function useModalDialog(
 }
 
 /**
- * The backdrop is not an element, so a press on it lands on the dialog — and so does
- * one on the panel's own padding and gaps. Only a point outside the panel's box is the
- * backdrop.
+ * Whether a pointer event on a `<dialog>` landed on its backdrop. The backdrop isn't an
+ * element, so a press on it lands on the dialog, as does a press on the panel's padding;
+ * only a point outside the panel's box counts.
  */
 export function isOnBackdrop(
   event: React.MouseEvent<HTMLDialogElement>,
@@ -101,8 +97,8 @@ export function isOnBackdrop(
 }
 
 /**
- * Closes when the backdrop is clicked — but only when the press began there too, since
- * a text selection released past the panel's edge clicks the dialog.
+ * Calls `onClose` for a click on the backdrop, but only when the press began there too,
+ * since a text selection released past the panel's edge also clicks the dialog.
  */
 export function backdropClose(
   event: React.MouseEvent<HTMLDialogElement>,
@@ -115,11 +111,12 @@ export function backdropClose(
 /* ── The panel ──────────────────────────────────────────────────────────────────
    Modal and Dialog are one surface. The difference between them is what goes in it:
    Modal takes whatever you give it, Dialog fixes a header and a footer around a
-   question. Everything else — the surface, the widths, the rounding, the padding, the
-   close button and where it sits, and every way the panel can and cannot be left — is
+   question. Everything else (the surface, the widths, the rounding, the padding, the
+   close button and where it sits, and every way the panel can and cannot be left) is
    here, once, so the two cannot drift apart again.
    ─────────────────────────────────────────────────────────────────────────── */
 
+/** The corners a modal panel takes, from `none` to `2xl`. It never goes fully round. */
 export const PANEL_RADII = [
   "none",
   "sm",
@@ -128,12 +125,15 @@ export const PANEL_RADII = [
   "xl",
   "2xl",
 ] as const satisfies readonly Radius[];
+/** A value of `radius` on a modal panel: one of `PANEL_RADII`. */
 export type PanelRadius = (typeof PANEL_RADII)[number];
 
+/** The widths a modal panel takes, from `xs` to `3xl`: the shared `PANEL_WIDTHS` ladder. */
 export { PANEL_WIDTHS };
+/** A value of `width` on a modal panel: one of `PANEL_WIDTHS`. */
 export type { PanelWidth };
 
-/** Padding, and the size of the close button that goes with it. */
+/** The padding class and the close button's size for each `size` step of a modal panel. */
 export const PANEL_SIZE: Record<Size, { pad: string; close: Size }> = {
   xs: { pad: "p-4", close: "xs" },
   sm: { pad: "p-5", close: "xs" },
@@ -144,40 +144,61 @@ export const PANEL_SIZE: Record<Size, { pad: string; close: Size }> = {
   "3xl": { pad: "p-10", close: "lg" },
 };
 
-/** The axes every modal surface answers to, whatever is inside it. */
+/** The props Dialog, Modal and Drawer share: the panel's size and every way it can be closed. */
 export interface PanelAxes {
-  /** How wide the panel may get, from the shared ladder. */
+  /**
+   * The panel's maximum width, from `xs` to `3xl`. It doesn't change the text size, which `size` sets.
+   * @default "lg"
+   */
   width?: PanelWidth;
+  /**
+   * The panel's corners, from `none` to `2xl`.
+   * @default "lg"
+   */
   radius?: PanelRadius;
-  /** Padding and the close button — everything about the panel that has a size. */
+  /**
+   * Sets the padding and the close button's size together.
+   * @default "md"
+   */
   size?: Size;
   /**
-   * Set false when the panel must be finished rather than dismissed: no close button,
-   * no backdrop click, and Escape does nothing. What is inside then owns the only way
-   * out, so give it one.
+   * Set to `false` for a panel the reader has to finish: it removes the close button and
+   * the backdrop click, and Escape does nothing. Give the content its own way out.
+   * @default true
    */
   dismissible?: boolean;
   /**
-   * Something inside is running. Locks every way out — the close button, the backdrop
-   * and Escape — so the panel cannot be dismissed out from under work already started.
+   * Marks work inside as running. The close button, a backdrop click and Escape stop
+   * closing the panel, so it can't be closed while the work runs.
+   * @default false
    */
   busy?: boolean;
-  /** Takes the close button away; a panel that isn't dismissible has none anyway. */
+  /**
+   * Removes the close button. The backdrop click and Escape still close the panel.
+   * @default false
+   */
   hideClose?: boolean;
+  /**
+   * The close button's accessible name.
+   * @default "Close"
+   */
   closeLabel?: string;
-  /** Off for a panel that should only be left through a control inside it. */
+  /**
+   * Set to `false` so a click on the backdrop doesn't close the panel. The close button and Escape still do.
+   * @default true
+   */
   closeOnBackdrop?: boolean;
+  /** Classes for the `<dialog>` element, merged with the panel's own. */
   className?: string;
-  /** Lands on the `<dialog>` element. */
+  /** A ref to the `<dialog>` element. */
   ref?: Ref<HTMLDialogElement>;
 }
 
+/* Placing it from the panel meant reserving room across the whole panel, which pushed the
+   body and the footer in from the edge as well. */
 /**
- * The close button, for the composition to place. The panel does not put it anywhere
- * itself: only the thing being composed knows what it sits beside — a dialog puts it on
- * the heading's line, a modal hangs it in the corner over arbitrary content. Placing it
- * from the panel meant reserving room across the whole panel, which pushed the body and
- * the footer in from the edge as well.
+ * The panel's close button, an IconButton with an X icon. `ModalPanel` hands it to its
+ * children to place, since only the component built on it knows what the button sits beside.
  */
 export function PanelClose({
   label,
@@ -186,14 +207,20 @@ export function PanelClose({
   onClose,
   className,
 }: {
+  /** The button's accessible name. */
   label: string;
+  /** The button's size, which `PANEL_SIZE` picks for each panel `size`. */
   size: Size;
+  /** Keeps the button focusable but ignores presses, while the panel is `busy`. */
   disabled?: boolean;
+  /** Called when the button is pressed and not `disabled`. */
   onClose: () => void;
+  /** Classes merged with the button's own. */
   className?: string;
 }) {
   return (
     <IconButton
+      /* The close button. */
       data-slot="panel-close"
       label={label}
       variant="ghost"
@@ -224,32 +251,42 @@ export function PanelClose({
   );
 }
 
+/** ModalPanel's props: the shared `PanelAxes` plus what a component built on the panel passes in. */
 export interface ModalPanelProps extends PanelAxes {
+  /** Whether the panel is open. Set it from your own state. */
   open: boolean;
+  /** Called when the reader closes the panel: the close button, a backdrop click or Escape. */
   onClose: () => void;
-  /** Names the panel where nothing inside it does. */
+  /** The panel's accessible name, for a panel with no heading to name it. */
   label?: string;
-  /** The id of the heading that names it, for a panel that has one. */
+  /** The id of a heading inside the panel that names it. Used instead of `label` when set. */
   labelledBy?: string;
+  /** The id of the element that describes the panel, read after its name. */
   describedBy?: string;
+  /** A ref to the control that takes focus when the panel opens, in place of one marked `data-initial-focus`. */
   initialFocus?: RefObject<HTMLElement | null>;
-  /** Extra padding classes when the caller lays out its own regions. */
+  /** Padding classes that replace the panel's own, for a component that pads its own regions. */
   padding?: string;
   /**
-   * Where the panel sits and how it is bounded, for a composition that is not a centered
-   * box — a drawer pinned to an edge. Replaces the floating-panel geometry entirely,
-   * including the width ladder, so a caller passing this owns its own measure.
+   * Classes for where the panel sits and how big it is, for a panel that isn't a centered
+   * box, such as a drawer pinned to an edge. They replace the centered box's classes,
+   * `width` and `radius` included.
    */
   layout?: string;
-  /** Anything the composition needs on the dialog itself, like a data attribute. */
+  /** Attributes for the `<dialog>` element itself, such as its `data-slot`. */
   dialogProps?: Record<string, string | undefined>;
   /**
-   * Given the close button to place, or null when the panel cannot be dismissed. The
-   * panel decides whether there is one and how big; the composition decides where.
+   * The panel's content, or a function given the close button to place, which is `null`
+   * when the panel has none. The panel decides whether there's a button and its size.
    */
   children: ReactNode | ((close: ReactNode) => ReactNode);
 }
 
+/**
+ * The modal surface Dialog, Modal and Drawer are built on: a native `<dialog>` opened with
+ * `showModal()`, with the shared widths, corners, padding and close button, and every way
+ * the panel can and can't be closed.
+ */
 export function ModalPanel({
   open,
   onClose,
@@ -305,6 +342,7 @@ export function ModalPanel({
       /* Chrome ignores a prevented cancel on a second Escape with no click between, and
          closes anyway; `closedby="none"` stops the close request reaching it at all. */
       closedby={!dismissible || busy ? "none" : undefined}
+      /* The `<dialog>` element. A component built on the panel renames it through `dialogProps`. */
       data-slot="modal-panel"
       {...dialogProps}
       className={cn(

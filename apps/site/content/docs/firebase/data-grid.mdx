@@ -1,4 +1,674 @@
 ---
 title: "DataGrid"
-description: "Coming soon."
+description: "Shows records read from Firestore as a grid of your own cards, paged by cursor with Previous and Next, with loading, busy and empty states."
 ---
+
+```tsx preview
+import { useState } from "react";
+import { DataGrid } from "@/ui/components/data-grid-firebase";
+import { naira, patterns, type Pattern } from "./patterns";
+
+const PAGE_SIZE = 4;
+
+// Stands in for your Firestore query: one page of items and whether a page exists each way.
+function readPage(index: number) {
+  return {
+    items: patterns.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE),
+    hasPrevious: index > 0,
+    hasNext: (index + 1) * PAGE_SIZE < patterns.length,
+  };
+}
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+      <p className="text-sm text-muted">{pattern.dyer}</p>
+      <p className="mt-2 text-sm">{naira.format(pattern.price)}</p>
+    </article>
+  );
+}
+
+export default function PatternGrid() {
+  const [index, setIndex] = useState(0);
+  const page = readPage(index);
+
+  return (
+    <DataGrid
+      label="Patterns for sale"
+      items={page.items}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <PatternCard pattern={pattern} />}
+      minItemWidth="10rem"
+      rowsPerPage={PAGE_SIZE}
+      hasPreviousPage={page.hasPrevious}
+      hasNextPage={page.hasNext}
+      onNavigate={(direction) =>
+        setIndex((current) =>
+          direction === "previous" ? current - 1 : current + 1,
+        )
+      }
+    />
+  );
+}
+```
+
+The previews on this page can't call Firestore. Each one reads pages from a local list, shaped like a cursor query's answer: the page's items and whether a page exists each way.
+
+## Install
+
+DataGrid installs from the Firebase registry, by its full name. Set Adire up with [`init`](/docs/cli/init) first, then run:
+
+<Install item="@adire-firebase/data-grid" />
+
+It installs `data-grid-firebase.tsx` into your `ui/components/` folder, with the cursor paging it runs on (`paged-firebase-shared.tsx` and [Pagination](/docs/firebase/pagination)'s `pagination-firebase.tsx`). From Adire's own registry, it brings [EmptyState](/docs/components/empty-state), [LoadingState](/docs/components/loading-state), [Select](/docs/components/select) and the helpers they use. [Firebase](/docs/firebase) covers the registry.
+
+## Usage
+
+Import DataGrid from your `ui` folder, by its `-firebase` file name:
+
+```tsx
+import { DataGrid } from "@/ui/components/data-grid-firebase";
+```
+
+Pass this page's `items` from your query, a `label` that names the list, `itemKey` for each item's unique id and `renderItem` for its card. Then pass what your query reported as `hasPreviousPage` and `hasNextPage`, and `onNavigate` to hear which way the reader asked to go:
+
+```tsx
+<DataGrid
+  label="Patterns for sale"
+  items={page.items}
+  itemKey={(pattern) => pattern.id}
+  renderItem={(pattern) => <PatternCard pattern={pattern} />}
+  hasPreviousPage={page.previousCursor !== null}
+  hasNextPage={page.nextCursor !== null}
+  onNavigate={(direction) => loadPage(direction)}
+/>
+```
+
+`onNavigate` reports `"first"`, `"previous"`, `"next"` or `"last"`, and your code fetches that page with the cursor it holds for that direction. Once you pass any of `hasPreviousPage`, `hasNextPage`, `onNavigate` or `pageHref`, DataGrid shows the items as given and stops slicing them. Pass none of them and it pages the items you give it in memory.
+
+The label is required, because it's the list's name for screen readers. DataGrid renders a `<ul>` with each card in an `<li>`, and fits as many columns as the width allows. Everything but the paging works as in Adire's own [DataGrid](/docs/components/data-grid).
+
+## When to use it
+
+Use this DataGrid for records read from Firestore by cursor that read better as a block than as a line. Products with a photo are one example. For anything else, use one of these:
+
+- **[DataTable](/docs/firebase/data-table)** shows the same kind of records as rows in a table, paged by cursor.
+- **[Pagination](/docs/firebase/pagination)** gives the cursor page controls alone, for a list you lay out yourself.
+- **[DataGrid](/docs/components/data-grid)**, Adire's own, pages by page number, for a list that knows its total.
+
+## Examples
+
+### Show where the reader is
+
+A cursor query has no total, so DataGrid writes no range line on its own. `rangeLabel` sets the line beside the page controls, such as "Page 2", from a count your code keeps. When you do know the total, pass `page` and `totalRows` instead, and DataGrid writes the range, such as "5–8 of 12".
+
+```tsx preview
+import { useState } from "react";
+import { DataGrid } from "@/ui/components/data-grid-firebase";
+import { patterns, type Pattern } from "./patterns";
+
+const PAGE_SIZE = 4;
+
+// Stands in for your Firestore query: one page of items and whether a page exists each way.
+function readPage(index: number) {
+  return {
+    items: patterns.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE),
+    hasPrevious: index > 0,
+    hasNext: (index + 1) * PAGE_SIZE < patterns.length,
+  };
+}
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+    </article>
+  );
+}
+
+export default function WhereTheReaderIs() {
+  const [index, setIndex] = useState(0);
+  const page = readPage(index);
+
+  return (
+    <DataGrid
+      label="Patterns for sale"
+      items={page.items}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <PatternCard pattern={pattern} />}
+      minItemWidth="8rem"
+      rowsPerPage={PAGE_SIZE}
+      rangeLabel={`Page ${index + 1}`}
+      hasPreviousPage={page.hasPrevious}
+      hasNextPage={page.hasNext}
+      onNavigate={(direction) =>
+        setIndex((current) =>
+          direction === "previous" ? current - 1 : current + 1,
+        )
+      }
+    />
+  );
+}
+```
+
+DataGrid announces the line once the new items arrive, so a screen reader hears where the reader moved to.
+
+### Choose the page controls
+
+`paginationVariant` sets the shape of the page controls, as [Pagination](/docs/firebase/pagination)'s `variant` takes it: `worded`, `summary` or `edges`. It defaults to `summary`, two arrows beside the range line. `edges` adds first and last controls, which report `"first"` and `"last"`:
+
+```tsx preview
+import { useState } from "react";
+import { DataGrid } from "@/ui/components/data-grid-firebase";
+import { patterns, type Pattern } from "./patterns";
+
+const PAGE_SIZE = 3;
+const LAST = Math.ceil(patterns.length / PAGE_SIZE) - 1;
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+    </article>
+  );
+}
+
+export default function PageControls() {
+  const [index, setIndex] = useState(0);
+  // Stands in for your Firestore query's page of items.
+  const items = patterns.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE);
+
+  return (
+    <DataGrid
+      label="Patterns for sale"
+      items={items}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <PatternCard pattern={pattern} />}
+      minItemWidth="8rem"
+      rowsPerPage={PAGE_SIZE}
+      paginationVariant="edges"
+      rangeLabel={`Page ${index + 1}`}
+      hasPreviousPage={index > 0}
+      hasNextPage={index < LAST}
+      onNavigate={(direction) =>
+        setIndex((current) => {
+          if (direction === "first") return 0;
+          if (direction === "last") return LAST;
+          return direction === "previous" ? current - 1 : current + 1;
+        })
+      }
+    />
+  );
+}
+```
+
+### Make the page controls links
+
+`pageHref` returns the address for each direction, built from the cursors your code holds, and makes the page controls links. Use it when the cursor lives in the URL. Read the cursor from the address, run your query and pass its items and flags:
+
+```tsx preview
+import { DataGrid } from "@/ui/components/data-grid-firebase";
+import { patterns, type Pattern } from "./patterns";
+
+// Stands in for the page and cursors your latest query returned.
+const page = {
+  items: patterns.slice(4, 8),
+  previousCursor: "p4",
+  nextCursor: "p9",
+};
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+    </article>
+  );
+}
+
+export default function Links() {
+  return (
+    <DataGrid
+      label="Patterns for sale"
+      items={page.items}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <PatternCard pattern={pattern} />}
+      minItemWidth="8rem"
+      rowsPerPage={4}
+      hasPreviousPage
+      hasNextPage
+      pageHref={(direction) =>
+        direction === "previous" || direction === "first"
+          ? `#before-${page.previousCursor}`
+          : `#after-${page.nextCursor}`
+      }
+    />
+  );
+}
+```
+
+Each link renders through [Link](/docs/base/link), and `linkAs` replaces it for this grid.
+
+### Let the reader change the items per page
+
+`rowsPerPageOptions` adds a control under the grid for the reader to choose how many items a page shows. `onRowsPerPageChange` reports the new size. Start the list over in the same update and fetch the first page at the new size. The cursors you hold were for the old size:
+
+```tsx preview
+import { useState } from "react";
+import { DataGrid } from "@/ui/components/data-grid-firebase";
+import { patterns, type Pattern } from "./patterns";
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+    </article>
+  );
+}
+
+export default function ItemsPerPage() {
+  const [list, setList] = useState({ index: 0, size: 4 });
+  // Stands in for your Firestore query, read at the chosen size.
+  const items = patterns.slice(
+    list.index * list.size,
+    (list.index + 1) * list.size,
+  );
+
+  return (
+    <DataGrid
+      label="Patterns for sale"
+      items={items}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <PatternCard pattern={pattern} />}
+      minItemWidth="8rem"
+      rowsPerPage={list.size}
+      rowsPerPageOptions={[4, 8, 12]}
+      onRowsPerPageChange={(size) => setList({ index: 0, size })}
+      hasPreviousPage={list.index > 0}
+      hasNextPage={(list.index + 1) * list.size < patterns.length}
+      onNavigate={(direction) =>
+        setList((current) => ({
+          ...current,
+          index: current.index + (direction === "previous" ? -1 : 1),
+        }))
+      }
+    />
+  );
+}
+```
+
+The control is labeled "Items per page" unless you set `rowsPerPageLabel`. It's off unless you pass `rowsPerPageOptions`.
+
+### Page the items in memory
+
+Without `hasPreviousPage`, `hasNextPage`, `onNavigate` or `pageHref`, DataGrid pages the items you give it itself, `rowsPerPage` at a time, 12 by default. Use it for a short list you read in one query:
+
+```tsx preview
+import { DataGrid } from "@/ui/components/data-grid-firebase";
+import { patterns, type Pattern } from "./patterns";
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+      <p className="text-sm text-muted">{pattern.market}</p>
+    </article>
+  );
+}
+
+export default function InMemory() {
+  return (
+    <DataGrid
+      label="Patterns for sale"
+      items={patterns}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <PatternCard pattern={pattern} />}
+      minItemWidth="8rem"
+      rowsPerPage={3}
+    />
+  );
+}
+```
+
+In memory, DataGrid writes the range line itself, such as "1–3 of 12".
+
+### Set the column width and gap
+
+`minItemWidth` sets the narrowest a card gets before the grid drops a column, as a CSS length. It defaults to `16rem`. `gap` sets the space between cards, from `none` to `3xl`, and defaults to `md`.
+
+```tsx preview
+import { DataGrid } from "@/ui/components/data-grid-firebase";
+import { patterns, type Pattern } from "./patterns";
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+    </article>
+  );
+}
+
+export default function ColumnsAndGap() {
+  return (
+    <DataGrid
+      label="Patterns for sale"
+      items={patterns.slice(0, 6)}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <PatternCard pattern={pattern} />}
+      minItemWidth="9rem"
+      gap="xl"
+      paged={false}
+    />
+  );
+}
+```
+
+### Grow the list in place
+
+`paged={false}` shows every item you pass and drops the page controls. Use it for a list you grow yourself, such as with a "Load more" button. The button reads the page after the last cursor and appends it:
+
+```tsx preview
+import { useState } from "react";
+import { DataGrid } from "@/ui/components/data-grid-firebase";
+import { patterns, type Pattern } from "./patterns";
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+    </article>
+  );
+}
+
+export default function LoadMore() {
+  const [count, setCount] = useState(4);
+
+  return (
+    <div className="grid w-full gap-4">
+      <DataGrid
+        label="Patterns for sale"
+        items={patterns.slice(0, count)}
+        itemKey={(pattern) => pattern.id}
+        renderItem={(pattern) => <PatternCard pattern={pattern} />}
+        minItemWidth="8rem"
+        paged={false}
+      />
+      {count < patterns.length && (
+        <button
+          type="button"
+          className="justify-self-center rounded-md border border-border px-4 py-2 text-sm"
+          onClick={() => setCount(count + 4)}
+        >
+          Load more patterns
+        </button>
+      )}
+    </div>
+  );
+}
+```
+
+### Show a loading state
+
+`loading` replaces the grid with a [LoadingState](/docs/components/loading-state), a spinner and a line of text, for the first fetch when there are no items to show. `loadingLabel` sets the text, which is also announced. `renderSkeleton` returns a placeholder shaped like your card instead, drawn `loadingCount` times, 6 by default:
+
+```tsx preview
+import { DataGrid } from "@/ui/components/data-grid-firebase";
+import type { Pattern } from "./patterns";
+
+export default function SkeletonCards() {
+  return (
+    <DataGrid<Pattern>
+      label="Patterns for sale"
+      items={[]}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => pattern.name}
+      minItemWidth="10rem"
+      loading
+      loadingCount={3}
+      renderSkeleton={() => (
+        <div
+          aria-hidden
+          className="grid gap-2 rounded-lg border border-border p-4"
+        >
+          <div className="h-5 w-24 rounded bg-neutral-soft" />
+          <div className="h-4 w-32 rounded bg-neutral-soft" />
+        </div>
+      )}
+    />
+  );
+}
+```
+
+With `renderSkeleton`, the list carries `aria-busy` while it loads. Hide the placeholder from screen readers with `aria-hidden`.
+
+### Show that the next page is on the way
+
+`busy` is for a fetch that replaces cards already on screen, such as the query for the next page: the cards stay, dimmed and inert, so the grid doesn't flicker. `busyLabel` is announced, and a spinner shows over the cards. `spinner={false}` drops the spinner.
+
+```tsx preview
+import { DataGrid } from "@/ui/components/data-grid-firebase";
+import { patterns, type Pattern } from "./patterns";
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
+  return (
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+    </article>
+  );
+}
+
+export default function Busy() {
+  return (
+    <DataGrid
+      label="Patterns for sale"
+      items={patterns.slice(0, 4)}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <PatternCard pattern={pattern} />}
+      minItemWidth="8rem"
+      hasPreviousPage={false}
+      hasNextPage
+      onNavigate={() => {}}
+      busy
+      busyLabel="Loading the next patterns"
+    />
+  );
+}
+```
+
+### Write your own empty state
+
+With no items, DataGrid shows an [EmptyState](/docs/components/empty-state) in place of the grid. `emptyLabel` and `emptyDescriptionLabel` change its words, and `empty` replaces it with your own content:
+
+```tsx preview
+import { DataGrid } from "@/ui/components/data-grid-firebase";
+import type { Pattern } from "./patterns";
+
+export default function Empty() {
+  return (
+    <DataGrid<Pattern>
+      label="Patterns for sale"
+      items={[]}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => pattern.name}
+      emptyLabel="No patterns listed"
+      emptyDescriptionLabel="Patterns show here once a dyer lists one."
+    />
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the first card sits at the right. The page controls move to the left end of the bar, with their chevrons flipped. This example uses Arabic pattern names and dyers ("Moon and stars", "Stitched waves" and "Folded squares"), with `lang="ar"` so screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { DataGrid } from "@/ui/components/data-grid-firebase";
+
+type Item = { id: string; name: string; dyer: string };
+
+const items: Item[] = [
+  { id: "1", name: "قمر ونجوم", dyer: "آدا لوفليس" },
+  { id: "2", name: "أمواج مخيطة", dyer: "غريس هوبر" },
+  { id: "3", name: "مربعات مطوية", dyer: "كاثرين جونسون" },
+];
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="w-full">
+      <DataGrid
+        label="النقوش المعروضة للبيع"
+        items={items}
+        itemKey={(item) => item.id}
+        renderItem={(item) => (
+          <article className="rounded-lg border border-border p-4">
+            <h3 className="font-semibold">{item.name}</h3>
+            <p className="text-sm text-muted">{item.dyer}</p>
+          </article>
+        )}
+        minItemWidth="9rem"
+        rangeLabel="الصفحة 2"
+        hasPreviousPage
+        hasNextPage
+        onNavigate={() => {}}
+      />
+    </div>
+  );
+}
+
+const englishItems: Item[] = [
+  { id: "1", name: "Moon and stars", dyer: "Ada Lovelace" },
+  { id: "2", name: "Stitched waves", dyer: "Grace Hopper" },
+  { id: "3", name: "Folded squares", dyer: "Katherine Johnson" },
+];
+
+export function English() {
+  return (
+    <div className="w-full">
+      <DataGrid
+        label="Patterns for sale"
+        items={englishItems}
+        itemKey={(item) => item.id}
+        renderItem={(item) => (
+          <article className="rounded-lg border border-border p-4">
+            <h3 className="font-semibold">{item.name}</h3>
+            <p className="text-sm text-muted">{item.dyer}</p>
+          </article>
+        )}
+        minItemWidth="9rem"
+        rangeLabel="Page 2"
+        hasPreviousPage
+        hasNextPage
+        onNavigate={() => {}}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+DataGrid handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a `<ul role="list">` named by `label`, with each card in an `<li>`. A screen reader announces the list and how many items it holds. `role="list"` keeps the list's meaning in Safari, which drops it from an unstyled list.
+- The page controls sit in a navigation landmark named after the list, such as "Patterns for sale pages".
+- After the reader moves to another page or page size, the range line is announced once the new items arrive, without moving focus. With no range line, nothing is announced.
+- A page control with no page that way stays in the row, disabled, so focus stays on Next when the last page arrives.
+- `loading` shows a status message with `loadingLabel`. With `renderSkeleton`, the list carries `aria-busy` instead.
+- With `busy`, the cards can't be clicked or focused, `busyLabel` is announced, and focus held inside the grid comes back when the wait ends.
+- The empty state is announced when it appears, and no empty list is left for a screen reader to find.
+
+Your part:
+
+- Write a `label` that says what the items are, such as "Patterns for sale".
+- Pass `rangeLabel`, or `page` and `totalRows`, so the reader knows where they are and hears it after each move.
+- Give each card a heading at the level that fits your page.
+- Name each control inside a card after its item, such as "Buy Moon and stars".
+- Hide `renderSkeleton` placeholders from screen readers with `aria-hidden`.
+
+### Keyboard
+
+DataGrid's own controls are the page controls. Your cards keep the keys of whatever they hold:
+
+| Key              | What it does                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves through the controls in each card, then the items-per-page control and page controls. |
+| <kbd>Enter</kbd> | Presses a focused page control, or follows it when the controls are links.                  |
+| <kbd>Space</kbd> | Presses a focused page control, or opens the items-per-page control.                        |
+
+## Styling
+
+`className` adds your classes to DataGrid's outer box, which holds the list and the page controls, merged with [`cn`](/docs/utilities/cn), so yours win where they clash:
+
+```tsx
+<DataGrid
+  className="rounded-xl bg-surface-raised p-4"
+  label="Patterns for sale"
+  items={page.items}
+  itemKey={(pattern) => pattern.id}
+  renderItem={(pattern) => <PatternCard pattern={pattern} />}
+  hasPreviousPage={page.hasPrevious}
+  hasNextPage={page.hasNext}
+  onNavigate={loadPage}
+/>
+```
+
+To change every grid, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This DataGrid has the same slot names as Adire's own, so one rule styles both. For example, to make every card in a row the same height:
+
+```css
+[data-slot="data-grid-item"] > * {
+  height: 100%;
+}
+```
+
+DataGrid is your own file in `ui/components/data-grid-firebase.tsx`, so you can also edit it directly. To change DataGrid for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="@adire-firebase/data-grid" />
+
+### Slots
+
+<SlotsTable item="@adire-firebase/data-grid" />
+
+The page controls inside the bar keep [Pagination](/docs/firebase/pagination#slots)'s own slots.
+
+### Tokens
+
+DataGrid reads these tokens from your [theme](/docs/theming/themes). The cards are yours, and the loading, empty and page controls read their own components' tokens. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                                  |
+| ----------------------------- | --------------------------------------------------------- |
+| `--border`                    | The rule above the page controls                          |
+| `--muted`                     | The range line and the items-per-page label               |
+| `--type-root`, `--type-ratio` | The text size of the page controls' bar                   |
+| `--density`                   | The space between cards at each `gap`, and around the bar |
+
+### Types and exports
+
+<TypesAndExports item="@adire-firebase/data-grid" />
+
+The paging props come from `paged-firebase-shared.tsx`, which installs with DataGrid:
+
+<ExportReference
+  file="components/paged-firebase-shared.tsx"
+  names="PagingProps"
+/>
+
+## Related
+
+<Cards>
+  <Card title="DataTable (Firebase)" href="/docs/firebase/data-table">
+    The same records as rows in a table, paged by cursor the same way.
+  </Card>
+  <Card title="Pagination (Firebase)" href="/docs/firebase/pagination">
+    The cursor page controls on their own, for a list you lay out yourself.
+  </Card>
+  <Card title="Card" href="/docs/components/card">
+    A box with a header, body and footer, for the cards `renderItem` returns.
+  </Card>
+  <Card title="Firebase" href="/docs/firebase">
+    The Firebase registry, how to install from it and how its components differ.
+  </Card>
+</Cards>

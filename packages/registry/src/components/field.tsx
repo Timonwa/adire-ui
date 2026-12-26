@@ -11,6 +11,7 @@ import type {
 import { cn } from "@/lib/utils/cn";
 import type { Size } from "@/lib/utils/scales";
 
+/** A value of `size`: the text size of the label and the lines under the control, from `xs` to `3xl`. */
 export type FieldSize = Size;
 
 /* Label and helper sizes come from Select's ladder, so a wired field lines up with
@@ -25,15 +26,17 @@ const SIZES: Record<FieldSize, { label: string; helper: string }> = {
   "3xl": { label: "text-xl", helper: "text-lg" },
 };
 
+/** Field's props, plus every `<div>` attribute, which lands on the wrapper. */
 export interface FieldProps extends Omit<ComponentProps<"div">, "children"> {
-  /** Lands on the wrapper; a ref for the control goes on the control itself. */
+  /** Reaches the wrapping `<div>`. To reach the control, put a `ref` on the control itself. */
   ref?: Ref<HTMLDivElement>;
-  /** Leave it out only when the control names itself with `aria-label`. */
+  /** The visible label above the control, tied to it through `htmlFor`. Leave it out only when the control names itself with `aria-label`. */
   label?: ReactNode;
-  /** Muted line under the control, wired through aria-describedby. */
+  /** A hint under the control, such as a format or a rule. Screen readers read it with the control, through `aria-describedby`. */
   description?: ReactNode;
-  /** Reads below the description, and marks the control invalid. */
+  /** An error message under the description. It sets `aria-invalid` on the control, and screen readers read it with the control. */
   error?: ReactNode;
+  /** Adds an asterisk to the label and sets `aria-required` on the control. Set `required` on the control too for the browser's own validation. */
   required?: boolean;
   /**
    * Sizes the label and the helper line. It does not resize the control: `size` on a
@@ -41,19 +44,14 @@ export interface FieldProps extends Omit<ComponentProps<"div">, "children"> {
    * component would break as often as it worked. Give the control the same size.
    */
   size?: FieldSize;
-  /** Exactly one control. It is given the id, the describedby and the invalid flag. */
+  /** Exactly one control element. Field gives it an `id`, `aria-describedby`, `aria-invalid` and `aria-required`, and renders only the first element you pass. */
   children: ReactNode;
 }
 
 /**
- * Wires a label, a description and an error to a control that does not carry them
- * itself — our Select, a third-party editor, anything custom. It generates the ids, points
- * `aria-describedby` at whichever lines are showing, and sets `aria-invalid` when
- * there is an error.
- *
- * Input, Select and Textarea already own all of this, so they do not need it — pass
- * their own `label`, `description` and `error` props instead. Use this for the
- * controls that cannot, and `field-group` when several controls answer one question.
+ * Ties a label, a description and an error to one control that has no props for them,
+ * such as a control from another package or one you built. Input, Select and Textarea
+ * take `label`, `description` and `error` themselves, so they don't need it.
  */
 export function Field({
   label,
@@ -105,6 +103,7 @@ export function Field({
 
   return (
     <div
+      /* The wrapper around the label, the control and the lines under it. */
       data-slot="field"
       className={cn("flex flex-col", className)}
       {...props}
@@ -112,6 +111,7 @@ export function Field({
       {label && (
         <label
           htmlFor={only?.props.id ? only.props.id : controlId}
+          /* The visible label above the control. */
           data-slot="field-label"
           className={cn("mb-1.5 font-medium text-text", sizes.label)}
         >
@@ -130,6 +130,7 @@ export function Field({
         /* A div, so a description may hold a list or paragraphs of its own. */
         <div
           id={descriptionId}
+          /* The hint under the control. */
           data-slot="field-description"
           className={cn("mt-1.5 text-muted", sizes.helper)}
         >
@@ -141,6 +142,7 @@ export function Field({
 				   needs that rule most while fixing the error it broke. */
         <p
           id={errorId}
+          /* The error message under the hint. */
           data-slot="field-error"
           role="alert"
           className={cn("mt-1.5 text-danger-text", sizes.helper)}

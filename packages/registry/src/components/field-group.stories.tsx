@@ -20,16 +20,42 @@ const meta = {
     ),
   },
   argTypes: {
-    legend: { control: "text" },
-    description: { control: "text" },
-    error: { control: "text" },
-    layout: { control: "inline-radio", options: ["stack", "row", "columns"] },
-    minColumnWidth: { control: "text" },
+    legend: {
+      control: "text",
+      description:
+        "The group's name: the question its controls answer together",
+    },
+    description: {
+      control: "text",
+      description:
+        "A hint under the legend, read with the group through `aria-describedby`",
+    },
+    error: {
+      control: "text",
+      description:
+        "An error message for the whole group; sets `aria-invalid` on the fieldset",
+    },
+    layout: {
+      control: "inline-radio",
+      options: ["stack", "row", "columns"],
+      description:
+        "How the controls are arranged: down, along a wrapping line, or in a grid",
+    },
+    minColumnWidth: {
+      control: "text",
+      description:
+        "The narrowest a column gets in the `columns` layout before one drops",
+    },
     size: {
       control: "select",
       options: [...SIZES],
+      description:
+        "The legend and helper text size and the gap between controls",
     },
-    children: { control: false },
+    children: {
+      control: false,
+      description: "The controls inside the group, each with its own label",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof FieldGroup>;
@@ -128,8 +154,8 @@ export const AroundRadios: Story = {
 };
 
 /**
- * A disabled fieldset disables every control inside it, which is one attribute instead
- * of one per field — the platform doing the work.
+ * A disabled fieldset disables every control inside it, with one attribute instead of
+ * one per field.
  */
 export const Disabled: Story = {
   args: { disabled: true },

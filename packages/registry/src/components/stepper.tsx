@@ -9,7 +9,9 @@ import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import { FOCUS_RING, type Size } from "@/lib/utils/scales";
 
+/** A value of `size`: the markers, text and spacing together, from `xs` to `3xl`. */
 export type StepperSize = Size;
+/** A value of `orientation`: `horizontal` lays the steps in a row once the stepper is wide enough, `vertical` stacks them at every width. */
 export type StepperOrientation = "horizontal" | "vertical";
 
 const SIZES: Record<
@@ -148,60 +150,72 @@ const CHECK = (
   </svg>
 );
 
+/** One step of the flow, as an entry in `steps`. */
 export interface StepperStep {
+  /** The step's unique id, used as its React key and passed to `href`. */
   id: string;
+  /** The step's name, shown beside or under its marker. */
   label: ReactNode;
-  /** One line under the label — what this step asks for. */
+  /** A line under the label saying what the step asks for. */
   description?: ReactNode;
 }
 
+/** The props Stepper takes in every mode, plus every HTML attribute except `children` and `onChange`. */
 export interface StepperBaseProps extends Omit<
   HTMLAttributes<HTMLElement>,
   "children" | "onChange"
 > {
-  /** Lands on the `nav`, or the `div` when the steps aren't links or buttons. */
+  /** Lands on the `<nav>`, or on the `<div>` when the steps aren't links or buttons. */
   ref?: Ref<HTMLElement>;
+  /** The steps, in order. */
   steps: StepperStep[];
-  /** The step in progress, counting from zero. Pass `steps.length` when all are done. */
+  /** The index of the step in progress, counting from zero. Pass `steps.length` when every step is done. */
   current: number;
   /**
-   * "horizontal" is horizontal only while the stepper is wide enough, and stacks
-   * below that; "vertical" stays vertical at every width.
+   * `horizontal` lays the steps in a row while the stepper is wide enough and stacks them
+   * when it's narrower; `vertical` stacks them at every width.
    */
   orientation?: StepperOrientation;
+  /** Sets the markers, text and spacing together. */
   size?: StepperSize;
-  /** Accessible name for the list, or for the landmark when steps are navigable. */
+  /** The list's accessible name, or the navigation landmark's when the steps are links or buttons. */
   label?: string;
-  /** Announced after a finished step's label, since the tick is decorative. */
+  /** The word screen readers hear after a finished step's label, since the tick is hidden from them. */
   completeLabel?: string;
   /**
-   * Lets a reader jump to steps they have not reached. Off by default: a flow
-   * usually validates each step before allowing the next.
+   * Makes the steps not yet reached links or buttons too, with `href` or `onStepChange`.
+   * Off by default, since a flow usually checks each step before the next.
    */
   allowAhead?: boolean;
 }
 
+/**
+ * Stepper's props. Pass `onStepChange` for buttons, `href` for links, or neither for a
+ * read-only list; the type refuses both.
+ */
 export type StepperProps =
   | (StepperBaseProps & {
-      /** Makes finished steps navigable. Leave both off for a read-only indicator. */
+      /** Called with a step's index when the reader picks it. It makes finished steps buttons. */
       onStepChange?: (index: number) => void;
       href?: undefined;
       linkAs?: undefined;
     })
   | (StepperBaseProps & {
+      /** Returns a step's address, given the step and its index. It makes finished steps links. */
       href: (step: StepperStep, index: number) => string;
+      /**
+       * Replaces the router link for every step link, such as `"a"` so the browser handles the addresses.
+       * @default LinkProvider's link, or "a"
+       */
       linkAs?: ElementType;
       onStepChange?: undefined;
     });
 
 /**
- * Progress through a flow: an ordered list where each step is finished, in
- * progress, or still ahead, with the current one marked `aria-current="step"`.
- * The tick and the ring are decoration — every state is announced in words too, so
- * the progress survives a screen reader and forced-colors mode.
- *
- * Read-only by default. Pass `onStepChange` or `href` to let a reader return to a
- * finished step, and it becomes a `nav` landmark, since by then it navigates.
+ * Shows progress through a flow as an ordered list of finished, current and upcoming steps,
+ * with the current one marked `aria-current="step"` and each finished one named in words.
+ * Read-only by default. Pass `onStepChange` or `href` to let the reader go back to a finished
+ * step, and it becomes a `<nav>` landmark.
  */
 export function Stepper({
   steps,
@@ -231,6 +245,7 @@ export function Stepper({
   const list = (
     <ol
       role="list"
+      /* The ordered list of steps. It takes `className`. */
       data-slot="stepper-list"
       aria-label={interactive ? undefined : label}
       className={cn("flex list-none flex-col", wide("@md:flex-row"), className)}
@@ -245,6 +260,7 @@ export function Stepper({
         const marker = (
           <span
             aria-hidden="true"
+            /* A step's marker: its number, or a tick once it's finished. */
             data-slot="stepper-indicator"
             className={cn(
               "flex shrink-0 items-center justify-center rounded-full font-semibold leading-none",
@@ -269,6 +285,7 @@ export function Stepper({
             )}
           >
             <span
+              /* A step's label. */
               data-slot="stepper-label"
               className={cn(
                 "font-semibold",
@@ -286,6 +303,7 @@ export function Stepper({
             </span>
             {step.description && (
               <span
+                /* The line under a step's label. */
                 data-slot="stepper-description"
                 className={cn("text-muted", sizes.description)}
               >
@@ -314,6 +332,7 @@ export function Stepper({
         return (
           <li
             key={step.id}
+            /* One step, with its marker, text and the rules joining it to its neighbors. */
             data-slot="stepper-item"
             /* On the control when there is one — that is what a keyboard user
 						   focuses, and ARIA on a wrapper they never reach announces
@@ -329,6 +348,7 @@ export function Stepper({
               /* Down the marker column, to the next step. */
               <span
                 aria-hidden="true"
+                /* A rule joining two steps' markers. */
                 data-slot="stepper-separator"
                 className={cn(
                   "absolute bottom-0 w-px",
@@ -346,6 +366,7 @@ export function Stepper({
               <>
                 <span
                   aria-hidden="true"
+                  /* A rule joining two steps' markers. */
                   data-slot="stepper-separator"
                   className={cn(
                     "absolute hidden h-px @md:block @md:start-0 @md:end-1/2",
@@ -357,6 +378,7 @@ export function Stepper({
                 />
                 <span
                   aria-hidden="true"
+                  /* A rule joining two steps' markers. */
                   data-slot="stepper-separator"
                   className={cn(
                     "absolute hidden h-px @md:block @md:start-1/2 @md:end-0",
@@ -373,6 +395,7 @@ export function Stepper({
               href ? (
                 <Link
                   as={linkAs}
+                  /* The link or button around a step the reader can go to. */
                   data-slot="stepper-trigger"
                   href={href(step, index)}
                   aria-current={isCurrent ? "step" : undefined}
@@ -387,6 +410,7 @@ export function Stepper({
               ) : (
                 <button
                   type="button"
+                  /* The link or button around a step the reader can go to. */
                   data-slot="stepper-trigger"
                   onClick={() => onStepChange?.(index)}
                   aria-current={isCurrent ? "step" : undefined}
@@ -408,6 +432,7 @@ export function Stepper({
 	   container query it declares itself. */
   return interactive ? (
     <nav
+      /* The box around the list: a navigation landmark when steps are links or buttons. */
       data-slot="stepper"
       aria-label={label}
       className="@container"
@@ -420,6 +445,7 @@ export function Stepper({
     <div
       /* Sound: React only ever writes this div into the ref. */
       ref={ref as Ref<HTMLDivElement>}
+      /* The box around the list: a navigation landmark when steps are links or buttons. */
       data-slot="stepper"
       className="@container"
       {...rest}
@@ -429,18 +455,20 @@ export function Stepper({
   );
 }
 
+/** StepperList's props: every `<ol>` attribute. */
 export type StepperListProps = ComponentProps<"ol">;
 
 /**
- * Numbered steps that hold any content: a heading, paragraphs, code, a list. A
- * how-to's steps rather than a flow's progress, so no step is done or current.
- * Write `StepperItem`s inside; each numbers itself, so the list works from MDX.
+ * Numbered steps that hold any content, such as a heading, paragraphs and code: the steps of a
+ * how-to rather than a flow's progress, so no step is done or current. Put `StepperItem`s
+ * inside; each numbers itself, so the list works from MDX.
  */
 export function StepperList({ className, ...props }: StepperListProps) {
   return (
     <ol
       /* list-none drops the list role in Safari; the count is what a screen reader needs. */
       role="list"
+      /* The ordered list of steps. It takes `className`. */
       data-slot="stepper-list"
       /* A CSS counter numbers the items, so an item needs no index from its parent.
          No utility exists for counters. */
@@ -450,9 +478,10 @@ export function StepperList({ className, ...props }: StepperListProps) {
   );
 }
 
+/** StepperItem's props: every `<li>` attribute, with the step's content as `children`. */
 export type StepperItemProps = ComponentProps<"li">;
 
-/** One step of a `StepperList`: its number in a circle, joined to the next by a rule. */
+/** One step of a `StepperList`: its number in a circle, joined to the next by a rule, beside your content. */
 export function StepperItem({
   className,
   children,
@@ -460,6 +489,7 @@ export function StepperItem({
 }: StepperItemProps) {
   return (
     <li
+      /* One step, with its marker, text and the rules joining it to its neighbors. */
       data-slot="stepper-item"
       className={cn(
         "group/stepper-item relative mt-0 ps-11 pb-12 [counter-increment:stepper-item] last:pb-0 sm:ps-12",
@@ -470,16 +500,19 @@ export function StepperItem({
       {/* Hidden, since the list already gives its count and position. */}
       <span
         aria-hidden="true"
+        /* A step's marker: its number, or a tick once it's finished. */
         data-slot="stepper-indicator"
         className="absolute start-0 top-0 flex size-8 items-center justify-center rounded-full border border-border-strong bg-surface-raised text-sm font-semibold text-heading before:content-[counter(stepper-item)]"
       />
       <span
         aria-hidden="true"
+        /* A rule joining two steps' markers. */
         data-slot="stepper-separator"
         className="absolute start-4 top-9 bottom-0 w-px bg-border group-last/stepper-item:hidden"
       />
       {/* The first child sits level with the number; the rest keep a steady gap. */}
       <div
+        /* The box holding a StepperItem's content. */
         data-slot="stepper-content"
         className="[&>*+*]:mt-2 [&>:first-child]:mt-0"
       >

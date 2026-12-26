@@ -3,55 +3,57 @@
   "components": [
     {
       "name": "SegmentedControl",
-      "description": "A row of mutually exclusive options — sort orders, filters, view modes. Built from real radios in a fieldset, so arrow keys move between options, the group is announced with its legend, and it submits inside a plain form. The selected styling is `peer-checked:`, which means the uncontrolled version needs no JavaScript and no client boundary. For exactly two options with a switch-style track, use dual-toggle. For switching between panels of content, use tabs.",
+      "description": "A row of options where the reader picks one, such as a sort order or a view. It's a `<fieldset>` of native radios, so the arrow keys move between options and a form submits the choice. Uncontrolled, it needs no client JavaScript.",
       "props": [
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Legend — what is being chosen"
+          "description": "The `<legend>` that names the group: what the reader is choosing"
         },
         {
           "name": "hideLabel",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Keeps the legend for AT only"
+          "description": "Hides the legend from view; screen readers still read it"
         },
         {
           "name": "hideOptionLabels",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Each option shows its icon alone, named by its label"
+          "description": "Shows each option as its icon alone, with its label as the accessible name"
         },
         {
           "name": "options",
           "type": "SegmentedControlOption[]",
-          "required": true
+          "required": true,
+          "description": "The options, in order, each with a `value` and a `label`"
         },
         {
           "name": "name",
           "type": "string",
           "required": true,
-          "description": "Radio group name; also the form key"
+          "description": "The `name` of every radio inside, and the key a form submits the value under"
         },
         {
           "name": "defaultValue",
           "type": "string",
           "required": false,
-          "description": "Uncontrolled starting value"
+          "description": "The option chosen at first, when you don't keep the value"
         },
         {
           "name": "value",
           "type": "string",
           "required": false,
-          "description": "Controlled value — pair with onValueChange"
+          "description": "The chosen value, when you keep it; pair it with `onValueChange`"
         },
         {
           "name": "onValueChange",
           "type": "(value: string) => void",
-          "required": false
+          "required": false,
+          "description": "Called with the option's `value` when the reader chooses one"
         },
         {
           "name": "tone",
@@ -67,7 +69,7 @@
           ],
           "required": false,
           "default": "\"primary\"",
-          "description": "Color of the selected segment's text"
+          "description": "The color of the selected option's text"
         },
         {
           "name": "size",
@@ -83,7 +85,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Segment height, padding and text size"
+          "description": "Each option's height, padding, text size and icon size"
         },
         {
           "name": "radius",
@@ -101,20 +103,21 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Corner rounding of the track"
+          "description": "The track's corners; the selected option sits one step tighter"
         },
         {
           "name": "fullWidth",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Stretch to fill the container, splitting the width evenly."
+          "description": "Fills the container and shares the width between the options"
         },
         {
           "name": "disabled",
           "type": "boolean",
           "required": false,
-          "default": "false"
+          "default": "false",
+          "description": "Disables every option through the `<fieldset>`"
         }
       ],
       "passesThrough": [
@@ -138,7 +141,7 @@
     {
       "name": "HiddenLabel",
       "kind": "example",
-      "description": "The legend can be hidden visually — never removed.",
+      "description": "The legend can be hidden from view, but never removed.",
       "code": "{\n  args: { hideLabel: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"group\", { name: \"Sort by\" })).toBeVisible();\n  },\n}"
     },
     {
@@ -162,7 +165,7 @@
     {
       "name": "FullWidth",
       "kind": "example",
-      "description": "Fills its container, splitting the width evenly — the usual mobile filter bar.",
+      "description": "Fills its container and shares the width between the options, as a filter bar on a phone does.",
       "code": "{\n  args: { fullWidth: true },\n  render: (args) => (\n    <div style={{ maxWidth: \"24rem\" }}>\n      <SegmentedControl {...args} />\n    </div>\n  ),\n}"
     },
     {
@@ -180,7 +183,7 @@
     {
       "name": "ManyOptions",
       "kind": "example",
-      "description": "A longer set — the shape a date-range picker takes.",
+      "description": "A longer set, as a picker for a date range uses.",
       "code": "{\n  args: {\n    label: \"Period\",\n    name: \"period\",\n    defaultValue: \"1m\",\n    options: [\"1d\", \"1w\", \"1m\", \"3m\", \"1y\", \"All\"].map((v) => ({\n      value: v.toLowerCase(),\n      label: v,\n    })),\n  },\n}"
     },
     {

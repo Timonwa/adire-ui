@@ -12,7 +12,12 @@ const meta = {
     clipText: false,
   },
   argTypes: {
-    type: { control: "select", options: ["linear", "radial", "conic"] },
+    type: {
+      control: "select",
+      options: ["linear", "radial", "conic"],
+      description:
+        "The gradient's geometry: `linear`, `radial` from the center or `conic` around it",
+    },
     direction: {
       control: "select",
       options: [
@@ -25,7 +30,8 @@ const meta = {
         "to left",
         "to top left",
       ],
-      description: "Linear direction (radial/conic ignore it)",
+      description:
+        "The side or corner a `linear` gradient runs toward; `radial` and `conic` ignore it",
     },
     preset: {
       control: "select",
@@ -39,19 +45,20 @@ const meta = {
         "primary-secondary",
         "ambient",
       ],
-      description: "Token-only stop sets — themes restyle every gradient",
+      description:
+        "Color stops from your theme's ramps, so changing the theme changes every gradient",
     },
     colors: {
       control: "object",
-      description: "Custom stops; overrides the preset",
+      description: "Your own color stops, as CSS colors; they replace `preset`",
     },
     clipText: {
       control: "boolean",
-      description: "Paint through the text instead of behind it",
+      description: "Paints the gradient through the text instead of behind it",
     },
     as: {
       control: "text",
-      description: "Rendered element (div, section, header…)",
+      description: "The element to render, such as `section` or `h2`",
     },
   },
   render: (args) => (
@@ -123,7 +130,7 @@ export const Types: Story = {
   ),
 };
 
-/** Gradient headings — background-clip: text. */
+/** A gradient heading, painted through its text with `background-clip: text`. */
 export const ClippedText: Story = {
   args: { clipText: true, preset: "primary-secondary" },
   render: (args) => (
@@ -140,7 +147,7 @@ export const ClippedText: Story = {
   },
 };
 
-/** Custom stops via tokens — overrides the preset. */
+/** Custom stops from theme tokens, which replace the preset. */
 export const CustomColors: Story = {
   args: { colors: ["var(--color-info-400)", "var(--color-success-400)"] },
 };

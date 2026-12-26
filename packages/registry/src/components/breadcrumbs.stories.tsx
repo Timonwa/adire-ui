@@ -44,35 +44,59 @@ const meta = {
     overflow: "wrap",
   },
   argTypes: {
-    items: { control: "object", description: "Trail, root first" },
+    items: {
+      control: "object",
+      description:
+        "The trail, from the top level down to the current page, which is the last entry",
+    },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Color family for the current page",
+      description: "The color of the current page's text",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Text, icon and separator size",
+      description: "The text, icons, separators and spacing together",
     },
-    separator: { control: false, description: "Replaces the chevron" },
+    separator: {
+      control: false,
+      description: "Replaces the chevron between entries, such as a slash",
+    },
     label: {
       control: "text",
-      description: "Accessible name for the nav landmark",
+      description: "The navigation landmark's accessible name",
     },
-    linkAs: { control: false, description: "Router link component" },
+    linkAs: {
+      control: false,
+      description: "Replaces the router link for every link in the trail",
+    },
     overflow: {
       control: "inline-radio",
       options: ["wrap", "scroll"],
-      description: "What a too-wide trail does",
+      description:
+        "What a trail too wide for its container does: wrap onto more lines, or scroll sideways",
     },
     maxItems: {
       control: "number",
-      description: "Collapse past this many entries behind a … button",
+      description:
+        "Hides the middle entries behind a … button once the trail has more entries than this",
     },
-    keepStart: { control: "number" },
-    keepEnd: { control: "number" },
-    expandLabel: { control: "text" },
+    keepStart: {
+      control: "number",
+      description:
+        "How many entries a collapsed trail keeps before the … button",
+    },
+    keepEnd: {
+      control: "number",
+      description:
+        "How many entries a collapsed trail keeps after the … button",
+    },
+    expandLabel: {
+      control: "text",
+      description:
+        "The … button's accessible name, which by default counts the hidden entries",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof Breadcrumbs>;
@@ -103,12 +127,12 @@ export const WithIcon: Story = {
   },
 };
 
-/** Any node works as a separator — keep it direction-neutral, as a slash is. */
+/** Any node works as a separator. Keep it direction-neutral, as a slash is. */
 export const CustomSeparator: Story = {
   args: { separator: "/" },
 };
 
-/** Wrapping is the default — a narrow container gets more lines, never a cut-off path. */
+/** Wrapping is the default: a narrow container gets more lines, never a cut-off path. */
 export const Wrapping: Story = {
   args: { items: DEEP },
   render: (args) => (
@@ -154,7 +178,7 @@ export const CollapsedKeepingMore: Story = {
 };
 
 /**
- * One crumb, for a page with nothing above it — the trail renders rather than
+ * One crumb, for a page with nothing above it. The trail renders rather than
  * disappearing.
  */
 export const SingleItem: Story = {
@@ -162,8 +186,7 @@ export const SingleItem: Story = {
 };
 
 /**
- * The links' color family. Neutral is the usual choice, since a trail is not the
- * page's subject.
+ * The current page's color. The links keep the navigation text color in every tone.
  */
 export const Tones: Story = {
   render: (args) => (
@@ -186,7 +209,7 @@ export const Tones: Story = {
 };
 
 /**
- * Text and separator together, on the dense ladder — a trail sits above content and
+ * Text and separator together, on the dense ladder: a trail sits above content and
  * should not compete with it.
  */
 export const Sizes: Story = {
@@ -230,7 +253,7 @@ export const CurrentPageIsNotALink: Story = {
   },
 };
 
-/** Separators are decoration — they must never reach the accessible name. */
+/** Separators are decoration, so they never reach the accessible name. */
 export const SeparatorsAreNotAnnounced: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

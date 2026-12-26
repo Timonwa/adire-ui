@@ -5,11 +5,14 @@ import type { ComponentProps, ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { RADII, type Radius } from "@/lib/utils/scales";
 
+/** A named frame shape: `auto` follows the image, `square` is 1:1, `video` 16:9, `portrait` 3:4 and `wide` 21:9. */
 export type ImageAspectPreset =
   "auto" | "square" | "video" | "portrait" | "wide";
-/** A preset, or any custom ratio as "width/height" — e.g. "4/3", "2/1". */
+/** A value of `aspect`: a preset, or any ratio written as `"<width>/<height>"`, such as `"4/3"`. */
 export type ImageAspect = ImageAspectPreset | `${number}/${number}`;
+/** A value of `fit`: how the picture fills its frame, as CSS `object-fit` does. */
 export type ImageFit = "cover" | "contain" | "fill" | "none" | "scale-down";
+/** A value of `radius`: the frame's corners, from `none` to `full`. */
 export type ImageRadius = Radius;
 
 const ASPECTS: Record<ImageAspectPreset, string> = {
@@ -35,45 +38,53 @@ const FITS: Record<ImageFit, string> = {
  *     <ImageProvider component={FrameworkImage}>{children}</ImageProvider>
  *
  * It receives the props an <img> would: src, alt, width, height, loading,
- * className, onLoad and onError. A component that needs more — fixed dimensions,
- * or a fill mode — gets a small wrapper in your app that supplies them.
+ * className, onLoad and onError. A component that needs more, such as fixed
+ * dimensions or a fill mode, gets a small wrapper in your app that supplies them.
  * At your app's root, not in this file: `adire add --overwrite` restores this file.
  */
 const ImageComponentContext = createContext<ElementType>("img");
 
+/** Props for `ImageProvider`. */
 export interface ImageProviderProps {
-  /** Your framework's image component. It is given an <img>'s props. */
+  /** The image component Image and Avatar render inside this provider, such as your framework's. It receives an `<img>`'s props. */
   component: ElementType;
+  /** The part of your app, usually all of it, whose images render through `component`. */
   children: ReactNode;
 }
 
+/** Sets the image component every Image and Avatar inside it renders, so they go through your framework's image optimization. */
 export function ImageProvider({ component, children }: ImageProviderProps) {
   return (
     <ImageComponentContext value={component}>{children}</ImageComponentContext>
   );
 }
 
-/** The image component set by the nearest ImageProvider, or "img". */
+/** Returns the image component the nearest `ImageProvider` set, or `"img"` outside one, for your own components that should follow it. */
 export function useImageComponent(): ElementType {
   return useContext(ImageComponentContext);
 }
 
+/** Props for `Image`: an `<img>`'s own props, which reach the picture, plus the frame's. */
 export interface ImageProps extends Omit<ComponentProps<"img">, "alt"> {
+  /** The image's address. An empty string shows the fallback. */
   src: string;
-  /** Required — use "" only for purely decorative images. */
+  /** What the image shows, read by screen readers and kept when the file fails. Pass `""` only for a decorative image. */
   alt: string;
+  /** The frame's shape: a preset, or a ratio such as `"4/3"`. `auto` lets the image set the height. */
   aspect?: ImageAspect;
+  /** How the picture fills the frame, as CSS `object-fit` does. */
   fit?: ImageFit;
+  /** The frame's corners, which clip the picture. */
   radius?: ImageRadius;
-  /** Shown when the URL is missing or fails; defaults to a token-toned frame. */
+  /** What the frame shows when `src` is empty or the file fails to load. Without it, the frame shows a picture icon. */
   fallback?: ReactNode;
-  /** Classes for the frame the fallback sits in — its fill and color. */
+  /** Classes for the box the fallback sits in, such as its fill and text color. */
   fallbackClassName?: string;
-  /** Skeleton shimmer while the image loads. */
+  /** Shows a shimmer on the frame until the image loads. */
   shimmer?: boolean;
-  /** Class for the sized wrapper (dimensions belong here). */
+  /** Classes for the frame, which sets the image's size, such as `w-64`. `className` goes on the picture itself. */
   wrapperClassName?: string;
-  /** Overrides the provider's image component for one instance. */
+  /** An image component for this one Image, in place of the one `ImageProvider` set. */
   as?: ElementType;
 }
 
@@ -96,9 +107,8 @@ function FallbackFrame() {
 }
 
 /**
- * Framework-agnostic image with aspect presets, a failure fallback (never a
- * broken-image glyph), and a loading shimmer. Dimensions come from the
- * wrapper: size it with wrapperClassName (e.g. "w-64").
+ * Shows an image in a sized frame with a fixed shape, a shimmer while it loads and a
+ * fallback in place of the browser's broken-image icon. Size it with `wrapperClassName`, such as `w-64`.
  */
 export function Image({
   src,
@@ -128,6 +138,7 @@ export function Image({
 
   return (
     <span
+      /* The frame that sets the size, shape and corners, and clips the picture. */
       data-slot="image-frame"
       style={customAspect}
       className={cn(
@@ -142,6 +153,7 @@ export function Image({
         /* Keep the alt when the image fails — otherwise a meaningful image
 				   degrades to silence for assistive tech. */
         <span
+          /* The box shown in place of the picture when there's no file or it fails. */
           data-slot="image-fallback"
           className={cn(
             "flex size-full items-center justify-center bg-bg-subtle text-muted",
@@ -156,6 +168,7 @@ export function Image({
       ) : (
         /* createElement, not JSX: as in Link, the component comes from context. */
         createElement(as ?? imageComponent, {
+          /* The picture itself, rendered through your image component. */
           "data-slot": "image",
           src,
           alt,

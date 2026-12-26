@@ -1,4 +1,121 @@
 ---
 title: "cn"
-description: "Coming soon."
+description: "Joins class names and drops the earlier of two clashing Tailwind classes, so a `className` passed in last wins, as in Adire's components."
 ---
+
+## Install
+
+cn is the `cn` item. Almost every component installs it for you, because each one merges its `className` through it. To add it on its own, run:
+
+```bash
+npx adire add cn
+```
+
+It installs as `utils/cn.ts` in your `lib` folder, the one [adire.json](/docs/cli/adire-json) names, and adds the `clsx` and `tailwind-merge` packages to your app.
+
+## Usage
+
+Import cn from your `lib` folder:
+
+```tsx
+import { cn } from "@/lib/utils/cn";
+```
+
+Pass it the classes in order, and it returns one string. Where two Tailwind classes set the same thing, the later one stays:
+
+```tsx
+cn("rounded-md px-4 py-2", "px-8"); // "rounded-md py-2 px-8"
+```
+
+## When to use it
+
+Use cn wherever you build a `className` from more than one source, such as a base set of classes, a condition and a caller's `className`. For the class names themselves, use one of these:
+
+- **[scales](/docs/utilities/scales)** maps Adire's prop words, such as `md` or `danger`, to their classes. Use it in a component of your own that takes the same props.
+- **[getButtonClasses](/docs/base/button#style-another-element-as-a-button)** returns Button's classes for an element that can't be a Button.
+
+## Examples
+
+### Add a class when a condition holds
+
+cn skips `false`, `null`, `undefined` and empty strings, so `condition && "class"` adds the class only when the condition is true:
+
+```tsx
+<li className={cn("rounded-md px-3 py-1", isSelected && "bg-accent-soft")}>
+  {pattern.name}
+</li>
+```
+
+### Switch several classes with an object
+
+An object adds each key whose value is true. Use it when several classes each follow their own condition:
+
+```tsx
+<li
+  className={cn("rounded-md px-3 py-1", {
+    "opacity-50": pattern.stock === 0,
+    "font-medium": pattern.isNew,
+  })}
+>
+  {pattern.name}
+</li>
+```
+
+### Let your caller's classes win
+
+Pass the caller's `className` last, as every Adire component does. A class in it then replaces the matching default, and every other default stays:
+
+```tsx title="components/price-tag.tsx"
+import type { ComponentProps } from "react";
+import { cn } from "@/lib/utils/cn";
+
+export function PriceTag({ className, ...props }: ComponentProps<"span">) {
+  return (
+    <span
+      className={cn(
+        "rounded-md bg-neutral-soft px-2 py-0.5 text-sm",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+```
+
+With this file, `<PriceTag className="px-4">` renders with `px-4` in place of `px-2`.
+
+### Merge classes from a scale
+
+cn takes any string, so a class from [scales](/docs/utilities/scales) merges the same way as one you write. Here a `radius` prop picks the corners, and the caller's `className` can still replace them:
+
+```tsx
+<div className={cn("border border-border p-4", RADII[radius], className)} />
+```
+
+## API reference
+
+The definition and doc comment of cn, read from `lib/cn.ts`:
+
+<ExportReference file="lib/cn.ts" names="cn" />
+
+## Related
+
+<Cards>
+  <Card title="scales" href="/docs/utilities/scales">
+    The size, radius, tone and gap words Adire's components share, mapped to
+    their classes.
+  </Card>
+  <Card title="Style a component's parts" href="/docs/guides/style-parts">
+    Change a component's parts through their slots, for every use at once.
+  </Card>
+  <Card
+    title="Button"
+    href="/docs/base/button#style-another-element-as-a-button"
+  >
+    `getButtonClasses` returns Button's classes, merged through cn, for another
+    element.
+  </Card>
+  <Card title="Customize with overrides.css" href="/docs/theming/overrides">
+    The stylesheet for your own changes to Adire's components.
+  </Card>
+</Cards>

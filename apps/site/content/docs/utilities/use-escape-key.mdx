@@ -1,4 +1,159 @@
 ---
 title: "useEscapeKey"
-description: "Coming soon."
+description: "Calls your function when Escape is pressed, for the innermost open layer only, so one press closes one panel."
 ---
+
+## Install
+
+`useEscapeKey` ships in the `overlay-shared` item. [Popover](/docs/components/popover), [Tooltip](/docs/components/tooltip) and [Menu](/docs/components/menu) install it for you. To add it on its own, run:
+
+```bash
+npx adire add overlay-shared
+```
+
+## Usage
+
+Import the hook from the `components` folder in your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { useEscapeKey } from "@/ui/components/overlay-shared";
+```
+
+Pass whether the layer is open and the function that closes it:
+
+```tsx
+useEscapeKey(open, () => setOpen(false));
+```
+
+Every layer that calls `useEscapeKey` shares one `keydown` listener on the document. Each Escape press calls the function of the newest enabled layer only.
+
+## When to use it
+
+Use `useEscapeKey` for a layer that closes on Escape but not on a press elsewhere, such as a tooltip or a hover card. Use one of these instead, or with it:
+
+- **[useDismiss](/docs/utilities/use-dismiss)** also closes a panel on a press or focus outside it. It calls `useEscapeKey` for you, so don't call both for one panel.
+- **[useModalDialog](/docs/utilities/use-modal-dialog)** runs a modal `<dialog>`, which closes on Escape by itself.
+- **[Tooltip](/docs/components/tooltip)** is a finished hint that closes on Escape through this hook.
+
+A `keydown` listener of your own can't stand in for it: two listeners on the document both run on one press, so it would close every open layer at once.
+
+## Examples
+
+### Close a panel on Escape
+
+Pass the panel's `open` state as `enabled`. The listener is on the document, so Escape closes the panel wherever focus is on the page:
+
+```tsx preview
+import { useState } from "react";
+import { useEscapeKey } from "@/ui/components/overlay-shared";
+
+export default function CloseOnEscape() {
+  const [open, setOpen] = useState(false);
+
+  useEscapeKey(open, () => setOpen(false));
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="rounded-md border border-border px-3 py-1.5 text-text"
+      >
+        Show the dye notes
+      </button>
+      {open && (
+        <p className="w-64 rounded-lg border border-border bg-surface-raised p-4 text-sm text-text shadow-3">
+          Katherine dips each cloth three times. Press Escape to close these
+          notes.
+        </p>
+      )}
+    </div>
+  );
+}
+```
+
+### Close one layer at a time
+
+Give each layer its own `useEscapeKey`. With a panel open inside another, the first press closes the inner panel and the second closes the outer one. The layer that opened last is the newest:
+
+```tsx preview
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { useEscapeKey } from "@/ui/components/overlay-shared";
+
+function Layer({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+
+  useEscapeKey(open, () => setOpen(false));
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="rounded-md border border-border px-3 py-1.5 text-text"
+      >
+        {label}
+      </button>
+      {open && (
+        <div className="rounded-lg border border-border bg-surface-raised p-4 text-sm text-text shadow-3">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function OneLayerAtATime() {
+  return (
+    <Layer label="Open the market stall">
+      <Layer label="Open the price list">Indigo wrap, 12,000 naira</Layer>
+    </Layer>
+  );
+}
+```
+
+### Turn it off while the layer is closed
+
+Pass `open`, never `true`, as the first argument. A closed layer that stays enabled stays in the stack, and when it's the newest it takes the press that should close another layer:
+
+```tsx
+// Registered only while the tooltip shows.
+useEscapeKey(isTooltipShown, hideTooltip);
+```
+
+## Accessibility
+
+`useEscapeKey` handles these:
+
+- Each Escape press closes only the innermost open layer, so the reader backs out one step at a time.
+- It calls `preventDefault()` on the press it handles, so a [Dialog](/docs/components/dialog) or other modal `<dialog>` around the layer stays open.
+- It skips a press that cancels an input method editor (IME) composition, and a press that something inside the layer already handled with `preventDefault()`.
+- It listens on the document, so a tooltip shown on hover closes on Escape without the pointer moving, as WCAG 1.4.13 asks.
+
+Your part:
+
+- Give the layer a way to close for pointer and touch users too, such as a close button or [useDismiss](/docs/utilities/use-dismiss).
+- Put focus back where it was when the layer closes, with [useReturnFocus](/docs/utilities/use-return-focus), if the layer took focus.
+
+## API reference
+
+`useEscapeKey`, read from `overlay-shared.tsx`:
+
+<ExportReference file="components/overlay-shared.tsx" names="useEscapeKey" />
+
+## Related
+
+<Cards>
+  <Card title="useDismiss" href="/docs/utilities/use-dismiss">
+    Close a panel on a press or focus outside it, as well as on Escape.
+  </Card>
+  <Card title="Tooltip" href="/docs/components/tooltip">
+    A hint beside a control that closes on Escape through this hook.
+  </Card>
+  <Card title="useModalDialog" href="/docs/utilities/use-modal-dialog">
+    Run a modal dialog, which handles Escape by itself.
+  </Card>
+</Cards>

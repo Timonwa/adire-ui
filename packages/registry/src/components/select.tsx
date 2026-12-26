@@ -17,6 +17,7 @@ import { useMergedRefs } from "@/lib/utils/refs";
 import { FIELD_HEIGHT, PANEL, TEXT, type Size } from "@/lib/utils/scales";
 import { Spinner } from "@/ui/base/spinner";
 
+/** A value of `size`: the field's height, padding and text size together, from `xs` to `3xl`. */
 export type SelectSize = Size;
 
 /* The field ladder NativeSelect and Input use, so form rows sit flush; `pe-9` leaves
@@ -69,58 +70,79 @@ const SIZES: Record<
   },
 };
 
+/** One option in a Select's list. */
 export interface SelectOption {
+  /** The value `onValueChange` reports and a form submits. Unique within the list. */
   value: string;
+  /** What the option shows, in the list and in the field once chosen. Typing a letter matches its text. */
   label: ReactNode;
-  /** Read after the label — what choosing this one means. */
+  /** A second line under the label, saying what choosing this option means. */
   description?: ReactNode;
+  /** Keeps the option in the list but stops it being chosen; the keyboard steps over it. */
   disabled?: boolean;
-  /** Leading icon; size it in em so it tracks the option's text. */
+  /** An icon before the label in the list. Size it in `em` so it follows the text, and give it `aria-hidden`. */
   icon?: ReactNode;
 }
 
 /** Options under a heading, as `optgroup` groups them in a native select. */
 export interface SelectOptionGroup {
+  /** The group's heading, which also names the group for screen readers. */
   label: ReactNode;
+  /** The options under the heading. */
   options: SelectOption[];
 }
 
+/** The props Select takes besides its name, plus every `<button>` attribute except `value`, `defaultValue`, `onChange` and `children`. */
 export interface SelectBaseProps extends Omit<
   ComponentProps<"button">,
   "value" | "defaultValue" | "onChange" | "children" | "aria-label"
 > {
+  /** The options in the list, in order. Put an option group in the array to list its options under a heading. */
   options: readonly (SelectOption | SelectOptionGroup)[];
-  /** The chosen value, when the app keeps it; nothing chosen shows the placeholder. */
+  /** The chosen value, to control the field. Pair it with `onValueChange`. With no match, the field shows `placeholder`. */
   value?: string;
-  /** The starting value when the app doesn't keep it, and what a form reset returns to. */
+  /** The value chosen at first when you don't pass `value`, and what a form reset returns to. */
   defaultValue?: string;
+  /** Called with an option's `value` when the reader chooses it, whether or not you pass `value`. */
   onValueChange?: (value: string) => void;
-  /** Shown when nothing is chosen. */
+  /** The text the field shows while nothing is chosen. */
   placeholder?: string;
-  /** Muted helper line, wired via aria-describedby. */
+  /** A hint under the field. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** Error message — sets aria-invalid and danger styling, and reads below the description. */
+  /** An error message under the hint. It sets `aria-invalid` and the danger border on the field. */
   error?: ReactNode;
+  /** Requires a choice before the form submits, and shows an asterisk after the label. A submit with nothing chosen shows the browser's message as the error. */
   required?: boolean;
-  /** Options still arriving — the field stays focusable but won't open, and the chevron becomes a spinner. */
+  /** Shows that the options are still arriving: the chevron becomes a spinner, and the field stays focusable but won't open. */
   loading?: boolean;
+  /** Sets the field's height, padding and text size together, on the same steps as Input and NativeSelect. */
   size?: SelectSize;
-  /** Caps the list and scrolls inside it. */
+  /** The tallest the list may get, as a CSS length. A longer list scrolls inside it. */
   maxHeight?: string;
-  /** Submits the chosen value with a form under this name. */
+  /** Submits the chosen value with a form under this name, through a hidden native `<select>`. */
   name?: string;
-  /** The browser's autofill hint, as on a native select (`country`, `address-level1`). */
+  /** The browser's autofill hint, as on a native select, such as `country` or `address-level1`. */
   autoComplete?: string;
 }
 
 /**
- * Requires either a visible `label` or an explicit `aria-label`: the type refuses a
- * field with no accessible name.
+ * Select's props. Pass a visible `label` or an `aria-label`: the type refuses a field
+ * with neither, so every field has an accessible name.
  */
 export type SelectProps = SelectBaseProps &
   (
-    | { label: ReactNode; "aria-label"?: string }
-    | { label?: ReactNode; "aria-label": string }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label`. */
+        label: ReactNode;
+        /** The field's accessible name when it has no visible label, such as a select in a toolbar. */
+        "aria-label"?: string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label`. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label, such as a select in a toolbar. */
+        "aria-label": string;
+      }
   );
 
 const CHEVRON = (
@@ -132,6 +154,7 @@ const CHEVRON = (
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden="true"
+    /* The chevron at the field's end. */
     data-slot="select-icon"
     /* At the logical end so it mirrors in RTL; it turns over while the list is open. */
     className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle transition-transform duration-fast group-aria-expanded:-translate-y-1/2 group-aria-expanded:rotate-180"
@@ -454,6 +477,7 @@ export function Select({
         id={`${panelId}-${index}`}
         data-index={index}
         role="option"
+        /* One option in the list. */
         data-slot="select-option"
         aria-selected={isSelected}
         aria-disabled={item.disabled || undefined}
@@ -480,11 +504,16 @@ export function Select({
       >
         {item.icon}
         <span className="flex min-w-0 flex-col">
-          <span data-slot="select-option-label" className="truncate">
+          <span
+            /* The option's label. */
+            data-slot="select-option-label"
+            className="truncate"
+          >
             {item.label}
           </span>
           {item.description && (
             <span
+              /* The option's second line, from its `description`. */
               data-slot="select-option-description"
               className="truncate text-muted text-xs"
             >
@@ -493,6 +522,7 @@ export function Select({
           )}
         </span>
         <span
+          /* The box at the option's end that holds the check for the chosen option. */
           data-slot="select-option-indicator"
           className="ms-auto ps-2 text-accent-text"
         >
@@ -541,6 +571,7 @@ export function Select({
       <button
         ref={mergedTriggerRef}
         type="button"
+        /* The field, a button with the combobox role. */
         data-slot="select"
         id={triggerId}
         role="combobox"
@@ -589,6 +620,7 @@ export function Select({
         {...props}
       >
         <span
+          /* The chosen option's label, or the placeholder. */
           data-slot="select-value"
           className={cn("truncate", !selected && "text-muted")}
         >
@@ -607,6 +639,7 @@ export function Select({
         ref={panelRef}
         popover="manual"
         id={panelId}
+        /* The list of options, in the top layer. */
         data-slot="select-list"
         role="listbox"
         /* Named only while shown: the label then names nothing but a disabled field,
@@ -630,10 +663,12 @@ export function Select({
               key={groupId}
               role="group"
               aria-labelledby={groupId}
+              /* A group of options under one heading. */
               data-slot="select-group"
             >
               <div
                 id={groupId}
+                /* The group's heading, which names it. */
                 data-slot="select-group-label"
                 className={cn("font-medium text-muted text-xs", sizes.option)}
               >
@@ -655,6 +690,7 @@ export function Select({
       {label && (
         <span
           id={labelId}
+          /* The visible label above the field. */
           data-slot="select-label"
           /* Not a <label>: a label element would click the hidden native select. The
 					   field is named through aria-labelledby instead, and a click here focuses it. */
@@ -673,6 +709,7 @@ export function Select({
       {field}
       {description && (
         <span
+          /* The hint under the field. */
           data-slot="select-description"
           id={descriptionId}
           className={cn("mt-1.5 block text-muted", sizes.helper)}
@@ -682,6 +719,7 @@ export function Select({
       )}
       {shownError && (
         <span
+          /* The error message under the hint. */
           data-slot="select-error"
           id={errorId}
           /* An error that appears after submit must announce itself. */

@@ -1,4 +1,114 @@
 ---
 title: "Registry"
-description: "Coming soon."
+description: "Where the CLI reads Adire's components from, the order it picks an address in and how to install from a local build."
 ---
+
+The registry is the set of JSON files the CLI installs components from. By default, the CLI reads it from Adire's newest release on GitHub, and `--registry` or `ADIRE_REGISTRY` point it somewhere else.
+
+## Adire's releases
+
+Each release of Adire is a tag named `adire-ui@<version>` in Adire's GitHub repository. Unless you give it another registry, the CLI looks up the newest tag through GitHub's API, once per run. It reads the registry at that tag:
+
+```text
+https://raw.githubusercontent.com/Timonwa/adire-ui/adire-ui@<version>/packages/registry/r
+```
+
+The CLI skips prerelease tags. A change to Adire reaches your app only once it's in a release.
+
+The registry records its version, and [adire.json](/docs/cli/adire-json) records it beside each item you install. [`update`](/docs/cli/add#update-installed-items) reads the release you installed from that tag, to merge Adire's changes into the files you've edited.
+
+## The order the CLI picks a registry in
+
+Every command that reads the registry picks one in this order, and uses the first it finds:
+
+1. `--registry`, given to the command.
+2. The `ADIRE_REGISTRY` environment variable.
+3. The `registry` field in `adire.json`.
+4. Adire's newest release.
+
+[`check`](/docs/cli/check), `tokens` and [`build`](/docs/cli/build) read only local files, so they don't use a registry.
+
+## Give the CLI another registry
+
+`--registry` and `ADIRE_REGISTRY` take a URL or a folder. A value that starts with `http://` or `https://` is a URL. Anything else is a folder, read from the folder you run the command in.
+
+Pass `--registry` to read another registry for one command:
+
+```bash
+npx adire add button --registry http://127.0.0.1:8765/r
+```
+
+Set `ADIRE_REGISTRY` to read it for every command in your shell session. In bash or zsh:
+
+```bash
+export ADIRE_REGISTRY=http://127.0.0.1:8765/r
+```
+
+Given to [`init`](/docs/cli/init), either one is saved in `adire.json` as `registry`, and every later command reads it. A folder is saved as an absolute path on your computer, so delete the field before you commit `adire.json` if others clone the app. [The saved registry](/docs/cli/adire-json#the-saved-registry) covers it. Given to any other command, `--registry` applies to that run only.
+
+## What a registry holds
+
+A registry is a folder of JSON files, served over HTTP or read from disk:
+
+- `registry.json`: the index, with the registry's `version` and every item's title, description and files.
+- `<item>.json`: one file per item, with the content of each file it installs, the npm packages it needs and the items it depends on.
+- `docs/<item>.json`: each component's props, examples and tested behavior, which the [MCP server](/docs/cli/mcp) reads. A registry can leave these out.
+
+The CLI reads every item from the same registry, including the items an item depends on. [`build`](/docs/cli/build) writes these files from a manifest, for a fork of Adire's registry.
+
+## Test with a local registry
+
+To try a change to Adire's components in an app before it's released, serve your own build of the registry. In your clone of Adire's repository:
+
+1. Build the CLI and the registry:
+
+   ```bash
+   pnpm build
+   ```
+
+2. Serve the registry, and leave it running. It serves `packages/registry/r` at `http://127.0.0.1:8765/r`:
+
+   ```bash
+   pnpm serve:registry
+   ```
+
+3. In your app's folder, in another terminal, run the CLI with `--registry`:
+
+   ```bash
+   npx adire add button --registry http://127.0.0.1:8765/r
+   ```
+
+To skip the server, pass the folder instead, such as `--registry <path-to-adire-ui>/packages/registry/r`. Replace `<path-to-adire-ui>` with the path to your clone.
+
+`update` can't merge into your edited files from a local registry, because it reads the release you installed only from GitHub. It keeps your edited files and lists them under `Keep`.
+
+## Errors and fixes
+
+These are the messages the CLI stops with when it can't read a registry, and what to do about each:
+
+| Message                                                                                   | Fix                                                                                                          |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `Couldn't find Adire's latest release: GitHub's rate limit for this network was reached.` | Wait for the limit to reset, or pass `--registry` with a copy of the registry.                               |
+| `Couldn't find Adire's latest release: GitHub answered <status>.`                         | Try again later, or pass `--registry` with a copy of the registry.                                           |
+| `Couldn't reach GitHub to find Adire's latest release.`                                   | Check your network connection, or pass `--registry` with a local copy of the registry.                       |
+| `Couldn't reach <address>/registry.json.`                                                 | Check the address, and that the server is running.                                                           |
+| `Not found: <address>/registry.json`                                                      | Point at the folder that holds `registry.json`, such as `packages/registry/r`, not the repository or a file. |
+| `Not found: <address>/<item>.json`                                                        | Check the item's name. When the registry is a fork, add the item, or the items it depends on, to it.         |
+| `<address> answered <status>.`                                                            | Check the address, and that the server allows the request.                                                   |
+| `<address>/registry.json isn't an Adire registry.`                                        | Point at a registry `build` wrote, whose `registry.json` lists `items`.                                      |
+
+An address the CLI reads from `ADIRE_REGISTRY` or `adire.json` fails the same way. When a command fails on an address you didn't pass, check both.
+
+## Related
+
+<Cards>
+  <Card title="adire.json" href="/docs/cli/adire-json">
+    The file where the CLI saves the registry you gave `init`.
+  </Card>
+  <Card title="build" href="/docs/cli/build">
+    Build registry files from a manifest, for a fork of Adire's registry.
+  </Card>
+  <Card title="CLI" href="/docs/cli">
+    Run the CLI, its shared options and the environment variables it reads.
+  </Card>
+</Cards>

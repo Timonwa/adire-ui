@@ -46,37 +46,45 @@ const meta = {
   argTypes: {
     label: {
       control: "text",
-      description: "Visible label; omit + aria-label for bare fields",
+      description:
+        "The visible label above the frame, which names the input; pass `aria-label` instead for a field without one",
     },
     description: {
       control: "text",
-      description: "Muted helper line under the frame",
+      description:
+        "A hint under the frame, read with both controls through `aria-describedby`",
     },
     error: {
       control: "text",
-      description: "Error message — aria-invalid + danger styling",
+      description:
+        "An error message under the hint; sets `aria-invalid` on both controls and the danger border on the frame",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Height (Input's ladder)",
+      description: "The frame's height and the text size, on Input's steps",
     },
     selectOptions: {
       control: "object",
-      description: "Options of the flanking select",
+      description: "The select's options, in order",
     },
-    selectValue: { control: "text", description: "Controlled select value" },
+    selectValue: {
+      control: "text",
+      description:
+        "The select's chosen value, to control it; pair it with `onSelectChange`",
+    },
     selectDefaultValue: {
       control: "text",
-      description: "Uncontrolled select value",
+      description:
+        "The select's value at first without `selectValue`; defaults to the first enabled option",
     },
     onSelectChange: {
       control: false,
-      description: "Receives the new select value",
+      description: "Called with an option's `value` when the reader chooses it",
     },
     selectLabel: {
       control: "text",
-      description: "Accessible name of the select",
+      description: 'The select\'s accessible name, such as "Currency"',
     },
     selectName: {
       control: "text",
@@ -84,16 +92,29 @@ const meta = {
     },
     selectPlaceholder: {
       control: "text",
-      description: "Disabled empty first option",
+      description:
+        "The text the select shows while nothing is chosen; it stops the select starting on its first option",
     },
     selectPosition: {
       control: "select",
       options: ["start", "end"],
-      description: "Which end the select sits at (logical, flips in RTL)",
+      description:
+        "The end of the frame the select sits at; logical, so it swaps sides in right-to-left",
     },
-    loading: { control: "boolean", description: "Select waits with a spinner" },
-    required: { control: "boolean" },
-    disabled: { control: "boolean" },
+    loading: {
+      control: "boolean",
+      description:
+        "The select's options are still arriving: it shows a spinner and won't open",
+    },
+    required: {
+      control: "boolean",
+      description:
+        "Requires a value in the input before the form submits, and shows an asterisk after the label",
+    },
+    disabled: {
+      control: "boolean",
+      description: "Disables the input and the select together",
+    },
   },
 } satisfies Meta<typeof InputSelect>;
 
@@ -113,7 +134,7 @@ export const Default: Story = {
   },
 };
 
-/** The select at the reading start — a phone number's dial code. */
+/** The select at the reading start, for a phone number's dial code. */
 export const SelectAtStart: Story = {
   args: {
     label: "Phone number",
@@ -240,7 +261,7 @@ function ControlledPrice() {
   );
 }
 
-/** Both halves controlled and read back as one value — the usual form wiring. */
+/** Both halves controlled and read back as one value, the usual form wiring. */
 export const Controlled: Story = {
   render: () => <ControlledPrice />,
   play: async ({ canvasElement }) => {
@@ -274,7 +295,7 @@ export const SubmitsBothWithAForm: Story = {
   },
 };
 
-/** Bare frame — no visible label, the input named via aria-label. */
+/** A bare frame with no visible label, the input named by `aria-label`. */
 export const NamedByAriaLabel: Story = {
   args: { label: undefined, "aria-label": "Amount" },
   play: async ({ canvasElement }) => {
@@ -290,7 +311,7 @@ export const NamedByAriaLabel: Story = {
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
-/** Tab reaches the input, then the select — two stops, in reading order. */
+/** Tab reaches the input, then the select: two stops, in reading order. */
 export const KeyboardReachesBoth: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

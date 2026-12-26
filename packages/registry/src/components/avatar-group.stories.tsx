@@ -35,20 +35,31 @@ const meta = {
     tone: "auto",
   },
   argTypes: {
-    people: { control: "object" },
-    label: { control: "text", description: "Accessible name for the list" },
+    people: {
+      control: "object",
+      description:
+        "The people to show, in order, each with a `name` and an optional `src` and `alt`",
+    },
+    label: {
+      control: "text",
+      description: 'The list\'s accessible name, such as "Attendees"',
+    },
     maxVisible: {
       control: "number",
-      description: "Faces shown; anyone past this becomes the count",
+      description:
+        "How many faces to show. Anyone past it is counted in a circle after the last face",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Face diameter; the overlap follows it",
+      description:
+        "Each face's diameter, the count's size and the overlap together",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
+      description:
+        "The corners of each face and the count, from `none` to `full`",
     },
     tone: {
       control: "select",
@@ -62,12 +73,17 @@ const meta = {
         "danger",
         "info",
       ],
-      description: "Initials color; auto derives it from the name",
+      description: "The color behind initials. `auto` picks one from each name",
     },
-    remainingLabel: { control: false },
+    remainingLabel: {
+      control: false,
+      description:
+        'Returns the words a screen reader hears for the count, in place of the visible "+3"',
+    },
     ringClassName: {
       control: "text",
-      description: "Ring color — match the surface the group sits on",
+      description:
+        "The ring color around each face. Match it to the surface the group sits on",
     },
   },
   parameters: { layout: "padded" },
@@ -111,8 +127,8 @@ export const SinglePerson: Story = {
 };
 
 /**
- * On a card the ring has to match that surface, not the page — otherwise the
- * cut-out is a visible halo in the wrong color.
+ * On a card the ring has to match that surface, not the page. Otherwise the cut-out is
+ * a visible halo in the wrong color.
  */
 export const OnACard: Story = {
   args: { ringClassName: "ring-card-bg" },
@@ -190,7 +206,7 @@ export const Tones: Story = {
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
-/** Every visible name is announced — the overlap is decoration, not a cost. */
+/** Every visible name is announced: the overlap is decoration, not a cost. */
 export const NamesAreAnnounced: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

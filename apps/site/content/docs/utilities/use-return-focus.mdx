@@ -1,4 +1,148 @@
 ---
 title: "useReturnFocus"
-description: "Coming soon."
+description: "Puts focus back on the control that opened a non-modal panel when it closes, unless the reader has already moved focus elsewhere."
 ---
+
+## Install
+
+`useReturnFocus` ships in the `overlay-shared` item. [Popover](/docs/components/popover) and [Menu](/docs/components/menu) install it for you. To add it on its own, run:
+
+```bash
+npx adire add overlay-shared
+```
+
+## Usage
+
+Import the hook from the `components` folder in your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { useReturnFocus } from "@/ui/components/overlay-shared";
+```
+
+Pass the panel's `open` state and a ref to the panel:
+
+```tsx
+useReturnFocus(open, { containerRef: panelRef });
+```
+
+When `open` turns true, the hook records the element that has focus, before anything inside the panel takes it. When `open` turns false, it focuses that element again if focus was lost: left on the page `<body>` or inside the panel. It skips an element that's no longer in the page.
+
+## When to use it
+
+Use `useReturnFocus` for a non-modal panel that takes focus while it's open, such as a filter panel or a list of options. Use one of these instead, or with it:
+
+- **[useModalDialog](/docs/utilities/use-modal-dialog)** returns focus for a modal `<dialog>` by itself.
+- **[`keepFocusNearby`](/docs/utilities/refs)** moves focus to a neighbor when the focused element is removed, such as an alert's close button.
+- **[useDismiss](/docs/utilities/use-dismiss)** closes the panel on a press or focus outside it, or on Escape.
+
+A panel that never takes focus, such as a tooltip, doesn't need it: focus never leaves the control.
+
+## Examples
+
+### Return focus when the panel closes
+
+The **Done** button closes the panel and removes it from the page, which drops focus to the page `<body>`. The hook puts focus back on **Edit the label**, so a keyboard user carries on from the control they started on:
+
+```tsx preview
+import { useId, useRef, useState } from "react";
+import { useReturnFocus } from "@/ui/components/overlay-shared";
+
+export default function ReturnFocus() {
+  const panelId = useId();
+  const [open, setOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useReturnFocus(open, { containerRef: panelRef });
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen(!open)}
+        className="rounded-md border border-border px-3 py-1.5 text-text"
+      >
+        Edit the label
+      </button>
+      {open && (
+        <div
+          ref={panelRef}
+          id={panelId}
+          className="flex w-64 flex-col gap-3 rounded-lg border border-border bg-surface-raised p-4 text-sm text-text shadow-3"
+        >
+          <label className="flex flex-col gap-1">
+            Pattern name
+            <input
+              defaultValue="Olokun"
+              className="rounded-md border border-border px-2 py-1"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="self-end rounded-md border border-border px-3 py-1.5"
+          >
+            Done
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+```
+
+### Count focus left inside the panel as lost
+
+`containerRef` names the panel. When the panel closes while focus is still inside it, as it is after Escape, that focus counts as lost and goes back to the opener. Without `containerRef`, only focus on the page `<body>` counts:
+
+```tsx
+useReturnFocus(open, { containerRef: panelRef });
+```
+
+### Leave focus where the reader moved it
+
+Pair it with [useDismiss](/docs/utilities/use-dismiss). When the reader closes the panel by pressing another control or tabbing to it, focus ends on that control. Escape leaves focus inside the panel, so focus goes back to the trigger:
+
+```tsx
+useDismiss(open, () => setOpen(false), [triggerRef, panelRef]);
+useReturnFocus(open, { containerRef: panelRef });
+```
+
+## Accessibility
+
+`useReturnFocus` handles these:
+
+- It returns focus to the control that opened the panel, so a keyboard or screen reader user isn't sent back to the top of the page.
+- It records the opener before the panel renders, so a field inside the panel with `autoFocus` doesn't take its place.
+- It leaves focus alone when the reader has moved it, so closing a panel never pulls them back from where they went.
+
+Your part:
+
+- Move focus into the panel when it opens, if it holds controls.
+- Open the panel from a native `<button>`, so the button can take focus back.
+- Close the panel on Escape, with [useDismiss](/docs/utilities/use-dismiss) or [useEscapeKey](/docs/utilities/use-escape-key).
+
+## API reference
+
+`useReturnFocus` and the type of its options, read from `overlay-shared.tsx`:
+
+<ExportReference
+  file="components/overlay-shared.tsx"
+  names="useReturnFocus, ReturnFocusOptions"
+/>
+
+## Related
+
+<Cards>
+  <Card title="useDismiss" href="/docs/utilities/use-dismiss">
+    Close the panel on a press or focus outside it, or on Escape.
+  </Card>
+  <Card title="refs" href="/docs/utilities/refs">
+    Merge refs, and move focus to a neighbor when the focused element is
+    removed.
+  </Card>
+  <Card title="Popover" href="/docs/components/popover">
+    A finished panel that moves focus in when it opens and back when it closes.
+  </Card>
+</Cards>

@@ -3,34 +3,37 @@
   "components": [
     {
       "name": "Menu",
-      "description": "A list of actions, anchored to what opened it. Implements the ARIA menu pattern: focus moves onto each item as you arrow through it. Use `Select` instead to choose a value — that pattern keeps focus on the trigger and reports a selection, where this one runs an action and closes. Arrow keys move, Home and End jump, typing jumps to a label, Enter and Space run the item, Escape closes and hands focus back, and Tab closes rather than walking into the page behind an open menu. Disabled items take focus but don't run, so a reader moving through the menu learns the action exists. A `groupLabel` heads its items as a named group; arrows and typing pass over it.",
+      "description": "A list of actions, anchored to what opened it. Implements the ARIA menu pattern: focus moves onto each item as you arrow through it. Use `Select` instead to choose a value: that pattern keeps focus on the trigger and reports a selection, where this one runs an action and closes. Arrow keys move, Home and End jump, typing jumps to a label, Enter and Space run the item, Escape closes and hands focus back, and Tab closes rather than walking into the page behind an open menu. Disabled items take focus but don't run, so a reader moving through the menu learns the action exists. A `groupLabel` heads its items as a named group; arrows and typing pass over it.",
       "props": [
         {
           "name": "trigger",
           "type": "ReactNode",
           "required": true,
-          "description": "The control that opens it, rendered as given and wired for you."
+          "description": "The control that opens the menu, such as a Button, wired with `aria-haspopup`, `aria-expanded` and a click that toggles"
         },
         {
           "name": "actions",
           "type": "MenuAction[]",
-          "required": true
+          "required": true,
+          "description": "The items, in order: each an action to run with `onSelect` or a page to open with `href`"
         },
         {
           "name": "open",
           "type": "boolean",
-          "required": true
+          "required": true,
+          "description": "Whether the menu is open, kept in your state"
         },
         {
           "name": "onOpenChange",
           "type": "(open: boolean) => void",
-          "required": true
+          "required": true,
+          "description": "Called with the new open state on a trigger click, or `false` when an item runs or the menu is dismissed"
         },
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Names the set of actions"
+          "description": "The menu's accessible name: what this set of actions is for"
         },
         {
           "name": "side",
@@ -42,7 +45,8 @@
             "bottom"
           ],
           "required": false,
-          "default": "\"bottom\""
+          "default": "\"bottom\"",
+          "description": "The edge of the trigger the menu opens from; it flips when there's no room"
         },
         {
           "name": "align",
@@ -53,7 +57,8 @@
             "end"
           ],
           "required": false,
-          "default": "\"start\""
+          "default": "\"start\"",
+          "description": "Where the menu sits along that edge"
         },
         {
           "name": "size",
@@ -68,7 +73,8 @@
             "3xl"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "The items' padding, the text size and the panel's width together"
         },
         {
           "name": "radius",
@@ -81,12 +87,14 @@
             "none"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "The panel's corners"
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the menu panel, merged after Menu's own."
         }
       ],
       "passesThrough": []
@@ -96,7 +104,7 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Actions, not choices — focus moves onto the items, which is what separates a menu from a select.",
+      "description": "Actions, not choices: focus moves onto the items, which is what separates a menu from a select.",
       "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\", { name: \"Palette actions\" });\n    await expect(within(menu).getAllByRole(\"menuitem\")).toHaveLength(4);\n  },\n}"
     },
     {
@@ -156,7 +164,7 @@
     {
       "name": "Radii",
       "kind": "example",
-      "description": "The rounding the panel accepts — a menu is a small surface, so it stops short of round.",
+      "description": "The rounding the panel accepts. A menu is a small surface, so it stops short of round.",
       "code": "{\n  render: function Render(args) {\n    const [openRadius, setOpenRadius] = useState<\n      (typeof MENU_RADII)[number] | null\n    >(null);\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n        {MENU_RADII.map((radius) => (\n          <Menu\n            {...args}\n            key={radius}\n            radius={radius}\n            label={`Actions at ${radius}`}\n            open={openRadius === radius}\n            onOpenChange={(next) => setOpenRadius(next ? radius : null)}\n            trigger={\n              <Button variant=\"outline\" tone=\"neutral\">\n                {radius}\n              </Button>\n            }\n          />\n        ))}\n      </div>\n    );\n  },\n}"
     },
     {

@@ -1,4 +1,425 @@
 ---
 title: "Alert"
-description: "Coming soon."
+description: "Shows a message about the content beside it, such as a saved form or a failed payment, with a tone, an icon, actions and a close button."
 ---
+
+```tsx preview
+import { Alert } from "@/ui/components/alert";
+
+export default function PatternSaved() {
+  return (
+    <div className="w-full">
+      <Alert>The pattern was saved to your catalog.</Alert>
+    </div>
+  );
+}
+```
+
+## Install
+
+<Install item="alert" />
+
+## Usage
+
+Import Alert from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { Alert } from "@/ui/components/alert";
+```
+
+Pass the message as `children`, a `tone` that matches it and, when it helps, a `title`:
+
+```tsx
+<Alert tone="success" title="Pattern saved">
+  Ada's indigo pattern is in the catalog.
+</Alert>
+```
+
+Alert renders a `<div>` with the icon, the words and an optional close button in a row. It defaults to the `info` tone and the `soft` variant. Screen readers don't announce it unless you set `live` or the tone is `danger`. [Announce an alert when it appears](#announce-an-alert-when-it-appears) covers when to set it.
+
+## When to use it
+
+Use Alert for a message about the content around it, such as a form that saved or a payment that failed. It stays until the reader or your code removes it. For anything else, use one of these:
+
+- **[Toast](/docs/components/toast)** reports the result of an action in a corner of the screen and leaves on its own.
+- **[AnnouncementBanner](/docs/components/announcement-banner)** carries news about the whole site in a bar at the top of the page.
+- **[ErrorState](/docs/components/error-state)** takes the place of content that failed to load, with a retry button.
+- **[EmptyState](/docs/components/empty-state)** takes the place of a list or region with nothing in it.
+
+## Examples
+
+### Add a title
+
+`title` adds a bold line above the message. Put the outcome in the title and what to do about it in `children`:
+
+```tsx preview
+import { Alert } from "@/ui/components/alert";
+
+export default function WithTitle() {
+  return (
+    <div className="w-full">
+      <Alert tone="warning" title="Indigo batch delayed">
+        The dyers need two more days for the second dip. Orders ship on Monday.
+      </Alert>
+    </div>
+  );
+}
+```
+
+### Make the title a heading
+
+`headingLevel` renders the title as a heading from `<h2>` to `<h6>`, so it joins the outline screen reader users move through. Without it, the title is a paragraph. Leave it unset for most alerts, since a message isn't a section of the page. Set it for an alert that heads a part of the page, such as a notice at the top of a settings page.
+
+```tsx preview
+import { Alert } from "@/ui/components/alert";
+
+export default function TitleAsHeading() {
+  return (
+    <div className="w-full">
+      <Alert tone="warning" title="The market closes early" headingLevel={3}>
+        Stalls close at noon on Friday for the festival.
+      </Alert>
+    </div>
+  );
+}
+```
+
+### Choose a tone
+
+`tone` picks the color family, from `primary` to `info`, and defaults to `info`. `success`, `warning`, `danger` and `info` each bring their own icon, so the status doesn't rest on color alone. `primary`, `secondary` and `neutral` have no icon. A `danger` alert scrolls itself into view when it appears, so the one here sets `reveal={false}` to stay where it is on this page.
+
+```tsx preview
+import { Alert } from "@/ui/components/alert";
+
+export default function Tones() {
+  return (
+    <div className="grid w-full gap-3">
+      <Alert tone="primary">Primary</Alert>
+      <Alert tone="secondary">Secondary</Alert>
+      <Alert tone="neutral">Neutral</Alert>
+      <Alert tone="success">Success</Alert>
+      <Alert tone="warning">Warning</Alert>
+      <Alert tone="danger" reveal={false}>
+        Danger
+      </Alert>
+      <Alert tone="info">Info</Alert>
+    </div>
+  );
+}
+```
+
+### Choose a variant
+
+`variant` sets how strongly the alert is painted: `soft`, the default, tints it, `solid` fills it with the tone and `outline` draws a border. In `soft` and `outline`, the status tones color the text. `primary`, `secondary` and `neutral` keep your theme's text color, so a long message stays readable.
+
+```tsx preview
+import { Alert } from "@/ui/components/alert";
+
+export default function Variants() {
+  return (
+    <div className="grid w-full gap-3">
+      <Alert variant="solid">Solid</Alert>
+      <Alert variant="soft">Soft</Alert>
+      <Alert variant="outline">Outline</Alert>
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the padding, gaps, text and icon size together, from `xs` to `3xl`. It defaults to `md`. Match the size of what the alert sits in.
+
+```tsx preview
+import { Alert } from "@/ui/components/alert";
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full gap-3">
+      <Alert size="xs">xs</Alert>
+      <Alert size="sm">sm</Alert>
+      <Alert size="md">md</Alert>
+      <Alert size="lg">lg</Alert>
+      <Alert size="xl">xl</Alert>
+      <Alert size="2xl">2xl</Alert>
+      <Alert size="3xl">3xl</Alert>
+    </div>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets the corners, from `none` to `full`, and defaults to `lg`. Use `none` for an alert that sits flush inside a card or a table. Every step from `xs` to `3xl` is worked out from the `--radius` your [style](/docs/theming/styles) sets.
+
+```tsx preview
+import { Alert } from "@/ui/components/alert";
+
+export default function Radii() {
+  return (
+    <div className="grid w-full gap-3">
+      <Alert radius="none">none</Alert>
+      <Alert radius="xs">xs</Alert>
+      <Alert radius="sm">sm</Alert>
+      <Alert radius="md">md</Alert>
+      <Alert radius="lg">lg</Alert>
+      <Alert radius="xl">xl</Alert>
+      <Alert radius="2xl">2xl</Alert>
+      <Alert radius="3xl">3xl</Alert>
+      <Alert radius="full">full</Alert>
+    </div>
+  );
+}
+```
+
+### Change the icon
+
+`icon` replaces the tone's icon with your own, and `icon={false}` removes it. Alert hides the icon from screen readers and sizes the box around it to match `size`, so give your icon `size-full` to fill that box. This example uses `lucide-react`, and any icon that renders an `svg` works the same way.
+
+```tsx preview
+import { Sparkles } from "lucide-react";
+import { Alert } from "@/ui/components/alert";
+
+export default function Icons() {
+  return (
+    <div className="grid w-full gap-3">
+      <Alert tone="primary" icon={<Sparkles className="size-full" />}>
+        Grace Hopper joined your dye works.
+      </Alert>
+      <Alert tone="success" icon={false}>
+        Saved.
+      </Alert>
+    </div>
+  );
+}
+```
+
+### Add actions
+
+`actions` puts buttons or links under the message. A [Button](/docs/base/button) there takes the alert's tone unless you set its own `tone`, so the actions match the alert without repeating it:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Alert } from "@/ui/components/alert";
+
+export default function Actions() {
+  return (
+    <div className="w-full">
+      <Alert
+        tone="warning"
+        title="Your stall is almost full"
+        actions={
+          <>
+            <Button size="sm">Add more space</Button>
+            <Button size="sm" variant="ghost">
+              Manage patterns
+            </Button>
+          </>
+        }
+      >
+        You've listed 18 of your 20 patterns.
+      </Alert>
+    </div>
+  );
+}
+```
+
+### Let the reader close it
+
+`onClose` adds a close button at the end of the row and runs when it's pressed. Alert doesn't remove itself, so keep whether it shows in your state and change it in `onClose`. When the alert goes while its close button has focus, focus moves to the next control after it, or the one before. `closeLabel` names the button for screen readers and defaults to "Close".
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Alert } from "@/ui/components/alert";
+
+export default function Dismissible() {
+  const [isOpen, setIsOpen] = useState(true);
+
+  return (
+    <div className="grid w-full justify-items-start gap-3">
+      {isOpen ? (
+        <Alert tone="info" onClose={() => setIsOpen(false)} className="w-full">
+          New swatches arrive at the Abeokuta market every Tuesday.
+        </Alert>
+      ) : (
+        <Button variant="outline" onClick={() => setIsOpen(true)}>
+          Show the message again
+        </Button>
+      )}
+    </div>
+  );
+}
+```
+
+Leave `onClose` off an alert the reader has to act on, so they can't close it before they do.
+
+### Announce an alert when it appears
+
+`live` sets how a screen reader announces an alert that appears after the page loads: `polite` waits for a pause, `assertive` interrupts, and `off` doesn't announce it. It defaults to `off`, which suits an alert already on the page at load. Use `polite` for the result of an action, such as a save:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Alert } from "@/ui/components/alert";
+
+export default function Announced() {
+  const [isSaved, setIsSaved] = useState(false);
+
+  return (
+    <div className="grid w-full justify-items-start gap-3">
+      <Button onClick={() => setIsSaved(true)}>Save the pattern</Button>
+      {isSaved && (
+        <Alert live="polite" tone="success" className="w-full">
+          The pattern was saved.
+        </Alert>
+      )}
+    </div>
+  );
+}
+```
+
+A `danger` alert defaults to `assertive` and scrolls itself into view when it appears, so an error below the fold is seen and heard. `reveal={false}` stops the scrolling, and the alert is then announced only if you set `live`. `reveal` also scrolls an alert of any other tone into view.
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the icon sits at the right of the words and the close button at the left. This example uses an Arabic title and message ("The pattern was saved" and "It shows in the market tomorrow."). `lang="ar"` makes screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
+
+```tsx preview
+import { useState } from "react";
+import { Alert } from "@/ui/components/alert";
+
+export default function RightToLeft() {
+  const [isOpen, setIsOpen] = useState(true);
+
+  return (
+    <div dir="rtl" lang="ar" className="w-full">
+      {isOpen && (
+        <Alert
+          tone="success"
+          title="تم حفظ النقش"
+          closeLabel="إغلاق"
+          onClose={() => setIsOpen(false)}
+        >
+          سيظهر في السوق غدًا.
+        </Alert>
+      )}
+    </div>
+  );
+}
+
+export function English() {
+  const [isOpen, setIsOpen] = useState(true);
+
+  return (
+    <div className="w-full">
+      {isOpen && (
+        <Alert
+          tone="success"
+          title="The pattern was saved"
+          closeLabel="Close"
+          onClose={() => setIsOpen(false)}
+        >
+          It shows in the market tomorrow.
+        </Alert>
+      )}
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Alert handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The `success`, `warning`, `danger` and `info` tones show an icon as well as a color. The icon is hidden from screen readers, so the words carry the message.
+- With `live`, the alert is a `status` region (`polite`) or an `alert` region (`assertive`). Its title and message arrive a moment after the region does, so screen readers announce them.
+- `live` defaults to `off`, so an alert on the page at load isn't announced as if it had appeared.
+- A `danger` alert scrolls into view and is announced assertively, unless you set `reveal={false}`.
+- When the alert is removed while focus is inside it, focus moves to the next control after it, or the one before. It doesn't fall to the top of the page.
+- Links in the message take the alert's text color, so they meet its contrast.
+- In forced colors mode, the alert keeps a border, since the mode removes its background.
+
+Your part:
+
+- Write words that say the status, such as "Payment failed", so the message doesn't rest on color.
+- Set `live` to `polite` for an alert that appears after an action, and leave it `off` for one on the page at load.
+- Set `headingLevel` only when the alert heads a part of the page.
+- Leave `onClose` off an alert the reader has to act on.
+- When a page shows several alerts with a close button, give each a `closeLabel` that names it, such as "Close the delivery notice".
+
+### Keyboard
+
+Alert takes no keys of its own. These keys work on its close button and the controls in `actions`:
+
+| Key              | What it does                                                        |
+| ---------------- | ------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to each control in `actions`, then to the close button. |
+| <kbd>Enter</kbd> | Presses the focused button, or follows the focused link.            |
+| <kbd>Space</kbd> | Presses the focused button.                                         |
+
+## Styling
+
+`className` adds your classes after Alert's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `shadow-2` lifts the alert off the page and `max-w-prose` caps its width:
+
+```tsx
+<Alert className="max-w-prose shadow-2" tone="info">
+  New swatches arrive every Tuesday.
+</Alert>
+```
+
+To change every alert, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to space out the title's letters:
+
+```css
+[data-slot="alert-title"] {
+  letter-spacing: 0.01em;
+}
+```
+
+Alert is your own file in `ui/components/alert.tsx`, so you can also edit it directly. To change Alert for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="alert" />
+
+### Slots
+
+<SlotsTable item="alert" />
+
+### Tokens
+
+Alert reads these tokens from your [theme](/docs/theming/themes). The color rows show the `info` tone; the other tones read their own roles, such as `--danger`, `--on-danger`, `--danger-soft` and `--danger-text`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                                                                     |
+| ----------------------------- | -------------------------------------------------------------------------------------------- |
+| `--info-soft`                 | The `soft` fill                                                                              |
+| `--info`                      | The `solid` fill and the `outline` border                                                    |
+| `--on-info`                   | The text on the `solid` fill                                                                 |
+| `--info-text`                 | The text of the `soft` and `outline` variants                                                |
+| `--text`                      | The text of a `primary`, `secondary` or `neutral` alert in the `soft` and `outline` variants |
+| `--radius`                    | The corners at every `radius` step from `xs` to `3xl`                                        |
+| `--type-root`, `--type-ratio` | The text size at each `size`                                                                 |
+| `--density`                   | The padding and gaps at each `size`                                                          |
+
+### Types and exports
+
+<TypesAndExports item="alert" />
+
+## Related
+
+<Cards>
+  <Card title="Toast" href="/docs/components/toast">
+    A short message in a corner of the screen that leaves on its own.
+  </Card>
+  <Card title="AnnouncementBanner" href="/docs/components/announcement-banner">
+    A bar at the top of the page for news about the whole site.
+  </Card>
+  <Card title="ErrorState" href="/docs/components/error-state">
+    A panel in place of content that failed to load, with a retry button.
+  </Card>
+  <Card title="Button" href="/docs/base/button">
+    The button to put in an alert's actions, which takes the alert's tone.
+  </Card>
+</Cards>

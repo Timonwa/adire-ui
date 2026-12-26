@@ -1,4 +1,270 @@
 ---
 title: "useModalDialog"
-description: "Coming soon."
+description: "Opens a native dialog as a modal from a React open value, reports the closes the dialog makes itself and returns focus when it closes."
 ---
+
+## Install
+
+`useModalDialog` ships in the `modal-shared` item. [Dialog](/docs/components/dialog), [Modal](/docs/components/modal) and [Drawer](/docs/components/drawer) install it for you. To add it on its own, run:
+
+```bash
+npx adire add modal-shared
+```
+
+The item also installs [IconButton](/docs/base/icon-button), [`cn`](/docs/utilities/cn), [`refs`](/docs/utilities/refs) and [`scales`](/docs/utilities/scales), which the panel in the same file uses.
+
+## Usage
+
+Import the hook from the `components` folder in your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { useModalDialog } from "@/ui/components/modal-shared";
+```
+
+Pass a ref to a `<dialog>`, its `open` state and a function that sets `open` to false:
+
+```tsx
+useModalDialog(dialogRef, open, () => setOpen(false));
+```
+
+When `open` turns true, the hook opens the dialog with `showModal()`. When `open` turns false, it closes the dialog. It calls your function only when the dialog closes itself, such as on Escape, so `open` stays in step with what's on screen.
+
+## When to use it
+
+Use `useModalDialog` for a modal of your own built on a native `<dialog>`. For anything else, use one of these:
+
+- **[Dialog](/docs/components/dialog)** asks a question, with a title, a message and buttons to confirm or cancel.
+- **[Modal](/docs/components/modal)** shows any content you give it in a modal panel.
+- **[Drawer](/docs/components/drawer)** slides a modal panel in from an edge of the screen.
+- **[useDismiss](/docs/utilities/use-dismiss)** and **[useReturnFocus](/docs/utilities/use-return-focus)** cover a panel that doesn't block the page, such as a popover.
+
+`ModalPanel`, in the same file, is the panel Dialog, Modal and Drawer are built on: this hook with their widths, corners, padding and close button.
+
+## Examples
+
+### Open a dialog from state
+
+Keep `open` in state, set it from a button and pass a function that sets it back. Escape closes the dialog, and the hook calls that function, so the button opens it again next time:
+
+```tsx preview
+import { useId, useRef, useState } from "react";
+import { useModalDialog } from "@/ui/components/modal-shared";
+
+export default function OpenFromState() {
+  const titleId = useId();
+  const [open, setOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useModalDialog(dialogRef, open, () => setOpen(false));
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="rounded-md border border-border px-3 py-1.5 text-text"
+      >
+        See the dyeing steps
+      </button>
+      <dialog
+        ref={dialogRef}
+        aria-labelledby={titleId}
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-border bg-surface-raised p-6 text-text shadow-4 backdrop:bg-overlay"
+      >
+        <h2 id={titleId} className="text-lg font-semibold">
+          Dyeing steps
+        </h2>
+        <p className="mt-2 text-sm">
+          Tie the pattern, dip the cloth three times and dry it in the shade.
+        </p>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="mt-4 rounded-md border border-border px-3 py-1.5"
+        >
+          Close
+        </button>
+      </dialog>
+    </>
+  );
+}
+```
+
+### Choose where focus starts
+
+Mark the control that should take focus first with `data-initial-focus`. Start on the safe choice for a question that can't be undone, so <kbd>Enter</kbd> cancels:
+
+```tsx preview
+import { useId, useRef, useState } from "react";
+import { useModalDialog } from "@/ui/components/modal-shared";
+
+export default function InitialFocus() {
+  const titleId = useId();
+  const [open, setOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useModalDialog(dialogRef, open, () => setOpen(false));
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="rounded-md border border-border px-3 py-1.5 text-text"
+      >
+        Delete the pattern
+      </button>
+      <dialog
+        ref={dialogRef}
+        aria-labelledby={titleId}
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-border bg-surface-raised p-6 text-text shadow-4 backdrop:bg-overlay"
+      >
+        <h2 id={titleId} className="text-lg font-semibold">
+          Delete Olokun?
+        </h2>
+        <div className="mt-4 flex justify-end gap-2">
+          <button
+            type="button"
+            data-initial-focus
+            onClick={() => setOpen(false)}
+            className="rounded-md border border-border px-3 py-1.5"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="rounded-md bg-danger px-3 py-1.5 text-on-danger"
+          >
+            Delete
+          </button>
+        </div>
+      </dialog>
+    </>
+  );
+}
+```
+
+To pick the control from code instead, pass a ref to it as the fourth argument, `initialFocus`. It wins over `data-initial-focus`:
+
+```tsx
+useModalDialog(dialogRef, open, close, cancelRef);
+```
+
+### Close on a backdrop click
+
+`isOnBackdrop` reports whether a pointer event landed on the backdrop, outside the dialog's box. `backdropClose` calls your function for a click on the backdrop, but only when the press began there too. A text selection dragged past the edge then doesn't close the dialog. Record the press in `onPointerDown`, then pass it to `backdropClose` in `onClick`:
+
+```tsx preview
+import { useId, useRef, useState } from "react";
+import {
+  backdropClose,
+  isOnBackdrop,
+  useModalDialog,
+} from "@/ui/components/modal-shared";
+
+export default function BackdropClick() {
+  const titleId = useId();
+  const [open, setOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const pressedOnBackdropRef = useRef(false);
+  const close = () => setOpen(false);
+
+  useModalDialog(dialogRef, open, close);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="rounded-md border border-border px-3 py-1.5 text-text"
+      >
+        See the market hours
+      </button>
+      <dialog
+        ref={dialogRef}
+        aria-labelledby={titleId}
+        onPointerDown={(event) => {
+          pressedOnBackdropRef.current = isOnBackdrop(event);
+        }}
+        onClick={(event) =>
+          backdropClose(event, pressedOnBackdropRef.current, close)
+        }
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-border bg-surface-raised p-6 text-text shadow-4 backdrop:bg-overlay"
+      >
+        <h2 id={titleId} className="text-lg font-semibold">
+          Market hours
+        </h2>
+        <p className="mt-2 text-sm">
+          The cloth market opens at 7 and closes at 6. Click outside this box to
+          close it.
+        </p>
+        <button
+          type="button"
+          onClick={close}
+          className="mt-4 rounded-md border border-border px-3 py-1.5"
+        >
+          Close
+        </button>
+      </dialog>
+    </>
+  );
+}
+```
+
+### Keep the dialog open until the reader finishes
+
+The hook doesn't stop Escape. To hold the dialog open, prevent its `cancel` event and set `closedby="none"`, since Chrome closes on a second Escape even when `cancel` is prevented. Give the content its own way out:
+
+```tsx
+<dialog
+  ref={dialogRef}
+  onCancel={(event) => event.preventDefault()}
+  closedby="none"
+>
+  {/* the form the reader has to finish, with its own submit button */}
+</dialog>
+```
+
+## Accessibility
+
+`useModalDialog` handles these:
+
+- It opens the dialog with `showModal()`, which puts it in the top layer and makes the rest of the page inert. Focus and screen readers stay inside it.
+- Escape closes the dialog through the browser's own `cancel` event, and the hook reports it so your `open` state follows.
+- Focus starts on `initialFocus` or the control marked `data-initial-focus`. React's `autoFocus` does nothing on a control that's already mounted when the dialog opens.
+- When the dialog closes, focus goes back to the element that had it before the dialog opened, if that element is still in the page.
+- When the component unmounts, or is hidden but kept mounted, the hook closes the dialog, so it never leaves the page behind it inert.
+
+Your part:
+
+- Name the dialog with `aria-labelledby` pointing at its heading, or with `aria-label`.
+- Give the dialog a visible button that closes it.
+- Choose where focus starts, and start on the safe choice for an action that can't be undone.
+- A backdrop click has no keyboard form, and Escape is its keyboard equivalent. If you block Escape, give the content its own way out.
+
+## API reference
+
+`useModalDialog` and the backdrop helpers, read from `modal-shared.tsx`:
+
+<ExportReference
+  file="components/modal-shared.tsx"
+  names="useModalDialog, isOnBackdrop, backdropClose"
+/>
+
+## Related
+
+<Cards>
+  <Card title="Dialog" href="/docs/components/dialog">
+    A modal question with a title, a message and buttons to confirm or cancel.
+  </Card>
+  <Card title="Modal" href="/docs/components/modal">
+    A modal panel for any content, built on this hook.
+  </Card>
+  <Card title="Drawer" href="/docs/components/drawer">
+    A modal panel pinned to an edge of the screen.
+  </Card>
+  <Card title="useReturnFocus" href="/docs/utilities/use-return-focus">
+    Return focus for a panel that doesn't block the page.
+  </Card>
+</Cards>

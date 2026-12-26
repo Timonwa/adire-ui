@@ -15,16 +15,23 @@ import {
 import { cn } from "@/lib/utils/cn";
 import { TONES, type Size, type Tone } from "@/lib/utils/scales";
 
+/** A value of `size`: the padding, text, buttons and icon together, from `xs` to `3xl`. */
 export type DialogSize = Size;
 /* The panel's own ladders under this component's name. */
+/** The values `width` takes, from `xs` to `3xl`. */
 export const DIALOG_WIDTHS = PANEL_WIDTHS;
+/** The values `radius` takes, from `none` to `2xl`. */
 export const DIALOG_RADII = PANEL_RADII;
+/** A value of `width`: the panel's maximum width. */
 export type DialogWidth = PanelWidth;
+/** A value of `radius`: the panel's corners. */
 export type DialogRadius = PanelRadius;
 
 /* The whole ladder. A dialog asks about anything, so there is no tone it cannot be
-   asking in — including success, for the one that only reports what already went right. */
+   asking in, including success, for the one that only reports what already went right. */
+/** The values `tone` takes, from `primary` to `info`. */
 export const DIALOG_TONES = TONES;
+/** A value of `tone`: the color family of the main button, from `primary` to `info`. */
 export type DialogTone = Tone;
 
 /* Padding and type only. Width is its own prop, so a wide dialog can hold ordinary
@@ -92,50 +99,52 @@ const ICONS: Record<DialogTone, ReactNode> = {
   ),
 };
 
+/** Dialog's props, plus the panel props it shares with Modal and Drawer. */
 export interface DialogProps extends PanelAxes {
+  /** Whether the dialog is open. Set it from your own state. */
   open: boolean;
+  /** Called when the reader closes the dialog with Cancel, the close button, a backdrop click or Escape. Set `open` to `false` in it. */
   onClose: () => void;
-  /** The question, as a heading. It names the dialog for assistive tech too. */
+  /** The question, as an `<h2>`. It's also the dialog's accessible name. */
   title: ReactNode;
-  /** What confirming will do — the consequence, not a restatement of the title. */
+  /** What confirming does, such as what's lost. Screen readers read it after the title. */
   description?: ReactNode;
   /**
-   * Anything more than the description: a list of what the answer covers, a warning, a
-   * "don't ask again" checkbox, a third choice that is neither answer. It renders above
-   * the footer, which is where anything taller than a button belongs.
+   * Content under the description, such as a list of what the answer covers or a checkbox.
+   * It sits above the footer, and is dimmed and blocked while `busy`.
    */
   children?: ReactNode;
+  /** The confirm button's text. Name the action, such as "Delete order". */
   confirmLabel?: string;
-  /** Text on the button that closes. Say "Got it" when it is the only button. */
+  /** The text on the button that closes the dialog. Write "Got it" when it's the only button. */
   cancelLabel?: string;
+  /** Called when the confirm button is pressed. Without it, the dialog shows only the cancel button. */
   onConfirm?: () => void;
   /**
-   * Holds the confirm button back until something inside is done — a phrase typed, a
-   * box ticked. Cancel stays live: waiting is not the same as running.
+   * Disables the confirm button until something inside is done, such as a phrase typed or
+   * a box ticked. The cancel button stays active.
    */
   confirmDisabled?: boolean;
   /**
-   * Announced while `busy`. The confirm button carries the spinner, so the content is
-   * blocked without one of its own.
+   * Announced to screen readers while `busy`, when the dialog has `children`. The confirm
+   * button shows the spinner, so the content gets none of its own.
    */
   busyLabel?: string;
+  /**
+   * The color of the confirm button, or of the cancel button when there's no `onConfirm`.
+   * `success`, `warning`, `danger` and `info` also show an icon beside the title.
+   */
   tone?: DialogTone;
 }
 
 /**
- * A question that has to be answered before anything else can happen: a header with
- * the question, a body with its consequence, and a footer with the two answers. Its
- * shape is fixed: use `modal` instead for the same top layer with no shape at all.
+ * A question the reader answers before going on: a title, its consequence, and a cancel
+ * and a confirm button. For a modal panel with your own content, use Modal.
  *
- * A real `<dialog>` opened with `showModal()`, so the platform gives the focus trap,
- * the backdrop, the inert page behind and Escape. Focus starts on cancel, so Enter
- * dismisses rather than confirms. Mark another control `data-initial-focus` to move it.
- *
- * `dismissible={false}` takes away every exit but the answers themselves — no
- * close button, no backdrop click, no Escape — for a decision that cannot be deferred.
- *
- * Write the confirm button as the verb — "Delete order", not "OK" — so it can be
- * read on its own by someone who tabs to it without hearing the question.
+ * It's a native `<dialog>` opened with `showModal()`, so the browser traps focus, dims
+ * and blocks the page behind and closes it on Escape. Focus starts on the cancel button,
+ * so Enter dismisses rather than confirms; mark another control `data-initial-focus` to
+ * start there. `dismissible={false}` leaves the two buttons as the only way out.
  */
 export function Dialog({
   open,
@@ -160,7 +169,10 @@ export function Dialog({
 
   return (
     <ModalPanel
-      dialogProps={{ "data-slot": "dialog" }}
+      dialogProps={{
+        /* The `<dialog>` element, which takes `className` and `ref`. */
+        "data-slot": "dialog",
+      }}
       {...panel}
       open={open}
       onClose={onClose}
@@ -174,12 +186,14 @@ export function Dialog({
       {(close) => (
         <>
           <div
+            /* The row with the icon, the title and the close button. */
             data-slot="dialog-header"
             className="flex items-start justify-between gap-4"
           >
             <div className="flex min-w-0 items-start gap-3">
               {ICONS[tone] && (
                 <svg
+                  /* The tone's icon, shown for `success`, `warning`, `danger` and `info`. */
                   data-slot="dialog-icon"
                   viewBox="0 0 24 24"
                   fill="none"
@@ -194,6 +208,7 @@ export function Dialog({
                 </svg>
               )}
               <h2
+                /* The title. */
                 data-slot="dialog-title"
                 id={titleId}
                 className={cn("font-semibold text-heading", sizes.title)}
@@ -202,7 +217,11 @@ export function Dialog({
               </h2>
             </div>
             {close && (
-              <span data-slot="dialog-close" className="-me-1 -mt-1 shrink-0">
+              <span
+                /* The box holding the close button. */
+                data-slot="dialog-close"
+                className="-me-1 -mt-1 shrink-0"
+              >
                 {close}
               </span>
             )}
@@ -210,6 +229,7 @@ export function Dialog({
 
           {description && (
             <p
+              /* The description. */
               data-slot="dialog-description"
               id={descriptionId}
               className={cn("mt-2 text-muted", sizes.body)}
@@ -222,6 +242,7 @@ export function Dialog({
             /* Blocked and announced while the action runs, but with no spinner of its
 				   own: the confirm button is already saying so. */
             <BusyWrap
+              /* The box holding `children`. */
               data-slot="dialog-body"
               busy={busy}
               busyLabel={busyLabel}
@@ -233,6 +254,7 @@ export function Dialog({
           )}
 
           <div
+            /* The row with the cancel and confirm buttons. */
             data-slot="dialog-footer"
             className="mt-6 flex flex-wrap items-center justify-end gap-2"
           >

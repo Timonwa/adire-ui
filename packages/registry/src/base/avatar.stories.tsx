@@ -23,25 +23,35 @@ const meta = {
     tone: "auto",
   },
   argTypes: {
-    src: { control: "text", description: "Image URL — wins over initials" },
+    src: {
+      control: "text",
+      description:
+        "The photo's URL, shown in place of the initials unless it fails to load",
+    },
     name: {
       control: "text",
-      description: "Drives initials, auto tone, and alt text",
+      description:
+        "The person's name, which gives the initials, the `auto` color and the default `alt`",
     },
-    alt: { control: "text", description: "Image alt; defaults to the name" },
+    alt: {
+      control: "text",
+      description:
+        'The photo\'s alt text and the accessible name, defaulting to `name`; `""` hides the avatar from screen readers',
+    },
     fallbackLabel: {
       control: "text",
-      description: "Accessible name with neither a name nor an alt",
+      description:
+        "The accessible name when there's neither `name` nor `alt`, such as for the silhouette",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Diameter and initials text size",
+      description: "The diameter and the initials' text size together",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Corner rounding",
+      description: "The corners, from `none` to `full`",
     },
     tone: {
       control: "select",
@@ -56,7 +66,7 @@ const meta = {
         "info",
       ],
       description:
-        "Initials-chip color; auto derives a stable tone from the name",
+        "The color behind the initials; `auto` picks one from `name`, so a person keeps the same color",
     },
   },
 } satisfies Meta<typeof Avatar>;
@@ -171,7 +181,7 @@ export const BrokenImageFallsBack: Story = {
   },
 };
 
-/** alt="" marks it decorative — hidden from assistive tech, not unnamed. */
+/** `alt=""` marks it decorative, so it is hidden from assistive tech rather than left unnamed. */
 export const Decorative: Story = {
   args: { alt: "", name: undefined },
   play: async ({ canvasElement }) => {

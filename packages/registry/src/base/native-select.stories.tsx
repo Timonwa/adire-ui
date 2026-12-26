@@ -22,27 +22,42 @@ const meta = {
   argTypes: {
     label: {
       control: "text",
-      description: "Visible label; omit + aria-label for bare fields",
+      description:
+        "The visible label above the field. Leave it out and pass `aria-label` for a field with no visible label",
     },
-    description: { control: "text", description: "Muted helper line" },
+    description: {
+      control: "text",
+      description: "A hint under the field, read with it by screen readers",
+    },
     error: {
       control: "text",
-      description: "Error message — aria-invalid + danger styling",
+      description:
+        "An error message under the description, which sets `aria-invalid` and the danger border",
     },
     placeholder: {
       control: "text",
-      description: "Disabled empty first option",
+      description:
+        "The text of a disabled first option with an empty value, shown until the reader picks one",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Field height (matches the Input/Button ladder)",
+      description:
+        "The height, padding and text size together, matching Input's and Button's heights",
     },
-    required: { control: "boolean" },
-    disabled: { control: "boolean" },
+    required: {
+      control: "boolean",
+      description:
+        "Sets the native `required` attribute and shows an asterisk after the label",
+    },
+    disabled: {
+      control: "boolean",
+      description: "Dims the field and takes it out of the Tab order",
+    },
     loading: {
       control: "boolean",
-      description: "Options still arriving — ignores changes + spinner",
+      description:
+        "Shows a spinner in place of the chevron and ignores changes, while the field keeps focus",
     },
   },
 } satisfies Meta<typeof NativeSelect>;
@@ -86,7 +101,7 @@ export const WithError: Story = {
   },
 };
 
-/** Grouped options — native optgroup works untouched. */
+/** Grouped options, through the native `<optgroup>`. */
 export const Grouped: Story = {
   args: {
     label: "Reviewer",

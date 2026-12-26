@@ -1,4 +1,120 @@
 ---
 title: "Install and update components"
-description: "Coming soon."
+description: "Add components with every item they need, see how your copies differ from Adire's, update them without losing your edits and remove them."
 ---
+
+Each component you add is a file in your app that you can edit. [adire.json](/docs/cli/adire-json) records a hash of each file as Adire wrote it, so the CLI can tell your edits from Adire's changes. Every command on this page shows its plan and asks before it writes, and `--dry-run` shows the plan and stops.
+
+## Add components
+
+Name one or more items after `add`, in lowercase, as each component's page names them:
+
+```bash
+npx adire add dialog alert
+```
+
+`add` installs every item the named ones need, such as [`cn`](/docs/utilities/cn) and the components a dialog is built from. For each item it:
+
+- Creates each file your app doesn't have yet, in the folders `adire.json` names.
+- Rewrites the file's imports to your aliases, such as `@/ui/base/button`.
+- Records the item and a hash of each file in `adire.json`.
+- Installs the npm packages the item needs that your `package.json` doesn't list, with your package manager.
+
+`add` never changes a file you already have. A file that differs from Adire's is listed under `Keep`, and `add` says that `npx adire update` brings it to Adire's current version. If you delete one of an item's files, running `add` again creates it.
+
+These items install differently:
+
+- **A theme**, such as `theme-ocean`, installs its file without making it the active theme. [`npx adire theme ocean`](/docs/cli/theme) installs it and switches to it.
+- **A story**, such as `button-story`, installs the component's Storybook stories beside it. The story imports `@storybook/react-vite` and `storybook/test`, which `add` doesn't install, so add stories to an app that already runs Storybook.
+- **A style**, such as `style-bold`, isn't installed by `add`. A style reaches your app inside a theme: [Make your own theme](/docs/theming/make-your-own) covers building one from a style.
+
+## See what you changed
+
+`list` shows every installed item, its version and how it compares with Adire's current version:
+
+```bash
+npx adire list
+```
+
+Each item shows one or more of these states:
+
+| State                                             | What it means                                                                |
+| ------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `up to date`                                      | Every file matches Adire's current version.                                  |
+| `<version> available (adire update <name>)`       | Adire has a newer version of the item.                                       |
+| `differs from Adire's (adire diff <name>)`        | You edited a file, or Adire changed it without a new version.                |
+| `<number> file(s) missing`                        | An installed file was deleted. `add` creates it again.                       |
+| `no longer in the registry (adire remove <name>)` | Adire no longer ships the item. `npx adire remove <name>` deletes its files. |
+
+`diff` shows the difference line by line, for the items you name or for every installed item:
+
+```bash
+npx adire diff button
+```
+
+Lines from your copy start with `-`, and lines from Adire's current version start with `+`. When nothing differs, it says `No differences: your files match Adire's.`
+
+## Update components
+
+`update` brings installed items to Adire's newest release. Name items to update only those, or leave the names out to update everything:
+
+1. In your app's folder, preview the update:
+
+   ```bash
+   npx adire update --dry-run
+   ```
+
+2. Read the plan. `update` also updates the items each named item depends on. For each file, it does one of these:
+   - **A file you haven't edited** is replaced with the new version, under `Change`.
+   - **A file you edited** is merged with the new version, under `Merge Adire's changes into your edits`. `update` reads the file as the version you installed wrote it, and applies Adire's changes and yours, the way `git merge-file` does.
+   - **A file you edited whose installed version can't be read** is kept as it is, under `Keep`. `update` says so and points you to `npx adire diff`.
+   - **A file the new version no longer ships** is deleted when you haven't edited it and nothing else imports it. Otherwise it's kept, with the reason.
+
+3. Run it without `--dry-run`, and press <kbd>Enter</kbd> or answer `y` at `Make these changes? [Y/n]`. It ends with `Updated to Adire <version>.`
+
+4. If you and Adire changed the same lines, the merged file holds both versions between `<<<<<<< yours` and `>>>>>>> Adire <version>` markers. The plan shows how many conflicts each file has, and the last message lists the files. Keep the lines you want in each one and delete the markers.
+
+`update` can read the version you installed from Adire's release on GitHub, which is where the CLI reads from unless you give it another registry. From a local folder or another address, it merges only when your files came from the same version that registry holds. Otherwise it keeps your edited files.
+
+When nothing has changed, `update` says `Everything is up to date with Adire <version>.` When only the versions recorded in `adire.json` change, it writes `adire.json` without asking.
+
+### Take Adire's version over your edits
+
+`--overwrite` replaces your edited files with Adire's version instead of merging or keeping them.
+
+<Callout type="warning" title="--overwrite reaches every dependency">
+  `--overwrite` also replaces your edits in every item the named one depends on.
+  `npx adire update alert --overwrite` replaces an edited `button.tsx`, because
+  Alert uses Button. Run it with `--dry-run` first and check every file under
+  `Change`.
+</Callout>
+
+To replace your edits to Button and the items it uses with Adire's version:
+
+```bash
+npx adire update button --overwrite
+```
+
+## Remove components
+
+`remove` deletes the files of the items you name:
+
+```bash
+npx adire remove badge
+```
+
+It deletes the files `adire.json` records for each item and removes the items from `adire.json`. It keeps:
+
+- **Files another installed item still uses.** Removing [Dialog](/docs/components/dialog) keeps the files Dialog was built from, because they stay installed as items of their own.
+- **Items other items need.** `remove` stops with `<name> is still used by <items>. Remove them first, or together.` Name them together to remove them all.
+- **npm packages.** `remove` doesn't uninstall any.
+- **Adire's setup.** `css` and the `theme-` items can't be removed. [`npx adire theme`](/docs/cli/theme) switches themes.
+
+In a terminal, `remove` marks each file you edited `(edited by you)` and asks whether to delete it, with No as the default answer. With `--yes`, it deletes edited files without asking, so run `npx adire diff <name>` first to see what you'd lose.
+
+## Next steps
+
+- [add](/docs/cli/add) lists every option `add` and `update` take, and the errors they can stop with.
+- [diff](/docs/cli/diff) and [list](/docs/cli/list) cover the comparison commands in full.
+- [remove](/docs/cli/remove) covers removing items and the files they keep.
+- [Registry](/docs/cli/registry) explains where the CLI reads Adire's components from.

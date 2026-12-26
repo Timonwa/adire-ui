@@ -5,7 +5,9 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { FILL_TONES, type Size, type Tone } from "@/lib/utils/scales";
 
+/** A value of `tone`: the color the track fills with when the second option is chosen. */
 export type DualToggleTone = Tone;
+/** A value of `size`: the track, thumb and option label sizes together, from `xs` to `3xl`. */
 export type DualToggleSize = Size;
 
 /* Same geometry as Switch: thumb = track height − 4px, travel = width − height. */
@@ -57,36 +59,47 @@ const SIZES: Record<
   },
 };
 
+/** One of DualToggle's two options. */
 export interface DualToggleOption {
+  /** What `onValueChange` reports, and what the form submits, when this option is chosen. */
   value: string;
+  /** The option's visible text, which also names its radio. */
   label: ReactNode;
 }
 
+/** DualToggle's props. Every other `<div>` prop passes through to the group. */
 export interface DualToggleProps extends Omit<
   ComponentProps<"div">,
   "onChange"
 > {
-  /** Group name for assistive tech ("Billing period"). */
+  /** Names the group for screen readers, such as "Price". It isn't shown. */
   label: string;
-  /** Exactly two options — reading-start side first. */
+  /** The two options. The first sits at the reading start, the second at the end. */
   options: [DualToggleOption, DualToggleOption];
-  /** Selected value; defaults to the first option. */
+  /**
+   * The chosen option's `value`. DualToggle keeps no state of its own, so pass back what `onValueChange` reports.
+   * @default The first option's `value`
+   */
   value?: string;
-  /** Required — the control is always controlled, so without it nothing moves. */
+  /** Called with an option's `value` when it's chosen from its label, the track or the arrow keys. */
   onValueChange: (value: string) => void;
-  /** Shared radio name; auto-generated when omitted. */
+  /**
+   * The radios' shared `name`, under which a form submits the chosen `value`.
+   * @default An id from `useId`
+   */
   name?: string;
+  /** The color the track fills with when the second option is chosen. */
   tone?: DualToggleTone;
+  /** Sets the track, thumb and option label sizes together. */
   size?: DualToggleSize;
+  /** Stops both options from being chosen, and takes them out of the Tab order. */
   disabled?: boolean;
 }
 
 /**
- * Two labeled values with a switch-style track between them (Monthly ⟷ Yearly).
- * It looks like a Switch but is a two-option CHOICE, so it is built from real
- * radios: arrow keys move between them, both labels are clickable, and screen
- * readers announce a named group with a selected option instead of an ambiguous
- * "switch, off". For on/off of a single setting, use Switch.
+ * A choice between two values, such as Retail and Wholesale, with a switch-style track
+ * between their labels. It's built from native radios, so arrow keys move between them and
+ * screen readers announce a named group with one option chosen. For one setting on or off, use Switch.
  */
 export function DualToggle({
   label,
@@ -115,7 +128,11 @@ export function DualToggle({
     /* Each pair is wrapped: peer-* is a sibling selector, so a flat layout
 		   would light up BOTH labels when either radio takes focus. */
     return (
-      <span data-slot="dual-toggle-item" className="inline-flex">
+      <span
+        /* One option: its hidden radio and its label. */
+        data-slot="dual-toggle-item"
+        className="inline-flex"
+      >
         <input
           type="radio"
           id={optionId}
@@ -127,6 +144,7 @@ export function DualToggle({
           className="peer sr-only"
         />
         <label
+          /* An option's visible label, which shows the focus ring for its radio. */
           data-slot="dual-toggle-label"
           htmlFor={optionId}
           className={cn(
@@ -145,6 +163,7 @@ export function DualToggle({
 
   return (
     <div
+      /* The radio group holding both options and the track. */
       data-slot="dual-toggle"
       role="radiogroup"
       aria-label={label}
@@ -160,6 +179,7 @@ export function DualToggle({
 			    A <span>, not a <button>: tabIndex={-1} still allows CLICK focus, which
 			    would put focus inside an aria-hidden subtree. */}
       <span
+        /* The track between the labels. Clicking it chooses the other option. */
         data-slot="dual-toggle-track"
         aria-hidden="true"
         onClick={
@@ -178,6 +198,7 @@ export function DualToggle({
         )}
       >
         <span
+          /* The round thumb, on the side of the chosen option. */
           data-slot="dual-toggle-thumb"
           className={cn(
             "absolute start-0.5 top-0.5 rounded-full bg-surface-raised shadow-1 transition-transform duration-base ease-out-expo",

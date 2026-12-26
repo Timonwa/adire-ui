@@ -1,5 +1,97 @@
 ---
 title: "Design tokens for Figma"
 sidebarTitle: "Figma tokens"
-description: "Coming soon."
+description: "Write any Adire theme as Figma variables, one file per mode, with npx adire tokens or the theme builder, then import the files into one Figma collection."
 ---
+
+Any theme, Adire's or your own, can go into Figma as variables. Each mode becomes a Figma mode: light, dark and each in increased contrast. Write the files from your app with `npx adire tokens`, or download them from the theme builder, then drag them into a Figma collection.
+
+## Write your theme's files
+
+In your app's folder, run `tokens`:
+
+```bash
+npx adire tokens
+```
+
+The command reads your active theme file from `adire/themes/` and plans four files in `figma-tokens/<theme>/`, one per mode:
+
+- `light.tokens.json`
+- `dark.tokens.json`
+- `light-high-contrast.tokens.json`
+- `dark-high-contrast.tokens.json`
+
+It lists the files and asks before it writes them. After writing, it prints the steps to import them into Figma. Run it again after you change the theme. It writes only the files whose content changed, and says the tokens are already up to date when none did.
+
+`tokens` needs Adire set up in your app. Without an `adire.json`, it stops with `Adire isn't set up here yet. Run npx adire init first.`
+
+### Options
+
+`tokens` takes a theme name and these options:
+
+| Option                 | What it does                                                                                       |
+| ---------------------- | -------------------------------------------------------------------------------------------------- |
+| `[theme]`              | The theme to write, by its file name in `adire/themes/`. Defaults to the active theme.             |
+| `-o`, `--output <dir>` | The folder the theme's folder goes in, from where you run the command. Defaults to `figma-tokens`. |
+| `-y`, `--yes`          | Writes the files without asking. Needed where the command can't ask, such as in CI.                |
+| `--dry-run`            | Lists the files it would write, and writes nothing.                                                |
+
+For example, this writes the Ember theme into `design/figma/ember/`:
+
+```bash
+npx adire tokens ember -o design/figma
+```
+
+### Write a theme your app doesn't use
+
+`tokens` reads only the themes in your app's `adire/themes/` folder. For any other name, it stops and lists the themes it found. To write one of Adire's themes, install its file first without switching to it:
+
+```bash
+npx adire add theme-ocean
+```
+
+Then run `npx adire tokens ocean`. [Themes](/docs/theming/themes) lists Adire's themes.
+
+## Download the files from the theme builder
+
+The [theme builder](/builder) writes the same files for the theme you're building:
+
+1. Select **Get code**.
+2. Choose **Figma tokens**.
+3. Select **Download files**.
+
+The download is `<name>-figma-tokens.zip`, named after the theme. Unzip it to get a `<name>/` folder with the four files. [Make your own theme](/docs/theming/make-your-own) covers the builder.
+
+## Use the files in Adire's repository
+
+Adire's repository holds the files for each of its themes, built from the same code as `adire tokens`. They're in [`packages/registry/tokens/figma/`](https://github.com/Timonwa/adire-ui/tree/main/packages/registry/tokens/figma), one folder per theme with the same four files.
+
+[`packages/registry/tokens/`](https://github.com/Timonwa/adire-ui/tree/main/packages/registry/tokens) also holds one `<theme>.tokens.json` per theme, with all four modes in one file. Its values are the theme's CSS values, such as a whole font stack, for Style Dictionary and other design token tools rather than Figma.
+
+## Import the files into Figma
+
+These are the steps `adire tokens` prints after writing the files:
+
+1. In Figma, open the Variables view.
+2. Create a new, empty collection.
+3. Drag all four files into it together. Each file becomes a mode: light, dark and each in high contrast.
+
+Drag the files into a new collection rather than using the Import button: the Import button updates one mode, so it doesn't make the modes.
+
+## What the files hold
+
+Each file is a set of nested groups in the design token format, one group per token family, such as `accent`, `radius` and `color`. Each token has a `$type` and a `$value`:
+
+- **Colors** are sRGB values with their hex code, or an alias to a ramp step, such as `{color.primary.700}`.
+- **Sizes**, such as the radius steps and `density`, are pixel values.
+- **Durations** are in seconds.
+- **Font families** are the first font in each of the theme's stacks.
+- **Font weights**, line heights and layering values are numbers.
+
+A token that can't be written in every mode is left out of all four files, since a Figma variable needs a value in each mode. Shadows and easing curves aren't written either: Figma has no variables for them, so they stay in the code. [Token reference](/docs/theming/tokens) describes each token.
+
+## Next steps
+
+- [Make your own theme](/docs/theming/make-your-own): build a theme in the theme builder and download its Figma files.
+- [Themes](/docs/theming/themes): Adire's themes, each of which `adire tokens` can write.
+- [Token reference](/docs/theming/tokens): what each token in the files is for.

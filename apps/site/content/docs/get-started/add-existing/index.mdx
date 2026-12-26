@@ -1,4 +1,40 @@
 ---
 title: "Add to an existing app"
-description: "Coming soon."
+description: "Set Adire up in a React app you already have, and clear what in it would override Adire: pick the page for your framework."
 ---
+
+Pick the page for the framework your app uses. Each one runs [`init`](/docs/cli/init) in your app. It then fixes what a typical app has that would override Adire, such as its own page colors or a second mode system.
+
+<Cards>
+  <Card title="Next.js" href="/docs/get-started/add-existing/next-js">
+    Set Adire up in a Next.js app you already have: run init, clear the CSS that
+    would override it, then connect Next's Link and Image.
+  </Card>
+  <Card title="Vite" href="/docs/get-started/add-existing/vite">
+    Set Adire up in a Vite React app you already have: run init, clear the CSS
+    that would override it, then add a light and dark toggle.
+  </Card>
+  <Card title="React Router" href="/docs/get-started/add-existing/react-router">
+    Set Adire up in a React Router app you already have: run init, clear the CSS
+    that would override it, then connect React Router's Link.
+  </Card>
+  <Card
+    title="TanStack Start"
+    href="/docs/get-started/add-existing/tanstack-start"
+  >
+    Set Adire up in a TanStack Start app you already have: run init, remove any
+    second mode system and global link color, then connect TanStack Router's
+    Link.
+  </Card>
+  <Card title="Astro" href="/docs/get-started/add-existing/astro">
+    Set Adire up in an Astro site you already have: run init, make sure every
+    page imports the stylesheet and ThemeScript, then render components as
+    islands.
+  </Card>
+</Cards>
+
+## Next steps
+
+- [Start a new app](/docs/get-started/start-new) covers creating an app from scratch.
+- [Install in a monorepo](/docs/get-started/monorepo) covers apps that share their components through a UI package.
+- [init](/docs/cli/init) lists what `init` changes and every option it takes.

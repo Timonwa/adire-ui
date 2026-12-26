@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils/cn";
 import { FIELD_HEIGHT, type Size } from "@/lib/utils/scales";
 import { Spinner } from "@/ui/base/spinner";
 
+/** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type NativeSelectSize = Size;
 
 /* Same height ladder as Input and Button — form rows sit flush. */
@@ -50,36 +51,47 @@ const SIZES: Record<
   },
 };
 
+/** The props NativeSelect takes besides its name, plus every `<select>` attribute except `size`. */
 export interface NativeSelectBaseProps extends Omit<
   ComponentProps<"select">,
   "size" | "aria-label"
 > {
-  /** Muted helper line, wired via aria-describedby. */
+  /** A hint under the field. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** Error message — sets aria-invalid and danger styling, and reads below the description. */
+  /** An error message under the description. It sets `aria-invalid` on the select and turns the border to the danger color. */
   error?: ReactNode;
-  /** Renders a disabled empty first option ("Choose a country…"). */
+  /** The text of a disabled first option with an empty value, such as "Choose a city…", shown until the reader picks one. */
   placeholder?: string;
-  /** Options still arriving — the field stays focusable but ignores changes, and the chevron becomes a spinner. */
+  /** Shows a spinner in place of the chevron while the options load. The field stays focusable and sets `aria-busy`, but doesn't open or change. */
   loading?: boolean;
+  /** Sets the height, padding and text size together, matching Input's and Button's heights at the same step. */
   size?: NativeSelectSize;
 }
 
 /**
- * Requires either a visible `label` or an explicit `aria-label`: the type refuses a
- * field with no accessible name.
+ * NativeSelect's props. Pass a visible `label` or an `aria-label`: the type refuses a
+ * field with neither, so every field has an accessible name.
  */
 export type NativeSelectProps = NativeSelectBaseProps &
   (
-    | { label: ReactNode; "aria-label"?: string }
-    | { label?: ReactNode; "aria-label": string }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label`. */
+        label: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label"?: string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label`. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label": string;
+      }
   );
 
 /**
- * The browser's own select with Input's anatomy — label, helper/error wiring, the height
- * ladder — plus its own chevron (the native arrow can't be styled). Options are native
- * children and the open list is the platform's, which on a phone is its own picker; for
- * a list drawn from the theme, use Select.
+ * The browser's own `<select>`, with its label, description and error wired to it and a
+ * chevron of its own. Pass `<option>` elements as `children`; the open list is the
+ * platform's, which on a phone is its own picker. For a list drawn in your theme, use Select.
  */
 export function NativeSelect({
   label,
@@ -126,6 +138,7 @@ export function NativeSelect({
   const field = (
     <span className="relative block">
       <select
+        /* The select itself. */
         data-slot="native-select"
         id={selectId}
         /* Stays focusable while loading: a disabled field vanishes from the
@@ -184,6 +197,7 @@ export function NativeSelect({
         <Spinner className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle" />
       ) : (
         <svg
+          /* The chevron at the field's end, replaced by a spinner while loading. */
           data-slot="native-select-icon"
           viewBox="0 0 24 24"
           fill="none"
@@ -208,6 +222,7 @@ export function NativeSelect({
     <span className={cn("block", disabled && "opacity-70")}>
       {label && (
         <label
+          /* The visible label above the field. */
           data-slot="native-select-label"
           htmlFor={selectId}
           className={cn("mb-1.5 block font-medium text-text", sizes.label)}
@@ -224,6 +239,7 @@ export function NativeSelect({
       {field}
       {description && (
         <span
+          /* The hint under the field. */
           data-slot="native-select-description"
           id={descriptionId}
           className={cn("mt-1.5 block text-muted", sizes.helper)}
@@ -233,6 +249,7 @@ export function NativeSelect({
       )}
       {error && (
         <span
+          /* The error message under the hint. */
           data-slot="native-select-error"
           id={errorId}
           /* An error that appears after submit must announce itself. The hint

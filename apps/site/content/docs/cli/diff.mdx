@@ -1,4 +1,78 @@
 ---
 title: "diff"
-description: "Coming soon."
+description: "See how your installed component files differ from Adire's current version, line by line, before you update."
 ---
+
+`diff` shows how your installed files differ from the registry's current version, line by line. It changes nothing.
+
+## Usage
+
+Run `diff` in your app's folder, with the names of the items to compare:
+
+```bash
+npx adire diff [items...] [options]
+```
+
+Replace `[items...]` with one or more installed item names, such as `button`. Leave them out to compare every installed item.
+
+## What it shows
+
+For each file that differs, `diff` prints a unified diff with three lines of context. Your copy is marked `(yours)` and its lines start with `-`. The registry's current version is marked `(Adire's)` and its lines start with `+`.
+
+When every file matches, `diff` says `No differences: your files match Adire's.` A file that `adire.json` records but your app no longer has shows as `<path>: missing here`.
+
+`diff` exits with code `0` whether or not files differ.
+
+## Options
+
+`diff` reads one option. [CLI](/docs/cli#options) covers the options every command shares.
+
+| Option              | What it does                                                                                         | Default              |
+| ------------------- | ---------------------------------------------------------------------------------------------------- | -------------------- |
+| `--registry <from>` | Compares with the registry at this URL or folder. [Registry](/docs/cli/registry) covers the choices. | The one `init` chose |
+
+## Examples
+
+### See your edits to a component
+
+Name the item to compare its files:
+
+```bash
+npx adire diff button
+```
+
+When you've added a line to `button.tsx`, the output starts with `--- src/ui/base/button.tsx (yours)` and `+++ src/ui/base/button.tsx (Adire's)`. It shows your line with a `-` in front. The `-` means the registry's copy doesn't have it.
+
+### Check before you update
+
+Run `diff` with no names to compare every installed item, then decide what [`update`](/docs/cli/add#update-installed-items) should merge or replace:
+
+```bash
+npx adire diff
+```
+
+## Errors and fixes
+
+These are the messages `diff` stops with, and what to do about each:
+
+| Message                                                     | Fix                                                                                |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `Adire isn't set up here yet. Run npx adire init first.`    | Run [`init`](/docs/cli/init), or run `diff` in the folder that holds `adire.json`. |
+| `<name> isn't installed. Add it with: npx adire add <name>` | Check the name with [`list`](/docs/cli/list).                                      |
+| `Not found: <address>/<name>.json`                          | The registry no longer has this item. Remove it with [`remove`](/docs/cli/remove). |
+
+Other errors reading the registry, such as `Couldn't reach <address>`, are on [Registry](/docs/cli/registry#errors-and-fixes).
+
+## Related
+
+<Cards>
+  <Card title="list" href="/docs/cli/list">
+    See every installed item and which ones differ from Adire's current version.
+  </Card>
+  <Card title="add" href="/docs/cli/add">
+    Install components, and bring installed items up to date with update.
+  </Card>
+  <Card title="remove" href="/docs/cli/remove">
+    Uninstall items, keeping the files other items still use.
+  </Card>
+</Cards>

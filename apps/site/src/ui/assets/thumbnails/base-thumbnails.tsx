@@ -11,7 +11,7 @@ import {
   cross,
 } from "./thumbnail-shapes";
 
-/** One drawing per base component, by registry name: what it is at a glance, not a screenshot. */
+/** One drawing per component in base, by registry name: what it is at a glance, not a screenshot. */
 export const BASE_THUMBNAILS: Record<string, ReactNode> = {
   avatar: (
     <>

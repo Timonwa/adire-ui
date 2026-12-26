@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 
+/** A value of `shape`: a line of text sized to the font, a circle or a rectangle. */
 export type SkeletonShape = "text" | "circle" | "rect";
 
 const SHAPES: Record<SkeletonShape, string> = {
@@ -10,17 +11,18 @@ const SHAPES: Record<SkeletonShape, string> = {
   rect: "rounded-md",
 };
 
+/** Props for `Skeleton`: a `<div>`'s own props, plus the placeholder's shape. */
 export interface SkeletonProps extends ComponentProps<"div"> {
+  /** The placeholder's shape. `text` is one line as tall as the font; size `circle` and `rect` with `className`. */
   shape?: SkeletonShape;
-  /** Text-shape only: renders n stacked lines, the last one shorter. */
+  /** With `shape="text"`, the number of lines to stack, with the last one shorter. */
   lines?: number;
 }
 
 /**
- * Loading placeholder over the shimmer utility. Size it with className
- * (w-40 h-24, size-12 for circles); text shape sizes itself to the font.
- * Hidden from screen readers — announce loading on the region (aria-busy),
- * not on every bone.
+ * A shimmering placeholder in the shape of content that's still loading. Size it with
+ * `className`, such as `h-24 w-40`. It's hidden from screen readers, so mark the region
+ * it fills with `aria-busy`.
  */
 export function Skeleton({
   shape = "rect",
@@ -31,6 +33,7 @@ export function Skeleton({
   if (shape === "text" && lines && lines > 1) {
     return (
       <div
+        /* The placeholder, or the stack of lines with `lines`. */
         data-slot="skeleton"
         aria-hidden="true"
         className={cn("space-y-2", className)}
@@ -48,6 +51,7 @@ export function Skeleton({
 
   return (
     <div
+      /* The placeholder, or the stack of lines with `lines`. */
       data-slot="skeleton"
       aria-hidden="true"
       className={cn("skeleton", SHAPES[shape], className)}

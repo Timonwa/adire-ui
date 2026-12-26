@@ -1,18 +1,24 @@
+/** A reader's choice of mode: `light`, `dark`, or `system` to follow the operating system's setting. */
 export type ThemeMode = "light" | "dark" | "system";
 
-/** localStorage key for the mode. Namespaced because "theme" is a name anything
-    in a host app might take — another library, or the app's own code. Override it
-    with `storageKey` when two apps share an origin and must not share a choice. */
+/** The `localStorage` key the mode is saved under. It's namespaced because another library or
+    the app's own code may already use "theme". Pass `storageKey` when two apps share an origin
+    and must not share a choice. */
 export const MODE_KEY = "adire-mode";
 
+/** The props of `ThemeScript`. */
 export interface ThemeScriptProps {
-  /** Used when nothing is stored yet — "system" follows the OS setting. */
+  /** The mode used when nothing is saved yet. `system` follows the operating system's setting. */
   defaultMode?: ThemeMode;
   /**
    * The choice, when the server already knows it (from a cookie or the reader's
    * account). Stored values are then ignored; "system" still resolves here.
    */
   mode?: ThemeMode;
+  /**
+   * The `localStorage` key the script reads the saved choice from. Match it on `ThemeModeProvider`.
+   * @default "adire-mode"
+   */
   storageKey?: string;
   /** For a strict Content-Security-Policy that only runs inline scripts carrying it. */
   nonce?: string;
@@ -30,13 +36,11 @@ function toInlineScriptJson(value: unknown) {
 }
 
 /**
- * Sets [data-mode] and color-scheme on <html> BEFORE first paint, so a dark-mode
- * visitor never sees a white flash, and native scrollbars and form controls match.
- * Render it in <head> — anything that runs after hydration is already too late. In a
- * client-only app, React renders after the first paint, so inline this script in
- * index.html's <head> instead.
- *
- * The toggle itself is app state; this only resolves the initial value.
+ * An inline script that sets `data-mode` and `color-scheme` on `<html>` before the first paint,
+ * so a dark-mode reader never sees a light flash and native scrollbars and form controls match.
+ * Render it in `<head>` of a server-rendered app; anything that runs after hydration is too late.
+ * An app rendered only in the browser loads `adire-mode.js` from `index.html` instead.
+ * It sets only the starting mode; a toggle changes it later through `ThemeModeProvider` or `applyMode`.
  */
 export function ThemeScript({
   defaultMode = "system",
@@ -99,8 +103,8 @@ export function reflectMode(resolved: "light" | "dark") {
 }
 
 /**
- * Applies and persists a mode at runtime — pair it with your toggle UI.
- * Returns the resolved mode ("system" becomes light or dark).
+ * Applies a mode to `<html>` and saves it, for a toggle of your own. Returns the mode on
+ * screen, with `system` resolved to `light` or `dark`.
  */
 export function applyMode(
   mode: ThemeMode,

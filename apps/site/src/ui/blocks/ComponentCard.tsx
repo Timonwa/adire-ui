@@ -30,7 +30,9 @@ export function ComponentCard({
             {title}
           </Link>
         </p>
-        <p className="mt-1 text-xs leading-relaxed text-muted">{description}</p>
+        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">
+          {description}
+        </p>
       </div>
     </div>
   );

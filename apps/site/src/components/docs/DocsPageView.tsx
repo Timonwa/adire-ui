@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
-import { getEditUrl } from "@/lib/config";
+import { getEditUrl, ROUTES } from "@/lib/config";
+import { getNavSection } from "@/lib/utils";
 import {
-  findComponent,
   getPagePlace,
+  getPageComponent,
   getStorybookPath,
   getDocsPageContent,
+  getDocsPageMarkdown,
+  isCatalogComponent,
   toDocsHref,
 } from "@/lib/server";
 import type { DocsPageSource } from "@/lib/server/data/docs.data";
@@ -13,7 +16,7 @@ import { DocsPageActions } from "@/ui/blocks/DocsPageActions";
 import { DocsPageFooter } from "@/ui/blocks/DocsPageFooter";
 import { getMDXComponents } from "@/ui/mdx/mdx-components";
 import { ComponentMeta } from "@/components/docs/ComponentMeta";
-import { DOCS_BLOCKS, getComponentDocsBlocks } from "./docs-blocks";
+import { DOCS_BLOCKS } from "./docs-blocks";
 import { DocsBody, DocsDescription, DocsTitle } from "@/ui/base/docs";
 
 /* A lead may name code in backticks, as the page's own text does. */
@@ -37,30 +40,48 @@ export interface DocsPageViewProps {
 
 /**
  * Every docs page, from its MDX file: header, content, and the pages before and after it.
- * A page under /docs/base or /docs/components is that component's page, so its blocks
- * (install, props, types and exports) are bound to it.
+ * A page whose blocks name a registry item documents that component, so its header links
+ * to the item's source and Storybook page.
  */
 export async function DocsPageView({ source, href }: DocsPageViewProps) {
   const Content = await getDocsPageContent(source);
   const place = getPagePlace(href);
-  const [, , tier, name] = href.split("/");
-  const component = tier && name ? findComponent(tier, name) : null;
-  const groupTitle = place.group?.title ?? "Docs";
+  const component = getPageComponent(source);
+  /* Pages in the Components sidebar start from its catalog, as the docs start from "Docs";
+     a folder titled "Components" isn't repeated after it. */
+  const isComponentsSection = getNavSection(href) === "components";
+  const groupTitle =
+    place.group?.title ?? (isComponentsSection ? "Components" : "Docs");
+  const groupHref = place.group ? toDocsHref(place.group.id) : undefined;
+  const sectionCrumb = isComponentsSection
+    ? [
+        href === ROUTES.docs.catalog
+          ? { label: "Components" }
+          : { label: "Components", href: ROUTES.docs.catalog },
+      ]
+    : [];
+  const groupCrumb =
+    isComponentsSection && (!place.group || groupTitle === "Components")
+      ? []
+      : [
+          /* Inside the Components section, and in an unlisted folder with no sidebar, the
+             folder's name leads back to its index. */
+          (isComponentsSection || source.unlisted) &&
+          groupHref &&
+          href !== groupHref
+            ? { label: groupTitle, href: groupHref }
+            : { label: groupTitle },
+        ];
   const breadcrumbs = [
-    /* An unlisted folder has no sidebar, so its name leads back to its index. */
-    source.unlisted && place.group && href !== toDocsHref(place.group.id)
-      ? { label: groupTitle, href: toDocsHref(place.group.id) }
-      : { label: groupTitle },
+    ...sectionCrumb,
+    ...groupCrumb,
     ...(place.parent
       ? [{ label: place.parent.title, href: place.parent.href }]
       : []),
     /* The page's name in the sidebar, so an overview reads "Components › Overview". */
     { label: source.sidebarTitle || source.title },
   ];
-  const components = getMDXComponents({
-    ...DOCS_BLOCKS,
-    ...(component ? getComponentDocsBlocks(component) : {}),
-  });
+  const components = getMDXComponents(DOCS_BLOCKS);
   const slug = href.replace(/^\/(docs\/?)?/, "");
 
   return (
@@ -68,7 +89,7 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
       groupTitle={groupTitle}
       headings={source.headings}
       searchSection={
-        component
+        component && isCatalogComponent(component)
           ? "Components"
           : place.group?.id === "guides"
             ? "Guides"
@@ -80,7 +101,7 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
     >
       <DocsPageActions
         breadcrumbs={breadcrumbs}
-        markdown={`# ${source.title}\n\n${source.description}\n\n${source.markdown}`}
+        markdown={getDocsPageMarkdown(source)}
         markdownUrl={`/markdown/${slug || "index"}.md`}
         sourceUrl={getEditUrl(source.file).replace("/edit/", "/blob/")}
       />

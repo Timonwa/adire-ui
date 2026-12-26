@@ -44,10 +44,9 @@ export interface DataTableToolbarProps {
 }
 
 /**
- * The row above a list: its title, then its controls — by default a search form and one
- * menu for filters and sort, or whichever parts are passed as children. It sits outside
- * the scrolling table and outside the busy layer, and stays while the list is loading or
- * empty, so a search box never vanishes mid-typing. Controls wrap when space runs out.
+ * The row above a list: its title, then its controls. By default that's a search form and
+ * one menu for filters and sort; pass parts as children to choose your own. It stays while
+ * the list is loading or empty, so a search box never vanishes mid-typing.
  */
 export function DataTableToolbar({
   list,
@@ -71,6 +70,7 @@ export function DataTableToolbar({
 
   return (
     <div
+      /* The toolbar above the table, with `list`. */
       data-slot="data-table-toolbar"
       className={cn("@container flex flex-wrap items-center gap-2", className)}
     >
@@ -95,6 +95,7 @@ export function DataTableSearch({ list, className }: DataTablePartProps) {
   if (!search) return null;
   return (
     <form
+      /* The search form in the toolbar. */
       data-slot="data-table-search"
       role="search"
       className={cn("w-full @lg:w-80", className)}
@@ -197,6 +198,7 @@ export function DataTableChips({
 
   return (
     <div
+      /* The row of applied-filter chips. */
       data-slot="data-table-chips"
       className={cn("flex flex-wrap items-center gap-2", className)}
     >
@@ -238,6 +240,7 @@ export function DataTableNoMatches({
   const text = { ...DEFAULT_LIST_LABELS, ...labels };
   return (
     <EmptyState
+      /* The state shown when a search or filter matches nothing. */
       data-slot="data-table-no-matches"
       title={text.noMatchesTitle}
       description={text.noMatchesDescription}

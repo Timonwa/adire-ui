@@ -18,30 +18,50 @@ const meta = {
     live: "off",
   },
   argTypes: {
-    title: { control: "text" },
-    description: { control: "text" },
+    title: { control: "text", description: "The panel's lead line" },
+    description: {
+      control: "text",
+      description: "The sentence under the title; null shows the title alone",
+    },
     size: {
       control: "select",
       options: [...SIZES],
+      description: "The padding, gaps, text and badge size together",
     },
     variant: {
       control: "inline-radio",
       options: [...STATE_VARIANTS],
+      description:
+        "Whether the panel draws a box: none, a border or a dashed border",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Applies to the outline and dashed variants",
+      description: "The box's corners, for the outline and dashed variants",
     },
     live: {
       control: "inline-radio",
       options: [...LIVE_LEVELS],
-      description: "Announcement behavior when the panel appears",
+      description:
+        "How a screen reader announces the title and description when the panel appears",
     },
-    headingLevel: { control: "select", options: [undefined, 2, 3, 4, 5, 6] },
-    icon: { control: false, description: "Icon inside the badge, or false" },
-    media: { control: false, description: "Replaces the badge entirely" },
-    actions: { control: false },
+    headingLevel: {
+      control: "select",
+      options: [undefined, 2, 3, 4, 5, 6],
+      description: "Renders the title as a heading at this level",
+    },
+    icon: {
+      control: false,
+      description: "The icon inside the badge, or false for no badge",
+    },
+    media: {
+      control: false,
+      description: "An illustration or icon in place of the badge",
+    },
+    actions: {
+      control: false,
+      description: "Buttons or links under the description",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof EmptyState>;
@@ -54,13 +74,13 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("Nothing to show yet")).toBeVisible();
-    /* Plain text by default — no heading is added to the page outline. */
+    /* Plain text by default: no heading is added to the page outline. */
     await expect(canvas.queryByRole("heading")).toBeNull();
   },
 };
 
 /**
- * Name what is missing and match the icon to it — the shipped wording and inbox
+ * Name what is missing and match the icon to it, since the shipped wording and inbox
  * can't know your domain. Any Lucide path works; the badge sets its tone and size.
  */
 export const CustomMessageAndIcon: Story = {
@@ -105,7 +125,7 @@ export const WithAction: Story = {
 };
 
 /**
- * `headingLevel` puts the title in the page outline — the list of headings a
+ * `headingLevel` puts the title in the page outline, the list of headings a
  * screen-reader user jumps between. Set it when the panel *is* the page or the
  * section, with nothing else heading it: an empty inbox route, a whole dashboard
  * tile. Leave it off inside a section that already has a heading, or every empty
@@ -140,8 +160,8 @@ export const DashedBox: Story = {
 };
 
 /**
- * Set `live` when the panel replaces content after a fetch — the reader needs to
- * hear that the search returned nothing, not sit in silence.
+ * Set `live` when the panel replaces content after a fetch, so the reader hears
+ * that the search returned nothing.
  */
 export const AnnouncedWhenItReplacesContent: Story = {
   args: { live: "polite" },

@@ -1,5 +1,136 @@
 ---
 title: "Add Adire to an existing Astro app"
 sidebarTitle: "Astro"
-description: "Coming soon."
+description: "Set Adire up in an Astro site you already have: run init, make sure every page imports the stylesheet and ThemeScript, then render components as islands."
 ---
+
+This page adds Adire to an Astro site that you already have. You end with Adire's components rendering in your theme and a light and dark toggle. Astro renders React components to HTML, and only the ones you mark with a `client:` directive run in the browser. You need Node.js 22 or later.
+
+<Steps>
+<Step>
+
+### Check what your site has
+
+[`init`](/docs/cli/init) reads your project before it changes anything. Check these three things first, so you know what it does:
+
+- **React and Tailwind CSS:** with neither, `init` installs `@astrojs/react`, React and Tailwind CSS v4, and adds `react()` and Tailwind's Vite plugin to `astro.config.mjs`. When your config isn't shaped the way `init` can edit safely, it lists `Run npx astro add react tailwind, then adire init again.` under `Left for you to do`. Do that, then run `init` again.
+- **The import alias:** without a `paths` alias, `init` adds `"@/*": ["./src/*"]` to `tsconfig.json`, with the JSX options React needs.
+- **The stylesheet and layout:** with no stylesheet that imports Tailwind, `init` creates `src/styles/global.css`. With one, such as the file `astro add tailwind` writes, it adds Adire's import there.
+
+</Step>
+<Step>
+
+### Run init
+
+In your site's folder, run `init`. It lists every file it plans to create or change and the packages it installs, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd> to apply them:
+
+```bash
+npx adire init
+```
+
+`init` writes Adire's stylesheets and the default theme to `src/styles/adire/`, and [`adire.json`](/docs/cli/adire-json) to the site's folder. Your stylesheet then holds Adire's import after Tailwind's:
+
+```css title="src/styles/global.css"
+@import "tailwindcss";
+@import "./adire/index.css";
+```
+
+It also installs [ThemeScript](/docs/theme-modes/theme-script) and renders it first in the `<head>` of your layout, or of your page when the site has no layout. When your site has a `.vscode/` folder, it writes `.vscode/mcp.json` with Adire's [MCP server](/docs/cli/mcp), in the same plan. Delete it if you don't want it.
+
+</Step>
+<Step>
+
+### Import the stylesheet and ThemeScript on every page
+
+Every page needs both the stylesheet import and `ThemeScript` in its `<head>`. Where `init` puts them depends on your site:
+
+- **A site with a layout,** such as `src/layouts/Layout.astro`: `init` adds `ThemeScript` to the layout but doesn't import the stylesheet. Without the import, the site ships no CSS and every component renders unstyled. Add it to the layout's frontmatter.
+- **A site with no layout:** `init` adds both to `src/pages/index.astro` only. Move them into a layout that every page uses, or add them to each page.
+
+The layout's frontmatter then starts like this. Adjust the stylesheet path to where your layout sits:
+
+```astro title="src/layouts/Layout.astro"
+---
+import '../styles/global.css';
+import { ThemeScript } from "@/ui/base/theme-script";
+---
+```
+
+Render `<ThemeScript />` as the first child of the layout's `<head>`.
+
+</Step>
+<Step>
+
+### Add components
+
+Add a button and a light and dark toggle. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge` with your package manager:
+
+```bash
+npx adire add button theme-toggle
+```
+
+</Step>
+<Step>
+
+### Put interactive components in an island
+
+Each Astro island is its own React root, so a provider in an `.astro` page can't reach inside one. Put `ThemeModeProvider` inside the island, around the components that need it:
+
+```tsx title="src/components/ModeControls.tsx"
+import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
+import { ThemeToggle } from "@/ui/components/theme-toggle";
+
+// Each Astro island is its own React root, so the provider goes inside the island.
+export function ModeControls() {
+  return (
+    <ThemeModeProvider>
+      <ThemeToggle />
+    </ThemeModeProvider>
+  );
+}
+```
+
+Keep any component with state in one island with what controls it, such as a Dialog and the button that opens it.
+
+</Step>
+<Step>
+
+### Use the components
+
+Render the island with `client:load`. A Button with `href` needs no directive: it renders as static HTML with no JavaScript.
+
+```astro title="src/pages/index.astro"
+---
+import Layout from '../layouts/Layout.astro';
+import { Button } from "@/ui/base/button";
+import { ModeControls } from "../components/ModeControls";
+---
+
+<Layout>
+  <main class="flex flex-col gap-4 p-8">
+    <ModeControls client:load />
+    <Button href="/patterns">See the patterns</Button>
+  </main>
+</Layout>
+```
+
+Astro has no router link, since a plain `<a>` navigates, so you don't need `LinkProvider`. For images, pass the `src` from `getImage()` to Adire's `Image`. Set `shimmer={false}` on an `Image` with no `client:` directive, since its shimmer stops only when JavaScript runs. [Images](/docs/guides/images) covers it.
+
+</Step>
+<Step>
+
+### Run the site
+
+Start your dev server, such as with `npm run dev`, and open the address it prints. The toggle and the button show in Adire's default theme, and choosing dark in the toggle switches the page to dark mode.
+
+To typecheck `.astro` files with `astro check`, install `@astrojs/check` and `typescript` as dev dependencies if your site doesn't have them.
+
+</Step>
+</Steps>
+
+## Next steps
+
+- [Add your first component](/docs/get-started/first-component) walks through choosing and using a component.
+- [Set up modes](/docs/theme-modes) covers light, dark and high contrast, and keeping the reader's choice.
+- [Images](/docs/guides/images) covers Adire's `Image` and optimized image sources.
+- [init](/docs/cli/init) lists every option and the messages it can stop with.

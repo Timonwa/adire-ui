@@ -110,7 +110,7 @@ export function planExamples(content = CONTENT) {
   for (const id of ids) files.set(`${id}.tsx`, examples.get(id));
   files.set(
     INDEX,
-    `import type { ComponentType } from "react";\n\n/** Every docs example, by id, loaded on demand. Written by scripts/build-examples.mjs. */\nexport const DOCS_EXAMPLES: Record<string, () => Promise<{ default: ComponentType }>> = {\n${ids
+    `import type { ComponentType } from "react";\n\n/** Every docs example, by id, loaded on demand; a right-to-left one may also export \`English\`. Written by scripts/build-examples.mjs. */\nexport const DOCS_EXAMPLES: Record<string, () => Promise<{ default: ComponentType; English?: ComponentType }>> = {\n${ids
       .map((id) => `  "${id}": () => import("./${id}"),`)
       .join("\n")}\n};\n`,
   );

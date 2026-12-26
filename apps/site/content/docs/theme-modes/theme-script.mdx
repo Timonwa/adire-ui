@@ -1,4 +1,174 @@
 ---
 title: "ThemeScript"
-description: "Coming soon."
+description: "An inline script for `<head>` that sets light or dark mode on `<html>` before the page paints, so a server-rendered app never flashes the wrong mode."
 ---
+
+ThemeScript renders an inline `<script>` that runs while the browser reads `<head>`. It reads the reader's saved choice, resolves `system` from the operating system's setting, and sets `data-mode` and `color-scheme` on `<html>` before anything is drawn. It's for apps rendered on a server, such as a Next.js app; [Set up modes](/docs/theme-modes) explains how modes work.
+
+## Install
+
+`npx adire init` installs ThemeScript and renders it in your root layout when it detects a server-rendered app. To install it yourself, run:
+
+<Install item="theme-script" />
+
+An app rendered only in the browser loads `adire-mode.js` from `index.html` instead, which `init` sets up; [Keep the reader's choice](/docs/theme-modes/keep-the-choice) covers it.
+
+## Usage
+
+Import ThemeScript from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { ThemeScript } from "@/ui/base/theme-script";
+```
+
+Render it first inside `<head>` in your root layout, and add `suppressHydrationWarning` to `<html>`. In a Next.js app, the root layout looks like this after `init`:
+
+```tsx title="src/app/layout.tsx"
+import { ThemeScript } from "@/ui/base/theme-script";
+import "./globals.css";
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html suppressHydrationWarning lang="en">
+      <head>
+        <ThemeScript />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+The script changes attributes on `<html>` before React hydrates, so the server's `<html>` and the browser's differ. `suppressHydrationWarning` tells React to expect that on `<html>` alone; it doesn't hide warnings from the rest of the page.
+
+## When to use it
+
+Use ThemeScript once, in the root layout of a server-rendered app. For anything else, use one of these:
+
+- **`adire-mode.js`** does the same job in an app rendered only in the browser, such as a Vite app, where a component renders too late. [Keep the reader's choice](/docs/theme-modes/keep-the-choice) covers it.
+- **[ThemeModeProvider](/docs/theme-modes/theme-mode-provider)** keeps the mode current after the page loads, and saves a new choice.
+- **[ThemeToggle](/docs/theme-modes/theme-toggle)** is the control a reader changes the mode with.
+
+## Examples
+
+ThemeScript renders a script, not something on screen, so these examples show the code without a preview.
+
+### Start in a mode other than system
+
+`defaultMode` is the mode used when the browser has no saved choice. It defaults to `system`, which follows the operating system's setting. Pass the same value to `ThemeModeProvider`, so the provider and the script agree on a first visit:
+
+```tsx
+<ThemeScript defaultMode="dark" />
+```
+
+### Use the mode your server knows
+
+`mode` is the reader's choice when the server already knows it, such as from a cookie or the reader's account. The script then ignores what's saved in the browser. A `system` value still resolves to light or dark in the browser:
+
+```tsx
+<ThemeScript mode={savedMode} />
+```
+
+Here `savedMode` is a `ThemeMode` your server read. [Keep the reader's choice](/docs/theme-modes/keep-the-choice) shows how to read and save it.
+
+### Save the choice under your own key
+
+`storageKey` is the `localStorage` key the script reads. It defaults to `MODE_KEY`, `"adire-mode"`. Change it when two apps share an origin and must not share a choice, and pass the same key to `ThemeModeProvider`:
+
+```tsx
+<ThemeScript storageKey="pattern-book-mode" />
+```
+
+### Run under a Content Security Policy
+
+`nonce` is passed to the `<script>` tag, for a Content Security Policy (CSP) that runs only inline scripts carrying a nonce. Pass the nonce your server generates for the request:
+
+```tsx
+<ThemeScript nonce={nonce} />
+```
+
+### Change the mode from your own code
+
+`applyMode` sets a mode on `<html>`, saves it under `MODE_KEY` and returns the mode on screen, with `system` resolved. Use it for a control of your own in an app without `ThemeModeProvider`:
+
+```tsx
+"use client";
+
+import { applyMode } from "@/ui/base/theme-script";
+
+export function DarkModeButton() {
+  return (
+    <button type="button" onClick={() => applyMode("dark")}>
+      Dark mode
+    </button>
+  );
+}
+```
+
+Inside `ThemeModeProvider`, call its `setMode` instead, so the provider and every toggle hear the change. `readStoredMode`, `readSystemMode` and `reflectMode` read the saved choice, read the system setting and set the attribute without saving; [Keep the reader's choice](/docs/theme-modes/keep-the-choice) covers them.
+
+## Accessibility
+
+ThemeScript handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It sets the mode before the first paint, so a reader who chose dark mode never gets a flash of a light page.
+- It sets `color-scheme`, so the browser draws scrollbars, form controls and pickers in the same mode.
+- A saved value that isn't `light`, `dark` or `system` is ignored, and the script uses `defaultMode`.
+- When `localStorage` is blocked, the script uses `defaultMode` rather than failing.
+
+Your part:
+
+- Keep `system` as the default unless your product has a reason not to, so readers get the mode they set for their device.
+- Render the script once, first in `<head>`, so nothing paints before it runs.
+
+### Keyboard
+
+ThemeScript renders nothing a reader interacts with, so it takes no keyboard input.
+
+## Styling
+
+ThemeScript renders no element on screen, so it takes no `className`. The modes' colors come from your theme file's mode blocks; [How theming works](/docs/theming) covers them.
+
+ThemeScript is your own file in `ui/base/theme-script.tsx`, so you can also edit it directly.
+
+## API reference
+
+### Props
+
+<PropsTable item="theme-script" />
+
+### Slots
+
+ThemeScript renders a `<script>`, so it has no slots.
+
+### Tokens
+
+ThemeScript reads no tokens. It sets `data-mode`, which your theme's `[data-mode="dark"]` block reads.
+
+### Types and exports
+
+<TypesAndExports item="theme-script" />
+
+## Related
+
+<Cards>
+  <Card title="ThemeModeProvider" href="/docs/theme-modes/theme-mode-provider">
+    Keeps the mode current after the page loads and saves a new choice.
+  </Card>
+  <Card title="ThemeToggle" href="/docs/theme-modes/theme-toggle">
+    A light, dark and system control for a settings page or a navbar.
+  </Card>
+  <Card
+    title="Keep the reader's choice"
+    href="/docs/theme-modes/keep-the-choice"
+  >
+    Where the choice is saved, and how to keep it in a cookie or an account.
+  </Card>
+  <Card title="Set up modes" href="/docs/theme-modes">
+    How light, dark and system modes work across your app.
+  </Card>
+</Cards>

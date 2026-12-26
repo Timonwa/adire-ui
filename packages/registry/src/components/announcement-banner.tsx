@@ -20,32 +20,35 @@ const SIZES: Record<
   "3xl": { icon: "size-7", dismiss: "lg" },
 };
 
+/** The props every AnnouncementBanner takes, whether it links or not: Card's `variant`, `tone`, `size`, `radius` and `elevation`, plus its own. */
 export interface AnnouncementBannerOwnProps extends CardAxes {
-  /** Render nothing when false — see the note on persisting a dismissal. */
+  /** Whether the bar renders at all. Decide it before render, such as from a cookie, so a closed bar never flashes on load. */
   open?: boolean;
+  /** The close button's accessible name. */
   closeLabel?: string;
-  /** Accessible name for the region — translate it. A linking bar is named by its text. */
+  /** The accessible name of the `aside`. A bar with `href` is named by its text instead. */
   label?: string;
+  /** An icon before the message, hidden from screen readers. */
   icon?: ReactNode;
   /**
-   * Photo behind the bar. Comes with a scrim and light text, because contrast
-   * over an image you have not seen cannot be guaranteed any other way.
+   * The address of a photo behind the bar. It adds a dark scrim and light text, so the
+   * text stays readable over any image.
    */
   backgroundImage?: string;
+  /** The message. */
   children?: ReactNode;
 }
 
 /**
- * `href` excludes `action` and `onClose` at the type level: a control inside an
- * anchor is invalid HTML, and pressing it would follow the link too. Either the
- * whole bar links, or it carries an action and a close button; a dismissible bar
- * that links puts the link in `action`.
+ * AnnouncementBanner's props: either `href`, which makes the whole bar one link, or `action`
+ * and `onClose`, never both, since a control inside a link is invalid HTML.
  */
 export type AnnouncementBannerProps = AnnouncementBannerOwnProps &
   (
     | {
-        /** Makes the whole bar one link — common for a launch or sale notice. */
+        /** Makes the whole bar one link, such as to a launch or sale page. */
         href: string;
+        /** Replaces the router's link for this bar, such as `"a"` for a plain anchor. */
         linkAs?: ElementType;
         action?: never;
         onClose?: never;
@@ -53,11 +56,11 @@ export type AnnouncementBannerProps = AnnouncementBannerOwnProps &
     | {
         href?: undefined;
         linkAs?: never;
-        /** One link or button at the reading end. */
+        /** One link or button after the message. */
         action?: ReactNode;
         /**
-         * Shows the dismiss button. Remembering the choice is the app's job; when the
-         * bar goes with focus inside, focus moves to the next control after it.
+         * Shows a close button and runs when it's pressed. Hiding the bar and remembering
+         * the choice are your code's job; focus then moves to the next control after it.
          */
         onClose?: () => void;
       }
@@ -67,19 +70,13 @@ export type AnnouncementBannerProps = AnnouncementBannerOwnProps &
     ref?: Ref<HTMLElement>;
   };
 
+/* `open` is the whole state and dismissal is a callback, so visibility is decided
+   before render: read a cookie on the server and pass `open`. Deciding it from
+   localStorage after mount flashes the banner on every load, then shifts the page
+   down when it hides. */
 /**
- * Site-wide notice bar: the first thing on the page, above the header or hero
- * and in normal flow, never over the content. Full-bleed and square so it meets
- * the viewport edges. Holds text and one action, and renders as a named `aside`,
- * since it is complementary to the page rather than part of it.
- *
- * `open` is the whole state and dismissal is a callback, so visibility is decided
- * before render — read a cookie server-side and pass `open`. Deciding it from
- * localStorage after mount flashes the banner on every load, then shifts the page
- * down when it hides.
- *
- * For a message about the page's own content or a form, use alert. For a
- * promotional block inside the content, compose a Card.
+ * A site-wide notice bar at the top of the page, above the header, such as for a launch
+ * or a holiday closing. It renders a named `aside` holding a message and one action, or one link.
  */
 export function AnnouncementBanner({
   open = true,
@@ -121,6 +118,7 @@ export function AnnouncementBanner({
     <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 [&_a]:text-current [&_a]:decoration-current">
       {icon && (
         <span
+          /* The box around the icon from `icon`. */
           data-slot="announcement-banner-icon"
           aria-hidden="true"
           className={cn("shrink-0 [&_svg]:size-full", sizes.icon)}
@@ -129,13 +127,18 @@ export function AnnouncementBanner({
         </span>
       )}
       <p
+        /* The message, from `children`. */
         data-slot="announcement-banner-content"
         className="min-w-0 text-center"
       >
         {children}
       </p>
       {action && (
-        <span data-slot="announcement-banner-actions" className="shrink-0">
+        <span
+          /* The box around the link or button from `action`. */
+          data-slot="announcement-banner-actions"
+          className="shrink-0"
+        >
           {action}
         </span>
       )}
@@ -171,6 +174,7 @@ export function AnnouncementBanner({
     <>
       {/* The scrim sits between photo and text, and is decoration. */}
       <span
+        /* The dark layer between the photo from `backgroundImage` and the text. */
         data-slot="announcement-banner-backdrop"
         aria-hidden="true"
         className="absolute inset-0 bg-media-scrim"
@@ -198,6 +202,7 @@ export function AnnouncementBanner({
   if (href !== undefined) {
     return (
       <Card
+        /* The bar, a Card rendered as a named `aside`, or as one link with `href`. */
         data-slot="announcement-banner"
         {...axes}
         href={href}
@@ -215,6 +220,7 @@ export function AnnouncementBanner({
 
   return (
     <Card
+      /* The bar, a Card rendered as a named `aside`, or as one link with `href`. */
       data-slot="announcement-banner"
       {...axes}
       as="aside"

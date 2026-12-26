@@ -1,4 +1,123 @@
 ---
 title: "Make your own theme"
-description: "Coming soon."
+description: "Build a theme in Adire's theme builder, write it into your app with one command or by hand, then check its variables and contrast."
 ---
+
+Make a theme in the [theme builder](/builder), then write it into your app with `npx adire init --preset`. The builder shows each change on a sample app as you make it, and records every setting in a short preset code. [How theming works](/docs/theming) explains what a theme holds.
+
+## Build the theme in the builder
+
+Open the [theme builder](/builder) and set each part of the theme:
+
+1. Optional: to start from an existing theme, select **Open preset** and paste its preset code. Each theme on [Themes](/docs/theming/themes) shows its code and an **Open in the builder** button.
+2. Under **Style**, pick a [style](/docs/theming/styles). The sliders move to that style's values.
+3. Change the sliders you want: **Base size** and **Type ratio**, **Corner radius** and **Density**, **Shadow distance**, **Shadow blur** and **Shadow strength**, and **Speed**.
+4. Pick the colors: **Primary**, **Secondary (optional)** and **Base**, the gray. Choose a color from each list, or choose **Custom** and type a hex code. With no secondary color, the secondary roles use Base.
+5. Pick the **Heading font** and the **Body font**. Each is a stack of fonts that most devices already have, or **Custom** with a font name you load yourself.
+6. Name the theme in the **Theme name** field, next to the **Theme builder** heading. The name becomes the theme's file name.
+
+**Shuffle** picks new settings, and the lock beside a setting keeps it as it is. The preview's toolbar has a button that switches the sample app between light and dark.
+
+The preview's toolbar also shows **Every pair passes AA**, or how many color pairs fall below WCAG AA. Select the count to see which color to change and in which modes. A theme with a pair below AA still works, so the builder never stops you from copying it.
+
+The page's address holds the preset as `/builder?preset=<code>`, so you can bookmark it or share it, and the browser's Back button steps through your changes.
+
+## Get the code
+
+Select **Get code**. It offers four outputs:
+
+- **Command:** the `adire init` command that writes the theme into your app. The next section covers it.
+- **Prompt:** the same command as an instruction for an AI coding tool, for an existing app or a new one.
+- **Theme CSS:** the theme file itself, to paste in by hand.
+- **Figma tokens:** the theme as Figma variables. [Design tokens for Figma](/docs/resources/figma-tokens) covers them.
+
+**Copy link** copies the builder's address with the preset, to come back to the theme later.
+
+## Write the theme into your app
+
+Run the command in your app's folder. Which command depends on whether Adire is set up there.
+
+### In an app without Adire
+
+`init` with `--preset` sets Adire up and writes your theme as the active one:
+
+```bash
+npx adire init --preset <code> --name <name>
+```
+
+Replace `<code>` with the preset code and `<name>` with the theme's name. The name takes lowercase letters, digits and hyphens, and starts with a letter. Without `--name`, the theme is called `custom`.
+
+The command writes the theme to `adire/themes/<name>.css` beside your stylesheet, sets it as the active theme in `adire/index.css` and sets `theme` in [adire.json](/docs/cli/adire-json). [init](/docs/cli/init) covers the rest of what it sets up.
+
+### In an app with Adire set up
+
+Write the theme file, then make it active with `theme`:
+
+1. Write the theme file:
+
+   ```bash
+   npx adire init --preset <code> --name <name>
+   ```
+
+2. Make it the active theme:
+
+   ```bash
+   npx adire theme <name>
+   ```
+
+   The second command rewrites the theme line in `adire/index.css`. Run it even though the first command sets `theme` in `adire.json`: on an app that's already set up, `init` leaves `index.css` importing the previous theme.
+
+If a theme file with that name already exists and differs, `init` stops without writing. Run it again with another `--name`, or with `--overwrite` to replace the file.
+
+### Apply only part of a preset
+
+`--only` applies the style, the colors or the fonts from a preset to your active theme file, and keeps the rest of the file:
+
+```bash
+npx adire init --preset <code> --only colors,fonts
+```
+
+`--only` takes `style`, `colors` and `fonts`, separated by commas. It changes the active theme file in place, so the theme stays active, and it keeps the file's header comment. In the builder's **Get code**, uncheck parts under **Apply** to get this command.
+
+### Paste the theme file by hand
+
+Copy **Theme CSS** from **Get code** and save it as `adire/themes/<name>.css` beside your stylesheet. Then make it active:
+
+```bash
+npx adire theme <name>
+```
+
+## Check the theme
+
+In your app's folder, run `check` to check every theme in `adire/themes/`:
+
+```bash
+npx adire check
+```
+
+It runs two checks, and you can run either alone:
+
+- `npx adire check theme` checks that each theme declares every variable in `adire/theme-variables.json`, the list Adire installs with its stylesheets.
+- `npx adire check contrast` measures each color pair against WCAG AA in light and dark. In increased contrast, it asks for 7:1 for text and 4.5:1 for controls.
+
+Run the whole `check`, or both checks, after editing a theme by hand. `check theme` counts a variable as declared when any mode declares it, so a variable missing from one mode block passes it. `check contrast` reports that variable as one that doesn't resolve. The command exits with 1 when a theme fails. [check](/docs/cli/check) covers its output and options.
+
+## Edit the theme by hand
+
+The theme file is yours, so you can also change it directly. The default theme's header suggests this order, from the changes that do the most:
+
+1. The seeds between the `Style:` markers, such as `--radius`, `--density` and `--type-ratio`.
+2. The `primary`, `secondary` and `base` color ramps in the `@theme` block.
+3. The roles in the `:root` block: which ramp step each one points at.
+4. The same roles in the dark block, and in its copy inside `@media (prefers-color-scheme: dark)`.
+5. The roles in the increased-contrast blocks.
+
+Leave the `@theme inline` block as it is: it maps roles to utility names, so changing a line renames a class. Change a seed rather than a step calculated from it, so the step keeps following the seed. [Token reference](/docs/theming/tokens) lists every variable.
+
+## Next steps
+
+- [Use your own fonts](/docs/theming/fonts): load the fonts your theme names.
+- [Customize with overrides.css](/docs/theming/overrides): change one component without editing the theme.
+- [Themes](/docs/theming/themes): switch between your theme and Adire's.
+- [Design tokens for Figma](/docs/resources/figma-tokens): take your theme into Figma as variables.
+- [High contrast](/docs/theme-modes/high-contrast): what the increased-contrast blocks change.

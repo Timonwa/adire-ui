@@ -1,4 +1,119 @@
 ---
 title: "Connect the MCP server"
-description: "Coming soon."
+description: "Add Adire's MCP server to Claude Code, Cursor, VS Code or another AI tool, then check that it answers with your app's components and tokens."
 ---
+
+Adire's MCP server lets the AI tool in your editor look up Adire's components, their props and examples, and your theme's tokens. Your editor starts it with `npx -y adire mcp` and talks to it over the Model Context Protocol (MCP). It reads files and the registry, and never changes your app.
+
+## What the server answers
+
+The server gives the AI tool these tools. Each one only reads:
+
+| Tool              | What it answers                                                                                                                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_components` | Every item in Adire's registry, with its tier, title, description and whether your app has it installed. It can filter by tier or by words.                      |
+| `get_component`   | One item's props with their types, allowed values and defaults, its examples, the behavior its tests check, the install command and its import path in your app. |
+| `get_tokens`      | Your theme's tokens as CSS variables with their values, read from your own theme file, in light, dark or a high-contrast mode, plus the word sets props take.    |
+
+The server reads [adire.json](/docs/cli/adire-json) from the folder your editor starts it in. In a workspace, it finds the one package that has `adire.json`. So `import` paths follow your aliases, `installed` reflects your app and `get_tokens` reads your theme file with your edits. It reads `adire.json` again on every request, so a component you add shows in the next answer.
+
+Without `adire.json`, the server still answers, with the registry's own import paths and a note to run `npx adire init` first.
+
+## Let init add it
+
+`init` adds the server to the project config of each AI tool your project already uses. It looks for these files in your app's folder, or in the workspace root in a monorepo:
+
+| Tool        | `init` looks for                                | File it writes     |
+| ----------- | ----------------------------------------------- | ------------------ |
+| Claude Code | `.mcp.json`, a `.claude/` folder or `CLAUDE.md` | `.mcp.json`        |
+| Cursor      | A `.cursor/` folder                             | `.cursor/mcp.json` |
+| VS Code     | A `.vscode/` folder                             | `.vscode/mcp.json` |
+
+The file appears in `init`'s plan under `Create` or `Change`, and `init` writes it with the rest of the setup when you answer `y` or pass `--yes`. It keeps the other servers in the file, and leaves a file that already has an `adire` server alone. When it adds one, `init` ends with a line such as `Adire's MCP server is set up for Claude Code, so it can look up components, props and tokens.`
+
+If a file has comments or trailing commas, `init` doesn't edit it. It lists the entry to add under **Left for you to do** instead.
+
+To leave the server out, delete the `adire` entry from the file after `init` runs.
+
+## Add it by hand
+
+When `init` found none of these files, it ends with `Using an AI coding tool? Add npx -y adire mcp as an MCP server`. To add the server yourself:
+
+1. In your project's root, open or create your tool's MCP config file.
+2. Add the `adire` entry for your tool, beside any servers the file already lists.
+3. Open the project in your tool, or start a new session, so it reads the file.
+
+For Claude Code, the file is `.mcp.json`:
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "adire": {
+      "command": "npx",
+      "args": ["-y", "adire", "mcp"]
+    }
+  }
+}
+```
+
+For Cursor, the file is `.cursor/mcp.json`, with the same entry:
+
+```json title=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "adire": {
+      "command": "npx",
+      "args": ["-y", "adire", "mcp"]
+    }
+  }
+}
+```
+
+For VS Code, the file is `.vscode/mcp.json`, under `servers` and with a `type`:
+
+```json title=".vscode/mcp.json"
+{
+  "servers": {
+    "adire": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "adire", "mcp"]
+    }
+  }
+}
+```
+
+For any other tool that starts an MCP server from a command, use the command `npx` with the arguments `-y`, `adire` and `mcp`. Have the tool start it in your app's folder or your workspace root, where it can find `adire.json`.
+
+To read another copy of the registry, such as a local build, add `"--registry", "<address>"` to the arguments, or set `ADIRE_REGISTRY` in the entry's `env`. Replace `<address>` with a URL or a folder. [Registry](/docs/cli/registry) covers the addresses it takes.
+
+## Check that it answers
+
+Start the server yourself first, to rule out a problem with Node.js or npm:
+
+1. In your app's folder, send it one request:
+
+   ```bash
+   echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | npx -y adire mcp
+   ```
+
+2. The server answers with one line of JSON that lists `list_components`, `get_component` and `get_tokens`, then exits. It writes nothing else.
+
+Then check it in your tool. Ask a question only the server can answer, such as which Adire components your app has installed. With the server connected, the answer matches what `npx adire list` shows.
+
+## Fix common problems
+
+A tool call that fails returns a message the AI tool reads like any other answer. These messages point to a problem in your setup:
+
+| Message                                                                                | What to do                                                                                                                                  |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Adire has no item "<name>". Call list_components for the names.`                      | Check the name with `list_components`. The server gives the same answer when it can't read the registry, so check the registry address too. |
+| `Not found: <address>/registry.json`                                                   | Fix the registry address in `--registry`, `ADIRE_REGISTRY` or the `registry` field in `adire.json`.                                         |
+| `No adire.json here: run npx adire init first; imports follow the aliases it sets up.` | Run [`init`](/docs/cli/init), or have your tool start the server in your app's folder.                                                      |
+
+## Next steps
+
+- [mcp](/docs/cli/mcp) lists each tool's inputs and every message the server answers with.
+- [Use Adire with AI tools](/docs/get-started/ai-tools) covers `llms.txt` and each docs page's Markdown copy.
+- [init](/docs/cli/init) covers everything else `init` sets up.
+- [Registry](/docs/cli/registry) explains where the server reads Adire's components from.

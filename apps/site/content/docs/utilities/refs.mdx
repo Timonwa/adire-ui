@@ -1,4 +1,157 @@
 ---
 title: "refs"
-description: "Coming soon."
+description: "Ref helpers: `useMergedRefs` gives one element your component's ref and its caller's, and `keepFocusNearby` keeps focus on the page when a focused element is removed."
 ---
+
+## Install
+
+The ref helpers are the `refs` item. Components that need their own element or remove themselves install it for you, such as [Checkbox](/docs/base/checkbox), [Tag](/docs/base/tag), [Textarea](/docs/base/textarea), [Alert](/docs/components/alert), [Select](/docs/components/select) and [Dialog](/docs/components/dialog). To add it on its own, run:
+
+```bash
+npx adire add refs
+```
+
+It installs as `utils/refs.ts` in your `lib` folder, the one [adire.json](/docs/cli/adire-json) names. It needs only React.
+
+## Usage
+
+Import the helpers you need from your `lib` folder:
+
+```tsx
+import { keepFocusNearby, useMergedRefs } from "@/lib/utils/refs";
+```
+
+`useMergedRefs` takes your component's ref and the caller's and returns one ref callback for the element:
+
+```tsx
+const mergedRef = useMergedRefs(ownRef, ref);
+
+return <textarea ref={mergedRef} />;
+```
+
+Both helpers work through `ref`, which only runs in the browser. In an app with React Server Components, put `"use client"` at the top of the file that uses them.
+
+## When to use it
+
+Use these helpers when you build a component of your own that takes a `ref`, or one the reader can remove. For a focus problem in an overlay, use one of these:
+
+- **[useReturnFocus](/docs/utilities/use-return-focus)** gives focus back to the control that opened a popover or menu when it closes.
+- **[useModalDialog](/docs/utilities/use-modal-dialog)** moves focus into a modal `<dialog>` and back to its opener.
+
+## Examples
+
+### Keep your own ref and the caller's
+
+A component that reads its own element, such as to select its text, needs a ref of its own. An element takes one `ref`, so `useMergedRefs` combines yours and the caller's into one:
+
+```tsx title="components/pattern-code.tsx"
+"use client";
+
+import { useRef, type ComponentProps } from "react";
+import { useMergedRefs } from "@/lib/utils/refs";
+
+export function PatternCode({ ref, ...props }: ComponentProps<"input">) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
+
+  return (
+    <span className="flex gap-2">
+      <input ref={mergedRef} readOnly {...props} />
+      <button type="button" onClick={() => inputRef.current?.select()}>
+        Select the code
+      </button>
+    </span>
+  );
+}
+```
+
+Each argument can be an object ref, a ref callback or `undefined`. The returned callback keeps one identity while the two refs don't change, so React doesn't detach and reattach it on every render.
+
+### Keep focus near a removed element
+
+Pass `keepFocusNearby` as the `ref` of an element the reader can remove while focus is inside it. When it leaves the page, focus moves to the next control after it, or the last one before it, instead of falling to the page. Remove a pattern here with the keyboard, and focus moves to the next **Remove** button:
+
+```tsx preview
+import { useState } from "react";
+import { keepFocusNearby } from "@/lib/utils/refs";
+
+const PATTERNS = ["Moon and stars", "Stitched waves", "Folded squares"];
+
+export default function RemoveAPattern() {
+  const [patterns, setPatterns] = useState(PATTERNS);
+
+  return (
+    <ul role="list" className="grid gap-2">
+      {patterns.map((pattern) => (
+        <li
+          key={pattern}
+          ref={keepFocusNearby}
+          className="flex items-center justify-between gap-4 text-sm"
+        >
+          {pattern}
+          <button
+            type="button"
+            aria-label={`Remove ${pattern}`}
+            className="rounded-md px-2 py-1 text-accent-text underline"
+            onClick={() =>
+              setPatterns((current) =>
+                current.filter((item) => item !== pattern),
+              )
+            }
+          >
+            Remove
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+Inside an open `<dialog>`, it looks for a neighbor there. It skips controls that are disabled, hidden, inert or out of the Tab order.
+
+### Keep focus nearby and take the caller's ref
+
+`keepFocusNearby` is a ref callback, so it merges with the caller's `ref` like any other. [Tag](/docs/base/tag) does this:
+
+```tsx
+const mergedRef = useMergedRefs(keepFocusNearby, ref);
+
+return <span ref={mergedRef}>{children}</span>;
+```
+
+## Accessibility
+
+`keepFocusNearby` exists so a keyboard or screen reader user keeps their place when the thing they were on goes away (WCAG 2.4.3, Focus order). It handles these:
+
+- It acts only when focus was inside the element as it left the page, and only when focus then fell to the page. If your code moved focus somewhere, such as to a heading, it leaves focus there.
+- It picks the next control in reading order, or the last one before the element when nothing follows.
+- It stays inside an open `<dialog>`, so focus never lands behind a modal.
+
+Your part:
+
+- Put it on the element that leaves the page, the one wrapping the remove control, not on the control itself.
+- Moving focus announces the neighbor, not what was removed. When the reader needs to hear it, such as "Pattern removed", announce it in a status message.
+
+## API reference
+
+Each helper, with its definition and doc comment, read from `lib/refs.ts`:
+
+<ExportReference file="lib/refs.ts" names="useMergedRefs, keepFocusNearby" />
+
+## Related
+
+<Cards>
+  <Card title="Tag" href="/docs/base/tag">
+    A removable label that keeps focus nearby when it's removed.
+  </Card>
+  <Card title="Alert" href="/docs/components/alert">
+    A message that moves focus to a neighbor when the reader dismisses it.
+  </Card>
+  <Card title="useReturnFocus" href="/docs/utilities/use-return-focus">
+    Gives focus back to an overlay's opener when the overlay closes.
+  </Card>
+  <Card title="Accessibility" href="/docs/guides/accessibility">
+    What every Adire component does for keyboard and screen reader users.
+  </Card>
+</Cards>

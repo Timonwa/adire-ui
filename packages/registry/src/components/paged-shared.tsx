@@ -11,85 +11,101 @@ import {
   type PaginationVariant,
 } from "@/ui/components/pagination";
 
+/** The paging props DataTable and DataGrid take, which `usePaging` and `PageBar` read. */
 export interface PagingProps {
   /**
-   * Items on one page. The component pages what it is given and holds the page
-   * itself, so a list is never an unbounded scroll by accident.
+   * Rows on one page. The component pages the rows it's given and keeps track of the
+   * page itself, so a long list never becomes one endless scroll.
    */
   rowsPerPage?: number;
   /**
-   * Turns on the rows-per-page control, with these choices. Off by default: it is an
-   * admin affordance, and every change re-runs the query at a size the reader picked —
-   * worth it for a dense back-office table, noise on a public list.
+   * Shows a rows-per-page control with these choices. It's off by default, because each
+   * change refetches at the reader's size: useful in an admin table, noise on a public list.
+   * @default [], so no control shows
    */
   rowsPerPageOptions?: number[];
   /**
-   * Takes the page over, for a server that pages: pass the current page and only
-   * that page's items, and the slicing stops. Needs `totalRows` for the count.
+   * The current page, for a list your server pages. Pass it with only that page's rows
+   * and the component stops slicing. It needs `totalRows` or `hasNextPage`.
+   * @default 1, kept by the component
    */
   page?: number;
   /**
-   * Total items across every page — the standard offset-paging answer, and what
-   * page numbers need. Leave it out when the API does not return a count (a
-   * `has_next` flag instead, as GitHub and Stripe do) and pass `hasNextPage`: the
-   * control drops to Previous/Next, and the server is spared a COUNT over the
-   * whole filtered set.
+   * The number of rows across every page, which page numbers need. When your API returns
+   * no count, pass `hasNextPage` instead, and the control shows only Previous and Next.
    */
   totalRows?: number;
   /** Whether another page exists, for an API that reports no total. */
   hasNextPage?: boolean;
+  /** Called with the page the reader asked for. Fetch it when your server pages. */
   onPageChange?: (page: number) => void;
   /**
-   * A new page size also returns to page one — page four of a ten-a-page list is
-   * off the end at fifty — and the host does both in one update. `onPageChange` is
-   * not fired beside it, because a host that writes the size and the page to the
-   * same place would apply the second over the first and lose it.
+   * Called with the new rows per page. A new size also means page one, so set both in
+   * one update: `onPageChange` doesn't fire as well, or one change could overwrite the other.
    */
   onRowsPerPageChange?: (rowsPerPage: number) => void;
   /**
-   * Which shape the page control takes — see the Pagination block. The bar defaults
-   * to `summary`, which next to the range line means two chevrons: the count
-   * already says where you are, so the control only has to move you.
+   * The shape of the page control, as Pagination's `variant` takes it. It defaults to
+   * `summary`, two arrows beside the range line, since the line already says where you are.
+   * @default "summary"
    */
   paginationVariant?: PaginationVariant;
-  /** Real links instead of buttons — pages are addresses. */
+  /** Returns each page's address, so the page controls are links instead of buttons. */
   pageHref?: (page: number) => string;
+  /**
+   * Replaces the router link for the page links, such as `"a"`.
+   * @default LinkProvider's link, or "a"
+   */
   linkAs?: ElementType;
-  /** Replaces the line saying which rows show ("11–20 of 41"), or false to drop it. */
+  /**
+   * Replaces the line saying which rows show ("11–20 of 41"), or false to drop it.
+   * @default "<from>–<to> of <total>"
+   */
   rangeLabel?: ReactNode | false;
-  /** Wording for the rows-per-page control. */
+  /**
+   * The label of the rows-per-page control, for translation.
+   * @default "Rows per page"
+   */
   rowsPerPageLabel?: string;
 }
 
+/** What `usePaging` returns: the page to show, its items and range, and the setters the page controls call. */
 export interface Paging<Item> {
+  /** The page on screen, counting from one, held between the first page and the last. */
   page: number;
   /** False when the API reported no total, so page numbers cannot be drawn. */
   totalKnown: boolean;
+  /** How many pages there are. With no known total, it's the current page plus one when `hasNextPage` is true. */
   pageCount: number;
+  /** The rows per page in use: `rowsPerPage` when you pass `onRowsPerPageChange`, otherwise the hook's own. */
   perPage: number;
-  /** The items for the current page — already sliced, or handed over untouched. */
+  /** The items for the current page: sliced from the list, or handed over untouched when you pass `page`. */
   visible: Item[];
+  /** The number of items across every page: `totalRows`, or the list's length when the hook pages it. */
   total: number;
+  /** The position of the page's first item across the whole list, counting from one, or 0 for an empty list. */
   from: number;
+  /** The position of the page's last item across the whole list. */
   to: number;
   /** The rows this page shows ("11–20 of 41"), as the bar's count line writes it. */
   rangeLabel: string;
   /** The range, said once the reader has moved to another page or page size. */
   announcement: ReactNode;
+  /** Moves to a page: calls `onPageChange`, and keeps the page itself unless you pass `page`. */
   setPage: (page: number) => void;
+  /** Changes the rows per page: calls `onRowsPerPageChange` alone when you pass it, otherwise keeps the size, returns to page one and calls `onPageChange(1)`. */
   setPerPage: (perPage: number) => void;
 }
-
-/**
- * The paging both DataTable and DataGrid run on — they differ in how an item is
- * drawn, not in how a page is found. Uncontrolled by default: pass `page` and the
- * caller owns it instead, which is what a server-paged list needs.
- */
 
 /* Grouped digits in a fixed locale ("1,001–1,010 of 12,500"), the same on server and browser. */
 const formatCount = (count: number) =>
   formatNumberWithLocale(count, { locale: "en-US" });
 
+/**
+ * The paging DataTable and DataGrid both run on: they differ in how an item is drawn,
+ * not in how a page is found. It slices `items` itself by default; pass `page` and you
+ * own the page instead, with only that page's items, which is what a server-paged list needs.
+ */
 export function usePaging<Item>(
   items: Item[],
   {
@@ -114,7 +130,7 @@ export function usePaging<Item>(
   const controlled = page !== undefined;
   const perPage = onRowsPerPageChange ? rowsPerPage : ownPerPage;
   /* Uncontrolled, the whole list is here, so the count is free. Controlled, only
-	   the server can say — and it may not. */
+	   the server can say, and it may not. */
   const totalKnown = !controlled || totalRows !== undefined;
   const total = totalRows ?? (controlled ? 0 : items.length);
   const pageCount = totalKnown
@@ -181,10 +197,16 @@ export function usePaging<Item>(
   };
 }
 
+/** PageBar's props: the paging props it reads, plus the hook's result and the landmark's name. */
 export interface PageBarProps<Item> extends PagingProps {
+  /** The result of `usePaging`, which the bar shows and moves. */
   paging: Paging<Item>;
-  /** Names the pagination landmark — say what is being paged. */
+  /** Names the pagination landmark: say what is being paged, such as "Orders pages". */
   label: string;
+  /**
+   * The size of the page controls, as Pagination's `size` takes it.
+   * @default "sm"
+   */
   size?: PaginationSize;
   /** Density classes from the host, so the bar matches what it sits under. */
   className?: string;
@@ -212,8 +234,9 @@ export function PageBar<Item>({
   return (
     /* Wrap rather than stack: the count and a pair of chevrons fit on one line at
 		   almost any width, and a bar that stacks the moment it is narrow wastes a row
-		   for nothing. Whatever wraps keeps its side — the pages stay at the end. */
+		   for nothing. Whatever wraps keeps its side: the pages stay at the end. */
     <div
+      /* The bar under the list, holding the count, the rows-per-page control and the pages. */
       data-slot="page-bar"
       className={cn(
         "flex flex-wrap items-center justify-between gap-x-4 gap-y-2",
@@ -222,7 +245,11 @@ export function PageBar<Item>({
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
         {rowsPerPageOptions.length > 0 && (
-          <span data-slot="page-bar-rows" className="flex items-center gap-1.5">
+          <span
+            /* The rows-per-page label and its Select, shown with `rowsPerPageOptions`. */
+            data-slot="page-bar-rows"
+            className="flex items-center gap-1.5"
+          >
             {rowsPerPageLabel}
             {/* Select, not NativeSelect: its list sits in the top layer, so the
 						    table's own scroll box can't clip it. */}
@@ -239,7 +266,11 @@ export function PageBar<Item>({
           </span>
         )}
         {rangeLabel === false ? null : (
-          <p data-slot="page-bar-count" className="tabular-nums">
+          <p
+            /* The line saying which rows show, such as "11–20 of 41". */
+            data-slot="page-bar-count"
+            className="tabular-nums"
+          >
             {rangeLabel ?? paging.rangeLabel}
           </p>
         )}

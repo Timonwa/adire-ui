@@ -1,4 +1,545 @@
 ---
 title: "ListFilterMenu"
-description: "Coming soon."
+description: "Holds a list's filters and sort in one panel behind a single button, which shows a dot while any filter is applied."
 ---
+
+```tsx preview
+import { useState } from "react";
+import {
+  ListFilterMenu,
+  type ListFilterSortOrder,
+} from "@/ui/components/list-filter-menu";
+
+const MARKETS = [
+  { value: "", label: "Any market" },
+  { value: "abeokuta", label: "Abeokuta" },
+  { value: "ibadan", label: "Ibadan" },
+  { value: "lagos", label: "Lagos" },
+];
+
+const SORT_FIELDS = [
+  { value: "name", label: "Name" },
+  { value: "price", label: "Price" },
+];
+
+export default function FilterPatterns() {
+  const [market, setMarket] = useState("");
+  const [sortBy, setSortBy] = useState("name");
+  const [sortOrder, setSortOrder] = useState<ListFilterSortOrder>("asc");
+
+  return (
+    <ListFilterMenu
+      filters={[
+        {
+          key: "market",
+          label: "Market",
+          options: MARKETS,
+          value: market,
+          onValueChange: setMarket,
+        },
+      ]}
+      sort={{
+        options: SORT_FIELDS,
+        sortBy,
+        sortOrder,
+        onValueChange: (field, order) => {
+          setSortBy(field);
+          setSortOrder(order);
+        },
+      }}
+      isDirty={market !== ""}
+      onReset={() => setMarket("")}
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="list-filter-menu" />
+
+## Usage
+
+Import ListFilterMenu from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { ListFilterMenu } from "@/ui/components/list-filter-menu";
+```
+
+Describe each filter with a `key`, a `label`, its `options`, the selected `value` and `onValueChange`, and pass them as `filters`. `sort` takes the fields to sort by, the current field and order, and one `onValueChange` for both. `isDirty` says whether anything is applied, and `onReset` clears it:
+
+```tsx
+<ListFilterMenu
+  filters={[
+    {
+      key: "market",
+      label: "Market",
+      options: markets,
+      value: market,
+      onValueChange: setMarket,
+    },
+  ]}
+  sort={{
+    options: sortFields,
+    sortBy,
+    sortOrder,
+    onValueChange: (field, order) => {
+      setSortBy(field);
+      setSortOrder(order);
+    },
+  }}
+  isDirty={market !== ""}
+  onReset={() => setMarket("")}
+/>
+```
+
+ListFilterMenu renders a button that opens a [Popover](/docs/components/popover). Inside, each filter is a [Select](/docs/components/select), and a clear button sits at the end. The sort is a Select for the field and a [SegmentedControl](/docs/components/segmented-control) for the order. It holds no state: each control reports to your code, and you filter and sort the list.
+
+## When to use it
+
+Use ListFilterMenu to narrow and order a list you build yourself, such as a [DataGrid](/docs/components/data-grid) or a page of cards. Every control stays in one place at every width. For anything else, use one of these:
+
+- **[DataTable](/docs/components/data-table)** draws this menu in its own toolbar when you pass it `list`, with chips for the applied filters.
+- **[useListControls](/docs/utilities/use-list-controls)** keeps the search, filter, sort and paging state for a list. Its `filters`, `isDirty`, `reset` and `isPending` fit ListFilterMenu's `filters`, `isDirty`, `onReset` and `busy` as they are.
+- **[SearchInput](/docs/components/search-input)** narrows a list by text the reader types.
+- **[SegmentedControl](/docs/components/segmented-control)** shows a few choices side by side, for one filter the reader changes often.
+
+## Examples
+
+### Let a filter take several values
+
+`multiple: true` makes a filter a set of checkboxes under the filter's name, for a filter that takes several values at once. It takes `values`, an array, in place of `value`, and `onValueChange` reports the new array. None checked means all.
+
+```tsx preview
+import { useState } from "react";
+import { ListFilterMenu } from "@/ui/components/list-filter-menu";
+
+const DYES = [
+  { value: "indigo", label: "Indigo" },
+  { value: "kola", label: "Kola" },
+  { value: "camwood", label: "Camwood" },
+];
+
+export default function SeveralValues() {
+  const [dyes, setDyes] = useState<string[]>([]);
+
+  return (
+    <ListFilterMenu
+      filters={[
+        {
+          key: "dye",
+          label: "Dye",
+          multiple: true,
+          options: DYES,
+          values: dyes,
+          onValueChange: setDyes,
+        },
+      ]}
+      isDirty={dyes.length > 0}
+      onReset={() => setDyes([])}
+    />
+  );
+}
+```
+
+### Filter without sorting
+
+Leave out `sort` for a list with one fixed order, and the panel holds only the filters. The trigger's name becomes "Filter" unless you set `label`. A list with several filters passes them all, in the order the panel shows them:
+
+```tsx preview
+import { useState } from "react";
+import { ListFilterMenu } from "@/ui/components/list-filter-menu";
+
+const MARKETS = [
+  { value: "", label: "Any market" },
+  { value: "abeokuta", label: "Abeokuta" },
+  { value: "lagos", label: "Lagos" },
+];
+
+const DYERS = [
+  { value: "", label: "Any dyer" },
+  { value: "ada", label: "Ada Lovelace" },
+  { value: "grace", label: "Grace Hopper" },
+];
+
+export default function WithoutSort() {
+  const [market, setMarket] = useState("");
+  const [dyer, setDyer] = useState("");
+
+  return (
+    <ListFilterMenu
+      filters={[
+        {
+          key: "market",
+          label: "Market",
+          options: MARKETS,
+          value: market,
+          onValueChange: setMarket,
+        },
+        {
+          key: "dyer",
+          label: "Dyer",
+          options: DYERS,
+          value: dyer,
+          onValueChange: setDyer,
+        },
+      ]}
+      isDirty={market !== "" || dyer !== ""}
+      onReset={() => {
+        setMarket("");
+        setDyer("");
+      }}
+    />
+  );
+}
+```
+
+### Sort without filtering
+
+Pass an empty `filters` array and a `sort` for a menu that only orders the list. Leave out `onReset`, since there's nothing to clear. With one field in `sort.options`, the panel shows only the order.
+
+```tsx preview
+import { useState } from "react";
+import {
+  ListFilterMenu,
+  type ListFilterSortOrder,
+} from "@/ui/components/list-filter-menu";
+
+const SORT_FIELDS = [
+  { value: "name", label: "Name" },
+  { value: "price", label: "Price" },
+  { value: "listed", label: "Date listed" },
+];
+
+export default function SortOnly() {
+  const [sortBy, setSortBy] = useState("listed");
+  const [sortOrder, setSortOrder] = useState<ListFilterSortOrder>("desc");
+
+  return (
+    <ListFilterMenu
+      trigger="text"
+      label="Sort"
+      filters={[]}
+      sort={{
+        options: SORT_FIELDS,
+        sortBy,
+        sortOrder,
+        onValueChange: (field, order) => {
+          setSortBy(field);
+          setSortOrder(order);
+        },
+      }}
+    />
+  );
+}
+```
+
+### Show the trigger as text
+
+`trigger="text"` replaces the filter icon with a button showing `label`, for a toolbar that gives each filter its own button. The icon trigger, the default, shows `label` in a tooltip and as the panel's heading instead.
+
+```tsx preview
+import { useState } from "react";
+import { ListFilterMenu } from "@/ui/components/list-filter-menu";
+
+const MARKETS = [
+  { value: "", label: "Any market" },
+  { value: "abeokuta", label: "Abeokuta" },
+  { value: "ibadan", label: "Ibadan" },
+];
+
+const DYES = [
+  { value: "indigo", label: "Indigo" },
+  { value: "kola", label: "Kola" },
+];
+
+export default function TextTriggers() {
+  const [market, setMarket] = useState("");
+  const [dyes, setDyes] = useState<string[]>([]);
+
+  return (
+    <>
+      <ListFilterMenu
+        trigger="text"
+        label="Market"
+        filters={[
+          {
+            key: "market",
+            label: "Market",
+            options: MARKETS,
+            value: market,
+            onValueChange: setMarket,
+          },
+        ]}
+        isDirty={market !== ""}
+        onReset={() => setMarket("")}
+      />
+      <ListFilterMenu
+        trigger="text"
+        label="Dye"
+        filters={[
+          {
+            key: "dye",
+            label: "Dye",
+            multiple: true,
+            options: DYES,
+            values: dyes,
+            onValueChange: setDyes,
+          },
+        ]}
+        isDirty={dyes.length > 0}
+        onReset={() => setDyes([])}
+      />
+    </>
+  );
+}
+```
+
+### Show that filters are applied
+
+`isDirty` tells the menu that a filter or the sort is changed from its default. The trigger then shows a dot, its name gains `appliedLabel` ("Filter and sort, filters applied"), and the clear button turns on. While `isDirty` is false, the clear button stays in place, marked unavailable, and pressing it does nothing:
+
+```tsx preview
+import { useState } from "react";
+import { ListFilterMenu } from "@/ui/components/list-filter-menu";
+
+const MARKETS = [
+  { value: "", label: "Any market" },
+  { value: "abeokuta", label: "Abeokuta" },
+  { value: "lagos", label: "Lagos" },
+];
+
+export default function FiltersApplied() {
+  const [market, setMarket] = useState("lagos");
+
+  return (
+    <ListFilterMenu
+      filters={[
+        {
+          key: "market",
+          label: "Market",
+          options: MARKETS,
+          value: market,
+          onValueChange: setMarket,
+        },
+      ]}
+      isDirty={market !== ""}
+      onReset={() => setMarket("")}
+    />
+  );
+}
+```
+
+### Translate the words
+
+`label`, `appliedLabel`, `sortByLabel`, `orderLabel`, `ascendingLabel`, `descendingLabel` and `resetLabel` replace every word the menu shows or announces. Here they're in French ("Filter and sort", "filters applied", "Sort by", "Order", "Ascending", "Descending" and "Clear filters"), with `lang="fr"` on the wrapper:
+
+```tsx preview
+import { useState } from "react";
+import {
+  ListFilterMenu,
+  type ListFilterSortOrder,
+} from "@/ui/components/list-filter-menu";
+
+const MARKETS = [
+  { value: "", label: "Tous les marchés" },
+  { value: "abeokuta", label: "Abeokuta" },
+  { value: "lagos", label: "Lagos" },
+];
+
+const SORT_FIELDS = [
+  { value: "name", label: "Nom" },
+  { value: "price", label: "Prix" },
+];
+
+export default function Translated() {
+  const [market, setMarket] = useState("lagos");
+  const [sortBy, setSortBy] = useState("name");
+  const [sortOrder, setSortOrder] = useState<ListFilterSortOrder>("asc");
+
+  return (
+    <div lang="fr">
+      <ListFilterMenu
+        filters={[
+          {
+            key: "market",
+            label: "Marché",
+            options: MARKETS,
+            value: market,
+            onValueChange: setMarket,
+          },
+        ]}
+        sort={{
+          options: SORT_FIELDS,
+          sortBy,
+          sortOrder,
+          onValueChange: (field, order) => {
+            setSortBy(field);
+            setSortOrder(order);
+          },
+        }}
+        isDirty={market !== ""}
+        onReset={() => setMarket("")}
+        label="Filtrer et trier"
+        appliedLabel="filtres appliqués"
+        sortByLabel="Trier par"
+        orderLabel="Ordre"
+        ascendingLabel="Croissant"
+        descendingLabel="Décroissant"
+        resetLabel="Effacer les filtres"
+      />
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the panel lines up with the trigger's left edge, which is the end of the line. The controls inside it run from the right. This example uses Arabic text: "Market" with "Any market" and the market names, and "Filter" and "Clear filters" for the menu. `lang="ar"` makes screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { useState } from "react";
+import { ListFilterMenu } from "@/ui/components/list-filter-menu";
+
+const MARKETS = [
+  { value: "", label: "أي سوق" },
+  { value: "abeokuta", label: "أبيوكوتا" },
+  { value: "lagos", label: "لاغوس" },
+];
+
+export default function RightToLeft() {
+  const [market, setMarket] = useState("");
+
+  return (
+    <div dir="rtl" lang="ar">
+      <ListFilterMenu
+        label="تصفية"
+        appliedLabel="عوامل التصفية مطبقة"
+        resetLabel="مسح عوامل التصفية"
+        filters={[
+          {
+            key: "market",
+            label: "السوق",
+            options: MARKETS,
+            value: market,
+            onValueChange: setMarket,
+          },
+        ]}
+        isDirty={market !== ""}
+        onReset={() => setMarket("")}
+      />
+    </div>
+  );
+}
+
+const ENGLISH_MARKETS = [
+  { value: "", label: "Any market" },
+  { value: "abeokuta", label: "Abeokuta" },
+  { value: "lagos", label: "Lagos" },
+];
+
+export function English() {
+  const [market, setMarket] = useState("");
+
+  return (
+    <div>
+      <ListFilterMenu
+        label="Filter"
+        appliedLabel="Filters applied"
+        resetLabel="Clear filters"
+        filters={[
+          {
+            key: "market",
+            label: "Market",
+            options: ENGLISH_MARKETS,
+            value: market,
+            onValueChange: setMarket,
+          },
+        ]}
+        isDirty={market !== ""}
+        onReset={() => setMarket("")}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+ListFilterMenu handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The trigger is a native `<button>` with `aria-expanded`. The panel is a group named by `label`, so a screen reader says what it has opened.
+- The icon trigger is named by `label`, and its tooltip is that same name, so a screen reader reads it once. A text trigger's name starts with its visible text, so a voice control user can say what they see.
+- While `isDirty`, the trigger's name adds `appliedLabel`, so the applied filters aren't shown by the dot alone.
+- Each filter's control is labeled with the filter's name. A multi-value filter is a `<fieldset>` with the name as its legend, so each checkbox is read with it.
+- Opening the panel moves focus to its first control. <kbd>Escape</kbd>, a click outside or moving focus out closes it.
+- The clear button uses `aria-disabled` rather than `disabled` while nothing is applied, so it keeps focus as it turns off.
+- With `busy`, the panel's controls are inert, and focus waits on the panel and comes back to the control the reader left.
+
+Your part:
+
+- Give each filter a `label` that names what it narrows by, such as "Market".
+- Include an option for "all" in a single-value filter, such as "Any market", so the reader can undo it from the Select.
+- Set `isDirty` from your list's state, so the dot, the name and the clear button match what's applied.
+- Announce the new result count after a change yourself, since ListFilterMenu doesn't know it. [DataTable](/docs/components/data-table) does this for you with `list`.
+
+### Keyboard
+
+These keys work on the trigger and the panel; each control inside keeps its own keys:
+
+| Key                                | What it does                                                                        |
+| ---------------------------------- | ----------------------------------------------------------------------------------- |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Opens or closes the panel from the trigger, and presses the clear button.           |
+| <kbd>Tab</kbd>                     | Moves through the controls in the panel. Moving past the last one closes the panel. |
+| <kbd>Escape</kbd>                  | Closes the panel and returns focus to the trigger.                                  |
+| Arrow keys                         | Move through a Select's options, or between the Ascending and Descending options.   |
+
+## Styling
+
+ListFilterMenu takes no `className`: its outer element is the Popover's, and the trigger is a [Button](/docs/base/button) or an [IconButton](/docs/base/icon-button).
+
+To change every menu, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to widen the gap between the controls in the panel:
+
+```css
+[data-slot="list-filter-menu-content"] {
+  gap: 1.5rem;
+}
+```
+
+ListFilterMenu is your own file in `ui/components/list-filter-menu.tsx`, so you can also edit it directly. To change ListFilterMenu for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="list-filter-menu" />
+
+### Slots
+
+<SlotsTable item="list-filter-menu" />
+
+### Tokens
+
+ListFilterMenu reads one token itself from your [theme](/docs/theming/themes). The trigger, panel and controls are other components and read their own tokens, which their pages list. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token      | Used for                               |
+| ---------- | -------------------------------------- |
+| `--accent` | The dot on the trigger while `isDirty` |
+
+### Types and exports
+
+<TypesAndExports item="list-filter-menu" />
+
+## Related
+
+<Cards>
+  <Card title="DataTable" href="/docs/components/data-table">
+    A table whose toolbar draws this menu from `useListControls`.
+  </Card>
+  <Card title="useListControls" href="/docs/utilities/use-list-controls">
+    The search, filter, sort and paging state behind a list.
+  </Card>
+  <Card title="Popover" href="/docs/components/popover">
+    The panel ListFilterMenu opens, for a panel of your own controls.
+  </Card>
+</Cards>

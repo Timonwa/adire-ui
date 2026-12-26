@@ -12,11 +12,13 @@ const meta = {
     shape: {
       control: "select",
       options: ["text", "circle", "rect"],
-      description: "Bone shape; size via className",
+      description:
+        "The placeholder's shape; size `circle` and `rect` with `className`",
     },
     lines: {
       control: "number",
-      description: "Text shape only — stacked lines, last one shorter",
+      description:
+        'With `shape="text"`, the number of lines to stack, the last one shorter',
     },
   },
   render: (args) => <Skeleton {...args} className="h-24 w-64" />,
@@ -41,7 +43,7 @@ export const Shapes: Story = {
   ),
 };
 
-/** A loading card composed from bones — the real usage pattern. */
+/** A loading card built from several placeholders, inside a region marked `aria-busy`. */
 export const CardPlaceholder: Story = {
   render: () => (
     <div

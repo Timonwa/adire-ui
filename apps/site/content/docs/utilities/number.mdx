@@ -1,4 +1,133 @@
 ---
 title: "number"
-description: "Coming soon."
+description: "Helpers for clamping a number into a range, formatting it for a locale, adding and rounding decimals exactly, and working out a percentage."
 ---
+
+## Install
+
+The number helpers are the `number` item. Components that show or take a number install it for you, such as [ProgressBar](/docs/base/progress-bar), [Slider](/docs/components/slider), [RangeSlider](/docs/components/range-slider), [UsageMeter](/docs/components/usage-meter) and [Pagination](/docs/components/pagination). To add it on its own, run:
+
+```bash
+npx adire add number
+```
+
+It installs as `utils/number.ts` in your `lib` folder, the one [adire.json](/docs/cli/adire-json) names. It has no dependencies.
+
+## Usage
+
+Import the helpers you need from your `lib` folder:
+
+```tsx
+import { clampNumber, formatNumberWithLocale } from "@/lib/utils/number";
+```
+
+Each helper takes the number first and its options second:
+
+```tsx
+clampNumber(15, { min: 0, max: 10 }); // 10
+formatNumberWithLocale(24000, { locale: "en-US" }); // "24,000"
+```
+
+The helpers are plain functions with no state, so they run on the server and in the browser alike.
+
+## When to use it
+
+Use these helpers for numbers you show to the reader or take from a control. For the controls themselves, use one of these:
+
+- **[Slider](/docs/components/slider)** and **[RangeSlider](/docs/components/range-slider)** take a number or a range from the reader, already clamped and rounded to their `step`.
+- **[ProgressBar](/docs/base/progress-bar)** and **[UsageMeter](/docs/components/usage-meter)** show how much of a total is done or used.
+
+## Examples
+
+### Keep a value inside a range
+
+`clampNumber` returns the value held between `min` and `max`, both inclusive. Leave one out to keep that side open, such as a quantity that can't go below 1:
+
+```tsx
+clampNumber(0, { min: 1, max: 12 }); // 1
+clampNumber(-5, { min: 0 }); // 0
+```
+
+A `min` above `max` is swapped with it, so `{ min: 12, max: 1 }` holds the same range.
+
+### Format a price for a locale
+
+`formatNumberWithLocale` passes every option except `locale` to `Intl.NumberFormat`, so `style`, `currency` and the fraction digits work as they do there:
+
+```tsx
+formatNumberWithLocale(24000, {
+  locale: "en-NG",
+  style: "currency",
+  currency: "NGN",
+  maximumFractionDigits: 0,
+}); // "₦24,000"
+```
+
+A value that rounds to zero shows no minus sign, so `-0.001` at two digits reads `"0"`, not `"-0"`. A missing or non-finite value returns `""`, and so do options `Intl` rejects, such as an unknown currency.
+
+### Render the same text on the server and in the browser
+
+Without `locale`, `formatNumberWithLocale` uses the runtime's locale, which can differ between your server and the reader's browser. When your app renders on the server, pass `locale`, so both write the same text and React doesn't report a hydration mismatch:
+
+```tsx
+formatNumberWithLocale(1234567.5, { locale: "en-US" }); // "1,234,567.5"
+formatNumberWithLocale(1234567.5, { locale: "de-DE" }); // "1.234.567,5"
+```
+
+An invalid `locale` falls back to the runtime's.
+
+### Add decimals without a rounding error
+
+`addDecimals` adds two numbers as the decimals they print as, where `+` adds their binary values and can show a long tail. Pass a negative second number to subtract:
+
+```tsx
+0.1 + 0.2; // 0.30000000000000004
+addDecimals(0.1, 0.2); // 0.3
+addDecimals(4.1, -0.615); // 3.485
+```
+
+### Round to a step
+
+`roundNumberToNearest` rounds a value to the nearest multiple of a step, half away from zero, and returns it with the step's decimal places. Use it to snap a typed value to the step a control moves in:
+
+```tsx
+roundNumberToNearest(0.7, 0.25); // 0.75
+roundNumberToNearest(1234, 50); // 1250
+```
+
+A step of `0` has no multiples, so it returns `NaN`.
+
+### Work out a percentage
+
+`calculateNumberPercentage` returns what percentage a value is of a total, rounded to 2 decimal places. `decimals` changes the places. A total of `0` returns `0` rather than dividing by zero, so an empty total reads 0%:
+
+```tsx
+calculateNumberPercentage(1, 3); // 33.33
+calculateNumberPercentage(1, 3, { decimals: 0 }); // 33
+calculateNumberPercentage(5, 0); // 0
+```
+
+The result isn't capped, so a value above the total gives more than 100. Pass it through `clampNumber` with `{ min: 0, max: 100 }` when it fills a bar.
+
+## API reference
+
+Each helper and option type, with its definition and doc comment, read from `lib/number.ts`:
+
+<ExportReference
+  file="lib/number.ts"
+  names="clampNumber, ClampNumberOptions, formatNumberWithLocale, FormatNumberWithLocaleOptions, addDecimals, roundNumberToNearest, calculateNumberPercentage, CalculateNumberPercentageOptions"
+/>
+
+## Related
+
+<Cards>
+  <Card title="Slider" href="/docs/components/slider">
+    A control for one number, clamped to its range and rounded to its step.
+  </Card>
+  <Card title="ProgressBar" href="/docs/base/progress-bar">
+    A bar that shows how much of a task is done.
+  </Card>
+  <Card title="UsageMeter" href="/docs/components/usage-meter">
+    A meter that shows how much of a limit is used.
+  </Card>
+</Cards>

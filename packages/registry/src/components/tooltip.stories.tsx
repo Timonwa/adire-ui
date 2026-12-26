@@ -22,29 +22,45 @@ const meta = {
     ),
   },
   argTypes: {
-    content: { control: "text" },
-    children: { control: false, description: "The element it describes" },
+    content: {
+      control: "text",
+      description: "The tip's text: a short phrase, never links or buttons",
+    },
+    children: {
+      control: false,
+      description:
+        "The one focusable element the tip describes, such as a Button",
+    },
     side: {
       control: "inline-radio",
       options: [...ANCHOR_SIDES],
+      description:
+        "The edge of the child the tip opens from; it flips when there's no room",
     },
-    align: { control: "inline-radio", options: [...ANCHOR_ALIGNS] },
+    align: {
+      control: "inline-radio",
+      options: [...ANCHOR_ALIGNS],
+      description: "Where the tip sits along that edge",
+    },
     size: {
       control: "select",
       options: [...SIZES],
+      description: "The tip's padding and text size together",
     },
     delay: {
       control: "number",
-      description: "Hover delay in ms; focus ignores it",
+      description:
+        "Milliseconds of hover before the tip shows; keyboard focus shows it at once",
     },
     asLabel: {
       control: "boolean",
-      description: "Names the control instead of describing it",
+      description:
+        "Makes the tip the child's accessible name instead of its description",
     },
     className: {
       control: "text",
       description:
-        "Classes for the anchor — `flex-1` or `w-full` where the child must fill a flex row",
+        "Classes for the wrapper around the child, such as `flex-1` where the child must fill a flex row",
     },
   },
   parameters: { layout: "centered" },
@@ -59,7 +75,7 @@ export const Default: Story = {};
 /**
  * In a flex row the anchor hugs its child, so a `w-full` child collapses to its
  * content. `className="flex-1"` lets the anchor take its share, as the plain wrapper
- * beside it does. A grid track needs none of this — it stretches the anchor already.
+ * beside it does. A grid track needs none of this, since it stretches the anchor already.
  */
 export const FillingAFlexRow: Story = {
   render: (args) => (
@@ -160,7 +176,7 @@ export const NoDelay: Story = {
 };
 
 /**
- * `asLabel` names an icon-only control rather than describing it — for the case
+ * `asLabel` names an icon-only control rather than describing it, for the case
  * where the tip is the only name there is.
  */
 export const AsTheControlsName: Story = {
@@ -206,7 +222,7 @@ export const AsTheControlsName: Story = {
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
-/** Focus shows it at once — a reader who tabbed here has already asked for it. */
+/** Focus shows it at once: a reader who tabbed here has already asked for it. */
 export const FocusShowsItImmediately: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

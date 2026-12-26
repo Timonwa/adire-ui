@@ -1,4 +1,235 @@
 ---
 title: "Token reference"
-description: "Coming soon."
+description: "Every CSS variable an Adire theme declares, by group: color ramps, roles, tones, shadows, fonts, seeds, type, radius, motion, headings and layering."
 ---
+
+Every Adire theme declares the same tokens, so a component that reads a token works in any theme. Each token is a CSS variable in your theme file. Components read most of them through Tailwind utilities, such as `bg-accent` for `--accent` or `rounded-lg` for `--radius-lg`.
+
+The full list of names is in `adire/theme-variables.json` beside your theme, which `npx adire check theme` checks each theme against. [How theming works](/docs/theming) explains how the groups fit together, and [Customize with overrides.css](/docs/theming/overrides) covers changing a token.
+
+## Color ramps
+
+A ramp is one color in 11 steps: `50`, `100` to `900` in hundreds, and `950`. Each is named `--color-<family>-<step>` and has a utility for every color property, such as `bg-primary-500` or `text-base-700`. The theme declares these ramps in its `@theme` block:
+
+| Family      | What it is                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------------------------- |
+| `primary`   | The theme's main color. The `accent` roles point at it.                                                        |
+| `secondary` | The theme's supporting color.                                                                                  |
+| `base`      | The theme's gray, for surfaces, text and borders. Named `base` so Tailwind's `neutral` palette stays as it is. |
+| `success`   | Green, for success states. The same in every theme.                                                            |
+| `warning`   | Amber, for warnings. The same in every theme.                                                                  |
+| `danger`    | Red, for errors and destructive actions. The same in every theme.                                              |
+| `info`      | Blue, for neutral information. The same in every theme.                                                        |
+
+Components never read a ramp directly; they read roles, which point at ramp steps.
+
+## Tints
+
+These decorative colors are for color coding that a reader picks, such as labels or calendar entries. They're numbered rather than named for a color, and they're the same in every theme, so a stored pick stays valid when the theme changes. [SwatchPicker](/docs/base/swatch-picker) offers them:
+
+| Token                                 | Utility example |
+| ------------------------------------- | --------------- |
+| `--color-tint-1` to `--color-tint-11` | `bg-tint-4`     |
+
+## Surfaces
+
+These roles color the page and the surfaces on it. Each one has a value per mode, and each is a color utility of the same name, such as `bg-surface-raised`:
+
+| Token              | What it's for                                                           |
+| ------------------ | ----------------------------------------------------------------------- |
+| `--bg`             | The page background                                                     |
+| `--bg-subtle`      | A surface a step away from raised surfaces, such as a striped row       |
+| `--bg-inset`       | A surface one step further from the page, such as a filled table header |
+| `--surface`        | A translucent surface over the page                                     |
+| `--surface-raised` | An opaque raised surface, such as a menu or a popover                   |
+| `--field`          | The fill of a form field                                                |
+| `--overlay`        | The backdrop behind a dialog or drawer                                  |
+| `--glass-bg`       | A frosted-glass fill                                                    |
+| `--glass-border`   | The border of a frosted-glass surface                                   |
+| `--card-bg`        | A card's surface                                                        |
+| `--card-border`    | A card's border                                                         |
+
+## Text
+
+These roles color text. Each is a color utility of the same name, such as `text-muted`:
+
+| Token                                        | What it's for                                                 |
+| -------------------------------------------- | ------------------------------------------------------------- |
+| `--text`                                     | Body text                                                     |
+| `--heading`                                  | Headings                                                      |
+| `--muted`                                    | Secondary text, such as a description                         |
+| `--subtle`                                   | Text quieter than `--muted`                                   |
+| `--disabled`                                 | Text on a disabled control                                    |
+| `--link`, `--link-hover`                     | A link and its hover                                          |
+| `--link-secondary`, `--link-secondary-hover` | A link in the secondary color and its hover                   |
+| `--nav-item`                                 | Text items in a set, such as tabs, breadcrumbs and menu items |
+| `--nav-item-hover`                           | A text item on hover                                          |
+| `--nav-item-current`                         | The current item in a set                                     |
+| `--media-scrim`                              | The shade over a photo that text sits on                      |
+| `--on-media`                                 | Text over a photo, on the scrim                               |
+
+## Borders
+
+These roles color borders and the focus ring. Each is a color utility of the same name, such as `border-border-strong`:
+
+| Token             | What it's for                               |
+| ----------------- | ------------------------------------------- |
+| `--border`        | Dividers and the borders of surfaces        |
+| `--border-strong` | Borders that stand out more than `--border` |
+| `--border-focus`  | The focus ring                              |
+
+## Tones
+
+A tone is a set of roles for one color, which components take through their `tone` prop. The `primary` tone reads the `accent` roles; every other tone reads roles of its own name. This table gives each role in a tone, with `<tone>` standing for the role name:
+
+| Token                 | What it's for                             |
+| --------------------- | ----------------------------------------- |
+| `--<tone>`            | The fill, such as a `solid` button        |
+| `--<tone>-strong`     | A darker fill, for hover                  |
+| `--<tone>-soft`       | A tint, such as a `soft` badge            |
+| `--<tone>-soft-hover` | The tint on hover                         |
+| `--<tone>-text`       | Text in the tone, on the tint or the page |
+| `--on-<tone>`         | Text on the fill                          |
+| `--<tone>-bg`         | A status message's background             |
+| `--<tone>-border`     | A status message's border                 |
+
+Not every tone has every role. This table lists which roles each tone's name takes:
+
+| Role name   | Tone        | Roles                                                        |
+| ----------- | ----------- | ------------------------------------------------------------ |
+| `accent`    | `primary`   | Fill, strong, soft, soft hover, text, on                     |
+| `secondary` | `secondary` | Fill, strong, soft, soft hover, text, on                     |
+| `neutral`   | `neutral`   | Fill, strong, soft, soft hover, on                           |
+| `success`   | `success`   | Fill, strong, soft, soft hover, text, on, background, border |
+| `warning`   | `warning`   | Fill, strong, soft, soft hover, text, on, background, border |
+| `danger`    | `danger`    | Fill, strong, soft, soft hover, text, on, background, border |
+| `info`      | `info`      | Fill, strong, soft, soft hover, text, on, background, border |
+
+Each role is a color utility of its own name, such as `bg-accent-soft` or `text-on-danger`. The `neutral` fill is the exception: its utility is `bg-neutral-tone`, so it doesn't replace Tailwind's `neutral` palette.
+
+## Shadows
+
+The shadows are drawn from the style's depth seeds, in the color `--shadow-hue` sets. This table gives each shadow token and the utility that applies it:
+
+| Token                                | Utility                          | What it's for                                        |
+| ------------------------------------ | -------------------------------- | ---------------------------------------------------- |
+| `--elevation-1` to `--elevation-4`   | `shadow-1` to `shadow-4`         | Raised surfaces, from the lowest lift to the highest |
+| `--glass-shadow`                     | `shadow-glass`                   | A frosted-glass surface                              |
+| `--hover-shadow`                     | `shadow-hover`                   | A surface that lifts on hover                        |
+| `--cta-shadow`, `--cta-hover-shadow` | `shadow-cta`, `shadow-cta-hover` | A solid primary button and its hover                 |
+| `--shadow-hue`                       | None                             | The color every shadow is drawn in, as `r, g, b`     |
+
+The theme also declares `--gradient-ambient`, the tinted glow the `ambient-gradient` utility draws.
+
+## Fonts
+
+The theme's font stacks read your app's font variables first. [Use your own fonts](/docs/theming/fonts) covers setting them. This table gives each stack and what reads it:
+
+| Token            | Utility        | What it's for                                                  |
+| ---------------- | -------------- | -------------------------------------------------------------- |
+| `--font-sans`    | `font-sans`    | Body text and every component. Reads `--font-family` first.    |
+| `--font-display` | `font-display` | Headings. Reads `--font-family-display`, then `--font-family`. |
+| `--font-mono`    | `font-mono`    | Inline `code`, `samp` and `kbd`. Reads `--font-family-mono`.   |
+
+The style sets the weights components use. Each has a Tailwind utility:
+
+| Token                    | Utility         |
+| ------------------------ | --------------- |
+| `--font-weight-normal`   | `font-normal`   |
+| `--font-weight-medium`   | `font-medium`   |
+| `--font-weight-semibold` | `font-semibold` |
+| `--font-weight-bold`     | `font-bold`     |
+
+## Seeds
+
+A seed is a value a group of tokens is calculated from. Change a seed and its group follows. [Styles](/docs/theming/styles) describes what each style sets them to:
+
+| Token             | What it sets                                                              |
+| ----------------- | ------------------------------------------------------------------------- |
+| `--radius`        | The corners. Every radius step is a multiple of it.                       |
+| `--density`       | The spacing unit inside Adire's components, for padding, gaps and heights |
+| `--type-root`     | The body text size, `--text-base`                                         |
+| `--type-ratio`    | The ratio between neighboring text steps                                  |
+| `--prose-leading` | The body line height                                                      |
+| `--type-tighten`  | How much the line height shrinks per text step above the body size        |
+| `--depth-y`       | The vertical offset of a shadow                                           |
+| `--depth-blur`    | The blur of a shadow                                                      |
+| `--depth-alpha`   | The opacity of a shadow                                                   |
+| `--duration-base` | The base duration of motion                                               |
+
+Two more values sit beside the seeds and aren't calculated: `--type-floor`, the smallest text size, and `--blur-sm`, the overlay's backdrop blur.
+
+## Radius steps
+
+Each radius step is a multiple of `--radius`, and each is a Tailwind `rounded-*` utility. Component `radius` props take the same steps:
+
+| Token          | Utility       | Value             |
+| -------------- | ------------- | ----------------- |
+| `--radius-xs`  | `rounded-xs`  | `--radius` × 0.33 |
+| `--radius-sm`  | `rounded-sm`  | `--radius` × 0.5  |
+| `--radius-md`  | `rounded-md`  | `--radius`        |
+| `--radius-lg`  | `rounded-lg`  | `--radius` × 1.33 |
+| `--radius-xl`  | `rounded-xl`  | `--radius` × 1.67 |
+| `--radius-2xl` | `rounded-2xl` | `--radius` × 2    |
+| `--radius-3xl` | `rounded-3xl` | `--radius` × 2.67 |
+
+## Type steps
+
+Each text step is `--type-root` multiplied or divided by `--type-ratio`, and each is a Tailwind `text-*` utility. Each step also has a line height, `--text-<step>--line-height`, which tightens by `--type-tighten` per step above `base` and never goes under 1:
+
+| Token         | Utility     | Size                            |
+| ------------- | ----------- | ------------------------------- |
+| `--text-2xs`  | `text-2xs`  | `--type-floor`                  |
+| `--text-xs`   | `text-xs`   | `--type-root` ÷ `--type-ratio`² |
+| `--text-sm`   | `text-sm`   | `--type-root` ÷ `--type-ratio`  |
+| `--text-base` | `text-base` | `--type-root`                   |
+| `--text-lg`   | `text-lg`   | `--type-root` × `--type-ratio`  |
+| `--text-xl`   | `text-xl`   | `--type-root` × `--type-ratio`² |
+| `--text-2xl`  | `text-2xl`  | `--type-root` × `--type-ratio`³ |
+| `--text-3xl`  | `text-3xl`  | `--type-root` × `--type-ratio`⁴ |
+| `--text-4xl`  | `text-4xl`  | `--type-root` × `--type-ratio`⁵ |
+
+## Motion
+
+The durations are multiples of `--duration-base`, and the easing curves decide how movement feels. Adire's animations and transitions read both. This table gives each token and its utility:
+
+| Token                | Utility            | What it's for                                            |
+| -------------------- | ------------------ | -------------------------------------------------------- |
+| `--duration-fast`    | `duration-fast`    | Small changes, such as a press. `--duration-base` × 0.6. |
+| `--duration-base`    | `duration-base`    | Most transitions                                         |
+| `--duration-slow`    | `duration-slow`    | Larger movement. `--duration-base` × 1.75.               |
+| `--ease-out-expo`    | `ease-out-expo`    | An easing curve that slows sharply at the end            |
+| `--ease-out-quint`   | `ease-out-quint`   | An easing curve that slows at the end                    |
+| `--ease-in-out-soft` | `ease-in-out-soft` | An easing curve that starts and ends slowly              |
+| `--ease-spring`      | `ease-spring`      | An easing curve that overshoots a little                 |
+
+## Headings
+
+`typography.css` reads these for `h1` to `h6`, so headings in Markdown or content from a content management system (CMS) follow the theme too:
+
+| Token                                            | What it's for                      |
+| ------------------------------------------------ | ---------------------------------- |
+| `--heading-weight`                               | The weight of every heading        |
+| `--heading-leading`                              | The line height of every heading   |
+| `--heading-1` to `--heading-5`                   | The size of `h1` to `h5`           |
+| `--heading-1-tracking` to `--heading-3-tracking` | The letter spacing of `h1` to `h3` |
+
+## Layering
+
+These set the stacking order of layered parts, from lowest to highest. Read one in a class as `z-(--z-modal)`:
+
+| Token          | What it's for           |
+| -------------- | ----------------------- |
+| `--z-sticky`   | Sticky headers and bars |
+| `--z-dropdown` | Dropdown menus          |
+| `--z-overlay`  | Backdrops               |
+| `--z-modal`    | Dialogs and drawers     |
+| `--z-popover`  | Popovers                |
+| `--z-toast`    | Toasts                  |
+
+## Next steps
+
+- [Customize with overrides.css](/docs/theming/overrides): set a token for one component, one area or the whole app.
+- [Make your own theme](/docs/theming/make-your-own): change the ramps, roles and seeds through the theme builder.
+- [Design tokens for Figma](/docs/resources/figma-tokens): the same tokens as Figma variables.
+- [Styles](/docs/theming/styles): what each style sets the seeds to.

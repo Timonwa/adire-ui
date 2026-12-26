@@ -1,4 +1,388 @@
 ---
 title: "Radio"
-description: "Coming soon."
+description: "Picks exactly one option from a few shown at once, as native radios in a RadioGroup whose legend names the set."
 ---
+
+```tsx preview
+import { Radio, RadioGroup } from "@/ui/base/radio";
+
+export default function WorkshopSession() {
+  return (
+    <RadioGroup label="Workshop session">
+      <Radio value="morning" label="Morning" defaultChecked />
+      <Radio value="afternoon" label="Afternoon" />
+    </RadioGroup>
+  );
+}
+```
+
+## Install
+
+<Install item="radio" />
+
+## Usage
+
+Import Radio and RadioGroup from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { Radio, RadioGroup } from "@/ui/base/radio";
+```
+
+Wrap the radios in a RadioGroup, and pass the question they answer as its `label`. Give each Radio a `value` and the text beside it as `label`:
+
+```tsx
+<RadioGroup label="Workshop session" name="session">
+  <Radio value="morning" label="Morning" />
+  <Radio value="afternoon" label="Afternoon" />
+</RadioGroup>
+```
+
+RadioGroup renders a `<fieldset>` with its `label` as the `<legend>`. It gives every Radio inside it the same `name`, so the browser treats them as one set. When you don't pass `name`, the group makes one. Each Radio renders a native `<input type="radio">`, so the form submits the selected radio's `value` under `name`. To start with an option selected, set `defaultChecked` on that Radio.
+
+## When to use it
+
+Use Radio for exactly one choice from a few options the reader should compare before choosing, such as a session or a delivery option. For anything else, use one of these:
+
+- **[Checkbox](/docs/base/checkbox)** turns one choice on or off, or lets the reader pick any number of options.
+- **[NativeSelect](/docs/base/native-select)** and **[Select](/docs/components/select)** pick one option from a list too long to show at once.
+- **[SegmentedControl](/docs/components/segmented-control)** picks one of a few short options, such as a sort order, shown in one row as a single control.
+- **[DualToggle](/docs/base/dual-toggle)** picks one of exactly two options, with a track between them.
+- **[SwatchPicker](/docs/base/swatch-picker)** picks one color from a row of swatches.
+
+## Examples
+
+### Control the selection
+
+`value` on RadioGroup sets which Radio is selected, and `onValueChange` reports the `value` of the Radio the reader selects. Keep the value in state and pass it back:
+
+```tsx preview
+import { useState } from "react";
+import { Radio, RadioGroup } from "@/ui/base/radio";
+
+export default function ControlTheSelection() {
+  const [session, setSession] = useState("morning");
+
+  return (
+    <div className="grid gap-3">
+      <RadioGroup
+        label="Workshop session"
+        value={session}
+        onValueChange={setSession}
+      >
+        <Radio value="morning" label="Morning" />
+        <Radio value="afternoon" label="Afternoon" />
+      </RadioGroup>
+      <p>Booked: {session}</p>
+    </div>
+  );
+}
+```
+
+`onValueChange` also fires when you leave `value` out, so you can listen to an uncontrolled group.
+
+### Lay the radios out in a row
+
+`orientation="horizontal"` places the radios in a row that wraps, for two or three short options. It defaults to `vertical`, a column.
+
+```tsx preview
+import { Radio, RadioGroup } from "@/ui/base/radio";
+
+export default function InARow() {
+  return (
+    <RadioGroup label="Cloth length" orientation="horizontal">
+      <Radio value="2" label="2 yards" />
+      <Radio value="4" label="4 yards" defaultChecked />
+      <Radio value="6" label="6 yards" />
+    </RadioGroup>
+  );
+}
+```
+
+### Add a hint to an option
+
+`description` on a Radio shows a hint under its label. Screen readers read it after the label when the radio takes focus. It shows only with a visible `label`.
+
+```tsx preview
+import { Radio, RadioGroup } from "@/ui/base/radio";
+
+export default function OptionHint() {
+  return (
+    <RadioGroup label="Delivery">
+      <Radio
+        value="market"
+        label="Collect at the market"
+        description="Ready on Saturday at stall B14."
+        defaultChecked
+      />
+      <Radio
+        value="courier"
+        label="Send by courier"
+        description="Arrives in three to five days."
+      />
+    </RadioGroup>
+  );
+}
+```
+
+### Add a hint and an error to the group
+
+`description` on RadioGroup shows a hint under the group's label, and `error` shows a message under the hint and sets `aria-invalid` on the group. Screen readers read both when focus enters the group.
+
+```tsx preview
+import { Radio, RadioGroup } from "@/ui/base/radio";
+
+export default function GroupHintAndError() {
+  return (
+    <RadioGroup
+      label="Workshop session"
+      description="Each session dyes one length of cloth."
+      error="Choose a session to book your place."
+    >
+      <Radio value="morning" label="Morning" />
+      <Radio value="afternoon" label="Afternoon" />
+    </RadioGroup>
+  );
+}
+```
+
+### Make a choice required
+
+`required` on RadioGroup sets `required` on every radio in it, since HTML has no required fieldset. The browser then stops the form from submitting until the reader selects one. The group adds an asterisk after its label, hidden from screen readers, since they announce `required` from the radios.
+
+```tsx preview
+import { Radio, RadioGroup } from "@/ui/base/radio";
+
+export default function Required() {
+  return (
+    <RadioGroup label="Payment" required>
+      <Radio value="cash" label="Cash at the stall" />
+      <Radio value="transfer" label="Bank transfer" />
+    </RadioGroup>
+  );
+}
+```
+
+### Choose a tone
+
+`tone` on RadioGroup sets the color of the selected radio's dot, from `primary`, the default, to `info`. RadioGroup sets it through the CSS `accent-color`, so the browser draws the radio. A Radio's own `tone` replaces the group's for that radio.
+
+```tsx preview
+import { Radio, RadioGroup } from "@/ui/base/radio";
+
+export default function Tones() {
+  return (
+    <div className="flex flex-wrap gap-6">
+      <RadioGroup tone="primary" label="Primary">
+        <Radio value="indigo" label="Indigo" defaultChecked />
+      </RadioGroup>
+      <RadioGroup tone="secondary" label="Secondary">
+        <Radio value="indigo" label="Indigo" defaultChecked />
+      </RadioGroup>
+      <RadioGroup tone="neutral" label="Neutral">
+        <Radio value="indigo" label="Indigo" defaultChecked />
+      </RadioGroup>
+      <RadioGroup tone="success" label="Success">
+        <Radio value="indigo" label="Indigo" defaultChecked />
+      </RadioGroup>
+      <RadioGroup tone="warning" label="Warning">
+        <Radio value="indigo" label="Indigo" defaultChecked />
+      </RadioGroup>
+      <RadioGroup tone="danger" label="Danger">
+        <Radio value="indigo" label="Indigo" defaultChecked />
+      </RadioGroup>
+      <RadioGroup tone="info" label="Info">
+        <Radio value="indigo" label="Indigo" defaultChecked />
+      </RadioGroup>
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` on RadioGroup sets the radios, the labels and the group's label together, from `xs` to `3xl`. It defaults to `md`. A Radio's own `size` replaces the group's for that radio.
+
+```tsx preview
+import { Radio, RadioGroup } from "@/ui/base/radio";
+
+export default function Sizes() {
+  return (
+    <div className="flex flex-wrap items-start gap-6">
+      <RadioGroup size="xs" label="xs">
+        <Radio value="indigo" label="Indigo" defaultChecked />
+      </RadioGroup>
+      <RadioGroup size="sm" label="sm">
+        <Radio value="indigo" label="Indigo" defaultChecked />
+      </RadioGroup>
+      <RadioGroup size="md" label="md">
+        <Radio value="indigo" label="Indigo" defaultChecked />
+      </RadioGroup>
+      <RadioGroup size="lg" label="lg">
+        <Radio value="indigo" label="Indigo" defaultChecked />
+      </RadioGroup>
+      <RadioGroup size="xl" label="xl">
+        <Radio value="indigo" label="Indigo" defaultChecked />
+      </RadioGroup>
+      <RadioGroup size="2xl" label="2xl">
+        <Radio value="indigo" label="Indigo" defaultChecked />
+      </RadioGroup>
+      <RadioGroup size="3xl" label="3xl">
+        <Radio value="indigo" label="Indigo" defaultChecked />
+      </RadioGroup>
+    </div>
+  );
+}
+```
+
+### Use radios without visible labels
+
+Pass `aria-label` instead of `label` on a Radio when what's beside it already shows the option, such as a swatch of color. The type requires one of the two, so a radio always has a name. A radio without a visible label sits in a `<label>` that keeps the area you can press at least 24 by 24 pixels. That holds at the smaller sizes too.
+
+```tsx preview
+import { Radio, RadioGroup } from "@/ui/base/radio";
+
+export default function NoVisibleLabels() {
+  return (
+    <RadioGroup label="Thread color" orientation="horizontal" size="sm">
+      <Radio value="indigo" aria-label="Indigo" defaultChecked />
+      <Radio value="kola" aria-label="Kola nut brown" />
+      <Radio value="camwood" aria-label="Camwood red" />
+    </RadioGroup>
+  );
+}
+```
+
+To name the group without a visible label, pass `aria-label` or `aria-labelledby` to RadioGroup instead of `label`.
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, each radio sits to the right of its label, and the group's label starts at the right. In a row, the first option is the rightmost. This example uses Arabic labels ("Workshop session", "Morning" and "Afternoon"), with `lang="ar"` so screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Radio, RadioGroup } from "@/ui/base/radio";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <RadioGroup label="جلسة الورشة" orientation="horizontal">
+        <Radio value="morning" label="صباحًا" defaultChecked />
+        <Radio value="afternoon" label="بعد الظهر" />
+      </RadioGroup>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div>
+      <RadioGroup label="Workshop session" orientation="horizontal">
+        <Radio value="morning" label="Morning" defaultChecked />
+        <Radio value="afternoon" label="Afternoon" />
+      </RadioGroup>
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Radio handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- RadioGroup renders a `<fieldset>` with its `label` as the `<legend>`, so screen readers announce the group's name when focus enters it.
+- Every Radio is a native `<input type="radio">` with the group's `name`. The browser makes the set one Tab stop and moves the selection with the arrow keys.
+- Each Radio's `<label>` holds only its label text, so the label is the radio's accessible name, and clicking it selects the radio. A Radio's hint reaches it through `aria-describedby`.
+- The group's hint and error reach the fieldset through `aria-describedby`. `error` sets `aria-invalid` on the group, and the error renders with `role="alert"`.
+- The type requires a `label` or an `aria-label` on every Radio, so a radio can't render without a name.
+- Without a visible label, a `<label>` around the radio makes the area you can press at least 24 by 24 pixels.
+- `required` on the group sets `required` on every radio. `disabled` on the group disables the fieldset, and with it every radio.
+- The browser draws each radio, so it stays visible in forced colors mode. The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
+
+Your part:
+
+- Write the group's `label` as the question the radios answer, such as "Workshop session". Without a visible label, name the group with `aria-label` or `aria-labelledby`, or screen readers announce only "group".
+- Write each Radio's `label` as one answer, so it reads correctly after the question.
+- Select a default option with `defaultChecked` or `value` when one suits most readers, and leave all unselected when the reader must decide.
+- Write an `error` that says what to choose, such as "Choose a session to book your place".
+
+### Keyboard
+
+These keys come from the browser:
+
+| Key              | What it does                                                                                              |
+| ---------------- | --------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus into the group, to the selected radio or the first one when none is selected, then out of it. |
+| Arrow keys       | Move to the next or previous radio and select it, wrapping at the ends. A `disabled` radio is skipped.    |
+| <kbd>Space</kbd> | Selects the focused radio when none is selected.                                                          |
+
+## Styling
+
+`className` on RadioGroup adds your classes to the `<fieldset>`. On a Radio with a `label`, it adds them to the row that holds the radio, the label and the hint. On a Radio without one, it adds them to the radio. All are merged with [`cn`](/docs/utilities/cn), so your classes win where they clash. Here `rounded-md border border-border p-4` frames the group:
+
+```tsx
+<RadioGroup
+  label="Workshop session"
+  className="rounded-md border border-border p-4"
+>
+  <Radio value="morning" label="Morning" />
+  <Radio value="afternoon" label="Afternoon" />
+</RadioGroup>
+```
+
+To change every radio group, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set every group's label in bold:
+
+```css
+[data-slot="radio-group-label"] {
+  font-weight: 600;
+}
+```
+
+Radio is your own file in `ui/base/radio.tsx`, so you can also edit it directly. To change Radio for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+The table lists Radio's props. RadioGroup's are in `RadioGroupProps`, under [Types and exports](#types-and-exports).
+
+<PropsTable item="radio" />
+
+### Slots
+
+<SlotsTable item="radio" />
+
+### Tokens
+
+Radio reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone; the other tones read their own roles, such as `--danger` and `--info`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------- |
+| `--accent`                    | The selected radio                                                              |
+| `--accent-soft`               | The ring around a radio on hover                                                |
+| `--border-focus`              | The focus ring                                                                  |
+| `--text`                      | The group's label and each radio's label                                        |
+| `--muted`                     | The hints                                                                       |
+| `--danger`                    | The asterisk after the group's label                                            |
+| `--danger-text`               | The group's error message                                                       |
+| `--type-root`, `--type-ratio` | The text sizes at each `size`                                                   |
+| `--density`                   | The radio's size at each `size`, and the space under the group's label and hint |
+
+### Types and exports
+
+<TypesAndExports item="radio" />
+
+## Related
+
+<Cards>
+  <Card title="Checkbox" href="/docs/base/checkbox">
+    One choice turned on or off, or any number picked from a set.
+  </Card>
+  <Card title="SegmentedControl" href="/docs/components/segmented-control">
+    One of a few short options, shown in one row as a single control.
+  </Card>
+  <Card title="NativeSelect" href="/docs/base/native-select">
+    One option from a list too long to show at once.
+  </Card>
+  <Card title="Build forms" href="/docs/guides/forms">
+    Fields, labels, errors and a submit button together in one form.
+  </Card>
+</Cards>

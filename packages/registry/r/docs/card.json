@@ -3,12 +3,13 @@
   "components": [
     {
       "name": "Card",
-      "description": "Surface panel every content card is built from. With `href` the whole card becomes one link, which keeps a card's title, image and metadata inside a single tab stop instead of three. A card is not interactive by itself: without `href` it takes no click handler of its own, since a clickable div is invisible to a keyboard.",
+      "description": "A surface that groups content about one subject. With `href` the whole card is one link, so its title, image and text are one Tab stop instead of three.",
       "props": [
         {
           "name": "children",
           "type": "ReactNode",
-          "required": false
+          "required": false,
+          "description": "The card's content, such as a `CardHeader` and a `CardBody`"
         },
         {
           "name": "variant",
@@ -20,7 +21,7 @@
           ],
           "required": false,
           "default": "\"soft\"",
-          "description": "How the surface is painted"
+          "description": "How the card is painted: `solid` fills it, `soft` tints it and `outline` draws its border"
         },
         {
           "name": "tone",
@@ -36,7 +37,7 @@
           ],
           "required": false,
           "default": "\"neutral\"",
-          "description": "Which color family it speaks"
+          "description": "The color family. With `soft`, `neutral` is your theme's card surface"
         },
         {
           "name": "size",
@@ -52,7 +53,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Padding"
+          "description": "The padding, which `CardImage` and a divided `CardFooter` reach past"
         },
         {
           "name": "radius",
@@ -70,7 +71,7 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "Corner rounding"
+          "description": "The corners, from `none` to `full`"
         },
         {
           "name": "elevation",
@@ -84,26 +85,27 @@
           ],
           "required": false,
           "default": "\"none\"",
-          "description": "Drop shadow from the elevation ramp"
+          "description": "Adds a shadow from your theme's ramp, from `1` to `4`"
         },
         {
           "name": "href",
           "type": "string",
           "required": false,
-          "description": "Makes the whole card one link"
+          "description": "Makes the whole card one link to this address"
         },
         {
           "name": "linkAs",
           "type": "ElementType",
           "required": false,
-          "description": "Overrides the router component for this one link — see Base/Link"
+          "default": "LinkProvider's link, or \"a\"",
+          "description": "Replaces the router link for this one card, such as `\"a\"` so the browser handles the address"
         },
         {
           "name": "as",
           "type": "ElementType",
           "required": false,
           "default": "\"div\"",
-          "description": "Semantic element — `article` for standalone content, `li` inside a list."
+          "description": "The element the card renders, such as `article` or `li`, when it has no `href`"
         },
         {
           "name": "ref",
@@ -118,12 +120,13 @@
     },
     {
       "name": "CardImage",
-      "description": "Full-bleed media at the top of a card: it cancels the card's padding through --card-pad, and the card's overflow-hidden trims it to the corner radius.",
+      "description": "Media at the top of a card, such as an `Image`. It reaches past the card's padding to its top and side edges, and the card clips it to its corners.",
       "props": [
         {
           "name": "children",
           "type": "ReactNode",
-          "required": false
+          "required": false,
+          "description": "The section's content."
         }
       ],
       "passesThrough": [
@@ -132,17 +135,19 @@
     },
     {
       "name": "CardHeader",
+      "description": "The top row of a card: the title and description, with `action` at the end.",
       "props": [
         {
           "name": "action",
           "type": "ReactNode",
           "required": false,
-          "description": "Sits at the reading end of the row — a badge, a menu button."
+          "description": "Shows at the end of the header row, such as a Badge or a menu button."
         },
         {
           "name": "children",
           "type": "ReactNode",
-          "required": false
+          "required": false,
+          "description": "The section's content."
         }
       ],
       "passesThrough": [
@@ -151,18 +156,20 @@
     },
     {
       "name": "CardTitle",
+      "description": "The card's title, as a heading that takes the card's text size and color rather than your theme's heading styles.",
       "props": [
         {
           "name": "headingLevel",
           "type": "CardHeadingLevel",
           "required": false,
           "default": "3",
-          "description": "Match the page outline; cards in a list usually sit at the same level."
+          "description": "The level of the title's heading. Match it to your page outline; cards in a list usually share one level."
         },
         {
           "name": "children",
           "type": "ReactNode",
-          "required": false
+          "required": false,
+          "description": "The title text."
         }
       ],
       "passesThrough": [
@@ -171,11 +178,13 @@
     },
     {
       "name": "CardDescription",
+      "description": "Text under the title, as a `<p>` in your theme's muted text color.",
       "props": [
         {
           "name": "children",
           "type": "ReactNode",
-          "required": false
+          "required": false,
+          "description": "The section's content."
         }
       ],
       "passesThrough": [
@@ -184,11 +193,13 @@
     },
     {
       "name": "CardBody",
+      "description": "The card's main content. It grows to fill the card, so a footer sits at the bottom of cards stretched to one height.",
       "props": [
         {
           "name": "children",
           "type": "ReactNode",
-          "required": false
+          "required": false,
+          "description": "The section's content."
         }
       ],
       "passesThrough": [
@@ -197,18 +208,20 @@
     },
     {
       "name": "CardFooter",
+      "description": "A row at the bottom of a card for actions or details, which wraps onto more lines when it runs out of room.",
       "props": [
         {
           "name": "divided",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Adds a rule that spans the card's full width, not just the padded box."
+          "description": "Draws a rule above the footer across the card's full width, past its padding."
         },
         {
           "name": "children",
           "type": "ReactNode",
-          "required": false
+          "required": false,
+          "description": "The section's content."
         }
       ],
       "passesThrough": [
@@ -220,7 +233,7 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "soft + neutral is the house panel — the default a bare `<Card>` gives you.",
+      "description": "A bare `<Card>`: `soft` and `neutral`, your theme's card surface.",
       "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(/A plain card/)).toBeVisible();\n  },\n}"
     },
     {
@@ -238,7 +251,7 @@
     {
       "name": "VariantsAndTones",
       "kind": "example",
-      "description": "The full variant × tone matrix. soft + neutral is the house panel.",
+      "description": "Every variant in every tone. `soft` and `neutral` is your theme's card surface.",
       "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {PASSIVE_VARIANTS.map((variant) => (\n        <div\n          key={variant}\n          style={{\n            display: \"grid\",\n            gap: \"0.75rem\",\n            gridTemplateColumns: \"repeat(auto-fit, minmax(9rem, 1fr))\",\n          }}\n        >\n          {TONES.map((tone) => (\n            <Card {...args} key={tone} variant={variant} tone={tone}>\n              {`${variant} · ${tone}`}\n            </Card>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    for (const tone of TONES) {\n      const card = canvas.getByText(`outline · ${tone}`);\n      await expect(getComputedStyle(card).backgroundColor).not.toBe(\n        \"rgba(0, 0, 0, 0)\",\n      );\n    }\n  },\n}"
     },
     {
@@ -268,7 +281,7 @@
     {
       "name": "ComposedAsLink",
       "kind": "example",
-      "description": "The whole composed card as one link — still a single tab stop.",
+      "description": "The whole composed card as one link, still a single Tab stop.",
       "code": "{\n  args: { href: \"/workshops/adire\", children: undefined },\n  render: (args) => (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Card {...axes(args)} href=\"/workshops/adire\">\n        <CardImage>\n          <Image src={PHOTO} alt=\"\" aspect=\"video\" radius=\"none\" />\n        </CardImage>\n        <CardHeader>\n          <CardTitle>Adire workshop</CardTitle>\n          <CardDescription>Lagos · Saturday, 10am</CardDescription>\n        </CardHeader>\n      </Card>\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const card = canvas.getByRole(\"link\");\n    await expect(canvas.getAllByRole(\"link\")).toHaveLength(1);\n    /* A display class in the link branch would win the class merge against the\n\t\t   flex layout and silently collapse every section gap. */\n    await expect(getComputedStyle(card).display).toBe(\"flex\");\n    await expect(getComputedStyle(card).rowGap).not.toBe(\"normal\");\n  },\n}"
     },
     {

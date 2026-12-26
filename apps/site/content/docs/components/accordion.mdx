@@ -1,4 +1,446 @@
 ---
 title: "Accordion"
-description: "Coming soon."
+description: "Stacks panels that open and close on native `<details>` elements, each with a heading for a title, and renders with no client JavaScript."
 ---
+
+```tsx preview
+import { Accordion } from "@/ui/components/accordion";
+
+const QUESTIONS = [
+  {
+    id: "setting",
+    title: "How long does the indigo take to set?",
+    content: "Three days on the line, out of direct sun.",
+  },
+  {
+    id: "orders",
+    title: "Can I order my own pattern?",
+    content:
+      "Yes. Bring a sketch to the market stall and a dyer will price it.",
+  },
+  {
+    id: "washing",
+    title: "How do I wash the cloth?",
+    content:
+      "By hand, in cold water, apart from other clothes for the first few washes.",
+  },
+];
+
+export default function MarketQuestions() {
+  return <Accordion items={QUESTIONS} className="w-full" />;
+}
+```
+
+## Install
+
+<Install item="accordion" />
+
+## Usage
+
+Import Accordion from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { Accordion } from "@/ui/components/accordion";
+```
+
+Pass the panels as `items`. Each entry needs a unique `id`, a `title` and the `content` the panel shows while it's open:
+
+```tsx
+<Accordion
+  items={[
+    {
+      id: "setting",
+      title: "How long does the indigo take to set?",
+      content: "Three days on the line, out of direct sun.",
+    },
+    {
+      id: "orders",
+      title: "Can I order my own pattern?",
+      content: "Yes. Bring a sketch to the market stall.",
+    },
+  ]}
+/>
+```
+
+Each panel is a native `<details>` element, and its title is an `<h3>` inside the `<summary>`. The browser opens and closes the panels, so Accordion uses no state and a server component can render it. Set `headingLevel` to fit your page's outline.
+
+When a panel needs more than `content`, such as a list or a form, build the panels yourself. AccordionItem, in the same file, renders one panel. Each AccordionItem takes a `title`, and its `children` are the panel's content:
+
+```tsx
+import { AccordionItem } from "@/ui/components/accordion";
+
+<div className="grid gap-2">
+  <AccordionItem title="Payment">
+    <ul>
+      <li>Cash at the stall</li>
+      <li>Bank transfer</li>
+    </ul>
+  </AccordionItem>
+  <AccordionItem title="Delivery">Within Lagos, in two days.</AccordionItem>
+</div>;
+```
+
+AccordionItem takes the same `variant`, `tone`, `size`, `radius` and `headingLevel` as Accordion, and the native attributes of a `<details>`, such as `onToggle`. Its `name` does what `exclusive` does on Accordion.
+
+## When to use it
+
+Use Accordion for sections a reader opens one at a time, such as questions and answers or the steps of a guide. Each section should make sense on its own. For anything else, use one of these:
+
+- **[Tabs](/docs/components/tabs)** switch between panels that stay in one place, with a row of tabs to choose from.
+- **[Card](/docs/components/card)** groups content that's always shown.
+- **[Popover](/docs/components/popover)** shows extra content over the page, next to the control that opens it.
+
+## Examples
+
+### Choose a variant
+
+`variant` sets how each panel is painted: `solid` fills it, `soft`, the default, tints it, and `outline` draws its border. A closed panel takes a hover color, since the whole of it is the title the reader presses.
+
+```tsx preview
+import { AccordionItem } from "@/ui/components/accordion";
+
+export default function Variants() {
+  return (
+    <div className="grid w-full gap-2">
+      <AccordionItem variant="solid" title="Solid">
+        The panel is filled with the tone.
+      </AccordionItem>
+      <AccordionItem variant="soft" title="Soft">
+        The panel is tinted with the tone.
+      </AccordionItem>
+      <AccordionItem variant="outline" title="Outline">
+        The panel has a border in the tone.
+      </AccordionItem>
+    </div>
+  );
+}
+```
+
+### Choose a tone
+
+`tone` picks the color family, from `primary`, the default, to `info`. It colors the panel and its title, and every variant takes every tone.
+
+```tsx preview
+import { AccordionItem } from "@/ui/components/accordion";
+
+const TONES = [
+  "primary",
+  "secondary",
+  "neutral",
+  "success",
+  "warning",
+  "danger",
+  "info",
+] as const;
+
+export default function Tones() {
+  return (
+    <div className="grid w-full gap-2">
+      {TONES.map((tone) => (
+        <AccordionItem key={tone} tone={tone} title={tone}>
+          A panel in the {tone} tone.
+        </AccordionItem>
+      ))}
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the padding and text size of the title and the content together, from `xs` to `3xl`. It defaults to `md`.
+
+```tsx preview
+import { AccordionItem } from "@/ui/components/accordion";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full gap-2">
+      {SIZES.map((size) => (
+        <AccordionItem key={size} size={size} title={size}>
+          A panel at size {size}.
+        </AccordionItem>
+      ))}
+    </div>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets each panel's corners, from `none` to `full`. It defaults to `lg`. Every step from `xs` to `3xl` is worked out from the `--radius` your [style](/docs/theming/styles) sets.
+
+```tsx preview
+import { AccordionItem } from "@/ui/components/accordion";
+
+const RADII = [
+  "none",
+  "xs",
+  "sm",
+  "md",
+  "lg",
+  "xl",
+  "2xl",
+  "3xl",
+  "full",
+] as const;
+
+export default function Radii() {
+  return (
+    <div className="grid w-full gap-2">
+      {RADII.map((radius) => (
+        <AccordionItem key={radius} radius={radius} title={radius}>
+          A panel with {radius} corners.
+        </AccordionItem>
+      ))}
+    </div>
+  );
+}
+```
+
+### Open a panel on arrival
+
+`defaultOpen` on an entry opens that panel on first render, such as the answer most readers come for. After that the browser keeps each panel's open state, as it does for the native `open` attribute.
+
+```tsx preview
+import { Accordion } from "@/ui/components/accordion";
+
+export default function OpenOnArrival() {
+  return (
+    <Accordion
+      className="w-full"
+      items={[
+        {
+          id: "hours",
+          title: "When is the market open?",
+          content: "Every day but Sunday, from 8 in the morning.",
+          defaultOpen: true,
+        },
+        {
+          id: "stall",
+          title: "Where is the dye stall?",
+          content: "At the back of the cloth row, past the weavers.",
+        },
+      ]}
+    />
+  );
+}
+```
+
+### Let one panel open at a time
+
+`exclusive` takes a name, and opening a panel then closes the one that was open. The browser does this through the `name` attribute of `<details>`, so it needs no JavaScript; a browser without support lets several panels stay open. Give each accordion its own name, because panels that share a name on one page close each other.
+
+```tsx preview
+import { Accordion } from "@/ui/components/accordion";
+
+export default function OnePanelAtATime() {
+  return (
+    <Accordion
+      className="w-full"
+      exclusive="dye-steps"
+      items={[
+        {
+          id: "fold",
+          title: "Fold the cloth",
+          content: "Fold it into squares and tie each one with raffia.",
+        },
+        {
+          id: "dip",
+          title: "Dip it in indigo",
+          content: "Dip it, lift it into the air, and dip it again.",
+        },
+        {
+          id: "dry",
+          title: "Dry it on the line",
+          content: "Untie the raffia once the cloth is dry.",
+        },
+      ]}
+    />
+  );
+}
+```
+
+### Style one panel differently
+
+An entry's `variant`, `tone`, `size` and `radius` replace the accordion's for that panel alone. Here the last panel uses the `warning` tone:
+
+```tsx preview
+import { Accordion } from "@/ui/components/accordion";
+
+export default function OnePanelInAnotherTone() {
+  return (
+    <Accordion
+      className="w-full"
+      items={[
+        {
+          id: "colors",
+          title: "Which colors do you dye?",
+          content: "Indigo, in light and deep shades.",
+        },
+        {
+          id: "sizes",
+          title: "How long is each cloth?",
+          content: "Two yards, or four for a wrapper and top.",
+        },
+        {
+          id: "fading",
+          title: "Will the color run?",
+          content:
+            "Some indigo washes out in the first few washes, so wash the cloth on its own.",
+          tone: "warning",
+        },
+      ]}
+    />
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, each title starts at the right and the chevron sits at the left. The chevron points down and up, so it doesn't need to flip. This example uses Arabic titles and content: "How long does the indigo take to set?" with "Three days on the line", and "Can I order my own pattern?" with "Yes, at the market stall". `lang="ar"` makes screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
+
+```tsx preview
+import { Accordion } from "@/ui/components/accordion";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="w-full">
+      <Accordion
+        items={[
+          {
+            id: "setting",
+            title: "كم يستغرق تثبيت النيلة؟",
+            content: "ثلاثة أيام على الحبل.",
+            defaultOpen: true,
+          },
+          {
+            id: "orders",
+            title: "هل يمكنني طلب نقش خاص بي؟",
+            content: "نعم، في كشك السوق.",
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="w-full">
+      <Accordion
+        items={[
+          {
+            id: "setting",
+            title: "How long does the indigo take to set?",
+            content: "Three days on the line.",
+            defaultOpen: true,
+          },
+          {
+            id: "orders",
+            title: "Can I order my own pattern?",
+            content: "Yes, at the market stall.",
+          },
+        ]}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Accordion handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- Each panel is a native `<details>` with a `<summary>`. The browser gives the title its focus and keys, and tells screen readers whether the panel is open.
+- The title is a real heading inside the `<summary>`, at `headingLevel`, so it appears in a screen reader's list of headings.
+- The chevron is hidden from screen readers, since the open state is already announced.
+- The focus ring is a 2px outline in your theme's `--border-focus`, drawn around the whole panel on keyboard focus.
+- In forced colors mode, each panel keeps a border, since the mode removes its background.
+- Some screen readers, JAWS and TalkBack among them, are reported to read a `<summary>` as a button and skip the heading inside it. The title is still read as the button's name.
+
+Your part:
+
+- Set `headingLevel` one below the heading the accordion sits under, so the page outline has no gaps.
+- Write each `title` so it says what the panel holds, such as the question it answers.
+- Keep `title` to text. A link or a button inside the `<summary>` is a control inside a control.
+- Give each `exclusive` accordion a name no other accordion on the page uses.
+
+### Keyboard
+
+These keys come from the browser:
+
+| Key              | What it does                                   |
+| ---------------- | ---------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the next panel's title.         |
+| <kbd>Enter</kbd> | Opens the focused panel, or closes it if open. |
+| <kbd>Space</kbd> | Opens the focused panel, or closes it if open. |
+
+## Styling
+
+`className` on Accordion styles the box that stacks the panels, merged with [`cn`](/docs/utilities/cn), so your classes win where they clash. Here `gap-4` replaces the default `gap-2` between panels:
+
+```tsx
+<Accordion className="gap-4" items={questions} />
+```
+
+On AccordionItem, `className` styles the panel itself.
+
+To change every accordion, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set every title in bold:
+
+```css
+[data-slot="accordion-title"] {
+  font-weight: 700;
+}
+```
+
+Accordion is your own file in `ui/components/accordion.tsx`, so you can also edit it directly. To change Accordion for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+The table lists Accordion's props. AccordionItem's are in `AccordionItemProps`, and the fields of each entry in `items` are in `AccordionEntry`, under [Types and exports](#types-and-exports).
+
+<PropsTable item="accordion" />
+
+### Slots
+
+<SlotsTable item="accordion" />
+
+### Tokens
+
+Accordion reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone; the other tones read their own roles, such as `--danger`, `--on-danger` and `--danger-soft`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                  | Used for                                                              |
+| -------------------------------------- | --------------------------------------------------------------------- |
+| `--accent`, `--accent-strong`          | The `solid` fill and a closed panel's hover, and the `outline` border |
+| `--on-accent`                          | The title and content on the `solid` fill                             |
+| `--accent-soft`, `--accent-soft-hover` | The `soft` fill and a closed panel's hover, and the `outline` hover   |
+| `--accent-text`                        | The title of the `soft` and `outline` variants                        |
+| `--text`                               | The content of the `soft` and `outline` variants                      |
+| `--border-focus`                       | The focus ring                                                        |
+| `--radius`                             | The corners at every `radius` step from `xs` to `3xl`                 |
+| `--type-root`, `--type-ratio`          | The text size at each `size`                                          |
+| `--density`                            | The padding at each `size`, and the gap between panels                |
+| `--duration-base`                      | The panel opening and closing, and the chevron turning                |
+
+### Types and exports
+
+<TypesAndExports item="accordion" />
+
+## Related
+
+<Cards>
+  <Card title="Tabs" href="/docs/components/tabs">
+    Panels in one place, switched from a row of tabs.
+  </Card>
+  <Card title="Card" href="/docs/components/card">
+    A surface for content that's always shown.
+  </Card>
+  <Card title="Server components" href="/docs/guides/server-components">
+    Rendering Adire's components from a server component.
+  </Card>
+</Cards>

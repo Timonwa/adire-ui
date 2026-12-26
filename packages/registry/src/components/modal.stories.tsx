@@ -42,44 +42,83 @@ const meta = {
     children: null,
   },
   argTypes: {
-    open: { control: false },
-    onClose: { control: false },
-    children: { control: false },
-    label: { control: "text", description: "Names it for assistive tech" },
+    open: {
+      control: false,
+      description: "Whether the modal is open, set from your own state",
+    },
+    onClose: {
+      control: false,
+      description:
+        "Called when the reader closes the modal with the close button, a backdrop click or Escape",
+    },
+    children: { control: false, description: "The modal's content" },
+    label: {
+      control: "text",
+      description: "The modal's accessible name, when no heading names it",
+    },
+    labelledBy: {
+      control: false,
+      description: "The id of a heading inside the modal that names it",
+    },
     width: {
       control: "select",
       options: [...MODAL_WIDTHS],
+      description: "The panel's maximum width, apart from the padding",
     },
     radius: {
       control: "select",
       options: [...MODAL_RADII],
+      description: "The panel's corners, worked out from the theme's radius",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Padding, and the close button that goes with it",
+      description: "The padding and the close button's size together",
     },
-    padded: { control: "boolean" },
+    padded: {
+      control: "boolean",
+      description: "False drops the padding, for content that meets the edges",
+    },
     dismissible: {
       control: "boolean",
-      description: "False takes away the close button, the backdrop and Escape",
+      description:
+        "False removes the close button and the backdrop click, and Escape does nothing",
     },
     busy: {
       control: "boolean",
-      description: "Locks every way out while something inside is running",
+      description:
+        "Stops every way of closing it, and dims and blocks the content",
     },
-    hideClose: { control: "boolean" },
-    closeOnBackdrop: { control: "boolean" },
-    closeLabel: { control: "text" },
+    busyLabel: {
+      control: "text",
+      description: "Announced while busy",
+    },
+    hideClose: {
+      control: "boolean",
+      description:
+        "Removes the close button; the backdrop click and Escape still close",
+    },
+    closeOnBackdrop: {
+      control: "boolean",
+      description: "False stops a click on the backdrop closing the modal",
+    },
+    closeLabel: {
+      control: "text",
+      description: "The close button's accessible name",
+    },
     header: {
       control: false,
-      description: "A row pinned above a scrolling body",
+      description: "A row pinned above a body that scrolls",
     },
     footer: {
       control: false,
-      description: "A row pinned below a scrolling body",
+      description: "A row pinned below a body that scrolls",
     },
-    bodyKey: { control: false, description: "Change it to reset the body" },
+    bodyKey: {
+      control: false,
+      description:
+        "Change it to clear the body's state and scroll it to the top",
+    },
   },
   parameters: { layout: "centered" },
   render: function Render(args) {
@@ -188,7 +227,7 @@ export const Default: Story = {
 /**
  * Every width the panel takes, from a one-field task to the widest step. One at a time:
  * a modal owns the top layer, so they cannot be lined up side by side the way a button
- * ladder can. A panel that takes the whole screen is a side panel at `full`, not this.
+ * ladder can. A panel that takes the whole screen is a Drawer at `depth="full"`, not this.
  */
 export const Widths: Story = {
   render: function Render(args) {
@@ -263,7 +302,7 @@ export const Sizes: Story = {
   },
 };
 
-/** The rounding the panel accepts — a modal never goes fully round. */
+/** The rounding the panel accepts. A modal never goes fully round. */
 export const Radii: Story = {
   render: function Render(args) {
     const [openRadius, setOpenRadius] = useState<
@@ -300,7 +339,7 @@ export const Radii: Story = {
 /**
  * Unpadded, for content that owns the whole surface: a photo, a map, a video. The panel's
  * own padding would draw a frame around it, and the close button hangs over the content
- * rather than beside it — which is why it is placed by the composition and not the panel.
+ * rather than beside it, which is why it is placed by the composition and not the panel.
  */
 export const Unpadded: Story = {
   args: { padded: false, radius: "xl", width: "xl" },
@@ -325,7 +364,7 @@ export const Unpadded: Story = {
 };
 
 /**
- * No close button, but still dismissible by the backdrop and Escape — for content that
+ * No close button, but still dismissible by the backdrop and Escape, for content that
  * provides its own way out, so a second one would be redundant.
  */
 export const WithoutACloseButton: Story = {
@@ -343,7 +382,7 @@ export const WithoutACloseButton: Story = {
 
 /**
  * A stray click on the backdrop no longer discards the work inside. The close button and
- * Escape still work — this prop guards against the accident, not against leaving. For a
+ * Escape still work: this prop guards against the accident, not against leaving. For a
  * modal that must not be left at all, use `dismissible`.
  */
 export const BackdropIgnoresStrayClicks: Story = {
@@ -364,7 +403,7 @@ export const BackdropIgnoresStrayClicks: Story = {
 };
 
 /**
- * Nothing dismisses it — no close button, no backdrop, no Escape — for a panel that has
+ * Nothing dismisses it (no close button, no backdrop, no Escape), for a panel that has
  * to be resolved rather than abandoned. Whatever is inside owns the only way out, so it
  * must offer one.
  */
@@ -428,7 +467,7 @@ export const WithHeaderAndFooter: Story = {
 /**
  * Focus starts where you mark it. `showModal()` focuses the first `autofocus` element, but
  * React sets that attribute at mount, so an element already in the tree when the panel
- * opens is never focused by it — `data-initial-focus` is what the panel looks for instead.
+ * opens is never focused by it: `data-initial-focus` is what the panel looks for instead.
  * Without it the platform focuses the first focusable thing inside, which is usually right.
  */
 export const FocusStartsWhereMarked: Story = {
@@ -488,7 +527,7 @@ export const ClosingSyncsStateAndReturnsFocus: Story = {
   },
 };
 
-/** The page behind is inert while it is open — the platform's doing, not ours. */
+/** The page behind is inert while it is open: the platform's doing, not ours. */
 export const PageBehindIsInert: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -516,8 +555,8 @@ export const PageBehindHoldsStill: Story = {
 };
 
 /**
- * Opened from a centered block — an empty state, a hero — its text still starts at the
- * edge. The top layer lifts it out of the layout, not out of CSS inheritance.
+ * Opened from a centered block, such as an empty state or a hero, its text still starts at
+ * the edge. The top layer lifts it out of the layout, not out of CSS inheritance.
  */
 export const IgnoresACenteredParent: Story = {
   decorators: [
@@ -536,7 +575,7 @@ export const IgnoresACenteredParent: Story = {
 };
 
 /**
- * Hidden while open — React's `<Activity>`, or a route kept mounted — the modal closes
+ * Hidden while open (React's `<Activity>`, or a route kept mounted), the modal closes
  * with it, so the page behind never stays inert. Shown again, it opens again.
  */
 export const HiddenWhileOpenFreesThePage: Story = {

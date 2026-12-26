@@ -1,4 +1,68 @@
 ---
 title: "High contrast"
-description: "Coming soon."
+description: "How Adire's themes answer the system's increase-contrast setting in light and dark, and how to test, check and change the stronger colors."
 ---
+
+Every Adire theme answers the operating system's increase-contrast setting with stronger colors, in light and dark mode alike. Text then reaches a contrast ratio of 7:1 and controls 4.5:1, with no code of yours.
+
+## What changes
+
+The browser reports the setting as the `prefers-contrast: more` media query. Your theme file answers it with three blocks:
+
+- `@media (prefers-contrast: more) { :root { … } }` for light mode.
+- A `[data-mode="dark"]` block inside the same media query, for dark mode.
+- A copy of the dark block inside `@media (prefers-contrast: more) and (prefers-color-scheme: dark)`, for a page with no `data-mode` set that follows a dark system setting.
+
+Only the roles that carry text, borders and solid labels change, such as `--text`, `--muted`, `--border-strong`, `--border-focus`, `--accent` and `--on-accent`. Each moves to a stronger step of its own ramp, so the theme keeps its colors. Surfaces, shadows, sizes and motion stay as they are.
+
+High contrast isn't a mode a reader picks in your app. `data-mode` stays `light` or `dark`, and ThemeScript, ThemeModeProvider and ThemeToggle don't change it. The system setting turns it on and off.
+
+The targets are stricter than WCAG 2.2 AA, which asks for 4.5:1 for text and 3:1 for controls and has no rule for this setting. A reader who asks their system for more contrast gets more than the minimum.
+
+## Test your app in high contrast
+
+Turn the setting on, then look through your app in light and dark mode:
+
+1. Turn on increased contrast in your operating system's accessibility settings, or emulate `prefers-contrast: more` in your browser's developer tools.
+2. Reload your app. Roles such as `--muted` and `--border-strong` change to stronger colors, so secondary text and borders stand out more against the page.
+3. Switch to the other mode with your [ThemeToggle](/docs/theme-modes/theme-toggle), and check it there too.
+
+Windows' contrast themes turn on forced colors mode, which replaces the page's colors with the system's own. That's a separate setting from increased contrast; Adire's components stay readable in it, and [Accessibility](/docs/guides/accessibility) covers it.
+
+## Check the contrast
+
+`npx adire check contrast` measures each color pair in your themes. For a theme with increased-contrast blocks, it measures them too, against 7:1 for text and 4.5:1 for controls:
+
+```bash
+npx adire check contrast
+```
+
+It also reads your stylesheet and `overrides.css` on top of each theme, so a color you change there is measured as well. [check](/docs/cli/check) covers its output.
+
+## Change a color in high contrast
+
+The theme file is yours, so you can change any role in its increased-contrast blocks. Keep each change in step across the three blocks:
+
+1. Find the role in the `@media (prefers-contrast: more)` block's `:root` and change it for light mode.
+2. Change it in the `[data-mode="dark"]` block inside the same media query for dark mode.
+3. Copy the dark value into the block inside `@media (prefers-contrast: more) and (prefers-color-scheme: dark)`, so the two dark blocks match.
+4. Run `npx adire check contrast` to confirm the pair still reaches its target.
+
+When you change a role in light or dark mode, check whether the increased-contrast blocks set it too. They come later in the file and win while the setting is on.
+
+A theme from the [theme builder](/builder) writes these blocks from your colors, so a new theme has them without editing. [Make your own theme](/docs/theming/make-your-own) covers the builder.
+
+## Style your own elements for high contrast
+
+Your own classes can use theme roles, which follow the setting with no extra work. For a change only high contrast needs, Tailwind's `contrast-more:` variant applies a class while the setting is on:
+
+```tsx
+<p className="text-subtle contrast-more:text-text">Last dyed in March</p>
+```
+
+## Next steps
+
+- [Set up modes](/docs/theme-modes): how light, dark and system modes work.
+- [Token reference](/docs/theming/tokens): every role a theme declares, including the ones high contrast changes.
+- [Make your own theme](/docs/theming/make-your-own): build a theme whose high-contrast colors are written for you.
+- [check](/docs/cli/check): the contrast check and its output.

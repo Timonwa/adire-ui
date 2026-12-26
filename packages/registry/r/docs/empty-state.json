@@ -3,43 +3,46 @@
   "components": [
     {
       "name": "EmptyState",
-      "description": "Stands in for content that isn't there — an unfiled list, a search with no matches, a feature not started yet. Say what is missing and give the one action that fills it; \"No results\" alone leaves the reader with nowhere to go. Ships generic wording, so <EmptyState /> alone is already usable — override both, and pass `description={null}` for a title on its own. Pass `media` instead of `icon` for an illustration that shouldn't sit in a badge.",
+      "description": "Stands in for content that isn't there, such as an empty list or a search with no matches. Say what's missing and offer the action that fills it.",
       "props": [
         {
           "name": "icon",
           "type": "ReactNode | false",
           "required": false,
-          "description": "Icon inside the badge, or false"
+          "default": "An inbox icon",
+          "description": "The icon inside the badge, or false for no badge"
         },
         {
           "name": "media",
           "type": "ReactNode",
           "required": false,
-          "description": "Replaces the badge entirely"
+          "description": "An illustration or icon in place of the badge"
         },
         {
           "name": "title",
           "type": "ReactNode",
           "required": false,
-          "default": "\"Nothing to show yet\""
+          "default": "\"Nothing to show yet\"",
+          "description": "The panel's lead line"
         },
         {
           "name": "headingLevel",
           "type": "StateHeadingLevel",
           "required": false,
-          "description": "Promotes the title into a real heading, putting it in the outline a screen\nreader navigates by. Set it when the panel is the page or the section and\nnothing else heads it; leave it unset inside a section that already has a\nheading, or every empty list adds another entry to that outline."
+          "description": "Renders the title as a heading at this level"
         },
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "default": "\"Anything added will appear here.\""
+          "default": "\"Anything added will appear here.\"",
+          "description": "The sentence under the title; null shows the title alone"
         },
         {
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons or links under the description."
+          "description": "Buttons or links under the description"
         },
         {
           "name": "size",
@@ -54,7 +57,8 @@
             "3xl"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "The padding, gaps, text and badge size together"
         },
         {
           "name": "variant",
@@ -64,7 +68,9 @@
             "plain",
             "dashed"
           ],
-          "required": false
+          "required": false,
+          "default": "\"plain\"",
+          "description": "Whether the panel draws a box: none, a border or a dashed border"
         },
         {
           "name": "radius",
@@ -81,7 +87,8 @@
             "full"
           ],
           "required": false,
-          "description": "Applies to the outline and dashed variants"
+          "default": "\"lg\"",
+          "description": "The box's corners, for the outline and dashed variants"
         },
         {
           "name": "live",
@@ -92,7 +99,8 @@
             "assertive"
           ],
           "required": false,
-          "description": "Announcement behavior when the panel appears"
+          "default": "\"off\"",
+          "description": "How a screen reader announces the title and description when the panel appears"
         }
       ],
       "passesThrough": [
@@ -105,12 +113,12 @@
       "name": "Default",
       "kind": "example",
       "description": "What the component ships: an icon and wording, with nothing of your own.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"Nothing to show yet\")).toBeVisible();\n    /* Plain text by default — no heading is added to the page outline. */\n    await expect(canvas.queryByRole(\"heading\")).toBeNull();\n  },\n}"
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"Nothing to show yet\")).toBeVisible();\n    /* Plain text by default: no heading is added to the page outline. */\n    await expect(canvas.queryByRole(\"heading\")).toBeNull();\n  },\n}"
     },
     {
       "name": "CustomMessageAndIcon",
       "kind": "example",
-      "description": "Name what is missing and match the icon to it — the shipped wording and inbox can't know your domain. Any Lucide path works; the badge sets its tone and size.",
+      "description": "Name what is missing and match the icon to it, since the shipped wording and inbox can't know your domain. Any Lucide path works; the badge sets its tone and size.",
       "code": "{\n  args: {\n    title: \"No matches\",\n    description: \"Try a shorter search, or clear the filters.\",\n    icon: (\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"m21 21-4.34-4.34\" />\n        <circle cx=\"11\" cy=\"11\" r=\"8\" />\n      </svg>\n    ),\n  },\n}"
     },
     {
@@ -122,7 +130,7 @@
     {
       "name": "TitleInThePageOutline",
       "kind": "example",
-      "description": "`headingLevel` puts the title in the page outline — the list of headings a screen-reader user jumps between. Set it when the panel *is* the page or the section, with nothing else heading it: an empty inbox route, a whole dashboard tile. Leave it off inside a section that already has a heading, or every empty list in a dashboard adds another \"Nothing to show yet\" to that outline.",
+      "description": "`headingLevel` puts the title in the page outline, the list of headings a screen-reader user jumps between. Set it when the panel *is* the page or the section, with nothing else heading it: an empty inbox route, a whole dashboard tile. Leave it off inside a section that already has a heading, or every empty list in a dashboard adds another \"Nothing to show yet\" to that outline.",
       "code": "{\n  args: { headingLevel: 3 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"heading\", { level: 3, name: \"Nothing to show yet\" }),\n    ).toBeVisible();\n  },\n}"
     },
     {
@@ -146,7 +154,7 @@
     {
       "name": "AnnouncedWhenItReplacesContent",
       "kind": "example",
-      "description": "Set `live` when the panel replaces content after a fetch — the reader needs to hear that the search returned nothing, not sit in silence.",
+      "description": "Set `live` when the panel replaces content after a fetch, so the reader hears that the search returned nothing.",
       "code": "{\n  args: { live: \"polite\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"status\")).toHaveTextContent(\n      \"Nothing to show yet\",\n    );\n  },\n}"
     },
     {

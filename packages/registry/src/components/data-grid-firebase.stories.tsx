@@ -97,57 +97,124 @@ const meta = {
     loadingCount: 6,
   },
   argTypes: {
-    items: { control: "object" },
+    items: {
+      control: "object",
+      description: "The items to show",
+    },
     paged: {
       control: "boolean",
       description:
-        "Off for a list the host grows in place: every item, no page bar",
+        "Pages the items and shows the paging bar; off for a list you grow in place",
     },
-    itemKey: { control: false, description: "Stable identity per row" },
-    renderItem: { control: false, description: "Your card, given the row" },
-    label: { control: "text", description: "Accessible name for the list" },
+    itemKey: {
+      control: false,
+      description: "Returns a stable, unique id for an item",
+    },
+    renderItem: {
+      control: false,
+      description: "Returns the card for one item",
+    },
+    label: {
+      control: "text",
+      description: "The list's name for screen readers",
+    },
     minItemWidth: {
       control: "text",
-      description: "Narrowest an item may get before a column drops",
+      description: "The narrowest an item gets before the grid drops a column",
     },
     gap: {
       control: "select",
       options: [...GAPS],
-      description: "Space between items",
+      description: "The space between items",
     },
-    loading: { control: "boolean" },
-    loadingCount: { control: "number" },
-    loadingLabel: { control: "text", description: "Default loading wording" },
-    renderSkeleton: { control: false, description: "Replaces the spinner" },
-    emptyLabel: { control: "text", description: "Default empty wording" },
-    empty: { control: false, description: "Replaces the empty message" },
+    loading: {
+      control: "boolean",
+      description:
+        "Replaces the grid with a loading state, for the first fetch",
+    },
+    loadingCount: {
+      control: "number",
+      description: "How many renderSkeleton placeholders to draw while loading",
+    },
+    loadingLabel: {
+      control: "text",
+      description: "The text the default loading state shows and announces",
+    },
+    renderSkeleton: {
+      control: false,
+      description:
+        "Returns a placeholder shaped like your card, drawn while loading",
+    },
+    emptyLabel: { control: "text", description: "The empty state's title" },
+    empty: {
+      control: false,
+      description: "Replaces the empty state shown when there are no items",
+    },
     rowsPerPage: { control: "number", description: "Items on one page" },
-    rowsPerPageOptions: { control: false },
-    rowsPerPageLabel: { control: "text" },
+    rowsPerPageOptions: {
+      control: false,
+      description: "Shows a control for the items per page, with these choices",
+    },
+    rowsPerPageLabel: {
+      control: "text",
+      description: "The label of the items-per-page control",
+    },
     hasPreviousPage: {
       control: false,
-      description: "Set the flags and the caller owns the paging (cursor)",
+      description:
+        "Whether a page exists before this one; passing it takes the paging over",
     },
-    hasNextPage: { control: false },
-    onNavigate: { control: false, description: "Which way was asked for" },
-    onRowsPerPageChange: { control: false },
+    hasNextPage: {
+      control: false,
+      description:
+        "Whether a page exists after this one, as your API reports it",
+    },
+    onNavigate: {
+      control: false,
+      description: "Called with the direction the reader asked for",
+    },
+    onRowsPerPageChange: {
+      control: false,
+      description: "Called with the new number of items per page",
+    },
     paginationVariant: {
       control: "inline-radio",
       options: [...PAGINATION_VARIANTS],
+      description:
+        "The shape of the page controls, as Pagination's variant takes it",
     },
-    pageHref: { control: false },
-    linkAs: { control: false },
-    page: { control: false, description: "Where the cursor landed, 1-based" },
-    totalRows: { control: false, description: "Rows in the whole list" },
+    pageHref: {
+      control: false,
+      description:
+        "Returns the address for each direction, so the controls are links",
+    },
+    linkAs: {
+      control: false,
+      description: "Replaces the router link for the page links",
+    },
+    page: {
+      control: false,
+      description:
+        "Where the cursor landed, counting from 1, for the range line",
+    },
+    totalRows: {
+      control: false,
+      description: "The number of items in the whole list, for the range line",
+    },
     rangeLabel: {
       control: false,
-      description: "Replaces the line saying which rows show, or false",
+      description:
+        "Replaces the line saying which items show, or false to drop it",
     },
     busy: {
       control: "boolean",
-      description: "New data on its way — cards stay, dimmed and inert",
+      description:
+        "Marks the cards as being replaced: they stay, dimmed and inert",
     },
-    busyLabel: { control: "text" },
+    busyLabel: {
+      control: "text",
+      description: "Announced while busy",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof DataGrid<Palette>>;
@@ -156,7 +223,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * The same data a table would show, drawn as your own cards — a real list, so the
+ * The same data a table would show, drawn as your own cards in a real list, so the
  * count is announced.
  */
 export const Default: Story = {
@@ -171,7 +238,7 @@ export const Default: Story = {
   },
 };
 
-/** The default while busy: a spinner and a line of text, nothing card-shaped. */
+/** The default while loading: a spinner and a line of text, nothing card-shaped. */
 export const Loading: Story = {
   args: { loading: true },
   play: async ({ canvasElement }) => {
@@ -204,7 +271,7 @@ export const LoadingWithSkeleton: Story = {
   },
 };
 
-/** The default when there is nothing: one muted line, overridable. */
+/** The default when there are no items: an empty state with a title and a description. */
 export const Empty: Story = {
   args: { items: [] },
   play: async ({ canvasElement }) => {
@@ -278,8 +345,8 @@ export const Paginated: Story = {
 };
 
 /**
- * A list the host grows in place — a "load more" or an infinite scroll. Every item
- * shows, whatever the page size, and there is no page bar to step through.
+ * A list the host grows in place, with a "Load more" button or an infinite scroll. Every
+ * item shows, whatever the page size, and there is no page bar to step through.
  */
 export const Unpaged: Story = {
   args: { paged: false, rowsPerPage: 2 },
@@ -290,11 +357,6 @@ export const Unpaged: Story = {
   },
 };
 
-/**
- * Busy is not loading: the cards a reader was looking at stay on screen, dimmed
- * and inert, so a page change neither empties the grid nor lets them click a card
- * that is about to be replaced.
- */
 /**
  * A server that pages by cursor: pass only this page's items, whether a page exists
  * in each direction, the page and the total. The grid stops slicing, writes the count
@@ -385,8 +447,8 @@ export const EmptyInYourOwnWords: Story = {
 
 /**
  * A real list with a name, so a screen reader says "list, 5 items" and can jump
- * between them — the cards inside are the consumer's, but the collection around
- * them is a list either way.
+ * between them. The cards inside are the app's, but the collection around them is
+ * a list either way.
  */
 export const NamedListOfItems: Story = {
   play: async ({ canvasElement }) => {

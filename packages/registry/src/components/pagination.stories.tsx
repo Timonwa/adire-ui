@@ -29,52 +29,99 @@ const meta = {
     onPageChange: fn(),
   },
   argTypes: {
-    page: { control: "number", description: "Current page, counting from one" },
-    pageCount: { control: "number" },
+    page: {
+      control: "number",
+      description: "The page the reader is on, counting from one",
+    },
+    pageCount: { control: "number", description: "How many pages there are" },
     siblingCount: {
       control: "number",
-      description: "Pages either side of the current one",
+      description:
+        "How many pages the `numbers` shape shows on each side of the current page",
     },
     boundaryCount: {
       control: "number",
-      description: "Pages pinned at each end",
+      description:
+        "How many pages the `numbers` shape always shows at each end",
     },
     size: {
       control: "select",
       options: [...SIZES],
+      description:
+        "The controls' height, padding, text size and icon size together",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
+      description: "The corners of each control",
     },
     variant: {
       control: "inline-radio",
       options: [...PAGINATION_VARIANTS],
-      description: "Which shape the control takes",
+      description:
+        "The shape the controls take: `worded`, `summary`, `numbers` or `edges`",
     },
     previousWord: {
       control: "text",
-      description: "Wording in the worded shape",
+      description:
+        "The visible word on the previous control, in the `worded` shape",
     },
-    nextWord: { control: "text" },
-    label: { control: "text", description: "Names the nav landmark" },
-    previousLabel: { control: "text" },
-    nextLabel: { control: "text" },
-    firstLabel: { control: "text", description: "Edges shape" },
-    lastLabel: { control: "text", description: "Edges shape" },
-    summary: { control: false, description: "Wording for the compact summary" },
+    nextWord: {
+      control: "text",
+      description:
+        "The visible word on the next control, in the `worded` shape",
+    },
+    label: {
+      control: "text",
+      description: "The navigation landmark's accessible name",
+    },
+    previousLabel: {
+      control: "text",
+      description: "The previous control's accessible name",
+    },
+    nextLabel: {
+      control: "text",
+      description: "The next control's accessible name",
+    },
+    firstLabel: {
+      control: "text",
+      description:
+        "The first-page control's accessible name, in the `edges` shape",
+    },
+    lastLabel: {
+      control: "text",
+      description:
+        "The last-page control's accessible name, in the `edges` shape",
+    },
+    summary: {
+      control: false,
+      description:
+        "Returns the text between the controls, given the page and the page count",
+    },
     hideSummary: {
       control: "boolean",
       description:
-        "Drop it when something beside the control already says the page",
+        "Leaves out the summary, for a page that already shows where the reader is",
     },
-    pageLabel: { control: false, description: "Names one page's control" },
-    onPageChange: { control: false },
+    pageLabel: {
+      control: false,
+      description:
+        "Returns a page control's accessible name in the `numbers` shape, given its page",
+    },
+    onPageChange: {
+      control: false,
+      description:
+        "Called with the page the reader asked for, when the controls are buttons",
+    },
     href: {
       control: false,
-      description: "Renders real links instead of buttons",
+      description:
+        "Returns the address of a page, given its number, and makes the controls links",
     },
-    linkAs: { control: false },
+    linkAs: {
+      control: false,
+      description: "Replaces the router link for every link in the controls",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof Pagination>;
@@ -82,7 +129,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The default: worded edges around the summary, in a nav landmark. */
+/** The default: worded Previous and Next around the summary, in a nav landmark. */
 export const Default: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -112,7 +159,7 @@ export const FirstPage: Story = {
   },
 };
 
-/** At the end, next is disabled — a dead end that still reports itself. */
+/** At the end, next is disabled: a dead end that still reports itself. */
 export const LastPage: Story = {
   args: { page: 20 },
   play: async ({ canvasElement }) => {
@@ -136,7 +183,7 @@ export const RealLinks: Story = {
   },
 };
 
-/** The component paginates nothing — it reports the page asked for. */
+/** The component paginates nothing. It reports the page asked for. */
 export const DrivenByState: Story = {
   render: function Render(args) {
     const [page, setPage] = useState(1);
@@ -206,9 +253,8 @@ export const Radii: Story = {
 };
 
 /**
- * Without the summary, the worded shape is two buttons and nothing between them —
- * for a bar that already says which page you are on, which is how the table and
- * grid use it.
+ * Without the summary, the worded shape is two buttons and nothing between them, for a
+ * bar that already says which page you are on, which is how the table and grid use it.
  */
 export const WithoutSummary: Story = {
   args: { hideSummary: true },
@@ -223,10 +269,10 @@ export const WithoutSummary: Story = {
 
 /* ── Shapes ───────────────────────────────────────────────────────────────────
    Everything above is the default worded shape. The stories below are the other
-   two, kept together: reading the file should not change shape every few stories.
+   shapes, kept together: reading the file should not change shape every few stories.
    ─────────────────────────────────────────────────────────────────────────── */
 
-/** The three shapes together, at one width, so the choice is a comparison. */
+/** Every shape together, at one width, so the choice is a comparison. */
 export const Shapes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem", maxWidth: "34rem" }}>
@@ -244,7 +290,7 @@ export const Shapes: Story = {
   ),
 };
 
-/** Chevrons around a summary — the same idea as worded, in less room. */
+/** Chevrons around a summary: the same idea as worded, in less room. */
 export const SummaryShape: Story = {
   args: { variant: "summary" },
   play: async ({ canvasElement }) => {
@@ -256,7 +302,7 @@ export const SummaryShape: Story = {
   },
 };
 
-/** Every page is shown while they fit — no ellipsis appears until one is needed. */
+/** Every page is shown while they fit. No ellipsis appears until one is needed. */
 export const NumbersEveryPageFits: Story = {
   args: { variant: "numbers", page: 2, pageCount: 5 },
   play: async ({ canvasElement }) => {
@@ -269,8 +315,7 @@ export const NumbersEveryPageFits: Story = {
 /**
  * Numbered pages: every page in one click, at the cost of the room they take and
  * the page count the server has to produce. A long run keeps the first and last
- * pages reachable and elides the rest, so the
- * control never grows past its container.
+ * pages reachable and elides the rest, so the control never grows past its container.
  */
 export const NumbersLongRunIsElided: Story = {
   args: { variant: "numbers", page: 50, pageCount: 100 },
@@ -282,7 +327,7 @@ export const NumbersMoreSiblings: Story = {
 };
 
 /**
- * First and last as double chevrons outside the steps, around the summary — for a long
+ * First and last as double chevrons outside the steps, around the summary, for a long
  * list where the ends matter more than any page between.
  */
 export const EdgesShape: Story = {

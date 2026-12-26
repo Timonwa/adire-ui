@@ -1,4 +1,146 @@
 ---
 title: "Keep the reader's choice"
-description: "Coming soon."
+description: "Where Adire saves the reader's light, dark or system choice, how it's restored before the page paints, and how to keep it in a cookie or an account instead."
 ---
+
+Adire saves the reader's mode in the browser's `localStorage` and restores it before the next page paints, with no code of yours. To make the choice follow the reader across devices, keep it on your server instead, such as in a cookie or the reader's account.
+
+## How the choice is saved
+
+The choice is saved under the `localStorage` key `adire-mode`, exported as `MODE_KEY`, as one of `light`, `dark` or `system`. Two things write it:
+
+- `setMode` from [ThemeModeProvider](/docs/theme-modes/theme-mode-provider), which [ThemeToggle](/docs/theme-modes/theme-toggle) calls when the reader picks a mode.
+- `applyMode` from ThemeScript's file, for a control of your own without the provider.
+
+Nothing is saved until the reader makes a choice. Loading a page never writes the default over a saved choice.
+
+`system` is saved as `system`, not as the mode it resolved to. A reader who chose `system` keeps following their device after the setting changes.
+
+## How the choice is restored
+
+On every page load, a script in `<head>` reads the key before anything is drawn:
+
+1. It reads `adire-mode` from `localStorage`. A missing value, or one that isn't `light`, `dark` or `system`, falls back to the default, `system`.
+2. It resolves `system` to `light` or `dark` from the `prefers-color-scheme` media query.
+3. It sets `data-mode` and `color-scheme` on `<html>`.
+
+A server-rendered app runs this as [ThemeScript](/docs/theme-modes/theme-script), an inline script in the root layout. An app rendered only in the browser loads the same code from `public/adire-mode.js`, through the first `<script>` tag in `index.html`'s `<head>`. `npx adire init` sets up the one your app needs.
+
+Once React runs, ThemeModeProvider reads the same key and keeps the page in step. It hears a choice made in another tab through the browser's `storage` event, and follows the system setting while the choice is `system`.
+
+### When storage is blocked
+
+Some browsers block `localStorage`, such as in some private modes. The scripts then use the default mode. A choice the reader makes still applies. ThemeModeProvider holds it in memory for the life of the page, so a toggle shows what they picked. The next page load starts from the default again.
+
+## Change the key
+
+Pass the same `storageKey` to ThemeScript and ThemeModeProvider, such as when two apps share an origin and must keep separate choices:
+
+```tsx
+<ThemeScript storageKey="pattern-book-mode" />
+```
+
+```tsx
+<ThemeModeProvider storageKey="pattern-book-mode">{children}</ThemeModeProvider>
+```
+
+`adire-mode.js` reads `adire-mode` and defaults to `system`, written into the file. In an app that loads it, edit `"adire-mode"` and `d="system"` in `public/adire-mode.js` to match your key and default.
+
+## Keep the choice on your server
+
+Keep the choice on your server when it should follow the reader across devices, or when the server should render the right mode itself. Your server reads the choice and passes it as `mode`; your code saves each new choice. The browser's `localStorage` is then never read or written.
+
+These steps keep the choice in a cookie in a Next.js app. The same pattern works in any setup. Read the value on the server, pass it to ThemeScript and ThemeModeProvider as `mode`, then save each change in `onModeChange`.
+
+1. Create a client provider that holds the mode and writes the cookie when it changes:
+
+   ```tsx title="src/app/mode-provider.tsx"
+   "use client";
+
+   import { useState, type ReactNode } from "react";
+   import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
+   import type { ThemeMode } from "@/ui/base/theme-script";
+
+   export function ModeProvider({
+     initialMode,
+     children,
+   }: {
+     initialMode: ThemeMode;
+     children: ReactNode;
+   }) {
+     const [mode, setMode] = useState(initialMode);
+     return (
+       <ThemeModeProvider
+         mode={mode}
+         onModeChange={(next) => {
+           setMode(next);
+           document.cookie = `adire-mode=${next}; path=/; max-age=31536000; samesite=lax`;
+         }}
+       >
+         {children}
+       </ThemeModeProvider>
+     );
+   }
+   ```
+
+2. In your root layout, read the cookie and check that it holds a mode. Pass the mode to ThemeScript and the provider:
+
+   ```tsx title="src/app/layout.tsx"
+   import { cookies } from "next/headers";
+   import { ThemeScript, type ThemeMode } from "@/ui/base/theme-script";
+   import { ModeProvider } from "./mode-provider";
+   import "./globals.css";
+
+   export default async function RootLayout({
+     children,
+   }: {
+     children: React.ReactNode;
+   }) {
+     const saved = (await cookies()).get("adire-mode")?.value;
+     const mode: ThemeMode =
+       saved === "light" || saved === "dark" ? saved : "system";
+     return (
+       <html suppressHydrationWarning lang="en">
+         <head>
+           <ThemeScript mode={mode} />
+         </head>
+         <body>
+           <ModeProvider initialMode={mode}>{children}</ModeProvider>
+         </body>
+       </html>
+     );
+   }
+   ```
+
+   Reading a cookie renders the layout for each request rather than once at build time.
+
+3. Pick a mode with a [ThemeToggle](/docs/theme-modes/theme-toggle) inside the provider, then reload the page. The page opens in the mode you picked, and `localStorage` holds no `adire-mode` key.
+
+To keep the choice in the reader's account instead, read it from your data where the layout reads the cookie. Save it to your server in `onModeChange`.
+
+## Read the choice in your own code
+
+ThemeScript's file exports the helpers the provider uses, for code that runs outside React or without the provider:
+
+- `readStoredMode(storageKey, fallback)` returns the saved choice, or `fallback` when nothing valid is saved. Both arguments are optional and default to `MODE_KEY` and `system`.
+- `readSystemMode()` returns `light` or `dark` from the system setting, or `light` where the browser can't say.
+- `reflectMode(resolved)` sets `data-mode` and `color-scheme` on `<html>` without saving anything.
+- `applyMode(mode, storageKey)` sets the mode and saves it, and returns the mode on screen.
+
+For example, this reads the mode on screen from a plain script:
+
+```ts
+import { readStoredMode, readSystemMode } from "@/ui/base/theme-script";
+
+const choice = readStoredMode();
+const onScreen = choice === "system" ? readSystemMode() : choice;
+```
+
+[ThemeScript](/docs/theme-modes/theme-script#types-and-exports) lists each helper's definition. Inside ThemeModeProvider, use `useThemeMode` instead, so your component updates when the mode changes.
+
+## Next steps
+
+- [ThemeModeProvider](/docs/theme-modes/theme-mode-provider): the props for a provider that keeps its own choice, `mode` and `onModeChange`.
+- [ThemeScript](/docs/theme-modes/theme-script): the props for the script, `mode`, `defaultMode`, `storageKey` and `nonce`.
+- [ThemeToggle](/docs/theme-modes/theme-toggle): the control a reader makes the choice with.
+- [Set up modes](/docs/theme-modes): how modes work across your app.

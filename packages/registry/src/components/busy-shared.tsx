@@ -8,9 +8,10 @@ import { useMergedRefs } from "@/lib/utils/refs";
 import type { Size } from "@/lib/utils/scales";
 
 /**
- * Keeps focus off the page body when `inert` lands on the subtree holding it (2.4.3):
- * focus waits on `holder` and goes back to the control it left once the subtree wakes.
- * Spread the returned handlers on the subtree that turns inert.
+ * Keeps focus off the page body when `inert` lands on the subtree holding it (2.4.3).
+ * While `inert` is true, focus waits on the element in `holderRef`, which sits outside
+ * the subtree, and goes back to the control it left once `inert` is false again.
+ * Spread the returned `onFocus` and `onBlur` on the subtree that turns inert.
  */
 export function useFocusHeldWhileInert(
   inert: boolean,
@@ -52,27 +53,37 @@ export function useFocusHeldWhileInert(
   return { onFocus, onBlur };
 }
 
+/** The busy props a component that shows replaceable data takes, and passes to `BusyWrap`. */
 export interface BusyProps {
   /**
-   * Data on screen is being replaced — a page change, a filter, a refetch. Not
-   * `loading`: what is already there stays, dimmed and inert, because taking it
-   * away and putting it back is what makes a list flicker and jump.
+   * Marks the data on screen as being replaced, such as after a page change, a filter or a
+   * refetch. Unlike `loading`, the current content stays, dimmed and inert, so the list
+   * doesn't flicker.
    */
   busy?: boolean;
-  /** Announced while busy, and the title on the blocking layer. */
+  /**
+   * Announced while busy, and the title on the blocking layer.
+   * @default "Updating…"
+   */
   busyLabel?: string;
   /**
-   * The spinner over the dimmed content. Off where something else already says work is
-   * running — a confirm button that is itself spinning — so the wait is stated once.
+   * Shows a spinner over the dimmed content. Turn it off where something else already shows
+   * the wait, such as a confirm button with its own spinner.
+   * @default true
    */
   spinner?: boolean;
   /** Classes for the blocked subtree, where its own layout has to survive being wrapped. */
   contentClassName?: string;
-  /** Size of the spinner, for a host whose own size it should follow. */
+  /**
+   * Size of the spinner, for a host whose own size it should follow.
+   * @default "lg"
+   */
   spinnerSize?: Size;
 }
 
+/** BusyWrap's props: the busy props, plus every `<div>` attribute for its outer box. */
 export interface BusyWrapProps extends BusyProps, ComponentProps<"div"> {
+  /** The content that's dimmed and made inert while `busy`. */
   children: ReactNode;
   /** Said once the wait is over: what the content changed to, such as the rows a page shows. */
   announcement?: ReactNode;
@@ -103,6 +114,7 @@ export function BusyWrap({
   return (
     <div
       ref={mergedRef}
+      /* The box around the content, the spinner layer and the live region; focus waits here while busy. */
       data-slot="busy-wrap"
       className={cn("relative", className)}
       {...props}

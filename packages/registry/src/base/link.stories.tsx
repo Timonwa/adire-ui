@@ -8,16 +8,26 @@ const meta = {
   component: Link,
   args: { href: "/pricing", children: "Pricing" },
   argTypes: {
-    href: { control: "text" },
-    variant: { control: "inline-radio" },
-    as: { control: false, description: "Router link for this instance" },
+    href: {
+      control: "text",
+      description: "The address to go to, passed to your router's link",
+    },
+    variant: {
+      control: "inline-radio",
+      description:
+        "How the link looks: none adds no classes, primary and secondary color and underline it",
+    },
+    as: {
+      control: false,
+      description: 'Replaces the router link for this one link, such as "a"',
+    },
   },
 } satisfies Meta<typeof Link>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Plain `<a>` out of the box — swap the default in link.tsx to use a router. */
+/** A plain `<a>` until LinkProvider sets your router's link. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -28,10 +38,9 @@ export const Default: Story = {
 };
 
 /**
- * How a link looks unless you say otherwise — for one written in prose. The
- * default variant is unstyled because base resets anchors and the composing
- * components pass their own className; a styled default would underline every
- * link-shaped Button.
+ * The look for a link in running text: the link color with an underline. The default
+ * variant, none, adds no classes, because Button and Card pass their own className and a
+ * styled default would underline every Button with an href.
  */
 export const Primary: Story = {
   args: { variant: "primary" },
@@ -110,7 +119,7 @@ export const WithRouterComponent: Story = {
    ────────────────────────────────────────────────────────────────────────── */
 
 /**
- * Tab reaches it and it announces as a link, because it is one — an anchor with an
+ * Tab reaches it and it announces as a link, because it is one: an anchor with an
  * href, never a div with a click handler. That is also what gives it Enter, the
  * context menu, and open-in-new-tab for free.
  */

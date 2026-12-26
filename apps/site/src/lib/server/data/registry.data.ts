@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ComponentEntry, Tier } from "@/lib/types";
 import registryPackage from "../../../../../../packages/registry/package.json";
+import firebaseRegistry from "../../../../../../packages/registry/firebase/registry.json";
 import registry from "../../../../../../packages/registry/registry.json";
 
 /* Adire's source in the workspace: every component, theme and style the site shows comes from here. */
@@ -16,11 +17,8 @@ export function getRegistryVersion(): string {
 }
 
 /** A component's source file, the one `npx adire add` installs. */
-export function getComponentSourcePath(entry: {
-  tier: Tier;
-  name: string;
-}): string {
-  return join(REGISTRY_DIR, "src", entry.tier, `${entry.name}.tsx`);
+export function getComponentSourcePath(entry: { path: string }): string {
+  return join(REGISTRY_DIR, ...entry.path.split("/"));
 }
 
 /** A style's file, for the theme builder and the landing page. */
@@ -36,7 +34,7 @@ export function readTheme(name: string): string {
   );
 }
 
-/* Documented under Theme modes instead of in a tier, as the plan's sidebar groups them. */
+/* Documented under Theme modes instead of in a tier, as the plan's sidebar groups them, so the catalogs leave them out. */
 const THEME_MODE_PARTS = new Set([
   "theme-script",
   "theme-mode-provider",
@@ -56,24 +54,89 @@ function getTier(path: string): Tier | null {
   return null;
 }
 
-/** Every component a reader can install, in each tier, sorted by name. Shared internals are left out. */
-export const COMPONENTS: ComponentEntry[] = registry.items
-  .flatMap((item): ComponentEntry[] => {
-    const path = item.files[0]?.path ?? "";
-    const tier = getTier(path);
-    const isPart =
-      item.type !== "registry:ui" ||
-      item.name.endsWith("-shared") ||
-      THEME_MODE_PARTS.has(item.name);
-    if (!tier || isPart) return [];
-    return [
-      {
-        name: item.name,
-        title: toExportName(item.name),
-        description: item.description,
-        tier,
-        path,
-      },
-    ];
-  })
+interface Manifest {
+  items: {
+    name: string;
+    type: string;
+    description: string;
+    files: { path: string }[];
+  }[];
+}
+
+/* Each registry's namespace, as the CLI's NAMESPACES names them (packages/cli/src/registry.ts). */
+const MANIFESTS: { namespace: string; manifest: Manifest }[] = [
+  { namespace: "@adire", manifest: registry },
+  { namespace: "@adire-firebase", manifest: firebaseRegistry },
+];
+
+/** "button" and "@adire/button" are the same item; another namespace must be named, as the CLI's toItemId reads it. */
+export function toItemId(item: string): string {
+  return item.startsWith("@") ? item : `@adire/${item}`;
+}
+
+/** Every component in every registry, shared internals included, keyed by its full id ("@adire/button"). */
+const REGISTRY_COMPONENTS = new Map<string, ComponentEntry>(
+  MANIFESTS.flatMap(({ namespace, manifest }) =>
+    manifest.items.flatMap((item): [string, ComponentEntry][] => {
+      const path = item.files[0]?.path ?? "";
+      const tier = getTier(path);
+      if (!tier || item.type !== "registry:ui") return [];
+      const id = `${namespace}/${item.name}`;
+      return [
+        [
+          id,
+          {
+            item: namespace === "@adire" ? item.name : id,
+            name: item.name,
+            title: toExportName(item.name),
+            description: item.description,
+            tier,
+            path,
+          },
+        ],
+      ];
+    }),
+  ),
+);
+
+/** Every component file in every registry, for the TypeScript program that reads their props. */
+export function listRegistryComponents(): ComponentEntry[] {
+  return [...REGISTRY_COMPONENTS.values()];
+}
+
+/** A shared internal installs with the components that use it, but isn't listed as one of its own. */
+export function isSharedPart(entry: ComponentEntry): boolean {
+  return entry.name.endsWith("-shared");
+}
+
+/** The component an item name points to, as `npx adire add` reads it, or null when no registry has it. */
+export function findRegistryComponent(item: string): ComponentEntry | null {
+  return REGISTRY_COMPONENTS.get(toItemId(item)) ?? null;
+}
+
+/**
+ * The component a docs block's `item` names: "button", or "@adire-firebase/data-table" for
+ * another registry. Throws on a missing or unknown name, so a page naming a wrong item fails
+ * the build instead of rendering an empty block.
+ */
+export function resolveBlockItem(item: string | undefined): ComponentEntry {
+  const entry = item === undefined ? null : findRegistryComponent(item);
+  if (!entry) {
+    throw new Error(
+      item === undefined
+        ? 'A docs block needs an item, such as item="button".'
+        : `"${item}" isn't a component in packages/registry/registry.json or firebase/registry.json.`,
+    );
+  }
+  return entry;
+}
+
+/** Every component a reader can install from Adire's own registry, in each tier, sorted by name: what the catalogs list. */
+export const COMPONENTS: ComponentEntry[] = [...REGISTRY_COMPONENTS.values()]
+  .filter(
+    (entry) =>
+      entry.item === entry.name &&
+      !isSharedPart(entry) &&
+      !THEME_MODE_PARTS.has(entry.name),
+  )
   .sort((a, b) => a.title.localeCompare(b.title));

@@ -1,4 +1,113 @@
 ---
 title: "Style a component's parts"
-description: "Coming soon."
+description: "Target any part of an Adire component by its data-slot in your overrides.css, for every use or one, including its states and the components inside it."
 ---
+
+Every part of an Adire component carries a `data-slot` attribute, such as `card-header` or `tabs-trigger`. Target it in your `overrides.css` to change that part everywhere, without editing the component's file.
+
+## Find a part's slot
+
+Each component's page lists its slots under **API reference**, in the **Slots** table, with what each part is. The names follow one pattern:
+
+- **The root** is the component's name in kebab case, such as `card` or `data-table`. It's the element `className` goes on.
+- **Each part** is the component's name plus the part, such as `card-header`, `card-title` and `card-footer`.
+
+Your browser's developer tools show the same attributes on the rendered elements:
+
+```html
+<div data-slot="card">
+  <div data-slot="card-header">
+    <h3 data-slot="card-title">Olokun</h3>
+  </div>
+</div>
+```
+
+## Change a part for every use
+
+Write the rule in your `overrides.css`, the stylesheet your app imports after `adire/index.css`. [Customize with overrides.css](/docs/theming/overrides) covers setting the file up. This makes every card title heavier and every card footer tinted:
+
+```css title="overrides.css"
+[data-slot="card-title"] {
+  font-weight: 700;
+}
+
+[data-slot="card-footer"] {
+  background: var(--color-bg-subtle);
+}
+```
+
+Use your theme's variables, such as `var(--color-bg-subtle)`, rather than raw colors, so the change follows light, dark and high-contrast modes. [Tokens](/docs/theming/tokens) lists every variable, and each component page's **Tokens** table lists the ones it reads.
+
+## Know which rule wins
+
+Adire's own classes are Tailwind utilities, which sit in Tailwind's `utilities` layer. A rule in `overrides.css` outside any `@layer` wins over every layered rule, whatever its specificity. So an override always beats the component's own classes, and also a utility you pass through `className` for the same property.
+
+To let one use differ from your override, pick one of these:
+
+- **Scope the override** to where it applies, such as `.checkout [data-slot="button"]`.
+- **Mark the class important** with Tailwind's `!` suffix, such as `className="px-8!"`, which beats a rule that isn't important.
+- **Leave that property out** of the override, and set it per use through `className` instead.
+
+## Change one use
+
+`className` goes on the component's root and merges with its own classes through [`cn`](/docs/utilities/cn), so yours win where they clash:
+
+```tsx
+<Card className="max-w-sm">{/* the card's parts */}</Card>
+```
+
+Some components take a class prop for another part, named for it, such as Image's `wrapperClassName` for the frame and `fallbackClassName` for the fallback. Each component's **Props** table lists them. For a part with no class prop, give the root a class of your own and target the part under it:
+
+```css title="overrides.css"
+.featured [data-slot="card-header"] {
+  border-bottom: 1px solid var(--color-border);
+}
+```
+
+## Style a part's states
+
+Adire marks a part's state with the attribute a screen reader also reads, so you style the state the reader hears. Target the attribute beside the slot:
+
+```css title="overrides.css"
+[data-slot="tabs-trigger"][aria-selected="true"] {
+  font-weight: 700;
+}
+
+[data-slot="accordion-item"][open] {
+  background: var(--color-bg-subtle);
+}
+```
+
+These are the attributes Adire's components set for state:
+
+| Attribute       | Set on                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------- |
+| `aria-invalid`  | A form field with an `error`, and FieldGroup and RadioGroup with one                                          |
+| `aria-current`  | The current page or step, in Breadcrumbs, Pagination, Stepper and TabsNav                                     |
+| `aria-selected` | The selected tab in Tabs, and the chosen option in Select's list                                              |
+| `aria-expanded` | A trigger whose panel is open, in Menu, Popover and Select                                                    |
+| `aria-pressed`  | A toggle that's on, in Chip, SwatchPicker and PasswordInput's show button                                     |
+| `aria-disabled` | A link or control that can't be used but stays in place, such as Pagination's previous link on the first page |
+| `aria-busy`     | A control or list that's loading, such as a loading Button, Select or DataGrid                                |
+| `aria-sort`     | DataTable's header cell for the sorted column                                                                 |
+| `open`          | An open AccordionItem, which is a `<details>`                                                                 |
+
+## Reach a component inside another
+
+A component inside another keeps its own slot. Dialog's buttons are Buttons, so they carry `data-slot="button"` inside `data-slot="dialog"`. Target the inner one under the outer one to change it only there:
+
+```css title="overrides.css"
+[data-slot="dialog-footer"] [data-slot="button"] {
+  min-width: 8rem;
+}
+```
+
+## Change the component's file instead
+
+Every installed component is your own file in your `ui` folder, so you can also edit its classes there. Edit the file when the change is the component's new look everywhere and you'd rather read it beside the markup. Use `overrides.css` when you want Adire's file to stay as it was installed, so an [update](/docs/get-started/install-and-update) replaces that component's file with no merge conflicts.
+
+## Next steps
+
+- [Customize with overrides.css](/docs/theming/overrides) covers the file itself and changing tokens for your whole app.
+- [Tokens](/docs/theming/tokens) lists every theme variable a rule can use.
+- [Card](/docs/components/card) and [Tabs](/docs/components/tabs) list every slot those two components have.

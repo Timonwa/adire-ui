@@ -62,45 +62,68 @@ const meta = {
     disabled: false,
   },
   argTypes: {
-    label: { control: "text", description: "Legend — what is being chosen" },
+    label: {
+      control: "text",
+      description:
+        "The `<legend>` that names the group: what the reader is choosing",
+    },
     hideLabel: {
       control: "boolean",
-      description: "Keeps the legend for AT only",
+      description: "Hides the legend from view; screen readers still read it",
     },
     hideOptionLabels: {
       control: "boolean",
-      description: "Each option shows its icon alone, named by its label",
+      description:
+        "Shows each option as its icon alone, with its label as the accessible name",
     },
-    options: { control: "object" },
+    options: {
+      control: "object",
+      description: "The options, in order, each with a `value` and a `label`",
+    },
     name: {
       control: "text",
-      description: "Radio group name; also the form key",
+      description:
+        "The `name` of every radio inside, and the key a form submits the value under",
     },
     defaultValue: {
       control: "text",
-      description: "Uncontrolled starting value",
+      description: "The option chosen at first, when you don't keep the value",
     },
     value: {
       control: false,
-      description: "Controlled value — pair with onValueChange",
+      description:
+        "The chosen value, when you keep it; pair it with `onValueChange`",
     },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Color of the selected segment's text",
+      description: "The color of the selected option's text",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Segment height, padding and text size",
+      description: "Each option's height, padding, text size and icon size",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Corner rounding of the track",
+      description:
+        "The track's corners; the selected option sits one step tighter",
     },
-    fullWidth: { control: "boolean" },
-    disabled: { control: "boolean" },
+    fullWidth: {
+      control: "boolean",
+      description:
+        "Fills the container and shares the width between the options",
+    },
+    disabled: {
+      control: "boolean",
+      description: "Disables every option through the `<fieldset>`",
+    },
+    onValueChange: {
+      control: false,
+      description:
+        "Called with the option's `value` when the reader chooses one",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof SegmentedControl>;
@@ -153,7 +176,7 @@ export const Controlled: Story = {
   },
 };
 
-/** The legend can be hidden visually — never removed. */
+/** The legend can be hidden from view, but never removed. */
 export const HiddenLabel: Story = {
   args: { hideLabel: true },
   play: async ({ canvasElement }) => {
@@ -223,7 +246,7 @@ export const IconsOnlyMissingIcon: Story = {
   },
 };
 
-/** Fills its container, splitting the width evenly — the usual mobile filter bar. */
+/** Fills its container and shares the width between the options, as a filter bar on a phone does. */
 export const FullWidth: Story = {
   args: { fullWidth: true },
   render: (args) => (
@@ -253,7 +276,7 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
-/** A longer set — the shape a date-range picker takes. */
+/** A longer set, as a picker for a date range uses. */
 export const ManyOptions: Story = {
   args: {
     label: "Period",

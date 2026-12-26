@@ -7,7 +7,9 @@ import type {
 } from "react";
 import { cn } from "@/lib/utils/cn";
 
+/** A value of `type`: the gradient's geometry, a straight line, a circle from the center or a sweep around it. */
 export type GradientType = "linear" | "radial" | "conic";
+/** A value of `direction`: the side or corner a `linear` gradient runs toward. */
 export type GradientDirection =
   | "to top"
   | "to top right"
@@ -17,6 +19,7 @@ export type GradientDirection =
   | "to bottom left"
   | "to left"
   | "to top left";
+/** A value of `preset`: a set of color stops from your theme's ramps, or `ambient` for its `--gradient-ambient`. */
 export type GradientPreset =
   | "primary"
   | "primary-bold"
@@ -81,23 +84,29 @@ function buildGradient(
   return `linear-gradient(${direction}, ${stops})`;
 }
 
+/** Props for `Gradient`: the rendered element's own props, plus the gradient's. */
 export interface GradientProps extends HTMLAttributes<HTMLElement> {
+  /** A ref to the rendered element. */
   ref?: Ref<HTMLElement>;
+  /** What sits on the gradient, or the text it paints when `clipText` is set. */
   children?: ReactNode;
+  /** The gradient's geometry: `linear`, `radial` from the center or `conic` around it. */
   type?: GradientType;
-  /* Directions are physical by CSS's nature — fine for decoration; avoid
+  /* Directions are physical by CSS's nature, fine for decoration; avoid
 	   encoding reading-order meaning in a gradient. */
+  /** The side or corner a `linear` gradient runs toward. It stays the same in right-to-left layouts, and `radial` and `conic` ignore it. */
   direction?: GradientDirection;
+  /** The color stops, from your theme's ramps, so changing the theme changes every gradient. */
   preset?: GradientPreset;
-  /** Custom stops (any CSS colors, ideally tokens via var()); overrides preset. */
+  /** Your own color stops, as any CSS colors such as `var(--color-info-400)`. They replace `preset`. */
   colors?: string[];
-  /** Paint the gradient through the text instead of behind it. */
+  /** Paints the gradient through the text of `children` instead of behind it, for a gradient heading. */
   clipText?: boolean;
-  /** Rendered element. */
+  /** The element to render, such as `section` or `h2`. */
   as?: ElementType;
 }
 
-/** Token-driven decorative gradient — section backdrops, hero washes, gradient headings. */
+/** Paints a decorative gradient from your theme's colors behind its content, or through its text, for section backdrops and gradient headings. */
 export function Gradient({
   children,
   type = "linear",
@@ -127,6 +136,7 @@ export function Gradient({
 
   return (
     <Tag
+      /* The element the gradient is painted on. */
       data-slot="gradient"
       className={cn(
         /* forced-colors drops background images, so transparent text would

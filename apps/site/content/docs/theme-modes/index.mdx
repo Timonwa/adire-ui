@@ -1,4 +1,61 @@
 ---
 title: "Set up modes"
-description: "Coming soon."
+description: "How Adire's light, dark and system modes work: the data-mode attribute, the script that sets it before the first paint, and increased contrast."
 ---
+
+Every Adire theme has a light mode and a dark mode, and the reader can pick either or follow their system's setting. Each mode also has an increased-contrast version for readers who ask their system for more contrast. `npx adire init` sets modes up, so your app has them from the first install.
+
+## The modes
+
+A reader's choice is one of three values, the `ThemeMode` type:
+
+- `light` shows the light mode.
+- `dark` shows the dark mode.
+- `system` follows the operating system's light or dark setting, and changes when it changes.
+
+Increased contrast isn't a fourth choice. It follows the system's increase-contrast setting, in light and dark alike. [High contrast](/docs/theme-modes/high-contrast) covers what it changes.
+
+## How the page shows a mode
+
+The mode is the `data-mode` attribute on `<html>`, set to `light` or `dark`. A `system` choice is resolved before it's written, so the attribute always names the mode on screen. Your theme file reads the attribute:
+
+- The `:root` block holds the roles for light mode.
+- The `[data-mode="dark"]` block points the same roles at dark values.
+- A copy of the dark block inside `@media (prefers-color-scheme: dark)` applies when no attribute is set. A page whose script didn't run still follows the system.
+
+Components style against the roles, so they change mode without a `dark:` class. Your own classes can use Tailwind's `dark:` variant: `adire/index.css` points it at `[data-mode="dark"]`, so `dark:` follows the reader's choice rather than only the system setting.
+
+The script also sets `color-scheme` on `<html>`, so native scrollbars, form controls and pickers match the mode.
+
+## How the mode is set before the first paint
+
+A script reads the saved choice and writes `data-mode` while the browser is still reading `<head>`, before anything is drawn. A dark-mode reader never sees a light page first. Which script depends on how your app renders:
+
+- **A server-rendered app**, such as one built with Next.js, renders [ThemeScript](/docs/theme-modes/theme-script) in `<head>` of its root layout. It's an inline `<script>` in the page's HTML.
+- **An app rendered only in the browser**, such as a Vite app, loads `adire-mode.js` from your public folder. The `<script>` tag is the first thing in `index.html`'s `<head>`. React renders after the first paint there, so a component would run too late.
+
+`npx adire init` detects which kind of app it's in and sets up the matching script. [Keep the reader's choice](/docs/theme-modes/keep-the-choice) covers what both scripts read and how to store the choice elsewhere.
+
+## How the mode changes later
+
+The script sets only the starting mode. To change it while the page is open, wrap your app in [ThemeModeProvider](/docs/theme-modes/theme-mode-provider). It saves a new choice and updates `data-mode`. While the choice is `system`, it follows the system setting as it changes, and it picks up a choice made in another tab. [ThemeToggle](/docs/theme-modes/theme-toggle) is a control for it: light, dark and system as a radio group, or one button that cycles through them.
+
+`npx adire add theme-toggle` installs ThemeToggle with ThemeModeProvider. `init` doesn't install either, so add them when your app needs a control.
+
+## Remove a starter's own mode styles
+
+An app starter's stylesheet can override Adire's modes, because a rule outside a cascade layer beats Adire's base styles. Two kinds of starter rule do this:
+
+- A `body { background: …; color: … }` rule, often with its own `@media (prefers-color-scheme: dark)` values. The page then follows the system's setting instead of `data-mode`.
+- A `:root` block that sets a variable Adire's roles also use, such as `--bg`, `--text`, `--border` or `--accent`. It replaces the theme's value in both modes.
+
+Delete those rules from your stylesheet after `init`. Adire's theme sets the page's background and text colors in every mode.
+
+## Next steps
+
+- [ThemeScript](/docs/theme-modes/theme-script): the inline script for a server-rendered app.
+- [ThemeModeProvider](/docs/theme-modes/theme-mode-provider): keep the mode current and give a toggle something to call.
+- [ThemeToggle](/docs/theme-modes/theme-toggle): a light, dark and system control.
+- [Keep the reader's choice](/docs/theme-modes/keep-the-choice): where the choice is saved, and how to keep it in a cookie or an account instead.
+- [High contrast](/docs/theme-modes/high-contrast): what changes when the system asks for more contrast.
+- [How theming works](/docs/theming): the theme file the modes live in.

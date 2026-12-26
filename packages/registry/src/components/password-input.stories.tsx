@@ -17,28 +17,44 @@ const meta = {
   argTypes: {
     label: {
       control: "text",
-      description: "Visible label; omit + aria-label for bare fields",
+      description:
+        "The visible label above the field; leave it out only with `aria-label`",
     },
     description: {
       control: "text",
-      description: "Muted helper line under the field",
+      description:
+        "A hint under the field, read with it through `aria-describedby`",
     },
     error: {
       control: "text",
-      description: "Error message — aria-invalid + danger styling",
+      description:
+        "An error message under the hint; sets `aria-invalid` and the danger border",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Field height (Input's ladder)",
+      description:
+        "The field's height, padding and text size, on the same steps as Input",
     },
     loading: {
       control: "boolean",
-      description: "Spinner inside the toggle, which waits",
+      description:
+        "Marks the field busy; the toggle shows a spinner and ignores presses",
     },
-    toggleLabel: { control: "text", description: "Name of the reveal toggle" },
-    disabled: { control: "boolean" },
-    required: { control: "boolean" },
+    toggleLabel: {
+      control: "text",
+      description:
+        "The toggle's accessible name, which stays the same when pressed",
+    },
+    disabled: {
+      control: "boolean",
+      description: "Disables the field and the toggle together",
+    },
+    required: {
+      control: "boolean",
+      description:
+        "Sets the native `required` attribute and adds an asterisk to the label",
+    },
   },
   render: (args) => (
     <div style={{ width: "20rem" }}>
@@ -168,7 +184,7 @@ export const SignUpPair: Story = {
   ),
 };
 
-/** Bare field — no visible label, named via aria-label. */
+/** A field with no visible label, named through `aria-label`. */
 export const NamedByAriaLabel: Story = {
   args: { label: undefined, "aria-label": "Passcode" },
   play: async ({ canvasElement }) => {

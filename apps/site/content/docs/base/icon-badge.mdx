@@ -1,4 +1,347 @@
 ---
 title: "IconBadge"
-description: "Coming soon."
+description: "Shows one icon in a tinted tile, for feature lists, stat cards and empty states. Screen readers skip it unless you give it a `label`."
 ---
+
+```tsx preview
+import { Sparkles } from "lucide-react";
+import { IconBadge } from "@/ui/base/icon-badge";
+
+export default function NewPatterns() {
+  return (
+    <IconBadge>
+      <Sparkles />
+    </IconBadge>
+  );
+}
+```
+
+## Install
+
+<Install item="icon-badge" />
+
+## Usage
+
+Import IconBadge from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { IconBadge } from "@/ui/base/icon-badge";
+```
+
+Pass the icon as `children`. IconBadge sizes any `svg` inside it to match `size`, so pass the icon without a size class:
+
+```tsx
+<IconBadge tone="success">
+  <Leaf />
+</IconBadge>
+```
+
+IconBadge renders a `<span>` that screen readers skip, since the icon usually sits beside text that says the same thing. Pass `label` when the icon means something on its own. The examples use icons from `lucide-react`, and any icon that renders an `svg` works the same way.
+
+## When to use it
+
+Use IconBadge to set an icon apart, such as at the start of each row in a feature list. It also suits the top of a stat card. For anything else, use one of these:
+
+- **[Badge](/docs/base/badge)** shows a short text label, such as a status or a count.
+- **[IconButton](/docs/base/icon-button)** is an icon the reader presses to run an action.
+- **[Avatar](/docs/base/avatar)** shows a person's photo or initials.
+
+## Examples
+
+### Choose a variant
+
+`variant` sets how the tile is painted: `solid` fills it, `soft` tints it and `outline` draws its border. It defaults to `soft`.
+
+```tsx preview
+import { Palette } from "lucide-react";
+import { IconBadge } from "@/ui/base/icon-badge";
+
+export default function Variants() {
+  return (
+    <>
+      <IconBadge variant="solid">
+        <Palette />
+      </IconBadge>
+      <IconBadge variant="soft">
+        <Palette />
+      </IconBadge>
+      <IconBadge variant="outline">
+        <Palette />
+      </IconBadge>
+    </>
+  );
+}
+```
+
+### Choose a tone
+
+`tone` picks the color of the tile and the icon, from `primary`, the default, to `info`. Every variant takes every tone.
+
+```tsx preview
+import { Palette } from "lucide-react";
+import { IconBadge } from "@/ui/base/icon-badge";
+
+export default function Tones() {
+  return (
+    <>
+      <IconBadge tone="primary">
+        <Palette />
+      </IconBadge>
+      <IconBadge tone="secondary">
+        <Palette />
+      </IconBadge>
+      <IconBadge tone="neutral">
+        <Palette />
+      </IconBadge>
+      <IconBadge tone="success">
+        <Palette />
+      </IconBadge>
+      <IconBadge tone="warning">
+        <Palette />
+      </IconBadge>
+      <IconBadge tone="danger">
+        <Palette />
+      </IconBadge>
+      <IconBadge tone="info">
+        <Palette />
+      </IconBadge>
+    </>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the tile's size and the icon's together, from `xs` to `3xl`. It defaults to `md`.
+
+```tsx preview
+import { Palette } from "lucide-react";
+import { IconBadge } from "@/ui/base/icon-badge";
+
+export default function Sizes() {
+  return (
+    <>
+      <IconBadge size="xs">
+        <Palette />
+      </IconBadge>
+      <IconBadge size="sm">
+        <Palette />
+      </IconBadge>
+      <IconBadge size="md">
+        <Palette />
+      </IconBadge>
+      <IconBadge size="lg">
+        <Palette />
+      </IconBadge>
+      <IconBadge size="xl">
+        <Palette />
+      </IconBadge>
+      <IconBadge size="2xl">
+        <Palette />
+      </IconBadge>
+      <IconBadge size="3xl">
+        <Palette />
+      </IconBadge>
+    </>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets the corners, from `none` to `full`, a circle. It defaults to `lg`. Every step from `xs` to `3xl` is worked out from the `--radius` your [style](/docs/theming/styles) sets.
+
+```tsx preview
+import { Palette } from "lucide-react";
+import { IconBadge } from "@/ui/base/icon-badge";
+
+export default function Radii() {
+  return (
+    <>
+      <IconBadge radius="none">
+        <Palette />
+      </IconBadge>
+      <IconBadge radius="xs">
+        <Palette />
+      </IconBadge>
+      <IconBadge radius="sm">
+        <Palette />
+      </IconBadge>
+      <IconBadge radius="md">
+        <Palette />
+      </IconBadge>
+      <IconBadge radius="lg">
+        <Palette />
+      </IconBadge>
+      <IconBadge radius="xl">
+        <Palette />
+      </IconBadge>
+      <IconBadge radius="2xl">
+        <Palette />
+      </IconBadge>
+      <IconBadge radius="3xl">
+        <Palette />
+      </IconBadge>
+      <IconBadge radius="full">
+        <Palette />
+      </IconBadge>
+    </>
+  );
+}
+```
+
+### Lead a line of text
+
+Put IconBadge before the text it marks, as in a feature list. The text says what the icon means, so leave out `label` and screen readers skip the tile.
+
+```tsx preview
+import { Droplets, Truck } from "lucide-react";
+import { IconBadge } from "@/ui/base/icon-badge";
+
+export default function FeatureRows() {
+  return (
+    <div className="grid gap-3">
+      <p className="flex items-center gap-3">
+        <IconBadge size="sm">
+          <Droplets />
+        </IconBadge>
+        Dyed by hand in natural indigo
+      </p>
+      <p className="flex items-center gap-3">
+        <IconBadge size="sm">
+          <Truck />
+        </IconBadge>
+        Sent from the market within a week
+      </p>
+    </div>
+  );
+}
+```
+
+### Name an icon that stands alone
+
+`label` gives the tile an accessible name, for an icon with no text beside it that says the same thing. With `label`, IconBadge has `role="img"`, so a screen reader reads it as an image with that name.
+
+```tsx preview
+import { BadgeCheck } from "lucide-react";
+import { IconBadge } from "@/ui/base/icon-badge";
+
+export default function Labeled() {
+  return (
+    <p className="flex items-center gap-2">
+      Ada's dye works
+      <IconBadge label="Verified seller" tone="success" size="xs">
+        <BadgeCheck />
+      </IconBadge>
+    </p>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, an IconBadge that leads a line sits to the right of the text. The tile itself doesn't mirror, and neither does the icon, so give an icon that points a direction `rtl:-scale-x-100`. This example uses Arabic text ("Dyed by hand in natural indigo"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Droplets } from "lucide-react";
+import { IconBadge } from "@/ui/base/icon-badge";
+
+export default function RightToLeft() {
+  return (
+    <p dir="rtl" lang="ar" className="flex items-center gap-3">
+      <IconBadge size="sm">
+        <Droplets />
+      </IconBadge>
+      مصبوغ يدويًا بالنيلة الطبيعية
+    </p>
+  );
+}
+
+export function English() {
+  return (
+    <p className="flex items-center gap-3">
+      <IconBadge size="sm">
+        <Droplets />
+      </IconBadge>
+      Dyed by hand in natural indigo
+    </p>
+  );
+}
+```
+
+## Accessibility
+
+IconBadge handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- Without `label`, the tile and its icon have `aria-hidden`, so the icon isn't read beside text that says the same thing.
+- With `label`, the tile has `role="img"` and an `aria-label` of `label`, so a screen reader reads it as one image with that name.
+- [`adire check contrast`](/docs/cli/check) checks each tone's color against its fill, in light and dark.
+
+Your part:
+
+- Pass `label` when the icon means something the text around it doesn't say, such as a verified mark.
+- Write a `label` that says what the icon means, such as "Verified seller", not what it shows, such as "Check mark".
+- Don't put a link or a button inside IconBadge: it's hidden from screen readers or read as an image, so a control inside it can't be reached.
+
+IconBadge takes no keyboard input and isn't focusable. For an icon the reader presses, use [IconButton](/docs/base/icon-button).
+
+## Styling
+
+`className` adds your classes after IconBadge's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `shadow-1` lifts the tile off the page:
+
+```tsx
+<IconBadge className="shadow-1">
+  <Palette />
+</IconBadge>
+```
+
+To change every icon badge, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to draw every icon with a thinner line:
+
+```css
+[data-slot="icon-badge"] svg {
+  stroke-width: 1.5;
+}
+```
+
+IconBadge is your own file in `ui/base/icon-badge.tsx`, so you can also edit it directly. To change IconBadge for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="icon-badge" />
+
+### Slots
+
+<SlotsTable item="icon-badge" />
+
+### Tokens
+
+IconBadge reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone; the other tones read their own roles, such as `--success`, `--on-success`, `--success-soft` and `--success-text`. The `neutral` tone reads `--neutral-soft` and `--text` for `soft`, and `--border-strong` for `outline`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token           | Used for                                              |
+| --------------- | ----------------------------------------------------- |
+| `--accent`      | The `solid` fill and the `outline` border             |
+| `--on-accent`   | The icon on the `solid` fill                          |
+| `--accent-soft` | The `soft` fill                                       |
+| `--accent-text` | The icon in the `soft` and `outline` variants         |
+| `--radius`      | The corners at every `radius` step from `xs` to `3xl` |
+| `--density`     | The tile's size and the icon's at each `size`         |
+
+### Types and exports
+
+<TypesAndExports item="icon-badge" />
+
+## Related
+
+<Cards>
+  <Card title="Badge" href="/docs/base/badge">
+    A short text label for a status, a category or a count.
+  </Card>
+  <Card title="IconButton" href="/docs/base/icon-button">
+    A square button for one icon, with a required label for screen readers.
+  </Card>
+  <Card title="EmptyState" href="/docs/components/empty-state">
+    A message for a list with nothing in it, led by an IconBadge.
+  </Card>
+</Cards>

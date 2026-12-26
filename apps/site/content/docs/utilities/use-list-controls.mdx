@@ -1,4 +1,700 @@
 ---
 title: "useListControls"
-description: "Coming soon."
+description: "Keeps a list's search, filters, sort and paging in one state, and gives each control, chip and pager the values and handlers it needs."
 ---
+
+## Install
+
+useListControls ships in the `list-controls-shared` item. [DataTable](/docs/components/data-table) installs it for you; for a list you build yourself, add it on its own:
+
+```bash
+npx adire add list-controls-shared
+```
+
+## Usage
+
+Import the hook from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { useListControls } from "@/ui/components/list-controls-shared";
+```
+
+Call it with what the list offers: a search box, its filters, its sort choices and a page size. It returns each control's values and handlers, and `params` for your fetch:
+
+```tsx
+const list = useListControls({
+  search: { label: "Search patterns" },
+  filters: [{ key: "market", label: "Market", options: MARKETS }],
+  sortOptions: [
+    { value: "name", label: "Name" },
+    { value: "price", label: "Price" },
+  ],
+  defaultSortBy: "name",
+  pageSize: 20,
+});
+```
+
+useListControls is a hook, so call it in a client component. It keeps the state in React state unless you pass your own as its second argument. Every change but a page move returns the list to page 1. It never filters, sorts or fetches rows: `list.params` says what to fetch, and your code fetches it.
+
+## When to use it
+
+Use useListControls for a list the reader searches, filters, sorts or pages, where every control has to agree on one state. These work with it, or cover a narrower need:
+
+- **[DataTable](/docs/components/data-table)** takes the hook's result as `list` and draws the toolbar, the filter chips and the page controls from it.
+- **[ListFilterMenu](/docs/components/list-filter-menu)** holds no state of its own. The hook's `filters`, `sort`, `isDirty`, `reset` and `isPending` fit its props as they are.
+- **[Pagination](/docs/components/pagination)** gives page controls alone, for a list that only pages.
+- **[SearchInput](/docs/components/search-input)** takes search text, for a list that only searches.
+- **[DataGrid](/docs/components/data-grid)** shows rows as cards. It takes no `list`, so pass its paging props from the hook's `pagination`.
+
+## Examples
+
+### Fetch with the list's params
+
+Without a second argument, the hook keeps the list's state itself, in React state, so it works in any React app with no router. `params` holds the page, page size, sort, search and filters. Turn it into your API's query, and fetch again when it changes. Pass the API's total back as `totalRows`, so the hook can count the pages, and `isLoading` while the first page is on its way:
+
+```tsx
+import { useEffect, useState } from "react";
+import {
+  useListControls,
+  type PagedListParams,
+} from "@/ui/components/list-controls-shared";
+
+type Pattern = { id: string; name: string };
+type PatternPage = { rows: Pattern[]; total: number };
+
+function toQuery(params: PagedListParams) {
+  const query = new URLSearchParams({
+    page: String(params.page),
+    limit: String(params.limit),
+    sortBy: params.sortBy,
+    sortOrder: params.sortOrder,
+    search: params.search,
+  });
+  for (const [key, value] of Object.entries(params.filters)) {
+    if (value) query.set(key, value);
+  }
+  return query.toString();
+}
+
+export function PatternList() {
+  const [data, setData] = useState<PatternPage>();
+  const list = useListControls({
+    sortOptions: [{ value: "name", label: "Name" }],
+    defaultSortBy: "name",
+    totalRows: data?.total,
+    isLoading: data === undefined,
+  });
+  // A string, so the effect runs when the params change and not on every render.
+  const query = toQuery(list.params);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`/api/patterns?${query}`, { signal: controller.signal })
+      .then((response) => response.json())
+      .then((page: PatternPage) => setData(page))
+      .catch((error: unknown) => {
+        // An abort means the params changed; report anything else.
+        if (!controller.signal.aborted) console.error(error);
+      });
+    return () => controller.abort();
+  }, [query]);
+
+  return (
+    <ul>
+      {data?.rows.map((pattern) => (
+        <li key={pattern.id}>{pattern.name}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+`params` is a new object on every render, so the effect depends on the query string built from it. Your data library's query key works the same way.
+
+### Add a search box
+
+`search` in the config adds a search box, and `label` names it for screen readers. The result's `search` holds the typed `draft`, `onValueChange` to set it and `clear` to empty it. In the default `live` mode, the search runs 300 milliseconds after the last keystroke; `debounceMs` changes the wait. `maxLength` cuts the draft to that many characters:
+
+```tsx
+import { SearchInput } from "@/ui/components/search-input";
+import { useListControls } from "@/ui/components/list-controls-shared";
+
+export function PatternSearch() {
+  const { search } = useListControls({
+    search: {
+      label: "Search patterns",
+      placeholder: "Search by name",
+      maxLength: 80,
+    },
+  });
+
+  if (!search) return null;
+
+  return (
+    <SearchInput
+      aria-label={search.label}
+      placeholder={search.placeholder}
+      maxLength={search.maxLength}
+      value={search.draft}
+      onChange={(event) => search.onValueChange(event.target.value)}
+      onClear={search.clear}
+    />
+  );
+}
+```
+
+`search.value` is the search the list runs on, and it trails `draft` while a live search waits. When the search changes from elsewhere, such as a reset or the browser's Back button, the draft follows it.
+
+### Search on submit
+
+`mode: "submit"` runs the search only when your code calls `search.submit`, such as from a form's submit event. Use it when each search costs a slow or expensive request:
+
+```tsx
+import { Button } from "@/ui/base/button";
+import { SearchInput } from "@/ui/components/search-input";
+import { useListControls } from "@/ui/components/list-controls-shared";
+
+export function PatternSearchForm() {
+  const { search } = useListControls({
+    search: { label: "Search patterns", mode: "submit" },
+  });
+  if (!search) return null;
+
+  return (
+    <form
+      role="search"
+      onSubmit={(event) => {
+        event.preventDefault();
+        search.submit();
+      }}
+    >
+      <SearchInput
+        aria-label={search.label}
+        value={search.draft}
+        onChange={(event) => search.onValueChange(event.target.value)}
+        onClear={search.clear}
+      />
+      <Button type="submit">Search</Button>
+    </form>
+  );
+}
+```
+
+### Add a filter
+
+Each entry in `filters` takes a `key`, a `label` and its `options`. The result's `filters` holds one entry per filter, in the same order. A single-choice filter's `options` start with an "All" choice, whose label `allLabel` sets, then yours. Its `value` is the chosen option, and `onValueChange` sets it:
+
+```tsx
+import { NativeSelect } from "@/ui/base/native-select";
+import { useListControls } from "@/ui/components/list-controls-shared";
+
+const MARKETS = [
+  { value: "abeokuta", label: "Abeokuta" },
+  { value: "ibadan", label: "Ibadan" },
+  { value: "lagos", label: "Lagos" },
+];
+
+export function MarketFilter() {
+  const list = useListControls({
+    filters: [
+      {
+        key: "market",
+        label: "Market",
+        options: MARKETS,
+        allLabel: "All markets",
+      },
+    ],
+  });
+
+  return list.filters.map((filter) =>
+    filter.multiple ? null : (
+      <NativeSelect
+        key={filter.key}
+        label={filter.label}
+        value={filter.value}
+        onChange={(event) => filter.onValueChange(event.target.value)}
+      >
+        {filter.options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </NativeSelect>
+    ),
+  );
+}
+```
+
+Choosing "All" removes the key from `params.filters`, so your API never receives the word "all". The All option's value is `"all"`. When one of your real values is the word "all", set `noFilterValue` in the config to something else.
+
+### Start a filter on a value
+
+`defaultValue` opens a single-choice filter on that value. The default doesn't count as filtering: it makes no chip and leaves `isFiltered` false. A chip's remove returns the filter to it. Here the list opens on patterns in stock:
+
+```tsx
+const list = useListControls({
+  filters: [
+    {
+      key: "stock",
+      label: "Stock",
+      options: [
+        { value: "in-stock", label: "In stock" },
+        { value: "sold-out", label: "Sold out" },
+      ],
+      allLabel: "Any stock",
+      defaultValue: "in-stock",
+    },
+  ],
+});
+```
+
+### Let a filter take several values
+
+`multiple: true` lets a filter take several values. Its entry in the result has `values`, which is empty when nothing is chosen, and `toggle`, which adds or removes one value. The options have no "All" choice. In `params.filters`, the values are joined with a comma, as in `"abeokuta,lagos"`:
+
+```tsx
+import { Checkbox } from "@/ui/base/checkbox";
+import { useListControls } from "@/ui/components/list-controls-shared";
+
+const MARKETS = [
+  { value: "abeokuta", label: "Abeokuta" },
+  { value: "ibadan", label: "Ibadan" },
+  { value: "lagos", label: "Lagos" },
+];
+
+export function MarketChecklist() {
+  const list = useListControls({
+    filters: [
+      { key: "market", label: "Market", options: MARKETS, multiple: true },
+    ],
+  });
+
+  return list.filters.map((filter) =>
+    filter.multiple ? (
+      <fieldset key={filter.key}>
+        <legend>{filter.label}</legend>
+        {filter.options.map((option) => (
+          <Checkbox
+            key={option.value}
+            label={option.label}
+            checked={filter.values.includes(option.value)}
+            onChange={() => filter.toggle(option.value)}
+          />
+        ))}
+      </fieldset>
+    ) : null,
+  );
+}
+```
+
+### Read a multi-choice filter's values
+
+`getFilterValues` splits a multi-choice filter's stored string back into a list. Pass it `params.filters` and the filter's key. It returns an empty list when the filter isn't set:
+
+```tsx
+import { getFilterValues } from "@/ui/components/list-controls-shared";
+
+// "abeokuta,lagos" becomes ["abeokuta", "lagos"].
+const markets = getFilterValues(list.params.filters, "market");
+```
+
+Use it where your API takes a list rather than one string, or where you filter rows in your own code.
+
+### Show applied filters as chips
+
+`activeFilters` holds one entry per applied value, with the filter's `label`, the option's `valueLabel` and a `remove` function. A filter on its "All" choice or its `defaultValue` has no entry. `isFiltered` is true while a search or a filter narrows the list, and `clearFilters` clears both while keeping the sort and page size:
+
+```tsx
+import { Button } from "@/ui/base/button";
+import { Tag } from "@/ui/base/tag";
+import type { UseListControlsResult } from "@/ui/components/list-controls-shared";
+
+export function AppliedFilters({ list }: { list: UseListControlsResult }) {
+  if (!list.isFiltered) return null;
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {list.activeFilters.map((filter) => (
+        <Tag
+          key={`${filter.key}-${filter.value}`}
+          name={`${filter.label}: ${filter.valueLabel}`}
+          onRemove={filter.remove}
+        >
+          {filter.label}: {filter.valueLabel}
+        </Tag>
+      ))}
+      <Button variant="ghost" size="sm" onClick={list.clearFilters}>
+        Clear filters
+      </Button>
+    </div>
+  );
+}
+```
+
+### Sort the list
+
+`sortOptions` lists the sort choices, and `defaultSortBy` with `defaultSortOrder` sets the sort the list opens on. The result's `sort` holds `sortBy`, `sortOrder` and `onValueChange` for a sort menu. `getColumnSort` takes a column's id, used as a sort value, and returns that header's state. Its `toggle` cycles ascending, descending, then back to the default sort. Its `ariaSort` is set only on the sorted column:
+
+```tsx
+import type { ReactNode } from "react";
+import type { ListControlsSort } from "@/ui/components/list-controls-shared";
+
+export function SortableHeader({
+  sort,
+  columnId,
+  children,
+}: {
+  sort: ListControlsSort;
+  columnId: string;
+  children: ReactNode;
+}) {
+  const columnSort = sort.getColumnSort(columnId);
+
+  return (
+    <th scope="col" aria-sort={columnSort.ariaSort}>
+      <button type="button" onClick={columnSort.toggle}>
+        {children}
+      </button>
+    </th>
+  );
+}
+```
+
+Pass it the result's `sort`, as in `<SortableHeader sort={list.sort} columnId="price">Price</SortableHeader>`. On the `defaultSortBy` column, a click on descending returns to ascending, since that column's default and cleared states are the same sort.
+
+### Hand the filters and sort to ListFilterMenu
+
+[ListFilterMenu](/docs/components/list-filter-menu) draws every filter and the sort in one panel behind a button. The result's `filters` and `sort` fit its props as they are. Pass `isDirty` and `reset` for its reset button, and `isPending` as `busy`:
+
+```tsx
+import { ListFilterMenu } from "@/ui/components/list-filter-menu";
+import type { UseListControlsResult } from "@/ui/components/list-controls-shared";
+
+export function PatternFilters({ list }: { list: UseListControlsResult }) {
+  return (
+    <ListFilterMenu
+      filters={list.filters}
+      sort={list.sort}
+      isDirty={list.isDirty}
+      onReset={list.reset}
+      busy={list.isPending}
+    />
+  );
+}
+```
+
+`isDirty` is true when anything but the page differs from the defaults, and `reset` returns everything to them.
+
+### Page by number
+
+A paged list is the default. `pagination` holds `page`, `onPageChange` and `pageCount`, which the hook works out from `totalRows` and the page size. `range` holds the rows on screen for a "21–40 of 95" line, or `null` when nothing is on screen. `pageSizeOptions` offers page sizes through `pagination.onPageSizeChange`:
+
+```tsx
+import { Pagination } from "@/ui/components/pagination";
+import { useListControls } from "@/ui/components/list-controls-shared";
+
+export function PatternPages({ total }: { total: number }) {
+  const { pagination, range } = useListControls({
+    pageSize: 20,
+    pageSizeOptions: [20, 50],
+    totalRows: total,
+  });
+
+  return (
+    <div className="flex items-center justify-between gap-4">
+      {range && (
+        <p>
+          {range.from}–{range.to} of {range.totalRows}
+        </p>
+      )}
+      <Pagination
+        page={pagination.page}
+        pageCount={pagination.pageCount}
+        onPageChange={pagination.onPageChange}
+      />
+    </div>
+  );
+}
+```
+
+When your API returns no count, pass `hasNext` instead of `totalRows`. `pagination.isTotalKnown` is then false and `range.totalRows` is `null`. `pageCount` is the current page, plus one while there's a next page. When a filter shrinks the list, `pagination.page` stays within the last page.
+
+### Page by cursor
+
+`paging: "cursor"` is for an API that pages from a cursor it returns, with no jumping to a page by number. Pass the response's cursors as `cursors`. `params.cursor` and `params.direction` say where the next request starts: `""` for the first page, `forward` or `back` from a cursor, and `last` with an empty cursor for the last page. `pagination` holds `hasPrevious`, `hasNext` and a function to move each way:
+
+```tsx
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { useListControls } from "@/ui/components/list-controls-shared";
+
+type OrderPage = {
+  rows: { id: string; customer: string }[];
+  next: string | null;
+  previous: string | null;
+  total?: number;
+};
+
+export function OrderPager() {
+  const [data, setData] = useState<OrderPage>();
+  const { pagination, params } = useListControls({
+    paging: "cursor",
+    pageSize: 20,
+    cursors: data && { next: data.next, previous: data.previous },
+    totalRows: data?.total,
+    isLoading: data === undefined,
+  });
+  // Fetch with params.cursor, params.direction and params.limit, then setData(page).
+
+  return (
+    <nav aria-label="Order pages" className="flex items-center gap-2">
+      <Button
+        variant="outline"
+        disabled={!pagination.hasPrevious}
+        onClick={pagination.goToPrevious}
+      >
+        Previous
+      </Button>
+      <p>
+        Page {pagination.page}
+        {pagination.pageCount !== null && ` of ${pagination.pageCount}`}
+      </p>
+      <Button
+        variant="outline"
+        disabled={!pagination.hasNext}
+        onClick={pagination.goToNext}
+      >
+        Next
+      </Button>
+    </nav>
+  );
+}
+```
+
+`params.page` counts pages for display only. Once a response reports a total, `params.total` carries it into later requests, so your API can skip counting again. `pageCount` stays `null` until a total is known.
+
+### Show the empty states
+
+`status` says which state the list is in: `loading` while `isLoading` is true, `results` when there are rows, `no-matches` when a search or filter leaves nothing and `empty` when there's nothing at all. Without `totalRows`, pass `pageRowCount`, the rows on the current page, so the hook can tell:
+
+```tsx
+import type { UseListControlsResult } from "@/ui/components/list-controls-shared";
+
+export function ListMessage({ list }: { list: UseListControlsResult }) {
+  switch (list.status) {
+    case "loading":
+      return <p>Loading patterns…</p>;
+    case "no-matches":
+      return (
+        <p>
+          No patterns match.{" "}
+          <button type="button" onClick={list.clearFilters}>
+            Clear the search and filters
+          </button>
+        </p>
+      );
+    case "empty":
+      return <p>No patterns yet.</p>;
+    case "results":
+      return null;
+  }
+}
+```
+
+[LoadingState](/docs/components/loading-state) and [EmptyState](/docs/components/empty-state) fit the `loading` and `empty` cases.
+
+### Pass the page's data in later
+
+`resolve` returns the same result with `status`, `range` and the page count worked out from data you pass it. Use it when the rows arrive in a part of the tree below the hook, such as a component that fetches its own page:
+
+```tsx
+const controls = list.resolve({
+  pageRowCount: rows.length,
+  totalRows: total,
+});
+```
+
+[DataTable](/docs/components/data-table) calls `resolve` for you, with its `rows`, `totalRows` and `loading`, so a list you pass it needs no counts of its own.
+
+### Keep the state in the URL
+
+The second argument, `source`, hands the state to your app. With one, the hook reads `params` from it and calls its `actions` instead of keeping state itself. Keeping the state in the URL lets the reader share a filtered list, reload it and step through it with Back and Forward.
+
+A source works with any router that reads and writes search params. This one reads the list from a `URLSearchParams` and writes each change back through a function you pass:
+
+```tsx title="use-patterns-in-url.ts"
+import type {
+  PagedListParams,
+  PagedListSource,
+} from "@/ui/components/list-controls-shared";
+
+const FILTER_KEYS = ["market"] as const;
+const LIST_KEYS = ["q", "sort", "order", "limit", "page", ...FILTER_KEYS];
+type FilterKey = (typeof FILTER_KEYS)[number];
+
+export function usePatternsInUrl(
+  searchParams: URLSearchParams,
+  setSearchParams: (next: URLSearchParams) => void,
+): PagedListSource<FilterKey> {
+  const filters: Partial<Record<FilterKey, string>> = {};
+  for (const key of FILTER_KEYS) {
+    const value = searchParams.get(key);
+    if (value) filters[key] = value;
+  }
+  const params: PagedListParams<FilterKey> = {
+    page: Number(searchParams.get("page")) || 1,
+    limit: Number(searchParams.get("limit")) || 20,
+    sortBy: searchParams.get("sort") ?? "name",
+    sortOrder: searchParams.get("order") === "desc" ? "desc" : "asc",
+    search: searchParams.get("q") ?? "",
+    filters,
+  };
+
+  // Every change but a page move drops `page`, so the list starts again at page 1.
+  const update = (
+    changes: Record<string, string | null | undefined>,
+    keepPage = false,
+  ) => {
+    const next = new URLSearchParams(searchParams);
+    for (const [key, value] of Object.entries(changes)) {
+      // "all" is the hook's no-filter value, so the key is dropped, not stored.
+      if (value && value !== "all") next.set(key, value);
+      else next.delete(key);
+    }
+    if (!keepPage) next.delete("page");
+    setSearchParams(next);
+  };
+  const setSearch = (value: string) => {
+    if (value !== params.search) update({ q: value });
+  };
+
+  return {
+    params,
+    actions: {
+      setPage: (page) => update({ page: String(page) }, true),
+      setLimit: (limit) => update({ limit: String(limit) }),
+      setSort: (sortBy, sortOrder) =>
+        update({ sort: sortBy, order: sortOrder }),
+      setSearch,
+      submitSearch: setSearch,
+      setFilter: (key, value) => update({ [key]: value }),
+      setFilters: (values) => update({ ...values }),
+      setFilterValues: (key, values) =>
+        update({ [key]: [...new Set(values)].join(",") }),
+      clearFilters: () =>
+        update(
+          Object.fromEntries(["q", ...FILTER_KEYS].map((key) => [key, null])),
+        ),
+      reset: () =>
+        update(Object.fromEntries(LIST_KEYS.map((key) => [key, null]))),
+    },
+  };
+}
+```
+
+Pass it your router's search params and setter. With React Router, for example, that's `useSearchParams`:
+
+```tsx
+import { useSearchParams } from "react-router";
+import { useListControls } from "@/ui/components/list-controls-shared";
+import { usePatternsInUrl } from "./use-patterns-in-url";
+
+export function PatternsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const source = usePatternsInUrl(searchParams, setSearchParams);
+  const list = useListControls(
+    {
+      search: { label: "Search patterns" },
+      filters: [
+        { key: "market", label: "Market", options: MARKETS, multiple: true },
+      ],
+      sortOptions: [{ value: "name", label: "Name" }],
+      defaultSortBy: "name",
+      pageSize: 20,
+    },
+    source,
+  );
+  // Fetch with list.params, and draw the controls from list.
+}
+```
+
+The source's defaults should match the config's, as `limit` and `sort` do with `pageSize` and `defaultSortBy` here, so `isDirty` and the column sort cycle agree with the URL. Three optional fields tell the hook more:
+
+- `isPending` passes through to the result while a change is applied, such as during a router transition.
+- `isDirty` replaces the hook's own check for a change from the defaults.
+- `filterSettings` sets the no-filter value and each filter's default when the source stores them differently from the config.
+
+A cursor source is the same shape with `CursorListSource`, whose actions add `goToFirst`, `goToPrevious`, `goToNext` and `goToLast` in place of `setPage`. Pass `paging: "cursor"` in the config with it.
+
+### Connect it to DataTable
+
+`list` on [DataTable](/docs/components/data-table) takes the hook's result and draws a toolbar with the search box and one menu for the filters and sort. It adds a chip for each applied filter, and the page controls under the table. The table's sort and paging run through the same state. Fetch the rows for `list.params`, and pass their total as DataTable's `totalRows`. Here `queryPatterns` stands in for your fetch:
+
+```tsx preview
+import { DataTable } from "@/ui/components/data-table";
+import { useListControls } from "@/ui/components/list-controls-shared";
+import { columns, queryPatterns } from "./patterns";
+
+const MARKETS = [
+  { value: "Abeokuta", label: "Abeokuta" },
+  { value: "Ibadan", label: "Ibadan" },
+  { value: "Lagos", label: "Lagos" },
+];
+
+export default function PatternsTable() {
+  const list = useListControls({
+    search: { label: "Search patterns", placeholder: "Search by name" },
+    filters: [
+      { key: "market", label: "Market", options: MARKETS, multiple: true },
+    ],
+    sortOptions: [
+      { value: "name", label: "Name" },
+      { value: "price", label: "Price" },
+    ],
+    defaultSortBy: "name",
+    pageSize: 5,
+  });
+  const { rows, totalRows } = queryPatterns(list.params);
+
+  return (
+    <DataTable
+      list={list}
+      title="Patterns"
+      titleAs="h4"
+      caption="Patterns for sale"
+      columns={columns}
+      rows={rows}
+      totalRows={totalRows}
+      rowKey={(pattern) => pattern.id}
+    />
+  );
+}
+```
+
+DataTable takes a paged list only. [DataTable's page](/docs/components/data-table#build-your-own-toolbar) shows how to build its toolbar from your own choice of parts.
+
+## API reference
+
+The reference lists the hook, `getFilterValues` and every type the config, a source and the result use. Each entry's comment and definition come from `list-controls-shared.tsx`:
+
+<ExportReference
+  file="components/list-controls-shared.tsx"
+  names="useListControls, getFilterValues, UseListControlsConfig, UseListControlsResult, ListControlsSearchConfig, ListControlsFilterConfig, ListControlsOption, ListControlsCursors, ListControlsData, ListControlsSearch, ListControlsFilter, ListControlsSingleFilter, ListControlsMultiFilter, ListControlsActiveFilter, ListControlsSort, ListControlsColumnSort, ListControlsPagination, ListControlsPagedPagination, ListControlsCursorPagination, ListControlsPageSize, ListControlsPaginationFor, ListControlsRange, ListControlsStatus, ListParams, ListParamsFor, PagedListParams, CursorListParams, ListFilterValues, ListSource, PagedListSource, CursorListSource, ListCommonActions, PagedListActions, CursorListActions, ListFilterSettings, ListSortOrder, ListPagingKind, ListCursorDirection, ListSearchMode, ListAriaSort"
+/>
+
+## Related
+
+<Cards>
+  <Card title="DataTable" href="/docs/components/data-table">
+    A table that draws its toolbar, chips and pager from the result.
+  </Card>
+  <Card title="ListFilterMenu" href="/docs/components/list-filter-menu">
+    Every filter and the sort in one panel, fed by the hook's filters and sort.
+  </Card>
+  <Card title="Pagination" href="/docs/components/pagination">
+    Page controls for a list you lay out yourself.
+  </Card>
+  <Card title="SearchInput" href="/docs/components/search-input">
+    A search field with a clear button, for the hook's search box.
+  </Card>
+</Cards>

@@ -1,4 +1,5 @@
 import type { PropDoc } from "@/lib/types";
+import { getPropsElement } from "@/lib/utils";
 import {
   DocsTable,
   DocsTableBody,
@@ -6,43 +7,46 @@ import {
   DocsTableHead,
   DocsTableHeader,
 } from "@/ui/base/docs";
+import { DocText } from "./DocText";
 
 /** Every prop the component declares itself, read from its types. */
 export function ComponentProps({
   title,
   props,
   elements,
+  takesOtherProps,
 }: {
   title: string;
   props: PropDoc[];
   elements: string[];
+  /** False when the table lists every prop the component takes, so the lead doesn't promise an element's. */
+  takesOtherProps: boolean;
 }) {
   if (props.length === 0) return null;
-  /* One element, or an element that becomes a link with `href`; anything else stays general. */
-  const [first, second] = elements;
-  const isLink =
-    elements.length === 2 &&
-    second === "a" &&
-    props.some((prop) => prop.name === "href");
-  const element = elements.length === 1 || isLink ? first : undefined;
+  const { element, isLink } = getPropsElement(props, elements);
   return (
     <>
-      <p>
-        {title} also takes every prop of{" "}
-        {element ? <code>{`<${element}>`}</code> : "the element it renders"}
-        {isLink && (
-          <>
-            , or of <code>{"<a>"}</code> when it has an <code>href</code>
-          </>
-        )}
-        , including <code>ref</code>.
-      </p>
-      <DocsTable className="min-w-[34rem]">
+      {takesOtherProps ? (
+        <p>
+          {title} also takes every prop of{" "}
+          {element ? <code>{`<${element}>`}</code> : "the element it renders"}
+          {isLink && (
+            <>
+              , or of <code>{"<a>"}</code> when it has an <code>href</code>
+            </>
+          )}
+          , including <code>ref</code>.
+        </p>
+      ) : (
+        <p>{title} takes these props:</p>
+      )}
+      <DocsTable className="min-w-[44rem]">
         <DocsTableHead>
           <tr>
             <DocsTableHeader>Prop</DocsTableHeader>
             <DocsTableHeader>Type</DocsTableHeader>
             <DocsTableHeader>Default</DocsTableHeader>
+            <DocsTableHeader>What it&apos;s for</DocsTableHeader>
           </tr>
         </DocsTableHead>
         <DocsTableBody>
@@ -61,6 +65,9 @@ export function ComponentProps({
               </DocsTableCell>
               <DocsTableCell className="font-mono text-xs text-muted">
                 {prop.defaultValue ?? "–"}
+              </DocsTableCell>
+              <DocsTableCell>
+                {prop.description ? <DocText text={prop.description} /> : "–"}
               </DocsTableCell>
             </tr>
           ))}

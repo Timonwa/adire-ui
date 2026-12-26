@@ -6,13 +6,18 @@ import { cn } from "@/lib/utils/cn";
 import { FIELD_HEIGHT, FIELD_TEXT, type Size } from "@/lib/utils/scales";
 import { Select } from "@/ui/components/select";
 
+/** A value of `size`: the frame's height and the text size together, on Input's steps from `xs` to `3xl`. */
 export type InputSelectSize = Size;
-/** Logical sides, so the select swaps ends in RTL along with everything else. */
+/** A value of `selectPosition`: the end of the frame the select sits at. Logical, so it swaps sides in right-to-left. */
 export type InputSelectPosition = "start" | "end";
 
+/** One option in the select. */
 export interface InputSelectOption {
+  /** The value `onSelectChange` reports and a form submits under `selectName`. */
   value: string;
+  /** What the option shows, in the list and in the select once chosen. */
   label: string;
+  /** Keeps the option in the list but stops it being chosen. */
   disabled?: boolean;
 }
 
@@ -66,44 +71,65 @@ const SIZES: Record<
   },
 };
 
+/** The props InputSelect takes besides its name, plus every `<input>` attribute except `size`, which reach the input. */
 export interface InputSelectBaseProps extends Omit<
   ComponentProps<"input">,
   "size" | "aria-label"
 > {
-  /** Muted helper line, wired via aria-describedby. */
+  /** A hint under the frame. Screen readers read it with both the input and the select, through `aria-describedby`. */
   description?: ReactNode;
-  /** Error message — sets aria-invalid and danger styling, and reads below the description. */
+  /** An error message under the hint. It sets `aria-invalid` on both controls and the danger border on the frame. */
   error?: ReactNode;
+  /** Sets the frame's height and the text size together, on the same steps as Input. */
   size?: InputSelectSize;
+  /** The select's options, in order. */
   selectOptions: InputSelectOption[];
+  /** The select's chosen value, to control it. Pair it with `onSelectChange`. */
   selectValue?: string;
+  /**
+   * The select's value at first when you don't pass `selectValue`.
+   * @default the first enabled option, or none with `selectPlaceholder`
+   */
   selectDefaultValue?: string;
+  /** Called with an option's `value` when the reader chooses it in the select. */
   onSelectChange?: (value: string) => void;
-  /** The select's accessible name — the visible label names the input, not both. */
+  /** The select's accessible name, such as "Currency". The visible `label` names only the input. */
   selectLabel: string;
   /** Submits the select's value with a form under this name, beside the input's `name`. */
   selectName?: string;
-  /** Renders a disabled empty first option ("Code…"). */
+  /** The text the select shows while nothing is chosen. Setting it also stops the select starting on its first option. */
   selectPlaceholder?: string;
+  /** The end of the frame the select sits at. `end` suits a currency after an amount, `start` a dial code before a number. */
   selectPosition?: InputSelectPosition;
-  /** Options still arriving — the select waits with a spinner and cannot be opened. */
+  /** Shows that the select's options are still arriving: it shows a spinner and won't open. The input still works. */
   loading?: boolean;
 }
 
 /**
- * Requires either a visible `label` or an explicit `aria-label`: the type refuses a
- * field with no accessible name.
+ * InputSelect's props. Pass a visible `label` or an `aria-label`: the type refuses a
+ * field with neither, so the input always has an accessible name.
  */
 export type InputSelectProps = InputSelectBaseProps &
   (
-    | { label: ReactNode; "aria-label"?: string }
-    | { label?: ReactNode; "aria-label": string }
+    | {
+        /** The visible label above the frame, which names the input. Required unless you pass `aria-label`. */
+        label: ReactNode;
+        /** The input's accessible name when the field has no visible label. */
+        "aria-label"?: string;
+      }
+    | {
+        /** The visible label above the frame, which names the input. Required unless you pass `aria-label`. */
+        label?: ReactNode;
+        /** The input's accessible name when the field has no visible label. */
+        "aria-label": string;
+      }
   );
 
 /**
- * An input and a select in one frame — amount + currency, phone + dial code. The
- * frame carries the border and focus ring; the input and Adire's Select inside are
- * bare, so they read as one field while each stays a real control.
+ * An input and a select in one frame, such as an amount and its currency or a phone
+ * number and its dial code. The frame carries the border and focus ring; the input
+ * and Adire's Select inside are bare, so they read as one field while each stays a
+ * real control.
  */
 export function InputSelect({
   label,
@@ -192,6 +218,7 @@ export function InputSelect({
 
   const field = (
     <span
+      /* The frame holding the input and the select, which draws the border and focus ring. */
       data-slot="input-select-field"
       className={cn(
         "flex w-full items-stretch overflow-hidden rounded-md border border-border-strong bg-field transition-colors",
@@ -202,6 +229,7 @@ export function InputSelect({
     >
       {selectAtStart && select}
       <input
+        /* The input, which takes `className`. */
         data-slot="input-select"
         id={inputId}
         disabled={disabled}
@@ -222,6 +250,7 @@ export function InputSelect({
       {label && (
         <label
           htmlFor={inputId}
+          /* The visible label above the frame. */
           data-slot="input-select-label"
           className={cn("mb-1.5 block font-medium text-text", sizes.label)}
         >
@@ -238,6 +267,7 @@ export function InputSelect({
       {description && (
         <span
           id={descriptionId}
+          /* The hint under the frame. */
           data-slot="input-select-description"
           className={cn("mt-1.5 block text-muted", sizes.helper)}
         >
@@ -247,6 +277,7 @@ export function InputSelect({
       {error && (
         <span
           id={errorId}
+          /* The error message under the hint. */
           data-slot="input-select-error"
           /* An error that appears after submit must announce itself. */
           role="alert"

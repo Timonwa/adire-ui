@@ -1,4 +1,502 @@
 ---
 title: "InputSelect"
-description: "Coming soon."
+description: "A text field and a Select in one frame, such as an amount and its currency or a phone number and its dial code, each a real control that submits with a form."
 ---
+
+```tsx preview
+import { InputSelect } from "@/ui/components/input-select";
+
+const CURRENCIES = [
+  { value: "NGN", label: "NGN" },
+  { value: "USD", label: "USD" },
+  { value: "GBP", label: "GBP" },
+];
+
+export default function Price() {
+  return (
+    <div className="w-full max-w-xs">
+      <InputSelect
+        label="Price"
+        placeholder="0.00"
+        inputMode="decimal"
+        selectLabel="Currency"
+        selectOptions={CURRENCIES}
+      />
+    </div>
+  );
+}
+```
+
+## Install
+
+<Install item="input-select" />
+
+## Usage
+
+Import InputSelect, and the `InputSelectOption` type for the select's options, from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import {
+  InputSelect,
+  type InputSelectOption,
+} from "@/ui/components/input-select";
+```
+
+Pass a `label` for the input, the select's options as `selectOptions` and a `selectLabel` that names the select. Every `<input>` attribute you pass, such as `value`, `onChange`, `name` and `placeholder`, reaches the input. The select's own props start with `select`:
+
+```tsx
+const currencies: InputSelectOption[] = [
+  { value: "NGN", label: "NGN" },
+  { value: "USD", label: "USD" },
+];
+
+<InputSelect
+  label="Price"
+  name="price"
+  inputMode="decimal"
+  selectLabel="Currency"
+  selectName="currency"
+  selectOptions={currencies}
+  onSelectChange={(currency) => saveCurrency(currency)}
+/>;
+```
+
+The select is Adire's [Select](/docs/components/select), so it's installed with InputSelect and works with the same keys. With no `selectDefaultValue` or `selectValue`, it starts on the first option that isn't disabled. InputSelect fills the width of its container, so set the width on a wrapper.
+
+## When to use it
+
+Use InputSelect for a value with a unit or prefix the reader picks from a short list. Examples are a price and its currency, or a phone number and its dial code. For anything else, use one of these:
+
+- **[Input](/docs/base/input)** takes text on its own, with a fixed prefix or suffix in `start` or `end`.
+- **[Select](/docs/components/select)** picks one value from a list on its own, as a separate field.
+- **[FieldGroup](/docs/components/field-group)** names several separate fields that answer one question, such as the lines of an address.
+
+## Examples
+
+### Put the select at the start
+
+`selectPosition` sets the end of the frame the select sits at: `end` (the default) or `start`. Use `start` for a value the select comes before, such as a dial code before a phone number.
+
+```tsx preview
+import { InputSelect } from "@/ui/components/input-select";
+
+const DIAL_CODES = [
+  { value: "+234", label: "+234" },
+  { value: "+44", label: "+44" },
+  { value: "+1", label: "+1" },
+];
+
+export default function SelectAtStart() {
+  return (
+    <div className="w-full max-w-xs">
+      <InputSelect
+        label="Phone number"
+        type="tel"
+        autoComplete="tel-national"
+        placeholder="803 555 0100"
+        selectLabel="Dial code"
+        selectOptions={DIAL_CODES}
+        selectPosition="start"
+      />
+    </div>
+  );
+}
+```
+
+### Keep both values in your state
+
+`value` and `onChange` control the input, as on any `<input>`. `selectValue` and `onSelectChange` control the select. Keep both in state and read them together:
+
+```tsx preview
+import { useState } from "react";
+import { InputSelect } from "@/ui/components/input-select";
+
+const CURRENCIES = [
+  { value: "NGN", label: "NGN" },
+  { value: "USD", label: "USD" },
+  { value: "GBP", label: "GBP" },
+];
+
+export default function Controlled() {
+  const [amount, setAmount] = useState("24000");
+  const [currency, setCurrency] = useState("NGN");
+
+  return (
+    <div className="grid w-full max-w-xs gap-3">
+      <InputSelect
+        label="Price"
+        inputMode="decimal"
+        value={amount}
+        onChange={(event) => setAmount(event.target.value)}
+        selectLabel="Currency"
+        selectOptions={CURRENCIES}
+        selectValue={currency}
+        onSelectChange={setCurrency}
+      />
+      <p>
+        The wrapper sells for {amount} {currency}.
+      </p>
+    </div>
+  );
+}
+```
+
+### Submit both with a form
+
+`name` submits the input's value with the form, and `selectName` submits the select's value beside it. The form gets the amount and its currency as two fields.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { InputSelect } from "@/ui/components/input-select";
+
+const CURRENCIES = [
+  { value: "NGN", label: "NGN" },
+  { value: "USD", label: "USD" },
+  { value: "GBP", label: "GBP" },
+];
+
+export default function SubmitAForm() {
+  const [sent, setSent] = useState("");
+
+  return (
+    <form
+      className="grid w-full max-w-xs gap-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        setSent(`price=${data.get("price")}, currency=${data.get("currency")}`);
+      }}
+    >
+      <InputSelect
+        label="Price"
+        name="price"
+        inputMode="decimal"
+        defaultValue="24000"
+        selectLabel="Currency"
+        selectName="currency"
+        selectOptions={CURRENCIES}
+      />
+      <Button type="submit">List the wrapper</Button>
+      {sent && <p>The form sent {sent}.</p>}
+    </form>
+  );
+}
+```
+
+### Start the select empty
+
+`selectPlaceholder` shows text in the select until the reader chooses, instead of starting on the first option. Use it when no option is a safe default.
+
+```tsx preview
+import { InputSelect } from "@/ui/components/input-select";
+
+const UNITS = [
+  { value: "yards", label: "Yards" },
+  { value: "meters", label: "Meters" },
+];
+
+export default function SelectPlaceholder() {
+  return (
+    <div className="w-full max-w-xs">
+      <InputSelect
+        label="Length of cloth"
+        inputMode="decimal"
+        placeholder="0"
+        selectLabel="Unit"
+        selectPlaceholder="Unit"
+        selectOptions={UNITS}
+      />
+    </div>
+  );
+}
+```
+
+### Add a hint
+
+`description` shows a hint under the frame. Screen readers read it with both the input and the select.
+
+```tsx preview
+import { InputSelect } from "@/ui/components/input-select";
+
+const CURRENCIES = [
+  { value: "NGN", label: "NGN" },
+  { value: "USD", label: "USD" },
+];
+
+export default function Hint() {
+  return (
+    <div className="w-full max-w-xs">
+      <InputSelect
+        label="Price"
+        inputMode="decimal"
+        placeholder="0.00"
+        description="Buyers pay in this currency at the market."
+        selectLabel="Currency"
+        selectOptions={CURRENCIES}
+      />
+    </div>
+  );
+}
+```
+
+### Show an error
+
+`error` shows a message under the hint, gives the frame a danger border and marks both controls invalid. Write it as what to do next:
+
+```tsx preview
+import { InputSelect } from "@/ui/components/input-select";
+
+const CURRENCIES = [
+  { value: "NGN", label: "NGN" },
+  { value: "USD", label: "USD" },
+];
+
+export default function ErrorMessage() {
+  return (
+    <div className="w-full max-w-xs">
+      <InputSelect
+        label="Price"
+        inputMode="decimal"
+        defaultValue="0"
+        error="Enter a price above zero."
+        selectLabel="Currency"
+        selectOptions={CURRENCIES}
+      />
+    </div>
+  );
+}
+```
+
+### Show that the options are loading
+
+`loading` shows a spinner in the select while its options arrive, and the select doesn't open until you set `loading` back to `false`. The input still works, so the reader can type the amount first.
+
+```tsx preview
+import { InputSelect } from "@/ui/components/input-select";
+
+export default function Loading() {
+  return (
+    <div className="w-full max-w-xs">
+      <InputSelect
+        label="Price"
+        inputMode="decimal"
+        placeholder="0.00"
+        selectLabel="Currency"
+        selectOptions={[]}
+        loading
+      />
+    </div>
+  );
+}
+```
+
+### Name the field without a visible label
+
+`aria-label` names the input for screen readers when the text around it already says what it is. The type requires either `label` or `aria-label`, and `selectLabel` always names the select.
+
+```tsx preview
+import { InputSelect } from "@/ui/components/input-select";
+
+const CURRENCIES = [
+  { value: "NGN", label: "NGN" },
+  { value: "USD", label: "USD" },
+];
+
+export default function AriaLabel() {
+  return (
+    <div className="w-full max-w-xs">
+      <InputSelect
+        aria-label="Price"
+        inputMode="decimal"
+        placeholder="0.00"
+        selectLabel="Currency"
+        selectOptions={CURRENCIES}
+      />
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the frame's height and the text size of both controls, from `xs` to `3xl`. It defaults to `md`. The steps match [Input](/docs/base/input), so an InputSelect lines up with an Input or a [Button](/docs/base/button) at the same size.
+
+```tsx preview
+import { InputSelect } from "@/ui/components/input-select";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+const CURRENCIES = [
+  { value: "NGN", label: "NGN" },
+  { value: "USD", label: "USD" },
+];
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full max-w-xs gap-4">
+      {SIZES.map((size) => (
+        <InputSelect
+          key={size}
+          size={size}
+          label={`Price at ${size}`}
+          inputMode="decimal"
+          placeholder="0.00"
+          selectLabel={`Currency at ${size}`}
+          selectOptions={CURRENCIES}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the label and the input's text start at the right. The select at `end` moves to the left end of the frame, with its divider facing the input. The Tab order stays the input first, then the select. This example uses Arabic text (the label "Price", the select named "Currency" and the options "Naira" and "Dollar"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
+
+```tsx preview
+import { InputSelect } from "@/ui/components/input-select";
+
+const CURRENCIES = [
+  { value: "NGN", label: "نايرا" },
+  { value: "USD", label: "دولار" },
+];
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="w-full max-w-xs">
+      <InputSelect
+        label="السعر"
+        inputMode="decimal"
+        placeholder="0.00"
+        selectLabel="العملة"
+        selectOptions={CURRENCIES}
+      />
+    </div>
+  );
+}
+
+const ENGLISH_CURRENCIES = [
+  { value: "NGN", label: "Naira" },
+  { value: "USD", label: "Dollar" },
+];
+
+export function English() {
+  return (
+    <div className="w-full max-w-xs">
+      <InputSelect
+        label="Price"
+        inputMode="decimal"
+        placeholder="0.00"
+        selectLabel="Currency"
+        selectOptions={ENGLISH_CURRENCIES}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+InputSelect handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The input is a native `<input>` and the select is Adire's [Select](/docs/components/select), so each keeps its own role, keys and form behavior. They're two Tab stops, in reading order.
+- The type requires a `label` or an `aria-label` for the input, and `selectLabel` is required, so both controls always have a name. The visible `label` is a `<label>` tied to the input.
+- The hint and the error reach both controls through `aria-describedby`. Ids you pass in `aria-describedby` stay, ahead of these.
+- `error` sets `aria-invalid` on both controls, and the error renders with `role="alert"`.
+- `required` sets the native attribute on the input. The asterisk after the label is hidden from screen readers.
+- The frame shows a focus ring while either control has focus. The select also draws its own ring on keyboard focus, so the reader sees which part has it.
+- `loading` keeps the select focusable and sets `aria-busy` on it, so a screen reader announces it as busy.
+- `selectPosition` takes `start` and `end`, so the select swaps sides in RTL with the rest of the layout.
+
+Your part:
+
+- Write a `label` that names the value, such as "Price", and a `selectLabel` that names the choice, such as "Currency".
+- Set the input's `type`, `inputMode` and `autoComplete` to suit the value, such as `type="tel"` for a phone number.
+- Write an `error` that says what to fix, not only that the value is wrong.
+
+### Keyboard
+
+These keys work on the two controls. The select takes every key Select does; [Select's keyboard table](/docs/components/select#keyboard) lists them.
+
+| Key                                | What it does                                                                             |
+| ---------------------------------- | ---------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                     | Moves to the first control in the frame, then the second. A `disabled` field is skipped. |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | On the select, open its list, or choose the active option in the open list.              |
+| Arrow keys                         | On the select, open its list, or move between its options.                               |
+| <kbd>Escape</kbd>                  | Closes the select's list without changing the choice.                                    |
+
+## Styling
+
+`className` adds your classes to the input after InputSelect's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `text-end` lines the amount up at the end of the input:
+
+```tsx
+<InputSelect
+  className="text-end"
+  label="Price"
+  selectLabel="Currency"
+  selectOptions={currencies}
+/>
+```
+
+To change every InputSelect, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to line up the digits in every amount:
+
+```css
+[data-slot="input-select-field"] {
+  font-variant-numeric: tabular-nums;
+}
+```
+
+InputSelect is your own file in `ui/components/input-select.tsx`, so you can also edit it directly. To change InputSelect for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+The table lists InputSelect's props. The fields of each select option are in `InputSelectOption`, under [Types and exports](#types-and-exports).
+
+<PropsTable item="input-select" />
+
+### Slots
+
+<SlotsTable item="input-select" />
+
+### Tokens
+
+InputSelect reads these tokens from your [theme](/docs/theming/themes). The select's open list reads Select's tokens, which [Select](/docs/components/select#tokens) lists. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------ |
+| `--field`                     | The frame's fill                                                               |
+| `--border-strong`             | The frame's border, and the divider between the input and the select           |
+| `--border-focus`              | The frame's border on focus, and the select's ring on keyboard focus           |
+| `--accent-soft`               | The ring around the frame on focus                                             |
+| `--danger`                    | The frame's border with an error, and the asterisk after the label             |
+| `--danger-soft`               | The ring around the frame on focus with an error                               |
+| `--danger-text`               | The error message                                                              |
+| `--text`                      | The label, the input's text and the select's value                             |
+| `--muted`                     | The hint, and the select's placeholder                                         |
+| `--subtle`                    | The input's placeholder, and the select's chevron and spinner                  |
+| `--radius`                    | The frame's corners                                                            |
+| `--type-root`, `--type-ratio` | The text sizes at each `size`                                                  |
+| `--density`                   | The frame's height, the padding of both controls and the space under the label |
+
+### Types and exports
+
+<TypesAndExports item="input-select" />
+
+## Related
+
+<Cards>
+  <Card title="Select" href="/docs/components/select">
+    The select inside InputSelect, as a field of its own.
+  </Card>
+  <Card title="Input" href="/docs/base/input">
+    A text field with a label, hint and error, and fixed text or an icon at
+    either end.
+  </Card>
+  <Card title="Build forms" href="/docs/guides/forms">
+    Fields, labels, errors and a submit button together in one form.
+  </Card>
+</Cards>

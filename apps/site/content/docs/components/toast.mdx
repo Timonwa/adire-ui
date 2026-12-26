@@ -1,4 +1,581 @@
 ---
 title: "Toast"
-description: "Coming soon."
+description: "Shows a short message in a corner of the screen after an action, such as a save. Call `toast()` from any code, and the message leaves on its own."
 ---
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Toaster, toast } from "@/ui/components/toast";
+
+export default function SaveThePattern() {
+  return (
+    <>
+      <Button onClick={() => toast.success({ title: "Pattern saved" })}>
+        Save the pattern
+      </Button>
+      <Toaster />
+    </>
+  );
+}
+```
+
+## Install
+
+<Install item="toast" />
+
+## Usage
+
+Import `Toaster` and `toast` from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { Toaster, toast } from "@/ui/components/toast";
+```
+
+Mount `<Toaster />` once, near your app's root, such as at the end of your root layout's `<body>`:
+
+```tsx
+<body>
+  {children}
+  <Toaster />
+</body>
+```
+
+Then call `toast()` from any code with a `title`, and a `description` when it helps:
+
+```tsx
+toast({
+  title: "Pattern saved",
+  description: "Ada's indigo pattern is in the catalog.",
+});
+```
+
+`toast()` needs no provider or hook, so you can call it from a component, an event handler or a plain module. It returns the toast's id. Toaster shows each toast for 5 seconds and stacks up to 4 at the bottom end of the screen, newest nearest the corner.
+
+## When to use it
+
+Use Toast to report the result of something the reader did, such as a save or a sent message. Use it only when missing the message costs them nothing. For anything else, use one of these:
+
+- **[Alert](/docs/components/alert)** shows a message beside the content it's about, and stays until the reader or your code removes it. Use it for an error the reader has to act on.
+- **[AnnouncementBanner](/docs/components/announcement-banner)** carries news about the whole site in a bar at the top of the page.
+- **[ErrorState](/docs/components/error-state)** takes the place of content that failed to load.
+
+## Examples
+
+Examples that call `toast()` show their toasts in the Toaster at your app's root, as Usage sets up. Examples of Toaster's own props keep their toasts in their own state, as [Keep toasts in your own state](#keep-toasts-in-your-own-state) shows.
+
+### Choose a tone
+
+`toast.success`, `toast.warning`, `toast.danger` and `toast.info` set the toast's `tone`, which picks its border color and icon. `toast()` on its own shows the `neutral` tone. A toast reports an outcome, so it has no `primary` or `secondary` tone.
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { toast } from "@/ui/components/toast";
+
+export default function Tones() {
+  return (
+    <>
+      <Button
+        variant="outline"
+        tone="neutral"
+        onClick={() => toast({ title: "Draft saved" })}
+      >
+        Neutral
+      </Button>
+      <Button
+        variant="outline"
+        tone="neutral"
+        onClick={() => toast.success({ title: "Pattern published" })}
+      >
+        Success
+      </Button>
+      <Button
+        variant="outline"
+        tone="neutral"
+        onClick={() => toast.info({ title: "New swatches arrived" })}
+      >
+        Info
+      </Button>
+      <Button
+        variant="outline"
+        tone="neutral"
+        onClick={() => toast.warning({ title: "Your stall is almost full" })}
+      >
+        Warning
+      </Button>
+      <Button
+        variant="outline"
+        tone="neutral"
+        onClick={() => toast.danger({ title: "The pattern didn't publish" })}
+      >
+        Danger
+      </Button>
+    </>
+  );
+}
+```
+
+### Add a description
+
+`description` adds a line under the title. Screen readers announce the title and description together.
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { toast } from "@/ui/components/toast";
+
+export default function Description() {
+  return (
+    <Button
+      onClick={() =>
+        toast.success({
+          title: "Order placed",
+          description: "Grace Hopper's two indigo wrappers ship on Monday.",
+        })
+      }
+    >
+      Place the order
+    </Button>
+  );
+}
+```
+
+### Add an action
+
+`action` adds one control under the words, such as an Undo button. A toast with an action has no timer, so it stays until the reader closes it or your code calls `toast.dismiss`. Give the toast an `id`, so the action can close it:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { toast } from "@/ui/components/toast";
+
+export default function Action() {
+  return (
+    <Button
+      onClick={() =>
+        toast({
+          id: "archived",
+          title: "Pattern archived",
+          description: "Moon and stars is out of the catalog.",
+          action: (
+            <Button
+              size="xs"
+              variant="outline"
+              tone="neutral"
+              onClick={() => {
+                toast.dismiss("archived");
+                toast.success({ title: "Pattern restored" });
+              }}
+            >
+              Undo
+            </Button>
+          ),
+        })
+      }
+    >
+      Archive the pattern
+    </Button>
+  );
+}
+```
+
+### Set how long it stays
+
+`duration` sets a toast's milliseconds on screen, and `0` keeps it until it's closed. Without it, a toast takes Toaster's `duration`, which defaults to 5000, or no timer when it has an `action`. Timers pause while the pointer is over the stack or focus is inside it.
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { toast } from "@/ui/components/toast";
+
+export default function Duration() {
+  return (
+    <>
+      <Button
+        variant="outline"
+        tone="neutral"
+        onClick={() => toast({ title: "Swatch copied", duration: 2000 })}
+      >
+        Two seconds
+      </Button>
+      <Button
+        variant="outline"
+        tone="neutral"
+        onClick={() =>
+          toast.info({
+            title: "The market opens at nine",
+            description: "This message stays until you close it.",
+            duration: 0,
+          })
+        }
+      >
+        Until closed
+      </Button>
+    </>
+  );
+}
+```
+
+### Update a toast in place
+
+A toast with the same `id` as one on screen replaces it, so a repeated or changing message shows once. Show a toast while work runs, then call `toast()` again with its id when the work ends:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { toast } from "@/ui/components/toast";
+
+export default function UpdateInPlace() {
+  const savePattern = () => {
+    toast({ id: "save", title: "Saving the pattern…", duration: 0 });
+    // Stands in for your own request.
+    setTimeout(
+      () => toast.success({ id: "save", title: "Pattern saved" }),
+      1500,
+    );
+  };
+
+  return <Button onClick={savePattern}>Save the pattern</Button>;
+}
+```
+
+### Close toasts from your code
+
+`toast.dismiss(id)` closes one toast, and `toast.dismiss()` with no id closes every one:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { toast } from "@/ui/components/toast";
+
+export default function Dismiss() {
+  const showThree = () => {
+    toast({ title: "Indigo dyed", duration: 0 });
+    toast({ title: "Kola nut dyed", duration: 0 });
+    toast({ title: "Cassava paste set", duration: 0 });
+  };
+
+  return (
+    <>
+      <Button variant="outline" tone="neutral" onClick={showThree}>
+        Show three
+      </Button>
+      <Button variant="outline" tone="neutral" onClick={() => toast.dismiss()}>
+        Close them all
+      </Button>
+    </>
+  );
+}
+```
+
+### Keep toasts in your own state
+
+`toasts` gives Toaster the list to show, in place of the ones `toast()` queues. Use it when your app keeps its messages in its own state, such as a reducer or a store. Toaster calls `onDismiss` with a toast's id when the reader closes it or its time runs out, and you remove it from the list:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Toaster, type Toast } from "@/ui/components/toast";
+
+export default function OwnState() {
+  const [toasts, setToasts] = useState<Toast[]>([]);
+
+  const addToast = () =>
+    setToasts((current) => [
+      ...current,
+      { id: crypto.randomUUID(), tone: "success", title: "Swatch added" },
+    ]);
+  const removeToast = (id: string) =>
+    setToasts((current) => current.filter((item) => item.id !== id));
+
+  return (
+    <>
+      <Button onClick={addToast}>Add a swatch</Button>
+      <Toaster toasts={toasts} onDismiss={removeToast} />
+    </>
+  );
+}
+```
+
+### Place the stack
+
+`position` sets where the stack sits: `top` or `bottom`, at the `start`, `center` or `end`. It defaults to `bottom-end`. `start` and `end` follow the reading direction, so `bottom-end` sits at the bottom left in a right-to-left layout. Put the stack where it won't cover the controls the reader uses most.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Toaster, type Toast } from "@/ui/components/toast";
+
+export default function Position() {
+  const [toasts, setToasts] = useState<Toast[]>([]);
+
+  const addToast = () =>
+    setToasts((current) => [
+      ...current,
+      { id: crypto.randomUUID(), title: "Pattern saved" },
+    ]);
+  const removeToast = (id: string) =>
+    setToasts((current) => current.filter((item) => item.id !== id));
+
+  return (
+    <>
+      <Button onClick={addToast}>Save the pattern</Button>
+      <Toaster position="top-center" toasts={toasts} onDismiss={removeToast} />
+    </>
+  );
+}
+```
+
+### Limit how many show
+
+`max` sets how many toasts the stack shows at once, and defaults to 4. Toaster shows the newest, so a burst of messages can't cover the page. Older ones wait in the queue and show again as newer ones leave.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Toaster, type Toast } from "@/ui/components/toast";
+
+export default function Max() {
+  const [toasts, setToasts] = useState<Toast[]>([]);
+
+  const addToast = () =>
+    setToasts((current) => [
+      ...current,
+      {
+        id: crypto.randomUUID(),
+        title: `Wrapper ${current.length + 1} dyed`,
+      },
+    ]);
+  const removeToast = (id: string) =>
+    setToasts((current) => current.filter((item) => item.id !== id));
+
+  return (
+    <>
+      <Button onClick={addToast}>Dye a wrapper</Button>
+      <Toaster max={2} toasts={toasts} onDismiss={removeToast} />
+    </>
+  );
+}
+```
+
+### Read the queue in a component
+
+`useToasts` returns the queue as `toasts`, along with `toast` and `dismiss`, and re-renders the component when the queue changes. Use it to render toasts your own way, or to show how many are waiting:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { useToasts } from "@/ui/components/toast";
+
+export default function QueueCount() {
+  const { toasts, toast, dismiss } = useToasts();
+
+  return (
+    <>
+      <Button
+        variant="outline"
+        tone="neutral"
+        onClick={() => toast({ title: "Swatch saved", duration: 0 })}
+      >
+        Save a swatch
+      </Button>
+      <Button variant="outline" tone="neutral" onClick={() => dismiss()}>
+        Close all ({toasts.length})
+      </Button>
+    </>
+  );
+}
+```
+
+### Read the queue outside a component
+
+`getToasts` returns the queue as it stands when you call it. Use it in code outside React's render, such as an event handler, a test or a plain module. It doesn't re-render anything when the queue changes. Here a button closes the oldest toast:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { getToasts, toast } from "@/ui/components/toast";
+
+export default function CloseTheOldest() {
+  const closeOldest = () => {
+    const [oldest] = getToasts();
+    if (oldest) toast.dismiss(oldest.id);
+  };
+
+  return (
+    <>
+      <Button
+        variant="outline"
+        tone="neutral"
+        onClick={() =>
+          toast({
+            title: `Order ${getToasts().length + 1} packed`,
+            duration: 0,
+          })
+        }
+      >
+        Pack an order
+      </Button>
+      <Button variant="outline" tone="neutral" onClick={closeOldest}>
+        Close the oldest
+      </Button>
+    </>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, `bottom-end` puts the stack at the bottom left of the screen, and each toast's close button sits at its left. This example uses an Arabic title, description, region name and close label ("Pattern saved", "It shows in the market tomorrow.", "Notifications" and "Close"). `lang="ar"` makes screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Toaster, type Toast } from "@/ui/components/toast";
+
+export default function RightToLeft() {
+  const [toasts, setToasts] = useState<Toast[]>([]);
+
+  const addToast = () =>
+    setToasts((current) => [
+      ...current,
+      {
+        id: crypto.randomUUID(),
+        tone: "success",
+        title: "تم حفظ النقش",
+        description: "سيظهر في السوق غدًا.",
+      },
+    ]);
+  const removeToast = (id: string) =>
+    setToasts((current) => current.filter((item) => item.id !== id));
+
+  return (
+    <div dir="rtl" lang="ar">
+      <Button onClick={addToast}>احفظ النقش</Button>
+      <Toaster
+        label="الإشعارات"
+        closeLabel="إغلاق"
+        toasts={toasts}
+        onDismiss={removeToast}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  const [toasts, setToasts] = useState<Toast[]>([]);
+
+  const addToast = () =>
+    setToasts((current) => [
+      ...current,
+      {
+        id: crypto.randomUUID(),
+        tone: "success",
+        title: "Pattern saved",
+        description: "It shows in the market tomorrow.",
+      },
+    ]);
+  const removeToast = (id: string) =>
+    setToasts((current) => current.filter((item) => item.id !== id));
+
+  return (
+    <div>
+      <Button onClick={addToast}>Save the pattern</Button>
+      <Toaster
+        label="Notifications"
+        closeLabel="Close"
+        toasts={toasts}
+        onDismiss={removeToast}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Toast handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The stack is a `region` named by `label`, "Notifications" by default, so a screen reader user can find it. With no toasts, Toaster renders no region.
+- Each toast is a `status`, which screen readers announce politely, without interrupting. The region around them isn't live, so no toast is announced twice.
+- A toast's title and description arrive a moment after the toast does, so screen readers announce them.
+- Timers pause while the pointer is over the stack or focus is inside it. A toast doesn't leave while someone reads it or tabs through it.
+- A toast with an `action` has no timer, so the action stays reachable until the reader closes it.
+- When a toast closes with focus inside it, focus moves to the next toast's close button. After the last one, it goes back to where it was before the stack.
+- The stack sits in the browser's top layer, so it shows above an open [Dialog](/docs/components/dialog).
+- Each icon is hidden from screen readers, and each tone's icon differs in shape as well as color.
+
+Your part:
+
+- Use a toast only for what the reader can miss. Show an error the reader has to act on in an [Alert](/docs/components/alert) beside what failed.
+- Give anything the reader has to act on an `action`, so it doesn't leave on a timer.
+- If your readers need more time, pass a longer `duration`, or `0`, from a setting they choose.
+- Set `label` and `closeLabel` in your readers' language.
+
+### Keyboard
+
+The stack sits where you mount Toaster in the page's Tab order. Toasts don't close with <kbd>Escape</kbd>; the close button closes them. These keys come from the browser:
+
+| Key              | What it does                                                        |
+| ---------------- | ------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus through each toast's action and close button, in order. |
+| <kbd>Enter</kbd> | Presses the focused button.                                         |
+| <kbd>Space</kbd> | Presses the focused button.                                         |
+
+## Styling
+
+`className` adds your classes to the region holding the stack, after Toaster's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `p-8` moves the stack further from the edges of the screen than the default `p-4`:
+
+```tsx
+<Toaster className="p-8" />
+```
+
+To change every toast, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to thicken the border on the toast's starting edge:
+
+```css
+[data-slot="toast"] {
+  border-inline-start-width: 4px;
+}
+```
+
+Toast is your own file in `ui/components/toast.tsx`, so you can also edit it directly. To change Toast for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+Toaster's props are in `ToasterProps`, and the fields each toast takes are in `Toast`, both under [Types and exports](#types-and-exports).
+
+<PropsTable item="toast" />
+
+### Slots
+
+<SlotsTable item="toast" />
+
+### Tokens
+
+Toast reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                                 | Used for                                                  |
+| ----------------------------------------------------- | --------------------------------------------------------- |
+| `--surface-raised`                                    | Each toast's background                                   |
+| `--border-strong`                                     | A `neutral` toast's border                                |
+| `--success`, `--warning-border`, `--danger`, `--info` | The border of each status tone                            |
+| `--success`, `--warning`, `--danger`, `--info`        | The icon of each status tone                              |
+| `--text`                                              | The title                                                 |
+| `--muted`                                             | The description, and a `neutral` toast's icon             |
+| `--elevation-3`                                       | The shadow under each toast                               |
+| `--z-toast`                                           | The stack's `z-index`, in a browser without the top layer |
+| `--duration-base`, `--duration-fast`                  | How long a toast takes to scale in and to scale out       |
+| `--radius`                                            | Each toast's corners                                      |
+| `--density`                                           | The padding and gaps                                      |
+
+### Types and exports
+
+<TypesAndExports item="toast" />
+
+## Related
+
+<Cards>
+  <Card title="Alert" href="/docs/components/alert">
+    A message beside the content it's about, which stays until it's removed.
+  </Card>
+  <Card title="AnnouncementBanner" href="/docs/components/announcement-banner">
+    A bar at the top of the page for news about the whole site.
+  </Card>
+  <Card title="Button" href="/docs/base/button">
+    The button to put in a toast's action, such as Undo.
+  </Card>
+</Cards>

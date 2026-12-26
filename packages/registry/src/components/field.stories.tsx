@@ -41,15 +41,37 @@ const meta = {
     children: <RowsSelect />,
   },
   argTypes: {
-    label: { control: "text" },
-    description: { control: "text" },
-    error: { control: "text" },
-    required: { control: "boolean" },
+    label: {
+      control: "text",
+      description:
+        "The visible label above the control, tied to it through `htmlFor`",
+    },
+    description: {
+      control: "text",
+      description:
+        "A hint under the control, read with it through `aria-describedby`",
+    },
+    error: {
+      control: "text",
+      description:
+        "An error message under the hint; sets `aria-invalid` on the control",
+    },
+    required: {
+      control: "boolean",
+      description:
+        "Adds an asterisk to the label and sets `aria-required` on the control",
+    },
     size: {
       control: "select",
       options: [...SIZES],
+      description:
+        "The text size of the label and the lines under the control, not the control's own size",
     },
-    children: { control: false, description: "Exactly one control" },
+    children: {
+      control: false,
+      description:
+        "Exactly one control element, which Field gives its id and ARIA attributes",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof Field>;
@@ -70,7 +92,10 @@ export const WithError: Story = {
   args: { error: "Choose a page size." },
 };
 
-/** Marks the label; set required on the control too, so assistive tech reports it. */
+/**
+ * Marks the label with an asterisk and sets `aria-required` on the control. Set
+ * `required` on the control too for the browser's own validation.
+ */
 export const Required: Story = {
   args: { required: true, description: "We need this to size your pages." },
 };
@@ -128,8 +153,8 @@ export const WithDescriptionAndError: Story = {
 };
 
 /**
- * The field's own label and helper text. Pass size to the control as well — Field does
- * not size what it wraps.
+ * The field's own label and helper text. Pass size to the control as well, because
+ * Field does not size what it wraps.
  */
 export const Sizes: Story = {
   render: (args) => (
@@ -152,7 +177,7 @@ export const Sizes: Story = {
 
 /**
  * The label points at the control's real id, so clicking the words focuses the
- * control — which is the whole reason a wrapper cannot do this job.
+ * control. A wrapper around the control can't do that.
  */
 export const LabelIsTiedToTheControl: Story = {
   play: async ({ canvasElement }) => {

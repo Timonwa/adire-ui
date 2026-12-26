@@ -5,7 +5,9 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { TARGET_FLOOR, type Size, type Tone } from "@/lib/utils/scales";
 
+/** A value of `tone`: the color the track fills with when the switch is on. */
 export type SwitchTone = Tone;
+/** A value of `size`: the track, thumb, label and description sizes together, from `xs` to `3xl`. */
 export type SwitchSize = Size;
 
 /* Local: these are peer-checked: variants, painting the track only when the input
@@ -83,33 +85,44 @@ const SIZES: Record<
   },
 };
 
+/** A value of `labelPlacement`: the side of the switch the label sits on. */
 export type SwitchLabelPlacement = "start" | "end";
 
+/** Switch's props apart from its name, which `SwitchProps` adds. Every other `<input>` prop passes through to the checkbox. */
 export interface SwitchBaseProps extends Omit<
   ComponentProps<"input">,
   "size" | "type" | "role" | "aria-label"
 > {
-  /** Muted helper line under the label, wired via aria-describedby. */
+  /** A muted line under the label, read after the name as the switch's description. Shows only with a visible `label`. */
   description?: ReactNode;
+  /** The color the track fills with when the switch is on. */
   tone?: SwitchTone;
+  /** Sets the track, thumb, label and description sizes together. */
   size?: SwitchSize;
-  /** Which side of the control the label sits — "start" for settings rows. */
+  /** The side of the switch the label sits on. Use `start` for a settings row, with `w-full` on `className` to push the switch to the far end. */
   labelPlacement?: SwitchLabelPlacement;
 }
 
-/**
- * Carries either a visible `label` or an explicit `aria-label` — the type
- * refuses a nameless control.
- */
+/** Switch's props. It takes a visible `label` or an `aria-label`, so TypeScript rejects a switch with no name. */
 export type SwitchProps = SwitchBaseProps &
   (
-    | { label: ReactNode; "aria-label"?: string }
-    | { label?: ReactNode; "aria-label": string }
+    | {
+        /** The visible label, which also names the switch for screen readers. Clicking it flips the switch. */
+        label: ReactNode;
+        /** Names the switch when it has no visible `label`. */
+        "aria-label"?: string;
+      }
+    | {
+        /** The visible label, which also names the switch for screen readers. Clicking it flips the switch. */
+        label?: ReactNode;
+        /** Names the switch when it has no visible `label`. */
+        "aria-label": string;
+      }
   );
 
 /**
- * Toggle switch over a real checkbox — role="switch" semantics, keyboard and
- * form behavior for free, with a drawn track and thumb that mirror in RTL.
+ * Turns one setting on or off. It renders a native checkbox with `role="switch"`, so the
+ * browser gives it its keys and form behavior, and draws a track and thumb that mirror in right to left.
  */
 export function Switch({
   label,
@@ -148,6 +161,7 @@ export function Switch({
       )}
     >
       <input
+        /* The checkbox under the drawn switch, which takes `ref` and every native prop. */
         data-slot="switch"
         type="checkbox"
         role="switch"
@@ -159,8 +173,8 @@ export function Switch({
         className="peer absolute inset-0 size-full cursor-pointer appearance-none rounded-full disabled:cursor-not-allowed"
         {...props}
       />
-      {/* Track. */}
       <span
+        /* The track the thumb slides along, filled with the tone when on. */
         data-slot="switch-track"
         aria-hidden="true"
         className={cn(
@@ -174,8 +188,8 @@ export function Switch({
           "peer-disabled:opacity-50",
         )}
       />
-      {/* Thumb. */}
       <span
+        /* The round thumb, at the end side when on. */
         data-slot="switch-thumb"
         aria-hidden="true"
         className={cn(
@@ -210,6 +224,7 @@ export function Switch({
       {control}
       <span className="min-w-0">
         <label
+          /* The visible label. */
           data-slot="switch-label"
           htmlFor={inputId}
           className={cn(
@@ -229,6 +244,7 @@ export function Switch({
         </label>
         {description && (
           <span
+            /* The muted line under the label. */
             data-slot="switch-description"
             id={descriptionId}
             className={cn("block text-muted", sizes.description)}

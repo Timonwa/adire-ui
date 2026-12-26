@@ -1,4 +1,135 @@
 ---
 title: "mcp"
-description: "Coming soon."
+description: "Serve Adire's components, props, examples and your theme's tokens to AI coding tools, as an MCP server your editor starts."
 ---
+
+`mcp` runs Adire's MCP server, which lets an AI coding tool look up your theme's tokens and Adire's components with their props and examples. Your editor starts it; you don't run it yourself.
+
+## Usage
+
+Add this command to your AI tool's MCP config. [Connect your editor](#connect-your-editor) has the config for each tool:
+
+```bash
+npx -y adire mcp [options]
+```
+
+The server talks to the tool over standard input and output, using the Model Context Protocol (MCP). It runs until the tool closes the connection. It reads files and the registry, and never changes your app.
+
+The server reads [adire.json](/docs/cli/adire-json) from the folder the tool starts it in, or from the package in a workspace that has one. So the tool needs to start it in your app's folder or your workspace root. Without `adire.json`, it still answers, with import paths as the registry writes them.
+
+It reads `adire.json` and picks the registry again on every request. A component you install or a theme you switch to shows in the next answer.
+
+## Tools
+
+The server gives AI tools these tools. Each reads only, and answers with JSON:
+
+| Tool              | What it answers                                                                                                                                                                                                              | Inputs                                                                                                                                                                           |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_components` | Every item in Adire's registry: components, helpers, stylesheets, themes and styles. Each has its name, tier, title, description and, in a set-up app, whether your app has it installed.                                    | `tier`: `base`, `components`, `lib`, `css`, `theme` or `style`. `query`: words that must all appear in the name, title or description.                                           |
+| `get_component`   | One item: each component's props (type, allowed values, default and what each does), the elements it passes other props to, its examples, the behavior its tests check, the install command and the import path in your app. | `name`, such as `button`. `examples`: `true` to include each example's code. `source`: `true` to include its files as they install.                                              |
+| `get_tokens`      | Your theme's tokens as CSS variables with their values, read from your own theme file with your edits, plus the word sets props take, such as sizes and tones. It can also read one of Adire's themes.                       | `theme`: a theme's name, defaulting to yours. `mode`: `light`, `dark`, `high-contrast-light` or `high-contrast-dark`. `group`: only tokens starting with this, such as `accent`. |
+
+When the tool connects, the server also gives it instructions: build from Adire's components, choose looks through their props, use theme tokens through Tailwind utilities and never edit Adire's base stylesheets.
+
+## Options
+
+`mcp` reads one option. [CLI](/docs/cli#options) covers the options every command shares.
+
+| Option              | What it does                                                                                                                                             | Default              |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `--registry <from>` | Reads the registry from this URL or folder. A folder is read from the folder that holds `adire.json`. [Registry](/docs/cli/registry) covers the choices. | The one `init` chose |
+
+The server also reads `ADIRE_REGISTRY`, in the same order as every other command.
+
+## Connect your editor
+
+[`init`](/docs/cli/init#set-up-ai-tools) adds the server for Claude Code, Cursor and VS Code when your project already uses them. To add it by hand, put this entry in your tool's project config. Keep any other servers the file already lists beside it.
+
+For Claude Code, add it to `.mcp.json` in your project's root:
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "adire": {
+      "command": "npx",
+      "args": ["-y", "adire", "mcp"]
+    }
+  }
+}
+```
+
+For Cursor, add the same entry to `.cursor/mcp.json`:
+
+```json title=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "adire": {
+      "command": "npx",
+      "args": ["-y", "adire", "mcp"]
+    }
+  }
+}
+```
+
+For VS Code, add it to `.vscode/mcp.json`, under `servers` and with a `type`:
+
+```json title=".vscode/mcp.json"
+{
+  "servers": {
+    "adire": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "adire", "mcp"]
+    }
+  }
+}
+```
+
+For any other tool that starts an MCP server from a command, use the command `npx` with the arguments `-y`, `adire` and `mcp`.
+
+## Examples
+
+### Read from another registry
+
+To have the server read a registry other than the one `adire.json` saves, add `--registry` and the address to the arguments:
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "adire": {
+      "command": "npx",
+      "args": ["-y", "adire", "mcp", "--registry", "http://127.0.0.1:8765/r"]
+    }
+  }
+}
+```
+
+Setting `ADIRE_REGISTRY` in the entry's `env` works the same way. [Registry](/docs/cli/registry) covers the addresses it takes.
+
+## Errors and fixes
+
+A tool that fails returns its message to the AI tool, which reads it like any other answer. These are the messages and notes the server answers with, and what to do about each:
+
+| Message                                                                                                  | Fix                                                                                                                                          |
+| -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Adire has no item "<name>". Call list_components for the names.`                                        | Check the name with `list_components`. The server also gives this answer when it can't read the registry, so check the registry address too. |
+| `There's no theme "<name>" in this app or in Adire. Call list_components with tier "theme" for Adire's.` | Use a theme in your app's `adire/themes/` folder or one of Adire's themes.                                                                   |
+| `Not found: <address>/registry.json`                                                                     | The registry address is wrong. Fix `--registry`, `ADIRE_REGISTRY` or the `registry` field in `adire.json`.                                   |
+| `No adire.json here: run npx adire init first; imports follow the aliases it sets up.`                   | Run [`init`](/docs/cli/init), or have your tool start the server in your app's folder.                                                       |
+
+## Related
+
+<Cards>
+  <Card title="Connect the MCP server" href="/docs/get-started/mcp-server">
+    Set the server up in your editor and check that it answers.
+  </Card>
+  <Card title="Use Adire with AI tools" href="/docs/get-started/ai-tools">
+    Get an AI coding tool to build with Adire's components and tokens.
+  </Card>
+  <Card title="init" href="/docs/cli/init">
+    Set Adire up, adding the MCP server for the AI tools your project uses.
+  </Card>
+  <Card title="Registry" href="/docs/cli/registry">
+    The address the server reads components from, and how to change it.
+  </Card>
+</Cards>

@@ -8,6 +8,7 @@ storybook-gallery/
 storybook-screen-reader/
 debug-storybook.log
 _private
+_reports
 # Written by Vitest browser mode when a test fails
 __screenshots__/
 .vitest-attachments/
@@ -16,6 +17,8 @@ packages/cli/dist/
 
 # Agent working copies (subagents run in their own checkout here)
 .claude/worktrees/
+# Scratch folders agents make for one-off checks, such as typechecking copied examples
+.tmp-*/
 
 # Turborepo cache
 .turbo/

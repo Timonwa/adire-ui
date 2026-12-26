@@ -13,22 +13,37 @@ const meta = {
     htmlFor: "demo-field",
   },
   argTypes: {
-    children: { control: "text" },
+    children: { control: "text", description: "The caption text" },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Caption text size",
+      description: "The caption's text size; match it to the control's size",
     },
-    required: { control: "boolean", description: "Visual * marker" },
-    hint: { control: "text", description: "Muted note at the reading end" },
-    htmlFor: { control: "text", description: "Always pair with a control id" },
+    required: {
+      control: "boolean",
+      description:
+        "Adds an asterisk screen readers skip; set required on the control too",
+    },
+    hint: {
+      control: "text",
+      description:
+        "A short note at the end of the row, outside the label, such as Optional",
+    },
+    hintId: {
+      control: "text",
+      description: "The hint's id, for the control's aria-describedby",
+    },
+    htmlFor: {
+      control: "text",
+      description: "The id of the control the caption names",
+    },
   },
 } satisfies Meta<typeof Label>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Composed by hand with a bare input — clicking the label focuses the field. */
+/** Composed by hand with a bare input; clicking the label focuses the field. */
 export const Default: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.375rem", maxWidth: "20rem" }}>

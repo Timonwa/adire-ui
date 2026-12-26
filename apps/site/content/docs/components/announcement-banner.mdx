@@ -1,4 +1,433 @@
 ---
 title: "AnnouncementBanner"
-description: "Coming soon."
+description: "Shows news about your whole site, such as a launch or a holiday closing, in a bar at the top of the page with one action or as one link."
 ---
+
+```tsx preview
+import { AnnouncementBanner } from "@/ui/components/announcement-banner";
+
+export default function WorkshopNotice() {
+  return (
+    <div className="w-full">
+      <AnnouncementBanner>
+        Dyeing workshops now run every other Saturday in Abeokuta.
+      </AnnouncementBanner>
+    </div>
+  );
+}
+```
+
+## Install
+
+<Install item="announcement-banner" />
+
+## Usage
+
+Import AnnouncementBanner from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { AnnouncementBanner } from "@/ui/components/announcement-banner";
+```
+
+Pass the message as `children`. Render the bar first on the page, above your header, so it pushes the page down instead of covering it:
+
+```tsx
+<>
+  <AnnouncementBanner>
+    Dyeing workshops now run every other Saturday in Abeokuta.
+  </AnnouncementBanner>
+  <header>{/* your header */}</header>
+</>
+```
+
+AnnouncementBanner renders an `<aside>` named "Announcement", holding the message and up to one action and a close button. With `href`, it renders one link instead. It's built on [Card](/docs/components/card), in the `soft` variant and `primary` tone, with square corners so it meets the edges of the screen.
+
+## When to use it
+
+Use AnnouncementBanner for news about the whole site that the reader can act on or close, such as a launch, a sale or planned downtime. For anything else, use one of these:
+
+- **[Alert](/docs/components/alert)** shows a message about the content beside it, such as a form that didn't save.
+- **[Toast](/docs/components/toast)** reports the result of an action in a corner of the screen and leaves on its own.
+- **[Card](/docs/components/card)** holds a promotion inside the page's content.
+
+## Examples
+
+### Add an icon and an action
+
+`icon` puts an icon before the message, and `action` puts one link or button after it. AnnouncementBanner sizes the icon to match `size` and hides it from screen readers. Links inside the bar take its text color, so give them a class that marks them as links, such as `underline`. This example uses `lucide-react`, and any icon that renders an `svg` works the same way.
+
+```tsx preview
+import { Sparkles } from "lucide-react";
+import { AnnouncementBanner } from "@/ui/components/announcement-banner";
+
+export default function IconAndAction() {
+  return (
+    <div className="w-full">
+      <AnnouncementBanner
+        icon={<Sparkles />}
+        action={
+          <a href="#" className="font-semibold underline">
+            See the dates
+          </a>
+        }
+      >
+        Dyeing workshops now run every other Saturday in Abeokuta.
+      </AnnouncementBanner>
+    </div>
+  );
+}
+```
+
+### Make the whole bar a link
+
+`href` makes the whole bar one link, named by its text, for news with one place to go, such as a launch. A bar with `href` can't take `action` or `onClose`, and TypeScript rejects them, since a control inside a link is invalid HTML. To link a bar the reader can close, put the link in `action` instead. `linkAs` replaces your router's link for this bar, such as `linkAs="a"` for a plain anchor.
+
+```tsx preview
+import { AnnouncementBanner } from "@/ui/components/announcement-banner";
+
+export default function LinkingBar() {
+  return (
+    <div className="w-full">
+      <AnnouncementBanner href="#">
+        The rainy season prints are here. See the new patterns.
+      </AnnouncementBanner>
+    </div>
+  );
+}
+```
+
+### Let the reader close it
+
+`onClose` adds a close button at the end of the bar and runs when it's pressed. `open` decides whether the bar renders at all, and defaults to `true`. Keep it in your state and set it to `false` in `onClose`. When the bar goes while its close button has focus, focus moves to the next control after it, or the one before. `closeLabel` names the close button and defaults to "Close announcement".
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { AnnouncementBanner } from "@/ui/components/announcement-banner";
+
+export default function Dismissible() {
+  const [open, setOpen] = useState(true);
+
+  return (
+    <div className="grid w-full justify-items-center gap-3">
+      <AnnouncementBanner
+        open={open}
+        onClose={() => setOpen(false)}
+        className="w-full"
+      >
+        The Ibadan market stall is closed on Friday.
+      </AnnouncementBanner>
+      {!open && (
+        <Button variant="outline" onClick={() => setOpen(true)}>
+          Show the announcement again
+        </Button>
+      )}
+    </div>
+  );
+}
+```
+
+To keep the bar closed on the reader's next visit, store their choice where your server can read it, such as a cookie. Pass `open` from it when the page renders. If you decide `open` in the browser after the page loads, such as from `localStorage`, the bar shows on every load. Then the page shifts up when it hides.
+
+### Choose a tone
+
+`tone` picks the color family, from `primary`, the default, to `info`. Use `primary` or `secondary` for news, and a status tone for an incident, such as `warning` for planned downtime. A status tone colors the bar but adds no icon, so say the status in the words or pass an `icon`.
+
+```tsx preview
+import { AnnouncementBanner } from "@/ui/components/announcement-banner";
+
+export default function Tones() {
+  return (
+    <div className="grid w-full gap-2">
+      <AnnouncementBanner tone="primary" label="Primary announcement">
+        Primary
+      </AnnouncementBanner>
+      <AnnouncementBanner tone="secondary" label="Secondary announcement">
+        Secondary
+      </AnnouncementBanner>
+      <AnnouncementBanner tone="neutral" label="Neutral announcement">
+        Neutral
+      </AnnouncementBanner>
+      <AnnouncementBanner tone="success" label="Success announcement">
+        Success
+      </AnnouncementBanner>
+      <AnnouncementBanner tone="warning" label="Warning announcement">
+        Warning
+      </AnnouncementBanner>
+      <AnnouncementBanner tone="danger" label="Danger announcement">
+        Danger
+      </AnnouncementBanner>
+      <AnnouncementBanner tone="info" label="Info announcement">
+        Info
+      </AnnouncementBanner>
+    </div>
+  );
+}
+```
+
+Each bar in this example has its own `label`, because a page with more than one `<aside>` needs a different name for each.
+
+### Choose a variant
+
+`variant` sets how strongly the bar is painted: `soft`, the default, tints it, `solid` fills it with the tone and `outline` draws a border.
+
+```tsx preview
+import { AnnouncementBanner } from "@/ui/components/announcement-banner";
+
+export default function Variants() {
+  return (
+    <div className="grid w-full gap-2">
+      <AnnouncementBanner variant="solid" label="Solid announcement">
+        Solid
+      </AnnouncementBanner>
+      <AnnouncementBanner variant="soft" label="Soft announcement">
+        Soft
+      </AnnouncementBanner>
+      <AnnouncementBanner variant="outline" label="Outline announcement">
+        Outline
+      </AnnouncementBanner>
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the padding, text and icon size together, from `xs` to `3xl`. It defaults to `md`. A larger bar takes more room from the page under it.
+
+```tsx preview
+import { AnnouncementBanner } from "@/ui/components/announcement-banner";
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full gap-2">
+      <AnnouncementBanner size="xs" label="xs announcement">
+        xs
+      </AnnouncementBanner>
+      <AnnouncementBanner size="sm" label="sm announcement">
+        sm
+      </AnnouncementBanner>
+      <AnnouncementBanner size="md" label="md announcement">
+        md
+      </AnnouncementBanner>
+      <AnnouncementBanner size="lg" label="lg announcement">
+        lg
+      </AnnouncementBanner>
+      <AnnouncementBanner size="xl" label="xl announcement">
+        xl
+      </AnnouncementBanner>
+      <AnnouncementBanner size="2xl" label="2xl announcement">
+        2xl
+      </AnnouncementBanner>
+      <AnnouncementBanner size="3xl" label="3xl announcement">
+        3xl
+      </AnnouncementBanner>
+    </div>
+  );
+}
+```
+
+### Set it inside the page
+
+`radius` sets the corners and `elevation` the shadow, from `1` to `4`. Both default to `none`, so the bar sits flush at the top of the screen. Give a bar inside your content rounded corners and a shadow, so it reads as a block of its own. Every `radius` step from `xs` to `3xl` is worked out from the `--radius` your [style](/docs/theming/styles) sets.
+
+```tsx preview
+import { AnnouncementBanner } from "@/ui/components/announcement-banner";
+
+export default function Inset() {
+  return (
+    <div className="grid w-full gap-4">
+      <AnnouncementBanner radius="lg" elevation="1" label="Elevation 1">
+        Elevation 1
+      </AnnouncementBanner>
+      <AnnouncementBanner radius="lg" elevation="2" label="Elevation 2">
+        Elevation 2
+      </AnnouncementBanner>
+      <AnnouncementBanner radius="lg" elevation="3" label="Elevation 3">
+        Elevation 3
+      </AnnouncementBanner>
+      <AnnouncementBanner radius="lg" elevation="4" label="Elevation 4">
+        Elevation 4
+      </AnnouncementBanner>
+    </div>
+  );
+}
+```
+
+### Put a photo behind it
+
+`backgroundImage` takes the address of a photo and covers the bar with it. AnnouncementBanner adds a dark layer between the photo and the words and sets the text light, so the words stay readable over any photo. The photo is decoration only, since it has no text alternative.
+
+```tsx preview
+import { AnnouncementBanner } from "@/ui/components/announcement-banner";
+import { clothPhoto } from "./cloth-photo";
+
+export default function Photo() {
+  return (
+    <div className="w-full">
+      <AnnouncementBanner href="#" backgroundImage={clothPhoto} size="lg">
+        Two places left in the December workshop
+      </AnnouncementBanner>
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the icon sits at the right of the message and the action at its left. The close button sits at the bar's left edge. This example uses an Arabic message, link, region name and close label ("Dyeing workshops now run every other Saturday in Abeokuta", "See the dates", "Announcement" and "Close announcement"). `lang="ar"` makes screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
+
+```tsx preview
+import { useState } from "react";
+import { Sparkles } from "lucide-react";
+import { AnnouncementBanner } from "@/ui/components/announcement-banner";
+
+export default function RightToLeft() {
+  const [open, setOpen] = useState(true);
+
+  return (
+    <div dir="rtl" lang="ar" className="w-full">
+      <AnnouncementBanner
+        open={open}
+        onClose={() => setOpen(false)}
+        label="إعلان"
+        closeLabel="إغلاق الإعلان"
+        icon={<Sparkles />}
+        action={
+          <a href="#" className="font-semibold underline">
+            عرض المواعيد
+          </a>
+        }
+      >
+        ورش الصباغة تقام الآن كل يوم سبت آخر في أبيوكوتا.
+      </AnnouncementBanner>
+    </div>
+  );
+}
+
+export function English() {
+  const [open, setOpen] = useState(true);
+
+  return (
+    <div className="w-full">
+      <AnnouncementBanner
+        open={open}
+        onClose={() => setOpen(false)}
+        label="Announcement"
+        closeLabel="Close announcement"
+        icon={<Sparkles />}
+        action={
+          <a href="#" className="font-semibold underline">
+            See the dates
+          </a>
+        }
+      >
+        Dyeing workshops now run every other Saturday in Abeokuta.
+      </AnnouncementBanner>
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+AnnouncementBanner handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders an `<aside>` named by `label`, so screen reader users can find it among the page's landmarks, or skip it.
+- With `href`, the whole bar is one link and one Tab stop. It's named by its visible text, so a voice control user can say the words they see.
+- TypeScript rejects `action` and `onClose` on a bar with `href`, because a control inside a link is invalid HTML.
+- The icon and the layer over a photo are hidden from screen readers.
+- When the bar is removed while its close button has focus, focus moves to the next control after it, or the one before. It doesn't fall to the top of the page.
+- `open={false}` renders nothing, rather than a hidden bar.
+- With `backgroundImage`, a dark layer sits between the photo and the light text, so the text stays readable over any photo.
+- Links in the bar take its text color, so they meet its contrast.
+- In forced colors mode, the bar keeps a border, since the mode removes its background.
+
+Your part:
+
+- Set `label` in your readers' language. When a page has more than one `<aside>`, give each a name that says what it holds, such as "Workshop news".
+- Write link text that makes sense on its own, such as "See the workshop dates", not "Click here".
+- Keep the message to one short sentence.
+- Remember the reader's choice to close the bar, and decide `open` before the page renders.
+- Use a photo only as decoration, since `backgroundImage` has no text alternative.
+
+### Keyboard
+
+AnnouncementBanner takes no keys of its own. These keys work on the bar's link, action and close button:
+
+| Key              | What it does                                                                 |
+| ---------------- | ---------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the action, then the close button, or to the bar with `href`. |
+| <kbd>Enter</kbd> | Follows the focused link, or presses the focused button.                     |
+| <kbd>Space</kbd> | Presses the focused button.                                                  |
+
+## Styling
+
+`className` adds your classes to the bar after AnnouncementBanner's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `border-b` draws a line under the bar:
+
+```tsx
+<AnnouncementBanner className="border-b border-border">
+  Dyeing workshops now run every other Saturday in Abeokuta.
+</AnnouncementBanner>
+```
+
+To change every bar, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the message in bold:
+
+```css
+[data-slot="announcement-banner-content"] {
+  font-weight: 600;
+}
+```
+
+AnnouncementBanner is your own file in `ui/components/announcement-banner.tsx`, so you can also edit it directly. To change AnnouncementBanner for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="announcement-banner" />
+
+### Slots
+
+<SlotsTable item="announcement-banner" />
+
+### Tokens
+
+AnnouncementBanner reads these tokens from your [theme](/docs/theming/themes), through [Card](/docs/components/card). The color rows show the `primary` tone; the other tones read their own roles, such as `--info`, `--on-info`, `--info-soft` and `--info-text`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                          | Used for                                              |
+| ---------------------------------------------- | ----------------------------------------------------- |
+| `--accent-soft`                                | The `soft` fill                                       |
+| `--accent`                                     | The `solid` fill and the `outline` border             |
+| `--on-accent`                                  | The text on the `solid` fill                          |
+| `--surface`                                    | The `outline` fill                                    |
+| `--text`                                       | The text of the `soft` and `outline` variants         |
+| `--card-bg`, `--card-border`, `--shadow-glass` | The fill, border and shadow of a `soft` `neutral` bar |
+| `--on-media`, `--media-scrim`                  | The text and the dark layer over a `backgroundImage`  |
+| `--elevation-1` to `--elevation-4`             | The shadow at each `elevation` step                   |
+| `--hover-shadow`                               | The shadow on hover, for a bar with `href`            |
+| `--border-focus`                               | The focus ring on a bar with `href`                   |
+| `--radius`                                     | The corners at every `radius` step from `xs` to `3xl` |
+| `--type-root`, `--type-ratio`                  | The text size at each `size`                          |
+| `--density`                                    | The padding at each `size`                            |
+
+### Types and exports
+
+<TypesAndExports item="announcement-banner" />
+
+## Related
+
+<Cards>
+  <Card title="Alert" href="/docs/components/alert">
+    A message about the content beside it, such as a form that didn't save.
+  </Card>
+  <Card title="Toast" href="/docs/components/toast">
+    A short message in a corner of the screen that leaves on its own.
+  </Card>
+  <Card title="Card" href="/docs/components/card">
+    The surface the bar is built on, for a promotion inside your content.
+  </Card>
+  <Card title="Connect your router" href="/docs/guides/connect-your-router">
+    Set your router once, so a bar with `href` navigates through it.
+  </Card>
+</Cards>

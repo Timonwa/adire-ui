@@ -17,31 +17,32 @@ const meta = {
   argTypes: {
     value: {
       control: { type: "range", min: 0, max: 100 },
-      description: "0-max; unset = indeterminate",
+      description:
+        "How far along the work is, from 0 to `max`; leave it out when the length is unknown",
     },
-    max: { control: "number" },
+    max: { control: "number", description: "The value that means done" },
     label: {
       control: "text",
-      description: "Accessible name — what is progressing",
+      description: "The accessible name, saying what is progressing",
     },
     showValue: {
       control: "boolean",
-      description: "Visible percentage at the end",
+      description: "Shows the percentage as text at the end of the bar",
     },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Track and fill color family",
+      description: "The color family of the track and fill",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Bar thickness",
+      description: "The bar's thickness",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Corner rounding",
+      description: "The corners of the track and fill",
     },
   },
   render: (args) => (
@@ -77,7 +78,7 @@ export const WithValue: Story = {
   },
 };
 
-/** No value — the sweeping unknown-duration state. */
+/** No `value`: a bar sweeps the track while the length of the wait is unknown. */
 export const Indeterminate: Story = {
   args: { value: undefined },
   play: async ({ canvasElement }) => {
@@ -87,7 +88,7 @@ export const Indeterminate: Story = {
   },
 };
 
-/** Every tone — track and fill move together. */
+/** Every tone, with the track and fill changing together. */
 export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem", width: "20rem" }}>
@@ -146,7 +147,7 @@ export const Radii: Story = {
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
-/** Values clamp — never overflows the track or reports beyond max. */
+/** Values clamp, so the fill never overflows the track or reports more than `max`. */
 export const Clamped: Story = {
   args: { value: 250, showValue: true },
   play: async ({ canvasElement }) => {

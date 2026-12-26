@@ -17,12 +17,17 @@ import { ButtonToneContext } from "@/ui/base/button";
 import { IconButton, type IconButtonSize } from "@/ui/base/icon-button";
 import { LiveText } from "@/ui/components/live-shared";
 
+/** How the alert is painted: `solid` fills it with the tone, `soft` tints it and `outline` draws a border. */
 export type AlertVariant = "solid" | "soft" | "outline";
+/** The color family, from `primary` to `info`. The four status tones also bring their own icon. */
 export type AlertTone = Tone;
+/** The size steps, from `xs` to `3xl`: padding, gaps, text and icon size together. */
 export type AlertSize = Size;
+/** The corner steps, from `none` to `full`. */
 export type AlertRadius = Radius;
-/** How assertively a screen reader interrupts when the alert appears. */
+/** How a screen reader announces the alert when it appears: `off`, `polite` or `assertive`. */
 export type AlertLive = Live;
+/** The heading levels the title can take, so it fits your page's outline. */
 export type AlertHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 const SIZES: Record<
@@ -112,41 +117,47 @@ const ICON_PATHS: Partial<Record<AlertTone, ReactNode>> = {
   ),
 };
 
+/** Alert's props, on top of the `<div>`'s own. */
 export interface AlertProps extends Omit<ComponentProps<"div">, "title"> {
-  /** Short lead line. Plain text by default — pass headingLevel to make it a heading. */
+  /** A bold lead line above the message, rendered as a paragraph unless `headingLevel` makes it a heading. */
   title?: ReactNode;
   /**
-   * Promotes the title into a real heading. Leave unset for ordinary banners:
-   * a notification isn't a document section, and an h3 per error would clutter
-   * the page outline a screen reader navigates by.
+   * Renders the title as a heading at this level. Leave it unset for most alerts, since
+   * a message isn't a section of the page and would clutter its outline.
    */
   headingLevel?: AlertHeadingLevel;
+  /** How strongly the alert is painted: a full fill, a tint or a border. */
   variant?: AlertVariant;
+  /** The color family. Pair a status tone with words that say the status, since color alone doesn't. */
   tone?: AlertTone;
+  /** The padding, gaps, text and icon size together. */
   size?: AlertSize;
+  /** The corners, from `none` to `full`. */
   radius?: AlertRadius;
   /**
-   * Announcement behavior. Keep "off" for an alert that is already on the page
-   * at load — a live region there announces nothing useful. Use "polite" for
-   * results and confirmations, "assertive" only for errors that interrupt. Defaults
-   * to "assertive" for a danger alert that reveals itself, "off" otherwise.
+   * How a screen reader announces the alert when it appears. Keep `off` for an alert on the
+   * page at load, use `polite` for results and `assertive` only for errors that interrupt.
+   * @default "assertive" for a danger alert that scrolls into view, "off" otherwise
    */
   live?: AlertLive;
   /**
-   * Scrolls the alert into view when it appears, so an error that lands below the
-   * fold is seen. On by default for `tone="danger"`.
+   * Scrolls the alert into view when it appears, so an error below the fold is seen.
+   * @default true for `tone="danger"`, false otherwise
    */
   reveal?: boolean;
-  /** Icon slot — a tone-appropriate default for the semantic tones, or false for none. */
+  /**
+   * The icon before the message, or `false` for none. It's hidden from screen readers.
+   * @default A matching icon for the success, warning, danger and info tones; none for the others
+   */
   icon?: ReactNode | false;
-  /** Buttons or links, rendered under the message. Buttons take the alert's tone unless they set their own. */
+  /** Buttons or links under the message. A Button here takes the alert's tone unless it sets its own. */
   actions?: ReactNode;
   /**
-   * Shows a dismiss button. Removing the alert is the caller's to do; when it goes with
-   * focus inside it, focus moves to the next control after it, or the one before.
+   * Shows a close button and runs when it's pressed. Removing the alert is your code's job;
+   * when it goes with focus inside, focus moves to the next control after it, or the one before.
    */
   onClose?: () => void;
-  /** Accessible name for the dismiss button. */
+  /** The close button's accessible name. */
   closeLabel?: string;
 }
 
@@ -163,9 +174,8 @@ function revealAndKeepFocusNearby(node: HTMLDivElement | null) {
 }
 
 /**
- * Inline message banner — variant × tone, optional icon, actions and dismissal.
- * Tone is never the only carrier of meaning: the icon and the words say it too,
- * so it still reads for a colorblind user and in forced-colors mode.
+ * A message about the content beside it, such as a saved form or a failed payment. Its icon
+ * and words carry the meaning, so it never relies on color alone.
  */
 export function Alert({
   title,
@@ -203,6 +213,7 @@ export function Alert({
     <>
       {title && (
         <Title
+          /* The bold title, a paragraph or a heading at `headingLevel`. */
           data-slot="alert-title"
           className="font-semibold text-inherit [font-size:inherit]"
         >
@@ -212,6 +223,7 @@ export function Alert({
       {children && (
         /* Links take the alert's own text color, so they meet its contrast too. */
         <div
+          /* The message, from `children`. */
           data-slot="alert-description"
           className="min-w-0 [&_a]:text-current [&_a]:decoration-current"
         >
@@ -223,6 +235,7 @@ export function Alert({
 
   return (
     <div
+      /* The alert's box, holding the icon, body and close button in a row. */
       data-slot="alert"
       ref={mergedRef}
       role={LIVE_ROLES[live]}
@@ -245,6 +258,7 @@ export function Alert({
         <span className="flex h-lh shrink-0 items-center">
           {icon ? (
             <span
+              /* The box around an icon you pass in `icon`. */
               data-slot="alert-icon"
               aria-hidden="true"
               className={cn("shrink-0", sizes.icon)}
@@ -269,6 +283,7 @@ export function Alert({
       ) : null}
 
       <div
+        /* The column holding the title, message and actions. */
         data-slot="alert-body"
         className={cn("flex min-w-0 flex-1 flex-col", sizes.gap)}
       >
@@ -277,6 +292,7 @@ export function Alert({
         {live === "off" ? words : <LiveText>{words}</LiveText>}
         {actions && (
           <div
+            /* The row of buttons or links from `actions`. */
             data-slot="alert-actions"
             className="flex flex-wrap items-center gap-2"
           >
@@ -294,7 +310,7 @@ export function Alert({
             variant="ghost"
             tone="neutral"
             size={sizes.dismiss}
-            /* currentColor — a fixed tone disappears on a solid surface. */
+            /* currentColor: a fixed tone disappears on a solid surface. */
             className={cn(
               "shrink-0 text-current hover:bg-current/10 focus-visible:outline-current",
               sizes.dismissIcon,

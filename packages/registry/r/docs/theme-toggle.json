@@ -3,13 +3,13 @@
   "components": [
     {
       "name": "ThemeToggle",
-      "description": "Light, dark or follow the system, as one radio group — so arrow keys move between them and the choice is announced with its group. It owns no state: inside `ThemeModeProvider` it reads and saves the provider's mode, and an app that keeps the mode itself passes `mode` and `onModeChange` instead. Either way every toggle on a page agrees with the script that ran before paint.",
+      "description": "Light, dark or follow the system, as one radio group, so arrow keys move between them and the choice is announced with its group. It owns no state: inside `ThemeModeProvider` it reads and saves the provider's mode, and an app that keeps the mode itself passes `mode` and `onModeChange` instead. Either way every toggle on a page agrees with the script that ran before paint.",
       "props": [
         {
           "name": "modes",
           "type": "readonly ThemeMode[]",
           "required": false,
-          "default": "DEFAULT_MODES",
+          "default": "[\"light\", \"dark\", \"system\"]",
           "description": "The modes on offer, in cycle order"
         },
         {
@@ -55,6 +55,7 @@
           "name": "labels",
           "type": "Partial<ThemeToggleLabels>",
           "required": false,
+          "default": "{ light: \"Light\", dark: \"Dark\", system: \"System\" }",
           "description": "Wording of the three options"
         },
         {
@@ -76,7 +77,8 @@
             "3xl"
           ],
           "required": false,
-          "default": "\"sm\""
+          "default": "\"sm\"",
+          "description": "Height, padding, text size and icon size together"
         },
         {
           "name": "tone",
@@ -91,7 +93,8 @@
             "info"
           ],
           "required": false,
-          "default": "\"primary\""
+          "default": "\"primary\"",
+          "description": "Segmented shape: the color of the selected option"
         },
         {
           "name": "radius",
@@ -108,24 +111,27 @@
             "full"
           ],
           "required": false,
-          "description": "Unset, it takes the default of the button or segmented control it renders."
+          "description": "The corners; unset, the default of the button or segmented control"
         },
         {
           "name": "fullWidth",
           "type": "boolean",
           "required": false,
-          "default": "false"
+          "default": "false",
+          "description": "Segmented shape: stretches the track to fill its container"
         },
         {
           "name": "disabled",
           "type": "boolean",
           "required": false,
-          "default": "false"
+          "default": "false",
+          "description": "Disables the toggle through the native attribute"
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the button, or the `fieldset` of the segmented variant, merged after the toggle's own."
         },
         {
           "name": "ref",
@@ -194,7 +200,7 @@
     {
       "name": "ButtonShape",
       "kind": "example",
-      "description": "One button for a navbar: the icon shows the mode in force, and a press moves to the next — light, dark, system, round again. Its name says both.",
+      "description": "One button for a navbar: the icon shows the mode in force, and a press moves to the next (light, dark, system, then round again). Its name says both.",
       "code": "{\n  args: { variant: \"button\", mode: \"light\", onModeChange: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const button = canvas.getByRole(\"button\", {\n      name: \"Theme: Light. Switch to Dark\",\n    });\n    await userEvent.click(button);\n    await expect(args.onModeChange).toHaveBeenCalledWith(\"dark\");\n  },\n}"
     },
     {
@@ -228,7 +234,7 @@
     {
       "name": "TwoOnOnePage",
       "kind": "behavior",
-      "description": "Two segmented toggles on one page — a desktop bar and a mobile menu, say — are two radio groups, so choosing in one leaves the other alone."
+      "description": "Two segmented toggles on one page, such as a desktop bar and a mobile menu, are two radio groups, so choosing in one leaves the other alone."
     },
     {
       "name": "ChoosingAMode",

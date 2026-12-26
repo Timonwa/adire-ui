@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "IconBadge",
-      "description": "Tinted tile wrapping an icon — feature lists, stat cards, empty states. Decorative by default (hidden from screen readers); pass `label` when the icon means something on its own.",
+      "description": "A tinted tile holding one icon, for feature lists, stat cards and empty states. Screen readers skip it unless you pass `label`.",
       "props": [
         {
           "name": "variant",
@@ -15,7 +15,7 @@
           ],
           "required": false,
           "default": "\"soft\"",
-          "description": "How the tile is painted"
+          "description": "How the tile is painted: a fill, a tint or an outline"
         },
         {
           "name": "tone",
@@ -31,7 +31,7 @@
           ],
           "required": false,
           "default": "\"primary\"",
-          "description": "Which color family it speaks"
+          "description": "The color family of the tile and the icon"
         },
         {
           "name": "size",
@@ -47,7 +47,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Tile and icon size together"
+          "description": "The tile's size and the icon's together"
         },
         {
           "name": "radius",
@@ -65,13 +65,13 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "Corner rounding"
+          "description": "The corners, from `none` to `full`"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible name; omit when purely decorative"
+          "description": "The accessible name, for an icon that means something on its own; without it, screen readers skip the tile"
         }
       ],
       "passesThrough": [
@@ -83,7 +83,7 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "An icon in a tinted box — for a status or category marker that carries no text of its own.",
+      "description": "An icon in a tinted box, for a status or category marker that carries no text of its own.",
       "code": "{}"
     },
     {
@@ -107,7 +107,7 @@
     {
       "name": "OnlyLabeledIsAnnounced",
       "kind": "behavior",
-      "description": "Decorative by default — invisible to screen readers unless labeled."
+      "description": "Screen readers skip an icon badge unless it has a `label`."
     },
     {
       "name": "RightToLeft",

@@ -3,13 +3,13 @@
   "components": [
     {
       "name": "IconButton",
-      "description": "Square button for a single icon — the label is the screen reader's text.",
+      "description": "A square button for one icon, with `label` as its accessible name, or a link when you pass `href`.",
       "props": [
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Accessible name — required; icon-only buttons are nameless without it"
+          "description": "The button's accessible name, set as aria-label. Required, because the icon gives a screen reader nothing to read"
         },
         {
           "name": "variant",
@@ -23,7 +23,7 @@
           ],
           "required": false,
           "default": "\"ghost\"",
-          "description": "How it's painted (shared with Button)"
+          "description": "How much the button stands out, the same steps Button takes"
         },
         {
           "name": "tone",
@@ -39,7 +39,7 @@
           ],
           "required": false,
           "default": "\"neutral\"",
-          "description": "Which color family it speaks"
+          "description": "The color family, such as neutral or danger"
         },
         {
           "name": "size",
@@ -55,7 +55,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Square box and icon size together"
+          "description": "The square's side and the icon's size together"
         },
         {
           "name": "radius",
@@ -73,26 +73,27 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Corner rounding"
+          "description": "The corners; full makes a round button"
         },
         {
           "name": "loading",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Swaps the icon for a spinner"
+          "description": "Shows a spinner in place of the icon and ignores clicks, keeping the button focusable"
         },
         {
           "name": "href",
           "type": "string",
           "required": false,
-          "description": "Renders an anchor instead of a button"
+          "description": "Renders a link to this address instead of a button"
         },
         {
           "name": "linkAs",
           "type": "ElementType",
           "required": false,
-          "description": "Overrides the router component for this one link — see Base/Link"
+          "default": "LinkProvider's link, or \"a\"",
+          "description": "Replaces the router link for this one button, such as \"a\""
         }
       ],
       "passesThrough": [
@@ -129,7 +130,7 @@
     {
       "name": "MatchesButtonHeights",
       "kind": "example",
-      "description": "Flush beside Button at every size — the ladders match step for step.",
+      "description": "Flush beside Button at every size, because the two height ladders match step for step.",
       "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <div\n          key={size}\n          style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}\n        >\n          <Button size={size}>Save changes</Button>\n          <IconButton\n            {...args}\n            size={size}\n            label=\"Delete\"\n            variant=\"soft\"\n            tone=\"danger\"\n          />\n        </div>\n      ))}\n    </div>\n  ),\n}"
     },
     {

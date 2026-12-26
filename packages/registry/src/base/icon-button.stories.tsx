@@ -36,40 +36,41 @@ const meta = {
     label: {
       control: "text",
       description:
-        "Accessible name — required; icon-only buttons are nameless without it",
+        "The button's accessible name, set as aria-label. Required, because the icon gives a screen reader nothing to read",
     },
     variant: {
       control: "select",
       options: [...INTERACTIVE_VARIANTS],
-      description: "How it's painted (shared with Button)",
+      description:
+        "How much the button stands out, the same steps Button takes",
     },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Which color family it speaks",
+      description: "The color family, such as neutral or danger",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Square box and icon size together",
+      description: "The square's side and the icon's size together",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Corner rounding",
+      description: "The corners; full makes a round button",
     },
     loading: {
       control: "boolean",
-      description: "Swaps the icon for a spinner",
+      description:
+        "Shows a spinner in place of the icon and ignores clicks, keeping the button focusable",
     },
     href: {
       control: "text",
-      description: "Renders an anchor instead of a button",
+      description: "Renders a link to this address instead of a button",
     },
     linkAs: {
       control: false,
-      description:
-        "Overrides the router component for this one link — see Base/Link",
+      description: 'Replaces the router link for this one button, such as "a"',
     },
   },
 } satisfies Meta<typeof IconButton>;
@@ -129,7 +130,7 @@ export const Radii: Story = {
   ),
 };
 
-/** Flush beside Button at every size — the ladders match step for step. */
+/** Flush beside Button at every size, because the two height ladders match step for step. */
 export const MatchesButtonHeights: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>

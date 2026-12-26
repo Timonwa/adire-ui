@@ -1,4 +1,171 @@
 ---
-title: "Show data in a table"
-description: "Coming soon."
+title: "Show records in a table"
+description: "Build a table of records from your API with search, filters, sort and pages, using DataTable and useListControls."
 ---
+
+Most apps list records the reader searches, filters, sorts and pages through, such as orders or customers. This guide builds that list from [DataTable](/docs/components/data-table) and [useListControls](/docs/utilities/use-list-controls), fetching each page from your API. Each step links to the page with every option.
+
+## Choose the component
+
+Pick by how the records read best:
+
+- **[DataTable](/docs/components/data-table)** for records the reader compares across the same columns, such as orders or invoices.
+- **[DataGrid](/docs/components/data-grid)** for records that read better as cards, such as products with a photo. It takes the same paging, loading and busy props as DataTable, but no `list`, so you draw its search and filters yourself from [useListControls](/docs/utilities/use-list-controls).
+- **[Pagination](/docs/components/pagination)** with your own markup, for any other list split into pages.
+
+## Describe the columns
+
+Each column has an `id`, a `header` and a `cell` function that returns what the cell shows. Give the column that names each row `rowHeader: true`, so a screen reader can say which row a cell is in:
+
+```tsx
+import { DataTable, type DataColumn } from "@/ui/components/data-table";
+
+const columns: DataColumn<Order>[] = [
+  {
+    id: "cloth",
+    header: "Cloth",
+    cell: (order) => order.cloth,
+    rowHeader: true,
+  },
+  { id: "dyer", header: "Dyer", cell: (order) => order.dyer },
+  {
+    id: "total",
+    header: "Total",
+    cell: (order) => formatTotal(order.total),
+    align: "end",
+  },
+];
+```
+
+## Show the rows
+
+Pass the columns, the rows, a `rowKey` that returns each row's unique id and a `caption` that names the table for screen readers:
+
+```tsx
+<DataTable
+  caption="Cloth orders"
+  columns={columns}
+  rows={orders}
+  rowKey={(order) => order.id}
+/>
+```
+
+With every row in `rows`, DataTable shows 10 a page and adds page controls under the table. That's enough for a list your app already holds. When the list comes from your API a page at a time, add the list's state next.
+
+## Add search, filters, sort and pages
+
+[useListControls](/docs/utilities/use-list-controls) keeps the list's search, filters, sort and page in one state. Pass its result to DataTable as `list`, and the table draws a toolbar with the search box and one menu for the filters and sort. It also adds a chip for each applied filter and the page controls. Then fetch the rows for `list.params`, and pass their total as `totalRows`. Here `queryPatterns` stands in for your fetch:
+
+```tsx preview
+import { DataTable } from "@/ui/components/data-table";
+import { useListControls } from "@/ui/components/list-controls-shared";
+import { columns, queryPatterns } from "./patterns";
+
+const MARKETS = [
+  { value: "Abeokuta", label: "Abeokuta" },
+  { value: "Ibadan", label: "Ibadan" },
+  { value: "Lagos", label: "Lagos" },
+];
+
+export default function PatternsTable() {
+  const list = useListControls({
+    search: { label: "Search patterns", placeholder: "Search by name" },
+    filters: [
+      { key: "market", label: "Market", options: MARKETS, multiple: true },
+    ],
+    sortOptions: [
+      { value: "name", label: "Name" },
+      { value: "price", label: "Price" },
+    ],
+    defaultSortBy: "name",
+    pageSize: 5,
+  });
+  const { rows, totalRows } = queryPatterns(list.params);
+
+  return (
+    <DataTable
+      list={list}
+      title="Patterns"
+      titleAs="h3"
+      caption="Patterns for sale"
+      columns={columns}
+      rows={rows}
+      totalRows={totalRows}
+      rowKey={(pattern) => pattern.id}
+    />
+  );
+}
+```
+
+DataTable never searches, filters, sorts or pages the rows itself when it has `list`. It shows the rows you pass, and the controls change `list.params` for your next fetch.
+
+## Fetch each page from your API
+
+Turn `list.params` into your API's query, and fetch again when it changes:
+
+```tsx
+const [data, setData] = useState<OrderPage>();
+const list = useListControls({
+  sortOptions: [{ value: "createdAt", label: "Date" }],
+  defaultSortBy: "createdAt",
+});
+// A string, so the effect runs when the params change and not on every render.
+const query = toQuery(list.params);
+
+useEffect(() => {
+  const controller = new AbortController();
+  fetch(`/api/orders?${query}`, { signal: controller.signal })
+    .then((response) => response.json())
+    .then(setData)
+    .catch((error: unknown) => {
+      if (!controller.signal.aborted) console.error(error);
+    });
+  return () => controller.abort();
+}, [query]);
+```
+
+Pass the API's rows and total to DataTable, and `loading` while the first page is on its way. DataTable hands `totalRows` and `loading` to the list, which counts the pages from them:
+
+```tsx
+<DataTable
+  list={list}
+  caption="Cloth orders"
+  columns={columns}
+  rows={data?.rows ?? []}
+  totalRows={data?.total}
+  loading={data === undefined}
+  rowKey={(order) => order.id}
+/>
+```
+
+`params` holds `page`, `limit`, `sortBy`, `sortOrder`, `search` and `filters`. [Fetch with the list's params](/docs/utilities/use-list-controls#fetch-with-the-lists-params) shows a whole `toQuery`. A data library such as TanStack Query works the same way, with the query string in its key.
+
+## Show the loading, busy and empty states
+
+DataTable has a state for each moment of a fetch:
+
+- **The first fetch:** `loading` replaces the table with a spinner and `loadingLabel`. With `list`, the toolbar and chips stay in place.
+- **A later fetch,** such as a new page or filter: `busy` keeps the rows on screen, dimmed and inert, and announces `busyLabel`, so the table doesn't flicker.
+- **No rows at all:** DataTable shows `emptyLabel` and `emptyDescriptionLabel`. With `list`, a search or filter that matches nothing shows a way to clear them instead.
+
+[Show loading and busy states](/docs/components/data-table#show-loading-and-busy-states) and [Write your own empty state](/docs/components/data-table#write-your-own-empty-state) show each one.
+
+## Keep the list in the URL
+
+Pass a `source` as the hook's second argument, and the list's state lives in your router's search params instead of React state. The reader can then share a filtered list, reload it and step back through it. [Keep the state in the URL](/docs/utilities/use-list-controls#keep-the-state-in-the-url) builds a source from `URLSearchParams`, which works with any router that reads and writes search params.
+
+## Act on the rows
+
+These go on the same DataTable, each covered on its page:
+
+- [Select rows](/docs/components/data-table#select-rows) with a checkbox column, for actions on several rows at once.
+- [Add actions to each row](/docs/components/data-table#add-actions-to-each-row) in a menu at the row's end.
+- [Open a page from each row](/docs/components/data-table#open-a-page-from-each-row) with a link in the row header.
+- [Show totals in a footer](/docs/components/data-table#show-totals-in-a-footer) under the rows.
+
+## Next steps
+
+- [DataTable](/docs/components/data-table) lists every prop, slot and token the table takes.
+- [useListControls](/docs/utilities/use-list-controls) covers cursor paging, filters with several values and a search that runs on submit.
+- [DataGrid](/docs/components/data-grid) shows the same paged records as cards.
+- [Connect your router](/docs/guides/connect-your-router) makes the row links open through your router.

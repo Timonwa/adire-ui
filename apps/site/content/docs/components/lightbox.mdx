@@ -1,4 +1,314 @@
 ---
 title: "Lightbox"
-description: "Coming soon."
+description: "Shows photos one at a time over the whole screen. The reader moves through the set with buttons, Arrow keys or swipes, and can zoom in."
 ---
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Lightbox } from "@/ui/components/lightbox";
+import { dyePhotos } from "./dye-photos";
+
+export default function ViewThePhotos() {
+  const [index, setIndex] = useState<number>();
+
+  return (
+    <>
+      <Button onClick={() => setIndex(0)}>View the photos</Button>
+      <Lightbox
+        photos={dyePhotos}
+        index={index}
+        onIndexChange={setIndex}
+        onClose={() => setIndex(undefined)}
+      />
+    </>
+  );
+}
+```
+
+## Install
+
+<Install item="lightbox" />
+
+## Usage
+
+Import Lightbox from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { Lightbox } from "@/ui/components/lightbox";
+```
+
+Keep the index of the photo on screen in your own state, with `undefined` while the viewer is closed. Pass it as `index`, with the photos as `photos`. Add `onIndexChange` to follow the reader as they move, and an `onClose` that sets the index back to `undefined`:
+
+```tsx
+const [index, setIndex] = useState<number>();
+
+<Lightbox
+  photos={photos}
+  index={index}
+  onIndexChange={setIndex}
+  onClose={() => setIndex(undefined)}
+/>;
+```
+
+Each photo needs `src` and `alt`, and takes `width`, `height` and `caption`. Setting `index` to a number opens the viewer on that photo. The viewer's code loads the first time a photo opens, so a page with a Lightbox doesn't load it until then.
+
+## When to use it
+
+Use Lightbox to look at photos closely, one at a time, such as the photos in a gallery. For anything else, use one of these:
+
+- **[PhotoGrid](/docs/components/photo-grid)** shows a set of photos in rows on the page, and reports which one was pressed.
+- **[Modal](/docs/components/modal)** shows one photo in a panel, with your own content beside it.
+- **[Image](/docs/base/image)** shows one photo in the page.
+
+## Examples
+
+### Open it from a photo grid
+
+PhotoGrid's `onPhotoClick` reports the index of the photo pressed, which is what `index` takes. Pass the same photos to both, so the viewer opens on the photo the reader chose:
+
+```tsx preview
+import { useState } from "react";
+import { Lightbox } from "@/ui/components/lightbox";
+import { PhotoGrid } from "@/ui/components/photo-grid";
+import { dyePhotos } from "./dye-photos";
+
+export default function FromAGrid() {
+  const [index, setIndex] = useState<number>();
+
+  return (
+    <div className="w-full">
+      <PhotoGrid
+        photos={dyePhotos}
+        label="Cloth at the dye works"
+        rowHeight={120}
+        onPhotoClick={setIndex}
+      />
+      <Lightbox
+        photos={dyePhotos}
+        index={index}
+        onIndexChange={setIndex}
+        onClose={() => setIndex(undefined)}
+      />
+    </div>
+  );
+}
+```
+
+### Show thumbnails
+
+`thumbnails` adds a strip of small photos along the bottom, for a set the reader browses rather than steps through.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Lightbox } from "@/ui/components/lightbox";
+import { dyePhotos } from "./dye-photos";
+
+export default function Thumbnails() {
+  const [index, setIndex] = useState<number>();
+
+  return (
+    <>
+      <Button onClick={() => setIndex(0)}>Browse the photos</Button>
+      <Lightbox
+        photos={dyePhotos}
+        index={index}
+        onIndexChange={setIndex}
+        onClose={() => setIndex(undefined)}
+        thumbnails
+      />
+    </>
+  );
+}
+```
+
+### Add captions
+
+A photo's `caption` shows under it in the viewer. A caption on any photo turns captions on for the whole set. Keep the `alt` text too, since the caption doesn't replace it.
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Lightbox } from "@/ui/components/lightbox";
+import { dyePhotos } from "./dye-photos";
+
+const captioned = dyePhotos.map((photo, position) => ({
+  ...photo,
+  caption: `Photo ${position + 1} from Ada's dye works`,
+}));
+
+export default function Captions() {
+  const [index, setIndex] = useState<number>();
+
+  return (
+    <>
+      <Button onClick={() => setIndex(0)}>View the photos</Button>
+      <Lightbox
+        photos={captioned}
+        index={index}
+        onIndexChange={setIndex}
+        onClose={() => setIndex(undefined)}
+      />
+    </>
+  );
+}
+```
+
+### Change the viewer's words
+
+`labels` replaces the viewer's words, for an app in another language. Each one you leave out keeps its English default. Here the buttons read "Previous", "Next" and "Close" in French, and `position` names each photo, with `{index}` and `{total}` replaced:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Lightbox } from "@/ui/components/lightbox";
+import { dyePhotos } from "./dye-photos";
+
+export default function Labels() {
+  const [index, setIndex] = useState<number>();
+
+  return (
+    <>
+      <Button onClick={() => setIndex(0)}>Voir les photos</Button>
+      <Lightbox
+        photos={dyePhotos}
+        index={index}
+        onIndexChange={setIndex}
+        onClose={() => setIndex(undefined)}
+        labels={{
+          previous: "Précédente",
+          next: "Suivante",
+          close: "Fermer",
+          position: "{index} sur {total}",
+        }}
+      />
+    </>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the Next button sits on the left, and the Left arrow key moves to the next photo. The viewer renders outside your markup, at the end of the page. It takes its direction from the `dir` on your `<html>` element, not from a wrapper. In this example only the button follows the wrapper's `dir`. It uses Arabic text ("View the photos", "Previous", "Next" and "Close"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Lightbox } from "@/ui/components/lightbox";
+import { dyePhotos } from "./dye-photos";
+
+export default function RightToLeft() {
+  const [index, setIndex] = useState<number>();
+
+  return (
+    <div dir="rtl" lang="ar">
+      <Button onClick={() => setIndex(0)}>عرض الصور</Button>
+      <Lightbox
+        photos={dyePhotos}
+        index={index}
+        onIndexChange={setIndex}
+        onClose={() => setIndex(undefined)}
+        labels={{ previous: "السابق", next: "التالي", close: "إغلاق" }}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  const [index, setIndex] = useState<number>();
+
+  return (
+    <div>
+      <Button onClick={() => setIndex(0)}>View the photos</Button>
+      <Lightbox
+        photos={dyePhotos}
+        index={index}
+        onIndexChange={setIndex}
+        onClose={() => setIndex(undefined)}
+        labels={{ previous: "Previous", next: "Next", close: "Close" }}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Lightbox handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The viewer keeps focus inside it while it's open, and closes on <kbd>Escape</kbd>.
+- Each photo shows its `alt` text as its text alternative, and is named by its place in the set, such as "2 of 6".
+- Every button has a name, and `labels` replaces each one, along with the viewer's other words.
+- The Arrow keys follow the reading direction, so the Left arrow moves to the next photo in a right-to-left page.
+- The viewer's background, buttons and counter take their colors from your theme. The counter sits on its own dark backing, so it stays readable over any photo.
+
+Your part:
+
+- Write `alt` text for every photo that says what it shows. A `caption` doesn't replace it.
+- Pass `labels` in your app's language.
+- Set `index` back to `undefined` in `onClose`, or the viewer stays open.
+
+### Keyboard
+
+These keys work while the viewer is open:
+
+| Key                                | What it does                                                         |
+| ---------------------------------- | -------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                     | Moves between the viewer's buttons.                                  |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Press the focused button.                                            |
+| Arrow keys                         | Move to the previous or next photo, in the page's reading direction. |
+| <kbd>Escape</kbd>                  | Closes the viewer and calls `onClose`.                               |
+
+## Styling
+
+Lightbox takes no `className`. The viewer renders outside your markup, and its parts carry the class names `yet-another-react-lightbox` gives them, starting `yarl__`. To change every viewer, target those classes in your `overrides.css`. [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to blur the page behind the viewer:
+
+```css
+.yarl__container {
+  backdrop-filter: blur(4px);
+}
+```
+
+Lightbox is your own file in `ui/components/lightbox.tsx`, so you can also edit it directly; the viewer's colors are set in `ui/components/lightbox-shared.tsx`, installed beside it. To change Lightbox for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="lightbox" />
+
+### Slots
+
+Lightbox has no `data-slot` parts, since `yet-another-react-lightbox` renders the viewer. Style it through the `yarl__` class names, as [Styling](#styling) shows.
+
+<SlotsTable item="lightbox" />
+
+### Tokens
+
+Lightbox reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token           | Used for                                        |
+| --------------- | ----------------------------------------------- |
+| `--overlay`     | The background behind the photo                 |
+| `--on-media`    | The buttons, their icons and the text on photos |
+| `--media-scrim` | The backing behind the counter                  |
+| `--radius`      | The counter's corners                           |
+
+### Types and exports
+
+<TypesAndExports item="lightbox" />
+
+## Related
+
+<Cards>
+  <Card title="PhotoGrid" href="/docs/components/photo-grid">
+    Photos in rows that fill the width, which open into a Lightbox.
+  </Card>
+  <Card title="Modal" href="/docs/components/modal">
+    A modal panel for one photo with your own content.
+  </Card>
+  <Card title="Image" href="/docs/base/image">
+    One photo in the page, with its alt text required.
+  </Card>
+</Cards>

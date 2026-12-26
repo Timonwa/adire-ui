@@ -17,32 +17,51 @@ const meta = {
     size: "md",
   },
   argTypes: {
-    value: { control: "number" },
-    limit: { control: "number" },
-    label: { control: "text" },
-    format: { control: false, description: "Formats both numbers" },
+    value: {
+      control: "number",
+      description: "How much is used, in the same unit as limit",
+    },
+    limit: { control: "number", description: "The most that can be used" },
+    label: {
+      control: "text",
+      description: "Names the quota, and the meter for screen readers",
+    },
+    format: {
+      control: false,
+      description: "Formats both numbers, on screen and for screen readers",
+    },
     thresholds: {
       control: false,
-      description: "Fractions at which the bar warms, or false for one tone",
+      description:
+        "The fractions of the limit at which the bar turns amber, then red, or false for one tone",
     },
     tone: {
       control: "inline-radio",
       options: [...USAGE_METER_TONES],
+      description: "The fill's color below the thresholds",
     },
     size: {
       control: "select",
       options: [...SIZES],
+      description: "The bar's thickness and the text around it",
     },
-    summary: { control: false, description: "Replaces the numbers line" },
+    summary: {
+      control: false,
+      description: "Replaces the line beside the label",
+    },
     amountLabel: {
       control: false,
-      description: "Words around the two amounts, for translation",
+      description:
+        "Writes the used and limit amounts as one line, for translation",
     },
     overLabel: {
       control: false,
-      description: "Words for the amount over the limit, for translation",
+      description: "Writes the amount over the limit, for translation",
     },
-    description: { control: "text" },
+    description: {
+      control: "text",
+      description: "A line under the bar, such as what happens at the limit",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof UsageMeter>;
@@ -50,13 +69,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Usage against a limit, as a meter rather than a progress bar — nothing here is
- * progressing.
- */
+/** Usage against a limit, as a meter rather than a progress bar: nothing here is progressing. */
 export const Default: Story = {};
 
-/** Past 80% it warms to amber — a quota filling up is news, unlike progress. */
+/** Past 80% it turns amber: a quota filling up is news, unlike progress. */
 export const NearingTheLimit: Story = {
   args: { value: 8.4 },
 };
@@ -85,7 +101,7 @@ export const WithoutThresholds: Story = {
   args: { value: 9.5, thresholds: false },
 };
 
-/** Counts rather than sizes — the formatter decides how both numbers read. */
+/** Counts rather than sizes: the formatter decides how both numbers read. */
 export const SeatCount: Story = {
   args: {
     label: "Seats",

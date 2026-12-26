@@ -1,4 +1,185 @@
 ---
 title: "Connect your router"
-description: "Coming soon."
+description: "Set your router's link once with LinkProvider, so every Adire link, from Button to Breadcrumbs, moves between pages without a full reload."
 ---
+
+Adire's components render internal links through one [Link](/docs/base/link) component. By default it renders a plain `<a>`, so the browser reloads the whole page on every move. Wrap your app in `LinkProvider` with your router's link, and every Adire link navigates through your router instead.
+
+## Which components it covers
+
+Every component that renders a link to a page in your app goes through Link, so one `LinkProvider` covers all of them:
+
+- [Button](/docs/base/button) and [IconButton](/docs/base/icon-button) with `href`.
+- [Card](/docs/components/card) and [AnnouncementBanner](/docs/components/announcement-banner) with `href`.
+- [Breadcrumbs](/docs/components/breadcrumbs), [TabsNav](/docs/components/tabs-nav) and [Stepper](/docs/components/stepper) with `href`.
+- [Menu](/docs/components/menu) items with `href`.
+- [Pagination](/docs/components/pagination), [DataTable](/docs/components/data-table) and [DataGrid](/docs/components/data-grid) when they page with `href`.
+- [Link](/docs/base/link) itself.
+
+[ExternalLink](/docs/base/external-link) is for addresses outside your app, so it always renders a plain `<a>`.
+
+## Set the router's link
+
+Wrap your app in `LinkProvider` near its root, and pass your router's link component as `component`:
+
+```tsx
+import { LinkProvider } from "@/ui/base/link";
+
+<LinkProvider component={RouterLink}>{children}</LinkProvider>;
+```
+
+Adire's Link passes the address as `href`. A router whose link takes `href`, such as Next.js's, goes in as it is. A router whose link takes `to`, such as React Router's or TanStack Router's, needs a short wrapper that passes one as the other.
+
+Put `LinkProvider` in your own file, never in `ui/base/link.tsx`. `npx adire add link --overwrite` restores Adire's file, and a router set there would go with it.
+
+## Next.js
+
+`next/link` takes `href`, so it goes in as it is. A Server Component can't pass a function, such as a link component, to a Client Component: the app typechecks, then `next build` fails. So put the providers in a file of their own that starts with `"use client"`:
+
+```tsx title="app/providers.tsx"
+"use client";
+
+import type { ReactNode } from "react";
+import NextLink from "next/link";
+import { LinkProvider } from "@/ui/base/link";
+
+export function Providers({ children }: { children: ReactNode }) {
+  return <LinkProvider component={NextLink}>{children}</LinkProvider>;
+}
+```
+
+Then wrap the body of your root layout in it, and keep the `<head>` with `ThemeScript` as `init` wrote it:
+
+```tsx title="app/layout.tsx"
+import { ThemeScript } from "@/ui/base/theme-script";
+import { Providers } from "./providers";
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html suppressHydrationWarning lang="en">
+      <head>
+        <ThemeScript />
+      </head>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  );
+}
+```
+
+Your pages stay Server Components. A Button with `href` renders from a server page with no client wrapper of its own.
+
+## React Router
+
+React Router's `Link` takes `to`, so wrap it in a component that passes `href` as `to`. In framework mode, put the wrapper and the provider in `app/root.tsx`, around the children in `Layout`. The imports use the `~/` alias that React Router's starter sets up and `init` records in `adire.json`:
+
+```tsx title="app/root.tsx"
+import type { ComponentProps } from "react";
+import {
+  Link as RouterLink,
+  Links,
+  Meta,
+  Scripts,
+  ScrollRestoration,
+} from "react-router";
+import { LinkProvider } from "~/ui/base/link";
+import { ThemeScript } from "~/ui/base/theme-script";
+
+// Adire's Link passes `href`; React Router's Link takes `to`.
+function AppLink({
+  href,
+  ...props
+}: Omit<ComponentProps<typeof RouterLink>, "to"> & { href: string }) {
+  return <RouterLink to={href} {...props} />;
+}
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html suppressHydrationWarning lang="en">
+      <head>
+        <ThemeScript />
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        <LinkProvider component={AppLink}>{children}</LinkProvider>
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+// The starter's links, App and ErrorBoundary stay as they are.
+```
+
+`Layout` also wraps the `ErrorBoundary`, so links on an error page use the router too. To check the wrapper is in use, look for React Router's `data-discover` attribute on a link in the rendered HTML.
+
+## TanStack Router and TanStack Start
+
+TanStack Router's `Link` takes `to` too. In TanStack Start, put the wrapper and the provider in `src/routes/__root.tsx`, around the children in the `RootDocument` component the root route renders as its `shellComponent`:
+
+```tsx title="src/routes/__root.tsx"
+import type { ComponentProps } from "react";
+import {
+  HeadContent,
+  Link as RouterLink,
+  Scripts,
+} from "@tanstack/react-router";
+import { LinkProvider } from "@/ui/base/link";
+import { ThemeScript } from "@/ui/base/theme-script";
+
+// The starter's Route = createRootRoute({ ..., shellComponent: RootDocument }) stays as it is.
+
+// Adire's Link passes `href`; TanStack Router's Link takes `to`.
+function AppLink({
+  href,
+  ...props
+}: Omit<ComponentProps<"a">, "href"> & { href: string }) {
+  return <RouterLink to={href} {...props} />;
+}
+
+function RootDocument({ children }: { children: React.ReactNode }) {
+  return (
+    <html suppressHydrationWarning lang="en">
+      <head>
+        <ThemeScript />
+        <HeadContent />
+      </head>
+      <body>
+        <LinkProvider component={AppLink}>{children}</LinkProvider>
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+```
+
+`href` is typed as `string`, which TanStack's typed `to` accepts. The cost is that a link through Adire isn't checked against your route tree, so a misspelled path still compiles.
+
+## Apps with no client-side router
+
+An app whose links are plain page loads, such as an Astro site or a Vite app with no router, needs no `LinkProvider`. Adire's default `<a>` is the right element there.
+
+## Use a plain link for one address
+
+To skip the router for one link, such as a file download or a page your router doesn't serve, pass `as="a"` to Link. Button, Card and the other components with an `href` prop take the same choice as `linkAs`:
+
+```tsx
+<Button href="/reports/olokun.pdf" linkAs="a">
+  Download the pattern sheet
+</Button>
+```
+
+## Next steps
+
+- [Link](/docs/base/link) lists the props Link takes, including its `variant` for links in running text.
+- [Use your image component](/docs/guides/images) sets your framework's image component the same way, with `ImageProvider`.
+- [Server components](/docs/guides/server-components) covers which Adire components render on the server and which need a client file.

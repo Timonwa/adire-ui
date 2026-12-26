@@ -3,35 +3,38 @@
   "components": [
     {
       "name": "Tabs",
-      "description": "Tabbed panels following the ARIA tabs pattern: arrow keys move between tabs, Home/End jump to the ends, and every panel stays in the DOM so form state and `aria-controls` survive a switch. When a tab navigates to a route instead of revealing a panel, use tabs-nav — role=\"tab\" would promise a panel that never appears. For choosing a value, use segmented-control.",
+      "description": "A row of tabs that each show a panel on the same page, following the ARIA tabs pattern. The arrow keys move between tabs, and every panel stays in the DOM, so what the reader typed in one survives a switch. For tabs that go to other pages, use `TabsNav`.",
       "props": [
         {
           "name": "items",
           "type": "TabsItem[]",
-          "required": true
+          "required": true,
+          "description": "The tabs, in order, each with a `value`, a `label` and its panel's `content`"
         },
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Accessible name for the tab list"
+          "description": "The tab list's accessible name, saying what the tabs switch between"
         },
         {
           "name": "defaultValue",
           "type": "string",
           "required": false,
-          "description": "Uncontrolled starting tab"
+          "default": "The first tab that isn't disabled",
+          "description": "The `value` of the tab selected first, when you don't control the selection"
         },
         {
           "name": "value",
           "type": "string",
           "required": false,
-          "description": "Controlled — pair with onValueChange"
+          "description": "The selected tab's `value`, to control the selection. Pair it with `onValueChange`"
         },
         {
           "name": "onValueChange",
           "type": "(value: string) => void",
-          "required": false
+          "required": false,
+          "description": "Called with a tab's `value` when the reader selects it, whether or not you pass `value`."
         },
         {
           "name": "activation",
@@ -42,19 +45,19 @@
           ],
           "required": false,
           "default": "\"automatic\"",
-          "description": "Whether arrow keys select, or only move focus"
+          "description": "Whether the arrow keys select the tab they reach, or only move focus"
         },
         {
           "name": "listClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the tab list — pin it, or space it from the panels"
+          "description": "Classes for the tab list, such as `sticky top-0` to keep it in view"
         },
         {
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Controls at the end of the tab row (horizontal only)"
+          "description": "Controls at the end of the tab row, outside the tab list. Horizontal tabs only"
         },
         {
           "name": "tone",
@@ -70,7 +73,7 @@
           ],
           "required": false,
           "default": "\"primary\"",
-          "description": "Color of the selected tab and its indicator"
+          "description": "The color of the underline on the selected tab"
         },
         {
           "name": "size",
@@ -86,7 +89,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Tab padding and text size"
+          "description": "Each tab's padding, text size and icon size together"
         },
         {
           "name": "orientation",
@@ -97,14 +100,14 @@
           ],
           "required": false,
           "default": "\"horizontal\"",
-          "description": "Which edge carries the indicator, and which arrows move"
+          "description": "Lays the tabs out in a row, or in a column, which also sets the arrow keys that move between them"
         },
         {
           "name": "fullWidth",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Tabs share the full width evenly instead of hugging their labels."
+          "description": "Spreads horizontal tabs evenly across the full width"
         }
       ],
       "passesThrough": [
@@ -122,7 +125,7 @@
     {
       "name": "ManualActivation",
       "kind": "example",
-      "description": "\"manual\" moves focus without selecting — for panels too costly to render on a keystroke.",
+      "description": "`manual` moves focus without selecting, for panels too slow to render on every keystroke.",
       "code": "{\n  args: { activation: \"manual\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const [first, second, third] = canvas.getAllByRole(\"tab\");\n    first?.focus();\n    await userEvent.keyboard(towardEnd(first!));\n    await expect(second).toHaveFocus();\n    await expect(second).toHaveAttribute(\"aria-selected\", \"false\");\n    /* A second press moves on from the focused tab, not back to the selected one's neighbor. */\n    await userEvent.keyboard(towardEnd(first!));\n    await expect(third).toHaveFocus();\n    await expect(first).toHaveAttribute(\"aria-selected\", \"true\");\n    await userEvent.keyboard(\"{Enter}\");\n    await expect(third).toHaveAttribute(\"aria-selected\", \"true\");\n  },\n}"
     },
     {

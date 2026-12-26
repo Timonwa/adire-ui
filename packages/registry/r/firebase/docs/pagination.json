@@ -3,25 +3,25 @@
   "components": [
     {
       "name": "Pagination",
-      "description": "Page navigation for a cursor-paged list: a `nav` landmark around the steps, with dead ends that are disabled, not removed. Pass `href` for real links — a direction is an address when the cursor is in the URL — or `onNavigate` for buttons when the list lives in component state. Never both: the type will not allow it. The component paginates nothing itself. It reports which way was asked for.",
+      "description": "Controls for moving through a list paged by cursor: a `<nav>` landmark around previous and next, with an optional summary between. A dead end stays in the row, disabled. Pass `href` for links, or `onNavigate` for buttons. It slices no data: it reports the way the reader asked to go.",
       "props": [
         {
           "name": "hasPrevious",
           "type": "boolean",
           "required": true,
-          "description": "The API says a page exists behind"
+          "description": "Whether a page exists before this one, as your query reports"
         },
         {
           "name": "hasNext",
           "type": "boolean",
           "required": true,
-          "description": "The API says a page exists ahead"
+          "description": "Whether a page exists after this one, as your query reports"
         },
         {
           "name": "summary",
           "type": "ReactNode",
           "required": false,
-          "description": "Read between the steps; the host formats it"
+          "description": "The text between the controls, such as \"Page 3\", formatted by your code"
         },
         {
           "name": "size",
@@ -36,7 +36,8 @@
             "3xl"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "The controls' height, padding, text size and icon size together"
         },
         {
           "name": "radius",
@@ -53,14 +54,15 @@
             "full"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "The corners of each control"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
           "default": "\"Pagination\"",
-          "description": "Names the nav landmark"
+          "description": "The navigation landmark's accessible name"
         },
         {
           "name": "variant",
@@ -72,64 +74,68 @@
           ],
           "required": false,
           "default": "\"worded\"",
-          "description": "Which shape the control takes"
+          "description": "The shape the controls take: `worded`, `summary` or `edges`"
         },
         {
           "name": "previousLabel",
           "type": "string",
           "required": false,
           "default": "\"Previous page\"",
-          "description": "Accessible names for the steps, in every shape."
+          "description": "The previous control's accessible name"
         },
         {
           "name": "nextLabel",
           "type": "string",
           "required": false,
-          "default": "\"Next page\""
+          "default": "\"Next page\"",
+          "description": "The next control's accessible name"
         },
         {
           "name": "firstLabel",
           "type": "string",
           "required": false,
           "default": "\"First page\"",
-          "description": "Edges shape"
+          "description": "The first-page control's accessible name, in the `edges` shape"
         },
         {
           "name": "lastLabel",
           "type": "string",
           "required": false,
           "default": "\"Last page\"",
-          "description": "Edges shape"
+          "description": "The last-page control's accessible name, in the `edges` shape"
         },
         {
           "name": "previousWord",
           "type": "string",
           "required": false,
           "default": "\"Previous\"",
-          "description": "Wording in the worded shape"
+          "description": "The visible word on the previous control, in the `worded` shape"
         },
         {
           "name": "nextWord",
           "type": "string",
           "required": false,
-          "default": "\"Next\""
+          "default": "\"Next\"",
+          "description": "The visible word on the next control, in the `worded` shape"
         },
         {
           "name": "onNavigate",
           "type": "(direction: CursorDirection) => void",
           "required": false,
-          "description": "Which way was asked for"
+          "description": "Called with the way the reader asked to go, when the controls are buttons"
         },
         {
           "name": "href",
           "type": "(direction: CursorDirection) => string",
           "required": false,
-          "description": "Renders real links instead of buttons"
+          "description": "Returns the address for a direction and makes the controls links"
         },
         {
           "name": "linkAs",
           "type": "ElementType",
-          "required": false
+          "required": false,
+          "default": "LinkProvider's link, or \"a\"",
+          "description": "Replaces the router link for every link in the controls"
         }
       ],
       "passesThrough": [
@@ -183,19 +189,19 @@
     {
       "name": "WithoutSummary",
       "kind": "example",
-      "description": "No summary — for a bar that already says where the reader is.",
+      "description": "No summary, for a bar that already says where the reader is.",
       "code": "{\n  args: { summary: undefined },\n}"
     },
     {
       "name": "Shapes",
       "kind": "example",
-      "description": "The three shapes together, at one width, so the choice is a comparison.",
+      "description": "Every shape together, at one width, so the choice is a comparison.",
       "code": "{\n  render: (args) => (\n    <div className=\"grid w-96 max-w-full gap-4\">\n      {PAGINATION_VARIANTS.map((variant) => (\n        <Pagination\n          {...(args as ButtonMode)}\n          key={variant}\n          variant={variant}\n          label={`Pagination ${variant}`}\n        />\n      ))}\n    </div>\n  ),\n}"
     },
     {
       "name": "SummaryShape",
       "kind": "example",
-      "description": "Chevrons around the summary — the same idea as worded, in less room.",
+      "description": "Chevrons around the summary: the same idea as worded, in less room.",
       "code": "{\n  args: { variant: \"summary\" },\n}"
     },
     {

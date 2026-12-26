@@ -1,4 +1,192 @@
 ---
 title: "add"
-description: "Coming soon."
+description: "Install components into your app as your own source files, with every item they need, and bring installed items up to date with update."
 ---
+
+`add` installs components into your app as source files you own, along with every item they need and the npm packages they import.
+
+## Usage
+
+Run `add` in your app's folder with the names of the items to install:
+
+```bash
+npx adire add <items...> [options]
+```
+
+Replace `<items...>` with one or more item names, such as `button` or `data-table`. A component's item name is its name in lowercase with hyphens, such as `icon-button` for IconButton. `button` and `@adire/button` name the same item.
+
+`add` needs [`init`](/docs/cli/init) to have run first. It shows its plan, then asks `Make these changes? [Y/n]` before writing anything.
+
+## What it changes
+
+For each item you name, `add` also installs every item it needs, such as [`cn`](/docs/utilities/cn) for the class names, before the item itself. Then it plans these changes:
+
+- **Files:** it creates each item's files in the folders [adire.json](/docs/cli/adire-json) names. A component in base goes to `<ui>/base/`, a component in components to `<ui>/components/` and a helper to `<lib>/utils/`.
+- **Imports:** it rewrites the imports in each file to your aliases, such as `@/ui/base/button`.
+- **adire.json:** it records each item with the version it came from and a hash of each file.
+- **npm packages:** it installs the packages the items import and your `package.json` doesn't list, with your package manager. [CLI](/docs/cli#how-the-cli-picks-your-package-manager) covers how it picks one.
+
+`add` only creates files. A file that already exists and differs from Adire's, such as one you edited, is listed under `Keep` and left alone. A file you deleted is created again.
+
+## Options
+
+`add` reads these options. [CLI](/docs/cli#options) covers the options every command shares.
+
+| Option              | What it does                                                                                                | Default              |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------- |
+| `-y`, `--yes`       | Applies the changes without asking.                                                                         | Asks first           |
+| `--dry-run`         | Shows the plan and writes nothing.                                                                          | Off                  |
+| `--overwrite`       | Replaces files that differ from Adire's with Adire's version, instead of keeping them.                      | Off                  |
+| `--registry <from>` | Reads the registry from this URL or folder for this run. [Registry](/docs/cli/registry) covers the choices. | The one `init` chose |
+
+## Examples
+
+### Add a component
+
+Name the component to install it with everything it needs:
+
+```bash
+npx adire add button
+```
+
+For Button, the plan creates `button.tsx` and the components it renders, such as [Spinner](/docs/base/spinner), in `<ui>/base/`. The helpers it imports go in `<lib>/utils/`. It also installs `clsx` and `tailwind-merge` when your app doesn't list them. Import it from your `ui` folder:
+
+```tsx
+import { Button } from "@/ui/base/button";
+```
+
+### Add several at once
+
+List every item in one command. `add` installs each item they need once:
+
+```bash
+npx adire add dialog alert badge
+```
+
+### See what would be installed
+
+`--dry-run` prints the files and packages `add` would install, and writes nothing:
+
+```bash
+npx adire add data-table --dry-run
+```
+
+### Replace a file you edited
+
+`add` keeps a file you've edited and says so:
+
+```text
+Keep (yours differs from Adire's; --overwrite replaces it):
+  src/ui/base/button.tsx
+add doesn't change files you already have: npx adire update brings them to Adire's current version, merging in your edits.
+```
+
+To keep your edits and take Adire's changes, run [`update`](#update-installed-items). To discard your edits and take Adire's version, pass `--overwrite`:
+
+```bash
+npx adire add button --overwrite
+```
+
+### Add a component's story
+
+Every component in base and components has a story item, named `<name>-story`. It installs the component's Storybook story with its interaction tests beside the component:
+
+```bash
+npx adire add button-story
+```
+
+The story imports Storybook's packages, and `add` doesn't install them. Set up Storybook in your app before you add a story.
+
+### Install a theme without switching to it
+
+A theme is an item named `theme-<name>`. `add` writes its file to `adire/themes/` and leaves your active theme as it is:
+
+```bash
+npx adire add theme-ocean
+```
+
+To install a theme and switch to it in one step, run [`npx adire theme ocean`](/docs/cli/theme).
+
+## Update installed items
+
+`update` brings installed items to the registry's current version and merges Adire's changes into the files you've edited:
+
+```bash
+npx adire update [items...] [options]
+```
+
+With no names, it updates every installed item. With names, it updates those items and every item they depend on. It takes `--yes`, `--dry-run`, `--overwrite` and `--registry`, which work as they do for `add`.
+
+For each file, `update` does one of these:
+
+- **A file you haven't edited:** it replaces the file with the new version.
+- **A file you've edited:** it merges Adire's changes into your edits. A merge needs the version you installed, which `update` reads from that release of the registry. When it can't read it, such as from a local registry folder, it keeps your file and lists it under `Keep`.
+- **A file an item no longer ships:** it deletes the file when you haven't edited it and no other item uses it. An edited one is listed under `Keep (no longer part of Adire)`.
+
+Where your edits and Adire's changes touch the same lines, `update` writes both between `<<<<<<<` and `>>>>>>>` markers. It lists those files at the end, for you to resolve in your editor.
+
+`update` writes nothing when every item is up to date, and says `Everything is up to date with Adire <version>.` When only the versions recorded in `adire.json` change, it writes `adire.json` without asking.
+
+### See what update would change
+
+Run [`diff`](/docs/cli/diff) to see how your files differ from Adire's, and `update --dry-run` to see which files it would replace, merge or delete:
+
+```bash
+npx adire update --dry-run
+```
+
+### Discard your edits and take Adire's version
+
+`--overwrite` replaces your edited files instead of merging into them:
+
+```bash
+npx adire update alert --overwrite
+```
+
+`--overwrite` also replaces your edits in every item the named item depends on: `update alert --overwrite` replaces an edited `button.tsx`, because Alert uses Button. Read the `Change` list in the plan before you answer, or run [`diff`](/docs/cli/diff) on those items first.
+
+### Remove an item Adire no longer ships
+
+When an installed item is no longer in the registry, `update` says so and leaves its files alone:
+
+```text
+gone is no longer part of Adire; delete its files with: npx adire remove gone
+```
+
+Run [`remove`](/docs/cli/remove) with that name to delete its files.
+
+## Errors and fixes
+
+These are the messages `add` and `update` stop with, and what to do about each:
+
+| Message                                                                                       | Fix                                                                                                                   |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `Adire isn't set up here yet. Run npx adire init first.`                                      | Run [`init`](/docs/cli/init) in your app's folder, or run `add` in the folder that holds `adire.json`.                |
+| `Name what to add, for example: npx adire add button data-table`                              | Name at least one item after `add`.                                                                                   |
+| `Not found: <address>/<name>.json`                                                            | Check the item's name. Names are lowercase, such as `data-table`. The [catalog](/docs/catalog) lists every component. |
+| `"<name>" isn't an Adire item name.`                                                          | Write the name in lowercase, without a namespace other than `@adire/`.                                                |
+| `Several packages here have an adire.json (<names>); run adire add inside the one to add to.` | Run `add` in the folder of the package to install into.                                                               |
+| `<name> isn't installed. Add it with: npx adire add <name>`                                   | `update` takes installed items only. Run [`list`](/docs/cli/list) to see them, or `add` the item.                     |
+| `Installing <packages> failed; run <command> in <folder>.`                                    | Run the command the message gives. The files are already written.                                                     |
+
+Errors reading the registry, such as `Couldn't reach <address>`, are on [Registry](/docs/cli/registry#errors-and-fixes).
+
+## Related
+
+<Cards>
+  <Card
+    title="Install and update components"
+    href="/docs/get-started/install-and-update"
+  >
+    Add components, keep your edits and bring them up to date, step by step.
+  </Card>
+  <Card title="remove" href="/docs/cli/remove">
+    Uninstall items, keeping the files other items still use.
+  </Card>
+  <Card title="list" href="/docs/cli/list">
+    See what's installed, and which items differ from Adire's current version.
+  </Card>
+  <Card title="diff" href="/docs/cli/diff">
+    See how your installed files differ from Adire's current version.
+  </Card>
+</Cards>

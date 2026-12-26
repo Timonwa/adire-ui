@@ -1,4 +1,344 @@
 ---
 title: "SwatchPicker"
-description: "Coming soon."
+description: "Picks one decorative color from a row of swatches, and reports it as a key such as `teal` that you store and paint with."
 ---
+
+```tsx preview
+import { useState } from "react";
+import { SwatchPicker, type SwatchKey } from "@/ui/base/swatch-picker";
+
+export default function PatternColor() {
+  const [color, setColor] = useState<SwatchKey | "">("");
+  return (
+    <SwatchPicker
+      label="Pattern color"
+      value={color}
+      onValueChange={setColor}
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="swatch-picker" />
+
+## Usage
+
+Import SwatchPicker, and the `SwatchKey` type for the value, from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { SwatchPicker, type SwatchKey } from "@/ui/base/swatch-picker";
+```
+
+Pass a `label` that names what the color is for, the chosen `value` and an `onValueChange` that stores the new one:
+
+```tsx
+const [color, setColor] = useState<SwatchKey | "">("");
+
+<SwatchPicker label="Pattern color" value={color} onValueChange={setColor} />;
+```
+
+SwatchPicker keeps no state of its own. `value` is a swatch's key, such as `"teal"`, or `""` for none, which is the default. `onValueChange` reports the key of the swatch the reader picks, or `""` when they press the chosen swatch again to clear it. Store the key, not the color: it reads plainly in a database, and after a change of theme it paints with the new theme's color for that swatch.
+
+## When to use it
+
+Use SwatchPicker to pick a color that only tells things apart, such as the color of a label, a folder or a collection of patterns. For anything else, use one of these:
+
+- **[Radio](/docs/base/radio)** chooses one of a few options named in words.
+- **[Chip](/docs/base/chip)** toggles a filter named in words, such as a color in a list of patterns.
+
+## Examples
+
+### Paint with the chosen color
+
+`SWATCH_TOKENS` maps each key to its CSS color, such as `var(--color-tint-7)` for `teal`. Use it to paint anything with a stored key:
+
+```tsx preview
+import { useState } from "react";
+import {
+  SWATCH_TOKENS,
+  SwatchPicker,
+  type SwatchKey,
+} from "@/ui/base/swatch-picker";
+
+export default function CollectionColor() {
+  const [color, setColor] = useState<SwatchKey | "">("teal");
+  return (
+    <div className="grid gap-3">
+      <SwatchPicker
+        label="Collection color"
+        value={color}
+        onValueChange={setColor}
+      />
+      <p className="flex items-center gap-2 text-sm">
+        <span
+          aria-hidden
+          className="size-3 rounded-full border border-border-strong"
+          style={{ backgroundColor: color ? SWATCH_TOKENS[color] : undefined }}
+        />
+        Lagoon collection
+      </p>
+    </div>
+  );
+}
+```
+
+### Name a stored color
+
+`SWATCHES` lists every swatch in the order the picker shows them, each with its `key`, its CSS `token` and an English `label`, such as "Teal". Use it to show a stored key's name or build your own legend:
+
+```tsx preview
+import { SWATCHES, type SwatchKey } from "@/ui/base/swatch-picker";
+
+const collections: { name: string; color: SwatchKey }[] = [
+  { name: "Harmattan", color: "amber" },
+  { name: "Lagoon", color: "teal" },
+  { name: "Kola nut", color: "red" },
+];
+
+export default function Collections() {
+  return (
+    <ul role="list" className="grid gap-2 text-sm">
+      {collections.map((collection) => {
+        const swatch = SWATCHES.find((item) => item.key === collection.color);
+        return (
+          <li key={collection.name} className="flex items-center gap-2">
+            <span
+              aria-hidden
+              className="size-3 rounded-full"
+              style={{ backgroundColor: swatch?.token }}
+            />
+            {collection.name}, {swatch?.label}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+```
+
+### Set the size
+
+`size` sets each swatch's diameter, from `xs` to `3xl`. It defaults to `md`. At the small sizes, each swatch's hit area still reaches 24 by 24 pixels.
+
+```tsx preview
+import { useState } from "react";
+import {
+  SwatchPicker,
+  type SwatchKey,
+  type SwatchSize,
+} from "@/ui/base/swatch-picker";
+
+function SizedPicker({ size }: { size: SwatchSize }) {
+  const [color, setColor] = useState<SwatchKey | "">("blue");
+  return (
+    <SwatchPicker
+      label={`Pattern color, ${size}`}
+      size={size}
+      value={color}
+      onValueChange={setColor}
+    />
+  );
+}
+
+export default function Sizes() {
+  return (
+    <div className="grid gap-4">
+      <SizedPicker size="xs" />
+      <SizedPicker size="sm" />
+      <SizedPicker size="md" />
+      <SizedPicker size="lg" />
+      <SizedPicker size="xl" />
+      <SizedPicker size="2xl" />
+      <SizedPicker size="3xl" />
+    </div>
+  );
+}
+```
+
+### Rename the swatches
+
+`getSwatchLabel` takes each swatch's English hue name and returns its accessible name. Use it to say what the colors mean in your app, or to translate the names. Here each name says it's a thread color, such as "Teal thread":
+
+```tsx preview
+import { useState } from "react";
+import { SwatchPicker, type SwatchKey } from "@/ui/base/swatch-picker";
+
+export default function ThreadColor() {
+  const [color, setColor] = useState<SwatchKey | "">("");
+  return (
+    <SwatchPicker
+      label="Thread color"
+      getSwatchLabel={(label) => `${label} thread`}
+      value={color}
+      onValueChange={setColor}
+    />
+  );
+}
+```
+
+### Submit the color with a form
+
+`name` adds a hidden input, so a form submits the chosen key under that name. With no swatch chosen, it submits an empty string.
+
+```tsx preview
+import { useState } from "react";
+import { SwatchPicker, type SwatchKey } from "@/ui/base/swatch-picker";
+
+export default function LabelForm() {
+  const [color, setColor] = useState<SwatchKey | "">("brown");
+  return (
+    <form>
+      <SwatchPicker
+        name="color"
+        label="Label color"
+        value={color}
+        onValueChange={setColor}
+      />
+    </form>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the row starts at the right, so the first swatch, Light gray, is the rightmost. The swatches have no visible text, so this example gives their accessible names in Arabic through `getSwatchLabel`, in a group named "Pattern color". `lang="ar"` makes screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { useState } from "react";
+import { SwatchPicker, type SwatchKey } from "@/ui/base/swatch-picker";
+
+const ARABIC_NAMES: Record<string, string> = {
+  "Light gray": "رمادي فاتح",
+  Gray: "رمادي",
+  Brown: "بني",
+  Orange: "برتقالي",
+  Amber: "كهرماني",
+  Green: "أخضر",
+  Teal: "أزرق مخضر",
+  Blue: "أزرق",
+  Purple: "بنفسجي",
+  Pink: "وردي",
+  Red: "أحمر",
+};
+
+export default function RightToLeft() {
+  const [color, setColor] = useState<SwatchKey | "">("");
+  return (
+    <div dir="rtl" lang="ar">
+      <SwatchPicker
+        label="لون النقش"
+        getSwatchLabel={(label) => ARABIC_NAMES[label] ?? label}
+        value={color}
+        onValueChange={setColor}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  const [color, setColor] = useState<SwatchKey | "">("");
+  return (
+    <div>
+      <SwatchPicker
+        label="Pattern color"
+        value={color}
+        onValueChange={setColor}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+SwatchPicker handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a `role="group"` named by `label`. Each swatch is a native `<button>` named for its hue, such as "Teal", with `aria-pressed` saying whether it's the chosen one.
+- The chosen swatch has a ring around it in your theme's `--border-focus`, so the choice shows by shape as well as by color.
+- Every swatch has a thin inner ring, so the lightest colors keep a visible edge on a light page.
+- Each swatch's hit area is at least 24 by 24 pixels at every size.
+- In forced colors mode, the swatches keep their colors, since the color is what they show. Their rings and focus outline take system colors.
+- `name` submits the chosen key through a hidden input, so the picker works in any form.
+- The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
+
+Your part:
+
+- Write a `label` that names what the color is for, such as "Collection color".
+- Show a name beside each color you paint in your app, so nothing is told apart by color alone.
+- Translate the hue names with `getSwatchLabel` when your interface isn't in English.
+
+### Keyboard
+
+Each swatch is a button, so these keys come from the browser:
+
+| Key              | What it does                                                     |
+| ---------------- | ---------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the next swatch. Each swatch is its own stop.     |
+| <kbd>Enter</kbd> | Picks the focused swatch, or clears it when it's the chosen one. |
+| <kbd>Space</kbd> | Picks the focused swatch, or clears it when it's the chosen one. |
+
+## Styling
+
+`className` adds your classes to the group holding the swatches, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Every other `<div>` prop, `ref` included, goes on the group too. Here `gap-3` spaces the swatches further apart:
+
+```tsx
+<SwatchPicker
+  className="gap-3"
+  label="Pattern color"
+  value={color}
+  onValueChange={setColor}
+/>
+```
+
+To change every SwatchPicker, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to keep the swatches to a narrower row that wraps:
+
+```css
+[data-slot="swatch-picker"] {
+  max-width: 14rem;
+}
+```
+
+SwatchPicker is your own file in `ui/base/swatch-picker.tsx`, so you can also edit it directly. The palette itself is `SWATCHES` in `lib/utils/scales.ts`. To change SwatchPicker for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="swatch-picker" />
+
+### Slots
+
+<SlotsTable item="swatch-picker" />
+
+### Tokens
+
+SwatchPicker reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                 | Used for                                                     |
+| ------------------------------------- | ------------------------------------------------------------ |
+| `--color-tint-1` to `--color-tint-11` | The swatch colors, in order from Light gray to Red           |
+| `--border-strong`                     | The thin ring inside every swatch                            |
+| `--border-focus`                      | The ring around the chosen swatch, and the focus ring        |
+| `--bg`                                | The gap between the chosen swatch and its ring               |
+| `--density`                           | Each swatch's size and padding, and the gap between swatches |
+| `--duration-fast`                     | The swatch growing on hover, and its ring changing           |
+
+### Types and exports
+
+<TypesAndExports item="swatch-picker" />
+
+## Related
+
+<Cards>
+  <Card title="Tag" href="/docs/base/tag">
+    A label for something chosen, such as a keyword or a collection.
+  </Card>
+  <Card title="Scales" href="/docs/utilities/scales">
+    The shared word sets and class maps, `SWATCHES` among them.
+  </Card>
+  <Card title="Build forms" href="/docs/guides/forms">
+    Fields, labels, errors and a submit button together in one form.
+  </Card>
+</Cards>

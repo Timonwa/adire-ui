@@ -470,7 +470,7 @@ describe("the two registries", () => {
 
 describe("the two tiers", () => {
   it("keep base free of components-tier imports", () => {
-    /* A base component is one element; the day it pulls in a component from the tier above, installing
+    /* Each component in base is one element; the day it pulls in a component from the tier above, installing
 		   a button starts fetching tables. */
     const upward: string[] = [];
     for (const file of readdirSync("src/base")) {

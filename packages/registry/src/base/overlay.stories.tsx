@@ -12,12 +12,19 @@ const meta = {
     opacity: "medium",
   },
   argTypes: {
-    visible: { control: "boolean", description: "Controls render" },
-    blur: { control: "boolean", description: "Backdrop blur behind the scrim" },
+    visible: {
+      control: "boolean",
+      description: "Shows the scrim; when false, Overlay renders nothing",
+    },
+    blur: {
+      control: "boolean",
+      description: "Blurs the page behind the scrim",
+    },
     opacity: {
       control: "select",
       options: ["light", "medium", "dark"],
-      description: "Scrim strength over the theme's --overlay color",
+      description:
+        "How strongly the scrim dims the page; medium shows the theme's --overlay color as it is",
     },
   },
   parameters: { layout: "fullscreen" },
@@ -58,7 +65,7 @@ export const Opacities: Story = {
   ),
 };
 
-/** visible=false renders nothing at all. */
+/** With `visible` false, Overlay renders nothing at all. */
 export const Hidden: Story = {
   args: { visible: false },
   play: async ({ canvasElement }) => {
@@ -110,7 +117,7 @@ function DismissDemo() {
   );
 }
 
-/** Click-to-dismiss — the standard pairing with modals and drawers. */
+/** A click on the scrim closes it, through the app's own onClick and state. */
 export const ClickToDismiss: Story = {
   render: () => <DismissDemo />,
   play: async ({ canvasElement }) => {

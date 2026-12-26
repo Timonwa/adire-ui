@@ -157,44 +157,81 @@ const meta = {
     children: null,
   },
   argTypes: {
-    open: { control: false },
-    onClose: { control: false },
-    children: { control: false },
-    footer: { control: false, description: "Pinned below the body" },
+    open: {
+      control: false,
+      description: "Whether the drawer is open, set from your own state",
+    },
+    onClose: {
+      control: false,
+      description:
+        "Called when the reader closes the drawer with the close button, a backdrop click or Escape",
+    },
+    children: {
+      control: false,
+      description: "The drawer's content, in the body that scrolls",
+    },
+    footer: {
+      control: false,
+      description: "A row pinned below the body, for the drawer's actions",
+    },
     padBody: {
       control: "boolean",
       description:
         "False drops the body's padding, for content pinned to the top",
     },
-    title: { control: "text" },
-    description: { control: "text" },
+    title: {
+      control: "text",
+      description: "The heading, which also names the drawer",
+    },
+    description: {
+      control: "text",
+      description: "A line under the title, read after it",
+    },
     edge: {
       control: "inline-radio",
       options: ["start", "end", "top", "bottom"],
+      description:
+        "The side it comes in from; start and end follow the reading direction",
     },
     depth: {
       control: "select",
       options: [...DRAWER_DEPTHS],
       description:
-        "How far it comes in — a width on the sides, a height above and below",
+        "How far it comes in: a width from the sides, a height from the top or bottom",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Padding, heading and close button — not the panel's width",
+      description:
+        "The padding, title and close button together, but not the drawer's width",
     },
     dismissible: {
       control: "boolean",
-      description: "False takes away the close button, the backdrop and Escape",
+      description:
+        "False removes the close button and the backdrop click, and Escape does nothing",
     },
     busy: {
       control: "boolean",
-      description: "Locks every way out, and blocks the body and footer",
+      description:
+        "Stops every way of closing it, and dims and blocks the body and footer",
     },
-    busyLabel: { control: "text" },
-    hideClose: { control: "boolean" },
-    closeOnBackdrop: { control: "boolean" },
-    closeLabel: { control: "text" },
+    busyLabel: {
+      control: "text",
+      description: "Announced while busy",
+    },
+    hideClose: {
+      control: "boolean",
+      description:
+        "Removes the close button; the backdrop click and Escape still close",
+    },
+    closeOnBackdrop: {
+      control: "boolean",
+      description: "False stops a click on the backdrop closing the drawer",
+    },
+    closeLabel: {
+      control: "text",
+      description: "The close button's accessible name",
+    },
   },
   parameters: { layout: "centered" },
   render: function Render(args) {
@@ -229,7 +266,7 @@ export const Default: Story = {
 };
 
 /**
- * `padBody={false}` for content that pins itself to the top — a tab strip has to meet
+ * `padBody={false}` for content that pins itself to the top: a tab strip has to meet
  * the header, and the body's padding would leave a gap the list scrolls through.
  */
 export const UnpaddedBody: Story = {
@@ -274,8 +311,8 @@ export const UnpaddedBody: Story = {
 
 /**
  * How far it comes in, at every step: a width on the side edges, a height on the others.
- * `full` is on the ladder like the rest — what it does beyond measuring the panel has its
- * own story below.
+ * `full` is on the ladder like the rest; what it does beyond measuring the panel has its
+ * own story, Full takeover.
  */
 export const Widths: Story = {
   render: function Render(args) {
@@ -378,7 +415,7 @@ export const Edges: Story = {
 
 /**
  * A footer, for a drawer you submit rather than read. It is pinned below the scrolling
- * body, so the actions stay reachable however long the form is — which is the whole reason
+ * body, so the actions stay reachable however long the form is, which is the whole reason
  * a form belongs in a drawer rather than a popover.
  */
 export const WithAForm: Story = {
@@ -426,7 +463,8 @@ export const WithAForm: Story = {
 };
 
 /**
- * The whole screen, for a step that deserves the viewport — an editor, an import wizard.
+ * The whole screen, for a step that deserves the viewport, such as an editor or an import
+ * wizard.
  * Every edge of the panel meets an edge of the screen, so there is no scrim, no border and
  * no rounded corner: nothing is left showing behind it to dim or to frame.
  */
@@ -435,7 +473,7 @@ export const FullTakeover: Story = {
 };
 
 /**
- * No close button, but still dismissible by the backdrop and Escape — for a panel whose
+ * No close button, but still dismissible by the backdrop and Escape, for a panel whose
  * footer already offers the way out.
  */
 export const WithoutACloseButton: Story = {
@@ -453,7 +491,7 @@ export const WithoutACloseButton: Story = {
 
 /**
  * A stray click on the backdrop no longer discards a half-filled form. The close button
- * and Escape still work — this prop guards against the accident, not against leaving.
+ * and Escape still work: this prop guards against the accident, not against leaving.
  */
 export const BackdropIgnoresStrayClicks: Story = {
   args: { closeOnBackdrop: false },
@@ -471,7 +509,7 @@ export const BackdropIgnoresStrayClicks: Story = {
 };
 
 /**
- * Nothing dismisses it — no close button, no backdrop, no Escape — for a panel that has to
+ * Nothing dismisses it (no close button, no backdrop, no Escape), for a panel that has to
  * be resolved rather than abandoned. Its footer owns the only way out, which is why the
  * actions there are the answers and not a "clear".
  */
@@ -569,7 +607,7 @@ export const ClosingSyncsStateAndReturnsFocus: Story = {
   },
 };
 
-/** The page behind is inert while it is open — the platform's doing, not ours. */
+/** The page behind is inert while it is open: the platform's doing, not ours. */
 export const PageBehindIsInert: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

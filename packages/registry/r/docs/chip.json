@@ -3,20 +3,20 @@
   "components": [
     {
       "name": "Chip",
-      "description": "Togglable button — filter rows, preset pickers. Passive labels are Badge/Tag.",
+      "description": "A button that toggles on and off, such as a filter above a list. For a label that isn't pressed, use Tag or Badge.",
       "props": [
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "description": "Required: a chip with no content has no accessible name."
+          "description": "The chip's text, which is also its accessible name."
         },
         {
           "name": "selected",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Pressed state, announced via aria-pressed"
+          "description": "Shows the chip as pressed, with a check mark and the tone's colors, and sets `aria-pressed`."
         },
         {
           "name": "tone",
@@ -32,7 +32,7 @@
           ],
           "required": false,
           "default": "\"primary\"",
-          "description": "Color family when selected — unselected chips stay quiet"
+          "description": "The color family a selected chip shows. An unselected chip stays gray in every tone."
         },
         {
           "name": "size",
@@ -48,7 +48,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Height preset"
+          "description": "Sets the height, padding, text size and icon size together."
         },
         {
           "name": "radius",
@@ -65,7 +65,8 @@
             "full"
           ],
           "required": false,
-          "default": "\"lg\""
+          "default": "\"lg\"",
+          "description": "Sets the corners."
         }
       ],
       "passesThrough": [
@@ -95,7 +96,7 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Height and text together — chips usually sit in a row above a list, so pick the step that matches that row.",
+      "description": "Height and text together. Chips usually sit in a row above a list, so pick the step that matches that row.",
       "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <Chip {...args} key={size} size={size} selected>\n          {size}\n        </Chip>\n      ))}\n    </div>\n  ),\n}"
     },
     {

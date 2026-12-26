@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Badge",
-      "description": "Passive status/count label — reads, never presses. For a clickable one, use Chip.",
+      "description": "A short label for a status, a category or a count, which can't be pressed. For one that can, use Chip.",
       "props": [
         {
           "name": "variant",
@@ -15,7 +15,7 @@
           ],
           "required": false,
           "default": "\"soft\"",
-          "description": "How the badge is painted"
+          "description": "How the badge is painted: a fill, a tint or an outline"
         },
         {
           "name": "tone",
@@ -31,7 +31,7 @@
           ],
           "required": false,
           "default": "\"neutral\"",
-          "description": "Which color family it speaks"
+          "description": "The color family, such as `neutral` or `success`"
         },
         {
           "name": "size",
@@ -47,7 +47,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Padding and text size"
+          "description": "The padding, text size and icon size together"
         },
         {
           "name": "radius",
@@ -65,14 +65,20 @@
           ],
           "required": false,
           "default": "\"full\"",
-          "description": "Corner rounding"
+          "description": "The corners, from `none` to `full`"
         },
         {
           "name": "dot",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Leading status dot in the tone's color"
+          "description": "Shows a dot in the tone's color before the text"
+        },
+        {
+          "name": "children",
+          "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>",
+          "required": false,
+          "description": "The text the badge shows"
         }
       ],
       "passesThrough": [
@@ -96,7 +102,7 @@
     {
       "name": "WithDot",
       "kind": "example",
-      "description": "Status dots — the classic live/pending/failed row.",
+      "description": "Status dots beside words that name each status, such as live, pending and failed.",
       "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n      <Badge {...args} dot tone=\"success\">\n        Live\n      </Badge>\n      <Badge {...args} dot tone=\"warning\">\n        Pending\n      </Badge>\n      <Badge {...args} dot tone=\"danger\">\n        Failed\n      </Badge>\n      <Badge {...args} dot tone=\"neutral\">\n        Archived\n      </Badge>\n    </div>\n  ),\n}"
     },
     {
@@ -114,13 +120,13 @@
     {
       "name": "Count",
       "kind": "example",
-      "description": "Counts — the notification-number use.",
+      "description": "A number, such as a count of unread messages.",
       "code": "{\n  args: { children: \"3\", tone: \"danger\", variant: \"solid\", size: \"sm\" },\n}"
     },
     {
       "name": "DotIsNotAnnounced",
       "kind": "behavior",
-      "description": "The dot is decoration and carries no text, so the badge reads as its words alone. Whatever a dot's color means has to be in those words — color is not something a screen reader can pass on."
+      "description": "The dot is decoration and carries no text, so the badge reads as its words alone. Whatever a dot's color means has to be in those words, since a screen reader can't pass on a color."
     },
     {
       "name": "DotShowsInForcedColors",

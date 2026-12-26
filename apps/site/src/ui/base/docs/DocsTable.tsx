@@ -11,7 +11,15 @@ export function DocsTable({
 }: ComponentProps<"table">) {
   return (
     <div className="not-prose my-6 overflow-x-auto rounded-xl border border-border">
-      <table className={cn("w-full text-start text-sm", className)} {...props}>
+      {/* The last column holds the prose; without a floor, unbreakable code in the
+          first columns squeezes it to a word per line on a phone instead of scrolling. */}
+      <table
+        className={cn(
+          "w-full text-start text-sm [&_td:last-child]:min-w-48",
+          className,
+        )}
+        {...props}
+      >
         {children}
       </table>
     </div>

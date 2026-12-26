@@ -39,42 +39,95 @@ const meta = {
     onConfirm: fn(),
   },
   argTypes: {
-    open: { control: false },
-    onClose: { control: false },
-    onConfirm: { control: false },
-    title: { control: "text" },
-    description: { control: "text" },
+    open: {
+      control: false,
+      description: "Whether the dialog is open, set from your own state",
+    },
+    onClose: {
+      control: false,
+      description:
+        "Called when the reader closes the dialog with Cancel, the close button, a backdrop click or Escape",
+    },
+    onConfirm: {
+      control: false,
+      description:
+        "Called when the confirm button is pressed; without it, only the cancel button shows",
+    },
+    title: {
+      control: "text",
+      description: "The question, as a heading that also names the dialog",
+    },
+    description: {
+      control: "text",
+      description: "What confirming does, read after the title",
+    },
     children: {
       control: false,
-      description: "More than the description needs",
+      description:
+        "Content under the description, such as a list or a checkbox",
     },
-    confirmLabel: { control: "text" },
-    cancelLabel: { control: "text" },
-    busy: { control: "boolean" },
+    confirmLabel: {
+      control: "text",
+      description: "The confirm button's text, naming the action",
+    },
+    cancelLabel: {
+      control: "text",
+      description: "The text on the button that closes the dialog",
+    },
+    busy: {
+      control: "boolean",
+      description:
+        "Shows the confirm button loading and stops every way of closing the dialog",
+    },
+    busyLabel: {
+      control: "text",
+      description: "Announced while busy, when the dialog has children",
+    },
     confirmDisabled: {
       control: "boolean",
-      description: "Holds the confirm back until something inside is done",
+      description:
+        "Disables the confirm button until something inside is done; cancel stays active",
     },
     tone: {
       control: "inline-radio",
       options: [...DIALOG_TONES],
+      description:
+        "The main button's color, with an icon beside the title for a status tone",
     },
     width: {
       control: "select",
       options: [...DIALOG_WIDTHS],
-      description: "How wide the panel may get — independent of size",
+      description: "The panel's maximum width, apart from the text size",
     },
     radius: {
       control: "select",
       options: [...DIALOG_RADII],
-      description: "The panel's rounding, from the theme's ladder",
+      description: "The panel's corners, worked out from the theme's radius",
     },
     size: {
       control: "select",
       options: [...SIZES],
+      description:
+        "The padding, text, buttons and icon together, but not the width",
     },
-    hideClose: { control: "boolean" },
-    closeLabel: { control: "text" },
+    dismissible: {
+      control: "boolean",
+      description:
+        "False removes the close button and the backdrop click, and Escape does nothing",
+    },
+    hideClose: {
+      control: "boolean",
+      description:
+        "Removes the close button; the backdrop click and Escape still close",
+    },
+    closeOnBackdrop: {
+      control: "boolean",
+      description: "False stops a click on the backdrop closing the dialog",
+    },
+    closeLabel: {
+      control: "text",
+      description: "The close button's accessible name",
+    },
   },
   parameters: { layout: "centered" },
   render: function Render(args) {
@@ -129,7 +182,7 @@ export const Default: Story = {
 
 /**
  * How wide the panel may get, at every step, with the type held at md throughout: room to
- * explain is not the same as bigger words. `full` is the viewport less a modal's margin.
+ * explain is not the same as bigger words.
  */
 export const Widths: Story = {
   render: function Render(args) {
@@ -163,7 +216,7 @@ export const Widths: Story = {
 };
 
 /**
- * Type and padding, at every step — the panel's width is `width` and does not move with
+ * Type and padding, at every step. The panel's width is `width` and does not move with
  * it. One at a time, since a dialog owns the top layer.
  */
 export const Sizes: Story = {
@@ -197,7 +250,7 @@ export const Sizes: Story = {
 };
 
 /**
- * The rounding the panel accepts — a dialog never goes fully round, so the ladder stops
+ * The rounding the panel accepts. A dialog never goes fully round, so the ladder stops
  * short of it. The theme decides what each step is worth.
  */
 export const Radii: Story = {
@@ -253,7 +306,7 @@ export const WithBody: Story = {
  * Which to reach for: **primary** for an ordinary question, **secondary** for a lesser
  * one beside it, **neutral** for a change that costs nothing, **success** for a dialog
  * that reports rather than asks, **info** for a consequence worth stating that is not a
- * risk, **warning** for a loss that is not destruction — unsaved work, a dropped draft —
+ * risk, **warning** for a loss that is not destruction (unsaved work, a dropped draft)
  * and **danger** for the one that cannot be taken back. Say the noun in the confirm
  * button either way: "Delete palette", never "OK".
  *
@@ -367,7 +420,7 @@ export const Acknowledgement: Story = {
 };
 
 /**
- * No close button, but still dismissible by the backdrop and Escape — for a question whose
+ * No close button, but still dismissible by the backdrop and Escape, for a question whose
  * answers are the way out, so a third control in the corner only adds noise.
  */
 export const WithoutACloseButton: Story = {
@@ -385,7 +438,7 @@ export const WithoutACloseButton: Story = {
 
 /**
  * A stray click on the backdrop no longer discards the question. The close button and
- * Escape still work — this prop guards against the accident, not against leaving. For a
+ * Escape still work: this prop guards against the accident, not against leaving. For a
  * dialog that must not be left at all, use `dismissible`.
  */
 export const BackdropIgnoresStrayClicks: Story = {
@@ -404,7 +457,7 @@ export const BackdropIgnoresStrayClicks: Story = {
 
 /**
  * A decision with no way around it: no close button, no backdrop click, and Escape
- * does nothing. The two answers in the footer are the only exits, which is the point —
+ * does nothing. The two answers in the footer are the only exits, which is the point:
  * use it where deferring the choice would leave the app in a state it cannot render.
  */
 export const MustBeAnswered: Story = {
@@ -462,8 +515,8 @@ export const Confirming: Story = {
 };
 
 /**
- * The confirm waits on something inside — a phrase typed, a box ticked — while cancel
- * stays live: waiting is not the same as running.
+ * The confirm waits on something inside, such as a phrase typed or a box ticked, while
+ * cancel stays live: waiting is not the same as running.
  */
 export const ConfirmWaits: Story = {
   args: { confirmDisabled: true },
@@ -503,8 +556,8 @@ export const FocusStartsOnTheSafeAnswer: Story = {
 };
 
 /**
- * Named by its own heading and described by its consequence — so a screen reader
- * reads the question and what busy does, without hunting for either.
+ * Named by its own heading and described by its consequence, so a screen reader
+ * reads the question and what confirming does, without hunting for either.
  */
 export const NamedForAssistiveTech: Story = {
   play: async ({ canvasElement }) => {
@@ -521,7 +574,7 @@ export const NamedForAssistiveTech: Story = {
 /**
  * Escape is the platform's: a modal `<dialog>` closes itself, and no JS here
  * duplicates that. What this library owns is keeping React's state in step with it and
- * putting focus back — so the test fires the `close` event the platform would fire,
+ * putting focus back, so the test fires the `close` event the platform would fire,
  * because a synthetic Escape cannot trigger a browser behavior reserved for real
  * input. (Verified with real key input separately: Escape closes and focus returns.)
  */
@@ -540,7 +593,7 @@ export const ClosingSyncsStateAndReturnsFocus: Story = {
   },
 };
 
-/** The page behind is inert while it is open — that is what modal means. */
+/** The page behind is inert while it is open: that is what modal means. */
 export const PageBehindIsInert: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -554,7 +607,7 @@ export const PageBehindIsInert: Story = {
 };
 
 /**
- * A press on the panel's own padding — starting to select the title, say — is not the
+ * A press on the panel's own padding, such as starting to select the title, is not the
  * backdrop, so the dialog stays open.
  */
 export const PanelPaddingKeepsItOpen: Story = {

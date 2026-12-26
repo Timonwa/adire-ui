@@ -20,17 +20,15 @@ export function HeroSection({
       />
       <div className="relative mx-auto flex max-w-6xl flex-col items-center px-6 pt-24 text-center lg:pt-32">
         <Link
-          href={ROUTES.docs.allComponents}
+          href={ROUTES.docs.catalog}
           className="mb-8 inline-flex items-center gap-2 rounded-full border border-border bg-surface-raised py-1 ps-1.5 pe-3 text-[0.8125rem] text-text shadow-1 transition-colors hover:border-border-strong hover:text-heading"
         >
           <span className="rounded-full bg-accent-soft px-2 py-0.5 font-medium whitespace-nowrap text-accent-text">
             {base} + {components}
           </span>
-          <span className="whitespace-nowrap sm:hidden">
-            components, more coming
-          </span>
+          <span className="whitespace-nowrap sm:hidden">components</span>
           <span className="hidden sm:inline">
-            base parts and components, with more on the way
+            components, in base and components
           </span>
           <ArrowRight aria-hidden="true" className="size-3.5" />
         </Link>

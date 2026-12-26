@@ -25,6 +25,7 @@ import {
 import { cn } from "@/lib/utils/cn";
 import type { Size } from "@/lib/utils/scales";
 
+/** A value of `size`: the tip's padding and text size together, from `xs` to `3xl`. */
 export type TooltipSize = Size;
 
 /* Long enough to move the pointer from the trigger onto the tip without it closing. */
@@ -42,15 +43,19 @@ const SIZES: Record<TooltipSize, string> = {
 
 /* aria-* passes through to the child, so a Popover or Menu that clones its state onto
    the trigger still reaches the button when a Tooltip sits between them. */
+/** Tooltip's props, plus every `aria-*` attribute, which it passes on to the child. */
 export interface TooltipProps extends AriaAttributes {
-  /** The element it describes. Must be focusable, or the tip is mouse-only. */
+  /** The one element the tip describes, such as a Button. It must take focus, or keyboard users never see the tip. */
   children: ReactElement<OverlayTriggerProps>;
-  /** Passed on to the child alongside its own `onClick`, for an overlay that wraps the tooltip. */
+  /** Runs after the child's own `onClick`. A Popover or Menu wrapped around the Tooltip opens through it. */
   onClick?: MouseEventHandler<HTMLElement>;
-  /** The tip itself — a phrase, never controls. */
+  /** The tip's text: a short phrase, never links or buttons, which the pointer can't reach. */
   content: ReactNode;
+  /** The edge of the child the tip opens from. It flips to the opposite edge when there's no room. */
   side?: AnchorSide;
+  /** Where the tip sits along that edge: lined up with the child's start, center or end. */
   align?: AnchorAlign;
+  /** Sets the tip's padding and text size together. */
   size?: TooltipSize;
   /**
    * Milliseconds of hover before it appears. Keyboard focus shows it at once: a
@@ -58,14 +63,13 @@ export interface TooltipProps extends AriaAttributes {
    */
   delay?: number;
   /**
-   * Names the control instead of describing it, for a control with no text of its
-   * own. Use sparingly — an icon button should carry its own label, and this is for
-   * the case where the tip IS that label.
+   * Makes the tip the child's accessible name, through `aria-labelledby`, instead of its
+   * description. Use it for a control with no text of its own, where the tip is its only name.
    */
   asLabel?: boolean;
   /**
-   * Classes for the anchor the child sits in. It is `inline-flex`, so in a flex row
-   * it hugs the child and a `w-full` child collapses with it — give it `flex-1` or
+   * Classes for the `inline-flex` wrapper around the child, not the tip. In a flex row it
+   * hugs the child, so a `w-full` child collapses with it: give the wrapper `flex-1` or
    * `w-full` there. A grid track already stretches it.
    */
   className?: string;
@@ -74,7 +78,7 @@ export interface TooltipProps extends AriaAttributes {
 /**
  * A short phrase about the control under the pointer or focus. Takes text only: a
  * pointer cannot reach the tip without leaving the control that triggered it, so
- * anything interactive inside would be unreachable. Use `popover` for content with
+ * anything interactive inside would be unreachable. Use `Popover` for content with
  * controls in it.
  *
  * Wired with `aria-describedby`, so a screen reader reads the control's own name and
@@ -157,6 +161,7 @@ export function Tooltip({
     <>
       <span
         ref={anchorRef}
+        /* The wrapper around the child, which takes `className` and the tip is placed against. */
         data-slot="tooltip"
         className={cn("inline-flex", className)}
         onPointerEnter={() => (open ? keepOpen() : show(false))}
@@ -174,6 +179,7 @@ export function Tooltip({
         popover="manual"
         id={tipId}
         role="tooltip"
+        /* The tip, in the top layer. */
         data-slot="tooltip-content"
         /* Hoverable, so the pointer can move onto the tip to read it (WCAG 1.4.13). */
         onPointerEnter={keepOpen}

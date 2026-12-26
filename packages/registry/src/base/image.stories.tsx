@@ -22,33 +22,37 @@ const meta = {
     wrapperClassName: "w-80",
   },
   argTypes: {
-    src: { control: "text" },
+    src: {
+      control: "text",
+      description: "The image's address; an empty string shows the fallback",
+    },
     alt: {
       control: "text",
-      description: 'Required; "" only for pure decoration',
+      description:
+        'What the image shows, kept when the file fails; `""` only for a decorative image',
     },
     aspect: {
       control: "text",
       description:
-        'Preset (auto/square/video/portrait/wide) or a custom "w/h" like "4/3"',
+        'The frame\'s shape: `auto`, `square`, `video`, `portrait`, `wide` or a ratio such as `"4/3"`',
     },
     fit: {
       control: "select",
       options: ["cover", "contain", "fill", "none", "scale-down"],
-      description: "How the image fills the frame",
+      description: "How the picture fills the frame, as CSS `object-fit` does",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Corner rounding",
+      description: "The frame's corners, from `none` to `full`",
     },
     shimmer: {
       control: "boolean",
-      description: "Skeleton shimmer while loading",
+      description: "Shows a shimmer on the frame until the image loads",
     },
     wrapperClassName: {
       control: "text",
-      description: "Dimensions live on the wrapper",
+      description: "Classes for the frame, which sets the size, such as `w-64`",
     },
   },
 } satisfies Meta<typeof Image>;
@@ -107,7 +111,7 @@ export const Aspects: Story = {
   ),
 };
 
-/** Custom ratios — any "w/h" string, type-checked. */
+/** Custom ratios: any `"<width>/<height>"` string, checked by TypeScript. */
 export const CustomAspect: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
@@ -196,7 +200,7 @@ export const CustomFallback: Story = {
    that prop is a variation and belongs above, whatever else it demonstrates.
    ────────────────────────────────────────────────────────────────────────── */
 
-/** A dead URL shows the token-toned frame — never the browser's broken glyph. */
+/** A dead URL shows the fallback frame, never the browser's broken-image icon. */
 export const BrokenImageFallsBack: Story = {
   args: { src: "https://example.invalid/missing.jpg" },
   play: async ({ canvasElement }) => {

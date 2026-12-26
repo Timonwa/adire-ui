@@ -64,31 +64,54 @@ const meta = {
     allowAhead: false,
   },
   argTypes: {
-    steps: { control: false },
+    steps: {
+      control: false,
+      description: "The steps, in order, each with an `id` and a `label`",
+    },
     current: {
       control: "number",
-      description: "The step in progress, counting from zero",
+      description:
+        "The index of the step in progress, counting from zero. `steps.length` marks every step done",
     },
     orientation: {
       control: "inline-radio",
       options: ["horizontal", "vertical"],
+      description:
+        "A row while the stepper is wide enough, or stacked at every width",
     },
     size: {
       control: "select",
       options: [...SIZES],
+      description: "The markers, text and spacing together",
     },
     allowAhead: {
       control: "boolean",
-      description: "Lets a reader jump to steps not yet reached",
+      description:
+        "Makes the steps not yet reached links or buttons too, with `href` or `onStepChange`",
     },
-    label: { control: "text", description: "Names the list or the landmark" },
-    completeLabel: { control: "text" },
+    label: {
+      control: "text",
+      description:
+        "The list's accessible name, or the navigation landmark's when steps are links or buttons",
+    },
+    completeLabel: {
+      control: "text",
+      description: "The word screen readers hear after a finished step's label",
+    },
     onStepChange: {
       control: false,
-      description: "Makes finished steps navigable",
+      description:
+        "Called with a step's index when the reader picks it. It makes finished steps buttons",
     },
-    href: { control: false, description: "Renders links instead of buttons" },
-    linkAs: { control: false },
+    href: {
+      control: false,
+      description:
+        "Returns a step's address, given the step and its index. It makes finished steps links",
+    },
+    linkAs: {
+      control: false,
+      description: "Replaces the router link for every step link",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof Stepper>;
@@ -111,7 +134,7 @@ export const FirstStep: Story = {
   args: { current: 0 },
 };
 
-/** Pass `steps.length` when the flow is finished — every step ticks, none is current. */
+/** Pass `steps.length` when the flow is finished: every step ticks, and none is current. */
 export const AllComplete: Story = {
   args: { current: STEPS.length },
   play: async ({ canvasElement }) => {
@@ -129,7 +152,7 @@ export const Vertical: Story = {
 };
 
 /**
- * With a callback, finished steps become buttons — a way back, not a way forward.
+ * With a callback, finished steps become buttons: a way back, not a way forward.
  * Each is a real button: tabbable, Enter and Space work, and the focus ring is the
  * library's. The current step carries `aria-current` on the control itself, which is
  * what a keyboard user actually lands on.
@@ -184,7 +207,7 @@ export const StepsAheadReachable: Story = {
   },
 };
 
-/** With `href`, steps become real links — point `linkAs` at your router's link. */
+/** With `href`, steps become real links. Point `linkAs` at your router's link. */
 export const RealLinks: Story = {
   args: {
     current: 2,
@@ -198,7 +221,7 @@ export const RealLinks: Story = {
   },
 };
 
-/** The component tracks nothing — it draws the step it is given. */
+/** The component tracks nothing. It draws the step it is given. */
 export const DrivenByState: Story = {
   render: function Render(args) {
     const [current, setCurrent] = useState(0);

@@ -5,7 +5,9 @@ import { createContext, useContext } from "react";
 import { cn } from "@/lib/utils/cn";
 import { FILL_TONES, type Size, type Tone } from "@/lib/utils/scales";
 
+/** A value of `tone`: the dots' color family, such as `primary` or `success`. */
 export type BulletListTone = Tone;
+/** A value of `size`: the text size, the dot size and the space between items together, from `xs` to `3xl`. */
 export type BulletListSize = Size;
 
 /* Dot top-margins are (line-height − dot)/2, pinning the dot to the first line. */
@@ -42,13 +44,15 @@ const BulletListContext = createContext<{
   size: "md",
 });
 
+/** BulletList's props, plus a `<ul>`'s attributes. */
 export interface BulletListProps extends ComponentProps<"ul"> {
-  /** Dot color for the whole list; items can override per line. */
+  /** The dots' color for the whole list. A `BulletListItem` can set its own. */
   tone?: BulletListTone;
+  /** Sets the text size, the dot size and the space between items together. */
   size?: BulletListSize;
 }
 
-/** Themed bulleted list with tone-colored dots — feature lists, benefit rows. */
+/** A bulleted `<ul>` with dots in a tone's color, for feature lists and short points. Put each point in a `BulletListItem`. */
 export function BulletList({
   tone = "primary",
   size = "md",
@@ -59,6 +63,7 @@ export function BulletList({
   return (
     <BulletListContext value={{ tone, size }}>
       <ul
+        /* The list. */
         data-slot="bullet-list"
         /* Safari/VoiceOver drop list semantics when list-style is none. */
         role="list"
@@ -71,11 +76,16 @@ export function BulletList({
   );
 }
 
+/** BulletListItem's props, plus an `<li>`'s attributes. */
 export interface BulletListItemProps extends ComponentProps<"li"> {
-  /** Overrides the list's tone for this line only. */
+  /**
+   * The dot's color for this item only.
+   * @default The list's tone
+   */
   tone?: BulletListTone;
 }
 
+/** One point in a `BulletList`: an `<li>` with a dot before its content, sized by the list. */
 export function BulletListItem({
   tone,
   className,
@@ -86,12 +96,14 @@ export function BulletListItem({
   const sizes = SIZES[list.size];
   return (
     <li
+      /* Each item. */
       data-slot="bullet-list-item"
       className={cn("flex items-start", sizes.item, className)}
       {...props}
     >
       {/* The dot is decoration — the list semantics already announce items. */}
       <span
+        /* The dot before an item's content. */
         data-slot="bullet-list-item-indicator"
         aria-hidden="true"
         className={cn(

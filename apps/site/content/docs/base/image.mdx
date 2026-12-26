@@ -1,4 +1,499 @@
 ---
 title: "Image"
-description: "Coming soon."
+description: "Shows an image in a frame of a fixed shape, with a shimmer while it loads and a fallback in place of the browser's broken-image icon."
 ---
+
+```tsx preview
+import { Image } from "@/ui/base/image";
+import { clothPhoto } from "./cloth-photo";
+
+export default function IndigoCloth() {
+  return (
+    <Image
+      src={clothPhoto}
+      alt="Indigo cloth printed with white circles"
+      wrapperClassName="w-80"
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="image" />
+
+## Usage
+
+Import Image from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { Image } from "@/ui/base/image";
+```
+
+Pass the file as `src`, a description as `alt` and the width as a class in `wrapperClassName`:
+
+```tsx
+<Image
+  src="/cloth/indigo.jpg"
+  alt="Indigo cloth printed with white circles"
+  wrapperClassName="w-80"
+/>
+```
+
+Image renders a `<span>` frame with the picture inside it. The frame sets the size, shape and corners, so size it with `wrapperClassName`. `className` and the `<img>` props, such as `width` and `loading`, go to the picture.
+
+## When to use it
+
+Use Image for a picture with content, such as a photo of a pattern, a product shot or an illustration in an article. For anything else, use one of these:
+
+- **[Avatar](/docs/base/avatar)** shows a person's picture, and their initials when there's no picture.
+- **[PhotoGrid](/docs/components/photo-grid)** lays out a set of photos in rows that fill the width, without cropping them.
+- **[Lightbox](/docs/components/lightbox)** opens one photo full screen, with the rest of the set to move through.
+- **[Gradient](/docs/base/gradient)** paints a decorative backdrop from your theme's colors, with no image file.
+
+## Examples
+
+### Size the image
+
+`wrapperClassName` takes the classes for the frame, which sets the image's size. Give it a width, and the height follows from `aspect`. Here the frame is `w-48`:
+
+```tsx preview
+import { Image } from "@/ui/base/image";
+import { clothPhoto } from "./cloth-photo";
+
+export default function Sized() {
+  return (
+    <Image
+      src={clothPhoto}
+      alt="Indigo cloth printed with white circles"
+      wrapperClassName="w-48"
+    />
+  );
+}
+```
+
+### Choose a shape
+
+`aspect` gives the frame a fixed shape, so the page doesn't move when the file arrives. The presets are `square` (1:1), `video` (16:9), `portrait` (3:4) and `wide` (21:9). The default, `auto`, has no fixed shape: the image sets the height once it loads.
+
+```tsx preview
+import { Image } from "@/ui/base/image";
+import { clothPhoto } from "./cloth-photo";
+
+export default function Aspects() {
+  return (
+    <div className="flex flex-wrap items-start gap-4">
+      <Image
+        src={clothPhoto}
+        alt="Square"
+        aspect="square"
+        wrapperClassName="w-40"
+      />
+      <Image
+        src={clothPhoto}
+        alt="Video"
+        aspect="video"
+        wrapperClassName="w-40"
+      />
+      <Image
+        src={clothPhoto}
+        alt="Portrait"
+        aspect="portrait"
+        wrapperClassName="w-40"
+      />
+      <Image
+        src={clothPhoto}
+        alt="Wide"
+        aspect="wide"
+        wrapperClassName="w-40"
+      />
+    </div>
+  );
+}
+```
+
+### Set your own ratio
+
+`aspect` also takes any ratio as `"<width>/<height>"`, such as `"4/3"` or `"2/1"`. TypeScript checks the format. Image applies a ratio as an inline `aspect-ratio` style.
+
+```tsx preview
+import { Image } from "@/ui/base/image";
+import { clothPhoto } from "./cloth-photo";
+
+export default function CustomRatio() {
+  return (
+    <div className="flex flex-wrap items-start gap-4">
+      <Image
+        src={clothPhoto}
+        alt="Four by three"
+        aspect="4/3"
+        wrapperClassName="w-40"
+      />
+      <Image
+        src={clothPhoto}
+        alt="Two by one"
+        aspect="2/1"
+        wrapperClassName="w-40"
+      />
+    </div>
+  );
+}
+```
+
+### Choose how the picture fills the frame
+
+`fit` sets how the picture fills a frame of another shape, as CSS `object-fit` does. It defaults to `cover`, which fills the frame and crops the edges. `contain` shows the whole picture with space around it, and `fill` stretches it. `none` keeps its natural size, and `scale-down` shrinks it only when it's too big.
+
+```tsx preview
+import { Image } from "@/ui/base/image";
+import { clothPhoto } from "./cloth-photo";
+
+export default function Fits() {
+  return (
+    <div className="flex flex-wrap items-start gap-4">
+      <Image
+        src={clothPhoto}
+        alt="Cover"
+        aspect="square"
+        fit="cover"
+        wrapperClassName="w-32 bg-bg-subtle"
+      />
+      <Image
+        src={clothPhoto}
+        alt="Contain"
+        aspect="square"
+        fit="contain"
+        wrapperClassName="w-32 bg-bg-subtle"
+      />
+      <Image
+        src={clothPhoto}
+        alt="Fill"
+        aspect="square"
+        fit="fill"
+        wrapperClassName="w-32 bg-bg-subtle"
+      />
+      <Image
+        src={clothPhoto}
+        alt="None"
+        aspect="square"
+        fit="none"
+        wrapperClassName="w-32 bg-bg-subtle"
+      />
+      <Image
+        src={clothPhoto}
+        alt="Scale down"
+        aspect="square"
+        fit="scale-down"
+        wrapperClassName="w-32 bg-bg-subtle"
+      />
+    </div>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets the frame's corners, from `none` to `full`, and the frame clips the picture to them. It defaults to `lg`. Every step from `xs` to `3xl` is worked out from the `--radius` your [style](/docs/theming/styles) sets.
+
+```tsx preview
+import { Image } from "@/ui/base/image";
+import { clothPhoto } from "./cloth-photo";
+
+export default function Radii() {
+  return (
+    <div className="flex flex-wrap items-start gap-4">
+      <Image
+        src={clothPhoto}
+        alt="none"
+        aspect="square"
+        radius="none"
+        wrapperClassName="w-20"
+      />
+      <Image
+        src={clothPhoto}
+        alt="xs"
+        aspect="square"
+        radius="xs"
+        wrapperClassName="w-20"
+      />
+      <Image
+        src={clothPhoto}
+        alt="sm"
+        aspect="square"
+        radius="sm"
+        wrapperClassName="w-20"
+      />
+      <Image
+        src={clothPhoto}
+        alt="md"
+        aspect="square"
+        radius="md"
+        wrapperClassName="w-20"
+      />
+      <Image
+        src={clothPhoto}
+        alt="lg"
+        aspect="square"
+        radius="lg"
+        wrapperClassName="w-20"
+      />
+      <Image
+        src={clothPhoto}
+        alt="xl"
+        aspect="square"
+        radius="xl"
+        wrapperClassName="w-20"
+      />
+      <Image
+        src={clothPhoto}
+        alt="2xl"
+        aspect="square"
+        radius="2xl"
+        wrapperClassName="w-20"
+      />
+      <Image
+        src={clothPhoto}
+        alt="3xl"
+        aspect="square"
+        radius="3xl"
+        wrapperClassName="w-20"
+      />
+      <Image
+        src={clothPhoto}
+        alt="full"
+        aspect="square"
+        radius="full"
+        wrapperClassName="w-20"
+      />
+    </div>
+  );
+}
+```
+
+### Show your own fallback
+
+When `src` is empty or the file fails to load, the frame shows a picture icon on a subtle fill. The browser's broken-image icon never shows. `fallback` replaces the icon with your own content, and `fallbackClassName` adds classes to the box it sits in. Without an `aspect`, the frame is only as tall as the fallback's content, so give it one.
+
+```tsx preview
+import { Image } from "@/ui/base/image";
+
+export default function Fallbacks() {
+  return (
+    <div className="flex flex-wrap items-start gap-4">
+      <Image
+        src=""
+        alt="Cover of the indigo pattern book"
+        aspect="4/3"
+        wrapperClassName="w-48"
+      />
+      <Image
+        src=""
+        alt="Cover of the indigo pattern book"
+        aspect="4/3"
+        wrapperClassName="w-48"
+        fallback="No cover yet"
+        fallbackClassName="bg-accent-soft text-accent-text font-semibold"
+      />
+    </div>
+  );
+}
+```
+
+`shimmer`, on by default, shows a shimmer on the frame until the file loads. Set `shimmer={false}` for an image that sits on a fill of its own.
+
+### Load the main image first
+
+Image sets `loading="lazy"`, so the browser fetches the file only when it nears the screen. For the one large image at the top of a page, set `loading="eager"`, so it isn't held back:
+
+```tsx preview
+import { Image } from "@/ui/base/image";
+import { clothPhoto } from "./cloth-photo";
+
+export default function Eager() {
+  return (
+    <Image
+      src={clothPhoto}
+      alt="Indigo cloth printed with white circles"
+      aspect="wide"
+      loading="eager"
+      wrapperClassName="w-full"
+    />
+  );
+}
+```
+
+### Render through your image component
+
+`ImageProvider` sets the component that renders the picture in every Image and [Avatar](/docs/base/avatar) inside it. Pass your framework's image component or a wrapper of your own. Put it once near the root of your app. The component receives an `<img>`'s props: `src`, `alt`, `width`, `height`, `loading`, `className`, `onLoad` and `onError`. `as` swaps the component for one Image.
+
+```tsx preview
+import type { ComponentProps } from "react";
+import { Image, ImageProvider } from "@/ui/base/image";
+import { clothPhoto } from "./cloth-photo";
+
+// Stands in for your framework's image component, or a wrapper of your own.
+function AppImage(props: ComponentProps<"img">) {
+  return <img {...props} draggable={false} />;
+}
+
+export default function WithProvider() {
+  return (
+    <ImageProvider component={AppImage}>
+      <Image
+        src={clothPhoto}
+        alt="Indigo cloth printed with white circles"
+        aspect="video"
+        wrapperClassName="w-80"
+      />
+    </ImageProvider>
+  );
+}
+```
+
+Some image components need props an `<img>` doesn't have, such as fixed dimensions or a fill mode. Write a wrapper in your app that supplies them. [Use your image component](/docs/guides/images) covers the setup.
+
+### Follow the provider in your own component
+
+`useImageComponent` returns the component the nearest `ImageProvider` set, or `"img"` outside one. Use it in your own component so its pictures render the same way as Image's:
+
+```tsx preview
+import { useImageComponent } from "@/ui/base/image";
+import { clothPhoto } from "./cloth-photo";
+
+function Thumbnail({ src, alt }: { src: string; alt: string }) {
+  const ImageComponent = useImageComponent();
+  return (
+    <ImageComponent
+      src={src}
+      alt={alt}
+      className="size-16 rounded-md object-cover"
+    />
+  );
+}
+
+export default function OwnComponent() {
+  return <Thumbnail src={clothPhoto} alt="Indigo cloth swatch" />;
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, a frame narrower than its row starts at the right edge. Nothing inside the frame mirrors: the picture shows as it is, and `fit` and `aspect` work the same. This example uses an Arabic `alt` and caption ("Indigo cloth"), with `lang="ar"` so screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Image } from "@/ui/base/image";
+import { clothPhoto } from "./cloth-photo";
+
+export default function RightToLeft() {
+  return (
+    <figure dir="rtl" lang="ar" className="w-full">
+      <Image
+        src={clothPhoto}
+        alt="قماش نيلي بنقش دوائر بيضاء"
+        aspect="video"
+        wrapperClassName="w-64"
+      />
+      <figcaption className="mt-2 text-sm">قماش نيلي</figcaption>
+    </figure>
+  );
+}
+
+export function English() {
+  return (
+    <figure className="w-full">
+      <Image
+        src={clothPhoto}
+        alt="Indigo cloth printed with white circles"
+        aspect="video"
+        wrapperClassName="w-64"
+      />
+      <figcaption className="mt-2 text-sm">Indigo cloth</figcaption>
+    </figure>
+  );
+}
+```
+
+## Accessibility
+
+Image handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- `alt` is required, so TypeScript rejects an Image without one.
+- When the file fails or `src` is empty, the fallback keeps the name: it renders `role="img"` with `alt` as its `aria-label`, so a screen reader still hears what the image shows.
+- With `alt=""`, the fallback is hidden from screen readers too, so a decorative image stays silent in every state.
+- A custom `fallback` sits inside that named element, so screen readers read `alt` as its name.
+- The default fallback's picture icon is hidden from screen readers.
+
+Your part:
+
+- Write an `alt` that says what the image shows, such as "Indigo cloth printed with white circles", not "image" or the file name.
+- Pass `alt=""` only for an image that adds nothing to the text around it.
+- When text beside the image already describes it, such as a caption, keep `alt` short so a screen reader doesn't repeat it.
+
+Image takes no keyboard input, so it has no keys of its own. Wrap it in a link or a button when the reader should open or act on it.
+
+## Styling
+
+`className` adds your classes to the picture itself, after Image's own, merged with [`cn`](/docs/utilities/cn). Here `object-top` keeps the top of the picture in view when `fit` crops it:
+
+```tsx
+<Image
+  src="/cloth/indigo.jpg"
+  alt="Indigo cloth printed with white circles"
+  aspect="wide"
+  className="object-top"
+/>
+```
+
+To change every image, target its slots in your `overrides.css`; [Slots](#slots) lists them, and the picture itself carries `data-slot="image"`. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example:
+
+```css
+[data-slot="image-frame"] {
+  border: 1px solid var(--border);
+}
+```
+
+Image is your own file in `ui/base/image.tsx`, so you can also edit it directly. To change Image for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="image" />
+
+### Slots
+
+<SlotsTable item="image" />
+
+### Tokens
+
+Image reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token           | Used for                                              |
+| --------------- | ----------------------------------------------------- |
+| `--bg-subtle`   | The fallback's fill, and the shimmer's base color     |
+| `--accent-soft` | The light band that moves across the shimmer          |
+| `--muted`       | The text color of a custom `fallback`                 |
+| `--subtle`      | The default fallback's picture icon                   |
+| `--radius`      | The corners at every `radius` step from `xs` to `3xl` |
+
+### Types and exports
+
+<TypesAndExports item="image" />
+
+## Related
+
+<Cards>
+  <Card title="Use your image component" href="/docs/guides/images">
+    Set your framework's image component once, so every Image and Avatar renders
+    through it.
+  </Card>
+  <Card title="Avatar" href="/docs/base/avatar">
+    A person's picture, with their initials when there's no picture.
+  </Card>
+  <Card title="PhotoGrid" href="/docs/components/photo-grid">
+    A set of photos in rows that fill the width, without cropping.
+  </Card>
+  <Card title="Skeleton" href="/docs/base/skeleton">
+    Placeholders in the shape of content that's still loading.
+  </Card>
+</Cards>

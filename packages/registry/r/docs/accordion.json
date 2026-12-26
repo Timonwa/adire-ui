@@ -3,119 +3,33 @@
   "components": [
     {
       "name": "AccordionItem",
-      "description": "One disclosure panel, built on `<details>`/`<summary>`. The element gives us keyboard operation, focus, and the expanded/collapsed announcement for free — an ARIA reimplementation would be more code and worse.",
+      "description": "One panel that opens and closes, built on `<details>` and `<summary>`, so the browser gives it its keyboard support, focus and expanded state. Use it in place of `Accordion` when a panel needs its own markup.",
       "props": [
         {
           "name": "title",
           "type": "ReactNode",
           "required": true,
-          "description": "The always-visible heading text."
+          "description": "The panel's title, shown whether the panel is open or closed."
         },
         {
           "name": "headingLevel",
           "type": "AccordionHeadingLevel",
           "required": false,
           "default": "3",
-          "description": "Rendered inside the summary's heading, so screen readers can jump to it."
+          "description": "The level of the title's heading, which sits inside the `<summary>` so screen readers list it with the page's headings. Match it to your page outline."
         },
         {
           "name": "defaultOpen",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Open on first render — uncontrolled, like the native attribute."
+          "description": "Opens the panel on first render. After that the browser keeps the open state, as with the native `open` attribute."
         },
         {
           "name": "name",
           "type": "string",
           "required": false,
-          "description": "Shared name that makes a group mutually exclusive: opening one closes the\nothers, natively. Browsers without support just allow several open at once."
-        },
-        {
-          "name": "variant",
-          "type": "AccordionVariant",
-          "values": [
-            "solid",
-            "soft",
-            "outline"
-          ],
-          "required": false,
-          "default": "\"soft\""
-        },
-        {
-          "name": "tone",
-          "type": "AccordionTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"primary\""
-        },
-        {
-          "name": "size",
-          "type": "AccordionSize",
-          "values": [
-            "xs",
-            "sm",
-            "md",
-            "lg",
-            "xl",
-            "2xl",
-            "3xl"
-          ],
-          "required": false,
-          "default": "\"md\""
-        },
-        {
-          "name": "radius",
-          "type": "AccordionRadius",
-          "values": [
-            "xs",
-            "sm",
-            "md",
-            "lg",
-            "xl",
-            "2xl",
-            "3xl",
-            "none",
-            "full"
-          ],
-          "required": false,
-          "default": "\"lg\""
-        }
-      ],
-      "passesThrough": [
-        "details"
-      ]
-    },
-    {
-      "name": "Accordion",
-      "description": "Data-driven accordion — pass `items` and the axes apply to every panel. Compose `AccordionItem` by hand instead when a panel needs its own markup. No context and no client boundary: an FAQ stays a server component.",
-      "props": [
-        {
-          "name": "items",
-          "type": "AccordionEntry[]",
-          "required": true,
-          "description": "Panels, in display order"
-        },
-        {
-          "name": "headingLevel",
-          "type": "AccordionHeadingLevel",
-          "required": false,
-          "default": "3",
-          "description": "Heading rank inside each summary — match the page outline"
-        },
-        {
-          "name": "exclusive",
-          "type": "string",
-          "required": false,
-          "description": "Group name that limits the accordion to one open panel"
+          "description": "Groups the panels that share it, so opening one closes the others, through the\n`<details>` `name` attribute. A browser without support lets several stay open."
         },
         {
           "name": "variant",
@@ -127,7 +41,7 @@
           ],
           "required": false,
           "default": "\"soft\"",
-          "description": "How each panel is painted"
+          "description": "How the panel is painted: `solid` fills it, `soft` tints it and `outline` draws its border."
         },
         {
           "name": "tone",
@@ -143,7 +57,7 @@
           ],
           "required": false,
           "default": "\"primary\"",
-          "description": "Which color family it speaks"
+          "description": "The color family of the panel and its title."
         },
         {
           "name": "size",
@@ -159,7 +73,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Padding and text size"
+          "description": "Sets the padding and text size of the title and the content together."
         },
         {
           "name": "radius",
@@ -177,7 +91,97 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "Corner rounding"
+          "description": "The corners of the panel."
+        }
+      ],
+      "passesThrough": [
+        "details"
+      ]
+    },
+    {
+      "name": "Accordion",
+      "description": "A stack of panels that open and close, built from `items`. It uses no context and no client JavaScript, so a server component can render it.",
+      "props": [
+        {
+          "name": "items",
+          "type": "AccordionEntry[]",
+          "required": true,
+          "description": "The panels, in the order they show, each with an `id`, a `title` and its `content`"
+        },
+        {
+          "name": "headingLevel",
+          "type": "AccordionHeadingLevel",
+          "required": false,
+          "default": "3",
+          "description": "The level of each title's heading. Match it to your page outline"
+        },
+        {
+          "name": "exclusive",
+          "type": "string",
+          "required": false,
+          "description": "A name that lets only one panel open at a time. Make it unique on the page"
+        },
+        {
+          "name": "variant",
+          "type": "AccordionVariant",
+          "values": [
+            "solid",
+            "soft",
+            "outline"
+          ],
+          "required": false,
+          "default": "\"soft\"",
+          "description": "How each panel is painted: `solid` fills it, `soft` tints it and `outline` draws its border"
+        },
+        {
+          "name": "tone",
+          "type": "AccordionTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "The color family of each panel and its title"
+        },
+        {
+          "name": "size",
+          "type": "AccordionSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The padding and text size of each title and its content"
+        },
+        {
+          "name": "radius",
+          "type": "AccordionRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"lg\"",
+          "description": "The corners of each panel, from `none` to `full`"
         }
       ],
       "passesThrough": [
@@ -201,13 +205,13 @@
     {
       "name": "Exclusive",
       "kind": "example",
-      "description": "One panel at a time — the browser closes the previous one, with no JavaScript.",
+      "description": "One panel at a time: the browser closes the open one when another opens, with no JavaScript.",
       "code": "{\n  args: { exclusive: \"faq\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const first = panelOf(canvas, \"How does installing work?\");\n    const second = panelOf(canvas, \"Can I edit the files?\");\n    await userEvent.click(summaryOf(canvas, \"How does installing work?\"));\n    await expect(first).toHaveAttribute(\"open\");\n    await userEvent.click(summaryOf(canvas, \"Can I edit the files?\"));\n    await expect(second).toHaveAttribute(\"open\");\n    await expect(first).not.toHaveAttribute(\"open\");\n  },\n}"
     },
     {
       "name": "DefaultOpen",
       "kind": "example",
-      "description": "One panel open on arrival — for the answer most readers came for.",
+      "description": "One panel open on arrival, for the answer most readers came for.",
       "code": "{\n  args: {\n    items: ITEMS.map((item, index) => ({ ...item, defaultOpen: index === 0 })),\n  },\n}"
     },
     {
@@ -237,7 +241,7 @@
     {
       "name": "KeyboardFocus",
       "kind": "behavior",
-      "description": "Reachable by keyboard with no tabindex of our own — `<summary>` is already in the tab order, and Enter/Space activation is the element's native behavior. That last part can't be asserted here: synthetic key events are untrusted, and browsers only run native activation for trusted ones. Default covers the equivalent toggle via click."
+      "description": "Reachable by keyboard with no tabindex of our own: `<summary>` is already in the tab order, and Enter/Space activation is the element's native behavior. That last part can't be asserted here: synthetic key events are untrusted, and browsers only run native activation for trusted ones. Default covers the equivalent toggle via click."
     },
     {
       "name": "RightToLeft",

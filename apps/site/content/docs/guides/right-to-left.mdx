@@ -1,4 +1,73 @@
 ---
-title: "Right-to-left layouts"
-description: "Coming soon."
+title: "Lay out your app right to left"
+description: "Set the direction once for Arabic, Hebrew or another right-to-left language, and Adire's components mirror their layout, icons and arrow keys to match."
 ---
+
+Adire's components read the direction of the page they're on. An app in Arabic, Hebrew, Persian or Urdu sets the direction once, and every component follows it.
+
+## Set the direction
+
+Put `dir="rtl"` on `<html>`, with `lang` set to the page's language, so screen readers pronounce it correctly:
+
+```html
+<html lang="ar" dir="rtl"></html>
+```
+
+Set them wherever your app renders `<html>`, such as a root layout or an `index.html` file. An app with several languages sets both from the reader's language on each request.
+
+A section in the other direction, such as an Arabic quote on an English page, takes `dir` and `lang` on its own wrapper. Components inside follow the nearest `dir`:
+
+```tsx
+<section dir="rtl" lang="ar">
+  <Breadcrumbs items={crumbs} />
+</section>
+```
+
+## What mirrors
+
+Adire lays components out with start and end instead of left and right, so the same classes work in both directions. In a right-to-left layout:
+
+- **Layout runs from the right.** A label's icon sits at the right, and a field's `start` content at its right edge. A row of avatars or buttons starts at the right, and a [Drawer](/docs/components/drawer) with `edge="start"` comes in from the right.
+- **Panels open toward the reading direction.** `side="start"` and `side="end"` on [Popover](/docs/components/popover), [Menu](/docs/components/menu) and [Tooltip](/docs/components/tooltip) swap sides. `align="start"` lines a panel up with its trigger's right edge.
+- **Icons that point sideways flip.** [Breadcrumbs](/docs/components/breadcrumbs)' separators, [Pagination](/docs/components/pagination)'s chevrons and [ExternalLink](/docs/base/external-link)'s arrow point the other way.
+- **Controls move toward the reading direction.** [Switch](/docs/base/switch) and [DualToggle](/docs/base/dual-toggle) slide their thumb to the left when on. A [ProgressBar](/docs/base/progress-bar) with no value sweeps from right to left, and [Slider](/docs/components/slider) and [RangeSlider](/docs/components/range-slider) fill from the right.
+- **Arrow keys follow the reading order.** In [Tabs](/docs/components/tabs) and [RangeSlider](/docs/components/range-slider), Right moves back and Left moves forward. Up and Down never swap. Controls built on native inputs, such as Slider and the radios in SegmentedControl, keep the browser's own arrow keys.
+
+Each component's page ends with a right-to-left example showing what it changes.
+
+## What stays the same
+
+Some things keep their direction in both layouts, because their meaning doesn't depend on reading order:
+
+- **Icons that point up or down,** such as [Accordion](/docs/components/accordion)'s chevron, which rotates from down to up.
+- **A [Gradient](/docs/base/gradient)'s `direction`**, such as `to bottom right`, which is physical. Don't use a gradient's direction to carry meaning.
+- **Numbers and Latin text** inside right-to-left text, which the browser lays out left to right within the line.
+- **Photos and avatars.** Nothing inside an image is flipped.
+
+## Translate the text
+
+Every component's own words, such as button names and empty states, default to English. In a right-to-left app, pass them in your language. [Change default text](/docs/guides/default-text) lists the props, and covers setting them once for your whole app.
+
+## What stays with you
+
+Adire's components handle their own layout. Your code handles the rest:
+
+- **Use logical classes in your own markup:** `ms-4` and `me-4` instead of `ml-4` and `mr-4`, and `ps-` and `pe-` for padding. Use `start-0` and `end-0` for position and `text-start` for alignment. Tailwind's `rtl:` and `ltr:` variants cover anything else.
+- **Flip your own sideways icons** with `rtl:-scale-x-100`, such as a back arrow:
+
+  ```tsx
+  <ArrowLeft aria-hidden className="rtl:-scale-x-100" />
+  ```
+
+- **Wrap text from your readers in `<bdi>`,** such as a name inside a sentence. A name in the other direction then doesn't reorder the words around it.
+- **Format numbers, dates and currency** for the reader's locale. [Change default text](/docs/guides/default-text#format-numbers-for-your-locale) covers the components that take a formatter.
+
+## Check your layout
+
+Set `dir="rtl"` on `<html>` in your browser's developer tools and step through each page. Look for icons that point the wrong way, spacing on the wrong side and text aligned to the wrong edge in your own markup. Then press <kbd>Tab</kbd> through the page: focus should move from right to left along each row.
+
+## Next steps
+
+- [Change default text](/docs/guides/default-text) covers translating every label a component shows or announces.
+- [Accessibility](/docs/guides/accessibility) covers what every component handles for screen readers and the keyboard.
+- [Tabs](/docs/components/tabs) shows the arrow keys swapping in its right-to-left example.

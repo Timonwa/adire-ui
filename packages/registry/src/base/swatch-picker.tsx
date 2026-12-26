@@ -12,6 +12,7 @@ import {
   type SwatchToken,
 } from "@/lib/utils/scales";
 
+/** A value of `size`: the swatch's diameter, from `xs` to `3xl`. */
 export type SwatchSize = Size;
 
 /* The palette is a scale, not this component's own: an app storing a pick needs
@@ -31,27 +32,29 @@ const SIZES: Record<SwatchSize, string> = {
   "3xl": "size-12",
 };
 
+/** SwatchPicker's props. Every other `<div>` prop passes through to the group. */
 export interface SwatchPickerProps extends Omit<
   ComponentProps<"div">,
   "onChange"
 > {
-  /** Group name for assistive tech ("Label color"). */
+  /** Names the group for screen readers, such as "Pattern color". It isn't shown. */
   label: string;
-  /** The selected swatch's key ("teal"); "" when none. */
+  /** The chosen swatch's key, such as `"teal"`, or `""` for none. SwatchPicker keeps no state of its own, so pass back what `onValueChange` reports. */
   value?: SwatchKey | "";
-  /** Picked key, or "" when the selected swatch is toggled off. */
+  /** Called with the key of the swatch the reader picks, or `""` when they press the chosen swatch again to clear it. */
   onValueChange: (value: SwatchKey | "") => void;
+  /** Sets each swatch's diameter. The hit area stays at least 24px at every size. */
   size?: SwatchSize;
-  /** Override a swatch's accessible name (e.g. localized hue names). */
+  /** Returns a swatch's accessible name from its English hue name, such as "Teal". Use it to translate the names or say what each color means in your app. */
   getSwatchLabel?: (label: string) => string;
-  /** Submits the selected key with a form, under this name, through a hidden input. */
+  /** Submits the chosen key with a form under this name, through a hidden input. */
   name?: string;
 }
 
 /**
- * A row of color swatches picking one decorative tint. Values are keys, which
- * read plainly in a database and survive a re-theme — paint a stored one with
- * `SWATCH_TOKENS[key]`. Clicking the selected swatch again clears it.
+ * A row of color swatches for picking one decorative color, such as a label's color. It
+ * reports a key, which reads plainly in a database and survives a change of theme; paint a
+ * stored key with `SWATCH_TOKENS[key]`. Pressing the chosen swatch again clears it.
  */
 export function SwatchPicker({
   label,
@@ -65,6 +68,7 @@ export function SwatchPicker({
 }: SwatchPickerProps) {
   return (
     <div
+      /* The group holding every swatch. */
       data-slot="swatch-picker"
       role="group"
       aria-label={label}
@@ -76,6 +80,7 @@ export function SwatchPicker({
         const selected = value === swatch.key;
         return (
           <button
+            /* Each swatch, a toggle button painted with its color. */
             data-slot="swatch-picker-item"
             key={swatch.key}
             type="button"

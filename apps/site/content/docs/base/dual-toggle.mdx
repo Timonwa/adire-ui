@@ -1,4 +1,339 @@
 ---
 title: "DualToggle"
-description: "Coming soon."
+description: "Chooses between two named values, such as Retail and Wholesale, with a switch-style track between their labels and native radios underneath."
 ---
+
+```tsx preview
+import { useState } from "react";
+import { DualToggle } from "@/ui/base/dual-toggle";
+
+export default function PriceList() {
+  const [price, setPrice] = useState("retail");
+  return (
+    <DualToggle
+      label="Price"
+      options={[
+        { value: "retail", label: "Retail" },
+        { value: "wholesale", label: "Wholesale" },
+      ]}
+      value={price}
+      onValueChange={setPrice}
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="dual-toggle" />
+
+## Usage
+
+Import DualToggle from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { DualToggle } from "@/ui/base/dual-toggle";
+```
+
+Pass the two `options`, a `label` that names the choice, the chosen `value` and an `onValueChange` that stores the new one:
+
+```tsx
+<DualToggle
+  label="Price"
+  options={[
+    { value: "retail", label: "Retail" },
+    { value: "wholesale", label: "Wholesale" },
+  ]}
+  value={price}
+  onValueChange={setPrice}
+/>
+```
+
+DualToggle keeps no state of its own. It shows the option whose `value` you pass, or the first option when `value` is unset, and reports a choice through `onValueChange`. Store that value and pass it back as `value`, or the toggle doesn't move.
+
+## When to use it
+
+Use DualToggle to choose between exactly two values that both have names, such as two price lists or two delivery methods. For anything else, use one of these:
+
+- **[Switch](/docs/base/switch)** turns one setting on or off, with one label.
+- **[SegmentedControl](/docs/components/segmented-control)** chooses one of a few options, each shown as its own segment.
+- **[Radio](/docs/base/radio)** lists two or more options under a visible question, each with its own label and an optional description.
+
+## Examples
+
+### Show what the choice changes
+
+`value` is the chosen option's `value`, so the rest of the page can read the same state. Here the price follows the chosen list:
+
+```tsx preview
+import { useState } from "react";
+import { DualToggle } from "@/ui/base/dual-toggle";
+
+export default function PatternPrice() {
+  const [price, setPrice] = useState("retail");
+  return (
+    <div className="grid gap-3">
+      <DualToggle
+        label="Price"
+        options={[
+          { value: "retail", label: "Retail" },
+          { value: "wholesale", label: "Wholesale" },
+        ]}
+        value={price}
+        onValueChange={setPrice}
+      />
+      <p className="text-sm">
+        Indigo wrapper:{" "}
+        {price === "retail" ? "₦18,000" : "₦12,500 each, from 10"}
+      </p>
+    </div>
+  );
+}
+```
+
+### Choose a tone
+
+`tone` sets the color the track fills with when the second option is chosen, from `primary`, the default, to `info`. With the first option chosen, the track stays gray in every tone. The `warning` tone fills with its darker text color, so the thumb still stands out against it.
+
+```tsx preview
+import { useState } from "react";
+import { DualToggle, type DualToggleTone } from "@/ui/base/dual-toggle";
+
+function PriceToggle({ tone }: { tone: DualToggleTone }) {
+  const [price, setPrice] = useState("wholesale");
+  return (
+    <div className="flex items-center gap-4">
+      <span className="w-20 text-sm text-muted">{tone}</span>
+      <DualToggle
+        label={`Price, ${tone}`}
+        tone={tone}
+        options={[
+          { value: "retail", label: "Retail" },
+          { value: "wholesale", label: "Wholesale" },
+        ]}
+        value={price}
+        onValueChange={setPrice}
+      />
+    </div>
+  );
+}
+
+export default function Tones() {
+  return (
+    <div className="grid gap-3">
+      <PriceToggle tone="primary" />
+      <PriceToggle tone="secondary" />
+      <PriceToggle tone="neutral" />
+      <PriceToggle tone="success" />
+      <PriceToggle tone="warning" />
+      <PriceToggle tone="danger" />
+      <PriceToggle tone="info" />
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the track, thumb and option labels together, from `xs` to `3xl`. It defaults to `md`.
+
+```tsx preview
+import { useState } from "react";
+import { DualToggle, type DualToggleSize } from "@/ui/base/dual-toggle";
+
+function PriceToggle({ size }: { size: DualToggleSize }) {
+  const [price, setPrice] = useState("retail");
+  return (
+    <DualToggle
+      label={`Price, ${size}`}
+      size={size}
+      options={[
+        { value: "retail", label: "Retail" },
+        { value: "wholesale", label: "Wholesale" },
+      ]}
+      value={price}
+      onValueChange={setPrice}
+    />
+  );
+}
+
+export default function Sizes() {
+  return (
+    <div className="grid justify-items-start gap-3">
+      <PriceToggle size="xs" />
+      <PriceToggle size="sm" />
+      <PriceToggle size="md" />
+      <PriceToggle size="lg" />
+      <PriceToggle size="xl" />
+      <PriceToggle size="2xl" />
+      <PriceToggle size="3xl" />
+    </div>
+  );
+}
+```
+
+### Submit the choice with a form
+
+`name` sets the radios' shared name, so a form submits the chosen option's `value` under it. Without `name`, the radios share an id from `useId`, and the form submits the value under that id.
+
+```tsx preview
+import { useState } from "react";
+import { DualToggle } from "@/ui/base/dual-toggle";
+
+export default function DeliveryForm() {
+  const [delivery, setDelivery] = useState("pickup");
+  return (
+    <form>
+      <DualToggle
+        name="delivery"
+        label="Delivery"
+        options={[
+          { value: "pickup", label: "Pick up at the market" },
+          { value: "courier", label: "Courier" },
+        ]}
+        value={delivery}
+        onValueChange={setDelivery}
+      />
+    </form>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the first option sits at the right and the second at the left. The thumb sits at the right while the first option is chosen, and slides left for the second. This example uses Arabic labels ("Retail" and "Wholesale", in a group named "Price"), with `lang="ar"` so screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { useState } from "react";
+import { DualToggle } from "@/ui/base/dual-toggle";
+
+export default function RightToLeft() {
+  const [price, setPrice] = useState("retail");
+  return (
+    <div dir="rtl" lang="ar">
+      <DualToggle
+        label="السعر"
+        options={[
+          { value: "retail", label: "التجزئة" },
+          { value: "wholesale", label: "الجملة" },
+        ]}
+        value={price}
+        onValueChange={setPrice}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  const [price, setPrice] = useState("retail");
+  return (
+    <div>
+      <DualToggle
+        label="Price"
+        options={[
+          { value: "retail", label: "Retail" },
+          { value: "wholesale", label: "Wholesale" },
+        ]}
+        value={price}
+        onValueChange={setPrice}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+DualToggle handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a `role="radiogroup"` named by `label`, with two native radios inside. Screen readers announce a group of two options and which one is chosen, not a switch that's on or off.
+- Each option's text is a `<label>` for its radio, so clicking it chooses that option. Clicking the track chooses the other one.
+- The track and thumb are hidden from screen readers and can't take focus, so the radios are the only controls.
+- The thumb's side shows which option is chosen, so the choice never rests on color alone. The thumb stands out from the gray track and every tone's fill by at least 3:1.
+- In forced colors mode, the track takes an outline and the thumb a system color, so the thumb's side still shows the choice.
+- `disabled` disables both radios. Screen readers still read which option is chosen.
+- The focus ring is a 2px outline in your theme's `--border-focus`, drawn around the focused option's label on keyboard focus.
+
+Your part:
+
+- Write a `label` that names the choice, such as "Price". It isn't shown, so place the toggle beside a heading or text that says what it chooses.
+- Store the value `onValueChange` reports and pass it back as `value`.
+
+### Keyboard
+
+These keys come from the browser's radios:
+
+| Key            | What it does                                                      |
+| -------------- | ----------------------------------------------------------------- |
+| <kbd>Tab</kbd> | Moves focus to the chosen option. A `disabled` toggle is skipped. |
+| Arrow keys     | Choose the other option and move focus to it.                     |
+
+## Styling
+
+`className` adds your classes to the group holding both options and the track, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Every other `<div>` prop, `ref` included, goes on the group too. Here `gap-4` adds space between the labels and the track:
+
+```tsx
+<DualToggle
+  className="gap-4"
+  label="Price"
+  options={options}
+  value={price}
+  onValueChange={setPrice}
+/>
+```
+
+To change every DualToggle, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to space out the letters of each option:
+
+```css
+[data-slot="dual-toggle-label"] {
+  letter-spacing: 0.02em;
+}
+```
+
+DualToggle is your own file in `ui/base/dual-toggle.tsx`, so you can also edit it directly. To change DualToggle for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="dual-toggle" />
+
+### Slots
+
+<SlotsTable item="dual-toggle" />
+
+### Tokens
+
+DualToggle reads these tokens from your [theme](/docs/theming/themes). The filled track shows the `primary` tone; the other tones read their own roles, such as `--danger`, and `warning` reads `--warning-text`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                                   | Used for                                                |
+| ------------------------------------------------------- | ------------------------------------------------------- |
+| `--border-strong`                                       | The track while the first option is chosen              |
+| `--accent`                                              | The track while the second option is chosen             |
+| `--surface-raised`                                      | The thumb                                               |
+| `--elevation-1`                                         | The shadow under the thumb                              |
+| `--nav-item`                                            | The label of the option that isn't chosen               |
+| `--nav-item-hover`                                      | The label of the chosen option                          |
+| `--border-focus`                                        | The focus ring                                          |
+| `--radius`                                              | The corners of the focus ring around a label            |
+| `--type-root`, `--type-ratio`                           | The labels' text size at each `size`                    |
+| `--density`                                             | The track and thumb sizes, and the gap beside the track |
+| `--duration-base`, `--duration-fast`, `--ease-out-expo` | The thumb's slide and the changes of color              |
+
+### Types and exports
+
+<TypesAndExports item="dual-toggle" />
+
+## Related
+
+<Cards>
+  <Card title="Switch" href="/docs/base/switch">
+    Turns one setting on or off, with a track and thumb like DualToggle's.
+  </Card>
+  <Card title="SegmentedControl" href="/docs/components/segmented-control">
+    Chooses one of a few options, each shown as its own segment.
+  </Card>
+  <Card title="Build forms" href="/docs/guides/forms">
+    Fields, labels, errors and a submit button together in one form.
+  </Card>
+</Cards>

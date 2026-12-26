@@ -89,7 +89,7 @@ To add a component:
 
 1. Write the file in kebab-case, such as `packages/registry/src/components/search-input.tsx`. Put `data-slot="search-input"` on the root and `search-input-<part>` on each part, on the element that takes its `className`.
 2. Write its story beside it, as `search-input.stories.tsx`. [Write the stories](#write-the-stories) has the rules.
-3. Add two items to `packages/registry/registry.json`: `search-input` for the component and `search-input-story` for the story. Copy an existing pair, and list in `registryDependencies` each `@adire/…` item the component imports and nothing else.
+3. Add the component's item to `packages/registry/registry.json`, copying an existing one: its `name`, `type`, `title`, `description` and `files`. Leave out `registryDependencies` and the `-story` item: `pnpm build` writes both from the files.
 4. If the component has logic worth testing on its own, add a `.test.ts` beside it.
 5. Run `pnpm build`, then `pnpm verify`.
 6. Update `docs/` if the change affects something a user sets up or relies on.

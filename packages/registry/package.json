@@ -5,7 +5,7 @@
   "description": "Adire UI — a themeable component registry for React and Tailwind CSS; components install into your app as source you own.",
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-themes.mjs && node scripts/build-tokens.mjs && node scripts/build-token-types.mjs && node scripts/build-theme-variables.mjs && node ../cli/dist/index.js build && node ../cli/dist/index.js build firebase/registry.json --output r/firebase && node scripts/build-docs.mjs && node scripts/build-storybook-index.mjs",
+    "build": "node scripts/sync-manifest.mjs && node scripts/build-themes.mjs && node scripts/build-tokens.mjs && node scripts/build-token-types.mjs && node scripts/build-theme-variables.mjs && node ../cli/dist/index.js build && node ../cli/dist/index.js build firebase/registry.json --output r/firebase && node scripts/build-docs.mjs && node scripts/build-storybook-index.mjs",
     "typecheck": "tsc --noEmit",
     "check:css": "bash scripts/check-css.sh",
     "check:theme": "node ../cli/dist/index.js check theme src/css/themes/*.css",

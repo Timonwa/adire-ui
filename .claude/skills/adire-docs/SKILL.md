@@ -38,7 +38,7 @@ Adire's docs follow the Google developer documentation style guide. This skill a
 
 Use one term per concept, defined once and then used exactly. A synonym reads as a second concept. These are Adire's:
 
-- **Tiers:** base, component, block and template, each built from the one before it.
+- **Tiers:** base, components, blocks and templates, each built from the one before it. Name a tier by its bare name: "base", never "base components", and later "blocks" and "templates", never "block components". Everything Adire ships is a component: "a component in base", "the components tier". Say "item" only for a registry entry.
   - **Base:** renders one element, such as a button or an input, in `packages/registry/src/base/`.
   - **Component:** built from base, such as a dialog or a data table, in `packages/registry/src/components/`.
   - **Block:** a page section built from components.
@@ -84,7 +84,7 @@ Most of these are padding whoever wrote them. Read each sentence as if you were 
 - **No directional words.** Name the section, table or example, not "above" or "below", and never rely on color or position alone.
 - **Links make sense on their own:** "[Connect your router](/docs/guides/connect-your-router)", never "click here".
 - **No images of text, code or terminal output.** Use text. Every meaningful image has alt text.
-- **No dead ends.** A guide ends with Next steps: a short list of links, each saying what the reader finds there. A component page ends with Related cards. No summary and no congratulations.
+- **No dead ends.** A guide ends with Next steps: a short list of links, each saying what the reader finds there. A component page ends with Related cards. Related or Next steps is always the last section on a page; nothing, a reference section included, goes after it. No summary and no congratulations.
 
 ## Write code samples
 
@@ -105,21 +105,25 @@ Readers copy a sample before they read the paragraph that introduces it, so it h
 
 ## Write a component page
 
-Research before writing: the component file, its stories and play tests, its `registry.json` entry, the components and helpers it imports, and the scales and tokens it reads. Take every fact from them, never from another docs page. Existing pages may be placeholders, so never copy one's shape or facts.
+Research before writing: the component file, its stories and play tests, its `registry.json` entry, the components and helpers it imports, and the scales and tokens it reads. Take every fact from them, never from another docs page.
+
+Then review the text the page pulls from the code, because it's part of the page. The props table shows each prop's doc comment and default, Types and exports shows each export's doc comment, and the MCP server's docs show each `argTypes` description and fall back to the prop's doc comment. Give every prop and export a doc comment, edit any that's vague, wrong or only restates the name, and do the same for the `argTypes` descriptions. Give a prop a `@default` tag when its default is set outside the component's destructuring, such as in a part it's passed to, or when the destructured default is a name that doesn't show the value, such as a module-level function. A written tag wins over the destructured default in the props table and the MCP docs. Write code text as backticks, use no em dashes, and keep each to one or two sentences. These edits change `packages/registry/`, so run `pnpm build` and add a changeset (AGENTS.md, Workflow).
 
 The outline, in this order:
 
 1. **Frontmatter:** `title` (the component's name) and a one-sentence `description`.
 2. **One preview** of the default use, with no heading.
-3. **Install:** `<Install />`.
+3. **Install:** `<Install item="<item>" />`, where `<item>` is the registry item, the name `npx adire add` takes (`button`, or `@adire-firebase/data-table` for a Firebase twin). Every block on the page names the same item; the page layout takes its Source and Storybook links from the first one.
 4. **Usage:** an import block, then a usage block.
 5. **When to use it:** what it's for, against its neighbors, with links to them.
 6. **Examples:** see the list after this one.
-7. **Accessibility:** what the component handles, your part as the developer and a **Keyboard** table.
-8. **Styling:** `className`, the `data-slot` to target in `overrides.css`, and a **Tokens it reads** table.
-9. **Props:** `<PropsTable />`.
-10. **Types and exports:** `<TypesAndExports />`.
-11. **Related:** `<Cards>`.
+7. **Accessibility:** what the component handles, your part as the developer and a **Keyboard** table. Write each key as `<kbd>`, such as `<kbd>Tab</kbd>` and `<kbd>Enter</kbd>`, except the arrows, which are plain text: "Arrow keys".
+8. **Styling:** how to style the component: `className`, an `overrides.css` example that links to the slots (`[Slots](#slots)`), editing the file, and a link to the tokens (`[Tokens](#tokens)`) for changing it through the theme.
+9. **API reference**, the second-to-last section, with four `###` parts in this order: **Props** (`<PropsTable item="<item>" />`), **Slots** (`<SlotsTable item="<item>" />`), **Tokens** (a table of each token the component reads and what for, with a sentence before it) and **Types and exports** (`<TypesAndExports item="<item>" />`). `<SlotsTable />` takes each `data-slot` from the component's file and the files it re-exports parts from, with the comment above it as its description. `<TypesAndExports />` gives each export an expandable definition: an object type's fields, or a type's, function's or constant's definition.
+
+   Only lookup material goes under API reference: what a reader looks up about the component's interface, the way established libraries' references hold props, styling hooks (slots, data attributes, CSS variables and tokens) and types. Guidance, examples and accessibility stay in their own sections; the Keyboard table stays under Accessibility.
+
+10. **Related:** `<Cards>`, the last section on the page.
 
 The page layout adds the Source and Storybook links, so don't write them. There's no playground; Storybook's controls fill that need.
 
@@ -130,11 +134,39 @@ Examples:
 - **A ladder goes side by side in one preview:** every size, variant or tone in one block.
 - **Handlers, `className`, `ref` and small booleans** stay in the props table, not in examples of their own.
 - **An exported helper gets its own example**, such as Button's `getButtonClasses`.
-- **The last example is right-to-left**, showing what mirrors.
+- **The last example is right-to-left**, showing what mirrors. Write its visible text in Arabic, put `lang="ar"` beside `dir="rtl"` on the wrapper so screen readers pronounce it, and give the English meaning in the prose before it. Beside the Arabic `export default`, the file can export `English`: the same layout with its text in English and no `dir` or `lang`. The preview then shows a **Language** dropdown, Arabic first, and the code tab shows the whole file.
 - **How many:** about 6 to 10 for a simple component, 12 to 18 for a large one.
 - **Only this component:** import another only when this one can't work without it. A layout wrapper is fine; one that should span the width says `w-full`.
 - **Sample data** reads fine as plain text (a name, a category, a number), with common sample names. Values come from the world of adire, the Yoruba indigo-dyed cloth: dyers, patterns, markets, in everyday words ("Save the pattern", "Ada's dye works"). This applies to sample values only; explanations use plain technical terms.
 - **Never describe behavior the component doesn't have.** Verify every prop, default and behavior in its file.
+
+### Write a utility page
+
+A utility is a helper or hook that works without the component it ships with, so an app can use it in its own code: one in `packages/registry/src/lib/`, in a `*-shared.tsx` file, or exported from a component's file, such as Avatar's `getInitialsFromName`. Its page is in `apps/site/content/docs/utilities/`, and its component's page keeps its example and links to it. A helper that only makes sense with its component, such as Button's `getButtonClasses` or Toast's `toast`, stays on that component's page. A utility renders nothing, so its page has no preview, Slots or Tokens. The outline, in this order:
+
+1. **Frontmatter:** `title` (the export's name, such as `useEscapeKey`, or the file's name for a file of helpers, such as `number`) and a one-sentence `description`.
+2. **Install:** a sentence and a `bash` block with `npx adire add <item>`, the registry item that ships it, such as `cn` or `overlay-shared`. Say which components install it for you.
+3. **Usage:** an import block, then a call in a short `tsx` block, each with a sentence before it.
+4. **When to use it:** what it's for, against its neighbors, with links to them.
+5. **Examples:** `###` task headings, each with prose naming the option and a `tsx` block. Use a `tsx preview` only when the example renders something worth seeing. About 3 to 8.
+6. **Accessibility:** only for a utility that exists for keyboard, focus or announcements, such as `useEscapeKey`: what it handles and what stays with the caller.
+7. **API reference:** a sentence, then `<ExportReference file="<path from src>" names="<export>, <type>" />`, listing the utility and the types its options and return use. It reads each export's doc comment and definition from the code.
+8. **Related:** `<Cards>`, the last section on the page.
+
+The utility's doc comments follow the same rules as a component's: every export, option and return field gets one, with `@default` tags where needed.
+
+### Update everything with the page
+
+A component's text lives in more files than its page. Writing or updating the page includes each of these, in the same change, and so does creating or changing the component itself (the `adire-components` skill's checklist):
+
+1. The page's `.mdx`, its frontmatter `description`, and any shared sample data in `apps/site/content/examples/`. The overview pages' cards take each page's `title` and `description`, clamped to two lines, so lead the description with what the reader most needs.
+2. The doc comments in the component file, with `@default` tags for defaults set outside its destructuring, and a one-line comment just above each `data-slot` saying what the part is, which `<SlotsTable />` shows.
+3. The story file's `argTypes` descriptions and each story's doc comment.
+4. The item's `title` and `description` in `packages/registry/registry.json`, and its `-story` item. The description's first sentence is a card line, so it stands alone.
+5. For a Firebase twin: the same comments and stories mirrored, its entry in `packages/registry/firebase/registry.json`, and `firebase/README.md` and its unlisted page when users would notice.
+6. `FEATURES.md` and `README.md` where they describe the component.
+7. Any other page that describes or links to it, such as a guide or another page's Related cards: search `apps/site/content/` for its name.
+8. `pnpm build` to refresh `r/`, and a changeset for any change in `packages/registry/` (AGENTS.md, Workflow).
 
 ## Keep it true
 
@@ -151,7 +183,7 @@ Examples:
 - **Say the reason the code can't show:** one line by default, up to three when it needs more, five at most for something critical. Never restate the name, type or behavior. Good: `// "All" leaves the filter unset rather than storing the word.`
 - **Keep existing comments** unless they're wrong (AGENTS.md, Code).
 - **Behavior copied from another package** names that package in the comment.
-- **A doc comment on an exported prop or type is user documentation:** the website's props and exports tables show it. Write it for the app developer, as a sentence, and only when it adds what the name and type don't, such as why a default was chosen or what a value requires.
+- **A doc comment on an exported component, prop, type, constant or function is user documentation:** the website's props and exports tables show it, and the MCP server's docs fall back to it. Every one gets a doc comment, even where the name seems to say it, because a missing one shows as a dash. Write it for the app developer, as one or two sentences: what it's for, and what the name and type don't say, such as why a default was chosen or what a value requires. Story `argTypes` descriptions follow the same rule.
 
 ## Write registry descriptions
 
@@ -178,6 +210,7 @@ The root `AGENTS.md` holds the rules, each package's `AGENTS.md` its commands an
 Check each as a yes or no:
 
 - [ ] Every prop, default, command, path and label is checked against the code, and anything unchecked is reported.
+- [ ] On a component page, every prop and export has a doc comment and every `argTypes` entry a description that says what it's for.
 - [ ] No em dashes, no serial commas, no hard-wrapped lines, no padding words and American spelling.
 - [ ] Headings are sentence case and in order, and say what's under them.
 - [ ] Every code block has a sentence before it and a language label, and every preview block builds.

@@ -3,13 +3,13 @@
   "components": [
     {
       "name": "Checkbox",
-      "description": "Native checkbox with label pairing — the engine stays the browser's.",
+      "description": "A native checkbox with its label and description wired to it, for one setting the reader turns on or off before submitting.",
       "props": [
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "Muted helper line under the label"
+          "description": "A hint under the label, read with the checkbox by screen readers"
         },
         {
           "name": "tone",
@@ -25,7 +25,7 @@
           ],
           "required": false,
           "default": "\"primary\"",
-          "description": "Check color via accent-color"
+          "description": "The color of the ticked box, set through `accent-color`"
         },
         {
           "name": "size",
@@ -41,25 +41,32 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Box and text size"
+          "description": "The box and the text size together"
         },
         {
           "name": "indeterminate",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Mixed state for select-all parents"
+          "description": "Shows the mixed state, for a Select all box when only some items are ticked"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Dims the checkbox and takes it out of the Tab order"
         },
         {
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "Visible label; omit + aria-label for box-only"
+          "description": "The visible label beside the box. Leave it out and pass `aria-label` for a box on its own"
         },
         {
           "name": "aria-label",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "The checkbox's accessible name when it has no visible label, such as a row's checkbox in a table."
         }
       ],
       "passesThrough": [
@@ -113,7 +120,7 @@
     {
       "name": "NamedByAriaLabel",
       "kind": "example",
-      "description": "Box only — no visible label, named via aria-label instead.",
+      "description": "A box on its own with no visible label, named through `aria-label` instead.",
       "code": "{\n  args: { label: undefined, \"aria-label\": \"Select row\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"checkbox\", { name: \"Select row\" }),\n    ).toBeVisible();\n  },\n}"
     },
     {

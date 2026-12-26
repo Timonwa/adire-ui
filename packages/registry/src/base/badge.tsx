@@ -8,9 +8,13 @@ import {
   type Tone,
 } from "@/lib/utils/scales";
 
+/** A value of `variant`: how the badge is painted, as a fill, a tint or an outline. */
 export type BadgeVariant = "solid" | "soft" | "outline";
+/** A value of `tone`: the color family, such as `neutral` or `success`. */
 export type BadgeTone = Tone;
+/** A value of `size`: the padding, text size and icon size together, from `xs` to `3xl`. */
 export type BadgeSize = Size;
+/** A value of `radius`: the corners, from `none` to `full`. */
 export type BadgeRadius = Radius;
 
 /* Icons follow the text size, as Button's do. */
@@ -24,16 +28,21 @@ const SIZES: Record<BadgeSize, string> = {
   "3xl": "px-5 py-2 text-xl [&_svg]:size-5",
 };
 
+/** Badge's props, plus a `<span>`'s attributes. */
 export interface BadgeProps extends ComponentProps<"span"> {
+  /** How the badge is painted: `solid` fills it, `soft` tints it and `outline` draws its border. */
   variant?: BadgeVariant;
+  /** The color family. A status tone such as `success` or `danger` needs words that say the status too. */
   tone?: BadgeTone;
+  /** Sets the padding, text size and icon size together. */
   size?: BadgeSize;
+  /** The corners. Defaults to `full`, a pill. */
   radius?: BadgeRadius;
-  /** Leading status dot in the tone's color. */
+  /** Shows a dot in the tone's color before the text. Screen readers skip it. */
   dot?: boolean;
 }
 
-/** Passive status/count label — reads, never presses. For a clickable one, use Chip. */
+/** A short label for a status, a category or a count, which can't be pressed. For one that can, use Chip. */
 export function Badge({
   variant = "soft",
   tone = "neutral",
@@ -46,6 +55,7 @@ export function Badge({
 }: BadgeProps) {
   return (
     <span
+      /* The label. */
       data-slot="badge"
       className={cn(
         "inline-flex items-center gap-1.5 whitespace-nowrap font-medium tabular-nums",
@@ -58,6 +68,7 @@ export function Badge({
     >
       {dot && (
         <span
+          /* The dot before the text, with `dot`. */
           data-slot="badge-indicator"
           aria-hidden="true"
           /* forced-colors drops background colors, which would erase the dot. */

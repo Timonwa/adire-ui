@@ -3,38 +3,39 @@
   "components": [
     {
       "name": "UsageMeter",
-      "description": "How much of a quota is spent: a labeled bar with the numbers beside it, which warms to amber and then red as it fills. Renders `role=\"meter\"` rather than a progress bar: a meter reports a level within a range, where progress reports a task advancing to completion. Use `progress-bar` for the latter. The numbers are always shown and repeated in `aria-valuetext`, so the state does not depend on the color.",
+      "description": "Shows how much of a quota is used: a labeled bar with the numbers beside it, which turns amber and then red as it fills. It renders `role=\"meter\"`, a level within a range; use ProgressBar for a task moving to completion. The numbers are always shown and read to screen readers, so the state never depends on color alone.",
       "props": [
         {
           "name": "value",
           "type": "number",
           "required": true,
-          "description": "How much is used, in the same unit as `limit`."
+          "description": "How much is used, in the same unit as limit"
         },
         {
           "name": "limit",
           "type": "number",
-          "required": true
+          "required": true,
+          "description": "The most that can be used"
         },
         {
           "name": "label",
           "type": "ReactNode",
           "required": true,
-          "description": "Names the quota — \"Storage\", \"Seats\", \"API calls this month\"."
+          "description": "Names the quota, and the meter for screen readers"
         },
         {
           "name": "format",
           "type": "(value: number) => string",
           "required": false,
           "default": "formatAmount",
-          "description": "Formats both numbers"
+          "description": "Formats both numbers, on screen and for screen readers"
         },
         {
           "name": "thresholds",
           "type": "{ warning: number; danger: number } | false",
           "required": false,
           "default": "{ warning: 0.8, danger: 0.95 }",
-          "description": "Fractions at which the bar warms, or false for one tone"
+          "description": "The fractions of the limit at which the bar turns amber, then red, or false for one tone"
         },
         {
           "name": "tone",
@@ -46,7 +47,8 @@
             "info"
           ],
           "required": false,
-          "default": "\"primary\""
+          "default": "\"primary\"",
+          "description": "The fill's color below the thresholds"
         },
         {
           "name": "size",
@@ -61,33 +63,34 @@
             "3xl"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "The bar's thickness and the text around it"
         },
         {
           "name": "summary",
           "type": "ReactNode",
           "required": false,
-          "description": "Replaces the numbers line"
+          "description": "Replaces the line beside the label"
         },
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "One line under the bar — what happens at the limit."
+          "description": "A line under the bar, such as what happens at the limit"
         },
         {
           "name": "amountLabel",
           "type": "(used: string, limit: string) => string",
           "required": false,
-          "default": "DEFAULT_AMOUNT_LABEL",
-          "description": "Words around the two amounts, for translation"
+          "default": "\"<used> of <limit>\"",
+          "description": "Writes the used and limit amounts as one line, for translation"
         },
         {
           "name": "overLabel",
           "type": "(amount: string) => string",
           "required": false,
-          "default": "DEFAULT_OVER_LABEL",
-          "description": "Words for the amount over the limit, for translation"
+          "default": "\"Over by <amount>\"",
+          "description": "Writes the amount over the limit, for translation"
         }
       ],
       "passesThrough": [
@@ -99,13 +102,13 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Usage against a limit, as a meter rather than a progress bar — nothing here is progressing.",
+      "description": "Usage against a limit, as a meter rather than a progress bar: nothing here is progressing.",
       "code": "{}"
     },
     {
       "name": "NearingTheLimit",
       "kind": "example",
-      "description": "Past 80% it warms to amber — a quota filling up is news, unlike progress.",
+      "description": "Past 80% it turns amber: a quota filling up is news, unlike progress.",
       "code": "{\n  args: { value: 8.4 },\n}"
     },
     {
@@ -135,7 +138,7 @@
     {
       "name": "SeatCount",
       "kind": "example",
-      "description": "Counts rather than sizes — the formatter decides how both numbers read.",
+      "description": "Counts rather than sizes: the formatter decides how both numbers read.",
       "code": "{\n  args: {\n    label: \"Seats\",\n    value: 18,\n    limit: 20,\n    format: (amount: number) => `${amount}`,\n    description: \"Add more galleries on a larger plan.\",\n  },\n}"
     },
     {

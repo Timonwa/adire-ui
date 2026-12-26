@@ -21,13 +21,16 @@ import {
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
+/** The mode on screen: `light` or `dark`, with `system` already resolved. */
 export type ResolvedThemeMode = "light" | "dark";
 
+/** What `useThemeMode` returns: the reader's choice, the mode on screen, and a way to change it. */
 export interface ThemeModeContextValue {
   /** The reader's choice: light, dark, or follow the OS. */
   mode: ThemeMode;
-  /** What is on screen right now — `system` resolved to one of the two. */
+  /** The mode on screen now, with `system` resolved to `light` or `dark`. */
   resolvedMode: ResolvedThemeMode;
+  /** Applies a new choice to the page, saves it (unless the provider has `mode`) and calls `onModeChange`. */
   setMode: (next: ThemeMode) => void;
 }
 
@@ -54,11 +57,16 @@ function subscribeToSystem(onChange: () => void) {
   return () => query.removeEventListener("change", onChange);
 }
 
+/** The props of `ThemeModeProvider`. */
 export interface ThemeModeProviderProps {
+  /** The part of your app that reads or changes the mode, usually the whole app. */
   children: ReactNode;
   /** Used when nothing is stored yet. Must match the `<ThemeScript>` in `<head>`. */
   defaultMode?: ThemeMode;
-  /** localStorage key. Defaults to the same one `ThemeScript` reads. */
+  /**
+   * The `localStorage` key the choice is saved under. Defaults to the same one `ThemeScript` reads.
+   * @default "adire-mode"
+   */
   storageKey?: string;
   /**
    * The choice, for an app that stores it itself (a cookie, the reader's account).
@@ -75,7 +83,7 @@ export interface ThemeModeProviderProps {
  * keeps it current and gives a toggle something to call.
  *
  * The stored choice and the OS preference are both external stores, so each is
- * read through `useSyncExternalStore` and the resolved mode is derived — there
+ * read through `useSyncExternalStore` and the resolved mode is derived: there
  * is no state to fall out of sync. Pass `mode` to keep the choice yourself.
  */
 export function ThemeModeProvider({
@@ -137,6 +145,7 @@ export function useOptionalThemeMode(): ThemeModeContextValue | null {
   return useContext(ThemeModeContext);
 }
 
+/** The provider's mode, the mode on screen and `setMode`. Throws outside a `ThemeModeProvider`. */
 export function useThemeMode(): ThemeModeContextValue {
   const context = useOptionalThemeMode();
   if (!context) {

@@ -17,14 +17,14 @@ In Adire, every story is also a test. The `storybook` Vitest project renders eac
 - **Import from Storybook 10's packages:** `Meta`, `StoryObj` and `composeStories` from `@storybook/react-vite`, and `expect`, `fn`, `userEvent`, `waitFor`, `within`, `fireEvent` and `spyOn` from `storybook/test`. The older `@storybook/react` and `@storybook/test` packages aren't installed.
 - **Type the meta with `satisfies`:** write `const meta = { … } satisfies Meta<typeof Dialog>;`, then `export default meta;` and `type Story = StoryObj<typeof meta>;`. Type each story `: Story`. `satisfies` checks the args against the component's props, and `StoryObj<typeof meta>` knows which args the meta already sets. `stories.test.ts` checks all four.
 - **Put what every story shares on the meta:** `title`, `component`, the shared `args` and `argTypes`, and a shared `render` when the component needs state. Each story then holds only what differs.
-- **Give every public prop a control in `argTypes`:** `text`, `boolean`, `number`, `select` or `inline-radio`. A prop with a fixed set of values spreads the exported constant into `options` (`options: [...DIALOG_WIDTHS]`), so the control lists every value the type allows. A prop no control can drive, such as `open` on a controlled overlay or a callback, is `control: false`.
+- **Give every public prop a control in `argTypes`:** `text`, `boolean`, `number`, `select` or `inline-radio`. A prop with a fixed set of values spreads the exported constant into `options` (`options: [...DIALOG_WIDTHS]`), so the control lists every value the type allows. A prop no control can drive, such as `open` on a controlled overlay or a callback, is `control: false`. Give each entry a `description` saying what the prop does, because the MCP server's docs show it (AGENTS.md, Code).
 - **Add a `description` only when the prop's name and type don't say enough.** Write a short phrase ("How wide the panel may get"). It replaces the prop's JSDoc in the MCP server's docs (`r/docs/`), and `registry.test.ts` fails when it describes a prop that doesn't exist.
 - **Make every callback an `fn()` spy in `args`**, never `argTypes: { onClose: { action: "…" } }`. A spy shows in the Actions panel, and a play test can check whether it was called.
 - **Render ladders from the exported constants:** `SIZES`, `TONES`, `RADIUS_STEPS` and `GAPS` from `@/lib/utils/scales`, or the component's own (`DIALOG_TONES`). `stories.test.ts` fails on a scale written out by hand, such as `["sm", "md", "lg"]`, because that copy keeps the old steps when the scale changes.
 
 ## Title the file
 
-Title a base component `Base/<Group>/<Name>` and a component `Components/<Group>/<Name>`, such as `Components/Overlay/Dialog`. The group is one of Disclosure, Display, Feedback, Forms, Navigation or Overlay. Choose it by how the component behaves, not by how it looks or which app it suits. `stories.test.ts` checks the tier against the file's folder and the group against its `GROUPS` list.
+Title a story in base `Base/<Group>/<Name>` and one in components `Components/<Group>/<Name>`, such as `Components/Overlay/Dialog`. The group is one of Disclosure, Display, Feedback, Forms, Navigation or Overlay. Choose it by how the component behaves, not by how it looks or which app it suits. `stories.test.ts` checks the tier against the file's folder and the group against its `GROUPS` list.
 
 A new group needs the owner's agreement. Add it to `GROUPS` in `packages/registry/tests/stories.test.ts` and to `storySort` in `apps/storybook/.storybook/preview.tsx` in the same change. `storySort` orders the sidebar; inside a file, stories keep the order the file declares them in.
 
@@ -133,10 +133,9 @@ Give logic outside rendering a `.test.ts` beside its file: `avatar.test.ts` for 
 
 ## Ship the story
 
-A component's story ships as its own optional registry item, `<name>-story`, of type `registry:item`, in the same change as the component. Copy an existing pair in `packages/registry/registry.json` (the order of work is in the `adire-components` skill's checklist).
+A component's story ships as its own optional registry item, `<name>-story`, in the same change as the component. `pnpm build` writes it: `scripts/sync-manifest.mjs` writes every field of each component's `-story` item, its title, description and `registryDependencies` included, and adds one after any component whose story file has none. Don't write or edit one by hand: the next build overwrites it.
 
-- **List each `@adire/…` item the story file imports directly** in `registryDependencies`, the component included. `dialog-story` lists `@adire/button` and `@adire/dialog`. `registry.test.ts` fails on an import nothing in the dependency tree installs and on a listed item nothing imports.
-- **Change a Firebase twin's story with the regular one,** in the same commit (AGENTS.md, Firebase twins). The twins' `-story` items are in `packages/registry/firebase/registry.json`.
+- **Change a Firebase twin's story with the regular one,** in the same commit (AGENTS.md, Firebase twins). The twins' `-story` items are in `packages/registry/firebase/registry.json`, written the same way.
 
 ## When a test fails
 

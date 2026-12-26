@@ -12,6 +12,7 @@ import {
   type Size,
 } from "@/lib/utils/scales";
 
+/** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type PasswordInputSize = Size;
 
 const END_SLOT = "absolute end-1.5 top-1/2 -translate-y-1/2";
@@ -48,29 +49,49 @@ const EYE_OFF_ICON = (
   </svg>
 );
 
+/** The props PasswordInput takes besides its name, plus every `<input>` attribute except `type` and `size`. */
 export interface PasswordInputBaseProps extends Omit<
   ComponentProps<"input">,
   "type" | "size" | "aria-label"
 > {
-  /** Muted helper line, wired via aria-describedby. */
+  /** A hint under the field, such as the password rules. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** Error message — sets aria-invalid and danger styling, and reads below the description. */
+  /** An error message under the description. It sets `aria-invalid` on the input and turns the border to the danger color. */
   error?: ReactNode;
+  /** Sets the field's height, padding and text size, and the toggle's size with them. */
   size?: PasswordInputSize;
-  /** Being checked: the toggle shows a spinner and waits, and the field says it is busy. */
+  /**
+   * Marks the password as being checked: the input sets `aria-busy`, and the toggle shows
+   * a spinner and ignores presses while staying focusable.
+   * @default false
+   */
   loading?: boolean;
-  /** Name of the reveal toggle; it reports its state through aria-pressed. */
+  /**
+   * The reveal toggle's accessible name. It stays the same when pressed, because the
+   * toggle reports its state through `aria-pressed`.
+   * @default "Show password"
+   */
   toggleLabel?: string;
 }
 
 /**
- * Requires either a visible `label` or an explicit `aria-label`: the type refuses a
- * field with no accessible name.
+ * PasswordInput's props. Pass a visible `label` or an `aria-label`: the type refuses a
+ * field with neither, so every field has an accessible name.
  */
 export type PasswordInputProps = PasswordInputBaseProps &
   (
-    | { label: ReactNode; "aria-label"?: string }
-    | { label?: ReactNode; "aria-label": string }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label`. */
+        label: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label"?: string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label`. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label": string;
+      }
   );
 
 interface PasswordControlProps extends Omit<
@@ -94,6 +115,7 @@ function PasswordControl({
   return (
     <span className="relative block">
       <input
+        /* The password input itself. */
         data-slot="password-input"
         type={isRevealed ? "text" : "password"}
         disabled={disabled}
@@ -127,11 +149,9 @@ function PasswordControl({
 }
 
 /**
- * A password field with a reveal toggle. The toggle is a pressed/unpressed button with
- * one name, so a screen reader hears "Show password, pressed" rather than a label that
- * changes under it; the field itself stays a real password input for the browser's
- * managers and autofill. The toggle is a control, which is why it cannot live in
- * Input's decorative `end` slot.
+ * A native password input with a toggle button that shows or hides what was typed.
+ * The toggle keeps one name and reports its state through `aria-pressed`, and the
+ * input stays `type="password"` until pressed, so password managers and autofill work.
  */
 export function PasswordInput({
   label,

@@ -43,35 +43,50 @@ const meta = {
     variant: {
       control: "select",
       options: [...PASSIVE_VARIANTS],
-      description: "How the surface is painted",
+      description:
+        "How the card is painted: `solid` fills it, `soft` tints it and `outline` draws its border",
     },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Which color family it speaks",
+      description:
+        "The color family. With `soft`, `neutral` is your theme's card surface",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Padding",
+      description:
+        "The padding, which `CardImage` and a divided `CardFooter` reach past",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Corner rounding",
+      description: "The corners, from `none` to `full`",
     },
     elevation: {
       control: "select",
       options: [...ELEVATION_STEPS],
-      description: "Drop shadow from the elevation ramp",
+      description: "Adds a shadow from your theme's ramp, from `1` to `4`",
     },
-    href: { control: "text", description: "Makes the whole card one link" },
+    href: {
+      control: "text",
+      description: "Makes the whole card one link to this address",
+    },
     linkAs: {
       control: false,
       description:
-        "Overrides the router component for this one link — see Base/Link",
+        'Replaces the router link for this one card, such as `"a"` so the browser handles the address',
     },
-    children: { control: false },
+    as: {
+      control: false,
+      description:
+        "The element the card renders, such as `article` or `li`, when it has no `href`",
+    },
+    children: {
+      control: false,
+      description:
+        "The card's content, such as a `CardHeader` and a `CardBody`",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof Card>;
@@ -89,7 +104,7 @@ const axes = ({ variant, tone, size, radius, elevation }: CardAxes) => ({
   elevation,
 });
 
-/** soft + neutral is the house panel — the default a bare `<Card>` gives you. */
+/** A bare `<Card>`: `soft` and `neutral`, your theme's card surface. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -128,7 +143,7 @@ export const AsLink: Story = {
   },
 };
 
-/** The full variant × tone matrix. soft + neutral is the house panel. */
+/** Every variant in every tone. `soft` and `neutral` is your theme's card surface. */
 export const VariantsAndTones: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem" }}>
@@ -263,7 +278,7 @@ export const Composed: Story = {
   },
 };
 
-/** The whole composed card as one link — still a single tab stop. */
+/** The whole composed card as one link, still a single Tab stop. */
 export const ComposedAsLink: Story = {
   args: { href: "/workshops/adire", children: undefined },
   render: (args) => (

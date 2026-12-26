@@ -3,66 +3,69 @@
   "components": [
     {
       "name": "Modal",
-      "description": "The top layer with nothing in it: the same panel `dialog` is built on, with none of its shape. Where a dialog fixes a header and a footer around a question, this fixes neither, for the cases that are not questions — a photo, an editor, a form too long to be a confirmation. Every axis it shares with `dialog` — width, rounding, size, and every way the panel can and cannot be left — is the panel's, so the two never drift. Mark the control that should hold focus first with `data-initial-focus`; without it the platform focuses the first focusable thing inside, which is usually right.",
+      "description": "A modal panel that holds your own content, such as a form, an editor or a photo. It's the panel Dialog is built on, without Dialog's title and buttons. It's a native `<dialog>` opened with `showModal()`, so the browser traps focus, dims and blocks the page behind and closes it on Escape. Focus starts on the control marked `data-initial-focus`, or else on the first control inside.",
       "props": [
         {
           "name": "open",
           "type": "boolean",
-          "required": true
+          "required": true,
+          "description": "Whether the modal is open, set from your own state"
         },
         {
           "name": "onClose",
           "type": "() => void",
-          "required": true
+          "required": true,
+          "description": "Called when the reader closes the modal with the close button, a backdrop click or Escape"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Names it for assistive tech"
+          "description": "The modal's accessible name, when no heading names it"
         },
         {
           "name": "labelledBy",
           "type": "string",
           "required": false,
-          "description": "The id of a heading inside the modal that names it. Prefer this over `label` when\nthere is one: a label repeating a visible heading is a second copy to keep in step,\nand the two drift."
+          "description": "The id of a heading inside the modal that names it"
         },
         {
           "name": "padded",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Off for content that should reach the panel's edges — a photo, a map, a table."
+          "description": "False drops the padding, for content that meets the edges"
         },
         {
           "name": "busyLabel",
           "type": "string",
           "required": false,
           "default": "\"Working…\"",
-          "description": "Announced while `busy`, and the title on the layer over the dimmed content."
+          "description": "Announced while busy"
         },
         {
           "name": "header",
           "type": "ReactNode",
           "required": false,
-          "description": "A row pinned above a scrolling body"
+          "description": "A row pinned above a body that scrolls"
         },
         {
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "A row pinned below a scrolling body"
+          "description": "A row pinned below a body that scrolls"
         },
         {
           "name": "bodyKey",
           "type": "Key",
           "required": false,
-          "description": "Change it to reset the body"
+          "description": "Change it to clear the body's state and scroll it to the top"
         },
         {
           "name": "children",
           "type": "ReactNode",
-          "required": true
+          "required": true,
+          "description": "The modal's content"
         },
         {
           "name": "width",
@@ -77,7 +80,8 @@
             "3xl"
           ],
           "required": false,
-          "description": "How wide the panel may get, from the shared ladder."
+          "default": "\"lg\"",
+          "description": "The panel's maximum width, apart from the padding"
         },
         {
           "name": "radius",
@@ -90,7 +94,9 @@
             "2xl",
             "none"
           ],
-          "required": false
+          "required": false,
+          "default": "\"lg\"",
+          "description": "The panel's corners, worked out from the theme's radius"
         },
         {
           "name": "size",
@@ -105,47 +111,55 @@
             "3xl"
           ],
           "required": false,
-          "description": "Padding, and the close button that goes with it"
+          "default": "\"md\"",
+          "description": "The padding and the close button's size together"
         },
         {
           "name": "dismissible",
           "type": "boolean",
           "required": false,
-          "description": "False takes away the close button, the backdrop and Escape"
+          "default": "true",
+          "description": "False removes the close button and the backdrop click, and Escape does nothing"
         },
         {
           "name": "busy",
           "type": "boolean",
           "required": false,
-          "description": "Locks every way out while something inside is running"
+          "default": "false",
+          "description": "Stops every way of closing it, and dims and blocks the content"
         },
         {
           "name": "hideClose",
           "type": "boolean",
           "required": false,
-          "description": "Takes the close button away; a panel that isn't dismissible has none anyway."
+          "default": "false",
+          "description": "Removes the close button; the backdrop click and Escape still close"
         },
         {
           "name": "closeLabel",
           "type": "string",
-          "required": false
+          "required": false,
+          "default": "\"Close\"",
+          "description": "The close button's accessible name"
         },
         {
           "name": "closeOnBackdrop",
           "type": "boolean",
           "required": false,
-          "description": "Off for a panel that should only be left through a control inside it."
+          "default": "true",
+          "description": "False stops a click on the backdrop closing the modal"
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the `<dialog>` element, merged with the panel's own."
         },
         {
           "name": "ref",
           "type": "Ref<HTMLDialogElement>",
           "required": false,
-          "description": "Lands on the `<dialog>` element."
+          "description": "A ref to the `<dialog>` element."
         }
       ],
       "passesThrough": []
@@ -161,7 +175,7 @@
     {
       "name": "Widths",
       "kind": "example",
-      "description": "Every width the panel takes, from a one-field task to the widest step. One at a time: a modal owns the top layer, so they cannot be lined up side by side the way a button ladder can. A panel that takes the whole screen is a side panel at `full`, not this.",
+      "description": "Every width the panel takes, from a one-field task to the widest step. One at a time: a modal owns the top layer, so they cannot be lined up side by side the way a button ladder can. A panel that takes the whole screen is a Drawer at `depth=\"full\"`, not this.",
       "code": "{\n  render: function Render(args) {\n    const [openWidth, setOpenWidth] = useState<ModalWidth | null>(null);\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n        {MODAL_WIDTHS.map((width) => (\n          <Button\n            key={width}\n            variant=\"outline\"\n            tone=\"neutral\"\n            onClick={() => setOpenWidth(width)}\n          >\n            {width}\n          </Button>\n        ))}\n        {openWidth && (\n          <Modal\n            {...args}\n            open\n            width={openWidth}\n            label={`Modal at ${openWidth}`}\n            onClose={() => setOpenWidth(null)}\n          >\n            <div className=\"flex flex-col gap-3\">\n              <h2 className=\"font-semibold text-heading text-lg\">\n                width={openWidth}\n              </h2>\n              <Input label=\"Author\" defaultValue=\"Ada Lovelace\" />\n              <div className=\"flex justify-end\">\n                <Button onClick={() => setOpenWidth(null)}>Done</Button>\n              </div>\n            </div>\n          </Modal>\n        )}\n      </div>\n    );\n  },\n}"
     },
     {
@@ -173,31 +187,31 @@
     {
       "name": "Radii",
       "kind": "example",
-      "description": "The rounding the panel accepts — a modal never goes fully round.",
+      "description": "The rounding the panel accepts. A modal never goes fully round.",
       "code": "{\n  render: function Render(args) {\n    const [openRadius, setOpenRadius] = useState<\n      (typeof MODAL_RADII)[number] | null\n    >(null);\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n        {MODAL_RADII.map((radius) => (\n          <Button\n            key={radius}\n            variant=\"outline\"\n            tone=\"neutral\"\n            onClick={() => setOpenRadius(radius)}\n          >\n            {radius}\n          </Button>\n        ))}\n        {openRadius && (\n          <Modal\n            {...args}\n            open\n            radius={openRadius}\n            label={`Modal at ${openRadius}`}\n            onClose={() => setOpenRadius(null)}\n          >\n            <p className=\"text-muted\">{`radius=${openRadius}`}</p>\n          </Modal>\n        )}\n      </div>\n    );\n  },\n}"
     },
     {
       "name": "Unpadded",
       "kind": "example",
-      "description": "Unpadded, for content that owns the whole surface: a photo, a map, a video. The panel's own padding would draw a frame around it, and the close button hangs over the content rather than beside it — which is why it is placed by the composition and not the panel.",
+      "description": "Unpadded, for content that owns the whole surface: a photo, a map, a video. The panel's own padding would draw a frame around it, and the close button hangs over the content rather than beside it, which is why it is placed by the composition and not the panel.",
       "code": "{\n  args: { padded: false, radius: \"xl\", width: \"xl\" },\n  render: function Render(args) {\n    const [open, setOpen] = useState(false);\n    return (\n      <>\n        <Button onClick={() => setOpen(true)}>Open modal</Button>\n        <Modal {...args} open={open} onClose={() => setOpen(false)}>\n          <img\n            src={swatch(1200, 800)}\n            alt=\"Indigo cloth drying on a line\"\n            className=\"block h-auto w-full\"\n          />\n          <p className=\"bg-media-scrim p-4 text-on-media text-sm\">\n            Indigo Wax — twelve swatches, dipped four times.\n          </p>\n        </Modal>\n      </>\n    );\n  },\n}"
     },
     {
       "name": "WithoutACloseButton",
       "kind": "example",
-      "description": "No close button, but still dismissible by the backdrop and Escape — for content that provides its own way out, so a second one would be redundant.",
+      "description": "No close button, but still dismissible by the backdrop and Escape, for content that provides its own way out, so a second one would be redundant.",
       "code": "{\n  args: { hideClose: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open modal\" }));\n    const modal = await canvas.findByRole(\"dialog\");\n    await expect(canvas.queryByRole(\"button\", { name: \"Close\" })).toBeNull();\n    /* Still leaveable: hideClose takes the button away, not the ways out. */\n    await userEvent.click(modal);\n    await waitFor(() => expect(canvas.queryByRole(\"dialog\")).toBeNull());\n  },\n}"
     },
     {
       "name": "BackdropIgnoresStrayClicks",
       "kind": "example",
-      "description": "A stray click on the backdrop no longer discards the work inside. The close button and Escape still work — this prop guards against the accident, not against leaving. For a modal that must not be left at all, use `dismissible`.",
+      "description": "A stray click on the backdrop no longer discards the work inside. The close button and Escape still work: this prop guards against the accident, not against leaving. For a modal that must not be left at all, use `dismissible`.",
       "code": "{\n  args: { closeOnBackdrop: false },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open modal\" }));\n    const modal = await canvas.findByRole(\"dialog\");\n    /* The backdrop is the dialog element itself — a click that lands on it and not on\n\t\t   anything inside it. */\n    await userEvent.click(modal);\n    await waitFor(() => expect(modal).toBeVisible());\n    /* Escape still works: this prop is about the backdrop alone. */\n    await waitFor(() =>\n      expect(canvas.getByRole(\"button\", { name: \"Close\" })).toBeVisible(),\n    );\n  },\n}"
     },
     {
       "name": "MustBeAnswered",
       "kind": "example",
-      "description": "Nothing dismisses it — no close button, no backdrop, no Escape — for a panel that has to be resolved rather than abandoned. Whatever is inside owns the only way out, so it must offer one.",
+      "description": "Nothing dismisses it (no close button, no backdrop, no Escape), for a panel that has to be resolved rather than abandoned. Whatever is inside owns the only way out, so it must offer one.",
       "code": "{\n  args: { dismissible: false },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open modal\" }));\n    const modal = await canvas.findByRole(\"dialog\");\n    /* Even with hideClose left off in the meta: dismissible wins, or a modal that\n\t\t   cannot be dismissed would ship with a button that dismisses it. */\n    await expect(canvas.queryByRole(\"button\", { name: \"Close\" })).toBeNull();\n    await userEvent.keyboard(\"{Escape}\");\n    await waitFor(() => expect(modal).toBeVisible());\n    /* Chrome closes on a second real Escape unless close requests are off. */\n    await expect(modal).toHaveAttribute(\"closedby\", \"none\");\n    await userEvent.click(modal);\n    await waitFor(() => expect(modal).toBeVisible());\n  },\n}"
     },
     {
@@ -215,7 +229,7 @@
     {
       "name": "FocusStartsWhereMarked",
       "kind": "behavior",
-      "description": "Focus starts where you mark it. `showModal()` focuses the first `autofocus` element, but React sets that attribute at mount, so an element already in the tree when the panel opens is never focused by it — `data-initial-focus` is what the panel looks for instead. Without it the platform focuses the first focusable thing inside, which is usually right."
+      "description": "Focus starts where you mark it. `showModal()` focuses the first `autofocus` element, but React sets that attribute at mount, so an element already in the tree when the panel opens is never focused by it: `data-initial-focus` is what the panel looks for instead. Without it the platform focuses the first focusable thing inside, which is usually right."
     },
     {
       "name": "NamedForAssistiveTech",
@@ -230,7 +244,7 @@
     {
       "name": "PageBehindIsInert",
       "kind": "behavior",
-      "description": "The page behind is inert while it is open — the platform's doing, not ours."
+      "description": "The page behind is inert while it is open: the platform's doing, not ours."
     },
     {
       "name": "PageBehindHoldsStill",
@@ -240,12 +254,12 @@
     {
       "name": "IgnoresACenteredParent",
       "kind": "behavior",
-      "description": "Opened from a centered block — an empty state, a hero — its text still starts at the edge. The top layer lifts it out of the layout, not out of CSS inheritance."
+      "description": "Opened from a centered block, such as an empty state or a hero, its text still starts at the edge. The top layer lifts it out of the layout, not out of CSS inheritance."
     },
     {
       "name": "HiddenWhileOpenFreesThePage",
       "kind": "behavior",
-      "description": "Hidden while open — React's `<Activity>`, or a route kept mounted — the modal closes with it, so the page behind never stays inert. Shown again, it opens again."
+      "description": "Hidden while open (React's `<Activity>`, or a route kept mounted), the modal closes with it, so the page behind never stays inert. Shown again, it opens again."
     },
     {
       "name": "ClosingFromTheAppIsNotReportedBack",

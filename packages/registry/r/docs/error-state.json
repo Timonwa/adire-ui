@@ -3,79 +3,86 @@
   "components": [
     {
       "name": "ErrorState",
-      "description": "Stands in for content that failed to load. It is the fallback you render from an error boundary, not the boundary itself: Next.js already generates one per route segment in `error.tsx` (pass its `reset` as `onRetry`), and elsewhere `react-error-boundary` is the ecosystem default. Catching belongs to the app; how the failure looks and reads belongs here. Ships generic wording, so <ErrorState /> alone is already usable; say what failed and what to do next when you know. `details` is for the stack or request id — kept behind a disclosure so it helps a bug report without shouting at everyone, and copyable in one click when it is text, since it is written to be passed on. Pressing Retry usually replaces this panel, and the focused button with it. Put focus on what renders next (its heading with `tabIndex={-1}`, or its first control), so a keyboard user isn't sent back to the top of the page.",
+      "description": "Stands in for content that failed to load, with a retry button and technical details on request. Render it as your error boundary's fallback; catching the error is your app's.",
       "props": [
         {
           "name": "icon",
           "type": "ReactNode | false",
           "required": false,
-          "description": "Icon inside the badge, or false for no badge at all."
+          "default": "A warning triangle",
+          "description": "The icon inside the badge, or false for no badge"
         },
         {
           "name": "onRetry",
           "type": "() => void",
           "required": false,
-          "description": "Shows the retry button"
+          "description": "Shows a retry button and runs when it's pressed"
         },
         {
           "name": "retryLabel",
           "type": "string",
           "required": false,
-          "default": "\"Try again\""
+          "default": "\"Try again\"",
+          "description": "The retry button's text"
         },
         {
           "name": "details",
           "type": "ReactNode",
           "required": false,
-          "description": "Stack or request id, behind a disclosure"
+          "description": "A stack trace or request id, in a closed disclosure; text gets a copy button"
         },
         {
           "name": "detailsLabel",
           "type": "string",
           "required": false,
-          "default": "\"Error details\""
+          "default": "\"Error details\"",
+          "description": "The disclosure's summary text, and the name of the box holding the details"
         },
         {
           "name": "copyLabel",
           "type": "string",
           "required": false,
-          "default": "\"Copy\""
+          "default": "\"Copy\"",
+          "description": "The copy button's accessible name"
         },
         {
           "name": "copiedLabel",
           "type": "string",
           "required": false,
-          "default": "\"Copied\""
+          "default": "\"Copied\"",
+          "description": "The copy button's accessible name after a copy, also announced"
         },
         {
           "name": "media",
           "type": "ReactNode",
           "required": false,
-          "description": "Icon, spinner or illustration above the title. Size it to the panel's size."
+          "description": "An illustration or icon in place of the badge"
         },
         {
           "name": "title",
           "type": "ReactNode",
           "required": false,
-          "default": "\"Something went wrong\""
+          "default": "\"Something went wrong\"",
+          "description": "The panel's lead line: what failed"
         },
         {
           "name": "headingLevel",
           "type": "StateHeadingLevel",
           "required": false,
-          "description": "Promotes the title into a real heading, putting it in the outline a screen\nreader navigates by. Set it when the panel is the page or the section and\nnothing else heads it; leave it unset inside a section that already has a\nheading, or every empty list adds another entry to that outline."
+          "description": "Renders the title as a heading at this level"
         },
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "default": "\"We couldn't load this. Try again in a moment.\""
+          "default": "\"We couldn't load this. Try again in a moment.\"",
+          "description": "The sentence under the title: what to do next"
         },
         {
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Buttons or links under the description."
+          "description": "Buttons or links after the retry button"
         },
         {
           "name": "size",
@@ -90,7 +97,8 @@
             "3xl"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "The padding, gaps, text and badge size together"
         },
         {
           "name": "variant",
@@ -100,7 +108,9 @@
             "plain",
             "dashed"
           ],
-          "required": false
+          "required": false,
+          "default": "\"plain\"",
+          "description": "Whether the panel draws a box: none, a border or a dashed border"
         },
         {
           "name": "radius",
@@ -117,7 +127,8 @@
             "full"
           ],
           "required": false,
-          "description": "Applies to the outline and dashed variants"
+          "default": "\"lg\"",
+          "description": "The box's corners, for the outline and dashed variants"
         },
         {
           "name": "live",
@@ -128,8 +139,8 @@
             "assertive"
           ],
           "required": false,
-          "default": "\"polite\"",
-          "description": "Announcement behavior. Keep \"off\" when the panel is already on the page at\nload — a live region there announces nothing. Use \"polite\" when it replaces\ncontent after a fetch, \"assertive\" only when it interrupts a task."
+          "default": "\"off\"",
+          "description": "How a screen reader announces the title and description when the panel appears"
         }
       ],
       "passesThrough": [
@@ -147,13 +158,13 @@
     {
       "name": "CustomMessageAndIcon",
       "kind": "example",
-      "description": "Say what failed and match the icon to it when you know — the shipped wording and warning triangle can't. Any Lucide path works.",
+      "description": "Say what failed and match the icon to it when you know, since the shipped wording and warning triangle can't. Any Lucide path works.",
       "code": "{\n  args: {\n    title: \"You're offline\",\n    description: \"We couldn't reach the server. Check your connection.\",\n    icon: (\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"M12 20h.01\" />\n        <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />\n        <path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\" />\n        <path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\" />\n        <path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\" />\n        <path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\" />\n        <path d=\"m2 2 20 20\" />\n      </svg>\n    ),\n  },\n}"
     },
     {
       "name": "WithRetry",
       "kind": "example",
-      "description": "In Next.js, pass `error.tsx`'s own `reset` as `onRetry`.",
+      "description": "Pass your error boundary's reset as `onRetry`, such as the `reset` a Next.js `error.tsx` receives.",
       "code": "{\n  args: { onRetry: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Try again\" }));\n    await expect(args.onRetry).toHaveBeenCalledOnce();\n  },\n}"
     },
     {
@@ -177,7 +188,7 @@
     {
       "name": "AnnouncedAssertively",
       "kind": "example",
-      "description": "Assertive interrupts — reserve it for a failure that stops the task at hand.",
+      "description": "Assertive interrupts, so reserve it for a failure that stops the task at hand.",
       "code": "{\n  args: { live: \"assertive\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"alert\")).toHaveTextContent(\n      \"Something went wrong\",\n    );\n  },\n}"
     },
     {
@@ -201,7 +212,7 @@
     {
       "name": "KeyboardRetries",
       "kind": "behavior",
-      "description": "Retry is reachable by Tab and fires on Enter — a failed page is recoverable without a mouse."
+      "description": "Retry is reachable by Tab and fires on Enter, so a failed page is recoverable without a mouse."
     },
     {
       "name": "CopyingIsAnnounced",

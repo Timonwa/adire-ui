@@ -1,4 +1,267 @@
 ---
 title: "ProgressBar"
-description: "Coming soon."
+description: "Shows how far along a task is as a bar screen readers read as progress, or a sweeping bar when you don't know how long the wait is."
 ---
+
+```tsx preview
+import { ProgressBar } from "@/ui/base/progress-bar";
+
+export default function UploadProgress() {
+  return <ProgressBar value={62} label="Uploading photos" className="w-80" />;
+}
+```
+
+## Install
+
+<Install item="progress-bar" />
+
+## Usage
+
+Import ProgressBar from your `ui` folder, the one [adire.json](/docs/cli/adire-json) names:
+
+```tsx
+import { ProgressBar } from "@/ui/base/progress-bar";
+```
+
+Pass how far along the work is as `value`, from 0 to 100, and what is progressing as `label`:
+
+```tsx
+<ProgressBar value={uploaded} label="Uploading photos" />
+```
+
+`label` is the bar's accessible name, which screen readers read; it isn't shown on screen. Show a visible heading or sentence beside the bar when sighted readers need it too. The bar fills the width of its container, so set the width on the container or with `className`.
+
+## When to use it
+
+Use ProgressBar for a task that moves toward done, such as an upload, an import or the steps of a long job. For anything else, use one of these:
+
+- **[UsageMeter](/docs/components/usage-meter)** shows how much of a quota is spent, a level in a range rather than a task moving to done.
+- **[Spinner](/docs/base/spinner)** shows that something is loading, in a small space such as a button.
+- **[LoadingState](/docs/components/loading-state)** stands in for a whole region while its content loads.
+- **[Stepper](/docs/components/stepper)** shows which step of a process the reader is on, by name.
+
+## Examples
+
+### Count in your own units
+
+`max` sets the value that means done, and defaults to 100. Pass your own count to `value` and `max`, and the fill shows the share that's done. Values below 0 or above `max` are clamped, so the fill never overflows the track.
+
+```tsx preview
+import { ProgressBar } from "@/ui/base/progress-bar";
+
+export default function OwnUnits() {
+  return (
+    <ProgressBar value={3} max={8} label="Dyeing the cloths" className="w-80" />
+  );
+}
+```
+
+### Show the percentage
+
+`showValue` shows the percentage as text at the end of the bar, rounded to a whole number. It shows only while `value` is set.
+
+```tsx preview
+import { ProgressBar } from "@/ui/base/progress-bar";
+
+export default function WithValue() {
+  return (
+    <ProgressBar
+      value={62}
+      label="Uploading photos"
+      showValue
+      className="w-80"
+    />
+  );
+}
+```
+
+### Show progress of unknown length
+
+Leave out `value` when you don't know how long the work will take. A shorter bar then sweeps across the track, in the reading direction. With reduced motion turned on, it holds still in the middle of the track, so it can't be read as part done.
+
+```tsx preview
+import { ProgressBar } from "@/ui/base/progress-bar";
+
+export default function Indeterminate() {
+  return <ProgressBar label="Preparing the price list" className="w-80" />;
+}
+```
+
+### Choose a tone
+
+`tone` picks the color family of the track and the fill, from `primary`, the default, to `info`. In every tone the fill keeps a 3:1 contrast against its track. `warning` fills with its text color, because its yellow can't reach that contrast.
+
+```tsx preview
+import { ProgressBar } from "@/ui/base/progress-bar";
+
+export default function Tones() {
+  return (
+    <div className="grid w-80 gap-3">
+      <ProgressBar value={62} tone="primary" label="Primary" />
+      <ProgressBar value={62} tone="secondary" label="Secondary" />
+      <ProgressBar value={62} tone="neutral" label="Neutral" />
+      <ProgressBar value={62} tone="success" label="Success" />
+      <ProgressBar value={62} tone="warning" label="Warning" />
+      <ProgressBar value={62} tone="danger" label="Danger" />
+      <ProgressBar value={62} tone="info" label="Info" />
+    </div>
+  );
+}
+```
+
+### Set the thickness
+
+`size` sets the bar's thickness, from `xs` to `3xl`. It defaults to `md`.
+
+```tsx preview
+import { ProgressBar } from "@/ui/base/progress-bar";
+
+export default function Sizes() {
+  return (
+    <div className="grid w-80 gap-3">
+      <ProgressBar value={62} size="xs" label="xs" />
+      <ProgressBar value={62} size="sm" label="sm" />
+      <ProgressBar value={62} size="md" label="md" />
+      <ProgressBar value={62} size="lg" label="lg" />
+      <ProgressBar value={62} size="xl" label="xl" />
+      <ProgressBar value={62} size="2xl" label="2xl" />
+      <ProgressBar value={62} size="3xl" label="3xl" />
+    </div>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets the corners of the track and the fill, from `none` to `full`. It defaults to `full`. The corners show only on a bar thick enough to have them, so this example uses `size="2xl"`.
+
+```tsx preview
+import { ProgressBar } from "@/ui/base/progress-bar";
+
+export default function Radii() {
+  return (
+    <div className="grid w-80 gap-3">
+      <ProgressBar value={62} size="2xl" radius="none" label="none" />
+      <ProgressBar value={62} size="2xl" radius="xs" label="xs" />
+      <ProgressBar value={62} size="2xl" radius="sm" label="sm" />
+      <ProgressBar value={62} size="2xl" radius="md" label="md" />
+      <ProgressBar value={62} size="2xl" radius="lg" label="lg" />
+      <ProgressBar value={62} size="2xl" radius="xl" label="xl" />
+      <ProgressBar value={62} size="2xl" radius="2xl" label="2xl" />
+      <ProgressBar value={62} size="2xl" radius="3xl" label="3xl" />
+      <ProgressBar value={62} size="2xl" radius="full" label="full" />
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the fill grows from the right edge of the track, and the percentage sits to the left of the bar. The sweeping bar of unknown progress runs from right to left. This example puts an Arabic heading ("Uploading photos") above the bar and uses the same words as its `label`. `lang="ar"` makes screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { ProgressBar } from "@/ui/base/progress-bar";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="grid w-80 gap-2">
+      <p className="text-sm">جارٍ رفع الصور</p>
+      <ProgressBar value={40} label="جارٍ رفع الصور" showValue />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="grid w-80 gap-2">
+      <p className="text-sm">Uploading photos</p>
+      <ProgressBar value={40} label="Uploading photos" showValue />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+ProgressBar handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The track has `role="progressbar"`, named by `label`, with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`. A screen reader reads the name and the value.
+- `aria-valuenow` holds the clamped value, so it never reports more than `max`.
+- Without `value`, the bar sets no value attributes, so a screen reader reads no current value.
+- The fill keeps a 3:1 contrast against its track in every tone, so the amount done doesn't rely on a faint color.
+- In Windows forced colors mode, the track gets a border and the fill the system highlight color, so the bar stays visible.
+- With reduced motion turned on, the bar of unknown progress holds still.
+
+Your part:
+
+- Write a `label` that names the task, such as "Uploading photos", not "Progress".
+- ProgressBar has no live region, so screen readers don't reliably announce its value as it changes. When the work finishes or fails, say so in text, such as a [Toast](/docs/components/toast).
+- With `showValue`, a screen reader reads the percentage twice: once as the bar's value and once as text.
+
+ProgressBar takes no keyboard input, so it has no keys of its own.
+
+## Styling
+
+`className` adds your classes to the outer element, after ProgressBar's own, merged with [`cn`](/docs/utilities/cn). Here `w-64` sets the width and `gap-4` widens the space before the percentage:
+
+```tsx
+<ProgressBar
+  value={62}
+  label="Uploading photos"
+  showValue
+  className="w-64 gap-4"
+/>
+```
+
+To change every progress bar, target its slots in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example:
+
+```css
+[data-slot="progress-bar-value"] {
+  font-weight: 600;
+}
+```
+
+ProgressBar is your own file in `ui/base/progress-bar.tsx`, so you can also edit its tones and sizes directly. To change ProgressBar for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="progress-bar" />
+
+### Slots
+
+<SlotsTable item="progress-bar" />
+
+### Tokens
+
+ProgressBar reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone; the other tones read their own roles, such as `--danger` and `--danger-soft`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                                              |
+| ----------------------------- | --------------------------------------------------------------------- |
+| `--accent`                    | The fill                                                              |
+| `--accent-soft`               | The track                                                             |
+| `--warning-text`              | The fill of the `warning` tone                                        |
+| `--muted`                     | The percentage                                                        |
+| `--type-root`, `--type-ratio` | The percentage's text size                                            |
+| `--density`                   | The bar's thickness at each `size`, and the gap before the percentage |
+| `--radius`                    | The corners at every `radius` step from `xs` to `3xl`                 |
+| `--duration-base`             | How long the fill takes to move to a new value                        |
+
+### Types and exports
+
+<TypesAndExports item="progress-bar" />
+
+## Related
+
+<Cards>
+  <Card title="UsageMeter" href="/docs/components/usage-meter">
+    How much of a quota is spent, as a bar with the numbers beside it.
+  </Card>
+  <Card title="Spinner" href="/docs/base/spinner">
+    A spinning circle that shows something is loading.
+  </Card>
+  <Card title="LoadingState" href="/docs/components/loading-state">
+    Stands in for a region while its content loads, and announces the wait.
+  </Card>
+</Cards>

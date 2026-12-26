@@ -11,18 +11,18 @@ import {
   type Size,
 } from "@/lib/utils/scales";
 
+/** A value of `size`: the controls' height, padding, text and icons together, from `xs` to `3xl`. */
 export type PaginationSize = Size;
 /**
- * Which shape the control takes. All three navigate identically; they differ in
- * how much room they need and how much they tell you.
+ * The values of `variant`, the shape the controls take. Every shape moves between pages
+ * the same way; they differ in how much room they need and how much they show.
  *
- * - `worded` — outlined Previous and Next with the summary between. The default:
- *   it reads as language rather than a row of numbers, and it is the only shape
- *   that works when the total is unknown.
- * - `summary` — chevrons around "Page 4 of 20". The same idea, narrower.
- * - `numbers` — every page reachable in one click. Needs the most room, and needs
- *   a page count, which costs the server a COUNT over the whole filtered set.
- * - `edges` — first and last as double chevrons outside previous and next, around the
+ * - `worded`: outlined Previous and Next with the summary between. The default, since it
+ *   reads as words rather than a row of numbers.
+ * - `summary`: chevrons around "Page 4 of 20". The same idea, narrower.
+ * - `numbers`: a button or link for each page, so any page is one click away. It needs
+ *   the most room.
+ * - `edges`: first and last as double chevrons outside previous and next, around the
  *   summary. For a long list where the ends matter more than any page in between.
  */
 export const PAGINATION_VARIANTS = [
@@ -31,7 +31,9 @@ export const PAGINATION_VARIANTS = [
   "numbers",
   "edges",
 ] as const;
+/** A value of `variant`: `worded`, `summary`, `numbers` or `edges`. `PAGINATION_VARIANTS` describes each. */
 export type PaginationVariant = (typeof PAGINATION_VARIANTS)[number];
+/** A value of `radius`: the corners of each control, from `none` to `full`. */
 export type PaginationRadius = Radius;
 
 const SIZES: Record<
@@ -106,12 +108,13 @@ const CHEVRONS_RIGHT = (
   </>
 );
 
-/** A gap in the run of pages, rendered as an ellipsis. */
+/** One entry in the row of pages `pageItems` returns: a page number, or a gap shown as an ellipsis. */
 export type PageItem = number | "gap-start" | "gap-end";
 
 /**
- * The pages to show: every page while they fit, otherwise the boundaries, the
- * current page's neighbors, and an ellipsis for each stretch left out.
+ * Returns the pages the `numbers` shape shows, given the current page, the page count, the
+ * siblings and the boundary pages: every page while they fit, otherwise the pages at each end,
+ * the current page's neighbors and a gap for each stretch left out.
  */
 export function pageItems(
   page: number,
@@ -155,48 +158,71 @@ export function pageItems(
   ];
 }
 
+/** The props Pagination takes in both modes, plus every `<nav>` attribute except `children` and `onChange`. */
 export interface PaginationBaseProps extends Omit<
   ComponentProps<"nav">,
   "children" | "onChange"
 > {
-  /** Current page, counting from one. */
+  /** The page the reader is on, counting from one. A value outside the pages is held to the first or last. */
   page: number;
+  /** How many pages there are. */
   pageCount: number;
-  /** Pages shown either side of the current one. */
+  /** How many pages the `numbers` shape shows on each side of the current page. */
   siblingCount?: number;
-  /** Pages pinned at each end, so page one is always reachable. */
+  /** How many pages the `numbers` shape always shows at each end, so the first and last pages stay one click away. */
   boundaryCount?: number;
+  /** Sets the controls' height, padding, text size and icon size together. */
   size?: PaginationSize;
+  /** The corners of each control. */
   radius?: PaginationRadius;
-  /** Accessible name for the nav landmark — translate it. */
+  /** The navigation landmark's accessible name. */
   label?: string;
+  /** The shape the controls take. `PAGINATION_VARIANTS` describes each. */
   variant?: PaginationVariant;
-  /** Wording for the compact summary. */
+  /**
+   * Returns the text between the controls in every shape but `numbers`, given the page and the page count.
+   * @default (page, pageCount) => `Page ${page} of ${pageCount}`
+   */
   summary?: (page: number, pageCount: number) => string;
-  /** Accessible names for the steps, in every shape. */
+  /** The previous control's accessible name, in every shape. */
   previousLabel?: string;
+  /** The next control's accessible name, in every shape. */
   nextLabel?: string;
-  /** Accessible names for the ends, in the `edges` shape. */
+  /** The first-page control's accessible name, in the `edges` shape. */
   firstLabel?: string;
+  /** The last-page control's accessible name, in the `edges` shape. */
   lastLabel?: string;
-  /** Visible wording in the `worded` shape. */
+  /** The visible word on the previous control, in the `worded` shape. */
   previousWord?: string;
+  /** The visible word on the next control, in the `worded` shape. */
   nextWord?: string;
-  /** Names one page's control — read as "Go to page 4" by default. */
+  /**
+   * Returns a page control's accessible name in the `numbers` shape, given its page.
+   * @default (page) => `Go to page ${page}`
+   */
   pageLabel?: (page: number) => string;
-  /** Drops the middle summary, for a host that already shows the count. */
+  /** Leaves out the summary, for a page that already shows where the reader is. */
   hideSummary?: boolean;
 }
 
+/**
+ * Pagination's props. Pass `onPageChange` for buttons or `href` for links, never both:
+ * the type refuses a Pagination with both or neither.
+ */
 export type PaginationProps =
   | (PaginationBaseProps & {
+      /** Called with the page the reader asked for, when the controls are buttons. Required unless you pass `href`. */
       onPageChange: (page: number) => void;
       href?: undefined;
       linkAs?: undefined;
     })
   | (PaginationBaseProps & {
-      /** Real links, so a page is crawlable, bookmarkable and cmd-clickable. */
+      /** Returns the address of a page, given its number, and makes the controls links. Required unless you pass `onPageChange`. */
       href: (page: number) => string;
+      /**
+       * Replaces the router link for every link in the controls, such as `"a"` so the browser handles the addresses.
+       * @default LinkProvider's link, or "a"
+       */
       linkAs?: ElementType;
       onPageChange?: undefined;
     });
@@ -207,12 +233,9 @@ const defaultSummary = (current: number, total: number) =>
 const defaultPageLabel = (target: number) => `Go to page ${target}`;
 
 /**
- * Page navigation: a `nav` landmark around a list of pages, with the current one
- * marked `aria-current="page"`. Pass `href` for real links — pages are addresses,
- * and links keep them bookmarkable — or `onPageChange` for buttons when the list
- * lives in component state. Never both: the type will not allow it.
- *
- * The component paginates nothing itself. It reports which page was asked for.
+ * Controls for moving between the pages of a list: a `<nav>` landmark around previous and next,
+ * with the current page between them as a summary or a row of numbers. Pass `href` for links,
+ * or `onPageChange` for buttons. It slices no data: it reports the page the reader asked for.
  */
 export function Pagination({
   page,
@@ -266,6 +289,7 @@ export function Pagination({
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
+        /* A chevron in a previous, next, first or last control. */
         data-slot="pagination-icon"
         /* Sideways chevrons point the wrong way in RTL, so they flip. */
         className={cn("shrink-0 rtl:-scale-x-100", sizes.icon)}
@@ -306,6 +330,7 @@ export function Pagination({
           role="link"
           aria-disabled="true"
           aria-label={ariaLabel}
+          /* One control: previous, next, first, last or a page. */
           data-slot="pagination-item"
           className={classes}
         >
@@ -316,6 +341,7 @@ export function Pagination({
           type="button"
           aria-disabled="true"
           aria-label={ariaLabel}
+          /* One control: previous, next, first, last or a page. */
           data-slot="pagination-item"
           className={classes}
         >
@@ -328,6 +354,7 @@ export function Pagination({
         as={linkAs}
         href={href(target)}
         aria-label={ariaLabel}
+        /* One control: previous, next, first, last or a page. */
         data-slot="pagination-item"
         className={classes}
       >
@@ -338,6 +365,7 @@ export function Pagination({
         type="button"
         onClick={() => onPageChange?.(target)}
         aria-label={ariaLabel}
+        /* One control: previous, next, first, last or a page. */
         data-slot="pagination-item"
         className={classes}
       >
@@ -349,6 +377,7 @@ export function Pagination({
   return (
     <nav
       aria-label={label}
+      /* The navigation landmark around the controls. */
       data-slot="pagination"
       /* Tabular digits, so the numbers don't shift width as the page changes. */
       className={cn("tabular-nums", TEXT_DENSE[size], className)}
@@ -357,6 +386,7 @@ export function Pagination({
       {/* role="list" survives list-none — Safari drops list semantics without it. */}
       <ul
         role="list"
+        /* The list holding the controls and the summary. */
         data-slot="pagination-list"
         className={cn(
           "flex list-none items-center",
@@ -379,6 +409,7 @@ export function Pagination({
         {variant !== "numbers" && !hideSummary ? (
           <li
             aria-current="page"
+            /* The text between the controls, such as "Page 4 of 20". */
             data-slot="pagination-summary"
             className={cn(
               "flex items-center justify-center px-2 text-text",
@@ -397,6 +428,7 @@ export function Pagination({
                   /* The pages either side already say a stretch was left out;
 									   an announced "…" adds nothing. */
                   aria-hidden="true"
+                  /* A gap in the row of pages, hidden from screen readers. */
                   data-slot="pagination-ellipsis"
                   className={cn(
                     "flex items-center justify-center text-subtle",
@@ -432,6 +464,7 @@ export function Pagination({
                     as={linkAs}
                     href={href(item)}
                     aria-label={pageLabel(item)}
+                    /* One control: previous, next, first, last or a page. */
                     data-slot="pagination-item"
                     aria-current={isCurrent ? "page" : undefined}
                     className={classes}
@@ -443,6 +476,7 @@ export function Pagination({
                     type="button"
                     onClick={() => onPageChange?.(item)}
                     aria-label={pageLabel(item)}
+                    /* One control: previous, next, first, last or a page. */
                     data-slot="pagination-item"
                     aria-current={isCurrent ? "page" : undefined}
                     className={classes}

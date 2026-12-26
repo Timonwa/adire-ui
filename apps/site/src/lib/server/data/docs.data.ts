@@ -31,8 +31,6 @@ export interface DocsPageSource {
   unlisted: boolean;
   /** The MDX after its frontmatter, for the compiler. */
   body: string;
-  /** The page as plain Markdown, for Copy page and the /markdown copies. */
-  markdown: string;
   headings: Heading[];
 }
 
@@ -137,18 +135,6 @@ function splitFrontmatter(source: string): {
   };
 }
 
-/* A line that is only a component's tag, such as <Steps> or <Callout type="note">. */
-const TAG_LINE = /^[ \t]*<\/?[A-Z][^\n]*?\/?>[ \t]*$/gm;
-
-/** The page as plain Markdown: the components' tags carry no meaning without the page. */
-export function toMarkdown(body: string): string {
-  return body
-    .replace(TAG_LINE, "")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim()
-    .concat("\n");
-}
-
 function readPage(
   dir: string,
   folder: string,
@@ -166,7 +152,6 @@ function readPage(
     ...data,
     summary: data.description.replace(/`/g, ""),
     body,
-    markdown: toMarkdown(body),
     headings: getHeadings(body),
   };
 }

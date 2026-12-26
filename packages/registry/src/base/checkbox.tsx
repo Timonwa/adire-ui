@@ -11,7 +11,9 @@ import {
   type Tone,
 } from "@/lib/utils/scales";
 
+/** A value of `tone`: the color of the box when it's ticked, such as `primary` or `danger`. */
 export type CheckboxTone = Tone;
+/** A value of `size`: the box and its text together, from `xs` to `3xl`. */
 export type CheckboxSize = Size;
 
 const SIZES: Record<
@@ -27,29 +29,42 @@ const SIZES: Record<
   "3xl": { box: "size-8", label: "text-2xl", description: "text-xl" },
 };
 
+/** The props Checkbox takes besides its name, plus every `<input>` attribute except `size` and `type`. */
 export interface CheckboxBaseProps extends Omit<
   ComponentProps<"input">,
   "size" | "type" | "aria-label"
 > {
-  /** Muted helper line under the label, wired via aria-describedby. */
+  /** A hint under the label. Screen readers read it with the checkbox, through `aria-describedby`. It shows only with a visible `label`. */
   description?: ReactNode;
+  /** The color of the box when it's ticked, set through the CSS `accent-color`. */
   tone?: CheckboxTone;
+  /** Sets the box and the text size together. */
   size?: CheckboxSize;
-  /** Mixed state for "select all" parents — visual and announced, not submitted. */
+  /** Shows the mixed state, for a "Select all" box when only some of its items are ticked. Screen readers announce it, but it isn't submitted with the form. */
   indeterminate?: boolean;
 }
 
 /**
- * Carries either a visible `label` or an explicit `aria-label` — the type
- * refuses a nameless control.
+ * Checkbox's props. Pass a visible `label` or an `aria-label`: the type refuses a
+ * checkbox with neither, so every checkbox has an accessible name.
  */
 export type CheckboxProps = CheckboxBaseProps &
   (
-    | { label: ReactNode; "aria-label"?: string }
-    | { label?: ReactNode; "aria-label": string }
+    | {
+        /** The visible label beside the box. Clicking it ticks the box. Required unless you pass `aria-label`. */
+        label: ReactNode;
+        /** The checkbox's accessible name when it has no visible label, such as a row's checkbox in a table. */
+        "aria-label"?: string;
+      }
+    | {
+        /** The visible label beside the box. Clicking it ticks the box. Required unless you pass `aria-label`. */
+        label?: ReactNode;
+        /** The checkbox's accessible name when it has no visible label, such as a row's checkbox in a table. */
+        "aria-label": string;
+      }
   );
 
-/** Native checkbox with label pairing — the engine stays the browser's. */
+/** A native checkbox with its label and description wired to it, for one setting the reader turns on or off before submitting. */
 export function Checkbox({
   label,
   description,
@@ -83,6 +98,7 @@ export function Checkbox({
 
   const input = (
     <input
+      /* The checkbox itself. */
       data-slot="checkbox"
       ref={mergedRef}
       type="checkbox"
@@ -120,6 +136,7 @@ export function Checkbox({
       {input}
       <span className="min-w-0">
         <label
+          /* The visible label beside the box. */
           data-slot="checkbox-label"
           htmlFor={inputId}
           className={cn(
@@ -139,6 +156,7 @@ export function Checkbox({
         </label>
         {description && (
           <span
+            /* The hint under the label. */
             data-slot="checkbox-description"
             id={descriptionId}
             className={cn("block text-muted", SIZES[size].description)}

@@ -49,24 +49,42 @@ const meta = {
     fullWidth: false,
   },
   argTypes: {
-    items: { control: "object" },
-    label: { control: "text", description: "Accessible name for the landmark" },
-    current: { control: "text", description: "value of the open route" },
-    linkAs: { control: false, description: "Router link component" },
+    items: {
+      control: "object",
+      description:
+        "The links, in order, each with a `value`, a `label` and an `href`",
+    },
+    label: {
+      control: "text",
+      description: "The navigation landmark's accessible name",
+    },
+    current: {
+      control: "text",
+      description: "The `value` of the item for the page the reader is on",
+    },
+    linkAs: {
+      control: false,
+      description: "Replaces the router link for every link in the row",
+    },
     tone: {
       control: "select",
       options: [...TONES],
-      description: "Color of the current tab and its indicator",
+      description: "The color of the underline on the current page's link",
     },
     size: {
       control: "select",
       options: [...SIZES],
+      description: "Each link's padding, text size and icon size together",
     },
     orientation: {
       control: "inline-radio",
       options: ["horizontal", "vertical"],
+      description: "Lays the links out in a row, or in a column for a sidebar",
     },
-    fullWidth: { control: "boolean" },
+    fullWidth: {
+      control: "boolean",
+      description: "Spreads horizontal links evenly across the full width",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof TabsNav>;
@@ -75,7 +93,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Links in a nav landmark, not the ARIA tabs pattern — selecting one changes the
+ * Links in a nav landmark, not the ARIA tabs pattern: selecting one changes the
  * route, so there is no panel for role="tab" to promise.
  */
 export const Default: Story = {
@@ -179,7 +197,7 @@ export const CurrentIsMarkedOnce: Story = {
 
 /**
  * Links, not tabs: each takes its own tab stop and Enter follows it. Arrow keys do
- * nothing, since they belong to a tablist — use `tabs` for panels on one page, and
+ * nothing, since they belong to a tablist. Use `tabs` for panels on one page, and
  * this for navigation between routes.
  */
 export const KeyboardWalksTheLinks: Story = {

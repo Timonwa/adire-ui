@@ -16,16 +16,17 @@ const NAV: DocsNav = {
 const ids = (nav: DocsNav) => nav.groups.map(({ id }) => id);
 
 describe("getSidebar", () => {
-  it("gives component pages the Components sidebar, led by all components", () => {
+  it("gives component pages the Components sidebar, led by its overview", () => {
     for (const path of [
-      "/docs/all-components",
+      "/docs/catalog",
       "/docs/base/button",
       "/docs/components",
       "/docs/utilities/cn",
     ]) {
       const sidebar = getSidebar(NAV, path);
       expect(ids(sidebar)).toEqual(["base", "components", "utilities"]);
-      expect(sidebar.introduction?.href).toBe("/docs/all-components");
+      expect(sidebar.introduction?.href).toBe("/docs/catalog");
+      expect(sidebar.introduction?.title).toBe("Overview");
     }
   });
 
