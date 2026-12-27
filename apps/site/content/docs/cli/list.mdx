@@ -3,7 +3,7 @@ title: "list"
 description: "See every item installed in your app, its version and whether it matches Adire UI's current version or has an update."
 ---
 
-`list` shows every item installed in your app, the version it came from and how it compares with the registry's current version. It changes nothing.
+`list` shows every [item](/docs/cli) installed in your app, the version it came from and how it compares with the registry's current version. It changes nothing.
 
 ## Usage
 
@@ -21,14 +21,14 @@ A theme file written by `init --preset` isn't an installed item, so `list` doesn
 
 Each row ends with the item's state. An item can have more than one, joined with `;`. This table lists each state and what to do about it:
 
-| State                                                        | What it means                                                                               | What to do                                                                 |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `up to date`                                                 | Every file matches the registry's current version.                                          | Nothing.                                                                   |
-| `<version> available (adire-ui update <name>)`               | The registry has a newer version than the one you installed.                                | Run [`update`](/docs/cli/add#update-installed-items) with the item's name. |
-| `differs from Adire UI's (adire-ui diff <name>)`             | A file differs from the registry's copy at the same version, usually because you edited it. | Run [`diff`](/docs/cli/diff) to see the difference.                        |
-| `<count> file(s) missing`                                    | A file `adire-ui.json` records has been deleted.                                            | Run [`add`](/docs/cli/add) with the item's name to create it again.        |
-| `no longer ships <path> (adire-ui update <name> deletes it)` | The item no longer includes a file that's still in your app.                                | Run `update` with the item's name.                                         |
-| `no longer in the registry (adire-ui remove <name>)`         | The registry no longer has this item.                                                       | Run [`remove`](/docs/cli/remove) with the item's name.                     |
+| State                                                        | What it means                                                                               | What to do                                                          |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `up to date`                                                 | Every file matches the registry's current version.                                          | Nothing.                                                            |
+| `<version> available (adire-ui update <name>)`               | The registry has a newer version than the one you installed.                                | Run [`update`](/docs/cli/update) with the item's name.              |
+| `differs from Adire UI's (adire-ui diff <name>)`             | A file differs from the registry's copy at the same version, usually because you edited it. | Run [`diff`](/docs/cli/diff) to see the difference.                 |
+| `<count> file(s) missing`                                    | A file `adire-ui.json` records has been deleted.                                            | Run [`add`](/docs/cli/add) with the item's name to create it again. |
+| `no longer ships <path> (adire-ui update <name> deletes it)` | The item no longer includes a file that's still in your app.                                | Run `update` with the item's name.                                  |
+| `no longer in the registry (adire-ui remove <name>)`         | The registry no longer has this item.                                                       | Run [`remove`](/docs/cli/remove) with the item's name.              |
 
 ## Options
 

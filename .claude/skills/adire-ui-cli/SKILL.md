@@ -41,7 +41,7 @@ The registry is chosen in this order: `--registry`, then `ADIRE_UI_REGISTRY`, th
 2. For a new command, add `src/<command>.ts` exporting `run<Command>(options, io)` and its error class, wire it into `runCli` in `index.ts`, and add it to `HELP`.
 3. For a new flag, add it to `parseArgs` in `runCli`, pass it to each command that takes it, and add it to `HELP`.
 4. Write the tests (see Test it automatically).
-5. Update `packages/cli/README.md` and the command's page in `apps/site/content/docs/cli/` when a command, flag, prompt or written file changes. Update `FEATURES.md` when it describes the behavior.
+5. Update `packages/cli/README.md` and the command's page in `apps/site/content/docs/cli/` when a command, flag, prompt or written file changes. Every command has a page of its own there, listed in that folder's `meta.json` and on its `index.mdx`; a new command gets its page in the same change. Update `FEATURES.md` when it describes the behavior.
 6. Run `pnpm build` when the change affects the registry's build, and commit the rebuilt `r/`, `tokens/` and `src/css/themes/` in `packages/registry/` (AGENTS.md, Commands).
 7. Add a changeset for `adire-ui` with `pnpm changeset` (AGENTS.md, Workflow).
 

@@ -1,9 +1,9 @@
 ---
 title: "remove"
-description: "Uninstall components from your app, keeping every file another installed item still uses."
+description: "Uninstall components from your app. It deletes only their own files, and won't remove one that another installed component still needs."
 ---
 
-`remove` uninstalls items from your app: it deletes their files and takes them out of [adire-ui.json](/docs/cli/adire-ui-json).
+`remove` uninstalls [items](/docs/cli) from your app: it deletes their files and takes them out of [adire-ui.json](/docs/cli/adire-ui-json).
 
 ## Usage
 
@@ -21,7 +21,7 @@ Replace `<items...>` with one or more installed item names, such as `badge`. [`l
 
 `remove` plans these changes:
 
-- **Files:** it deletes the files `adire-ui.json` records for each item. A file another installed item also records stays.
+- **Files:** it deletes the files `adire-ui.json` records for each item you name. The items a component was built from, such as Button for Dialog, are installed as items of their own, so they stay.
 - **adire-ui.json:** it removes each item from `installed`.
 
 `remove` leaves these alone:

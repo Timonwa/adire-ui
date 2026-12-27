@@ -29,7 +29,7 @@ The server gives AI tools these tools. Each reads only, and answers with JSON:
 | `get_component`   | One item: each component's props (type, allowed values, default and what each does), the elements it passes other props to, its examples, the behavior its tests check, the install command and the import path in your app. | `name`, such as `button`. `examples`: `true` to include each example's code. `source`: `true` to include its files as they install.                                              |
 | `get_tokens`      | Your theme's tokens as CSS variables with their values, read from your own theme file with your edits, plus the word sets props take, such as sizes and tones. It can also read one of Adire UI's themes.                    | `theme`: a theme's name, defaulting to yours. `mode`: `light`, `dark`, `high-contrast-light` or `high-contrast-dark`. `group`: only tokens starting with this, such as `accent`. |
 
-When the tool connects, the server also gives it instructions: build from Adire UI's components, choose looks through their props, use theme tokens through Tailwind CSS utilities and never edit Adire UI's base stylesheets.
+When the tool connects, the server also gives it instructions: build from Adire UI's components, set how they look through their props, use theme tokens through Tailwind CSS utilities and never edit Adire UI's base stylesheets.
 
 ## Options
 

@@ -3,7 +3,7 @@ title: "adire-ui.json"
 description: "The file where the CLI records your app's folders, import aliases, active theme, registry and every installed item with its files."
 ---
 
-`adire-ui.json` records how Adire UI is set up in your app: where its files go, the aliases to import them by, the active theme and every item you've installed. [`init`](/docs/cli/init) writes it, and every other command reads it.
+`adire-ui.json` records how Adire UI is set up in your app: where its files go, the aliases to import them by, the active theme and every [item](/docs/cli) you've installed. [`init`](/docs/cli/init) writes it, and every other command reads it.
 
 ## Where it lives
 
@@ -54,17 +54,17 @@ This is the `adire-ui.json` that `init` writes in a Next.js app with a `src/` fo
 
 Paths in `adire-ui.json` are relative to the folder that holds it. This table lists every field:
 
-| Field        | What it holds                                                                                                                                           | Default `init` writes                                                          |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `theme`      | The active theme's name. The CLI writes the theme line in `adire-ui/index.css` from it.                                                                 | `default`, the `--theme` you pass, or `custom` or the `--name` with `--preset` |
-| `stylesheet` | Your app's main stylesheet, the one with `@import "tailwindcss";`.                                                                                      | The stylesheet `init` found or you chose                                       |
-| `css`        | The folder that holds Adire UI's stylesheets and themes.                                                                                                | An `adire-ui` folder beside the stylesheet, such as `src/app/adire-ui`         |
-| `ui.dir`     | The folder where components install: base into `<ui.dir>/base/` and components into `<ui.dir>/components/`.                                             | `ui` in the folder your alias points at, such as `src/ui`                      |
-| `ui.import`  | The import path for `ui.dir`. The CLI rewrites each component's `@/ui/…` imports to it.                                                                 | Your alias plus `/ui`, such as `@/ui`                                          |
-| `lib.dir`    | The folder where helpers install, into `<lib.dir>/utils/`.                                                                                              | `lib` in the folder your alias points at, such as `src/lib`                    |
-| `lib.import` | The import path for `lib.dir`. The CLI rewrites each file's `@/lib/…` imports to it.                                                                    | Your alias plus `/lib`, such as `@/lib`                                        |
-| `registry`   | The registry every command reads, as a URL or an absolute folder path. [Registry](/docs/cli/registry) covers it.                                        | Only written when you give `init` a registry                                   |
-| `installed`  | Each installed item by name, with the `version` of the registry it came from and its `files`: each path with a hash of its content as the CLI wrote it. | The items `init` installs                                                      |
+| Field        | What it holds                                                                                                                                                                 | Default `init` writes                                                          |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `theme`      | The active theme's name. The CLI writes the theme line in `adire-ui/index.css` from it.                                                                                       | `default`, the `--theme` you pass, or `custom` or the `--name` with `--preset` |
+| `stylesheet` | Your app's main stylesheet, the one with `@import "tailwindcss";`.                                                                                                            | The stylesheet `init` found or you chose                                       |
+| `css`        | The folder that holds Adire UI's stylesheets and themes.                                                                                                                      | An `adire-ui` folder beside the stylesheet, such as `src/app/adire-ui`         |
+| `ui.dir`     | The folder where components install: base into `<ui.dir>/base/` and components into `<ui.dir>/components/`.                                                                   | `ui` in the folder your alias points at, such as `src/ui`                      |
+| `ui.import`  | The import path for `ui.dir`. The CLI rewrites each component's `@/ui/…` imports to it.                                                                                       | Your alias plus `/ui`, such as `@/ui`                                          |
+| `lib.dir`    | The folder where helpers install, into `<lib.dir>/utils/`.                                                                                                                    | `lib` in the folder your alias points at, such as `src/lib`                    |
+| `lib.import` | The import path for `lib.dir`. The CLI rewrites each file's `@/lib/…` imports to it.                                                                                          | Your alias plus `/lib`, such as `@/lib`                                        |
+| `registry`   | The registry every command reads, as a URL or an absolute folder path. [Registry](/docs/cli/registry) covers it.                                                              | Only written when you give `init` a registry                                   |
+| `installed`  | Each installed item by name, with the `version` of the registry it came from and its `files`: each path with a hash, a short fingerprint, of its content as the CLI wrote it. | The items `init` installs                                                      |
 
 In a monorepo's shared UI package, `ui.dir` is the package's source folder and `ui.import` the package's name, such as `@workspace/ui`. `lib.dir` is the `lib` folder inside it, and `lib.import` the package's name plus `/lib`.
 
@@ -75,7 +75,7 @@ The CLI treats a file with invalid JSON, or one missing `theme`, `stylesheet`, `
 `installed` is how the CLI tells your edits apart from Adire UI's changes. Each file's hash is the first characters of a SHA-256 of the file as the CLI wrote it, with line endings normalized:
 
 - [`list`](/docs/cli/list) and [`diff`](/docs/cli/diff) compare each file with the registry's current version.
-- [`update`](/docs/cli/add#update-installed-items) replaces a file that still matches its hash and merges Adire UI's changes into one that doesn't.
+- [`update`](/docs/cli/update) replaces a file that still matches its hash and merges Adire UI's changes into one that doesn't.
 - [`remove`](/docs/cli/remove) deletes the files an item records, and keeps a file another item also records.
 
 A theme file written by `init --preset` isn't in `installed`: it's yours, and the CLI never updates it.

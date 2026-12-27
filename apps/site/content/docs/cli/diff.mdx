@@ -7,7 +7,7 @@ description: "See how your installed component files differ from Adire UI's curr
 
 ## Usage
 
-Run `diff` in your app's folder, with the names of the items to compare:
+Run `diff` in your app's folder, with the names of the [items](/docs/cli) to compare:
 
 ```bash
 npx adire-ui diff [items...] [options]
@@ -17,7 +17,27 @@ Replace `[items...]` with one or more installed item names, such as `button`. Le
 
 ## What it shows
 
-For each file that differs, `diff` prints a unified diff with three lines of context. Your copy is marked `(yours)` and its lines start with `-`. The registry's current version is marked `(Adire UI's)` and its lines start with `+`.
+For each file that differs, `diff` prints an excerpt from your copy and from the registry's current version, in the unified format `git diff` uses. After you change Button's default `radius` from `"md"` to `"full"` in `button.tsx`, it prints:
+
+```text
+--- src/ui/base/button.tsx (yours)
++++ src/ui/base/button.tsx (Adire UI's)
+@@ -<line>,7 +<line>,7 @@
+     variant = "solid",
+     tone = containerTone ?? "primary",
+     size = "md",
+-    radius = "full",
++    radius = "md",
+     fullWidth = false,
+     loading = false,
+     start,
+```
+
+This is `diff`'s output, not the contents of your file. Each part means:
+
+- **`---` and `+++`** name the two files: your copy, marked `(yours)`, and Adire UI's current version.
+- **`@@ -<line>,7 +<line>,7 @@`** says where the excerpt sits. Each side is a start and a count: `-<line>,7` means the excerpt starts at line `<line>` of your file and shows 7 lines of it, and `+<line>,7` means the same for Adire UI's file. The 7 is how many lines, not a line number: the changed line and three unchanged lines on each side. `<line>` is the real line number, such as 180.
+- **Each line of the excerpt** starts with a space when both files have it, `-` when only your copy has it and `+` when only Adire UI's has it. `diff` adds these marks; they aren't in your file.
 
 When every file matches, `diff` says `No differences: your files match Adire UI's.` A file that `adire-ui.json` records but your app no longer has shows as `<path>: missing here`.
 
@@ -45,7 +65,7 @@ When you've added a line to `button.tsx`, the output starts with `--- src/ui/bas
 
 ### Check before you update
 
-Run `diff` with no names to compare every installed item, then decide what [`update`](/docs/cli/add#update-installed-items) should merge or replace:
+Run `diff` with no names to compare every installed item, then decide what [`update`](/docs/cli/update) should merge or replace:
 
 ```bash
 npx adire-ui diff

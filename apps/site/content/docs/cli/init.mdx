@@ -1,6 +1,6 @@
 ---
 title: "init"
-description: "Set Adire UI up in your React app: its stylesheets, a theme, dark mode before the first paint and the adire-ui.json file."
+description: "Set Adire UI up in your React app: its stylesheets, a theme, dark mode before the first paint and the `adire-ui.json` file."
 ---
 
 `init` sets Adire UI up in your React app: it installs Adire UI's stylesheets and a theme, sets up dark mode and writes [adire-ui.json](/docs/cli/adire-ui-json).
@@ -35,9 +35,9 @@ Your stylesheet gets this line after Tailwind CSS's:
 @import "./adire-ui/index.css";
 ```
 
-Your own overrides go in an `overrides.css` that you import after this line. [Customize with overrides.css](/docs/theming/overrides) covers it. Don't edit `adire-ui/index.css` or the files it imports; your theme file in `adire-ui/themes/` is yours to edit.
+Your own overrides go in an `overrides.css` that you import after this line. [Customize with overrides.css](/docs/theming/overrides) covers it. You can edit `adire-ui/index.css` and the files it imports, but they're Adire UI's own: [`update`](/docs/cli/update) merges each new release into them, so every edit you make there is one more to merge. Make your changes in your theme file in `adire-ui/themes/`, or in `overrides.css`, instead.
 
-When `init` finds a file it can't edit safely, such as a root layout without an `<html>` element, it leaves the file alone. It lists the step under `Left for you to do` at the end instead.
+When `init` finds a file it can't edit safely, such as a root layout without an `<html>` element, it leaves the file alone. It lists the step under [`Left for you to do`](/docs/cli#see-every-change-before-it-happens) at the end instead.
 
 ## Options
 
@@ -88,7 +88,7 @@ The theme file is `adire-ui/themes/custom.css`, and `adire-ui.json` names `custo
 npx adire-ui init --preset <code> --name brand
 ```
 
-The file is yours: `adire-ui.json` doesn't record it as an installed item, so [`list`](/docs/cli/list) and [`update`](/docs/cli/add#update-installed-items) leave it alone. After writing it, `init` checks its colors and prints a warning for any pair below WCAG AA contrast. The theme is installed either way; [`check`](/docs/cli/check) runs the same check again after you change it.
+The file is yours: `adire-ui.json` doesn't record it as an installed item, so [`list`](/docs/cli/list) and [`update`](/docs/cli/update) leave it alone. After writing it, `init` checks its colors and prints a warning for any pair below WCAG AA contrast. The theme is installed either way; [`check`](/docs/cli/check) runs the same check again after you change it.
 
 Use `--preset` and `--name` when you first set up. On an app that's set up, `--name` writes the new file but leaves `adire-ui/index.css` importing the old theme. Switch to the new file with [`npx adire-ui theme <name>`](/docs/cli/theme).
 
@@ -125,7 +125,7 @@ npx adire-ui init --yes
 
 ### Replace Adire UI's files you edited
 
-`--overwrite` replaces Adire UI's stylesheets that differ from Adire UI's version, such as an edited `adire-ui/base.css`. Without it, `init` lists them under `Keep` and leaves them alone:
+`--overwrite` replaces Adire UI's stylesheets that differ from Adire UI's version, such as an edited `adire-ui/base.css`. Without it, `init` leaves them alone and lists them in its plan under `Keep`:
 
 ```bash
 npx adire-ui init --overwrite
