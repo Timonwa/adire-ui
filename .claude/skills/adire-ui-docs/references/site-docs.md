@@ -20,12 +20,12 @@ Every page starts with frontmatter:
 ```yaml
 ---
 title: "Button"
-description: "A native button for actions, or a link styled as a button when you pass href."
+description: "A native button for actions, or a link styled as a button when you pass `href`."
 ---
 ```
 
 - `title`: the page title, rendered as the page's only H1, and its sidebar label. Put the identifying words first.
-- `description`: one sentence, under about 160 characters, unique to the page. It shows under the title, in the page's metadata and in `/llms.txt`. Inline code is allowed; metadata drops the backticks.
+- `description`: one sentence, under about 160 characters, unique to the page. It shows under the title, in the page's metadata and in `/llms.txt`. Mark every command, file, flag, prop, hook and variable in it as inline code, as in the body, such as `init` or `adire-ui.json`: the page shows it as code, and metadata drops the backticks.
 - `sidebarTitle`: optional, a shorter sidebar label, such as "Overview".
 - `full`: optional, `true` for a page that uses the full width.
 

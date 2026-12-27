@@ -173,7 +173,7 @@ These are Adire UI's naming decisions.
 ## Never
 
 - Commit or push without the owner's permission, or push to `main`.
-- Hand-edit `r/`, `tokens/` or `src/css/themes/` in `packages/registry/`, a manifest item's `registryDependencies` or a `-story` item (`scripts/sync-manifest.mjs` writes them), or `pnpm-lock.yaml`, or use a package manager other than pnpm.
+- Hand-edit `r/`, `tokens/` or the built `.css` files in `src/css/themes/` in `packages/registry/`, a manifest item's `registryDependencies` or a `-story` item (`scripts/sync-manifest.mjs` writes them), or `pnpm-lock.yaml`, or use a package manager other than pnpm.
 - Delete, skip or weaken a failing test; fix the code.
 - Disable TypeScript strict mode or a check.
 - Add a runtime dependency to the CLI, or depend on the owner's packages.

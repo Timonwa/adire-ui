@@ -50,7 +50,7 @@ Use one term per concept, defined once and then used exactly. A synonym reads as
 - **Mode:** light, dark or system, each with a high-contrast variant.
 - **App:** the project that installs Adire UI.
 
-In the website's docs, "you" is the developer and "the reader" is the person using their app. Name the project "Adire UI" (possessive "Adire UI's"), never "Adire" alone or "we", and write code names as `adire-ui` (`npx adire-ui`, `adire-ui.json`, `@adire-ui/…`). Write every tool and framework name the way it writes itself: Next.js (never "Next"), Tailwind CSS, Node.js, React Router, TanStack Start. Expand an abbreviation on its first use on each page ("right-to-left (RTL)"), since readers land on any page from search.
+In the website's docs, "you" is the developer and "the reader" is the person using their app. Name the project "Adire UI" (possessive "Adire UI's"), never "Adire" alone or "we", and write code names as `adire-ui` (`npx adire-ui`, `adire-ui.json`, `@adire-ui/…`). Write every tool and framework name the way it writes itself: Next.js (never "Next"), Tailwind CSS, Node.js, React Router, TanStack Start. Link only where the reader needs the link to understand the sentence or to act on it, such as a step that says to run a command, or a term the sentence doesn't explain. Apply that test on every page, including ones nobody named: add the link wherever the reader needs it, and leave a passing mention plain. Where a reader may not know a command is Adire UI's CLI, say so in words. Expand an abbreviation on its first use on each page ("right-to-left (RTL)"), since readers land on any page from search.
 
 ## Write plain sentences
 
@@ -83,6 +83,7 @@ Most of these are padding whoever wrote them. Read each sentence as if you were 
 - **Formatting carries meaning.** **Bold** marks interface labels and run-in labels at the start of a bullet. _Italics_ mark a term at the point it's defined. `Code` marks every identifier, path, command, flag, prop and value, and nothing else.
 - **No directional words.** Name the section, table or example, not "above" or "below", and never rely on color or position alone.
 - **Links make sense on their own:** "[Connect your router](/docs/guides/connect-your-router)", never "click here".
+- **Link a file Adire UI ships to its copy on GitHub only where the page sends the reader to read it**, such as "the full list of names is in `theme-variables.json`" or a link to the theme and style files (`https://github.com/Timonwa/adire-ui/blob/main/<path>`, or `tree/main` for a folder). A passing mention, such as a file `init` writes, stays unlinked.
 - **No images of text, code or terminal output.** Use text. Every meaningful image has alt text.
 - **No dead ends.** A guide ends with Next steps: a short list of links, each saying what the reader finds there. A component page ends with Related cards. Related or Next steps is always the last section on a page; nothing, a reference section included, goes after it. No summary and no congratulations.
 
@@ -175,6 +176,7 @@ A component's text lives in more files than its page. Writing or updating the pa
 - **No words that expire:** "currently", "for now", "yet", "coming soon".
 - **Requirements as the minimum:** user docs read `engines` ("Node.js 22 or later"); contributor and agent files name the version's source ("the version in `.nvmrc`").
 - **Installed components are the app's own code.** Never describe a part as fixed: editing the file always works, and a prop is the shortcut for changing it per use.
+- **The base stylesheets can be edited too.** Tell a user that editing `index.css` and its partials works but makes every update a merge, so changes belong in the theme file or `overrides.css`. Only instructions for AI tools say never to edit them.
 - **One home per fact.** Put a fact in the file its reader opens, once, and link to it from anywhere else.
 - **Change the docs in the same commit as the code they describe**, and update `FEATURES.md` in the same change as a feature it describes.
 
