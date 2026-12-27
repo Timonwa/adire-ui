@@ -24,8 +24,13 @@ export interface DarkModePlan {
   manual: string | null;
 }
 
-/** Whether the app renders in the browser only, so it loads the script file rather than ThemeScript. */
-export const isClientOnly = (framework: Framework) => framework === "vite";
+/**
+ * Whether the app loads the mode script as a file rather than ThemeScript: an app rendered only in
+ * the browser, or a setup init doesn't recognize, since React runs no inline script it renders in the
+ * browser and a file in <head> works however the page renders.
+ */
+export const usesModeScriptFile = (framework: Framework) =>
+  framework === "vite" || framework === "unknown";
 
 const read = (path: string) =>
   existsSync(path) ? readFileSync(path, "utf8") : null;
@@ -33,7 +38,8 @@ const read = (path: string) =>
 /**
  * Puts the mode script where it runs before the first paint: ThemeScript in the root
  * layout's <head> for a server-rendered app, a script file loaded from index.html for a
- * client-only one. Edits only what it recognizes; anything else becomes a manual step.
+ * client-only one or a setup init doesn't recognize. Edits only what it recognizes; anything
+ * else becomes a manual step.
  */
 export function planDarkMode(
   appDir: string,
@@ -42,26 +48,27 @@ export function planDarkMode(
   modeScript: string | null,
   readFile: (path: string) => string | null = read,
 ): DarkModePlan {
-  if (isClientOnly(framework)) {
+  if (usesModeScriptFile(framework)) {
     const htmlPath = join(appDir, "index.html");
     const html = readFile(htmlPath);
     const tag = `<script src="/${MODE_SCRIPT_FILE}"></script>`;
     const edited =
       html === null ? null : addToHead(html, tag, MODE_SCRIPT_FILE);
-    if (edited === null || modeScript === null) {
-      return {
-        writes: [],
-        manual: `Load the mode script first thing in index.html's <head>: ${tag}`,
-      };
-    }
     const scriptPath = join(appDir, "public", MODE_SCRIPT_FILE);
     const writes: FileChange[] = [];
-    if (readFile(scriptPath) !== modeScript) {
+    /* The file is written even when the page can't be edited, so the manual step only has to load it. */
+    if (modeScript !== null && readFile(scriptPath) !== modeScript) {
       writes.push({
         path: scriptPath,
         content: modeScript,
         before: readFile(scriptPath),
       });
+    }
+    if (edited === null || html === null) {
+      return {
+        writes,
+        manual: `Load the mode script first thing in your page's <head>, before your app's own scripts: ${tag}`,
+      };
     }
     if (edited !== html)
       writes.push({ path: htmlPath, content: edited, before: html });
