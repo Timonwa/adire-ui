@@ -1,13 +1,13 @@
 ---
 title: "Install in a monorepo"
-description: "Set Adire UI up in a workspace where apps share a UI package: run init in an app, and Adire UI's components install into the shared package."
+description: "Set Adire UI up in a workspace where apps share a UI package: run `init` in an app, and Adire UI's components install into the shared package."
 ---
 
 In a workspace where apps share a UI package, Adire UI installs into that package, so every app imports the same components from it. You run the CLI from an app: Adire UI's files go into the shared package, and the app gets the script that sets light or dark mode.
 
 ## Before you start
 
-`init` looks for these in your workspace:
+[`init`](/docs/cli/init) looks for these in your workspace:
 
 - **A workspace:** `packages` in `pnpm-workspace.yaml`, or `workspaces` in the root `package.json`.
 - **A shared UI package:** a workspace package with no framework of its own, whose name ends in `/ui` (such as `@workspace/ui`), whose folder is named `ui`, or that has a `components.json`. When more than one fits, `init` asks `Which package holds your shared UI?`.
@@ -32,7 +32,7 @@ Run `init` from an app, not from the UI package or the workspace root, so it can
 
 3. Press <kbd>Enter</kbd> or answer `y` at `Make these changes? [Y/n]`. `init` writes the files and ends with `Adire UI is set up with the default theme. Add components with: npx adire-ui add button`.
 
-Run from the UI package or the workspace root instead, `init` sets up the package and skips the app. It then lists `Run adire-ui init in your app to set up dark mode there.` under **Left for you to do**.
+Run from the UI package or the workspace root instead, `init` sets up the package and skips the app. It then lists `Run adire-ui init in your app to set up dark mode there.` under `Left for you to do`.
 
 ## What init changes
 
@@ -59,7 +59,7 @@ The `installed` field, which records each file's hash, follows these. `ui.import
 
 ## Add components
 
-Run `add` from your app's folder or the workspace root:
+Run [`add`](/docs/cli/add) from your app's folder or the workspace root:
 
 ```bash
 npx adire-ui add button

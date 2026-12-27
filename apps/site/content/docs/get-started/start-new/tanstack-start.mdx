@@ -1,7 +1,7 @@
 ---
 title: "Start a new TanStack Start app with Adire UI"
 sidebarTitle: "TanStack Start"
-description: "Create a TanStack Start app, set Adire UI up with init, replace the starter's own mode switch, and connect TanStack Router's Link."
+description: "Create a TanStack Start app, set Adire UI up with `init`, replace the starter's own mode switch, and connect TanStack Router's Link."
 ---
 
 This page takes you from an empty folder to a TanStack Start app that renders Adire UI's components. The app switches between light and dark mode and navigates through TanStack Router's `Link`. You need Node.js 22 or later.
@@ -102,7 +102,7 @@ function AppLink({
 </ThemeModeProvider>;
 ```
 
-Keep the scaffold's devtools and `<Scripts />` after the providers, as they are. TanStack Router's `to` accepts the `href` string, but links through Adire UI aren't checked against your route tree. TanStack Start has no image component, so there's no `ImageProvider` to set up. [Connect your router](/docs/guides/connect-your-router) covers `LinkProvider` in more depth.
+Keep the scaffold's devtools and `<Scripts />` after the providers, as they are. TanStack Router's `to` accepts the `href` string, but links through Adire UI aren't checked against your route tree. [Connect your router](/docs/guides/connect-your-router) covers `LinkProvider` in more depth.
 
 </Step>
 <Step>
@@ -148,5 +148,4 @@ Open the address it prints. The page shows the toggle and a button in Adire UI's
 
 - [Add your first component](/docs/get-started/first-component) walks through choosing and using a component.
 - [Set up modes](/docs/theme-modes) covers light, dark and high contrast, and keeping the reader's choice.
-- [Images](/docs/guides/images) covers Adire UI's `Image` in an app with no image component of its own.
 - [init](/docs/cli/init) lists every option, such as starting from your own theme with `--preset`.

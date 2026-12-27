@@ -8,22 +8,18 @@ Every color, corner, space, text size, shadow and duration in Adire UI's compone
 A _theme_ is a style plus colors and fonts:
 
 - **Style:** corners, spacing, type sizes, shadows, motion, heading sizes and layering. [Styles](/docs/theming/styles) describes each one.
-- **Colors:** three color ramps of the theme's own (primary, secondary and a gray called base), and the roles that point at them in each mode.
+- **Colors:** three color ramps of the theme's own (primary, secondary and base), and the roles that point at them in each mode.
 - **Fonts:** the font stacks for body text, headings and code. Themes load no fonts; [Use your own fonts](/docs/theming/fonts) covers bringing yours.
 
 Any style works with any colors and fonts. [Themes](/docs/theming/themes) shows the themes Adire UI ships, and [Make your own theme](/docs/theming/make-your-own) covers the theme builder.
 
-## How a theme file is made
+## What's in your theme file
 
-Adire UI keeps each style and each theme's colors and fonts in separate files, and its build joins them:
+Your theme is one CSS file in `adire-ui/themes/`, such as `adire-ui/themes/default.css`, and it holds everything: the style, the colors and the fonts. You can read [every theme Adire UI ships on GitHub](https://github.com/Timonwa/adire-ui/tree/main/packages/registry/src/css/themes), each as the file your app installs. A theme file's header comment names its style, its colors, its fonts and the [theme builder](/docs/theming/make-your-own) preset code that recreates it.
 
-- A style is one file in `packages/registry/styles/`, with one `@theme` block and one `:root` block.
-- A theme source is one file in `packages/registry/themes/`. Its first line names its style, such as `/* @style soft */`, and it holds two placeholders, `/* @style theme */` and `/* @style root */`.
-- The build writes the style's two blocks into those placeholders, each marked `/* ==== Style: <Name> (…) ==== */` and `/* ==== End of style ==== */`, and saves the result in `packages/registry/src/css/themes/`.
+The style's values sit in two marked sections, each between a `/* ==== Style: <Name> (…) ==== */` comment and an `/* ==== End of style ==== */` comment, with the colors and fonts around them. Every theme with the same style has the same values between those markers.
 
-The file your app installs is the built one, so everything is in one place. The style's values sit between the `Style:` markers, with the colors and fonts around them. The theme's header comment names its style, its colors and its theme builder preset code.
-
-Inside the file, the blocks come in this order:
+The file's blocks come in this order:
 
 1. An `@theme` block with the font stacks, the color ramps and the style's values. Tailwind CSS turns these into utilities, such as `bg-primary-500`, `rounded-lg` and `text-xl`.
 2. A `:root` block with the roles for light mode.
@@ -33,7 +29,7 @@ Inside the file, the blocks come in this order:
 
 ## Ramps, roles and tones
 
-A _ramp_ is one color in 11 steps, named `--color-<family>-<step>`, from `--color-primary-50` to `--color-primary-950`. Each theme has its own `primary`, `secondary` and `base` ramps. The gray ramp is `base` rather than `neutral`, so Tailwind CSS's own `neutral` palette keeps working in your app. The `success`, `warning`, `danger` and `info` ramps are the same in every theme.
+A _ramp_ is one color in 11 steps, named `--color-<family>-<step>`, from `--color-primary-50` to `--color-primary-950`. Each theme has its own `primary`, `secondary` and `base` ramps; [Token reference](/docs/theming/tokens) says what each is for. The `success`, `warning`, `danger` and `info` ramps are the same in every theme.
 
 A _role_ is a variable named for its use, such as `--bg`, `--text`, `--border` or `--accent`, that points at a ramp step. Components style against roles, never ramps. Dark mode changes which step each role points at, so a component looks right in both modes without a `dark:` class.
 
@@ -55,7 +51,7 @@ A _seed_ is one value in a style that a group of values is calculated from. Chan
 - `--type-ratio` sets the type scale with `--type-root`, the body text size. Each text step from `--text-xs` to `--text-4xl` is the root multiplied or divided by the ratio.
 - `--density` is the spacing unit inside Adire UI's components. Every padding, gap and control height in them is a multiple of it.
 
-`--density` applies only inside Adire UI's components: `base.css` sets `--spacing: var(--density)` on every element with a `data-slot`. Your app's own classes outside them keep Tailwind CSS's `--spacing`.
+`--density` applies only inside Adire UI's components: `base.css` sets `--spacing: var(--density)` on every element with a `data-slot`. So your own spacing classes on elements outside Adire UI's components, such as `p-4` and `gap-2`, keep Tailwind CSS's spacing whatever `--density` is.
 
 The other seeds set shadows (`--depth-y`, `--depth-blur` and `--depth-alpha`), motion (`--duration-base`) and line height (`--prose-leading` and `--type-tighten`).
 
@@ -72,7 +68,7 @@ Your app owns two files:
 - **Your theme file**, `adire-ui/themes/<name>.css` beside your stylesheet. Edit any value in it; the CLI never overwrites a theme file you've changed. Or switch to another theme with `npx adire-ui theme <name>`.
 - **Your `overrides.css`**, which you create and import after Adire UI's stylesheet. No Adire UI command installs or edits it. [Customize with overrides.css](/docs/theming/overrides) covers it.
 
-Adire UI owns `adire-ui/index.css` and the partial stylesheets it imports (`base.css`, `typography.css`, `prose.css`, `forms.css`, `animations.css`, `utilities.css` and `components.css`). Don't edit them, because a reinstall may replace them. Put your changes in your theme file or `overrides.css` instead. One line in `index.css` names the active theme, and `npx adire-ui theme <name>` rewrites that line for you.
+Adire UI owns `adire-ui/index.css` and the partial stylesheets it imports (`base.css`, `typography.css`, `prose.css`, `forms.css`, `animations.css`, `utilities.css` and `components.css`). You can edit them, but [`update`](/docs/cli/update) merges each new release into them, so every edit you make there is one more to merge. Put your changes in your theme file or `overrides.css` instead. One line in `index.css` names the active theme, and `npx adire-ui theme <name>` rewrites that line for you.
 
 ## Next steps
 

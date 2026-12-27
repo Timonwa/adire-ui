@@ -5,21 +5,21 @@ description: "Every CSS variable an Adire UI theme declares, by group: color ram
 
 Every Adire UI theme declares the same tokens, so a component that reads a token works in any theme. Each token is a CSS variable in your theme file. Components read most of them through Tailwind CSS utilities, such as `bg-accent` for `--accent` or `rounded-lg` for `--radius-lg`.
 
-The full list of names is in `adire-ui/theme-variables.json` beside your theme, which `npx adire-ui check theme` checks each theme against. [How theming works](/docs/theming) explains how the groups fit together, and [Customize with overrides.css](/docs/theming/overrides) covers changing a token.
+The full list of names is in [`adire-ui/theme-variables.json`](https://github.com/Timonwa/adire-ui/blob/main/packages/registry/src/css/theme-variables.json) beside your theme, which `npx adire-ui check theme` checks each theme against. [How theming works](/docs/theming) explains how the groups fit together, and [Customize with overrides.css](/docs/theming/overrides) covers changing a token.
 
 ## Color ramps
 
 A ramp is one color in 11 steps: `50`, `100` to `900` in hundreds, and `950`. Each is named `--color-<family>-<step>` and has a utility for every color property, such as `bg-primary-500` or `text-base-700`. The theme declares these ramps in its `@theme` block:
 
-| Family      | What it is                                                                                                         |
-| ----------- | ------------------------------------------------------------------------------------------------------------------ |
-| `primary`   | The theme's main color. The `accent` roles point at it.                                                            |
-| `secondary` | The theme's supporting color.                                                                                      |
-| `base`      | The theme's gray, for surfaces, text and borders. Named `base` so Tailwind CSS's `neutral` palette stays as it is. |
-| `success`   | Green, for success states. The same in every theme.                                                                |
-| `warning`   | Amber, for warnings. The same in every theme.                                                                      |
-| `danger`    | Red, for errors and destructive actions. The same in every theme.                                                  |
-| `info`      | Blue, for neutral information. The same in every theme.                                                            |
+| Family      | What it is                                                        |
+| ----------- | ----------------------------------------------------------------- |
+| `primary`   | The theme's main color. The `accent` roles point at it.           |
+| `secondary` | The theme's supporting color.                                     |
+| `base`      | The color of the page, surfaces, text and borders.                |
+| `success`   | Green, for success states. The same in every theme.               |
+| `warning`   | Amber, for warnings. The same in every theme.                     |
+| `danger`    | Red, for errors and destructive actions. The same in every theme. |
+| `info`      | Blue, for neutral information. The same in every theme.           |
 
 Components never read a ramp directly; they read roles, which point at ramp steps.
 

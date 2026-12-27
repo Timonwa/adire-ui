@@ -31,7 +31,7 @@ Without `adire-ui.json`, the server still answers, with the registry's own impor
 
 The file appears in `init`'s plan under `Create` or `Change`, and `init` writes it with the rest of the setup when you answer `y` or pass `--yes`. It keeps the other servers in the file, and leaves a file that already has an `adire-ui` server alone. When it adds one, `init` ends with a line such as `Adire UI's MCP server is set up for Claude Code, so it can look up components, props and tokens.`
 
-If a file has comments or trailing commas, `init` doesn't edit it. It lists the entry to add under **Left for you to do** instead.
+If a file has comments or trailing commas, `init` doesn't edit it. It lists the entry to add under `Left for you to do` instead.
 
 To leave the server out, delete the `adire-ui` entry from the file after `init` runs.
 

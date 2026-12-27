@@ -1,6 +1,6 @@
 ---
 title: "ThemeModeProvider"
-description: "Keeps light, dark or system mode current after the page loads, saves the reader's choice, and gives toggles and your own code the mode through useThemeMode."
+description: "Keeps light, dark or system mode current after the page loads, saves the reader's choice, and gives toggles and your own code the mode through `useThemeMode`."
 ---
 
 ThemeModeProvider keeps the page's mode current once it has loaded. [ThemeScript](/docs/theme-modes/theme-script) or `adire-ui-mode.js` sets the first mode before the page paints; the provider takes over from there. It saves a new choice and updates `data-mode` on `<html>`. While the choice is `system`, it follows the system setting, and it hears a choice made in another tab.

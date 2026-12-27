@@ -10,7 +10,7 @@ A _style_ is the look of a theme without its colors: corners, spacing, type size
 A style sets a few seeds, and each seed decides a group of values:
 
 - **Corners:** `--radius`. Every radius step from `--radius-xs` to `--radius-3xl` is a multiple of it, so `rounded-md` is `--radius` and `rounded-2xl` is twice it.
-- **Spacing:** `--density`, the spacing unit inside Adire UI's components. Every padding, gap and control height in a component is a multiple of it. Your app's own classes keep Tailwind CSS's spacing.
+- **Spacing:** `--density`, the spacing unit inside Adire UI's components. Every padding, gap and control height in a component is a multiple of it. Your own spacing classes, such as `p-4` and `gap-2`, aren't affected.
 - **Type:** `--type-root`, the body text size, and `--type-ratio`, the ratio between neighboring text steps from `--text-xs` to `--text-4xl`. `--prose-leading` sets the body line height, and `--type-tighten` how much it shrinks per step up.
 - **Shadows:** `--depth-y`, `--depth-blur` and `--depth-alpha`, the offset, blur and opacity that the shadow steps `shadow-1` to `shadow-4` multiply.
 - **Motion:** `--duration-base`. `--duration-fast` and `--duration-slow` are multiples of it.
@@ -26,7 +26,9 @@ A style also sets values that aren't calculated from a seed:
 
 ## The styles
 
-Balanced sits in the middle, and the other styles come in opposite pairs. The theme builder groups the pairs by what sets them apart: spacing, corners, presence and pace. This table gives each style's character, in the words its file opens with:
+One style, **Balanced**, sits in the middle, with medium corners and standard spacing. The others come in pairs of opposites, each pair at the two ends of one setting: **Compact** and **Roomy** in spacing, **Sharp** and **Soft** in corners, **Plain** and **Bold** in presence, and **Crisp** and **Calm** in pace. The theme builder groups them the same way.
+
+This table gives each style's character, in the words its file opens with:
 
 | Style    | What it sets                                                            |
 | -------- | ----------------------------------------------------------------------- |
@@ -40,31 +42,20 @@ Balanced sits in the middle, and the other styles come in opposite pairs. The th
 | Crisp    | Small corners, tight spacing, thin crisp shadows, the fastest motion    |
 | Calm     | Gentle corners, a quiet type scale, barely-there shadows, slow motion   |
 
-Each style is one file in `packages/registry/styles/`, named for the style, such as `soft.css`. The default theme uses Soft. To compare the styles on a sample app, open the [theme builder](/builder) and pick each one from **Style**.
-
-## See which style your theme uses
-
-Your theme file holds its style's values between two pairs of markers, one in its `@theme` block and one in its `:root` block. In the default theme, the first pair reads:
-
-```css title="adire-ui/themes/default.css"
-/* ==== Style: Soft (corners, spacing, type, depth, motion) ==== */
-/* The seeds, such as --radius and --density, and the steps calculated from them */
-/* ==== End of style ==== */
-```
-
-The theme's header comment names the style too. A style has no file of its own in your app. Its values are part of your theme file, so you change them there.
+You can read [each style's file on GitHub](https://github.com/Timonwa/adire-ui/tree/main/packages/registry/styles), named for the style, such as `soft.css`. The default theme uses Soft. To compare the styles on a sample app, open the [theme builder](/builder) and pick each one from **Style**.
 
 ## Change your app's style
 
-Pick one of these ways, depending on how much of the theme you want to keep.
+A style has no file of its own in your app: its values are part of your theme file, whose header comment names the style. Pick one of these ways to change it, depending on how much of the theme you want to keep.
 
 ### Apply another style to your theme
 
 This keeps your theme's colors and fonts, and replaces only its style:
 
 1. Open the [theme builder](/builder) and choose a style from **Style**. The sliders move to that style's values; change any of them.
-2. Select **Get code**, keep **Command**, and under **Apply** check only **Style**.
-3. In your app's folder, run the command it shows:
+2. Select **Get code**, and choose **Command** to run the change yourself or **Prompt** to have your AI tool run it. For a prompt, keep **Existing app** selected.
+3. Under **Apply**, keep the **Style** checkbox selected and clear **Colors** and **Fonts**.
+4. In your app's folder, run the command, or paste the prompt into your AI tool, which runs the same command and then `npx adire-ui check`. The command is:
 
    ```bash
    npx adire-ui init --preset <code> --only style
@@ -76,7 +67,7 @@ This keeps your theme's colors and fonts, and replaces only its style:
 
 ### Change one value
 
-Edit a seed between the `Style:` markers in your theme file, such as `--radius: 0.5rem;`. Every value calculated from it follows. Change a seed rather than a calculated step: a step set to a fixed value no longer follows its seed.
+Edit a seed between the `Style:` markers in your theme file, such as `--radius: 0.5rem;`. [What's in your theme file](/docs/theming#whats-in-your-theme-file) shows where the markers are. Every value calculated from it follows. Change a seed rather than a calculated step: a step set to a fixed value no longer follows its seed.
 
 ### Switch to a theme on another style
 

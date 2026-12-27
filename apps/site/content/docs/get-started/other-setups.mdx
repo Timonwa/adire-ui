@@ -1,0 +1,163 @@
+---
+title: "Install in another React setup"
+sidebarTitle: "Other setups"
+description: "Set Adire UI up in a React app built with a tool `init` doesn't recognize, such as Rsbuild or Webpack: Tailwind CSS v4 first, then `init` and the mode script."
+---
+
+This page sets Adire UI up in a React app built with any tool other than Next.js, Vite, React Router, TanStack Start or Astro, such as Rsbuild or Webpack. [`init`](/docs/cli/init) sets up Adire UI's stylesheets, theme and mode script in any setup. You add Tailwind CSS v4 first, and load the mode script yourself. You need Node.js 22 or later.
+
+<Steps>
+<Step>
+
+### Check what your app needs
+
+Your app needs these before you run [`init`](/docs/cli/init):
+
+- **React 19.2 or later**, in your `package.json`.
+- **TypeScript**, with a `tsconfig.json`. Components install as `.tsx` files.
+- **Tailwind CSS v4**, set up the way Tailwind CSS's own guide for your build tool says, such as through PostCSS with `@tailwindcss/postcss`. `init` doesn't install Tailwind CSS in a setup it doesn't recognize. Without it, `init` stops with `Adire UI needs Tailwind CSS v4, and this project doesn't use Tailwind CSS yet.`
+
+Your main stylesheet is the one with `@import "tailwindcss";`. When more than one file imports Tailwind CSS, `init` asks which, so run it in a terminal.
+
+</Step>
+<Step>
+
+### Run init
+
+In your app's folder, run `init`. It lists every file it plans to create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd> to apply them:
+
+```bash
+npx adire-ui init
+```
+
+`init` writes Adire UI's stylesheets and the default theme to an `adire-ui/` folder beside your main stylesheet, and [`adire-ui.json`](/docs/cli/adire-ui-json) to the app's folder. It puts Adire UI's import right after Tailwind CSS's:
+
+```css title="src/index.css"
+@import "tailwindcss";
+@import "./adire-ui/index.css";
+```
+
+Without an import alias, it adds `"@/*": ["./src/*"]` to the `paths` in your `tsconfig.json`. Your build tool has to resolve that alias too: Rsbuild reads it from `tsconfig.json`, and other tools need their own setting, so check your tool's docs for TypeScript paths.
+
+It also copies `adire-ui-mode.js` into `public/`, and lists the step to load it under `Left for you to do`.
+
+</Step>
+<Step>
+
+### Load the mode script
+
+`adire-ui-mode.js` sets light or dark mode on `<html>` before the page paints, so the page never flashes the wrong mode. Load it as the first script in your page's `<head>`, before your app's own scripts:
+
+```html
+<script src="/adire-ui-mode.js"></script>
+```
+
+Where you add the tag depends on your setup. When you have an HTML file of your own, add it there. When your build tool writes the HTML for you, add it through the tool's HTML option. In Rsbuild, that's `html.tags`:
+
+```ts title="rsbuild.config.ts"
+import { defineConfig } from "@rsbuild/core";
+import { pluginReact } from "@rsbuild/plugin-react";
+
+export default defineConfig({
+  plugins: [pluginReact()],
+  html: {
+    tags: [
+      {
+        tag: "script",
+        attrs: { src: "/adire-ui-mode.js" },
+        head: true,
+        append: false,
+      },
+    ],
+  },
+});
+```
+
+`append: false` puts the tag before the others in `<head>`. The `src` assumes your setup serves `public/` at your site's root. If it serves static files from another folder, move `adire-ui-mode.js` there and change the `src` to match.
+
+</Step>
+<Step>
+
+### Clear the CSS that overrides Adire UI
+
+CSS outside any layer wins over Adire UI's base styles, and a later declaration of the same variable replaces Adire UI's. Look through your stylesheets for these:
+
+- **Variables with Adire UI's names,** such as `--text`, `--bg`, `--border` and `--accent`.
+- **Page colors and font on `:root`, `html` or `body`,** which keep your colors and follow the system setting instead of Adire UI's mode.
+- **A second `@custom-variant dark`,** which stops Tailwind CSS's `dark:` from following Adire UI's mode.
+
+If your app already has a mode system that sets a class or attribute on `<html>`, remove it and use `ThemeModeProvider` in the next steps, so only one system sets the mode.
+
+</Step>
+<Step>
+
+### Add components
+
+Add a button and a light and dark toggle. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge` with your package manager:
+
+```bash
+npx adire-ui add button theme-toggle
+```
+
+</Step>
+<Step>
+
+### Wrap the app in ThemeModeProvider
+
+`ThemeModeProvider` keeps the mode in step when the reader changes it. Wrap your app where its root renders, such as in `src/index.tsx`:
+
+```tsx title="src/index.tsx"
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
+import App from "./App";
+import "./index.css";
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <ThemeModeProvider>
+      <App />
+    </ThemeModeProvider>
+  </StrictMode>,
+);
+```
+
+If your app uses a router, give Adire UI its link component with `LinkProvider`, as [Connect your router](/docs/guides/connect-your-router) shows.
+
+</Step>
+<Step>
+
+### Use a component
+
+Render the components in any component of your app:
+
+```tsx title="src/App.tsx"
+import { Button } from "@/ui/base/button";
+import { ThemeToggle } from "@/ui/components/theme-toggle";
+
+export default function App() {
+  return (
+    <main className="flex flex-col gap-4 p-8">
+      <ThemeToggle />
+      <Button href="/patterns">See the patterns</Button>
+    </main>
+  );
+}
+```
+
+</Step>
+<Step>
+
+### Run the app
+
+Start your dev server and open the address it prints. The toggle and the button show in Adire UI's default theme, and choosing Dark in the toggle switches the page to dark mode and keeps it after a reload.
+
+</Step>
+</Steps>
+
+## Next steps
+
+- [Add your first component](/docs/get-started/first-component) walks through choosing and using a component.
+- [Set up modes](/docs/theme-modes) covers light, dark and high contrast, and keeping the reader's choice.
+- [Connect your router](/docs/guides/connect-your-router) makes Adire UI's links navigate through your router.
+- [init](/docs/cli/init) lists every option and the messages it can stop with.

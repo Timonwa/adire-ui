@@ -1,7 +1,7 @@
 ---
 title: "Add Adire UI to an existing Astro app"
 sidebarTitle: "Astro"
-description: "Set Adire UI up in an Astro site you already have: run init, make sure every page imports the stylesheet and ThemeScript, then render components as islands."
+description: "Set Adire UI up in an Astro site you already have: run `init`, make sure every page imports the stylesheet and ThemeScript, then render components as islands."
 ---
 
 This page adds Adire UI to an Astro site that you already have. You end with Adire UI's components rendering in your theme and a light and dark toggle. Astro renders React components to HTML, and only the ones you mark with a `client:` directive run in the browser. You need Node.js 22 or later.
@@ -114,7 +114,7 @@ import { ModeControls } from "../components/ModeControls";
 </Layout>
 ```
 
-Astro has no router link, since a plain `<a>` navigates, so you don't need `LinkProvider`. For images, pass the `src` from `getImage()` to Adire UI's `Image`. Set `shimmer={false}` on an `Image` with no `client:` directive, since its shimmer stops only when JavaScript runs. [Images](/docs/guides/images) covers it.
+For images, pass the `src` from `getImage()` to Adire UI's `Image`. Set `shimmer={false}` on an `Image` with no `client:` directive, since its shimmer stops only when JavaScript runs. [Images](/docs/guides/images) covers it.
 
 </Step>
 <Step>

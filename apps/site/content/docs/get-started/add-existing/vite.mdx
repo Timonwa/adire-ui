@@ -1,7 +1,7 @@
 ---
 title: "Add Adire UI to an existing Vite app"
 sidebarTitle: "Vite"
-description: "Set Adire UI up in a Vite React app you already have: run init, clear the CSS that would override it, then add a light and dark toggle."
+description: "Set Adire UI up in a Vite React app you already have: run `init`, clear the CSS that would override it, then add a light and dark toggle."
 ---
 
 This page adds Adire UI to a Vite React app that you already have. You end with Adire UI's components rendering in your theme and a light and dark toggle. A Vite app renders in the browser only, so Adire UI sets the mode with a small script file instead of a component. You need Node.js 22 or later and React.
@@ -46,7 +46,7 @@ For modes, it copies `adire-ui-mode.js` into `public/` and loads it first in the
 
 CSS outside any layer wins over Adire UI's base styles, and a later declaration of the same variable replaces Adire UI's. Look through your main stylesheet, after Adire UI's import, for these:
 
-- **Variables with Adire UI's names,** such as `--text`, `--bg`, `--border` and `--accent`. An app made with Vite's React template declares all four in a `:root` block and again inside `@media (prefers-color-scheme: dark)`. Delete both blocks, or every Adire UI component takes the template's purple accent and gray text, in dark mode too.
+- **Variables with Adire UI's names,** such as `--text`, `--bg`, `--border` and `--accent`. An app made with Vite's React template declares all four in a `:root` block and again inside `@media (prefers-color-scheme: dark)`. Delete both blocks: they come after Adire UI's theme in the stylesheet, so every Adire UI component would show the template's colors instead of your theme's, in light and dark mode.
 - **Page colors and font on `:root`, `html` or `body`,** which keep your colors and follow the system setting instead of Adire UI's mode.
 - **A second `@custom-variant dark`,** which stops Tailwind CSS's `dark:` from following Adire UI's mode.
 
@@ -86,7 +86,7 @@ createRoot(document.getElementById("root")!).render(
 );
 ```
 
-If your app uses a router, give Adire UI its link component with `LinkProvider`, as [Connect your router](/docs/guides/connect-your-router) shows. Without one, Adire UI's links render a plain `<a>`, and its images a plain `<img>`.
+If your app uses a router, give Adire UI its link component with `LinkProvider`, as [Connect your router](/docs/guides/connect-your-router) shows.
 
 </Step>
 <Step>
