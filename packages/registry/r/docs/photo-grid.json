@@ -93,6 +93,7 @@
           "name": "labels",
           "type": "Partial<PhotoGridLabels>",
           "required": false,
+          "default": "{ openPhoto: (position, total) => `Open photo ${position} of ${total}` }",
           "description": "The grid's words, to replace its English defaults"
         },
         {

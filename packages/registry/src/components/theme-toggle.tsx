@@ -139,7 +139,7 @@ export interface ThemeToggleBaseProps {
 }
 
 /**
- * Pass `mode` and `onModeChange` together to keep the mode yourself, or neither to use
+ * Pass `mode` and `onModeChange` together to control the mode yourself, or neither to use
  * `ThemeModeProvider`'s; the type refuses one without the other.
  */
 export type ThemeToggleProps = ThemeToggleBaseProps &

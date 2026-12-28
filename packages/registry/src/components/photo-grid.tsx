@@ -107,7 +107,10 @@ export interface PhotoGridProps
    * photos don't move when the page hydrates. Defaults to 360, 600, 900 and 1200.
    */
   breakpoints?: readonly number[];
-  /** The grid's words, to replace any of its English defaults. */
+  /**
+   * The grid's words, to replace any of its English defaults.
+   * @default { openPhoto: (position, total) => `Open photo ${position} of ${total}` }
+   */
   labels?: Partial<PhotoGridLabels>;
 }
 

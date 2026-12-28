@@ -62,9 +62,9 @@ function onDisk(dir: string): string[] {
     return statSync(path).isDirectory() ? onDisk(path) : [path];
   });
 }
-/* Ours, not a consumer's: tests, and the ambient declaration that lets the repo
-   typecheck a CSS import. */
-const OURS = [".test.ts", "env.d.ts"];
+/* Ours, not a consumer's: tests, the ambient declaration that lets the repo
+   typecheck a CSS import, and READMEs for contributors browsing the folders. */
+const OURS = [".test.ts", "env.d.ts", "README.md"];
 const sources = onDisk("src").filter(
   (path) => !OURS.some((ending) => path.endsWith(ending)),
 );

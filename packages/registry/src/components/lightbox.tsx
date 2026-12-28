@@ -132,7 +132,10 @@ export interface LightboxProps {
    * @default true
    */
   counter?: boolean;
-  /** The viewer's words, to replace any of its English defaults. */
+  /**
+   * The viewer's words, to replace any of its English defaults.
+   * @default English labels
+   */
   labels?: LightboxLabels;
 }
 
