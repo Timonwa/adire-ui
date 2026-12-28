@@ -343,8 +343,9 @@ export function toMarkdown(body: string, blocks: MarkdownBlocks = {}): string {
       if (markdown) push(`\n${markdown}\n`);
       continue;
     }
-    /* A wrapper's title, such as a Callout's, is text the reader sees. */
-    if (!selfClosing && attributes.title) push(`**${attributes.title}**\n`);
+    /* A wrapper's title or label, such as a Callout's or a PageTip's, is text the reader sees. */
+    const heading = attributes.title ?? attributes.label;
+    if (!selfClosing && heading) push(`**${heading}**\n`);
   }
   if (card) push(cardItem(card.attributes, card.body.join(" ")));
   while (out.at(-1) === "") out.pop();
