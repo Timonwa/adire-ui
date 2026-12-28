@@ -12,7 +12,7 @@ const meta = {
     label: "Gallery storage",
     value: 4.2,
     limit: 10,
-    format: gb,
+    formatValue: gb,
     tone: "primary",
     size: "md",
   },
@@ -26,7 +26,7 @@ const meta = {
       control: "text",
       description: "Names the quota, and the meter for screen readers",
     },
-    format: {
+    formatValue: {
       control: false,
       description: "Formats both numbers, on screen and for screen readers",
     },
@@ -107,7 +107,7 @@ export const SeatCount: Story = {
     label: "Seats",
     value: 18,
     limit: 20,
-    format: (amount: number) => `${amount}`,
+    formatValue: (amount: number) => `${amount}`,
     description: "Add more galleries on a larger plan.",
   },
 };
@@ -118,8 +118,8 @@ export const CustomSummary: Story = {
     label: "Installs",
     value: 742_000,
     limit: 1_000_000,
-    /* The meter still reads its numbers through `format`, so they match the summary. */
-    format: (amount: number) =>
+    /* The meter still reads its numbers through `formatValue`, so they match the summary. */
+    formatValue: (amount: number) =>
       new Intl.NumberFormat("en-US", { notation: "compact" }).format(amount),
     summary: "742K of 1M this month",
   },

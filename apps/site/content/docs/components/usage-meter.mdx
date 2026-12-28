@@ -13,7 +13,7 @@ export default function PhotoStorage() {
         label="Photo storage"
         value={4.2}
         limit={10}
-        format={(amount) => `${amount} GB`}
+        formatValue={(amount) => `${amount} GB`}
       />
     </div>
   );
@@ -42,7 +42,7 @@ UsageMeter shows the label, the amounts as "18 of 20" and a bar filled to the sh
 
 ## When to use it
 
-Use UsageMeter for an amount of something limited, such as storage, seats or requests this month, where filling up is a warning. For anything else, use one of these:
+Use UsageMeter for an amount of something limited, such as storage, seats or requests this month, where filling up is a warning. These do nearby jobs:
 
 - **[ProgressBar](/docs/base/progress-bar)** shows a task moving toward done, such as an upload, where a full bar is good news.
 - **[Slider](/docs/components/slider)** lets the reader set a value on a track, rather than read one.
@@ -51,7 +51,7 @@ Use UsageMeter for an amount of something limited, such as storage, seats or req
 
 ### Format the amounts
 
-`format` writes both amounts, on screen and for screen readers. Without it, UsageMeter writes the numbers in US English with no unit, such as "1,200 of 2,000". Add the unit here, or format bytes and money with `Intl.NumberFormat`:
+`formatValue` writes both amounts, on screen and for screen readers. Without it, UsageMeter writes the numbers in US English with no unit, such as "1,200 of 2,000". Add the unit here, or format bytes and money with `Intl.NumberFormat`:
 
 ```tsx preview
 import { UsageMeter } from "@/ui/components/usage-meter";
@@ -63,7 +63,7 @@ export default function FormatTheAmounts() {
         label="Photo storage"
         value={4.2}
         limit={10}
-        format={(amount) => `${amount} GB`}
+        formatValue={(amount) => `${amount} GB`}
       />
     </div>
   );
@@ -82,13 +82,23 @@ const gb = (amount: number) => `${amount} GB`;
 export default function WarnAsItFills() {
   return (
     <div className="grid w-full max-w-sm gap-6">
-      <UsageMeter label="Ada's storage" value={4.2} limit={10} format={gb} />
-      <UsageMeter label="Grace's storage" value={8.4} limit={10} format={gb} />
+      <UsageMeter
+        label="Ada's storage"
+        value={4.2}
+        limit={10}
+        formatValue={gb}
+      />
+      <UsageMeter
+        label="Grace's storage"
+        value={8.4}
+        limit={10}
+        formatValue={gb}
+      />
       <UsageMeter
         label="Katherine's storage"
         value={9.8}
         limit={10}
-        format={gb}
+        formatValue={gb}
       />
     </div>
   );
@@ -136,14 +146,14 @@ export default function OverTheLimit() {
         label="Photo storage"
         value={11.5}
         limit={10}
-        format={(amount) => `${amount} GB`}
+        formatValue={(amount) => `${amount} GB`}
       />
     </div>
   );
 }
 ```
 
-`format` writes the overage too, so pass one that rounds when your amounts are decimals.
+`formatValue` writes the overage too, so pass one that rounds when your amounts are decimals.
 
 ### Add a description
 
@@ -168,7 +178,7 @@ export default function AddADescription() {
 
 ### Replace the amounts line
 
-`summary` replaces the "used of limit" line beside the label, for a quota that reads better another way. Screen readers still hear the amounts from `format`, so keep the two in step:
+`summary` replaces the "used of limit" line beside the label, for a quota that reads better another way. Screen readers still hear the amounts from `formatValue`, so keep the two in step:
 
 ```tsx preview
 import { UsageMeter } from "@/ui/components/usage-meter";
@@ -182,7 +192,7 @@ export default function ReplaceTheAmounts() {
         label="Pattern downloads"
         value={742_000}
         limit={1_000_000}
-        format={(amount) => compact.format(amount)}
+        formatValue={(amount) => compact.format(amount)}
         summary="742K of 1M this month"
       />
     </div>
@@ -247,7 +257,7 @@ export default function TranslateTheWords() {
         label="Stockage des photos"
         value={11.5}
         limit={10}
-        format={(amount) => `${amount} Go`}
+        formatValue={(amount) => `${amount} Go`}
         amountLabel={(used, limit) => `${used} sur ${limit}`}
         overLabel={(amount) => `Dépassé de ${amount}`}
       />
@@ -306,7 +316,7 @@ UsageMeter handles these, on top of what [Accessibility](/docs/guides/accessibil
 Your part:
 
 - Write a `label` that names the quota, such as "Photo storage", not "Usage".
-- Pass a `format` that adds the unit, so "4.2 GB of 10 GB" is read and not "4.2 of 10".
+- Pass a `formatValue` that adds the unit, so "4.2 GB of 10 GB" is read and not "4.2 of 10".
 - UsageMeter has no live region, so screen readers don't announce a change in usage. When the quota runs out, say so in text, such as an [Alert](/docs/components/alert).
 
 UsageMeter takes no keyboard input, so it has no keys of its own.
@@ -371,6 +381,6 @@ UsageMeter reads these tokens from your [theme](/docs/theming/themes). The fill 
     A message in words, for telling the reader a quota has run out.
   </Card>
   <Card title="number" href="/docs/utilities/number">
-    Helpers that format numbers, for a `format` of your own.
+    Helpers that format numbers, for a `formatValue` of your own.
   </Card>
 </Cards>
