@@ -8,6 +8,7 @@ import { Card, Cards } from "./Cards";
 import { CodeBlock } from "./CodeBlock";
 import { Heading } from "./Heading";
 import { Example } from "./Example";
+import { PageTip } from "./PageTip";
 import { Step, Steps } from "./Steps";
 import { Tab, Tabs } from "./Tabs";
 import {
@@ -52,6 +53,7 @@ const CUSTOM: MDXComponents = {
   Card,
   Cards,
   Example,
+  PageTip,
   Step,
   Steps,
   Tab,

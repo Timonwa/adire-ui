@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
+import { ROUTES } from "@/lib/config";
 import type { Heading } from "@/lib/types";
-import { AiToolCard } from "@/ui/blocks/AiToolCard";
+import { Link } from "@/ui/base/link";
+import { PromoCard } from "@/ui/blocks/PromoCard";
 import { OnThisPage } from "@/ui/blocks/OnThisPage";
 import { PageBar } from "@/ui/blocks/PageBar";
 
@@ -62,7 +64,16 @@ export function DocsPage({
           >
             {/* OnThisPage scrolls its own list, so a long page's list never pushes the card out of view. */}
             <OnThisPage headings={headings} />
-            <AiToolCard />
+            <PromoCard title="Make your theme">
+              Pick colors, fonts and a style in the{" "}
+              <Link
+                href={ROUTES.site.builder}
+                className="text-text underline decoration-border-strong underline-offset-2 transition-colors hover:text-heading hover:decoration-heading"
+              >
+                theme builder
+              </Link>
+              , then install it with one command.
+            </PromoCard>
           </aside>
         )}
       </div>
