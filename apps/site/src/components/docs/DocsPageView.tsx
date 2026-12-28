@@ -7,6 +7,7 @@ import {
   getStorybookPath,
   getDocsPageContent,
   getDocsPageMarkdown,
+  getLastUpdated,
   isCatalogComponent,
   toDocsHref,
 } from "@/lib/server";
@@ -84,11 +85,14 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
   ];
   const components = getMDXComponents(DOCS_BLOCKS);
   const slug = href.replace(/^\/(docs\/?)?/, "");
-  /* Not on the two pages the tip links to, nor outside the docs, such as the changelog. */
+  /* The AI tip, unless the page's body opens with a PageTip of its own; never on the two
+     pages it links to, nor outside the docs, such as the changelog. */
   const showAiTip =
     href.startsWith("/docs") &&
+    !/^\s*<PageTip\b/.test(source.body) &&
     slug !== "get-started/ai-tools" &&
     slug !== "get-started/mcp-server";
+  const tip = showAiTip ? <AiTip /> : null;
 
   return (
     <DocsPage
@@ -113,7 +117,7 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
       />
       <DocsTitle>{source.title}</DocsTitle>
       <DocsDescription>{withInlineCode(source.description)}</DocsDescription>
-      {(component || showAiTip) && (
+      {(component || tip) && (
         <div data-pagefind-ignore className="mt-5 flex flex-col gap-4 text-sm">
           {component && (
             <ComponentMeta
@@ -121,7 +125,7 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
               storybookPath={getStorybookPath(component)}
             />
           )}
-          {showAiTip && <AiTip />}
+          {tip}
         </div>
       )}
       <DocsBody>
@@ -131,6 +135,7 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
         previous={place.previous}
         next={place.next}
         editUrl={getEditUrl(source.file)}
+        lastUpdated={getLastUpdated(source.file)}
       />
     </DocsPage>
   );

@@ -24,6 +24,7 @@ export {
   getPageComponent,
 } from "./data/docs-markdown.data";
 export { fetchStarCount } from "./data/github.data";
+export { getLastUpdated } from "./data/last-updated.data";
 export {
   getExports,
   getFileExports,
