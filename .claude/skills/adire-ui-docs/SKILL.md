@@ -116,7 +116,7 @@ The outline, in this order:
 2. **One preview** of the default use, with no heading.
 3. **Install:** `<Install item="<item>" />`, where `<item>` is the registry item, the name `npx adire-ui add` takes (`button`, or `@adire-ui-firebase/data-table` for a Firebase twin). Every block on the page names the same item; the page layout takes its Source and Storybook links from the first one.
 4. **Usage:** an import block, then a usage block.
-5. **When to use it:** what it's for, against its neighbors, with links to them.
+5. **When to use it:** what it's for, then the components that do nearby jobs, introduced as "These do nearby jobs:", never "For anything else", which reads as the only alternatives. Each item links its component and says how it relates to this one, such as being built on it or doing a job this one can't.
 6. **Examples:** see the list after this one.
 7. **Accessibility:** what the component handles, your part as the developer and a **Keyboard** table. Write each key as `<kbd>`, such as `<kbd>Tab</kbd>` and `<kbd>Enter</kbd>`, except the arrows, which are plain text: "Arrow keys".
 8. **Styling:** how to style the component: `className`, an `overrides.css` example that links to the slots (`[Slots](#slots)`), editing the file, and a link to the tokens (`[Tokens](#tokens)`) for changing it through the theme.
@@ -148,7 +148,7 @@ A utility is a helper or hook that works without the component it ships with, so
 1. **Frontmatter:** `title` (the export's name, such as `useEscapeKey`, or the file's name for a file of helpers, such as `number`) and a one-sentence `description`.
 2. **Install:** a sentence and a `bash` block with `npx adire-ui add <item>`, the registry item that ships it, such as `cn` or `overlay-shared`. Say which components install it for you.
 3. **Usage:** an import block, then a call in a short `tsx` block, each with a sentence before it.
-4. **When to use it:** what it's for, against its neighbors, with links to them.
+4. **When to use it:** what it's for, then the utilities that do nearby jobs, introduced and written as on a component page.
 5. **Examples:** `###` task headings, each with prose naming the option and a `tsx` block. Use a `tsx preview` only when the example renders something worth seeing. About 3 to 8.
 6. **Accessibility:** only for a utility that exists for keyboard, focus or announcements, such as `useEscapeKey`: what it handles and what stays with the caller.
 7. **API reference:** a sentence, then `<ExportReference file="<path from src>" names="<export>, <type>" />`, listing the utility and the types its options and return use. It reads each export's doc comment and definition from the code.

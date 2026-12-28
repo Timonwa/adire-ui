@@ -47,7 +47,7 @@ The script changes attributes on `<html>` before React hydrates, so the server's
 
 ## When to use it
 
-Use ThemeScript once, in the root layout of a server-rendered app. For anything else, use one of these:
+Use ThemeScript once, in the root layout of a server-rendered app. These do nearby jobs:
 
 - **`adire-ui-mode.js`** does the same job in an app rendered only in the browser, such as a Vite app, where a component renders too late. [Keep the reader's choice](/docs/theme-modes/keep-the-choice) covers it.
 - **[ThemeModeProvider](/docs/theme-modes/theme-mode-provider)** keeps the mode current after the page loads, and saves a new choice.

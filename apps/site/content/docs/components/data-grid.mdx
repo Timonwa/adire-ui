@@ -56,11 +56,11 @@ Pass DataGrid the `items` and a `label` that names the list. `itemKey` returns e
 
 The label is required, because it's the list's name for screen readers. DataGrid renders a `<ul>` with each card in an `<li>`, and fits as many columns as the width allows. It decides nothing about the card itself: `renderItem` returns whatever your app draws, such as a [Card](/docs/components/card).
 
-DataGrid shows 12 items a page and adds the page controls under the grid. It pages with the same props as [DataTable](/docs/components/data-table), so a list pages the same way in both.
+DataGrid shows 12 items a page by default and adds the page controls under the grid. `rowsPerPage` sets another number, as [Change the items per page](#change-the-items-per-page) shows. It pages with the same props as [DataTable](/docs/components/data-table), so a list pages the same way in both.
 
 ## When to use it
 
-Use DataGrid for records that read better as a block than as a line, such as products with a photo or profiles with an avatar. For anything else, use one of these:
+Use DataGrid for records that read better as a block than as a line, such as products with a photo or profiles with an avatar. These do nearby jobs:
 
 - **[DataTable](/docs/components/data-table)** shows the same kind of records as rows in a table, for comparing them across the same columns.
 - **[PhotoGrid](/docs/components/photo-grid)** shows a grid of photos, which you can open in a [Lightbox](/docs/components/lightbox).

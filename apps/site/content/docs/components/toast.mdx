@@ -53,7 +53,7 @@ toast({
 
 ## When to use it
 
-Use Toast to report the result of something the reader did, such as a save or a sent message. Use it only when missing the message costs them nothing. For anything else, use one of these:
+Use Toast to report the result of something the reader did, such as a save or a sent message. Use it only when missing the message costs them nothing. These do nearby jobs:
 
 - **[Alert](/docs/components/alert)** shows a message beside the content it's about, and stays until the reader or your code removes it. Use it for an error the reader has to act on.
 - **[AnnouncementBanner](/docs/components/announcement-banner)** carries news about the whole site in a bar at the top of the page.
@@ -61,7 +61,7 @@ Use Toast to report the result of something the reader did, such as a save or a 
 
 ## Examples
 
-Examples that call `toast()` show their toasts in the Toaster at your app's root, as Usage sets up. Examples of Toaster's own props keep their toasts in their own state, as [Keep toasts in your own state](#keep-toasts-in-your-own-state) shows.
+Examples that call `toast()` show their toasts in the Toaster at your app's root, as Usage sets up. Examples of Toaster's own props keep their toasts in their own state, as [Control the toasts yourself](#control-the-toasts-yourself) shows.
 
 ### Choose a tone
 
@@ -262,7 +262,7 @@ export default function Dismiss() {
 }
 ```
 
-### Keep toasts in your own state
+### Control the toasts yourself
 
 `toasts` gives Toaster the list to show, in place of the ones `toast()` queues. Use it when your app keeps its messages in its own state, such as a reducer or a store. Toaster calls `onDismiss` with a toast's id when the reader closes it or its time runs out, and you remove it from the list:
 

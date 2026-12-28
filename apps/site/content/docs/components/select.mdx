@@ -54,7 +54,7 @@ The field is a `<button>` with the `combobox` role, and the list opens under it.
 
 ## When to use it
 
-Use Select to pick one value from a list in a form, such as a dye or a market. Its list looks the same on every platform. For anything else, use one of these:
+Use Select to pick one value from a list in a form, such as a dye or a market. Its list looks the same on every platform. These do nearby jobs:
 
 - **[NativeSelect](/docs/base/native-select)** uses the browser's own list, which on a phone is the platform's picker.
 - **[Radio](/docs/base/radio)** shows every option at once, for a few options the reader should compare before choosing.
@@ -86,7 +86,7 @@ export default function Placeholder() {
 }
 ```
 
-### Keep the value in your state
+### Control the value yourself
 
 `value` makes the field show your state, and `onValueChange` reports each choice for you to store. Pass both together:
 

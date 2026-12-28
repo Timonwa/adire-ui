@@ -7,11 +7,9 @@ ThemeModeProvider keeps the page's mode current once it has loaded. [ThemeScript
 
 ## Install
 
-`npx adire-ui add theme-toggle` installs ThemeModeProvider along with ThemeToggle. To install the provider alone, run:
-
 <Install item="theme-mode-provider" />
 
-It uses ThemeScript's helpers to read, apply and save the mode.
+[ThemeToggle](/docs/theme-modes/theme-toggle) installs ThemeModeProvider too, so `npx adire-ui add theme-toggle` gives you both.
 
 ## Usage
 
@@ -133,9 +131,9 @@ export function NightDyeingButton() {
 
 `adire-ui-mode.js` always defaults to `system`. In an app that loads it, change its `d="system"` to match, or keep `system`.
 
-### Keep the choice in your own storage
+### Control the mode yourself
 
-`mode` makes the provider controlled: it reads the choice from your state and never reads or writes `localStorage`. `onModeChange` receives each new choice; save it and pass it back as `mode`:
+`mode` makes the provider controlled, so you can keep the choice in your own storage, such as a cookie. The provider reads the choice from your state and never reads or writes `localStorage`. `onModeChange` receives each new choice; save it and pass it back as `mode`:
 
 ```tsx
 <ThemeModeProvider mode={mode} onModeChange={setMode}>

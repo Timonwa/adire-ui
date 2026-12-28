@@ -53,7 +53,7 @@ SegmentedControl renders a `<fieldset>` with `label` as its `<legend>`, and one 
 
 ## When to use it
 
-Use SegmentedControl for a choice between a few short options that fit on one line, such as a sort order, a filter or a view. The reader sees every option at once. For anything else, use one of these:
+Use SegmentedControl for a choice between a few short options that fit on one line, such as a sort order, a filter or a view. The reader sees every option at once. These do nearby jobs:
 
 - **[DualToggle](/docs/base/dual-toggle)** chooses between exactly two named values, with a switch-style track between them.
 - **[Radio](/docs/base/radio)** lists options down the page, for longer labels or options with a hint each.
@@ -62,7 +62,7 @@ Use SegmentedControl for a choice between a few short options that fit on one li
 
 ## Examples
 
-### Keep the value in state
+### Control the value yourself
 
 `value` with `onValueChange` lets your code own the choice, such as to keep it in the address or to fetch new rows. `onValueChange` reports the chosen option's `value`. Store it and pass it back as `value`:
 
