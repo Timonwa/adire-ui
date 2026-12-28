@@ -230,7 +230,13 @@ export function getProps(
             kindOf(symbol, sourceFile) === "type",
         ));
   if (!propsSymbol) return [];
-  return readProps(sourceFile, componentName, propsSymbol, checker);
+  /* Defaults come from the function the props belong to: Toaster's, not Toast's. */
+  return readProps(
+    sourceFile,
+    propsSymbol.name.slice(0, -"Props".length),
+    propsSymbol,
+    checker,
+  );
 }
 
 /**

@@ -24,7 +24,7 @@
           "description": "Names the quota, and the meter for screen readers"
         },
         {
-          "name": "format",
+          "name": "formatValue",
           "type": "(value: number) => string",
           "required": false,
           "default": "formatAmount",
@@ -139,13 +139,13 @@
       "name": "SeatCount",
       "kind": "example",
       "description": "Counts rather than sizes: the formatter decides how both numbers read.",
-      "code": "{\n  args: {\n    label: \"Seats\",\n    value: 18,\n    limit: 20,\n    format: (amount: number) => `${amount}`,\n    description: \"Add more galleries on a larger plan.\",\n  },\n}"
+      "code": "{\n  args: {\n    label: \"Seats\",\n    value: 18,\n    limit: 20,\n    formatValue: (amount: number) => `${amount}`,\n    description: \"Add more galleries on a larger plan.\",\n  },\n}"
     },
     {
       "name": "CustomSummary",
       "kind": "example",
       "description": "Replace the numbers line when the quota is better said another way.",
-      "code": "{\n  args: {\n    label: \"Installs\",\n    value: 742_000,\n    limit: 1_000_000,\n    /* The meter still reads its numbers through `format`, so they match the summary. */\n    format: (amount: number) =>\n      new Intl.NumberFormat(\"en-US\", { notation: \"compact\" }).format(amount),\n    summary: \"742K of 1M this month\",\n  },\n}"
+      "code": "{\n  args: {\n    label: \"Installs\",\n    value: 742_000,\n    limit: 1_000_000,\n    /* The meter still reads its numbers through `formatValue`, so they match the summary. */\n    formatValue: (amount: number) =>\n      new Intl.NumberFormat(\"en-US\", { notation: \"compact\" }).format(amount),\n    summary: \"742K of 1M this month\",\n  },\n}"
     },
     {
       "name": "Tones",

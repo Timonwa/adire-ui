@@ -54,6 +54,7 @@
           "name": "labels",
           "type": "LightboxLabels",
           "required": false,
+          "default": "English labels",
           "description": "The viewer's words, to replace its English defaults"
         }
       ],
@@ -112,7 +113,7 @@
           "name": "labels",
           "type": "LightboxLabels",
           "required": false,
-          "default": "{}",
+          "default": "English labels",
           "description": "The viewer's words, to replace any of its English defaults."
         }
       ],

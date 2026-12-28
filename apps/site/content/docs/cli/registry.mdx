@@ -15,7 +15,7 @@ https://raw.githubusercontent.com/Timonwa/adire-ui/adire-ui-registry@<version>/p
 
 The CLI skips prerelease tags. A change to Adire UI reaches your app only once it's in a release.
 
-The registry records its version, and [adire-ui.json](/docs/cli/adire-ui-json) records it beside each item you install. [`update`](/docs/cli/add#update-installed-items) reads the release you installed from that tag, to merge Adire UI's changes into the files you've edited.
+The registry records its version, and [adire-ui.json](/docs/cli/adire-ui-json) records it beside each item you install. [`update`](/docs/cli/update) reads the release you installed from that tag, to merge Adire UI's changes into the files you've edited.
 
 ## The order the CLI picks a registry in
 
@@ -80,7 +80,7 @@ To try a change to Adire UI's components in an app before it's released, serve y
 
 To skip the server, pass the folder instead, such as `--registry <path-to-adire-ui>/packages/registry/r`. Replace `<path-to-adire-ui>` with the path to your clone.
 
-`update` can't merge into your edited files from a local registry, because it reads the release you installed only from GitHub. It keeps your edited files and lists them under `Keep`.
+`update` can't merge into your edited files from a local registry, because it reads the release you installed only from GitHub. It keeps your edited files and lists them in its plan under `Keep`, the heading for files it leaves alone.
 
 ## Errors and fixes
 

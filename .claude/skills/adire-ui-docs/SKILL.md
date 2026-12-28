@@ -50,7 +50,7 @@ Use one term per concept, defined once and then used exactly. A synonym reads as
 - **Mode:** light, dark or system, each with a high-contrast variant.
 - **App:** the project that installs Adire UI.
 
-In the website's docs, "you" is the developer and "the reader" is the person using their app. Name the project "Adire UI" (possessive "Adire UI's"), never "Adire" alone or "we", and write code names as `adire-ui` (`npx adire-ui`, `adire-ui.json`, `@adire-ui/…`). Write every tool and framework name the way it writes itself: Next.js (never "Next"), Tailwind CSS, Node.js, React Router, TanStack Start. Expand an abbreviation on its first use on each page ("right-to-left (RTL)"), since readers land on any page from search.
+In the website's docs, "you" is the developer and "the reader" is the person using their app. Name the project "Adire UI" (possessive "Adire UI's"), never "Adire" alone or "we", and write code names as `adire-ui` (`npx adire-ui`, `adire-ui.json`, `@adire-ui/…`). Write every tool and framework name the way it writes itself: Next.js (never "Next"), Tailwind CSS, Node.js, React Router, TanStack Start. Link only where the reader needs the link to understand the sentence or to act on it, such as a step that says to run a command, or a term the sentence doesn't explain. Apply that test on every page, including ones nobody named: add the link wherever the reader needs it, and leave a passing mention plain. Where a reader may not know a command is Adire UI's CLI, say so in words. Expand an abbreviation on its first use on each page ("right-to-left (RTL)"), since readers land on any page from search.
 
 ## Write plain sentences
 
@@ -83,6 +83,7 @@ Most of these are padding whoever wrote them. Read each sentence as if you were 
 - **Formatting carries meaning.** **Bold** marks interface labels and run-in labels at the start of a bullet. _Italics_ mark a term at the point it's defined. `Code` marks every identifier, path, command, flag, prop and value, and nothing else.
 - **No directional words.** Name the section, table or example, not "above" or "below", and never rely on color or position alone.
 - **Links make sense on their own:** "[Connect your router](/docs/guides/connect-your-router)", never "click here".
+- **Link a file Adire UI ships to its copy on GitHub only where the page sends the reader to read it**, such as "the full list of names is in `theme-variables.json`" or a link to the theme and style files (`https://github.com/Timonwa/adire-ui/blob/main/<path>`, or `tree/main` for a folder). A passing mention, such as a file `init` writes, stays unlinked.
 - **No images of text, code or terminal output.** Use text. Every meaningful image has alt text.
 - **No dead ends.** A guide ends with Next steps: a short list of links, each saying what the reader finds there. A component page ends with Related cards. Related or Next steps is always the last section on a page; nothing, a reference section included, goes after it. No summary and no congratulations.
 
@@ -115,7 +116,7 @@ The outline, in this order:
 2. **One preview** of the default use, with no heading.
 3. **Install:** `<Install item="<item>" />`, where `<item>` is the registry item, the name `npx adire-ui add` takes (`button`, or `@adire-ui-firebase/data-table` for a Firebase twin). Every block on the page names the same item; the page layout takes its Source and Storybook links from the first one.
 4. **Usage:** an import block, then a usage block.
-5. **When to use it:** what it's for, against its neighbors, with links to them.
+5. **When to use it:** what it's for, then the components that do nearby jobs, introduced as "These do nearby jobs:", never "For anything else", which reads as the only alternatives. Each item links its component and says how it relates to this one, such as being built on it or doing a job this one can't.
 6. **Examples:** see the list after this one.
 7. **Accessibility:** what the component handles, your part as the developer and a **Keyboard** table. Write each key as `<kbd>`, such as `<kbd>Tab</kbd>` and `<kbd>Enter</kbd>`, except the arrows, which are plain text: "Arrow keys".
 8. **Styling:** how to style the component: `className`, an `overrides.css` example that links to the slots (`[Slots](#slots)`), editing the file, and a link to the tokens (`[Tokens](#tokens)`) for changing it through the theme.
@@ -147,7 +148,7 @@ A utility is a helper or hook that works without the component it ships with, so
 1. **Frontmatter:** `title` (the export's name, such as `useEscapeKey`, or the file's name for a file of helpers, such as `number`) and a one-sentence `description`.
 2. **Install:** a sentence and a `bash` block with `npx adire-ui add <item>`, the registry item that ships it, such as `cn` or `overlay-shared`. Say which components install it for you.
 3. **Usage:** an import block, then a call in a short `tsx` block, each with a sentence before it.
-4. **When to use it:** what it's for, against its neighbors, with links to them.
+4. **When to use it:** what it's for, then the utilities that do nearby jobs, introduced and written as on a component page.
 5. **Examples:** `###` task headings, each with prose naming the option and a `tsx` block. Use a `tsx preview` only when the example renders something worth seeing. About 3 to 8.
 6. **Accessibility:** only for a utility that exists for keyboard, focus or announcements, such as `useEscapeKey`: what it handles and what stays with the caller.
 7. **API reference:** a sentence, then `<ExportReference file="<path from src>" names="<export>, <type>" />`, listing the utility and the types its options and return use. It reads each export's doc comment and definition from the code.
@@ -175,6 +176,7 @@ A component's text lives in more files than its page. Writing or updating the pa
 - **No words that expire:** "currently", "for now", "yet", "coming soon".
 - **Requirements as the minimum:** user docs read `engines` ("Node.js 22 or later"); contributor and agent files name the version's source ("the version in `.nvmrc`").
 - **Installed components are the app's own code.** Never describe a part as fixed: editing the file always works, and a prop is the shortcut for changing it per use.
+- **The base stylesheets can be edited too.** Tell a user that editing `index.css` and its partials works but makes every update a merge, so changes belong in the theme file or `overrides.css`. Only instructions for AI tools say never to edit them.
 - **One home per fact.** Put a fact in the file its reader opens, once, and link to it from anywhere else.
 - **Change the docs in the same commit as the code they describe**, and update `FEATURES.md` in the same change as a feature it describes.
 

@@ -1,6 +1,6 @@
 ---
 title: "theme"
-description: "Switch your app's active theme, list the themes you can install and export a theme as Figma variables with tokens."
+description: "Switch your app's active theme, installing its file first when your app doesn't have it, or list the themes you have and can install."
 ---
 
 `theme` switches your app's active theme, installing the theme's file first when your app doesn't have it. Without a name, it lists the themes.
@@ -73,55 +73,15 @@ Save your theme as a `.css` file in `adire-ui/themes/`, then switch to it by its
 npx adire-ui theme brand
 ```
 
-[Make your own theme](/docs/theming/make-your-own) covers writing one. When a color pair in your file is below WCAG AA, `theme` still switches and lists each pair under `Contrast warning`. Change those colors in the file, then run [`npx adire-ui check contrast`](/docs/cli/check).
-
-## Export a theme to Figma
-
-`tokens` writes a theme as Figma variables, one file per mode, so a design file uses the same colors, sizes and fonts as your app:
-
-```bash
-npx adire-ui tokens [theme] [options]
-```
-
-Replace `[theme]` with the name of a theme in your app's `adire-ui/themes/` folder. Without it, `tokens` exports the active theme. It writes into `figma-tokens/<theme>/`, in the folder you run it from, with one file per mode:
-
-- `light.tokens.json`
-- `dark.tokens.json`
-- `light-high-contrast.tokens.json`
-- `dark-high-contrast.tokens.json`
-
-`tokens` reads your theme file, edits included, and writes only the files whose content changes. It leaves out shadows and easing curves, which Figma has no variables for. A token that can't be written in every mode is left out of all four files, because each mode in Figma needs the same variables.
-
-`tokens` reads these options:
-
-| Option                 | What it does                                    | Default        |
-| ---------------------- | ----------------------------------------------- | -------------- |
-| `-o`, `--output <dir>` | Writes into this folder instead.                | `figma-tokens` |
-| `-y`, `--yes`          | Writes the files without asking.                | Asks first     |
-| `--dry-run`            | Shows the files it would write and writes none. | Off            |
-
-To export the `ember` theme into `design/figma/ember/`:
-
-```bash
-npx adire-ui tokens ember -o design/figma
-```
-
-After writing, `tokens` prints how to import the files:
-
-```text
-In Figma, open the Variables view, create a new, empty collection, and drag all four files into it together: each becomes a mode. (The Import button updates one mode, so it doesn't make modes.)
-```
-
-[Design tokens for Figma](/docs/resources/figma-tokens) walks through the import.
+[Make your own theme](/docs/theming/make-your-own) covers writing one. When a color pair in your file is below WCAG AA, `theme` still switches, and prints a message starting `Contrast warning:` that names each pair. Change those colors in the file, then run [`npx adire-ui check contrast`](/docs/cli/check).
 
 ## Errors and fixes
 
-These are the messages `theme` and `tokens` stop with, and what to do about each:
+These are the messages `theme` stops with, and what to do about each:
 
 | Message                                                                          | Fix                                                                                                          |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `There's no theme called "<name>". Themes: <names>.`                             | Use one of the theme names the message lists.                                                                |
-| `There's no theme called "<name>" in <folder>. Themes: <names>.`                 | `tokens` exports only themes in your app. Install the theme with `npx adire-ui theme <name>` first.          |
 | `<folder>/index.css is missing. Run npx adire-ui init to set Adire UI up again.` | Run [`init`](/docs/cli/init) to write Adire UI's stylesheets again.                                          |
 | `<path> has no theme line (@import "./themes/<name>.css";) to change.`           | Add the theme line back to `adire-ui/index.css`, or run `npx adire-ui init --overwrite` to restore the file. |
 | `Run it again with --yes to apply these changes without a prompt.`               | Run the command in a terminal to answer the question, or pass `--yes`.                                       |
@@ -138,7 +98,7 @@ These are the messages `theme` and `tokens` stop with, and what to do about each
   <Card title="check" href="/docs/cli/check">
     Check that your themes declare every variable and pass WCAG AA contrast.
   </Card>
-  <Card title="Design tokens for Figma" href="/docs/resources/figma-tokens">
-    Import a theme's token files into Figma as variables, one mode per file.
+  <Card title="tokens" href="/docs/cli/tokens">
+    Write one of your app's themes as Figma variables, one file per mode.
   </Card>
 </Cards>

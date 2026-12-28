@@ -62,7 +62,7 @@ The first tab that isn't disabled starts selected. Every panel stays in the page
 
 ## When to use it
 
-Use Tabs to split related content on one page into panels the reader switches between, such as a product's details, dyeing notes and care. For anything else, use one of these:
+Use Tabs to split related content on one page into panels the reader switches between, such as a product's details, dyeing notes and care. These do nearby jobs:
 
 - **[TabsNav](/docs/components/tabs-nav)** looks the same, but each tab is a link to another page, such as the sections of an account.
 - **[SegmentedControl](/docs/components/segmented-control)** picks one value from a few, such as a view or a filter, and shows no panel.
@@ -299,7 +299,7 @@ export default function DisabledTab() {
 }
 ```
 
-### Control the selected tab
+### Control the selected tab yourself
 
 `defaultValue` picks the tab selected first and leaves the rest to Tabs. To keep the selection yourself, such as in the address bar, pass `value`. Then update it from `onValueChange`, which reports the `value` of the tab the reader selects:
 

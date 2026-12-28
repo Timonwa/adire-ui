@@ -57,7 +57,7 @@ A token set in a component's slot reaches only what reads it inside that compone
 
 ## Change a token for one area
 
-Set a token on your own element to change every Adire UI component inside it. This makes a dense sidebar:
+Set a token on a class of your own, and every Adire UI component inside an element with that class takes the new value. This class tightens the spacing:
 
 ```css title="overrides.css"
 .dense {
@@ -65,17 +65,26 @@ Set a token on your own element to change every Adire UI component inside it. Th
 }
 ```
 
-Then add the class to the wrapper, such as `<aside className="dense">`. Your own Tailwind CSS classes inside keep Tailwind CSS's spacing, because `--density` applies only inside Adire UI's components.
+Put the class on the element that wraps the area, such as a sidebar:
 
-## Change one instance
+```tsx
+<aside className="dense">
+  <SearchInput label="Search patterns" />
+  <Button>Save the pattern</Button>
+</aside>
+```
 
-For one use of a component, pass `className` instead. Every component merges your classes after its own, so yours win where they clash:
+The class tightens only Adire UI's components. Your own elements in the area keep their spacing: a `<div className="p-4">` inside the sidebar still has its full padding, because Tailwind CSS's spacing classes, such as `p-4` and `gap-2`, don't read `--density`.
+
+## Change one use of a component
+
+The other ways on this page change many components at once: a component everywhere, through its slot or a token, or every component in an area. To change one component in one place only, such as one button on one page, pass Tailwind CSS classes to that component's `className`. Adire UI applies your classes after its own, so where both set the same thing, such as the padding, yours win:
 
 ```tsx
 <Button className="px-8">Start dyeing</Button>
 ```
 
-A token works per use too, through Tailwind CSS's arbitrary property syntax:
+To change a token for that one use, set it in `className` with Tailwind CSS's arbitrary property syntax, `[--<token>:<value>]`:
 
 ```tsx
 <Button className="[--density:0.2rem]">Save the pattern</Button>

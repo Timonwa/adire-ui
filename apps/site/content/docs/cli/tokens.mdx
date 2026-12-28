@@ -1,0 +1,91 @@
+---
+title: "tokens"
+description: "Write one of your app's themes as Figma variables, one file per mode, so a design file uses the same colors, sizes and fonts as your app."
+---
+
+`tokens` writes a theme as Figma variables, one file per mode, so a design file uses the same colors, sizes and fonts as your app.
+
+## Usage
+
+Run `tokens` in your app's folder:
+
+```bash
+npx adire-ui tokens [theme] [options]
+```
+
+Replace `[theme]` with the name of a theme in your app's `adire-ui/themes/` folder. Without it, `tokens` exports the active theme.
+
+`tokens` needs [`init`](/docs/cli/init) to have run first. It shows the files it plans to write, then asks `Make these changes? [Y/n]` before writing anything.
+
+## What it writes
+
+`tokens` writes into `figma-tokens/<theme>/`, in the folder you run it from, with one file per mode:
+
+- `light.tokens.json`
+- `dark.tokens.json`
+- `light-high-contrast.tokens.json`
+- `dark-high-contrast.tokens.json`
+
+It reads your theme file, edits included, and writes only the files whose content changes. It leaves out shadows and easing curves, which Figma has no variables for. A token that can't be written in every mode is left out of all four files, because each mode in Figma needs the same variables.
+
+After writing, `tokens` prints how to import the files:
+
+```text
+In Figma, open the Variables view, create a new, empty collection, and drag all four files into it together: each becomes a mode. (The Import button updates one mode, so it doesn't make modes.)
+```
+
+[Design tokens for Figma](/docs/resources/figma-tokens) walks through the import.
+
+## Options
+
+`tokens` reads these options. [CLI](/docs/cli#options) covers the options every command shares.
+
+| Option                 | What it does                                    | Default        |
+| ---------------------- | ----------------------------------------------- | -------------- |
+| `-o`, `--output <dir>` | Writes into this folder instead.                | `figma-tokens` |
+| `-y`, `--yes`          | Writes the files without asking.                | Asks first     |
+| `--dry-run`            | Shows the files it would write and writes none. | Off            |
+
+## Examples
+
+### Export the active theme
+
+With no name, `tokens` exports the theme your app uses:
+
+```bash
+npx adire-ui tokens
+```
+
+### Export another theme into a folder of your own
+
+To export the `ember` theme into `design/figma/ember/`:
+
+```bash
+npx adire-ui tokens ember -o design/figma
+```
+
+The theme has to be in your app first. Install it with [`npx adire-ui theme ember`](/docs/cli/theme) or [`npx adire-ui add theme-ember`](/docs/cli/add).
+
+## Errors and fixes
+
+These are the messages `tokens` stops with, and what to do about each:
+
+| Message                                                            | Fix                                                                                                          |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `Adire UI isn't set up here yet. Run npx adire-ui init first.`     | Run [`init`](/docs/cli/init) in your app's folder, or run `tokens` in the folder that holds `adire-ui.json`. |
+| `There's no theme called "<name>" in <folder>. Themes: <names>.`   | `tokens` exports only themes in your app. Use one the message lists, or install the theme first.             |
+| `Run it again with --yes to apply these changes without a prompt.` | Run the command in a terminal to answer the question, or pass `--yes`.                                       |
+
+## Related
+
+<Cards>
+  <Card title="Design tokens for Figma" href="/docs/resources/figma-tokens">
+    Import a theme's token files into Figma as variables, one mode per file.
+  </Card>
+  <Card title="theme" href="/docs/cli/theme">
+    Switch your app's active theme, or list the themes you can install.
+  </Card>
+  <Card title="Make your own theme" href="/docs/theming/make-your-own">
+    Build a theme from a style, colors and fonts.
+  </Card>
+</Cards>

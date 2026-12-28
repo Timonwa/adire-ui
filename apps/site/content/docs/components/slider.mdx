@@ -37,7 +37,7 @@ Slider renders a native `<input type="range">` under a [Label](/docs/base/label)
 
 ## When to use it
 
-Use Slider for one value where the reader cares more about where it sits than about the exact number. Examples are a depth, a volume or an opacity. For anything else, use one of these:
+Use Slider for one value where the reader cares more about where it sits than about the exact number. Examples are a depth, a volume or an opacity. These do nearby jobs:
 
 - **[RangeSlider](/docs/components/range-slider)** picks a low and a high value on one track, such as a price range.
 - **[Input](/docs/base/input)** with `type="number"` takes an exact number the reader types.
@@ -70,7 +70,7 @@ export default function RangeAndStep() {
 
 Without `defaultValue` or `value`, the thumb starts at `min`.
 
-### Keep the value in state
+### Control the value yourself
 
 `value` with `onValueChange` puts the value in your state, for a slider whose value other parts of the page read. `onValueChange` reports the new number as the thumb moves:
 

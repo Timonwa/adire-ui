@@ -51,7 +51,7 @@ export interface UsageMeterProps extends Omit<
    * Formats both numbers for the line beside the label and for screen readers, such as
    * `"8.2 GB"`. Without it, the numbers are written in US English with no unit.
    */
-  format?: (value: number) => string;
+  formatValue?: (value: number) => string;
   /**
    * The fractions of `limit` at which the bar turns amber, then red. A quota filling up is
    * bad news, and the color is the first warning most readers get. Pass `false` to keep `tone` throughout.
@@ -94,7 +94,7 @@ export function UsageMeter({
   value,
   limit,
   label,
-  format = formatAmount,
+  formatValue = formatAmount,
   thresholds = { warning: 0.8, danger: 0.95 },
   tone = "primary",
   size = "md",
@@ -163,7 +163,7 @@ export function UsageMeter({
                 : "text-muted",
           )}
         >
-          {summary ?? amountLabel(format(used), format(safeLimit))}
+          {summary ?? amountLabel(formatValue(used), formatValue(safeLimit))}
         </span>
       </div>
 
@@ -178,7 +178,7 @@ export function UsageMeter({
         aria-valuemax={safeLimit}
         /* The numbers, not the percentage: "8.2 GB of 10 GB" is what the label
 				   says on screen, so it is what the meter should say out loud. */
-        aria-valuetext={amountLabel(format(used), format(safeLimit))}
+        aria-valuetext={amountLabel(formatValue(used), formatValue(safeLimit))}
         /* Named by the visible label, whatever it holds, not only a string. */
         aria-labelledby={labelId}
         aria-describedby={hasDescription ? descriptionId : undefined}
@@ -210,7 +210,7 @@ export function UsageMeter({
         >
           {/* Over the limit is a fact worth saying in words: the bar can only be
 					    full, so it cannot show by how much. */}
-          {over ? overLabel(format(value - safeLimit)) : description}
+          {over ? overLabel(formatValue(value - safeLimit)) : description}
         </p>
       )}
     </div>

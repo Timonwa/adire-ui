@@ -12,7 +12,7 @@ Open the [theme builder](/builder) and set each part of the theme:
 1. Optional: to start from an existing theme, select **Open preset** and paste its preset code. Each theme on [Themes](/docs/theming/themes) shows its code and an **Open in the builder** button.
 2. Under **Style**, pick a [style](/docs/theming/styles). The sliders move to that style's values.
 3. Change the sliders you want: **Base size** and **Type ratio**, **Corner radius** and **Density**, **Shadow distance**, **Shadow blur** and **Shadow strength**, and **Speed**.
-4. Pick the colors: **Primary**, **Secondary (optional)** and **Base**, the gray. Choose a color from each list, or choose **Custom** and type a hex code. With no secondary color, the secondary roles use Base.
+4. Pick the colors: **Primary**, **Secondary (optional)** and **Base**, the color of the page, surfaces, text and borders. Choose a color from each list, or choose **Custom** and type a hex code. With no secondary color, the secondary roles use Base.
 5. Pick the **Heading font** and the **Body font**. Each is a stack of fonts that most devices already have, or **Custom** with a font name you load yourself.
 6. Name the theme in the **Theme name** field, next to the **Theme builder** heading. The name becomes the theme's file name.
 
@@ -77,7 +77,7 @@ If a theme file with that name already exists and differs, `init` stops without 
 npx adire-ui init --preset <code> --only colors,fonts
 ```
 
-`--only` takes `style`, `colors` and `fonts`, separated by commas. It changes the active theme file in place, so the theme stays active, and it keeps the file's header comment. In the builder's **Get code**, uncheck parts under **Apply** to get this command.
+`--only` takes `style`, `colors` and `fonts`, separated by commas. It changes the active theme file in place, so the theme stays active, and it keeps the file's header comment. In the builder's **Get code**, clear the checkbox under **Apply** for each part you want to leave out to get this command.
 
 ### Paste the theme file by hand
 
@@ -89,7 +89,7 @@ npx adire-ui theme <name>
 
 ## Check the theme
 
-In your app's folder, run `check` to check every theme in `adire-ui/themes/`:
+In your app's folder, run [`check`](/docs/cli/check) to check every theme in `adire-ui/themes/`:
 
 ```bash
 npx adire-ui check

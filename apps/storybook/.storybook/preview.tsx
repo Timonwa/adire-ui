@@ -93,10 +93,9 @@ const preview: Preview = {
 			   stories too and throws out each file's reading order. */
       storySort: {
         order: [
+          "Introduction",
           "Foundations",
           [
-            "Brand",
-            ["AdireUiLogo", "Usage", "Rules"],
             "Styles",
             "Colors",
             "Typography",
@@ -123,10 +122,9 @@ const preview: Preview = {
             "Navigation",
             "Overlay",
           ],
-          "Patterns",
-          "Layouts",
-          "Icons",
-          "Assets",
+          /* Adire UI's own brand assets, last: nothing in it installs into an app. */
+          "Brand",
+          ["AdireUiLogo", "Usage", "Rules"],
         ],
       },
     },

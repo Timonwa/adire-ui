@@ -2,10 +2,10 @@ import { Badge } from "@/ui/base/badge";
 import { Button } from "@/ui/base/button";
 import { ExternalLink } from "@/ui/base/external-link";
 import { CodePanel } from "@/ui/blocks/CodePanel";
-import { CopyButton } from "@/ui/components/docs";
 import { ROUTES } from "@/lib/config";
 import type { ThemeSummary } from "@/lib/types";
 import { getThemePreviewUrl } from "@/lib/utils";
+import { PresetField } from "./PresetField";
 import { ThemePreviewFrame } from "./ThemePreviewMode";
 
 const TERM = "text-sm font-medium text-muted";
@@ -113,14 +113,7 @@ export function ThemeEntry({ theme }: { theme: ThemeSummary }) {
         <CodePanel code={command} lang="bash" prompt="$" tone="dark" />
         {theme.preset && (
           <>
-            {/* One field, drawn like the command above it: the code truncates and Copy takes all of it. */}
-            <div className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-surface-raised ps-5 pe-2.5">
-              <span className="shrink-0 text-sm text-muted">Preset</span>
-              <code className="min-w-0 flex-1 truncate py-4 font-mono text-[0.8125rem] leading-6 text-text">
-                {theme.preset}
-              </code>
-              <CopyButton text={theme.preset} className="shrink-0" />
-            </div>
+            <PresetField preset={theme.preset} />
             <Button
               href={`${ROUTES.site.builder}?preset=${theme.preset}`}
               variant="outline"

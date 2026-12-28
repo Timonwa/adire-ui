@@ -1,7 +1,7 @@
 ---
 title: "Start a new Vite app with Adire UI"
 sidebarTitle: "Vite"
-description: "Create a Vite React app, let init set up Tailwind CSS and the import alias, then add a button and a light and dark toggle."
+description: "Create a Vite React app, let `init` set up Tailwind CSS and the import alias, then add a button and a light and dark toggle."
 ---
 
 This page takes you from an empty folder to a Vite React app that renders Adire UI's components and switches between light and dark mode. A Vite app renders in the browser only, so Adire UI sets the mode with a small script file instead of a component. You need Node.js 22 or later.
@@ -60,7 +60,7 @@ The top of `src/index.css` then reads:
 
 ### Remove the starter's color variables
 
-The template's `src/index.css` declares a `:root` block with `--text`, `--bg`, `--border` and `--accent`, and a copy inside `@media (prefers-color-scheme: dark)`. Adire UI's roles use the same names, and these come later in the file. Every Adire UI component would take the template's purple accent and gray text, in dark mode too.
+The template's `src/index.css` declares a `:root` block with `--text`, `--bg`, `--border` and `--accent`, and a copy inside `@media (prefers-color-scheme: dark)`. Adire UI's theme uses the same variable names, and the template's rules come later in the stylesheet, so their values win. Every Adire UI component would show the template's colors instead of your theme's, in light and dark mode.
 
 Delete the `:root` block and its `prefers-color-scheme: dark` copy from `src/index.css`. Keep the two `@import` lines at the top.
 
@@ -99,8 +99,6 @@ createRoot(document.getElementById("root")!).render(
   </StrictMode>,
 );
 ```
-
-This template has no router or image component, so you don't need `LinkProvider` or `ImageProvider`: Adire UI's links render a plain `<a>` and its images a plain `<img>`. When you add a router, [Connect your router](/docs/guides/connect-your-router) covers it.
 
 </Step>
 <Step>

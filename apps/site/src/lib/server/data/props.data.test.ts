@@ -189,6 +189,13 @@ describe("an item named for its concept", () => {
     expect(names).toContain("position");
     expect(names.length).toBeGreaterThan(0);
   });
+
+  it("reads the defaults from that component, not the item's name", () => {
+    const toast = COMPONENTS.find((entry) => entry.name === "toast");
+    if (!toast) throw new Error("registry.json has no toast item.");
+    const duration = getProps(toast).find((prop) => prop.name === "duration");
+    expect(duration?.defaultValue).toBe("5000");
+  });
 });
 
 describe("exports read from any registry file", () => {

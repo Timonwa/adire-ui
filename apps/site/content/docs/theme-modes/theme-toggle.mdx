@@ -36,17 +36,19 @@ ThemeToggle is a client component, so a server page can render it as it is. With
 
 ## When to use it
 
-Use ThemeToggle to let the reader choose light, dark or system mode. For anything else, use one of these:
+Use ThemeToggle to let the reader choose light, dark or system mode. Its `segmented` variant shows the three modes side by side, for a settings page. Its `button` variant is one button that moves to the next mode on each press, for a navbar.
 
-- **[SegmentedControl](/docs/components/segmented-control)** picks one of a few options of your own. ThemeToggle's `segmented` variant is built on it.
-- **[Switch](/docs/base/switch)** turns a setting on or off. A light and dark switch would hide the system option.
-- **`setMode`** from [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) changes the mode from a control of your own, such as a menu item.
+These do nearby jobs, and each relates to ThemeToggle differently:
+
+- **[SegmentedControl](/docs/components/segmented-control):** the `segmented` variant is a SegmentedControl with the three modes filled in. Use SegmentedControl itself to pick between options of your own, such as a list or grid view.
+- **[Switch](/docs/base/switch):** a switch has two states, on and off, so a light and dark switch has no place for system mode. Use ThemeToggle to offer all three.
+- **[ThemeModeProvider](/docs/theme-modes/theme-mode-provider)'s `setMode`:** changes the mode from a control of your own, such as an item in a settings menu. Use it when neither of ThemeToggle's variants fits your design.
 
 ## Examples
 
 ### Show it as one button
 
-`variant="button"` renders one button that cycles through the modes: light, dark, system, then light again. Its icon shows the mode in force, which suits a navbar with room for one control. The default, `segmented`, shows every mode as a radio.
+ThemeToggle has two variants. The default, `segmented`, shows every mode as a radio. `variant="button"` renders one button instead, which cycles through the modes: light, dark, system, then light again. Its icon shows the mode in force, which suits a navbar with room for one control.
 
 ```tsx preview
 import { useState } from "react";
@@ -286,7 +288,7 @@ export default function Tones() {
 }
 ```
 
-### Keep the mode yourself
+### Control the mode yourself
 
 `mode` and `onModeChange` together make ThemeToggle controlled: it shows `mode` and calls `onModeChange` with the reader's pick, and saves nothing itself. Pass both or neither; TypeScript rejects one without the other. Use them when your app keeps the mode, such as in a cookie, or to show a toggle outside a provider. [Keep the reader's choice](/docs/theme-modes/keep-the-choice) covers saving it, and the examples on this page all work this way.
 

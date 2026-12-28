@@ -1,13 +1,13 @@
 ---
 title: "Add your first component"
-description: "Install Button with npx adire-ui add, render it in your app, then change its default corners in your own copy of the file."
+description: "Install Button with `npx adire-ui add`, render it in your app, then change its default corners in your own copy of the file."
 ---
 
 This page installs [Button](/docs/base/button), renders it in your app and changes it. Adire UI must be set up in your app first; [Installation](/docs/get-started/installation) covers that.
 
 ## Install Button
 
-`add` installs a component with every item it needs:
+Components install with Adire UI's CLI, `npx adire-ui`, as source files in your app. Its [`add`](/docs/cli/add) command installs a component with every item it needs:
 
 1. In your app's folder, the one with `adire-ui.json`, run `add`:
 
@@ -84,15 +84,15 @@ Button is now a file in your app, `src/ui/base/button.tsx`, and you can edit it 
 
 3. Save the file. Every Button that doesn't set `radius` now has fully round corners, and a Button with `radius="md"` keeps the old corners.
 
-`getButtonClasses`, which styles other elements as buttons, has its own defaults in the same file. Change its `radius` too if you use it.
+[`getButtonClasses`](/docs/base/button#style-another-element-as-a-button), which styles other elements as buttons, has its own defaults in the same file. Change its `radius` too if you use it.
 
 ## See your change
 
-The CLI knows the file is yours now. `adire-ui.json` records a hash of each file as Adire UI wrote it, so the CLI can tell your edits from Adire UI's version:
+The CLI knows the file is yours now. `adire-ui.json` records a hash, a short fingerprint, of each file as Adire UI wrote it, so the CLI can tell your edits from Adire UI's version:
 
 - `npx adire-ui list` shows `button` as `differs from Adire UI's (adire-ui diff button)`.
 - `npx adire-ui diff button` shows the change line by line. Your copy's lines start with `-` and Adire UI's with `+`, so your edit shows as `-    radius = "full",`.
-- `npx adire-ui add button` leaves your file alone and lists it under `Keep`.
+- `npx adire-ui add button` leaves your file alone and lists it in its plan under `Keep`.
 
 `npx adire-ui update` brings Adire UI's newer versions into the file and keeps your edit. [Install and update components](/docs/get-started/install-and-update) covers how.
 

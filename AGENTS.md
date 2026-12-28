@@ -53,7 +53,7 @@ packages/cli/             Adire UI's CLI: TypeScript, no runtime dependencies
 packages/brand/           the logo and icon: authored SVGs, rasters rendered from them, AdireUiLogo
 packages/typescript-config/ the tsconfig presets every package extends, with the registry's import paths
 apps/site/                the website: Next.js, exported as static files, rendering Adire UI from packages/registry/src
-apps/storybook/           Storybook: .storybook/ config, the Foundations pages, browser tests and coverage
+apps/storybook/           Storybook: .storybook/ config, the Introduction, Foundations and Brand pages, browser tests and coverage
 docs/                     user guides, starting at docs/index.md
 scripts/                  repo tools: release.mjs, seed-labels.mjs, vercel-ignore.sh
 _private/                 gitignored notes and the install-test starters
@@ -173,7 +173,7 @@ These are Adire UI's naming decisions.
 ## Never
 
 - Commit or push without the owner's permission, or push to `main`.
-- Hand-edit `r/`, `tokens/` or `src/css/themes/` in `packages/registry/`, a manifest item's `registryDependencies` or a `-story` item (`scripts/sync-manifest.mjs` writes them), or `pnpm-lock.yaml`, or use a package manager other than pnpm.
+- Hand-edit `r/`, `tokens/` or the built `.css` files in `src/css/themes/` in `packages/registry/`, a manifest item's `registryDependencies` or a `-story` item (`scripts/sync-manifest.mjs` writes them), or `pnpm-lock.yaml`, or use a package manager other than pnpm.
 - Delete, skip or weaken a failing test; fix the code.
 - Disable TypeScript strict mode or a check.
 - Add a runtime dependency to the CLI, or depend on the owner's packages.

@@ -27,8 +27,8 @@ export const PROTOCOL_VERSIONS = [
 ];
 
 const INSTRUCTIONS = `Adire UI is a themeable React component library for Tailwind CSS v4. Components install into the app as source it owns, with npx adire-ui add <name>.
-Before writing UI, call list_components and build from Adire UI's components. Call get_component for a component's props, its examples and the import path; choose looks through its props (tone, size, radius, variant) rather than writing Tailwind CSS colors or sizes.
-When raw classes are needed, use the theme's tokens through Tailwind CSS utilities (bg-accent, text-on-accent, border-border, rounded-md); call get_tokens to see them. Never edit Adire UI's base stylesheets: change the app's theme file or overrides.css.`;
+Before writing UI, call list_components and build from Adire UI's components. Call get_component for a component's props, its examples and the import path; set how a component looks, such as its color, size and corners, through its props (tone, size, radius, variant) rather than Tailwind CSS color or size classes.
+When raw classes are needed, use the theme's tokens through Tailwind CSS utilities (bg-accent, text-on-accent, border-border, rounded-md); call get_tokens to see them. Never edit Adire UI's base stylesheets (index.css and the files beside it in the adire-ui folder); to change how components look across the app, edit the app's theme file or its overrides.css.`;
 
 const NAMESPACES = ["@adire-ui", "@adire-ui-firebase"] as const;
 

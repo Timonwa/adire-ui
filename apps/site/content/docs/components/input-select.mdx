@@ -65,7 +65,7 @@ The select is Adire UI's [Select](/docs/components/select), so it's installed wi
 
 ## When to use it
 
-Use InputSelect for a value with a unit or prefix the reader picks from a short list. Examples are a price and its currency, or a phone number and its dial code. For anything else, use one of these:
+Use InputSelect for a value with a unit or prefix the reader picks from a short list. Examples are a price and its currency, or a phone number and its dial code. These do nearby jobs:
 
 - **[Input](/docs/base/input)** takes text on its own, with a fixed prefix or suffix in `start` or `end`.
 - **[Select](/docs/components/select)** picks one value from a list on its own, as a separate field.
@@ -103,7 +103,7 @@ export default function SelectAtStart() {
 }
 ```
 
-### Keep both values in your state
+### Control both values yourself
 
 `value` and `onChange` control the input, as on any `<input>`. `selectValue` and `onSelectChange` control the select. Keep both in state and read them together:
 

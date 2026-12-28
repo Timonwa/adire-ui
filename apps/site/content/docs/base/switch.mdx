@@ -37,7 +37,7 @@ Switch renders an `<input type="checkbox">` with `role="switch"`, so `checked`, 
 
 ## When to use it
 
-Use Switch for one setting that takes effect as soon as it changes, such as turning alerts on. For anything else, use one of these:
+Use Switch for one setting that takes effect as soon as it changes, such as turning alerts on. These do nearby jobs:
 
 - **[Checkbox](/docs/base/checkbox)** marks an option the reader confirms when they submit a form, or one of several options in a list.
 - **[DualToggle](/docs/base/dual-toggle)** chooses between two named values, such as Retail and Wholesale, with a track like Switch's between them.
@@ -135,9 +135,9 @@ export default function Sizes() {
 }
 ```
 
-### Hold the state in your code
+### Control the switch yourself
 
-`checked` with `onChange` lets your code hold the state and act on it. Read the new state from `event.target.checked`:
+`checked` with `onChange` makes Switch controlled, so your code holds the state and acts on it. Read the new state from `event.target.checked`:
 
 ```tsx preview
 import { useState } from "react";

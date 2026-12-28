@@ -15,6 +15,7 @@ import { DocsPage } from "@/ui/layouts/DocsPage";
 import { DocsPageActions } from "@/ui/blocks/DocsPageActions";
 import { DocsPageFooter } from "@/ui/blocks/DocsPageFooter";
 import { getMDXComponents } from "@/ui/mdx/mdx-components";
+import { AiTip } from "@/components/docs/AiTip";
 import { ComponentMeta } from "@/components/docs/ComponentMeta";
 import { DOCS_BLOCKS } from "./docs-blocks";
 import { DocsBody, DocsDescription, DocsTitle } from "@/ui/base/docs";
@@ -83,6 +84,11 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
   ];
   const components = getMDXComponents(DOCS_BLOCKS);
   const slug = href.replace(/^\/(docs\/?)?/, "");
+  /* Not on the two pages the tip links to, nor outside the docs, such as the changelog. */
+  const showAiTip =
+    href.startsWith("/docs") &&
+    slug !== "get-started/ai-tools" &&
+    slug !== "get-started/mcp-server";
 
   return (
     <DocsPage
@@ -107,11 +113,16 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
       />
       <DocsTitle>{source.title}</DocsTitle>
       <DocsDescription>{withInlineCode(source.description)}</DocsDescription>
-      {component && (
-        <ComponentMeta
-          entry={component}
-          storybookPath={getStorybookPath(component)}
-        />
+      {(component || showAiTip) && (
+        <div data-pagefind-ignore className="mt-5 flex flex-col gap-4 text-sm">
+          {component && (
+            <ComponentMeta
+              entry={component}
+              storybookPath={getStorybookPath(component)}
+            />
+          )}
+          {showAiTip && <AiTip />}
+        </div>
       )}
       <DocsBody>
         <Content components={components} />
