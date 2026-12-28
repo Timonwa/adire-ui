@@ -12,7 +12,7 @@ import {
 import { Page, Section } from "./foundation-shared";
 
 const meta = {
-  title: "Foundations/Brand/Rules",
+  title: "Brand/Rules",
   parameters: { layout: "fullscreen" },
   globals: { mode: "light" },
 } satisfies Meta;

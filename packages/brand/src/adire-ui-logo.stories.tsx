@@ -11,7 +11,7 @@ const ICON_HEIGHTS = [16, 20, 24, 32, 48] as const;
 const LOGO_HEIGHTS = [20, 24, 32, 48] as const;
 
 const meta = {
-  title: "Foundations/Brand/AdireUiLogo",
+  title: "Brand/AdireUiLogo",
   component: AdireUiLogo,
   // The colors are fixed, so each story picks the mode its artwork is drawn for.
   globals: { mode: "light" },

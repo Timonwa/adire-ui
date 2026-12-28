@@ -22,7 +22,7 @@ import logoLightPng from "@adire-ui/brand/rasters/logo-light.png?url";
 import { Page, Section } from "./foundation-shared";
 
 const meta = {
-  title: "Foundations/Brand/Usage",
+  title: "Brand/Usage",
   parameters: { layout: "fullscreen" },
   // Light roles live on :root only, so the page stays light and dark panels scope their own.
   globals: { mode: "light" },

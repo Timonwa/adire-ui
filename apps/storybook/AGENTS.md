@@ -1,6 +1,6 @@
 # AGENTS.md: Storybook
 
-This app, `@adire-ui/storybook`, renders every story in `packages/registry/src` and `packages/brand/src`, and the Foundations pages in `.storybook/`. Vercel deploys it to [adire-ui-storybook.vercel.app](https://adire-ui-storybook.vercel.app/). The rules are in the root [AGENTS.md](../../AGENTS.md), and the steps for stories and tests are in the `adire-ui-stories` skill.
+This app, `@adire-ui/storybook`, renders every story in `packages/registry/src` and `packages/brand/src`, and the pages in `.storybook/`: Introduction first, then Foundations, and Brand last, since nothing in it installs into an app. Vercel deploys it to [adire-ui-storybook.vercel.app](https://adire-ui-storybook.vercel.app/). The rules are in the root [AGENTS.md](../../AGENTS.md), and the steps for stories and tests are in the `adire-ui-stories` skill.
 
 Run these from the repo root:
 

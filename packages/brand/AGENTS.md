@@ -13,4 +13,4 @@ pnpm --filter @adire-ui/brand typecheck    # tsc over src/
 - A file's suffix names its artwork's color, not its background: `logo.svg` is dark artwork for light backgrounds, `logo-light.svg` light artwork for dark ones.
 - The colors are literal values from the website's lilac theme, never theme tokens, so the logo looks the same in every theme. Each SVG's comment records the font, weight, licence and the design nodes its values come from.
 - The wordmark is Geist SemiBold outlined to paths (SIL Open Font License). To change the name or the type, outline it again outside the repo and replace the `wordmark` path in both logo files.
-- The stories sit beside the component; the usage and rules pages are Storybook Foundations pages in `apps/storybook/.storybook/brand-*.stories.tsx`.
+- The stories sit beside the component; the usage and rules pages are in `apps/storybook/.storybook/brand-*.stories.tsx`, under Storybook's Brand section, which comes last.

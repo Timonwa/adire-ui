@@ -53,7 +53,7 @@ packages/cli/             Adire UI's CLI: TypeScript, no runtime dependencies
 packages/brand/           the logo and icon: authored SVGs, rasters rendered from them, AdireUiLogo
 packages/typescript-config/ the tsconfig presets every package extends, with the registry's import paths
 apps/site/                the website: Next.js, exported as static files, rendering Adire UI from packages/registry/src
-apps/storybook/           Storybook: .storybook/ config, the Foundations pages, browser tests and coverage
+apps/storybook/           Storybook: .storybook/ config, the Introduction, Foundations and Brand pages, browser tests and coverage
 docs/                     user guides, starting at docs/index.md
 scripts/                  repo tools: release.mjs, seed-labels.mjs, vercel-ignore.sh
 _private/                 gitignored notes and the install-test starters
