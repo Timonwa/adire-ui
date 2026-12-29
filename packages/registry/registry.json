@@ -445,32 +445,6 @@
       ]
     },
     {
-      "name": "external-link",
-      "type": "registry:ui",
-      "title": "External link",
-      "description": "A link to another site that opens in a new tab with rel=\"noopener noreferrer\". It marks the link with an arrow that mirrors in right-to-left layouts, and tells screen readers it opens a new tab.",
-      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
-      "files": [
-        {
-          "path": "src/base/external-link.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "gradient",
-      "type": "registry:ui",
-      "title": "Gradient",
-      "description": "Paints a decorative gradient from your theme's colors behind content or through a heading's text. Linear, radial or conic, with presets from the theme's color ramps or your own stops.",
-      "registryDependencies": ["@adire-ui/cn"],
-      "files": [
-        {
-          "path": "src/base/gradient.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "icon-tile",
       "type": "registry:ui",
       "title": "Icon tile",
@@ -897,7 +871,7 @@
       "name": "link",
       "type": "registry:ui",
       "title": "Link",
-      "description": "A link to a page in your app, rendered through the router link you set once with LinkProvider, or a plain <a>. Button, IconButton, Card and Breadcrumbs render it too. Variants: none (the default, no classes), primary for a link in running text, and secondary.",
+      "description": "A link to a page in your app, rendered through your router's link, or with external to another site in a new tab that says so on screen and to screen readers. LinkProvider sets the router link once for every link-rendering component.",
       "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
       "files": [
         {
@@ -1000,32 +974,37 @@
       ]
     },
     {
-      "name": "input-select",
+      "name": "input-group",
       "type": "registry:ui",
-      "title": "Input select",
-      "description": "A text field and a Select in one frame, such as an amount and its currency or a phone number and its dial code. Each stays a real control with its own name, and both submit with a form. The select sits at either end and swaps sides in right-to-left.",
+      "title": "Input group",
+      "description": "One frame holding an input and the parts that belong to it: text such as a currency sign or a domain, a select such as a currency or a dial code, or a button such as copy. The frame draws the border and focus ring, and each part stays a real control.",
+      "files": [
+        {
+          "path": "src/composites/input-group.tsx",
+          "type": "registry:ui"
+        }
+      ],
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
         "@adire-ui/scales",
         "@adire-ui/select"
-      ],
-      "files": [
-        {
-          "path": "src/composites/input-select.tsx",
-          "type": "registry:ui"
-        }
       ]
     },
     {
-      "name": "input-select-story",
+      "name": "input-group-story",
       "type": "registry:item",
-      "title": "Input select — Storybook story",
-      "description": "Optional: the InputSelect story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": ["@adire-ui/input-select", "@adire-ui/scales"],
+      "title": "Input group — Storybook story",
+      "description": "Optional: the InputGroup story with interaction tests, for projects that run Storybook.",
+      "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/input-group",
+        "@adire-ui/scales",
+        "@adire-ui/select"
+      ],
       "files": [
         {
-          "path": "src/composites/input-select.stories.tsx",
+          "path": "src/composites/input-group.stories.tsx",
           "type": "registry:file"
         }
       ]
@@ -1677,7 +1656,7 @@
       "name": "stepper",
       "type": "registry:ui",
       "title": "Stepper",
-      "description": "Progress through a flow as an ordered list of finished, current and upcoming steps, with the current one marked aria-current=\"step\" and each finished one named in words. Read-only by default; pass onStepChange or href and finished steps become controls in a nav landmark. StepperList and StepperItem number steps that hold any content, such as a how-to's.",
+      "description": "Progress through a flow as an ordered list of finished, current and upcoming steps, with the current one marked aria-current=\"step\" and each finished one named in words. Read-only by default; pass onStepChange or href and finished steps become controls in a nav landmark.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/link",
@@ -1687,6 +1666,32 @@
         {
           "path": "src/composites/stepper.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "Items in order, each with a number, a dot or an icon joined to the next by a rule, beside content of your own: the steps of a how-to, or events by date. Server-safe, and each item numbers itself, so it works from MDX.",
+      "files": [
+        {
+          "path": "src/composites/timeline.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@adire-ui/cn"]
+    },
+    {
+      "name": "timeline-story",
+      "type": "registry:item",
+      "title": "Timeline — Storybook story",
+      "description": "Optional: the Timeline story with interaction tests, for projects that run Storybook.",
+      "registryDependencies": ["@adire-ui/timeline"],
+      "files": [
+        {
+          "path": "src/composites/timeline.stories.tsx",
+          "type": "registry:file"
         }
       ]
     },
@@ -1755,32 +1760,6 @@
       "files": [
         {
           "path": "src/base/chip.stories.tsx",
-          "type": "registry:file"
-        }
-      ]
-    },
-    {
-      "name": "external-link-story",
-      "type": "registry:item",
-      "title": "External link — Storybook story",
-      "description": "Optional: the ExternalLink story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": ["@adire-ui/external-link"],
-      "files": [
-        {
-          "path": "src/base/external-link.stories.tsx",
-          "type": "registry:file"
-        }
-      ]
-    },
-    {
-      "name": "gradient-story",
-      "type": "registry:item",
-      "title": "Gradient — Storybook story",
-      "description": "Optional: the Gradient story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": ["@adire-ui/gradient"],
-      "files": [
-        {
-          "path": "src/base/gradient.stories.tsx",
           "type": "registry:file"
         }
       ]
@@ -2140,7 +2119,7 @@
       "type": "registry:item",
       "title": "Link — Storybook story",
       "description": "Optional: the Link story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": ["@adire-ui/link"],
+      "registryDependencies": ["@adire-ui/link", "@adire-ui/scales"],
       "files": [
         {
           "path": "src/base/link.stories.tsx",
@@ -2156,7 +2135,6 @@
       "registryDependencies": [
         "@adire-ui/banner",
         "@adire-ui/card",
-        "@adire-ui/external-link",
         "@adire-ui/link",
         "@adire-ui/scales"
       ],

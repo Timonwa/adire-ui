@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { PanelLeftClose } from "lucide-react";
-import { ExternalLink } from "@/ui/base/external-link";
 import { IconButton } from "@/ui/base/icon-button";
 import { Link } from "@/ui/base/link";
 import { AccordionItem } from "@/ui/composites/accordion";
@@ -44,9 +43,15 @@ function NavItem({
   return (
     <li>
       {link.external ? (
-        <ExternalLink variant="none" href={link.href} hideIcon className={ITEM}>
+        <Link
+          external
+          variant="none"
+          href={link.href}
+          externalIcon={null}
+          className={ITEM}
+        >
           {link.title}
-        </ExternalLink>
+        </Link>
       ) : (
         <Link
           href={link.href}

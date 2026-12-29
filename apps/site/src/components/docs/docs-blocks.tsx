@@ -1,5 +1,5 @@
 import type { MDXComponents } from "mdx/types";
-import { ExternalLink } from "@/ui/base/external-link";
+import { Link } from "@/ui/base/link";
 import { ArticleCard, ArticleGrid } from "@/ui/blocks/ArticleCard";
 import { CardGrid } from "@/ui/blocks/CardGrid";
 import { GITHUB_URL } from "@/lib/config";
@@ -82,14 +82,15 @@ function Releases() {
         </div>
       )}
       <p className="mt-8 text-xs text-subtle">
-        <ExternalLink
+        <Link
+          external
           variant="none"
           href={`${GITHUB_URL}/releases`}
-          hideIcon
+          externalIcon={null}
           className="underline-offset-4 transition-colors hover:text-heading hover:underline"
         >
           Every release on GitHub
-        </ExternalLink>
+        </Link>
       </p>
     </div>
   );

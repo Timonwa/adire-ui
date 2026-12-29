@@ -1,5 +1,4 @@
 import { getDocsNav } from "@/lib/server";
-import { ExternalLink } from "@/ui/base/external-link";
 import { Link } from "@/ui/base/link";
 import { GITHUB_URL, ROUTES } from "@/lib/config";
 import { SearchField } from "@/ui/composites/docs";
@@ -76,14 +75,15 @@ export function NotFoundPageContent() {
             </section>
             <p className="mt-10 border-t border-border pt-6 text-sm text-muted">
               Followed a link here?{" "}
-              <ExternalLink
+              <Link
+                external
                 variant="none"
                 href={REPORT_URL}
-                hideIcon
+                externalIcon={null}
                 className="font-medium text-accent-text underline decoration-border-strong underline-offset-2 hover:decoration-accent-text"
               >
                 Report a broken link on GitHub
-              </ExternalLink>
+              </Link>
             </p>
           </div>
         </DocsLayout>

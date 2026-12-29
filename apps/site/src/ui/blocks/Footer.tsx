@@ -1,4 +1,3 @@
-import { ExternalLink } from "@/ui/base/external-link";
 import { IconButton } from "@/ui/base/icon-button";
 import { Link } from "@/ui/base/link";
 import { SiteLogo } from "@/ui/assets/SiteLogo";
@@ -68,14 +67,15 @@ export function Footer() {
               {column.links.map((link) => (
                 <li key={link.title}>
                   {link.external ? (
-                    <ExternalLink
+                    <Link
+                      external
                       variant="none"
                       href={link.href}
-                      hideIcon
+                      externalIcon={null}
                       className={FOOTER_LINK}
                     >
                       {link.title}
-                    </ExternalLink>
+                    </Link>
                   ) : (
                     <Link href={link.href} className={FOOTER_LINK}>
                       {link.title}
@@ -90,14 +90,15 @@ export function Footer() {
       <div className="mx-auto flex max-w-6xl flex-col gap-2 border-t border-border px-6 py-6 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
         <p>
           © {new Date().getFullYear()} {SITE_NAME}. Released under the{" "}
-          <ExternalLink
+          <Link
+            external
             variant="none"
             href={LICENSE_URL}
-            hideIcon
+            externalIcon={null}
             className="text-text underline decoration-border-strong underline-offset-2 hover:decoration-text"
           >
             MIT license
-          </ExternalLink>
+          </Link>
           .
         </p>
         <div className="flex items-center gap-5">
@@ -107,14 +108,15 @@ export function Footer() {
               💜
             </span>{" "}
             by{" "}
-            <ExternalLink
+            <Link
+              external
               variant="none"
               href={AUTHOR_URL}
-              hideIcon
+              externalIcon={null}
               className="text-text underline decoration-border-strong underline-offset-2 hover:decoration-text"
             >
               Timonwa
-            </ExternalLink>
+            </Link>
           </p>
           <SocialLinks />
         </div>

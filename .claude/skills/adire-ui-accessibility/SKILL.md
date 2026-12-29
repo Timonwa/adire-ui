@@ -50,7 +50,7 @@ The shared hooks and constants these rules name, with their files, are listed in
 - **Put the visible label inside the accessible name** (2.5.3), so a voice control user can say what they see. A confirm button names its action, such as "Delete order", not "OK".
 - **Take every visible or spoken word from a prop**, such as `closeLabel` or a `labels` object, so an app can translate it. Defaults are short, plain English.
 - **Mark a required field with a hidden asterisk.** Render `<span aria-hidden="true">*</span>` beside the label, and let `required` or `aria-required` on the control do the announcing.
-- **Hide decoration from screen readers.** A decorative icon, a separator character or a skeleton gets `aria-hidden="true"`. Never put `aria-hidden` on a focusable element. Text for screen readers only uses `sr-only`, like `ExternalLink`'s new-tab note.
+- **Hide decoration from screen readers.** A decorative icon, a separator character or a skeleton gets `aria-hidden="true"`. Never put `aria-hidden` on a focusable element. Text for screen readers only uses `sr-only`, like an external `Link`'s new-tab note.
 
 ## Make it work from the keyboard
 
@@ -74,7 +74,7 @@ The shared hooks and constants these rules name, with their files, are listed in
 - **Make content `inert` while it's being replaced**, and put its announcement outside the inert part (`BusyWrap` in `busy-shared.tsx`). Because `inert` drops focus to the page, `useFocusHeldWhileInert` holds focus on the wrapper and gives it back when the wait ends.
 - **Move focus to a neighbor when the focused part is removed.** An `Alert`, `Tag` or banner uses `keepFocusNearby` (`lib/refs.ts`), so focus moves to the next control instead of falling to `<body>`. A closing toast moves focus to the next toast's close button, or back to where it was before.
 - **Always show focus.** Use `FOCUS_RING` or `FOCUS_RING_INSET` from `scales.ts`: a 2px `--border-focus` outline on `:focus-visible`. `base.css` sets the same outline as the default for every element.
-- **Show focus somewhere else if you remove an element's outline.** Draw it on the parent with a `has-[…:focus-visible]` variant, not `:focus-within`, so a mouse click doesn't show it (`accordion.tsx`, the linked cell in `data-table.tsx`). Hide an outline with `outline-hidden`, which forced colors still draws (`input-select.tsx`).
+- **Show focus somewhere else if you remove an element's outline.** Draw it on the parent with a `has-[…:focus-visible]` variant, not `:focus-within`, so a mouse click doesn't show it (`accordion.tsx`, the linked cell in `data-table.tsx`). Hide an outline with `outline-hidden`, which forced colors still draws (`input-group.tsx`).
 - **Show hover-only controls on keyboard focus and touch too**, with `group-has-[:focus-visible]:opacity-100 pointer-coarse:opacity-100` (`photo-grid.tsx`).
 - **Keep DOM order the same as visual order.** Reverse with CSS (`flex-row-reverse`, `flex-col-reverse`) only when the reversed parts hold no more than one focusable element, as in `Switch` with `labelPlacement="start"`.
 

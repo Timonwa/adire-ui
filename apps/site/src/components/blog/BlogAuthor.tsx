@@ -1,5 +1,5 @@
 import { Avatar } from "@/ui/base/avatar";
-import { ExternalLink } from "@/ui/base/external-link";
+import { Link } from "@/ui/base/link";
 import type { BlogAuthor as Author } from "@/lib/types";
 
 export function AuthorPhoto({ author }: { author: Author }) {
@@ -12,14 +12,15 @@ export function AuthorByline({ author }: { author: Author }) {
       <Avatar src={author.image} name={author.name} alt="" size="md" />
       <div className="flex flex-col text-sm">
         <span className="font-medium text-heading">{author.name}</span>
-        <ExternalLink
+        <Link
+          external
           href={`https://x.com/${author.x}`}
           variant="none"
-          hideIcon
+          externalIcon={null}
           className="text-muted hover:text-heading hover:underline hover:underline-offset-4"
         >
           @{author.x}
-        </ExternalLink>
+        </Link>
       </div>
     </div>
   );

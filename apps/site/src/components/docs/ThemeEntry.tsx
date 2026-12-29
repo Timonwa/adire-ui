@@ -1,6 +1,6 @@
 import { Badge } from "@/ui/base/badge";
 import { Button } from "@/ui/base/button";
-import { ExternalLink } from "@/ui/base/external-link";
+import { Link } from "@/ui/base/link";
 import { CodePanel } from "@/ui/blocks/CodePanel";
 import { ROUTES } from "@/lib/config";
 import type { ThemeSummary } from "@/lib/types";
@@ -43,9 +43,13 @@ export function ThemeEntry({ theme }: { theme: ThemeSummary }) {
           className="aspect-3/4 overflow-hidden rounded-xl border border-border sm:aspect-16/10"
         />
         <p className="mt-2 text-sm">
-          <ExternalLink href={getThemePreviewUrl(theme.name)}>
+          <Link
+            external
+            variant="primary"
+            href={getThemePreviewUrl(theme.name)}
+          >
             Open full preview
-          </ExternalLink>
+          </Link>
         </p>
       </div>
 

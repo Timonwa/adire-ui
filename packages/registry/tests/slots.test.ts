@@ -26,6 +26,7 @@ const NO_SLOT: Record<string, string> = {
   DataTableSortMenu: "renders ListFilterMenu",
   DataTableAnnouncer: "a visually hidden live region",
   LiveText: "text inside its host's live region",
+  InputGroupSelect: "renders Select, which keeps its own slot",
 };
 
 const toKebab = (name: string) =>

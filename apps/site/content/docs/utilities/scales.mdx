@@ -108,7 +108,7 @@ A `radius` typed `NoteRadius` then rejects `"full"` as a type error.
 
 ### Line a control up with form fields
 
-`FIELD_HEIGHT_CLASSES` gives the height of a form control at each size, and `FIELD_TEXT_CLASSES` a text field's padding and text size. [Input](/docs/base/input) and [NativeSelect](/docs/base/native-select) read `FIELD_HEIGHT_CLASSES`, so a control of yours that reads it at the same `size` lines up with them in one row:
+`FIELD_HEIGHT_CLASSES` gives the height of a form control at each size, and `FIELD_TEXT_CLASSES` a text field's padding and text size. `FIELD_LABEL_CLASSES` and `FIELD_HELPER_CLASSES` give the text size of the label above a field and of the hint and error under it. [Input](/docs/base/input) and [NativeSelect](/docs/base/native-select) read `FIELD_HEIGHT_CLASSES`, so a control of yours that reads it at the same `size` lines up with them in one row:
 
 ```tsx
 <output
@@ -199,7 +199,7 @@ Every ladder, map and type, with its definition and doc comment, read from `lib/
 
 <ExportReference
   file="lib/scales.ts"
-  names="SIZES, Size, TEXT_CLASSES, TEXT_DENSE_CLASSES, TONES, Tone, PASSIVE_VARIANTS, PassiveVariant, SOLID_TONE_CLASSES, LABEL_TONE_CLASSES, MESSAGE_TONE_CLASSES, SURFACE_TONE_CLASSES, FILL_TONE_CLASSES, ACCENT_TONE_CLASSES, RADIUS_STEPS, Radius, RADIUS_CLASSES, GAPS, Gap, GAP_CLASSES, GAP_PX, FIELD_HEIGHT_CLASSES, FIELD_TEXT_CLASSES, FIELD_BUTTON_SIZE_FOR, SLIDER_SIZE_CLASSES, PANEL, PANEL_WIDTHS, PanelWidth, PANEL_WIDTH_CLASSES, SCRIM, FOCUS_RING, FOCUS_RING_INSET, FOCUS_RING_PEER, DISABLED, TARGET_FLOOR, LIVE_LEVELS, Live, LIVE_ROLES, LINK_VARIANTS, LinkVariant, LINK_VARIANT_CLASSES, SWATCHES, SwatchKey, SwatchToken, SWATCH_TOKENS"
+  names="SIZES, Size, TEXT_CLASSES, TEXT_DENSE_CLASSES, TONES, Tone, PASSIVE_VARIANTS, PassiveVariant, SOLID_TONE_CLASSES, LABEL_TONE_CLASSES, MESSAGE_TONE_CLASSES, SURFACE_TONE_CLASSES, FILL_TONE_CLASSES, ACCENT_TONE_CLASSES, RADIUS_STEPS, Radius, RADIUS_CLASSES, GAPS, Gap, GAP_CLASSES, GAP_PX, FIELD_HEIGHT_CLASSES, FIELD_TEXT_CLASSES, FIELD_LABEL_CLASSES, FIELD_HELPER_CLASSES, FIELD_BUTTON_SIZE_FOR, SLIDER_SIZE_CLASSES, PANEL, PANEL_WIDTHS, PanelWidth, PANEL_WIDTH_CLASSES, SCRIM, FOCUS_RING, FOCUS_RING_INSET, FOCUS_RING_PEER, DISABLED, TARGET_FLOOR, LIVE_LEVELS, Live, LIVE_ROLES, LINK_VARIANTS, LinkVariant, LINK_VARIANT_CLASSES, SWATCHES, SwatchKey, SwatchToken, SWATCH_TOKENS"
 />
 
 ## Related

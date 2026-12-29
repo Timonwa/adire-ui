@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Banner } from "@/ui/composites/banner";
-import { ExternalLink } from "@/ui/base/external-link";
 import { Link } from "@/ui/base/link";
 import { ELEVATION_STEPS } from "@/ui/composites/card";
 import {
@@ -146,12 +145,16 @@ export const WithIconAndAction: Story = {
   },
 };
 
-/** An offsite announcement uses ExternalLink, which warns about the new tab. */
+/** An offsite announcement uses an external Link, which warns about the new tab. */
 export const WithExternalAction: Story = {
   args: {
     tone: "info",
     children: "Read how the indigo is made.",
-    action: <ExternalLink href="https://example.com">Full story</ExternalLink>,
+    action: (
+      <Link external variant="primary" href="https://example.com">
+        Full story
+      </Link>
+    ),
   },
 };
 

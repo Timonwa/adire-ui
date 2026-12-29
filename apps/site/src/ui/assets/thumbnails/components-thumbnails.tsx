@@ -247,7 +247,7 @@ export const COMPONENTS_THUMBNAILS: Record<string, ReactNode> = {
       <Bar x={72} y={76} w={68} h={3} className="fill-subtle" />
     </>
   ),
-  "input-select": (
+  "input-group": (
     <>
       <FieldBox />
       <Bar x={82} y={56} w={36} />

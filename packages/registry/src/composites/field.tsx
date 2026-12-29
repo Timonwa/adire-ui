@@ -10,22 +10,17 @@ import type {
 } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
-import type { Size } from "@/lib/utils/scales";
+import {
+  FIELD_HELPER_CLASSES,
+  FIELD_LABEL_CLASSES,
+  type Size,
+} from "@/lib/utils/scales";
 
 /** A value of `size`: the text size of the label and the lines under the control, from `xs` to `3xl`. */
 export type FieldSize = Size;
 
 /* Label and helper sizes come from Select's ladder, so a wired field lines up with
    a native one in the same form. */
-const SIZES: Record<FieldSize, { label: string; helper: string }> = {
-  xs: { label: "text-xs", helper: "text-2xs" },
-  sm: { label: "text-xs", helper: "text-xs" },
-  md: { label: "text-sm", helper: "text-xs" },
-  lg: { label: "text-sm", helper: "text-sm" },
-  xl: { label: "text-base", helper: "text-sm" },
-  "2xl": { label: "text-lg", helper: "text-base" },
-  "3xl": { label: "text-xl", helper: "text-lg" },
-};
 
 /** Field's props, plus every `<div>` attribute, which lands on the wrapper. */
 export interface FieldProps extends Omit<ComponentProps<"div">, "children"> {
@@ -68,7 +63,6 @@ export function Field({
   const controlId = `${id}-control`;
   const descriptionId = `${id}-description`;
   const errorId = `${id}-error`;
-  const sizes = SIZES[size];
 
   /* The one control is cloned rather than wrapped: a label has to point at the
 	   real control's id, and aria-describedby has to sit on the control itself —
@@ -110,7 +104,10 @@ export function Field({
           htmlFor={only?.props.id ? only.props.id : controlId}
           /* The visible label above the control. */
           data-slot="field-label"
-          className={cn("mb-1.5 font-medium text-text", sizes.label)}
+          className={cn(
+            "mb-1.5 font-medium text-text",
+            FIELD_LABEL_CLASSES[size],
+          )}
         >
           {label}
           {required && (
@@ -129,7 +126,7 @@ export function Field({
           id={descriptionId}
           /* The hint under the control. */
           data-slot="field-description"
-          className={cn("mt-1.5 text-muted", sizes.helper)}
+          className={cn("mt-1.5 text-muted", FIELD_HELPER_CLASSES[size])}
         >
           {description}
         </div>
@@ -142,7 +139,7 @@ export function Field({
           /* The error message under the hint. */
           data-slot="field-error"
           role="alert"
-          className={cn("mt-1.5 text-danger-text", sizes.helper)}
+          className={cn("mt-1.5 text-danger-text", FIELD_HELPER_CLASSES[size])}
         >
           {error}
         </p>

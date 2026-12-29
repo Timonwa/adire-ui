@@ -1,0 +1,251 @@
+{
+  "name": "input-group",
+  "components": [
+    {
+      "name": "InputGroup",
+      "description": "One frame holding an input and the parts that belong to it, such as an amount and its currency, a phone number and its dial code, or a field and its copy button. The frame draws the border and focus ring; the input and the parts inside stay real controls.",
+      "props": [
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A hint under the frame, read with the input and a select inside"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An error message under the hint; marks the input and a select inside invalid"
+        },
+        {
+          "name": "size",
+          "type": "InputGroupSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The frame's height and the text size together"
+        },
+        {
+          "name": "start",
+          "type": "ReactNode",
+          "required": false,
+          "description": "What sits before the input: `InputGroupText`, `InputGroupSelect`, a Button or an IconButton"
+        },
+        {
+          "name": "end",
+          "type": "ReactNode",
+          "required": false,
+          "description": "What sits after the input, taking the same parts as `start`"
+        },
+        {
+          "name": "attached",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Fills each addon with a subtle background, so it reads as a box joined to the input"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Disables the input and every part inside the frame"
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "description": "Requires a value before the form submits; adds an asterisk"
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The visible label above the frame, which names the input"
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": "The input's accessible name when the field has no visible label."
+        }
+      ],
+      "passesThrough": [
+        "input"
+      ]
+    },
+    {
+      "name": "InputGroupText",
+      "description": "Text inside the frame, before or after the input, such as a currency sign, a unit or `https://`. Screen readers read it with the label, so repeat it there when it matters.",
+      "props": [],
+      "passesThrough": [
+        "span"
+      ]
+    },
+    {
+      "name": "InputGroupSelect",
+      "description": "Adire UI's Select, bare inside the frame, for a choice that goes with the input, such as a currency or a dial code.",
+      "props": [
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "The value chosen at first when you don't pass `value`, and what a form reset returns to."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": true,
+          "description": "The field's accessible name when it has no visible label, such as a select in a toolbar.\nThe select's accessible name, such as \"Currency\". The group's visible label names only the input."
+        },
+        {
+          "name": "autoComplete",
+          "type": "string",
+          "required": false,
+          "description": "The browser's autofill hint, as on a native select, such as `country` or `address-level1`."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "Submits the chosen value with a form under this name, through a hidden native `<select>`."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "The text the field shows while nothing is chosen."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "description": "Requires a choice before the form submits, and shows an asterisk after the label. A submit with nothing chosen shows the browser's message as the error."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The chosen value, to control the field. Pair it with `onValueChange`. With no match, the field shows `placeholder`."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Shows that the options are still arriving: the chevron becomes a spinner, and the field stays focusable but won't open."
+        },
+        {
+          "name": "options",
+          "type": "readonly (SelectOption | SelectOptionGroup)[]",
+          "required": true,
+          "description": "The options in the list, in order. Put an option group in the array to list its options under a heading."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with an option's `value` when the reader chooses a different one, and with `defaultValue` when a form reset returns to it, whether or not you pass `value`."
+        },
+        {
+          "name": "maxHeight",
+          "type": "string",
+          "required": false,
+          "description": "The tallest the list may get, as a CSS length. A longer list scrolls inside it."
+        }
+      ],
+      "passesThrough": [
+        "button"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "An amount and its currency in one frame: two real controls that read as one field.",
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const amount = canvas.getByRole(\"textbox\", { name: \"Price\" });\n    await userEvent.type(amount, \"5000\");\n    await expect(amount).toHaveValue(\"5000\");\n    await expect(\n      canvas.getByRole(\"combobox\", { name: \"Currency\" }),\n    ).toHaveTextContent(\"NGN\");\n  },\n}"
+    },
+    {
+      "name": "TextAddons",
+      "kind": "example",
+      "description": "Text before and after the input, such as a scheme and a domain around a shop name.",
+      "code": "{\n  args: {\n    label: \"Shop address\",\n    placeholder: \"ada-dye-works\",\n    inputMode: \"text\",\n    name: \"shop\",\n    start: <InputGroupText>https://</InputGroupText>,\n    end: <InputGroupText>.example.com</InputGroupText>,\n  },\n}"
+    },
+    {
+      "name": "Attached",
+      "kind": "example",
+      "description": "`attached` fills each addon, so it reads as a box joined to the input.",
+      "code": "{\n  args: { ...TextAddons.args, attached: true },\n}"
+    },
+    {
+      "name": "WithButton",
+      "kind": "example",
+      "description": "A button after the input, such as one that copies its value.",
+      "code": "{\n  args: {\n    label: \"Share link\",\n    defaultValue: \"https://example.com/patterns/olokun\",\n    readOnly: true,\n    inputMode: \"url\",\n    name: \"link\",\n    end: (\n      <Button variant=\"ghost\" tone=\"neutral\">\n        Copy\n      </Button>\n    ),\n  },\n}"
+    },
+    {
+      "name": "SelectAtStart",
+      "kind": "example",
+      "description": "The select at the reading start, for a phone number's dial code.",
+      "code": "{\n  args: {\n    label: \"Phone number\",\n    placeholder: \"555 0100\",\n    inputMode: \"tel\",\n    name: \"phone\",\n    end: undefined,\n    start: (\n      <InputGroupSelect\n        aria-label=\"Dial code\"\n        name=\"dial\"\n        options={DIAL_CODES}\n        defaultValue=\"+234\"\n      />\n    ),\n  },\n}"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "A hint under the frame, read with the input and with the select.",
+      "code": "{\n  args: { description: \"Before delivery to the market.\" },\n}"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "An error marks the input and the select invalid and draws the frame in danger.",
+      "code": "{\n  args: { error: \"Enter a price above zero.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const amount = canvas.getByRole(\"textbox\", { name: \"Price\" });\n    const currency = canvas.getByRole(\"combobox\", { name: \"Currency\" });\n    await expect(amount).toHaveAttribute(\"aria-invalid\", \"true\");\n    await expect(currency).toHaveAttribute(\"aria-invalid\", \"true\");\n    await expect(amount).toHaveAccessibleDescription(\n      \"Enter a price above zero.\",\n    );\n    await expect(currency).toHaveAccessibleDescription(\n      \"Enter a price above zero.\",\n    );\n  },\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Disabled: the input and the select inside both stop taking input.",
+      "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"textbox\", { name: \"Price\" })).toBeDisabled();\n    await expect(\n      canvas.getByRole(\"combobox\", { name: \"Currency\" }),\n    ).toBeDisabled();\n  },\n}"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "Required: an asterisk after the label, and the browser's own check on the input.",
+      "code": "{\n  args: { required: true },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Every size, each lined up with an Input or Button of the same size.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"24rem\" }}>\n      {SIZES.map((size) => (\n        <InputGroup\n          {...args}\n          key={size}\n          size={size}\n          label={`Price, ${size}`}\n          name={`price-${size}`}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "NamedByAriaLabel",
+      "kind": "example",
+      "description": "Named by `aria-label` when the row has no room for a visible label.",
+      "code": "{\n  args: { label: undefined, \"aria-label\": \"Price\" },\n}"
+    },
+    {
+      "name": "KeyboardReachesEachPart",
+      "kind": "behavior",
+      "description": "Tab reaches the input, then each part inside the frame, in reading order."
+    },
+    {
+      "name": "SubmitsBothWithAForm",
+      "kind": "behavior",
+      "description": "A form submits the input's value and the select's, each under its own name."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left, the start addon sits at the right and the end addon at the left."
+    }
+  ]
+}

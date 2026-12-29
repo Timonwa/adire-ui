@@ -1,6 +1,6 @@
 {
-  "stories": 888,
-  "playTests": 625,
+  "stories": 881,
+  "playTests": 617,
   "pages": {
     "base/avatar": "base-display-avatar",
     "base/badge": "base-display-badge",
@@ -8,8 +8,6 @@
     "base/checkbox": "base-forms-checkbox",
     "base/chip": "base-display-chip",
     "base/choice-switch": "base-forms-choiceswitch",
-    "base/external-link": "base-navigation-externallink",
-    "base/gradient": "base-display-gradient",
     "base/icon-button": "base-forms-iconbutton",
     "base/icon-tile": "base-display-icontile",
     "base/image": "base-display-image",
@@ -42,7 +40,7 @@
     "composites/error-state": "composites-feedback-errorstate",
     "composites/field": "composites-forms-field",
     "composites/fieldset": "composites-forms-fieldset",
-    "composites/input-select": "composites-forms-inputselect",
+    "composites/input-group": "composites-forms-inputgroup",
     "composites/lightbox": "composites-overlay-lightbox",
     "composites/list-filter-menu": "composites-overlay-listfiltermenu",
     "composites/loading-state": "composites-feedback-loadingstate",
@@ -62,6 +60,7 @@
     "composites/tabs-nav": "composites-navigation-tabsnav",
     "composites/tabs": "composites-disclosure-tabs",
     "composites/theme-mode-toggle": "composites-forms-thememodetoggle",
+    "composites/timeline": "composites-display-timeline",
     "composites/toast": "palette-published",
     "composites/tooltip": "composites-overlay-tooltip"
   }

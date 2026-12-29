@@ -153,7 +153,7 @@ Props passed to `AppDialog` still win, because they come after the defaults.
 
 A few strings are written into the component's file with no prop for them. To change them, edit the file:
 
-- **[ExternalLink](/docs/base/external-link)** adds "(opens in new tab)" for screen readers. `announceNewTab={false}` removes it when your link text already says so.
+- **[Link](/docs/base/link)** with `external` adds "(opens in new tab)" for screen readers, through `newTabLabel`. Pass `""` when your link text already says so.
 - **[Modal](/docs/composites/modal)** names its panel "Content" when you give it neither `label` nor `labelledBy`. Pass either one and this name never applies.
 - **[DataTable](/docs/composites/data-table)** shows "N of M selected" while rows are selected, and names its page controls with your `caption` plus "pages".
 

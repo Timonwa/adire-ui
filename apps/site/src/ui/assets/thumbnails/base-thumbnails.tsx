@@ -99,13 +99,6 @@ export const BASE_THUMBNAILS: Record<string, ReactNode> = {
       <Bar x={154} y={58} w={22} />
     </>
   ),
-  "external-link": (
-    <>
-      <Bar x={82} y={56} w={60} className="fill-link" />
-      <Bar x={82} y={64} w={60} h={1.5} className="fill-link" />
-      <Glyph d="M150 66 L160 56 M153 56 H160 V63" className="stroke-link" />
-    </>
-  ),
   gradient: <GradientDrawing />,
   "icon-tile": (
     <>

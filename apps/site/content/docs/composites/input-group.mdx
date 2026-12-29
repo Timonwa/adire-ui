@@ -1,0 +1,329 @@
+---
+title: "InputGroup"
+description: "One frame holding an input and the parts that belong to it, such as a currency sign, a currency select or a copy button."
+---
+
+```tsx preview
+import { InputGroup, InputGroupSelect } from "@/ui/composites/input-group";
+
+export default function PriceField() {
+  return (
+    <InputGroup
+      label="Price"
+      placeholder="0.00"
+      inputMode="decimal"
+      name="price"
+      end={
+        <InputGroupSelect
+          aria-label="Currency"
+          name="currency"
+          options={[
+            { value: "USD", label: "USD" },
+            { value: "NGN", label: "NGN" },
+          ]}
+          defaultValue="NGN"
+        />
+      }
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="input-group" />
+
+## Usage
+
+Import InputGroup and the parts you need from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import {
+  InputGroup,
+  InputGroupSelect,
+  InputGroupText,
+} from "@/ui/composites/input-group";
+```
+
+Pass the label as `label`, and what sits before or after the input as `start` or `end`:
+
+```tsx
+<InputGroup
+  label="Price"
+  name="price"
+  start={<InputGroupText>₦</InputGroupText>}
+/>
+```
+
+InputGroup renders a frame that draws the border and the focus ring, with a native `<input>` inside it. Every `<input>` prop you pass, such as `name`, `placeholder` and `inputMode`, reaches the input. `start` and `end` each sit in their own box inside the frame, divided from the input by a rule, and a Button or select in one stretches to the frame's height.
+
+## When to use it
+
+Use InputGroup when an input has a part that belongs to it: a unit or a prefix it doesn't type, a choice that goes with its value, or a button that acts on it. These do nearby jobs:
+
+- **[Input](/docs/base/input)** takes `start` and `end` too, for decoration that isn't a control, such as an icon or a fixed unit.
+- **[Select](/docs/composites/select)** is the list InputGroupSelect puts inside the frame, for a choice on its own.
+- **[SearchInput](/docs/composites/search-input)** is an input with a search icon and a clear button built in.
+
+## Examples
+
+### Add text before or after the input
+
+`InputGroupText` holds text inside the frame, such as a scheme and a domain around a shop name. It takes the text size of the group:
+
+```tsx preview
+import { InputGroup, InputGroupText } from "@/ui/composites/input-group";
+
+export default function ShopAddress() {
+  return (
+    <InputGroup
+      label="Shop address"
+      placeholder="ada-dye-works"
+      name="shop"
+      start={<InputGroupText>https://</InputGroupText>}
+      end={<InputGroupText>.example.com</InputGroupText>}
+    />
+  );
+}
+```
+
+### Pair the input with a select
+
+`InputGroupSelect` is Adire UI's [Select](/docs/composites/select), bare inside the frame. It takes Select's props, such as `options`, `defaultValue` and `onValueChange`, and needs an `aria-label`, because the group's visible label names only the input. It takes the group's size, description and error, so a screen reader reads the hint and the error with it too:
+
+```tsx preview
+import { InputGroup, InputGroupSelect } from "@/ui/composites/input-group";
+
+export default function PhoneNumber() {
+  return (
+    <InputGroup
+      label="Phone number"
+      placeholder="555 0100"
+      inputMode="tel"
+      name="phone"
+      start={
+        <InputGroupSelect
+          aria-label="Dial code"
+          name="dial"
+          options={[
+            { value: "+1", label: "+1" },
+            { value: "+44", label: "+44" },
+            { value: "+234", label: "+234" },
+          ]}
+          defaultValue="+234"
+        />
+      }
+    />
+  );
+}
+```
+
+A form submits the input's value under its `name` and the select's under its own `name`.
+
+### Add a button
+
+Put a [Button](/docs/base/button) or an [IconButton](/docs/base/icon-button) in `start` or `end` for an action on the input's value, such as copying it. It stretches to the frame's height and loses its own corners:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { InputGroup } from "@/ui/composites/input-group";
+
+export default function ShareLink() {
+  return (
+    <InputGroup
+      label="Share link"
+      defaultValue="https://example.com/patterns/olokun"
+      readOnly
+      name="link"
+      end={
+        <Button variant="ghost" tone="neutral">
+          Copy
+        </Button>
+      }
+    />
+  );
+}
+```
+
+### Join the addons as boxes
+
+`attached` fills each addon with a subtle background, so it reads as a box joined to the input rather than text inside it:
+
+```tsx preview
+import { InputGroup, InputGroupText } from "@/ui/composites/input-group";
+
+export default function AttachedAddons() {
+  return (
+    <InputGroup
+      label="Shop address"
+      placeholder="ada-dye-works"
+      name="shop"
+      attached
+      start={<InputGroupText>https://</InputGroupText>}
+      end={<InputGroupText>.example.com</InputGroupText>}
+    />
+  );
+}
+```
+
+### Add a hint and an error
+
+`description` shows a hint under the frame, and `error` shows a message under it and draws the frame in your theme's danger color. Both reach the input and an `InputGroupSelect` through `aria-describedby`, and `error` marks both invalid:
+
+```tsx preview
+import { InputGroup, InputGroupText } from "@/ui/composites/input-group";
+
+export default function PriceWithError() {
+  return (
+    <InputGroup
+      label="Price"
+      placeholder="0.00"
+      name="price"
+      description="Before delivery to the market."
+      error="Enter a price above zero."
+      start={<InputGroupText>₦</InputGroupText>}
+    />
+  );
+}
+```
+
+### Set the size
+
+`size` sets the frame's height and the text size together, on the same steps as [Input](/docs/base/input), so a group lines up with an Input or a Button of the same size:
+
+```tsx preview
+import { InputGroup, InputGroupText } from "@/ui/composites/input-group";
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full max-w-sm gap-4">
+      <InputGroup
+        label="Small"
+        size="sm"
+        start={<InputGroupText>₦</InputGroupText>}
+      />
+      <InputGroup
+        label="Medium"
+        size="md"
+        start={<InputGroupText>₦</InputGroupText>}
+      />
+      <InputGroup
+        label="Large"
+        size="lg"
+        start={<InputGroupText>₦</InputGroupText>}
+      />
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, `start` sits at the right of the input and `end` at its left. This example uses Arabic text ("Price"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { InputGroup, InputGroupText } from "@/ui/composites/input-group";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="w-full max-w-sm">
+      <InputGroup
+        label="السعر"
+        placeholder="0.00"
+        name="price"
+        start={<InputGroupText>₦</InputGroupText>}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="w-full max-w-sm">
+      <InputGroup
+        label="Price"
+        placeholder="0.00"
+        name="price"
+        start={<InputGroupText>₦</InputGroupText>}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+InputGroup handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The input is a native `<input>` with a `<label>`, and every part inside the frame stays a real control, so each has its own role, focus and keys.
+- The type refuses a group with neither `label` nor `aria-label`, so the input always has a name.
+- `description` and `error` reach the input and an `InputGroupSelect` through `aria-describedby`, and `error` sets `aria-invalid` on both.
+- The frame shows a focus ring when any control inside has focus, and the select draws its own ring too, so the reader sees which part has focus.
+
+Your part:
+
+- Give an `InputGroupSelect`, a Button or an IconButton in the frame its own name, such as `aria-label="Currency"`.
+- When `InputGroupText` carries meaning, such as a currency, say it in the label too, such as "Price in naira": a screen reader reads the text as you move past it, not as part of the input's name.
+
+### Keyboard
+
+These keys come from the browser and from each control inside:
+
+| Key            | What it does                                                                     |
+| -------------- | -------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd> | Moves focus to the input and to each control inside the frame, in reading order. |
+
+## Styling
+
+`className` adds your classes to the input, after its own, merged with [`cn`](/docs/utilities/cn). To change every group, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to round the frame further:
+
+```css
+[data-slot="input-group-frame"] {
+  border-radius: var(--radius-xl);
+}
+```
+
+InputGroup is your own file in `ui/composites/input-group.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="input-group" />
+
+### Slots
+
+<SlotsTable item="input-group" />
+
+### Tokens
+
+InputGroup reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                        | Used for                                                           |
+| -------------------------------------------- | ------------------------------------------------------------------ |
+| `--field`, `--border-strong`                 | The frame's fill and border, and the rule beside each addon        |
+| `--border-focus`, `--accent-soft`            | The frame's border and ring while a control inside has focus       |
+| `--danger`, `--danger-soft`, `--danger-text` | The frame's border, its ring and the message when there's an error |
+| `--bg-subtle`                                | Each addon's fill with `attached`                                  |
+| `--text`, `--muted`                          | The label and input, and the hint and text addons                  |
+| `--radius`                                   | The frame's corners                                                |
+| `--type-root`, `--type-ratio`                | The text size at each `size`                                       |
+| `--density`                                  | The frame's height and the padding inside it                       |
+
+### Types and exports
+
+<TypesAndExports item="input-group" />
+
+## Related
+
+<Cards>
+  <Card title="Input" href="/docs/base/input">
+    A text field with a label, a hint and an error.
+  </Card>
+  <Card title="Select" href="/docs/composites/select">
+    A list of options to choose one from.
+  </Card>
+  <Card title="Field" href="/docs/composites/field">
+    A label, a hint and an error for a control of your own.
+  </Card>
+</Cards>

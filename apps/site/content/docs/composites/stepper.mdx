@@ -51,8 +51,6 @@ Every step before `current` shows as finished, with a tick, and every step after
 
 Stepper is read-only by default. `onStepChange` or `href` turns the finished steps into buttons or links, so the reader can go back to one.
 
-For numbered steps that hold your own content, such as the steps of a how-to, Stepper also exports `StepperList` and `StepperItem`. [Number the steps of a how-to](#number-the-steps-of-a-how-to) shows them.
-
 ## When to use it
 
 Use Stepper to show where the reader is in a flow of named steps, such as a checkout. These do nearby jobs:
@@ -60,6 +58,7 @@ Use Stepper to show where the reader is in a flow of named steps, such as a chec
 - **[ProgressBar](/docs/base/progress-bar)** shows how far along one task is, such as an upload, with no named steps.
 - **[Tabs](/docs/composites/tabs)** switches between panels the reader can open in any order.
 - **[Breadcrumbs](/docs/composites/breadcrumbs)** shows where a page sits in your app, not progress through a flow.
+- **[Timeline](/docs/composites/timeline)** numbers steps that hold content of your own, such as the steps of a how-to, with no step done or current.
 
 ## Examples
 
@@ -214,40 +213,6 @@ export default function Links() {
 }
 ```
 
-### Number the steps of a how-to
-
-`StepperList` and `StepperItem` number steps that hold any content, such as a heading, paragraphs and a list. Each `StepperItem` shows its number in a circle, joined to the next by a rule, and numbers itself, so you don't pass an index. No step is finished or current. Name the list with `aria-label` when nothing else names it.
-
-```tsx preview
-import { StepperItem, StepperList } from "@/ui/composites/stepper";
-
-export default function DyeACloth() {
-  return (
-    <StepperList aria-label="Dye a cloth" className="w-full">
-      <StepperItem>
-        <h3 className="font-semibold text-heading">Draw the pattern</h3>
-        <p className="text-muted">
-          Paint the design onto the cloth with cassava paste and let it dry.
-        </p>
-      </StepperItem>
-      <StepperItem>
-        <h3 className="font-semibold text-heading">Dip in indigo</h3>
-        <p className="text-muted">
-          Lower the cloth into the dye, lift it out and dip again until the blue
-          is as deep as you want.
-        </p>
-      </StepperItem>
-      <StepperItem>
-        <h3 className="font-semibold text-heading">Wash out the paste</h3>
-        <p className="text-muted">
-          Rinse the paste away, and the pattern shows pale against the blue.
-        </p>
-      </StepperItem>
-    </StepperList>
-  );
-}
-```
-
 ### Lay it out right to left
 
 In a right-to-left (RTL) layout, the first step sits at the right and the row runs leftward. Stacked, the markers and the rule between them move to the right, beside the words. The tick doesn't flip. This example uses Arabic labels ("Photos", "Price", "Market" and "Listed"), with `lang="ar"` so screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
@@ -303,7 +268,6 @@ Stepper handles these, on top of what [Accessibility](/docs/guides/accessibility
 - With `onStepChange` or `href`, the list sits in a `<nav>` landmark named by `label`. Each step the reader can go to is a native `<button>` or a link that holds its marker and its words.
 - Without them, Stepper renders no landmark and no controls, since nothing in it goes anywhere.
 - The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
-- `StepperList` and `StepperItem` render a plain ordered list with the numbers hidden, since the list already gives each step's position.
 
 Your part:
 
@@ -344,8 +308,6 @@ Stepper is your own file in `ui/composites/stepper.tsx`, so you can also edit it
 
 ### Props
 
-The table lists Stepper's props. StepperList takes every `<ol>` attribute and StepperItem every `<li>` attribute, as `StepperListProps` and `StepperItemProps` under [Types and exports](#types-and-exports) show.
-
 <PropsTable item="stepper" />
 
 ### Slots
@@ -356,19 +318,18 @@ The table lists Stepper's props. StepperList takes every `<ol>` attribute and St
 
 Stepper reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
 
-| Token                                 | Used for                                                                 |
-| ------------------------------------- | ------------------------------------------------------------------------ |
-| `--accent`                            | A finished step's marker, the current step's ring and the rules up to it |
-| `--on-accent`                         | The tick on a finished step's marker                                     |
-| `--accent-text`                       | The current step's number                                                |
-| `--bg`                                | The fill inside the current step's ring                                  |
-| `--bg-subtle`, `--border`             | An upcoming step's marker, and the rules after the current step          |
-| `--heading`                           | The labels of finished and current steps, and StepperItem's number       |
-| `--muted`                             | An upcoming step's number and label, and every description               |
-| `--surface-raised`, `--border-strong` | StepperItem's marker                                                     |
-| `--border-focus`                      | The focus ring                                                           |
-| `--type-root`, `--type-ratio`         | The labels, descriptions and numbers at each `size`                      |
-| `--density`                           | The markers, the gaps and the space between stacked steps                |
+| Token                         | Used for                                                                 |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| `--accent`                    | A finished step's marker, the current step's ring and the rules up to it |
+| `--on-accent`                 | The tick on a finished step's marker                                     |
+| `--accent-text`               | The current step's number                                                |
+| `--bg`                        | The fill inside the current step's ring                                  |
+| `--bg-subtle`, `--border`     | An upcoming step's marker, and the rules after the current step          |
+| `--heading`                   | The labels of finished and current steps                                 |
+| `--muted`                     | An upcoming step's number and label, and every description               |
+| `--border-focus`              | The focus ring                                                           |
+| `--type-root`, `--type-ratio` | The labels, descriptions and numbers at each `size`                      |
+| `--density`                   | The markers, the gaps and the space between stacked steps                |
 
 ### Types and exports
 
@@ -379,6 +340,9 @@ Stepper reads these tokens from your [theme](/docs/theming/themes). The [Token r
 <Cards>
   <Card title="ProgressBar" href="/docs/base/progress-bar">
     How far along one task is, with no named steps.
+  </Card>
+  <Card title="Timeline" href="/docs/composites/timeline">
+    Numbered steps or dated events beside content of your own.
   </Card>
   <Card title="Tabs" href="/docs/composites/tabs">
     Panels the reader opens in any order.

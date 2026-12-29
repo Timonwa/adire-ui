@@ -28,6 +28,8 @@ import {
   PANEL,
   TEXT_CLASSES,
   type Size,
+  FIELD_HELPER_CLASSES,
+  FIELD_LABEL_CLASSES,
 } from "@/lib/utils/scales";
 import { Spinner } from "@/ui/base/spinner";
 
@@ -36,50 +38,33 @@ export type SelectSize = Size;
 
 /* The field ladder NativeSelect and Input use, so form rows sit flush; `pe-9` leaves
    room for the chevron, which is positioned rather than laid out. */
-const SIZES: Record<
-  SelectSize,
-  { field: string; label: string; helper: string; option: string }
-> = {
+const SIZES: Record<SelectSize, { field: string; option: string }> = {
   xs: {
     field: `${FIELD_HEIGHT_CLASSES["xs"]} ps-2.5 text-xs`,
-    label: "text-xs",
-    helper: "text-2xs",
     option: "px-2.5 py-1",
   },
   sm: {
     field: `${FIELD_HEIGHT_CLASSES["sm"]} ps-3 text-sm`,
-    label: "text-xs",
-    helper: "text-xs",
     option: "px-3 py-1.5",
   },
   md: {
     field: `${FIELD_HEIGHT_CLASSES["md"]} ps-3.5 text-control`,
-    label: "text-sm",
-    helper: "text-xs",
     option: "px-3.5 py-2",
   },
   lg: {
     field: `${FIELD_HEIGHT_CLASSES["lg"]} ps-4 text-base`,
-    label: "text-sm",
-    helper: "text-sm",
     option: "px-4 py-2",
   },
   xl: {
     field: `${FIELD_HEIGHT_CLASSES["xl"]} ps-4 text-base`,
-    label: "text-base",
-    helper: "text-sm",
     option: "px-4 py-2.5",
   },
   "2xl": {
     field: `${FIELD_HEIGHT_CLASSES["2xl"]} ps-5 text-lg`,
-    label: "text-lg",
-    helper: "text-base",
     option: "px-5 py-3",
   },
   "3xl": {
     field: `${FIELD_HEIGHT_CLASSES["3xl"]} ps-6 text-xl`,
-    label: "text-xl",
-    helper: "text-lg",
     option: "px-6 py-3.5",
   },
 };
@@ -231,6 +216,7 @@ export function Select({
   id,
   "aria-label": ariaLabel,
   "aria-describedby": consumerDescribedBy,
+  "aria-invalid": consumerInvalid,
   onClick: onTriggerClick,
   onKeyDown: onTriggerKeyDown,
   onBlur: onTriggerBlur,
@@ -588,7 +574,12 @@ export function Select({
         aria-labelledby={label ? labelId : undefined}
         aria-label={ariaLabel}
         aria-describedby={describedBy}
-        aria-invalid={shownError ? true : undefined}
+        /* A form library may mark the field invalid with the attribute alone. */
+        aria-invalid={
+          shownError || consumerInvalid === true || consumerInvalid === "true"
+            ? true
+            : undefined
+        }
         aria-required={required || undefined}
         /* Stays focusable while loading: a disabled field vanishes from the tab
 				   order and aria-busy on it is never announced. */
@@ -699,7 +690,10 @@ export function Select({
           /* Not a <label>: a label element would click the hidden native select. The
 					   field is named through aria-labelledby instead, and a click here focuses it. */
           onClick={() => triggerRef.current?.focus()}
-          className={cn("mb-1.5 block font-medium text-text", sizes.label)}
+          className={cn(
+            "mb-1.5 block font-medium text-text",
+            FIELD_LABEL_CLASSES[size],
+          )}
         >
           {label}
           {required && (
@@ -716,7 +710,7 @@ export function Select({
           /* The hint under the field. */
           data-slot="select-description"
           id={descriptionId}
-          className={cn("mt-1.5 block text-muted", sizes.helper)}
+          className={cn("mt-1.5 block text-muted", FIELD_HELPER_CLASSES[size])}
         >
           {description}
         </span>
@@ -728,7 +722,10 @@ export function Select({
           id={errorId}
           /* An error that appears after submit must announce itself. */
           role="alert"
-          className={cn("mt-1.5 block text-danger-text", sizes.helper)}
+          className={cn(
+            "mt-1.5 block text-danger-text",
+            FIELD_HELPER_CLASSES[size],
+          )}
         >
           {shownError}
         </span>

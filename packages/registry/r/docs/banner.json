@@ -171,8 +171,8 @@
     {
       "name": "WithExternalAction",
       "kind": "example",
-      "description": "An offsite announcement uses ExternalLink, which warns about the new tab.",
-      "code": "{\n  args: {\n    tone: \"info\",\n    children: \"Read how the indigo is made.\",\n    action: <ExternalLink href=\"https://example.com\">Full story</ExternalLink>,\n  },\n}"
+      "description": "An offsite announcement uses an external Link, which warns about the new tab.",
+      "code": "{\n  args: {\n    tone: \"info\",\n    children: \"Read how the indigo is made.\",\n    action: (\n      <Link external variant=\"primary\" href=\"https://example.com\">\n        Full story\n      </Link>\n    ),\n  },\n}"
     },
     {
       "name": "Dismissible",

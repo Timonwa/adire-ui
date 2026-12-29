@@ -233,7 +233,7 @@ export const FIELD_HEIGHT_CLASSES: Record<Size, string> = {
   "3xl": "h-16 py-0",
 };
 
-/** A text field's padding and text size at each size step, shared by Input, PasswordInput, SearchInput and InputSelect. */
+/** A text field's padding and text size at each size step, shared by Input, PasswordInput, SearchInput and InputGroup. */
 export const FIELD_TEXT_CLASSES: Record<Size, string> = {
   xs: "px-2.5 text-xs",
   sm: "px-3 text-sm",
@@ -242,6 +242,28 @@ export const FIELD_TEXT_CLASSES: Record<Size, string> = {
   xl: "px-4 text-base",
   "2xl": "px-5 text-lg",
   "3xl": "px-6 text-xl",
+};
+
+/** A field's label text size at each size, for the label above Input, Select, Field and the rest. */
+export const FIELD_LABEL_CLASSES: Record<Size, string> = {
+  xs: "text-xs",
+  sm: "text-xs",
+  md: "text-sm",
+  lg: "text-sm",
+  xl: "text-base",
+  "2xl": "text-lg",
+  "3xl": "text-xl",
+};
+
+/** A field's helper text size at each size, for the description and error under it. */
+export const FIELD_HELPER_CLASSES: Record<Size, string> = {
+  xs: "text-2xs",
+  sm: "text-xs",
+  md: "text-xs",
+  lg: "text-sm",
+  xl: "text-sm",
+  "2xl": "text-base",
+  "3xl": "text-lg",
 };
 
 /** The IconButton size for a button inside a field at each size step, such as a reveal or clear button. */
