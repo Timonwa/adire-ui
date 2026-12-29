@@ -1,0 +1,188 @@
+---
+title: "Mark"
+description: "Highlights the text that's relevant here, such as the words that matched a search, in a tint of your theme's colors."
+---
+
+```tsx preview
+import { Mark } from "@/ui/base/mark";
+
+export default function SearchResult() {
+  return (
+    <p>
+      Adire cloth dyed in <Mark>indigo</Mark> with a cassava starch pattern.
+    </p>
+  );
+}
+```
+
+## Install
+
+<Install item="mark" />
+
+## Usage
+
+Import Mark from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Mark } from "@/ui/base/mark";
+```
+
+Wrap the words to highlight:
+
+```tsx
+<p>
+  Dyed in <Mark>indigo</Mark>.
+</p>
+```
+
+Mark renders a `<mark>`, the HTML element for text that's relevant in the current context. It paints a tint of your theme's accent behind the words.
+
+## When to use it
+
+Use Mark to point the reader at words inside text, such as the matches in a search result or the change in a sentence. These do nearby jobs:
+
+- **[Badge](/docs/base/badge)** labels something with a short status or category, outside the text.
+- **`<strong>`** marks words as important, rather than relevant here. A screen reader can announce it, which Mark can't count on.
+
+## Examples
+
+### Choose a tone
+
+`tone` sets the highlight's color: `primary`, the default, `secondary` or `neutral`. The status tones aren't offered, since a highlight isn't a status:
+
+```tsx preview
+import { Mark } from "@/ui/base/mark";
+
+export default function Tones() {
+  return (
+    <div className="grid gap-3">
+      <p>
+        Dyed in <Mark tone="primary">indigo</Mark> at the night market.
+      </p>
+      <p>
+        Dyed in <Mark tone="secondary">indigo</Mark> at the night market.
+      </p>
+      <p>
+        Dyed in <Mark tone="neutral">indigo</Mark> at the night market.
+      </p>
+    </div>
+  );
+}
+```
+
+### Highlight search matches
+
+To highlight what a search matched, split the text on the query and wrap each match. This example matches without regard to case, and escapes the query so characters such as `.` or `(` match themselves:
+
+```tsx preview
+import { Mark } from "@/ui/base/mark";
+
+function highlight(text: string, query: string) {
+  if (!query) return text;
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return text
+    .split(new RegExp(`(${escaped})`, "gi"))
+    .map((part, index) =>
+      index % 2 === 1 ? <Mark key={index}>{part}</Mark> : part,
+    );
+}
+
+export default function Results() {
+  return <p>{highlight("Indigo wax and indigo starch patterns", "indigo")}</p>;
+}
+```
+
+`split` with a group in the pattern keeps each match in the result, at every odd index.
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, a highlight follows the line from the right. A highlight that wraps keeps its padding and corners on each line, in either direction.
+
+This example's Arabic text says "Cloth dyed in indigo", with the word for indigo highlighted and `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Mark } from "@/ui/base/mark";
+
+export default function RightToLeft() {
+  return (
+    <p dir="rtl" lang="ar">
+      قماش مصبوغ <Mark>بالنيلي</Mark>
+    </p>
+  );
+}
+
+export function English() {
+  return (
+    <p>
+      Cloth dyed in <Mark>indigo</Mark>
+    </p>
+  );
+}
+```
+
+## Accessibility
+
+Mark handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a native `<mark>`, so a screen reader that announces highlights can.
+- Each tone's text meets 4.5:1 contrast on its tint, which [`adire-ui check contrast`](/docs/cli/check) checks in light and dark.
+- In Windows forced colors mode, the highlight takes the system's own highlight colors, so it stays visible.
+
+Your part:
+
+- Most screen readers don't announce a highlight. Never let it carry meaning alone. Say in words what matters, such as "3 matches for indigo".
+
+Mark takes no keyboard input, so it has no keys of its own.
+
+## Styling
+
+`className` adds your classes to the `<mark>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `font-semibold` makes the match bolder:
+
+```tsx
+<Mark className="font-semibold">indigo</Mark>
+```
+
+To change every highlight, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to square the corners:
+
+```css
+[data-slot="mark"] {
+  border-radius: 0;
+}
+```
+
+Mark is your own file in `ui/base/mark.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="mark" />
+
+### Slots
+
+<SlotsTable item="mark" />
+
+### Tokens
+
+Mark reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone. The other tones read their own roles, such as `--secondary-soft`, and `neutral` sets the text in `--text`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token           | Used for                |
+| --------------- | ----------------------- |
+| `--accent-soft` | The highlight's color   |
+| `--accent-text` | The highlighted text    |
+| `--radius`      | The highlight's corners |
+
+### Types and exports
+
+<TypesAndExports item="mark" />
+
+## Related
+
+<Cards>
+  <Card title="Code" href="/docs/base/code">
+    A short piece of code inside a line of text.
+  </Card>
+  <Card title="Badge" href="/docs/base/badge">
+    A short label for a status, a category or a count.
+  </Card>
+</Cards>

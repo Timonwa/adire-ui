@@ -1,0 +1,58 @@
+import type { ComponentProps } from "react";
+import { cn } from "@/lib/utils/cn";
+
+/** The values of `orientation`: whether the buttons sit in a row or a column. */
+export const BUTTON_GROUP_ORIENTATIONS = ["horizontal", "vertical"] as const;
+/** A value of `orientation`: `horizontal` for a row, `vertical` for a column. */
+export type ButtonGroupOrientation = (typeof BUTTON_GROUP_ORIENTATIONS)[number];
+
+/* Attached buttons drop the corners they share and overlap their borders by a pixel; the
+   focused one rises, so its ring isn't covered by its neighbor. */
+const ATTACHED: Record<ButtonGroupOrientation, string> = {
+  horizontal:
+    "[&>*:not(:first-child)]:-ms-px [&>*:not(:first-child)]:rounded-s-none [&>*:not(:last-child)]:rounded-e-none [&>*:focus-visible]:z-10",
+  vertical:
+    "[&>*:not(:first-child)]:-mt-px [&>*:not(:first-child)]:rounded-t-none [&>*:not(:last-child)]:rounded-b-none [&>*:focus-visible]:z-10",
+};
+
+/** ButtonGroup's props, plus a `<div>`'s attributes. */
+export interface ButtonGroupProps extends ComponentProps<"div"> {
+  /** Names the group for screen readers, such as "Text alignment". It isn't shown. */
+  label?: string;
+  /** Joins the buttons into one shape, sharing their edges, in place of spacing them apart. */
+  attached?: boolean;
+  /**
+   * Whether the buttons sit in a row or a column.
+   * @default "horizontal"
+   */
+  orientation?: ButtonGroupOrientation;
+}
+
+/**
+ * A set of related Buttons or IconButtons, spaced apart or, with `attached`, joined into
+ * one shape, such as the actions on a toolbar. Each button keeps its own Tab stop.
+ */
+export function ButtonGroup({
+  label,
+  attached = false,
+  orientation = "horizontal",
+  className,
+  ...props
+}: ButtonGroupProps) {
+  return (
+    <div
+      /* The group holding the buttons. */
+      data-slot="button-group"
+      role="group"
+      aria-label={label}
+      data-orientation={orientation}
+      className={cn(
+        "inline-flex",
+        orientation === "vertical" ? "flex-col" : "flex-row flex-wrap",
+        attached ? ATTACHED[orientation] : "gap-2",
+        className,
+      )}
+      {...props}
+    />
+  );
+}

@@ -1,0 +1,182 @@
+---
+title: "Code"
+description: "Shows a short piece of code inside a line of text, such as a prop name or a command, in a monospace font and a tinted box."
+---
+
+```tsx preview
+import { Code } from "@/ui/base/code";
+
+export default function Command() {
+  return (
+    <p>
+      Run <Code>npx adire-ui add tag</Code> to add the tag to your app.
+    </p>
+  );
+}
+```
+
+## Install
+
+<Install item="code" />
+
+## Usage
+
+Import Code from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Code } from "@/ui/base/code";
+```
+
+Put the code inside a sentence:
+
+```tsx
+<p>
+  Set <Code>tone</Code> to change the color.
+</p>
+```
+
+Code renders a `<code>`, the HTML element for code. It sets the text in your theme's monospace font, a little smaller than the text around it, in a tinted box. That look comes from the `code` rule in Adire UI's base stylesheet, so a plain `<code>` in your own text, or in Markdown, looks the same.
+
+## When to use it
+
+Use Code for a short piece of code in running text, such as a command, a file name or a prop. These do nearby jobs:
+
+- **[Kbd](/docs/base/kbd)** shows a key the reader presses, such as Enter.
+- **A `<pre>` with Code inside** shows a block of code over several lines, with no highlighting. Adire UI has no highlighted code block, since highlighting needs another library.
+
+## Examples
+
+### Drop the box
+
+`variant` sets whether the code sits in a box. `soft`, the default, is a tinted box with a border. `plain` keeps only the monospace font, for code in a place that's already busy, such as a table cell:
+
+```tsx preview
+import { Code } from "@/ui/base/code";
+
+export default function Variants() {
+  return (
+    <div className="grid gap-3">
+      <p>
+        The <Code>tone</Code> prop sets the color.
+      </p>
+      <p>
+        The <Code variant="plain">tone</Code> prop sets the color.
+      </p>
+    </div>
+  );
+}
+```
+
+### Let long code wrap
+
+A long piece of code, such as a URL or a file path, wraps onto the next line in a narrow column, so it never pushes the page wider than the screen:
+
+```tsx preview
+import { Code } from "@/ui/base/code";
+
+export default function LongPath() {
+  return (
+    <p className="w-48">
+      Fetched from{" "}
+      <Code>
+        adire-ui-registry@0.1.0/packages/registry/r/swatch-picker.json
+      </Code>
+      .
+    </p>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, a line starts at the right, so code at its start sits at the right edge. The code itself stays left to right, since code is written that way.
+
+This example's Arabic text says "Set tone to change the color", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Code } from "@/ui/base/code";
+
+export default function RightToLeft() {
+  return (
+    <p dir="rtl" lang="ar">
+      اضبط <Code>tone</Code> لتغيير اللون
+    </p>
+  );
+}
+
+export function English() {
+  return (
+    <p>
+      Set <Code>tone</Code> to change the color
+    </p>
+  );
+}
+```
+
+## Accessibility
+
+Code handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a native `<code>`, which screen readers read as part of the sentence.
+- Long code wraps, so the page doesn't scroll sideways at 320 pixels wide or at 400% zoom.
+- The text keeps your theme's text color, which meets 4.5:1 contrast on the tinted box in every mode.
+
+Your part:
+
+- Keep code short enough to read inside a sentence. Show anything longer in a `<pre>` block.
+
+Code takes no keyboard input, so it has no keys of its own.
+
+## Styling
+
+`className` adds your classes to the `<code>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `text-accent-text` colors the code:
+
+```tsx
+<Code className="text-accent-text">tone</Code>
+```
+
+To change every code element, plain `<code>` included, target the element in your `overrides.css`. [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to drop the border:
+
+```css
+:not(pre) > code {
+  border: none;
+}
+```
+
+Code is your own file in `ui/base/code.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="code" />
+
+### Slots
+
+<SlotsTable item="code" />
+
+### Tokens
+
+Code reads these tokens from your [theme](/docs/theming/themes), through the `code` rule in Adire UI's base stylesheet. The `plain` variant reads only the font. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token         | Used for             |
+| ------------- | -------------------- |
+| `--bg-subtle` | The box's background |
+| `--border`    | The box's border     |
+| `--font-mono` | The code's font      |
+| `--radius`    | The box's corners    |
+
+### Types and exports
+
+<TypesAndExports item="code" />
+
+## Related
+
+<Cards>
+  <Card title="Kbd" href="/docs/base/kbd">
+    A key on the keyboard, drawn as a keycap.
+  </Card>
+  <Card title="Mark" href="/docs/base/mark">
+    Highlights the words that matter here, such as a search match.
+  </Card>
+</Cards>

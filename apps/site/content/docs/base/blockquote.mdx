@@ -1,0 +1,187 @@
+---
+title: "Blockquote"
+description: "A quotation set apart from the text around it, with a line at its start and, with an attribution, who said it underneath."
+---
+
+```tsx preview
+import { Blockquote } from "@/ui/base/blockquote";
+
+export default function DyerQuote() {
+  return (
+    <Blockquote attribution="Ada Lovelace, dyer at the night market">
+      Every cloth carries the hand of the dyer who made it.
+    </Blockquote>
+  );
+}
+```
+
+## Install
+
+<Install item="blockquote" />
+
+## Usage
+
+Import Blockquote from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Blockquote } from "@/ui/base/blockquote";
+```
+
+Pass the quotation as its children:
+
+```tsx
+<Blockquote>Every cloth carries the hand of the dyer who made it.</Blockquote>
+```
+
+Blockquote renders a `<blockquote>`, the HTML element for a quotation from another source. It sets the quote in larger italic text, with a line along its start.
+
+## When to use it
+
+Use Blockquote for words someone else said or wrote, such as a customer's review or a line from an article. These do nearby jobs:
+
+- **The `prose` class** styles a `<blockquote>` inside long-form content, such as Markdown, for you.
+- **[Alert](/docs/composites/alert)** shows a message from your app, such as a warning, rather than someone's words.
+
+## Examples
+
+### Say who said it
+
+`attribution` shows who said it, or where it's from, under the quote. Blockquote then wraps the quote in a `<figure>`, with the attribution as its `<figcaption>`, which ties the two together:
+
+```tsx preview
+import { Blockquote } from "@/ui/base/blockquote";
+
+export default function Attributed() {
+  return (
+    <Blockquote attribution="Grace Hopper, buyer">
+      The best indigo I've found in any market.
+    </Blockquote>
+  );
+}
+```
+
+When the quote comes from a page online, also pass its URL in the native `cite` attribute. Browsers don't show it, but it records the source for tools that read the page:
+
+```tsx
+<Blockquote cite="https://example.com/reviews/42" attribution="Grace Hopper">
+  The best indigo I've found in any market.
+</Blockquote>
+```
+
+### Choose a tone
+
+`tone` sets the color of the line at the quote's start: `neutral`, the default, `primary` or `secondary`:
+
+```tsx preview
+import { Blockquote } from "@/ui/base/blockquote";
+
+export default function Tones() {
+  return (
+    <div className="grid gap-4">
+      <Blockquote tone="neutral">Dyed by hand, rinsed in the river.</Blockquote>
+      <Blockquote tone="primary">Dyed by hand, rinsed in the river.</Blockquote>
+      <Blockquote tone="secondary">
+        Dyed by hand, rinsed in the river.
+      </Blockquote>
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the line moves to the quote's right edge, where the text starts, and the attribution lines up under it.
+
+This example's Arabic quote says "Every cloth carries the hand of the dyer who made it", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Blockquote } from "@/ui/base/blockquote";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <Blockquote attribution="ليلى حسن">
+        كل قماش يحمل يد الصباغ الذي صنعه.
+      </Blockquote>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <Blockquote attribution="Laila Hassan">
+      Every cloth carries the hand of the dyer who made it.
+    </Blockquote>
+  );
+}
+```
+
+## Accessibility
+
+Blockquote handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a native `<blockquote>`, which screen readers announce as a quote.
+- With `attribution`, the quote and its attribution are a `<figure>` and its `<figcaption>`, so the attribution belongs to the quote.
+- The line at its start is decoration; the element itself says it's a quote.
+
+Your part:
+
+- Put only quoted words in Blockquote, not text you want indented.
+- Mark a quote's language with `lang` when it differs from the page's.
+
+Blockquote takes no keyboard input, so it has no keys of its own.
+
+## Styling
+
+`className` adds your classes to the `<blockquote>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. `wrapperClassName` adds classes to the `<figure>` when there's an attribution. Here the quote drops its italics:
+
+```tsx
+<Blockquote className="not-italic">Dyed by hand.</Blockquote>
+```
+
+To change every quote, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set every attribution in bold:
+
+```css
+[data-slot="blockquote-attribution"] {
+  font-weight: 600;
+}
+```
+
+Blockquote is your own file in `ui/base/blockquote.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="blockquote" />
+
+### Slots
+
+<SlotsTable item="blockquote" />
+
+### Tokens
+
+Blockquote reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                        | Used for                                                    |
+| -------------------------------------------- | ----------------------------------------------------------- |
+| `--border-strong`, `--accent`, `--secondary` | The line, in the `neutral`, `primary` and `secondary` tones |
+| `--text`                                     | The quote                                                   |
+| `--muted`                                    | The attribution                                             |
+| `--type-root`, `--type-ratio`                | The quote's and the attribution's text size                 |
+| `--density`                                  | The space between the line and the text                     |
+
+### Types and exports
+
+<TypesAndExports item="blockquote" />
+
+## Related
+
+<Cards>
+  <Card title="Mark" href="/docs/base/mark">
+    Highlights the words that matter in a line of text.
+  </Card>
+  <Card title="Card" href="/docs/composites/card">
+    A raised panel, such as for a review with its author.
+  </Card>
+</Cards>

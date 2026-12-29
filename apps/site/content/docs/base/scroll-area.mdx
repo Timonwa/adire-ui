@@ -1,0 +1,229 @@
+---
+title: "ScrollArea"
+description: "A box whose content scrolls inside it, with the platform's own scrollbar in your theme's color, as a named region keyboard users can reach."
+---
+
+```tsx preview
+import { ScrollArea } from "@/ui/base/scroll-area";
+
+const orders = Array.from(
+  { length: 20 },
+  (_, index) => `Order ${4800 + index}`,
+);
+
+export default function OrderHistory() {
+  return (
+    <ScrollArea label="Order history" className="h-48 w-64">
+      <ul role="list" className="grid gap-2 p-2">
+        {orders.map((order) => (
+          <li key={order}>{order}</li>
+        ))}
+      </ul>
+    </ScrollArea>
+  );
+}
+```
+
+## Install
+
+<Install item="scroll-area" />
+
+## Usage
+
+Import ScrollArea from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { ScrollArea } from "@/ui/base/scroll-area";
+```
+
+Wrap the content, name the area with `label`, and give it a height:
+
+```tsx
+<ScrollArea label="Order history" className="h-64">
+  <OrderList />
+</ScrollArea>
+```
+
+ScrollArea renders a `<div>` that scrolls its content down inside it, with the platform's own scrollbar. The scrollbar is thin and in your theme's color, which Adire UI sets for the whole page. The box is a named region in the Tab order, so a keyboard user can focus it and scroll with the arrow keys.
+
+## When to use it
+
+Use ScrollArea for content longer than the space you have for it, such as a list in a sidebar or a long note in a card. These do nearby jobs:
+
+- **[Table](/docs/base/table)** scrolls itself sideways when it's wider than its container.
+- **The page itself** is the better scroller for a page's main content. Nest scrolling boxes only where the layout needs them.
+
+## Examples
+
+### Scroll sideways
+
+`orientation` sets the directions the content scrolls in: `vertical`, the default, `horizontal` or `both`. Use `horizontal` for a row wider than its box, such as a row of chips:
+
+```tsx preview
+import { ScrollArea } from "@/ui/base/scroll-area";
+
+const colors = [
+  "Indigo",
+  "Kola nut",
+  "Cassava",
+  "Camwood",
+  "Rust",
+  "Teal",
+  "Ochre",
+];
+
+export default function ColorRow() {
+  return (
+    <ScrollArea label="Colors" orientation="horizontal" className="w-64">
+      <div className="flex w-max gap-2 p-2">
+        {colors.map((color) => (
+          <span
+            key={color}
+            className="rounded-full border border-border px-3 py-1"
+          >
+            {color}
+          </span>
+        ))}
+      </div>
+    </ScrollArea>
+  );
+}
+```
+
+Give the content a width wider than the box, such as `w-max`, so it has somewhere to scroll.
+
+### Use the usual scrollbar
+
+`scrollbar` sets how wide the scrollbar is: `thin`, the default, or `auto`, the platform's usual width. Use `auto` where the scrollbar is the main way to move, such as a long panel:
+
+```tsx
+<ScrollArea label="Pattern notes" scrollbar="auto" className="h-96">
+  <Notes />
+</ScrollArea>
+```
+
+ScrollArea never hides the scrollbar or draws its own, so the platform's scrolling, such as touch, a wheel and the keyboard, works as the reader expects.
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, a sideways scroll starts at the right edge, and the vertical scrollbar sits on the left.
+
+This example's Arabic colors are the same row of chips, with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { ScrollArea } from "@/ui/base/scroll-area";
+
+const colors = ["نيلي", "جوز الكولا", "كسافا", "خشب الكام", "صدأ", "أزرق مخضر"];
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <ScrollArea label="الألوان" orientation="horizontal" className="w-64">
+        <div className="flex w-max gap-2 p-2">
+          {colors.map((color) => (
+            <span
+              key={color}
+              className="rounded-full border border-border px-3 py-1"
+            >
+              {color}
+            </span>
+          ))}
+        </div>
+      </ScrollArea>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <ScrollArea label="Colors" orientation="horizontal" className="w-64">
+      <div className="flex w-max gap-2 p-2">
+        {["Indigo", "Kola nut", "Cassava", "Camwood", "Rust", "Teal"].map(
+          (color) => (
+            <span
+              key={color}
+              className="rounded-full border border-border px-3 py-1"
+            >
+              {color}
+            </span>
+          ),
+        )}
+      </div>
+    </ScrollArea>
+  );
+}
+```
+
+## Accessibility
+
+ScrollArea handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It's a region named by `label`, which screen readers announce, and a Tab stop, so keyboard users can scroll content that has nothing focusable in it.
+- It shows a focus ring while it has keyboard focus.
+- It keeps the platform's scrollbar, so the reader's own scrolling settings and gestures still work.
+- Scrolling inside it stops at its ends, rather than scrolling the page behind it.
+
+Your part:
+
+- Pass a `label` that says what the area holds, such as "Order history".
+- Use ScrollArea only for content that scrolls; a box that never scrolls is a wasted Tab stop.
+
+### Keyboard
+
+| Key                                      | What it does                                 |
+| ---------------------------------------- | -------------------------------------------- |
+| <kbd>Tab</kbd>                           | Moves focus to the area.                     |
+| Arrow keys                               | Scroll the content while the area has focus. |
+| <kbd>Page Up</kbd>, <kbd>Page Down</kbd> | Scroll by the area's height.                 |
+| <kbd>Home</kbd>, <kbd>End</kbd>          | Scroll to the start or the end.              |
+
+## Styling
+
+`className` adds your classes to the box, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Set the height or width here, since the box takes its size from you:
+
+```tsx
+<ScrollArea
+  label="Order history"
+  className="max-h-80 rounded-md border border-border"
+>
+  <OrderList />
+</ScrollArea>
+```
+
+To change every scroll area, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file.
+
+ScrollArea is your own file in `ui/base/scroll-area.tsx`, so you can also edit it directly.
+
+## API reference
+
+### Props
+
+<PropsTable item="scroll-area" />
+
+### Slots
+
+<SlotsTable item="scroll-area" />
+
+### Tokens
+
+ScrollArea reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token             | Used for                                      |
+| ----------------- | --------------------------------------------- |
+| `--border-strong` | The scrollbar's thumb, set for the whole page |
+| `--border-focus`  | The focus ring                                |
+
+### Types and exports
+
+<TypesAndExports item="scroll-area" />
+
+## Related
+
+<Cards>
+  <Card title="Table" href="/docs/base/table">
+    A table that scrolls sideways when it's wider than its container.
+  </Card>
+  <Card title="DataTable" href="/docs/composites/data-table">
+    A table of records with its own scrolling body.
+  </Card>
+</Cards>

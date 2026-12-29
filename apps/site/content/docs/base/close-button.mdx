@@ -1,0 +1,200 @@
+---
+title: "CloseButton"
+description: "The button that closes or dismisses something, such as a panel or a banner: a ghost icon button with an ✕, named Close unless you pass another label."
+---
+
+```tsx preview
+import { CloseButton } from "@/ui/base/close-button";
+
+export default function Close() {
+  return <CloseButton />;
+}
+```
+
+## Install
+
+<Install item="close-button" />
+
+## Usage
+
+Import CloseButton from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { CloseButton } from "@/ui/base/close-button";
+```
+
+Pass what happens when it's pressed:
+
+```tsx
+<CloseButton onClick={() => setOpen(false)} />
+```
+
+CloseButton renders an [IconButton](/docs/base/icon-button): a native `<button type="button">` with an ✕, in the `ghost` variant, at the `sm` size. Screen readers read it as "Close, button".
+
+## When to use it
+
+Use CloseButton for a control of your own that closes or dismisses something, such as a panel you build or a message the reader can hide. These do nearby jobs:
+
+- **[Modal](/docs/composites/modal)**, **[Drawer](/docs/composites/drawer)**, **[Alert](/docs/composites/alert)** and **[Toast](/docs/composites/toast)** draw their own close button, so you don't add one.
+- **[IconButton](/docs/base/icon-button)** is any other one-icon button.
+
+## Examples
+
+### Say what closes
+
+`label` sets the button's accessible name in place of "Close". Say what closes when more than one thing on the page could, such as "Close the price list":
+
+```tsx preview
+import { CloseButton } from "@/ui/base/close-button";
+
+export default function PriceListClose() {
+  return <CloseButton label="Close the price list" />;
+}
+```
+
+Pass `label` in your app's language, too, since "Close" is English.
+
+### Set the size
+
+`size` sets the square's side and the icon's size together, from `xs` to `3xl`, with the same steps as IconButton. It defaults to `sm`:
+
+```tsx preview
+import { CloseButton } from "@/ui/base/close-button";
+
+export default function Sizes() {
+  return (
+    <div className="flex items-center gap-2">
+      <CloseButton size="xs" label="Close, xs" />
+      <CloseButton size="sm" label="Close, sm" />
+      <CloseButton size="md" label="Close, md" />
+      <CloseButton size="lg" label="Close, lg" />
+    </div>
+  );
+}
+```
+
+### Line it up with a heading
+
+`edge` pulls the button out by the space around its icon on one side, so the ✕ lines up with the edge of the text above or below it. Use `edge="end"` for a close button at the end of a heading row:
+
+```tsx preview
+import { CloseButton } from "@/ui/base/close-button";
+
+export default function PanelHeader() {
+  return (
+    <div className="flex w-72 items-center justify-between border-b border-border pb-2">
+      <h2 className="text-lg font-semibold">Price list</h2>
+      <CloseButton edge="end" label="Close the price list" />
+    </div>
+  );
+}
+```
+
+CloseButton takes every other IconButton prop too, such as `variant`, `tone` and `radius`.
+
+### Use your own icon
+
+`icon` replaces the ✕, such as with the icon library your app uses. Add `aria-hidden` to the icon, since `label` names the button:
+
+```tsx preview
+import { X } from "lucide-react";
+import { CloseButton } from "@/ui/base/close-button";
+
+export default function OwnIcon() {
+  return <CloseButton icon={<X aria-hidden />} />;
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, a close button at the end of a row sits at the left. The ✕ itself doesn't mirror, since it looks the same both ways.
+
+This example's Arabic heading says "Price list", and the button's label says "Close", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { CloseButton } from "@/ui/base/close-button";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="flex w-72 items-center justify-between">
+      <h2 className="text-lg font-semibold">قائمة الأسعار</h2>
+      <CloseButton edge="end" label="إغلاق" />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="flex w-72 items-center justify-between">
+      <h2 className="text-lg font-semibold">Price list</h2>
+      <CloseButton edge="end" label="Close" />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+CloseButton handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It's a native `<button type="button">`, so it never submits a form it sits in, and <kbd>Enter</kbd> and <kbd>Space</kbd> press it.
+- `label` is its accessible name, set as `aria-label`, and the ✕ is hidden from screen readers.
+
+Your part:
+
+- Move focus somewhere sensible after the close, such as back to the control that opened the panel.
+- Close the same thing on <kbd>Escape</kbd>, for a panel that covers content.
+- Translate `label` with the rest of your interface.
+
+### Keyboard
+
+| Key                                | What it does        |
+| ---------------------------------- | ------------------- |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Presses the button. |
+
+## Styling
+
+`className` adds your classes to the `<button>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `text-muted` softens the ✕:
+
+```tsx
+<CloseButton className="text-muted" />
+```
+
+To change every close button, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to make every close button round:
+
+```css
+[data-slot="close-button"] {
+  border-radius: 9999px;
+}
+```
+
+CloseButton is your own file in `ui/base/close-button.tsx`, so you can also edit it directly. Its colors come from IconButton's `ghost` variant, so [IconButton's tokens](/docs/base/icon-button#tokens) apply.
+
+## API reference
+
+### Props
+
+<PropsTable item="close-button" />
+
+### Slots
+
+<SlotsTable item="close-button" />
+
+### Tokens
+
+CloseButton reads IconButton's tokens for the `ghost` variant and the `neutral` tone. [IconButton](/docs/base/icon-button#tokens) lists them.
+
+### Types and exports
+
+<TypesAndExports item="close-button" />
+
+## Related
+
+<Cards>
+  <Card title="IconButton" href="/docs/base/icon-button">
+    A square button for one icon, which CloseButton is built on.
+  </Card>
+  <Card title="Banner" href="/docs/composites/banner">
+    A message across the page that the reader can dismiss.
+  </Card>
+</Cards>
