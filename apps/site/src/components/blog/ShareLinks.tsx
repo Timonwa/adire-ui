@@ -5,6 +5,7 @@ import { IconButton } from "@/ui/base/icon-button";
 import { XMark } from "@/ui/assets/XMark";
 import {
   BlueskyMark,
+  FacebookMark,
   LinkedInMark,
   WhatsAppMark,
 } from "@/ui/assets/share-marks";
@@ -35,6 +36,11 @@ export function ShareLinks({
       icon: <LinkedInMark />,
     },
     {
+      label: "Facebook",
+      href: `https://www.facebook.com/sharer/sharer.php?u=${link}`,
+      icon: <FacebookMark />,
+    },
+    {
       label: "WhatsApp",
       href: `https://wa.me/?text=${text}%20${link}`,
       icon: <WhatsAppMark />,
@@ -51,6 +57,15 @@ export function ShareLinks({
         Share this article
       </h2>
       <div className="mt-3 flex flex-wrap gap-2">
+        <IconButton
+          label={isCopied ? "Link copied" : "Copy link"}
+          variant="outline"
+          tone="neutral"
+          size="sm"
+          onClick={() => void copy(url)}
+        >
+          {isCopied ? <Check /> : <Link2 />}
+        </IconButton>
         {sites.map((site) => (
           <IconButton
             key={site.label}
@@ -65,15 +80,6 @@ export function ShareLinks({
             {site.icon}
           </IconButton>
         ))}
-        <IconButton
-          label={isCopied ? "Link copied" : "Copy link"}
-          variant="outline"
-          tone="neutral"
-          size="sm"
-          onClick={() => void copy(url)}
-        >
-          {isCopied ? <Check /> : <Link2 />}
-        </IconButton>
       </div>
     </section>
   );
