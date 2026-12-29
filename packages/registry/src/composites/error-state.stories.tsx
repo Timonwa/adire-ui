@@ -259,16 +259,10 @@ export const WithOwnContent: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Retry is reachable by Tab and fires on Enter, so a failed page is recoverable
  * without a mouse. */
 export const KeyboardRetries: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onRetry: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -285,8 +279,9 @@ export const KeyboardRetries: Story = {
  * focused button's changed label is not reliably read out.
  */
 export const CopyingIsAnnounced: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
-    details: "TypeError: dye vat 7 reported no indigo (batch 2024-03)",
+    details: "TypeError: dye pot 7 reported no indigo (batch 2024-03)",
   },
   beforeEach: () => {
     const writeText = spyOn(navigator.clipboard, "writeText").mockResolvedValue(
@@ -335,9 +330,9 @@ function watchChanges(root: Element) {
 }
 
 const STACK =
-  "TypeError: dye vat 7 reported no indigo (batch 2024-03)\n  at mixBatch (vat.ts:88:11)\n  at dyeCloth (cloth.ts:41:5)";
+  "TypeError: dye pot 7 reported no indigo (batch 2024-03)\n  at mixBatch (pot.ts:88:11)\n  at dyeCloth (cloth.ts:41:5)";
 
-function FailsOnPress() {
+function FailsOnPress({ onRetry }: { onRetry?: () => void }) {
   const [isFailed, setIsFailed] = useState(false);
   return (
     <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
@@ -345,7 +340,7 @@ function FailsOnPress() {
       {isFailed && (
         <ErrorState
           title="The dye log didn't load"
-          onRetry={() => {}}
+          onRetry={onRetry}
           details={STACK}
         />
       )}
@@ -359,7 +354,9 @@ function FailsOnPress() {
  * details.
  */
 export const OnlyTheWordsAreAnnounced: Story = {
-  render: () => <FailsOnPress />,
+  tags: ["behavior", "!autodocs"],
+  args: { onRetry: fn() },
+  render: ({ onRetry }) => <FailsOnPress onRetry={onRetry} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const changedInside = watchChanges(canvasElement);
@@ -384,6 +381,7 @@ export const OnlyTheWordsAreAnnounced: Story = {
  * as well as by pointer, with a visible focus ring.
  */
 export const DetailsScrollByKeyboard: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { details: STACK.repeat(6) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -398,6 +396,7 @@ export const DetailsScrollByKeyboard: Story = {
 
 /** A retrying button ignores presses and says it's busy, and a ready one runs the retry. */
 export const RetryingIgnoresPresses: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onRetry: fn(), retrying: true },
   play: async ({ args, canvasElement }) => {
     const retry = within(canvasElement).getByRole("button", {
@@ -411,6 +410,7 @@ export const RetryingIgnoresPresses: Story = {
 
 /** Content you pass as children renders, beside the details, rather than being replaced by them. */
 export const KeepsYourContent: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     details: "Request id: 7f3c-indigo",
     children: <a href="/help">Read the help page</a>,
@@ -426,6 +426,7 @@ export const KeepsYourContent: Story = {
 
 /** In right-to-left the copy button sits at the left of the details box, its end. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { details: STACK },
   play: async ({ canvasElement }) => {

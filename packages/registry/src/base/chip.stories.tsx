@@ -208,15 +208,9 @@ export const WithStartIcon: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** A pressable chip is a button: Space and Enter both toggle it. */
 export const KeyboardToggles: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -236,6 +230,7 @@ export const KeyboardToggles: Story = {
  * which drops the tone, it takes the system's selection colors instead of the page's.
  */
 export const SelectedStandsApart: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "flex", gap: "0.5rem" }}>
       <Chip {...args} selected>
@@ -279,6 +274,7 @@ export const SelectedStandsApart: Story = {
  * press just above or below the drawn chip still toggles it.
  */
 export const HitAreaIsAtLeast24Pixels: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { size: "xs" },
   /* Padded, so every point around the chip is on screen for elementFromPoint. */
   render: (args) => (
@@ -305,6 +301,7 @@ export const HitAreaIsAtLeast24Pixels: Story = {
  * state through `onSelectedChange`.
  */
 export const KeepsItsOwnState: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { selected: undefined, onSelectedChange: fn() },
   play: async ({ args, canvasElement }) => {
     const chip = within(canvasElement).getByRole("button", { name: "Filter" });
@@ -319,6 +316,7 @@ export const KeepsItsOwnState: Story = {
 
 /** With `selected` passed, a press reports the change but the chip waits for the app to update it. */
 export const ControlledWaitsForTheApp: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { selected: false, onSelectedChange: fn() },
   play: async ({ args, canvasElement }) => {
     const chip = within(canvasElement).getByRole("button", { name: "Filter" });
@@ -330,6 +328,7 @@ export const ControlledWaitsForTheApp: Story = {
 
 /** In right to left a chip's leading icon sits at its right, before the words. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   render: (args) => (
     <Chip {...args}>

@@ -139,15 +139,9 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** The arrows step by one, Page keys by ten, Home and End jump to the bounds, and none pass them. */
 export const KeysStepTheNumber: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const field = within(canvasElement).getByRole("spinbutton", {
       name: "Yards of cloth",
@@ -170,6 +164,7 @@ export const KeysStepTheNumber: Story = {
 
 /** The buttons step the number, keep focus in the field, and the one at a bound turns off. */
 export const ButtonsStepAndStopAtTheBounds: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { defaultValue: 39 },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -189,6 +184,7 @@ export const ButtonsStepAndStopAtTheBounds: Story = {
 
 /** Typing reports nothing until blur, then keeps the number inside the bounds. */
 export const TypingCommitsOnBlur: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const field = within(canvasElement).getByRole("spinbutton", {
       name: "Yards of cloth",
@@ -207,6 +203,7 @@ export const TypingCommitsOnBlur: Story = {
 
 /** In German the dot groups thousands, so `1.500` reads as fifteen hundred, where elsewhere it would be one and a half. */
 export const ReadsTheLocale: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     label: "Länge in Metern",
     locale: "de-DE",
@@ -225,6 +222,7 @@ export const ReadsTheLocale: Story = {
 
 /** The form gets the plain number under `name`, even when it submits before the typing is committed. */
 export const SubmitsThePlainNumber: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     label: "Price per yard",
     defaultValue: 12500,
@@ -265,6 +263,7 @@ export const SubmitsThePlainNumber: Story = {
 
 /** In right to left the decrease button sits at the right and the increase button at the left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

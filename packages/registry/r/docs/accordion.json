@@ -295,7 +295,7 @@
     {
       "name": "KeyboardFocus",
       "kind": "behavior",
-      "description": "Reachable by keyboard with no tabindex of our own: `<summary>` is already in the tab order, and Enter/Space activation is the element's native behavior. That last part can't be asserted here: synthetic key events are untrusted, and browsers only run native activation for trusted ones. Default covers the equivalent toggle via click."
+      "description": "Tab reaches each title in order with no tabindex of our own: `<summary>` is already in the tab order, and Enter/Space activation is the element's native behavior. That last part can't be asserted here: synthetic key events are untrusted, and browsers only run native activation for trusted ones. Default covers the equivalent toggle via click."
     },
     {
       "name": "ExclusiveAccordionsStayApart",

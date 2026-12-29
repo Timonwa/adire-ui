@@ -26,7 +26,7 @@ const meta = {
     /* Supplied so the args type is satisfied; the shared render below owns the
 		   open state and the panel's contents. */
     open: false,
-    onOpenChange: () => {},
+    onOpenChange: fn(),
     children: null,
     trigger: (
       <Button variant="outline" tone="neutral">
@@ -399,15 +399,9 @@ export const MatchesTheTriggerWidth: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Focus moves into the panel, because the panel holds controls to reach. */
 export const FocusMovesIntoThePanel: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
@@ -417,6 +411,7 @@ export const FocusMovesIntoThePanel: Story = {
 
 /** Escape closes it and hands focus back to the trigger. */
 export const KeyboardEscapeCloses: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: "Filter" });
@@ -438,6 +433,7 @@ export const KeyboardEscapeCloses: Story = {
  * stays where they moved it rather than jumping back to the trigger.
  */
 export const TabbingOutCloses: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (
@@ -471,6 +467,7 @@ export const TabbingOutCloses: Story = {
  * the next press closes the panel.
  */
 export const EscapeClosesOneLayerAtATime: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (
@@ -504,6 +501,7 @@ export const EscapeClosesOneLayerAtATime: Story = {
 
 /** A click outside closes it too, since nothing is blocking the page. */
 export const ClickOutsideCloses: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
@@ -520,6 +518,7 @@ export const ClickOutsideCloses: Story = {
 
 /** The trigger says whether it is open, and what it controls. */
 export const TriggerAnnouncesState: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: "Filter" });
@@ -535,6 +534,7 @@ export const TriggerAnnouncesState: Story = {
 
 /** A tooltip between the two still lets the state reach the button. */
 export const TriggerInsideATooltip: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     trigger: (
       <Tooltip content="Narrow the list">
@@ -561,6 +561,7 @@ const onTriggerClick = fn();
  * through a tooltip wrapped around the trigger.
  */
 export const TriggerKeepsItsOwnClick: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     trigger: (
       <Tooltip content="Narrow the list">
@@ -585,6 +586,7 @@ export const TriggerKeepsItsOwnClick: Story = {
  * the 8px the placement keeps, so at 320px nothing scrolls sideways (1.4.10).
  */
 export const FitsANarrowScreen: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (
@@ -610,6 +612,7 @@ export const FitsANarrowScreen: Story = {
 
 /** Resting the pointer on the trigger opens the panel after the delay, and leaving closes it. */
 export const HoverOpensAndCloses: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <Popover
       label="Dyer"
@@ -642,6 +645,7 @@ export const HoverOpensAndCloses: Story = {
 
 /** Without `openOnHover`, resting the pointer opens nothing. */
 export const HoverAloneOpensNothing: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <Popover
       label="Dyer"
@@ -666,6 +670,7 @@ export const HoverAloneOpensNothing: Story = {
 
 /** With no state of your own, the trigger opens and closes the panel itself. */
 export const UncontrolledTogglesItself: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <Popover
       label="Dyer"
@@ -690,6 +695,7 @@ export const UncontrolledTogglesItself: Story = {
 
 /** `initialFocus` decides where focus lands when the panel opens, in place of its first control. */
 export const InitialFocusWins: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render() {
     const [target] = useState(() => ({ current: null as HTMLElement | null }));
     return (
@@ -731,6 +737,7 @@ export const InitialFocusWins: Story = {
  * `side="start"` opens to the trigger's right.
  */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   render: function Render(args) {
     const [openSide, setOpenSide] = useState<AnchorSide | null>(null);

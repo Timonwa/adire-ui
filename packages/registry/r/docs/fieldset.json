@@ -164,11 +164,6 @@
       "name": "ErrorWithoutAMessage",
       "kind": "behavior",
       "description": "`error={true}` marks the group invalid with no empty message to point at."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the legend and the field labels start at the group's right edge."
     }
   ]
 }

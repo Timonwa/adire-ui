@@ -531,19 +531,13 @@ export const EmptyInYourOwnWords: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * A real list with a name, so a screen reader says "list, 5 items" and can jump
  * between them. The cards inside are the app's, but the collection around them is
  * a list either way.
  */
 export const NamedListOfItems: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const list = canvas.getByRole("list", { name: "Orders" });
@@ -555,6 +549,7 @@ export const NamedListOfItems: Story = {
 
 /** The page bar is reachable and operable by keyboard, like the table's own. */
 export const KeyboardOperatesThePageBar: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { defaultPageSize: 2 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -573,6 +568,7 @@ export const KeyboardOperatesThePageBar: Story = {
  * that was there, silent, before the move: the cards change with no other word.
  */
 export const MovingPagesIsAnnounced: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { defaultPageSize: 2, pageSizeOptions: [2, 5] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -593,6 +589,7 @@ export const MovingPagesIsAnnounced: Story = {
 
 /** In right-to-left the first card sits at the right, and the pages at the left end of the bar. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { defaultPageSize: 2, minItemWidth: "8rem" },
   play: async ({ canvasElement }) => {

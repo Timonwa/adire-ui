@@ -231,18 +231,12 @@ export const ReadOnly: Story = {
   args: { readOnly: true },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * One tab stop for the whole group, then arrows move and select within it: the
  * platform's radio behavior, which a group of styled divs would have to reinvent.
  */
 export const KeyboardMovesWithinTheGroup: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <RadioGroup {...args}>
       <Radio value="morning" label="Morning" defaultChecked />
@@ -265,6 +259,7 @@ export const KeyboardMovesWithinTheGroup: Story = {
  * around it grows the hit area: a press just outside the dot still selects it.
  */
 export const HitAreaIsAtLeast24Pixels: Story = {
+  tags: ["behavior", "!autodocs"],
   /* Padded, so every point around the dot is on screen for elementFromPoint. */
   render: (args) => (
     <div style={{ padding: "1.5rem" }}>
@@ -298,6 +293,7 @@ export const HitAreaIsAtLeast24Pixels: Story = {
  * and takes the radiogroup role with `aria-readonly`.
  */
 export const ReadOnlyKeepsTheSelection: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { readOnly: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -315,6 +311,7 @@ export const ReadOnlyKeepsTheSelection: Story = {
  * the options look as unavailable as they are.
  */
 export const DisabledGroupDims: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { disabled: true },
   play: async ({ canvasElement }) => {
     const label = within(canvasElement).getByText("Morning");
@@ -327,6 +324,7 @@ export const DisabledGroupDims: Story = {
 
 /** In right to left each dot sits right of its label, and the first option is rightmost. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { orientation: "horizontal" },
   play: async ({ canvasElement }) => {

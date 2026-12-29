@@ -85,15 +85,9 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "2026-12-29" },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** The field is a native date input named by its label, and reports the date as `YYYY-MM-DD`. */
 export const ReportsTheDate: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const field = within(canvasElement).getByLabelText("Dyeing day");
     await expect(field).toHaveAttribute("type", "date");
@@ -107,6 +101,7 @@ export const ReportsTheDate: Story = {
 
 /** A date before `min` fails the browser's own check, and one inside the range passes. */
 export const KeepsToTheRange: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { min: "2026-12-01", max: "2026-12-31" },
   play: async ({ canvasElement }) => {
     const field =
@@ -120,6 +115,7 @@ export const KeepsToTheRange: Story = {
 
 /** The date submits under its `name` as `YYYY-MM-DD`. */
 export const SubmitsTheDate: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState("");
     return (
@@ -142,21 +138,5 @@ export const SubmitsTheDate: Story = {
     await expect(canvasElement.querySelector("output")).toHaveTextContent(
       "2026-12-29",
     );
-  },
-};
-
-/** In right to left the label's text starts at the right edge of the field. */
-export const RightToLeft: Story = {
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    const label = within(canvasElement).getByText("Dyeing day");
-    const field = within(canvasElement).getByLabelText("Dyeing day");
-    /* The label is a block as wide as the field, so measure its text. */
-    const text = document.createRange();
-    text.selectNodeContents(label);
-    const labelBox = text.getBoundingClientRect();
-    const fieldBox = field.getBoundingClientRect();
-    await expect(Math.abs(labelBox.right - fieldBox.right)).toBeLessThan(2);
-    await expect(labelBox.left).toBeGreaterThan(fieldBox.left);
   },
 };

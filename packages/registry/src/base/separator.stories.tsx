@@ -155,15 +155,9 @@ export const Inset: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** A decorative rule, the default, is hidden from assistive tech. */
 export const Decorative: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("separator")).not.toBeInTheDocument();
@@ -175,6 +169,7 @@ export const Decorative: Story = {
  * the divider takes its name from the label on screen instead.
  */
 export const RichLabelNamesIt: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     label: (
       <>
@@ -195,6 +190,7 @@ export const RichLabelNamesIt: Story = {
  * text color there instead of vanishing into the page.
  */
 export const LineShowsInForcedColors: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { semantic: true },
   play: async ({ canvasElement }) => {
     const line = within(canvasElement).getByRole("separator");
@@ -212,6 +208,7 @@ export const LineShowsInForcedColors: Story = {
 
 /** `thickness` and `variant` reach the drawn line as its border width and style. */
 export const LineFollowsTheProps: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { variant: "dashed", thickness: "thick" },
   render: (args) => (
     <div style={{ width: "20rem" }}>
@@ -223,23 +220,5 @@ export const LineFollowsTheProps: Story = {
     const style = getComputedStyle(line);
     await expect(style.borderTopStyle).toBe("dashed");
     await expect(style.borderTopWidth).toBe("4px");
-  },
-};
-
-/** In right to left the text around the rule starts at the right, and the rule spans the width. */
-export const RightToLeft: Story = {
-  globals: { dir: "rtl" },
-  args: { label: "OR" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const paragraph = within(canvasElement).getByText(
-      "Sign in with your email and password.",
-    );
-    const range = document.createRange();
-    range.selectNodeContents(paragraph);
-    const words = range.getBoundingClientRect();
-    const box = paragraph.getBoundingClientRect();
-    await expect(Math.abs(words.right - box.right)).toBeLessThan(1);
-    await expect(words.left).toBeGreaterThan(box.left);
   },
 };

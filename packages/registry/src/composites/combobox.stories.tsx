@@ -169,15 +169,9 @@ export const WithAnError: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Typing narrows the list and opens it; the arrows move, Enter chooses and fills the field. */
 export const TypingNarrowsAndEnterChooses: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox", { name: "Pattern" });
@@ -201,6 +195,7 @@ export const TypingNarrowsAndEnterChooses: Story = {
 
 /** The active option is pointed at with `aria-activedescendant`, and a disabled one is stepped over. */
 export const ArrowsSkipADisabledOption: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
@@ -218,6 +213,7 @@ export const ArrowsSkipADisabledOption: Story = {
 
 /** Escape closes the list and puts the text back; a second Escape clears the field. */
 export const EscapeClosesThenClears: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { defaultValue: "oniko" },
   play: async ({ args, canvasElement }) => {
     const field = within(canvasElement).getByRole("combobox", {
@@ -238,6 +234,7 @@ export const EscapeClosesThenClears: Story = {
 
 /** With nothing matching, the list says so. */
 export const SaysWhenNothingMatches: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const field = within(canvasElement).getByRole("combobox", {
       name: "Pattern",
@@ -251,6 +248,7 @@ export const SaysWhenNothingMatches: Story = {
 
 /** With `multiple`, choosing adds a tag and keeps the list open; Backspace in the empty field takes the last off. */
 export const MultipleAddsAndRemovesTags: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { multiple: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -276,6 +274,7 @@ export const MultipleAddsAndRemovesTags: Story = {
 
 /** With `allowCustomValue`, an "Add" option ends the list and adds what's typed. */
 export const AddsWhatIsTyped: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { multiple: true, allowCustomValue: true },
   play: async ({ args, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
@@ -294,6 +293,7 @@ export const AddsWhatIsTyped: Story = {
 
 /** With `filter={false}`, the list shows the options as given, for results filtered elsewhere. */
 export const FilterOffShowsEveryOption: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { filter: false },
   play: async ({ args, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
@@ -308,6 +308,7 @@ export const FilterOffShowsEveryOption: Story = {
 
 /** Each chosen value submits under `name`. */
 export const SubmitsTheChoice: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState("");
     return (
@@ -347,6 +348,7 @@ export const SubmitsTheChoice: Story = {
 
 /** In right to left the text starts at the right and the chevron sits at the left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     const frame = canvasElement.querySelector('[data-slot="combobox-frame"]');

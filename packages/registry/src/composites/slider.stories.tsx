@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
+import { expect, fireEvent, fn, within } from "storybook/test";
 import {
   SLIDER_ORIENTATIONS,
   Slider,
@@ -256,18 +256,12 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * The fill follows the value, from empty at the start to full at the end. The keys come
  * from the browser's own range; `tests/screen-reader/slider.test.tsx` presses them for real.
  */
 export const FillFollowsTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const slider = within(canvasElement).getByRole("slider", {
       name: "Dye depth",
@@ -286,6 +280,7 @@ export const FillFollowsTheValue: Story = {
 
 /** The value a screen reader hears is the formatted one, the same as the one shown. */
 export const ReadsTheFormattedValue: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <ControlledSlider />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -300,6 +295,7 @@ export const ReadsTheFormattedValue: Story = {
 
 /** Given a `name`, the value is submitted with the form. */
 export const SubmitsWithAForm: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <form aria-label="Dye bath">
       <Slider {...args} name="depth" />
@@ -316,6 +312,7 @@ export const SubmitsWithAForm: Story = {
  * the fill in Highlight, the rest of the track with an edge.
  */
 export const FillShowsInForcedColors: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const slider = within(canvasElement).getByRole("slider");
     const style = getComputedStyle(slider);
@@ -334,6 +331,7 @@ export const FillShowsInForcedColors: Story = {
 
 /** Even at the smallest size the input is 24px tall, so a press just off the track still moves it. */
 export const HitAreaIsAtLeast24Pixels: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { size: "xs" },
   play: async ({ canvasElement }) => {
     const slider = within(canvasElement).getByRole("slider");
@@ -350,6 +348,7 @@ export const HitAreaIsAtLeast24Pixels: Story = {
 
 /** `onValueCommit` fires when the reader lets go, not on every move, so the app can save once. */
 export const CommitsWhenLetGo: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const slider = within(canvasElement).getByRole("slider");
     /* A simulated key doesn't move a native range, so the move is a change event. */
@@ -367,6 +366,7 @@ export const CommitsWhenLetGo: Story = {
 
 /** `locale` sets how the default formatter writes the value, here German, with a dot between thousands. */
 export const ValueFollowsTheLocale: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     label: "Yards dyed",
     min: 0,
@@ -385,6 +385,7 @@ export const ValueFollowsTheLocale: Story = {
  * value at the left, and the fill starts at the right.
  */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

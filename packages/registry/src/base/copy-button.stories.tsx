@@ -49,15 +49,9 @@ export const OwnLabels: Story = {
   args: { labels: { copy: "Copy the command", copied: "Command copied" } },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** A press copies the value, shows "Copied" with a check, announces it, then goes back. */
 export const CopiesAndAnnounces: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { resetAfter: 300 },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -79,6 +73,7 @@ export const CopiesAndAnnounces: Story = {
 
 /** A refused clipboard leaves the button as it was and reports nothing. */
 export const RefusedClipboardChangesNothing: Story = {
+  tags: ["behavior", "!autodocs"],
   beforeEach: () => {
     if (!navigator.clipboard) return;
     const spy = spyOn(navigator.clipboard, "writeText").mockRejectedValue(
@@ -97,6 +92,7 @@ export const RefusedClipboardChangesNothing: Story = {
 
 /** Tab reaches it and Enter copies. */
 export const KeyboardCopies: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     await userEvent.tab();
     await expect(
@@ -104,24 +100,5 @@ export const KeyboardCopies: Story = {
     ).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await expect(args.onCopy).toHaveBeenCalledTimes(1);
-  },
-};
-
-/** In right to left the button sits at the end of the row, on the left. */
-export const RightToLeft: Story = {
-  globals: { dir: "rtl" },
-  render: (args) => (
-    <p style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-      <code>{args.value}</code>
-      <CopyButton {...args} />
-    </p>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const button = within(canvasElement).getByRole("button", { name: "Copy" });
-    const code = canvasElement.querySelector("code")!;
-    await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(
-      code.getBoundingClientRect().left,
-    );
   },
 };

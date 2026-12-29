@@ -102,15 +102,9 @@ export const Vertical: Story = {
   args: { orientation: "vertical" },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** One Tab stop: the arrows move between the controls, skipping a disabled one, and wrap. */
 export const ArrowsMoveWithinOneTabStop: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     /* The button after the toolbar re-renders it, to prove the stop survives a render. */
     const [renders, setRenders] = useState(0);
@@ -168,6 +162,7 @@ export const ArrowsMoveWithinOneTabStop: Story = {
 
 /** Home and End jump to the ends, and a toggle inside still presses with Space. */
 export const HomeEndAndToggles: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -186,6 +181,7 @@ export const HomeEndAndToggles: Story = {
 
 /** A separator reports the direction across the toolbar: vertical in a row. */
 export const SeparatorRunsAcross: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const separator = within(canvasElement).getByRole("separator");
     await expect(separator).toHaveAttribute("aria-orientation", "vertical");
@@ -194,6 +190,7 @@ export const SeparatorRunsAcross: Story = {
 
 /** A text field inside keeps its own arrow keys, so the caret moves and focus stays. */
 export const TextFieldKeepsItsArrows: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     children: (
       <>
@@ -223,6 +220,7 @@ export const TextFieldKeepsItsArrows: Story = {
 
 /** In right to left the first control sits rightmost, and the left arrow moves to the next. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

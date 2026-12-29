@@ -212,19 +212,13 @@ export const AsLink: Story = {
   args: { href: "/patterns/indigo", children: "Indigo" },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * The dot is decoration and carries no text, so the badge reads as its words alone.
  * Whatever a dot's color means has to be in those words, since a screen reader can't
  * pass on a color.
  */
 export const DotIsNotAnnounced: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { dot: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -239,6 +233,7 @@ export const DotIsNotAnnounced: Story = {
  * text color there rather than vanishing.
  */
 export const DotShowsInForcedColors: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { dot: true },
   play: async ({ canvasElement }) => {
     const dot = canvasElement.querySelector('[data-slot="badge-indicator"]')!;
@@ -259,6 +254,7 @@ export const DotShowsInForcedColors: Story = {
  * it, it's plain text that Tab skips.
  */
 export const LinkBadgeIsALink: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <p>
       <Badge variant={args.variant} tone={args.tone} href="/patterns/indigo">
@@ -279,6 +275,7 @@ export const LinkBadgeIsALink: Story = {
 
 /** A circle badge holding one digit is exactly as wide as it's tall. */
 export const CircleIsSquare: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { circle: true, children: "8" },
   play: async ({ canvasElement }) => {
     const badge = within(canvasElement).getByText("8");
@@ -289,6 +286,7 @@ export const CircleIsSquare: Story = {
 
 /** In right to left the dot sits at the right of the words, where the badge starts. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { dot: true, children: "Dyed" },
   play: async ({ canvasElement }) => {

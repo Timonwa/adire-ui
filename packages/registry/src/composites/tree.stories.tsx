@@ -80,15 +80,9 @@ export const WithASelection: Story = {
   args: { defaultExpanded: ["patterns", "tied"], defaultSelected: "oniko" },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Up and Down move through the open items; Right opens then goes in, Left closes then goes up. */
 export const ArrowsMoveOpenAndClose: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -127,6 +121,7 @@ export const ArrowsMoveOpenAndClose: Story = {
 
 /** Home and End jump to the first and last open item, and typing jumps to a label. */
 export const HomeEndAndTyping: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -145,6 +140,7 @@ export const HomeEndAndTyping: Story = {
 
 /** Enter selects an item and a click does too; a disabled item can't be selected. */
 export const SelectsWithEnterAndClick: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -162,6 +158,7 @@ export const SelectsWithEnterAndClick: Story = {
 
 /** One Tab stop: only the item focused last is in the Tab order. */
 export const OneTabStop: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const items = canvas.getAllByRole("treeitem");
@@ -171,6 +168,7 @@ export const OneTabStop: Story = {
 
 /** In right to left the items indent from the right, and the left arrow opens a folder. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

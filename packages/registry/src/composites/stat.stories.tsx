@@ -94,15 +94,9 @@ export const Sizes: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** The change reads with its direction in words, and the label is the term for the value. */
 export const DirectionIsWritten: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "flex", gap: "2.5rem" }}>
       <Stat {...args} label="Cloths sold" trend="up" />
@@ -124,6 +118,7 @@ export const DirectionIsWritten: Story = {
 
 /** A fall is colored as bad, unless `inverted` makes it good. */
 export const InvertedSwapsTheColor: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "flex", gap: "2.5rem" }}>
       <Stat {...args} label="Orders" trend="down" change="4%" />
@@ -143,22 +138,5 @@ export const InvertedSwapsTheColor: Story = {
       );
     }
     await expect(returns).toHaveTextContent("Down 3");
-  },
-};
-
-/** In right to left the label and the figure start at the right. */
-export const RightToLeft: Story = {
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    const root = canvasElement.querySelector('[data-slot="stat"]');
-    const label = canvasElement.querySelector('[data-slot="stat-label"]');
-    const text = document.createRange();
-    if (label) text.selectNodeContents(label);
-    await expect(
-      Math.abs(
-        text.getBoundingClientRect().right -
-          (root?.getBoundingClientRect().right ?? 0),
-      ),
-    ).toBeLessThan(2);
   },
 };

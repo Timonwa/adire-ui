@@ -241,15 +241,9 @@ export const Sizes: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** The page you are on is marked, and is not a link. */
 export const CurrentPageIsNotALink: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const links = canvas.getAllByRole("link");
@@ -264,6 +258,7 @@ export const CurrentPageIsNotALink: Story = {
 
 /** Separators are decoration, so they never reach the accessible name. */
 export const SeparatorsAreNotAnnounced: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const items = canvas.getAllByRole("listitem");
@@ -275,6 +270,7 @@ export const SeparatorsAreNotAnnounced: Story = {
 /** Each ancestor is a real link, so the trail is walkable by Tab; the current page
  * is not a link and takes no tab stop, because it goes nowhere. */
 export const KeyboardWalksTheTrail: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const links = canvas.getAllByRole("link");
@@ -290,6 +286,7 @@ export const KeyboardWalksTheTrail: Story = {
  * than falling to the page.
  */
 export const ExpandingKeepsFocus: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { items: DEEP, maxItems: 3 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -306,6 +303,7 @@ export const ExpandingKeepsFocus: Story = {
 
 /** The … button takes a press anywhere in a 24px square, even at the smallest size. */
 export const ExpandHitAreaIsAtLeast24Pixels: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { items: DEEP, maxItems: 3, size: "xs" },
   render: (args) => (
     <div style={{ padding: "1.5rem" }}>
@@ -337,6 +335,7 @@ export const ExpandHitAreaIsAtLeast24Pixels: Story = {
  * side; wrapped rows sit at least 24px apart, so each crumb stays easy to press.
  */
 export const LongTrailFitsANarrowScreen: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     /* The smallest size, where the crumbs are shortest. */
     size: "xs",
@@ -393,6 +392,7 @@ export const LongTrailFitsANarrowScreen: Story = {
 
 /** A scrolling trail opens scrolled to its end, so the current page shows without scrolling. */
 export const ScrollingShowsTheCurrentPage: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { items: DEEP, overflow: "scroll" },
   render: (args) => (
     <div style={{ maxWidth: "16rem" }}>
@@ -415,6 +415,7 @@ export const ScrollingShowsTheCurrentPage: Story = {
 
 /** `onNavigate` hears each press with its entry, and can stop the link to navigate in code. */
 export const NavigateInCode: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const onNavigate = fn();
     return (
@@ -446,6 +447,7 @@ export const NavigateInCode: Story = {
 
 /** In right-to-left the trail starts at the right and each chevron flips to point left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

@@ -154,15 +154,9 @@ export const Disabled: Story = {
   args: { disabled: true, description: "Not available for indigo cloth" },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** A click anywhere on the card ticks its box, named by the title and described by the line under it. */
 export const TheWholeCardChooses: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const box = canvas.getByRole("checkbox", { name: "Gift wrap the cloth" });
@@ -180,6 +174,7 @@ export const TheWholeCardChooses: Story = {
 
 /** A chosen card's border takes the tone, and an unchosen one keeps the plain border. */
 export const ChosenCardShowsItsTone: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
       <ChoiceCard {...args} label="Chosen" defaultChecked />
@@ -204,6 +199,7 @@ export const ChosenCardShowsItsTone: Story = {
 
 /** In a radio set, the arrow keys move the choice between cards, and the chosen value submits. */
 export const RadioSetMovesWithArrowsAndSubmits: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState("");
     return (
@@ -253,6 +249,7 @@ export const RadioSetMovesWithArrowsAndSubmits: Story = {
 
 /** In right to left the icon sits at the right and the box at the left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { icon: <Truck /> },
   play: async ({ canvasElement }) => {

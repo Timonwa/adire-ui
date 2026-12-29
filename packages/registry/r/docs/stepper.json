@@ -141,7 +141,7 @@
       "name": "FinishedStepsAreNavigable",
       "kind": "example",
       "description": "With a callback, finished steps become buttons: a way back, not a way forward. Each is a real button: tabbable, Enter and Space work, and the focus ring is the library's. The current step carries `aria-current` on the control itself, which is what a keyboard user actually lands on.",
-      "code": "{\n  args: { current: 2, onStepChange: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Every marker on one line. A button centers its own content vertically, so a\n\t\t   stretched control drops the marker of any step with fewer words than its\n\t\t   tallest sibling — visible only once the steps have uneven descriptions. */\n    const markers = [...canvasElement.querySelectorAll(\"li\")].map((li) =>\n      Math.round(\n        li\n          .querySelector(\"span[aria-hidden='true'].rounded-full\")\n          ?.getBoundingClientRect().top ?? -1,\n      ),\n    );\n    await expect(new Set(markers).size).toBe(1);\n\n    /* A finished step is a real button: focusable, and reachable by keyboard alone. */\n    const swatches = canvas.getByRole(\"button\", { name: /Pattern/ });\n    swatches.focus();\n    await expect(swatches).toHaveFocus();\n    /* The step you are on is not a control — there is nowhere to go — so its\n\t\t   aria-current stays on the list item. */\n    await expect(\n      canvas.getByRole(\"listitem\", { current: \"step\" }),\n    ).toHaveTextContent(\"Delivery\");\n    /* Navigable, so it is a landmark now. */\n    await expect(\n      canvas.getByRole(\"navigation\", { name: \"Progress\" }),\n    ).toBeVisible();\n    await userEvent.click(canvas.getByRole(\"button\", { name: /Pattern/ }));\n    await expect(args.onStepChange).toHaveBeenCalledWith(0);\n\n    /* The step ahead is not a control: the flow has not validated it yet. */\n    await expect(canvas.queryByRole(\"button\", { name: /Placed/ })).toBeNull();\n  },\n}"
+      "code": "{\n  args: { current: 2, onStepChange: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Every marker on one line. A button centers its own content vertically, so a\n\t\t   stretched control drops the marker of any step with fewer words than its\n\t\t   tallest sibling — visible only once the steps have uneven descriptions. */\n    const markers = [...canvasElement.querySelectorAll(\"li\")].map((li) =>\n      Math.round(\n        li\n          .querySelector(\"span[aria-hidden='true'].rounded-full\")\n          ?.getBoundingClientRect().top ?? -1,\n      ),\n    );\n    await expect(new Set(markers).size).toBe(1);\n\n    /* The step you are on is not a control — there is nowhere to go — so its\n\t\t   aria-current stays on the list item. */\n    await expect(\n      canvas.getByRole(\"listitem\", { current: \"step\" }),\n    ).toHaveTextContent(\"Delivery\");\n    /* Navigable, so it is a landmark now. */\n    await expect(\n      canvas.getByRole(\"navigation\", { name: \"Progress\" }),\n    ).toBeVisible();\n    await userEvent.click(canvas.getByRole(\"button\", { name: /Pattern/ }));\n    await expect(args.onStepChange).toHaveBeenCalledWith(0);\n\n    /* The step ahead is not a control: the flow has not validated it yet. */\n    await expect(canvas.queryByRole(\"button\", { name: /Placed/ })).toBeNull();\n  },\n}"
     },
     {
       "name": "StepsAheadReachable",
@@ -189,6 +189,11 @@
       "name": "StatesAreAnnounced",
       "kind": "behavior",
       "description": "No state rides on color alone: a finished step says \"completed\" in words, since no ARIA state means done, and the current step carries `aria-current=\"step\"`, which a screen reader announces in its own language."
+    },
+    {
+      "name": "KeyboardGoesBack",
+      "kind": "behavior",
+      "description": "Tab stops at each finished step and nowhere else, and Enter and Space both go back to the one in focus."
     },
     {
       "name": "RightToLeft",

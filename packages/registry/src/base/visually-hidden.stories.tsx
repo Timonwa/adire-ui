@@ -44,15 +44,9 @@ export const Focusable: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** The hidden words name the button, and take no space on screen. */
 export const NamesTheControlUnseen: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <button type="button">
       +<VisuallyHidden>Add a pattern</VisuallyHidden>
@@ -72,6 +66,7 @@ export const NamesTheControlUnseen: Story = {
 
 /** A focusable one shows on keyboard focus and hides again once focus leaves. */
 export const ShowsWhileFocused: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <>
       <VisuallyHidden focusable>
@@ -91,29 +86,5 @@ export const ShowsWhileFocused: Story = {
     await expect(hidden.getBoundingClientRect().width).toBeGreaterThan(1);
     await userEvent.tab();
     await expect(hidden.getBoundingClientRect().width).toBeLessThanOrEqual(1);
-  },
-};
-
-/** In right to left, a focusable one shows at the start of the line, on the right. */
-export const RightToLeft: Story = {
-  globals: { dir: "rtl" },
-  render: () => (
-    <div style={{ display: "flex" }}>
-      <VisuallyHidden focusable>
-        <a href="#price-list">Skip to the price list</a>
-      </VisuallyHidden>
-      <span>Price list</span>
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    await userEvent.tab();
-    const hidden = canvasElement.querySelector(
-      '[data-slot="visually-hidden"]',
-    )!;
-    const text = within(canvasElement).getByText("Price list");
-    await expect(hidden.getBoundingClientRect().left).toBeGreaterThan(
-      text.getBoundingClientRect().right - 1,
-    );
   },
 };

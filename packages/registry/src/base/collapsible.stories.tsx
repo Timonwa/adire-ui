@@ -86,19 +86,13 @@ export const Controlled: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * A press on the trigger opens the content and reports it, and a second press closes it.
  * Enter and Space toggle a `<details>` natively; a simulated key doesn't, so this presses
  * with the pointer, and the keys are checked by hand.
  */
 export const OpensAndReports: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const details = canvasElement.querySelector("details");
@@ -116,6 +110,7 @@ export const OpensAndReports: Story = {
 
 /** In right to left the chevron sits at the trigger's left, after its words. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     const trigger = within(canvasElement).getByText("Show the dyeing steps");

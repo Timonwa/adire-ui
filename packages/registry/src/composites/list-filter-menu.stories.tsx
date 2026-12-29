@@ -316,18 +316,12 @@ export const WithATextTrigger: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * The panel is a named group holding every control, so a screen reader is told
  * what it has opened rather than being dropped into a run of loose selects.
  */
 export const PanelIsNamed: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -354,6 +348,7 @@ export const PanelIsNamed: Story = {
 
 /** The tip is the button's name, so a screen reader reads it once, not twice. */
 export const TriggerNameIsReadOnce: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: "Filter and sort" });
@@ -369,6 +364,7 @@ export const TriggerNameIsReadOnce: Story = {
  * the same place every time.
  */
 export const ClearStaysInPlace: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { dirty: false, onClear: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -384,6 +380,7 @@ export const ClearStaysInPlace: Story = {
 
 /** Clearing turns Clear off under the reader's focus, and focus stays on it (2.4.3). */
 export const ClearingKeepsFocus: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => <MultiChoiceMenu {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -408,6 +405,7 @@ export const ClearingKeepsFocus: Story = {
  * content instead of falling to the page, and goes back to the checkbox after (2.4.3).
  */
 export const FocusStaysWhileBusy: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => <MultiChoiceMenu {...args} fetchingMs={600} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -435,6 +433,7 @@ export const FocusStaysWhileBusy: Story = {
  * announced as "Dye, Indigo", and checking two keeps both.
  */
 export const MultiChoiceKeepsEveryValue: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => <MultiChoiceMenu {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -464,6 +463,7 @@ export const MultiChoiceKeepsEveryValue: Story = {
 
 /** A text trigger's name starts with its visible text, and says when filters apply. */
 export const TextTriggerSaysWhatItHolds: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     triggerVariant: "text",
     label: "Status",
@@ -481,6 +481,7 @@ export const TextTriggerSaysWhatItHolds: Story = {
 
 /** The panel's open state can be controlled, and every open and close is reported. */
 export const OpenCanBeControlled: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (
@@ -517,8 +518,65 @@ export const OpenCanBeControlled: Story = {
   },
 };
 
+/**
+ * The whole panel works from the keyboard: Enter opens it with focus on the first control,
+ * Tab moves through the rest, Space checks a box, and Escape closes it and returns focus.
+ */
+export const KeyboardReachesEveryControl: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => <MultiChoiceMenu {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: /filter and sort/i });
+    await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+    await expect(
+      canvas.queryByRole("group", { name: "Filter and sort" }),
+    ).toBeNull();
+    await userEvent.keyboard("{Enter}");
+
+    const panel = await canvas.findByRole("group", { name: "Filter and sort" });
+    const inPanel = within(panel);
+    await waitFor(() =>
+      expect(inPanel.getByRole("combobox", { name: /Status/ })).toHaveFocus(),
+    );
+
+    const checkboxes = inPanel.getAllByRole("checkbox");
+    for (const checkbox of checkboxes) {
+      await userEvent.tab();
+      await expect(checkbox).toHaveFocus();
+    }
+    const last = checkboxes.at(-1);
+    await expect(last).not.toBeChecked();
+    await userEvent.keyboard(" ");
+    await expect(last).toBeChecked();
+
+    await userEvent.tab();
+    await expect(
+      inPanel.getByRole("combobox", { name: /Sort by/ }),
+    ).toHaveFocus();
+    await userEvent.tab();
+    await expect(
+      inPanel.getByRole("radio", { name: "Ascending" }),
+    ).toHaveFocus();
+    await userEvent.tab();
+    await expect(
+      inPanel.getByRole("button", { name: "Clear filters" }),
+    ).toHaveFocus();
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("group", { name: "Filter and sort" }),
+      ).toBeNull(),
+    );
+    await expect(trigger).toHaveFocus();
+  },
+};
+
 /** In right-to-left the panel, aligned to the end, meets its trigger's left edge. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   /* Room on both sides, so the panel sits where it's placed rather than shifted. */
   decorators: [

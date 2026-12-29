@@ -361,15 +361,9 @@ export const ReadOnly: Story = {
   args: { readOnly: true },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Arrow keys move the selection, because a radio group already does that. */
 export const KeyboardSelection: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const first = canvas.getByRole("radio", { name: "Newest" });
@@ -384,6 +378,7 @@ export const KeyboardSelection: Story = {
  * words: the browser's backplate would otherwise hide the HighlightText label.
  */
 export const SelectionReadsInForcedColors: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const checked =
       canvasElement.querySelector<HTMLInputElement>("input:checked")!;
@@ -411,6 +406,7 @@ export const SelectionReadsInForcedColors: Story = {
  * which doesn't model that, so the real key is checked in the screen-reader tests.
  */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

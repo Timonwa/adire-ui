@@ -199,7 +199,7 @@
     {
       "name": "RightToLeft",
       "kind": "behavior",
-      "description": "In right to left the icon stays centered in its square and isn't mirrored: a close mark means the same either way, and a glyph that points is the caller's to flip."
+      "description": "In right to left `edge` pulls the button out on the other side: the end is the left, the start the right. The icon isn't flipped, since only the caller knows if it points."
     }
   ]
 }

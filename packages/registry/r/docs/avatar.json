@@ -245,11 +245,6 @@
       "name": "LinkIsAlwaysNamed",
       "kind": "behavior",
       "description": "A linked avatar keeps a name even with `alt=\"\"`, since a link with no name can't be understood. A plain avatar with `alt=\"\"` is hidden."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left a row of avatars starts at the right, and the initials keep their order."
     }
   ]
 }

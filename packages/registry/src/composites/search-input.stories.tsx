@@ -226,15 +226,9 @@ export const ErrorWithoutAVisibleLabel: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Tab reaches the field, typing lands in it, Tab again reaches the clear button. */
 export const ClearsByKeyboard: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -257,6 +251,7 @@ const searchRef = createRef<HTMLInputElement>();
 
 /** A ref reaches the field, and clearing still puts focus back in it. */
 export const RefReachesTheField: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => <ControlledSearch {...args} ref={searchRef} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -292,6 +287,7 @@ function SearchesOnLeave() {
  * and shows the spinner, rather than unmounting and dropping focus to the page.
  */
 export const FocusStaysWhenLoadingStarts: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <SearchesOnLeave />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -310,6 +306,7 @@ export const FocusStaysWhenLoadingStarts: Story = {
 
 /** Uncontrolled, the clear button still appears with text and empties the field. */
 export const ClearsWhenUncontrolled: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ width: "20rem" }}>
       <SearchInput {...args} />
@@ -337,6 +334,7 @@ export const ClearsWhenUncontrolled: Story = {
 
 /** Escape empties a field with text; on an empty field it does nothing. */
 export const EscapeClears: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("searchbox", { name: "Search" });
@@ -352,6 +350,7 @@ export const EscapeClears: Story = {
 
 /** Enter hands the text to `onSubmit`, such as to run the search. */
 export const EnterSubmits: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("searchbox", { name: "Search" });
@@ -367,6 +366,7 @@ export const EnterSubmits: Story = {
  * its left, and neither icon flips.
  */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   render: (args) => <ControlledSearch {...args} initialValue="Indigo Wax" />,
   play: async ({ canvasElement }) => {

@@ -281,15 +281,9 @@ export const Pressed: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** An icon-only control is still a button: focusable, and fired by Enter and Space. */
 export const KeyboardActivates: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onClick: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -302,6 +296,7 @@ export const KeyboardActivates: Story = {
 
 /** `pressed` sets `aria-pressed` and shows the bar, which a button that isn't pressed hides. */
 export const PressedShowsItsState: Story = {
+  tags: ["behavior", "!autodocs"],
   render: Pressed.render,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -314,21 +309,29 @@ export const PressedShowsItsState: Story = {
   },
 };
 
-/**
- * In right to left the icon stays centered in its square and isn't mirrored: a close
- * mark means the same either way, and a glyph that points is the caller's to flip.
- */
+/** In right to left `edge` pulls the button out on the other side: the end is the left, the start the right. The icon isn't flipped, since only the caller knows if it points. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
+  render: (args) => (
+    <div style={{ display: "flex", justifyContent: "space-between" }}>
+      <IconButton {...args} label="Go back" edge="start" />
+      <IconButton {...args} label="Close" edge="end" />
+    </div>
+  ),
   play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const button = within(canvasElement).getByRole("button", { name: "Close" });
-    const icon = button.querySelector("svg")!;
-    const box = button.getBoundingClientRect();
-    const glyph = icon.getBoundingClientRect();
-    const middle = (rect: DOMRect) => rect.left + rect.width / 2;
-    await expect(Math.abs(middle(glyph) - middle(box))).toBeLessThan(1);
-    await expect(getComputedStyle(icon).transform).toBe("none");
-    await expect(getComputedStyle(icon).scale).toBe("none");
+    const canvas = within(canvasElement);
+    const row = canvasElement
+      .querySelector("button")!
+      .parentElement!.getBoundingClientRect();
+    const start = canvas.getByRole("button", { name: "Go back" });
+    const end = canvas.getByRole("button", { name: "Close" });
+    await expect(start.getBoundingClientRect().right).toBeGreaterThan(
+      row.right,
+    );
+    await expect(end.getBoundingClientRect().left).toBeLessThan(row.left);
+    await expect(getComputedStyle(end.querySelector("svg")!).scale).toBe(
+      "none",
+    );
   },
 };

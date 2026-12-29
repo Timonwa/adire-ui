@@ -172,11 +172,6 @@
       "name": "SubmitsTheDate",
       "kind": "behavior",
       "description": "The date submits under its `name` as `YYYY-MM-DD`."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the label's text starts at the right edge of the field."
     }
   ]
 }

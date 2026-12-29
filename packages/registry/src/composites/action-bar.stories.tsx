@@ -65,15 +65,9 @@ export const Floating: Story = {
   args: { placement: "floating" },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** The bar shows only while something is selected, and the status says the count as it changes. */
 export const ShowsWithASelection: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [picked, setPicked] = useState<string[]>([]);
     return (
@@ -130,6 +124,7 @@ export const ShowsWithASelection: Story = {
 
 /** Without `onClear`, there's no clear button. */
 export const ClearOnlyWithOnClear: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onClear: undefined },
   play: async ({ canvasElement }) => {
     await expect(
@@ -140,6 +135,7 @@ export const ClearOnlyWithOnClear: Story = {
 
 /** In right to left the count sits at the right and the actions at the left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     const count = canvasElement.querySelector('[data-slot="action-bar-count"]');

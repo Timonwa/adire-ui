@@ -43,15 +43,9 @@ export const KeySymbol: Story = {
   args: { children: "⌘", label: "Command" },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** With `label`, the symbol is hidden from screen readers and the label is read in its place. */
 export const LabelReplacesTheSymbol: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { children: "⌘", label: "Command" },
   play: async ({ canvasElement }) => {
     const kbd = canvasElement.querySelector('[data-slot="kbd"]');
@@ -66,6 +60,7 @@ export const LabelReplacesTheSymbol: Story = {
 
 /** Without `label`, the key's text is read as it is, with nothing hidden. */
 export const TextIsReadAsIs: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const kbd = canvasElement.querySelector('[data-slot="kbd"]');
     await expect(kbd).toHaveTextContent(/^Enter$/);
@@ -75,6 +70,7 @@ export const TextIsReadAsIs: Story = {
 
 /** In a shortcut, only the keys are drawn as keycaps; the outer `<kbd>` that groups them isn't. */
 export const ShortcutDrawsOnlyTheKeys: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <p>
       <kbd data-testid="combination">
@@ -94,6 +90,7 @@ export const ShortcutDrawsOnlyTheKeys: Story = {
 
 /** In right to left, the keys of a shortcut keep their order and read from the right. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   render: () => (
     <p>

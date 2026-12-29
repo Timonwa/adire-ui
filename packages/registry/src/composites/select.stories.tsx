@@ -472,18 +472,12 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * The select-only combobox pattern: focus never leaves the field, which points at the
  * active option through `aria-activedescendant`.
  */
 export const KeyboardOpensAndMoves: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox");
@@ -508,6 +502,7 @@ export const KeyboardOpensAndMoves: Story = {
 
 /** Home and End jump to the ends of the list. */
 export const KeyboardJumpsToEnds: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox");
@@ -527,6 +522,7 @@ export const KeyboardJumpsToEnds: Story = {
 
 /** Enter chooses the active option; so does Space. */
 export const KeyboardChooses: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox");
@@ -539,6 +535,7 @@ export const KeyboardChooses: Story = {
 
 /** Escape closes without choosing, and focus is still on the field. */
 export const KeyboardEscapeCloses: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox");
@@ -552,6 +549,7 @@ export const KeyboardEscapeCloses: Story = {
 
 /** Typing in the open list jumps to a label. */
 export const KeyboardTypeaheadJumps: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox");
@@ -567,6 +565,7 @@ export const KeyboardTypeaheadJumps: Story = {
 
 /** Typing on the closed field opens the list on the first match, without choosing it. */
 export const TypingOnTheClosedFieldOpensOnTheMatch: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox");
@@ -583,6 +582,7 @@ export const TypingOnTheClosedFieldOpensOnTheMatch: Story = {
 
 /** A disabled option is stepped over, never landed on. */
 export const KeyboardSkipsDisabled: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     options: [
       { value: "indigo", label: "Indigo" },
@@ -604,6 +604,7 @@ export const KeyboardSkipsDisabled: Story = {
 
 /** The list opens under the field and is at least as wide as it. */
 export const ListMatchesTheFieldWidth: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ width: "28rem" }}>
       <Select {...args} />
@@ -630,6 +631,7 @@ export const ListMatchesTheFieldWidth: Story = {
  * chevron, so the two can sit in one form row.
  */
 export const MatchesTheNativeSelect: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "flex", alignItems: "flex-end", gap: "1rem" }}>
       <Select {...args} label="Select" />
@@ -663,6 +665,7 @@ export const MatchesTheNativeSelect: Story = {
  * runs beside the ones that open, move and close the list, not instead of them.
  */
 export const FieldKeepsCallerHandlers: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onClick: fn(), onKeyDown: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -681,6 +684,7 @@ export const FieldKeepsCallerHandlers: Story = {
 
 /** The keyboard keeps the active option in view by scrolling the list itself. */
 export const KeyboardKeepsTheActiveOptionInView: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     maxHeight: "10rem",
     defaultValue: "bolt-1",
@@ -707,6 +711,7 @@ const selectRef = createRef<HTMLButtonElement>();
 
 /** A ref reaches the field, and Escape still hands focus back to it. */
 export const RefReachesTheField: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => <Select {...args} ref={selectRef} />,
   play: async ({ canvasElement }) => {
     const field = within(canvasElement).getByRole("combobox");
@@ -719,6 +724,7 @@ export const RefReachesTheField: Story = {
 
 /** Given a `name`, the chosen value is submitted with the form, and follows each choice. */
 export const SubmitsWithAForm: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <form aria-label="Batch">
       <Select {...args} name="dye" />
@@ -736,6 +742,7 @@ export const SubmitsWithAForm: Story = {
 
 /** A disabled field submits nothing, as a disabled native field doesn't. */
 export const DisabledSubmitsNothing: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { disabled: true },
   render: (args) => (
     <form aria-label="Batch">
@@ -755,6 +762,7 @@ const onBatchSubmit = fn();
  * the field's error and focuses the field; once a dye is chosen the form submits.
  */
 export const RequiredStopsTheSubmit: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { required: true, defaultValue: undefined },
   beforeEach: () => {
     onBatchSubmit.mockClear();
@@ -796,6 +804,7 @@ export const RequiredStopsTheSubmit: Story = {
  * reports that change through `onValueChange`, so whatever follows the field follows.
  */
 export const FormResetRestoresTheDefault: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <form aria-label="Batch">
       <Select {...args} name="dye" />
@@ -842,6 +851,7 @@ function contrast(one: string, two: string) {
  * takes an inset ring at 3:1 against the list (1.4.11, 2.4.7), and only it does.
  */
 export const ActiveOptionIsRinged: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox");
@@ -868,6 +878,7 @@ export const ActiveOptionIsRinged: Story = {
  * still closes the list; a press inside it doesn't.
  */
 export const PressingOutsideCloses: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
       <Select {...args} />
@@ -892,6 +903,7 @@ export const PressingOutsideCloses: Story = {
 
 /** Every option is at least 24px tall at the smallest step, at any density (2.5.8). */
 export const OptionsAreAtLeast24Pixels: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { size: "xs" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -916,6 +928,7 @@ const MANY_PATTERNS: SelectOption[] = Array.from(
 
 /** Tab chooses the active option, then moves on, as the select-only combobox pattern does. */
 export const TabChoosesAndMovesOn: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "grid", gap: "0.5rem" }}>
       <Select {...args} />
@@ -938,6 +951,7 @@ export const TabChoosesAndMovesOn: Story = {
 
 /** Alt+Down opens the list; Alt+Up chooses the active option and closes it. */
 export const AltArrowsOpenAndChoose: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox", { name: "Dye" });
@@ -954,6 +968,7 @@ export const AltArrowsOpenAndChoose: Story = {
 
 /** Page Down and Page Up jump ten options at a time, stopping at the ends. */
 export const PageKeysJumpTen: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { options: MANY_PATTERNS, defaultValue: "pattern-1" },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -971,6 +986,7 @@ export const PageKeysJumpTen: Story = {
 
 /** The list's open state can be controlled, and every open and close is reported. */
 export const OpenCanBeControlled: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (
@@ -1005,6 +1021,7 @@ export const OpenCanBeControlled: Story = {
 
 /** A reset back to nothing chosen reports `""`, so a controlled owner follows. */
 export const ResetToNothingReports: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { defaultValue: undefined, placeholder: "Choose a dye…" },
   render: (args) => (
     <form aria-label="Batch">
@@ -1025,6 +1042,7 @@ export const ResetToNothingReports: Story = {
 
 /** A disabled field with no label still dims, through the forms layer, so it reads as off. */
 export const DisabledWithoutALabelDims: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { label: undefined, "aria-label": "Dye", disabled: true },
   play: async ({ canvasElement }) => {
     const field = within(canvasElement).getByRole("combobox", { name: "Dye" });
@@ -1034,6 +1052,7 @@ export const DisabledWithoutALabelDims: Story = {
 
 /** `error={true}` marks the field invalid with no empty message to point at. */
 export const ErrorWithoutAMessage: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { error: true },
   play: async ({ canvasElement }) => {
     const field = within(canvasElement).getByRole("combobox", { name: "Dye" });
@@ -1046,6 +1065,7 @@ export const ErrorWithoutAMessage: Story = {
 
 /** `textValue` is what typing matches when an option's label holds more than text. */
 export const TypingMatchesTextValue: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     defaultValue: undefined,
     options: [
@@ -1079,6 +1099,7 @@ export const TypingMatchesTextValue: Story = {
  * the list's right edge meets the field's.
  */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   /* Clear of the window's edge, so the list's alignment shows rather than the 8px clamp. */
   render: (args) => (

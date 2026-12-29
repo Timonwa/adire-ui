@@ -282,15 +282,9 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Tab reaches each step in order; Enter presses the one with focus. */
 export const KeyboardNavigates: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -311,6 +305,7 @@ export const KeyboardNavigates: Story = {
  * dropping it to the page.
  */
 export const FocusStaysOnTheLastPage: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <CursorList />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -333,6 +328,7 @@ export const FocusStaysOnTheLastPage: Story = {
  * center, which meets the spacing exception for a control under 24px.
  */
 export const StepsAreSpacedForPointers: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { variant: "edges", summary: undefined, size: "xs" },
   play: async ({ canvasElement }) => {
     const items = Array.from(
@@ -352,6 +348,7 @@ export const StepsAreSpacedForPointers: Story = {
 
 /** A turned-off control stays focusable, says it's unavailable and asks for no page. */
 export const DisabledGoesNowhere: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { disabled: true, hasNextPage: true, hasPreviousPage: true },
   play: async ({ args, canvasElement }) => {
     const next = within(canvasElement).getByRole("button", {
@@ -365,6 +362,7 @@ export const DisabledGoesNowhere: Story = {
 
 /** In right-to-left Previous sits at the right with its chevron flipped to point right. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

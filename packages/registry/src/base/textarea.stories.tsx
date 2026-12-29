@@ -216,15 +216,9 @@ export const Resize: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Reachable by Tab, and typing lands in it, with no focus trap and no lost keystrokes. */
 export const KeyboardReaches: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -240,6 +234,7 @@ export const KeyboardReaches: Story = {
  * (a template, a reset) is counted too.
  */
 export const CountFollowsAControlledValue: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { showCount: true, maxLength: 40 },
   render: function Render(args) {
     const [notes, setNotes] = useState("");
@@ -269,6 +264,7 @@ const textareaRef = createRef<HTMLTextAreaElement>();
 
 /** A ref reaches the textarea, and the textarea's own ref still grows it. */
 export const RefReachesTheTextarea: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { autoGrow: true, rows: 2 },
   render: (args) => <Textarea {...args} ref={textareaRef} />,
   play: async ({ canvasElement }) => {
@@ -282,6 +278,7 @@ export const RefReachesTheTextarea: Story = {
 
 /** `resize` sets the handle's direction, and `autoGrow` turns the handle off whatever `resize` says. */
 export const ResizeFollowsTheProp: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem", maxWidth: "24rem" }}>
       <Textarea {...args} label="Fixed" resize="none" />
@@ -301,6 +298,7 @@ export const ResizeFollowsTheProp: Story = {
 
 /** In right to left the label and description start at the right and the count sits at the left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { description: "One line per change.", showCount: true, maxLength: 80 },
   play: async ({ canvasElement }) => {

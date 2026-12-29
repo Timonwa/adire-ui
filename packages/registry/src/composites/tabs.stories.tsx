@@ -361,15 +361,9 @@ export const Lazy: Story = {
   args: { lazy: true },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Every panel stays mounted, so `aria-controls` resolves and typing survives a switch. */
 export const PanelsStayMounted: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const tab = canvas.getByRole("tab", { name: "Overview" });
@@ -386,6 +380,7 @@ export const PanelsStayMounted: Story = {
 
 /** One tab stop for the list; arrows move within it and wrap at the ends. */
 export const KeyboardNavigation: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const [first, second, third] = canvas.getAllByRole("tab");
@@ -406,6 +401,7 @@ export const KeyboardNavigation: Story = {
 
 /** A tablist may only own tabs, so the actions sit beside it, not inside it. */
 export const ActionsSitOutsideTheTablist: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { actions: ACTIONS },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -419,6 +415,7 @@ export const ActionsSitOutsideTheTablist: Story = {
 
 /** Arrows wrap within the tabs and never land on an action; Tab reaches it next. */
 export const ArrowsSkipTheActions: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { actions: ACTIONS },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -443,6 +440,7 @@ export const ArrowsSkipTheActions: Story = {
 
 /** The badge joins the tab's name with a space, so a screen reader says "Activity 3". */
 export const BadgeIsReadWithTheName: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { items: BADGED_ITEMS },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -458,6 +456,7 @@ export const BadgeIsReadWithTheName: Story = {
 
 /** A `value` that matches no tab still leaves one Tab stop, on the first enabled tab, so the list can be reached. */
 export const TabStopFallsBackToTheFirst: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { value: "missing", onValueChange: fn() },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -472,6 +471,7 @@ export const TabStopFallsBackToTheFirst: Story = {
 
 /** A value with a space still makes valid ids, so each tab and its panel stay linked. */
 export const IdsSurviveSpaces: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     items: [
       {
@@ -494,6 +494,7 @@ export const IdsSurviveSpaces: Story = {
 
 /** A lazy panel's content renders on its first visit and stays after; one never visited isn't rendered. */
 export const LazyPanelsRenderOnFirstVisit: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { lazy: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -517,6 +518,7 @@ export const LazyPanelsRenderOnFirstVisit: Story = {
 
 /** In right-to-left the first tab sits at the right, and ArrowLeft moves on to the next. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

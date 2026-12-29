@@ -1,45 +1,40 @@
 ---
 title: "Customize with overrides.css"
-description: "Change Adire UI's components across your app from one stylesheet of your own, by slot or by token, without editing Adire UI's files or your theme."
+description: "Change how a component looks everywhere it appears, or in one area of a page, from a stylesheet of your own that no update touches."
 ---
 
-`overrides.css` is a stylesheet your app owns, imported after Adire UI's. Put a rule there to change a component everywhere it appears, or to change a token for one component or one area of a page. Adire UI never installs or edits it, so no install or update can undo your changes.
+`overrides.css` is a stylesheet you create for the changes a theme can't make: a line under every card's header, tighter spacing in one sidebar. Adire UI never writes to it, so an update can't undo your changes.
 
-To change a value for your whole app in every mode, such as a color role, edit your theme file instead. [How theming works](/docs/theming) covers which file holds what.
+To change a color, corner or size for your whole app, edit your [theme file](/docs/theming) instead.
 
-## Add overrides.css
+## Create the file
 
-Create `overrides.css` beside your app's main stylesheet, the one that imports Tailwind CSS, and import it on the line after Adire UI's:
+1. Create `overrides.css` beside the stylesheet that imports Tailwind CSS.
+2. Import it after Adire UI's stylesheet:
 
-```css title="globals.css"
-@import "tailwindcss";
-@import "./adire-ui/index.css";
-@import "./overrides.css";
-```
-
-`adire-ui init` added the first two lines. Keep the order: Tailwind CSS first, then Adire UI, then your overrides. Your stylesheet may have another name, such as `src/index.css`; [adire-ui.json](/docs/cli/adire-ui-json) names it as `stylesheet`.
+   ```css title="globals.css"
+   @import "tailwindcss";
+   @import "./adire-ui/index.css";
+   @import "./overrides.css";
+   ```
 
 ## Change a component everywhere
 
-Every component names its root and its parts with a `data-slot` attribute. The root takes the component's name in kebab case, such as `card`, and each part takes `<component>-<part>`, such as `card-header`. Target a slot to change that part in every instance:
+Each component and each of its parts has a name in a `data-slot` attribute, such as `card` and `card-header`. Select it to style every instance:
 
 ```css title="overrides.css"
 [data-slot="card-header"] {
   border-bottom: 1px solid var(--border);
 }
-
-[data-slot="button"] {
-  letter-spacing: 0.01em;
-}
 ```
 
-Each component page lists its slots under **Slots**, such as [Card's slots](/docs/composites/card#slots) and [Button's slots](/docs/base/button#slots). [Style a component's parts](/docs/guides/style-parts) covers slots in more detail.
+Each component's page lists its names under **Slots**, such as [Card's](/docs/composites/card#slots). [Style a component's parts](/docs/guides/style-parts) covers finding and combining them.
 
-Use your theme's roles in these rules, such as `var(--border)` and `var(--accent)`, rather than fixed colors. A role changes with the mode, so the rule stays right in dark mode and increased contrast.
+Use your theme's variables for colors, such as `var(--border)`, and the rule stays right in dark mode and high contrast.
 
-## Change a token for one component
+## Change a variable for one component
 
-A component reads its colors and sizes from tokens, and a token set on an element applies to everything inside it. Set a token on a slot to change it for that component only:
+A variable set on an element applies to everything inside it. Set one on a component's slot to change only that component:
 
 ```css title="overrides.css"
 [data-slot="card"] {
@@ -51,21 +46,19 @@ A component reads its colors and sizes from tokens, and a token set on an elemen
 }
 ```
 
-The first rule gives every card a different surface. The second makes every button smaller: Adire UI's components size their padding, gaps and heights from `--density`. Each component page lists the tokens it reads under **Tokens**, such as [Button's tokens](/docs/base/button#tokens).
+The first rule gives every card a solid surface. The second makes every button smaller, because `--density` sets the padding, gaps and height inside a component.
 
-A token set in a component's slot reaches only what reads it inside that component. Values your theme calculates on `:root`, such as the radius steps from `--radius`, don't follow a change made on a slot. Change those in your theme file.
+Each component's page lists the variables it reads under **Tokens**, such as [Button's](/docs/base/button#tokens).
 
-## Change a token for one area
+## Change a variable for one area
 
-Set a token on a class of your own, and every Adire UI component inside an element with that class takes the new value. This class tightens the spacing:
+Set the variable on a class of your own, and every Adire UI component inside follows:
 
 ```css title="overrides.css"
 .dense {
   --density: 0.2rem;
 }
 ```
-
-Put the class on the element that wraps the area, such as a sidebar:
 
 ```tsx
 <aside className="dense">
@@ -74,44 +67,39 @@ Put the class on the element that wraps the area, such as a sidebar:
 </aside>
 ```
 
-The class tightens only Adire UI's components. Your own elements in the area keep their spacing: a `<div className="p-4">` inside the sidebar still has its full padding, because Tailwind CSS's spacing classes, such as `p-4` and `gap-2`, don't read `--density`.
+Only Adire UI's components tighten. Your own elements in the sidebar keep Tailwind CSS's spacing.
 
-## Change one use of a component
+## Change one instance
 
-The other ways on this page change many components at once: a component everywhere, through its slot or a token, or every component in an area. To change one component in one place only, such as one button on one page, pass Tailwind CSS classes to that component's `className`. Adire UI applies your classes after its own, so where both set the same thing, such as the padding, yours win:
+For one button on one page, you don't need this file. Pass classes to the component, and they win over its own:
 
 ```tsx
 <Button className="px-8">Start dyeing</Button>
 ```
 
-To change a token for that one use, set it in `className` with Tailwind CSS's arbitrary property syntax, `[--<token>:<value>]`:
+You can set a variable the same way:
 
 ```tsx
 <Button className="[--density:0.2rem]">Save the pattern</Button>
 ```
 
-## Know what wins
+## When a change doesn't apply
 
-Rules in `overrides.css` sit outside any cascade layer. Adire UI's base styles sit in `@layer base`, and Tailwind CSS's utilities, which components style with, sit in `@layer utilities`. A rule outside every layer beats a rule in any layer, so:
+- **A `className` loses to `overrides.css`.** Rules in `overrides.css` sit outside Tailwind CSS's layers, so they win over every class. To let one instance win, make its class important with `!` at the end, such as `className="tracking-normal!"`.
+- **A color changes in light mode and not in dark.** Setting a color role such as `--muted` on `:root` here doesn't reach dark mode for a reader whose device is dark. Change the role in your theme file, once for each mode.
+- **A seed changes nothing.** `--radius`, `--type-ratio` and the shadow seeds are worked out once, on `:root`. Setting one on a slot or a class is too late. Set the value that depends on it, such as `--radius-md`, or change the seed in your theme file. `--density` is the exception and works anywhere.
 
-- A rule in `overrides.css` beats Adire UI's base styles and a component's own classes.
-- It also beats a `className` you pass, when both set the same property. To let one instance win, add Tailwind CSS's important modifier to that class, such as `className="tracking-normal!"`.
+## Check your colors
 
-The same goes for any other unlayered rule in your stylesheet. An app starter's `body { font-family: … }` or `:root { --background: … }` beats Adire UI's base styles too; remove what you don't want.
-
-## Check your overrides
-
-`npx adire-ui check` reads your stylesheet and the files it imports, `overrides.css` included. It lays them on top of each theme in the order your app loads them. A color role you change for the whole page there is measured against WCAG AA with the rest of the theme:
+`npx adire-ui check` reads `overrides.css` along with each theme, so it reports a color you set on `:root` here that's hard to read:
 
 ```bash
-npx adire-ui check
+npx adire-ui check contrast
 ```
 
-[check](/docs/cli/check) covers its output.
+It can't see a color you set on a slot or a class. Check those yourself in light mode, dark mode and high contrast.
 
 ## Next steps
 
-- [Style a component's parts](/docs/guides/style-parts): find a component's slots and style them.
-- [Token reference](/docs/theming/tokens): every token you can set, by group.
-- [Make your own theme](/docs/theming/make-your-own): change roles and seeds for the whole app in your theme file.
-- [Use your own fonts](/docs/theming/fonts): load fonts and set the font variables in `overrides.css`.
+- [Style a component's parts](/docs/guides/style-parts): find a part's name and style it by state.
+- [Token reference](/docs/theming/tokens): the variables you can set.

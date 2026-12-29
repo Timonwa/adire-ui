@@ -263,15 +263,9 @@ export const OpenAtFirst: Story = {
   args: { defaultOpen: true },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Focus shows it at once: a reader who tabbed here has already asked for it. */
 export const FocusShowsItImmediately: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     canvas.getByRole("button", { name: "Pending" }).focus();
@@ -284,6 +278,7 @@ export const FocusShowsItImmediately: Story = {
 
 /** It describes the control, so a screen reader reads the name and then the tip. */
 export const DescribesTheControl: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: "Pending" });
@@ -301,6 +296,7 @@ export const DescribesTheControl: Story = {
  * can be cleared. WCAG 1.4.13 requires this of any hover-triggered content.
  */
 export const KeyboardEscapeDismisses: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: "Pending" });
@@ -318,6 +314,7 @@ export const KeyboardEscapeDismisses: Story = {
  * can hover the text to read it. WCAG 1.4.13 asks for hoverable content.
  */
 export const HoveringTheTipKeepsItOpen: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { delay: 0 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -338,6 +335,7 @@ export const HoveringTheTipKeepsItOpen: Story = {
  * nameless, and a described control reads its description in browse mode (4.1.2).
  */
 export const WiredWhileShut: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "flex", gap: "1rem" }}>
       <Tooltip {...args} />
@@ -375,6 +373,7 @@ export const WiredWhileShut: Story = {
  * calls `preventDefault()`, so a trigger can keep a wrapping Popover or Menu shut.
  */
 export const ChildCanStopTheClick: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onClick: fn() },
   render: (args) => (
     <div style={{ display: "flex", gap: "1rem" }}>
@@ -401,6 +400,7 @@ export const ChildCanStopTheClick: Story = {
 
 /** Forced colors drop the tip's fill, so a border keeps its edge there. */
 export const KeepsItsEdgeInForcedColors: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     canvas.getByRole("button", { name: "Pending" }).focus();
@@ -414,6 +414,7 @@ export const KeepsItsEdgeInForcedColors: Story = {
 
 /** A disabled tip never shows, even on focus; an enabled one does. */
 export const DisabledNeverShows: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { disabled: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -425,6 +426,7 @@ export const DisabledNeverShows: Story = {
 
 /** A tap focuses the control but shows no tip, since touch has no hover to end it. */
 export const TouchShowsNoTip: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const button = canvas.getByRole("button", { name: "Pending" });
@@ -450,6 +452,7 @@ export const TouchShowsNoTip: Story = {
 
 /** `onOpenChange` reports the tip opening on focus and closing on blur. */
 export const ReportsOpenAndClose: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onOpenChange: fn() },
   play: async ({ args, canvasElement }) => {
     const button = within(canvasElement).getByRole("button", {
@@ -467,6 +470,7 @@ export const ReportsOpenAndClose: Story = {
  * opens to the trigger's left.
  */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   render: (args) => (
     <div style={{ display: "flex", gap: "8rem", padding: "0 20rem" }}>

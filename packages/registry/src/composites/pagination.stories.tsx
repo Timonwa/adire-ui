@@ -246,11 +246,6 @@ export const WithoutSummary: Story = {
   },
 };
 
-/* ── Shapes ───────────────────────────────────────────────────────────────────
-   Everything above is the default worded shape. The stories below are the other
-   shapes, kept together: reading the file should not change shape every few stories.
-   ─────────────────────────────────────────────────────────────────────────── */
-
 /** Every shape together, at one width, so the choice is a comparison. */
 export const Shapes: Story = {
   render: (args) => (
@@ -347,18 +342,12 @@ export const Disabled: Story = {
   args: { variant: "numbers", disabled: true },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * Every page control is reachable by Tab in reading order, and fires on Enter. A dead
  * edge keeps its tab stop, says it is unavailable, and does nothing when pressed.
  */
 export const KeyboardNavigates: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { page: 1, onPageChange: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -381,6 +370,7 @@ export const KeyboardNavigates: Story = {
  * dropping it to the page.
  */
 export const FocusStaysOnTheLastPage: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onPageChange: fn() },
   render: function Render(args) {
     const [page, setPage] = useState(19);
@@ -414,6 +404,7 @@ export const FocusStaysOnTheLastPage: Story = {
  * every mode; forced colors drops the fill, so it takes the system selection there.
  */
 export const CurrentPageStandsApart: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { variant: "numbers", page: 3, pageCount: 5 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -446,6 +437,7 @@ export const CurrentPageStandsApart: Story = {
  * center, which meets the spacing exception for a control under 24px.
  */
 export const PagesAreSpacedForPointers: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { variant: "numbers", page: 3, pageCount: 5, size: "xs" },
   play: async ({ canvasElement }) => {
     const items = Array.from(
@@ -465,6 +457,7 @@ export const PagesAreSpacedForPointers: Story = {
 
 /** With no pages, nothing renders, rather than "Page 1 of 0". */
 export const NoPagesRendersNothing: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { pageCount: 0, page: 1 },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole("navigation")).toBeNull();
@@ -474,6 +467,7 @@ export const NoPagesRendersNothing: Story = {
 
 /** A turned-off control stays focusable, says it's unavailable and reports no page. */
 export const DisabledGoesNowhere: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { variant: "numbers", page: 3, pageCount: 5, disabled: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -487,6 +481,7 @@ export const DisabledGoesNowhere: Story = {
 
 /** In right-to-left Previous sits at the right with its chevron flipped to point right. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

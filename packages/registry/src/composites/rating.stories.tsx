@@ -110,15 +110,9 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Each star is a radio named by its count in a group named by the label, and a click chooses it. */
 export const ClickingAStarRates: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -136,6 +130,7 @@ export const ClickingAStarRates: Story = {
 
 /** The arrow keys move the rating, as with any radios: Down to the next star, Up to the one before. */
 export const ArrowsMoveTheRating: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -151,6 +146,7 @@ export const ArrowsMoveTheRating: Story = {
 
 /** With `clearable`, choosing the chosen star clears the rating; without it, nothing changes. */
 export const ChoosingAgainClears: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
       <Rating {...args} label="Clearable" clearable />
@@ -173,6 +169,7 @@ export const ChoosingAgainClears: Story = {
 
 /** Read-only, the stars are one picture named by the value, with no radios to change. */
 export const ReadOnlyIsAPicture: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { label: "Average rating", readOnly: true, defaultValue: 4.5 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -185,6 +182,7 @@ export const ReadOnlyIsAPicture: Story = {
 
 /** The chosen rating submits under `name` from its radio. */
 export const SubmitsTheRating: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState("");
     return (
@@ -213,6 +211,7 @@ export const SubmitsTheRating: Story = {
 
 /** In right to left the first star sits rightmost, and a half star fills from the right. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { readOnly: true, defaultValue: 0.5 },
   play: async ({ canvasElement }) => {

@@ -106,15 +106,9 @@ export const WithADisabledOption: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Ticking reports the full list in the options' order, whatever order the reader ticked in. */
 export const ReportsTheListInOrder: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { defaultValue: [] },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -134,6 +128,7 @@ export const ReportsTheListInOrder: Story = {
 
 /** Select-all ticks every changeable box, shows mixed while some are ticked, and leaves a disabled one alone. */
 export const SelectAllTicksTheRest: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     selectAllLabel: "All dyes",
     defaultValue: ["indigo"],
@@ -163,6 +158,7 @@ export const SelectAllTicksTheRest: Story = {
 
 /** Every ticked box submits its value under the group's `name`. */
 export const SubmitsEveryTickedValue: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState<string[]>([]);
     return (
@@ -194,6 +190,7 @@ export const SubmitsEveryTickedValue: Story = {
 
 /** In right to left each box sits at the right of its label. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     const box = within(canvasElement).getByRole("checkbox", { name: "Indigo" });

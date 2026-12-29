@@ -208,13 +208,6 @@ export const StandsInForContent: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /* Records every change under `root` from now on. A region whose text changed after it
    was inserted got its words late, as screen readers need; one inserted already full
    shows no change inside it. */
@@ -240,6 +233,7 @@ function watchChanges(root: Element) {
  * commit later, so screen readers announce it; the spinner is not part of it.
  */
 export const AnnouncedAfterTheDelay: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { delay: 300, label: "Loading palettes…" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -258,6 +252,7 @@ export const AnnouncedAfterTheDelay: Story = {
  * wait that ends a moment later doesn't flash it; without `minDuration` the content shows at once.
  */
 export const HoldsForTheMinimum: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [loading, setLoading] = useState(true);
     return (
@@ -295,6 +290,7 @@ export const HoldsForTheMinimum: Story = {
 
 /** In right-to-left the panel's actions run from the right: the first sits right of the second. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: {
     delay: 0,

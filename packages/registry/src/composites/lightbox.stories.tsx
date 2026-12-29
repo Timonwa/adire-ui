@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef, useState } from "react";
-import { expect, spyOn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import { Lightbox, type LightboxPhoto } from "@/ui/composites/lightbox";
 import { PhotoGrid } from "@/ui/composites/photo-grid";
 
@@ -45,7 +45,7 @@ const meta = {
     zoom: true,
     counter: true,
     open: false,
-    onOpenChange: () => {},
+    onOpenChange: fn(),
   },
   argTypes: {
     photos: { control: false, description: "The photos to step through" },
@@ -231,15 +231,9 @@ export const CustomWording: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Opening reports the index it opened on, so the caller stays the source of truth. */
 export const OpensOnThePhotoThatWasClicked: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -260,6 +254,7 @@ export const OpensOnThePhotoThatWasClicked: Story = {
 
 /** Arrow keys move through the set, in reading order. */
 export const KeyboardMovesThroughTheSet: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Indigo cloth" }));
@@ -281,6 +276,7 @@ export const KeyboardMovesThroughTheSet: Story = {
 
 /** Download saves through a plain link, so the component itself fetches nothing. */
 export const DownloadFetchesNothing: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     download: true,
     photos: PHOTOS.map((photo) => ({
@@ -320,6 +316,7 @@ export const DownloadFetchesNothing: Story = {
 
 /** `ref` reaches the viewer's root while it's open, with `className` on it, and clears on close. */
 export const RefReachesTheRoot: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [index, setIndex] = useState<number>();
     return (
@@ -363,6 +360,7 @@ export const RefReachesTheRoot: Story = {
 
 /** In right-to-left ArrowLeft goes to the next photo, and Next sits on the left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

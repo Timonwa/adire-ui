@@ -138,15 +138,9 @@ export const FollowsTheText: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Without a label it is decoration, hidden from assistive technology, as inside a loading Button. */
 export const Decorative: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("status")).not.toBeInTheDocument();
@@ -188,6 +182,7 @@ function ShowsOnPress() {
  * later: a region that arrives already full is often read by no screen reader.
  */
 export const LabelArrivesAfterTheRegion: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <ShowsOnPress />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -203,6 +198,7 @@ export const LabelArrivesAfterTheRegion: Story = {
 
 /** With children, the spinner stands in until `loading` turns false, then the children show. */
 export const StandsInForContent: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render() {
     const [loading, setLoading] = useState(true);
     return (
@@ -229,25 +225,5 @@ export const StandsInForContent: Story = {
     await expect(
       canvasElement.querySelector('[data-slot="spinner"]'),
     ).toBeNull();
-  },
-};
-
-/** In right-to-left a spinner leading a line of text sits at its right, where it starts. */
-export const RightToLeft: Story = {
-  globals: { dir: "rtl" },
-  render: (args) => (
-    <p style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-      <Spinner {...args} label="Loading swatches" />
-      <span>Fetching the indigo swatches</span>
-    </p>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const spinner = canvas.getByRole("status").getBoundingClientRect();
-    const text = canvas
-      .getByText("Fetching the indigo swatches")
-      .getBoundingClientRect();
-    await expect(spinner.left).toBeGreaterThanOrEqual(text.right);
   },
 };

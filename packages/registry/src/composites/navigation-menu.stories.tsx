@@ -62,15 +62,9 @@ type Story = StoryObj<typeof meta>;
 /** A site header: links of their own, and groups whose buttons show a panel of links. */
 export const Default: Story = {};
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** A group's button shows its panel, Tab moves into the links, and Escape closes and returns. */
 export const ButtonOpensThePanel: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -92,6 +86,7 @@ export const ButtonOpensThePanel: Story = {
 
 /** One panel at a time: opening another group closes the first, and pressing the open one again closes it. */
 export const OnePanelAtATime: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const cloth = canvas.getByRole("button", { name: "Cloth" });
@@ -108,6 +103,7 @@ export const OnePanelAtATime: Story = {
 
 /** Focus leaving the nav closes the open panel. */
 export const LeavingClosesThePanel: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <>
       <NavigationMenu {...args} />
@@ -127,6 +123,7 @@ export const LeavingClosesThePanel: Story = {
 
 /** The current page's link carries `aria-current="page"`, and no other does. */
 export const MarksTheCurrentPage: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { currentHref: "#journal" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -142,6 +139,7 @@ export const MarksTheCurrentPage: Story = {
 
 /** In right to left the first item sits rightmost, and a panel opens from its button's right edge. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

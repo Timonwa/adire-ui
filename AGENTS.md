@@ -125,10 +125,10 @@ These are Adire UI's naming decisions.
 ## Stories and tests
 
 - Stories are CSF3 with `satisfies Meta<…>`, `component` and `argTypes`, titled `Base/<Group>/<Name>` or `Composites/<Group>/<Name>`. The groups are Disclosure, Display, Feedback, Forms, Navigation and Overlay.
-- The first story is `Default`, and every story has a doc comment. Variation stories sit above the `Accessibility` divider and `play`-only behavior stories below it. Use the `scales.ts` ladders (`SIZES`, `TONES`, `RADIUS_STEPS`) rather than writing steps out. `packages/registry/tests/stories.test.ts` checks these rules.
+- The first story is `Default`, and every story has a doc comment. Variation stories come next, then the behavior stories, which only test something with a `play` function: each carries `tags: ["behavior", "!autodocs"]`, which keeps it out of the docs page and, until its tag is picked in the filter, out of the sidebar. It still runs as a test. Use the `scales.ts` ladders (`SIZES`, `TONES`, `RADIUS_STEPS`) rather than writing steps out. `packages/registry/tests/stories.test.ts` checks these rules.
 - A component's story and its `-story` registry item ship in the same change.
 - Every story runs in every pass in `apps/storybook/.storybook/passes.ts`: light, dark, increased contrast in light and dark, right-to-left, forced colors, the Compact style, WebKit and Firefox. Axe checks WCAG 2.2 AA in each, and a canary story fails on purpose first, so a setup where Axe stops running can't pass. An assertion that can't hold in one pass by design checks what holds there instead, with a comment.
-- Every story file ends with a `RightToLeft` story below the divider that asserts what mirrors, from element positions and keys; `stories.test.ts` checks it.
+- Where something in a component mirrors, its story file ends with a `RightToLeft` story that asserts what does, from element positions and keys. `stories.test.ts` checks it, and lists the components with nothing that mirrors.
 - Every story file has a screen-reader test in `apps/storybook/tests/screen-reader/`: what Guidepup's virtual screen reader says for its stories as they first render. It reads attributes, so state that changes later through a DOM property stays with the play tests.
 - Back each behavior test with a negative check, so a broken component can't pass.
 - `packages/registry/tests/registry.test.ts` checks that the manifest matches the tree and that `r/` is current. It also fails on a missing or extra dependency, and on an `index.css` import that doesn't install beside it.

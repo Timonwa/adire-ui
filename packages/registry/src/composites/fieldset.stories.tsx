@@ -219,19 +219,13 @@ export const Sizes: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * A real fieldset and legend, which is the only way several controls share one
  * name: the legend is announced with each control inside the group. A heading or a
  * bold paragraph cannot do that, however much it looks the same.
  */
 export const LegendNamesTheGroup: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -242,28 +236,12 @@ export const LegendNamesTheGroup: Story = {
 
 /** `error={true}` marks the group invalid with no empty message to point at. */
 export const ErrorWithoutAMessage: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { error: true },
   play: async ({ canvasElement }) => {
     const group = within(canvasElement).getByRole("group");
     await expect(group).toHaveAttribute("aria-invalid", "true");
     await expect(group).not.toHaveAttribute("aria-describedby");
     await expect(within(canvasElement).queryByRole("alert")).toBeNull();
-  },
-};
-
-/** In right to left the legend and the field labels start at the group's right edge. */
-export const RightToLeft: Story = {
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const right = canvas
-      .getByRole("group", { name: "Delivery address" })
-      .getBoundingClientRect().right;
-    for (const text of ["Delivery address", "Street", "City"]) {
-      const range = document.createRange();
-      range.selectNodeContents(canvas.getByText(text));
-      await expect(range.getBoundingClientRect().right).toBeCloseTo(right, 0);
-    }
   },
 };

@@ -192,19 +192,13 @@ export const OtherLocale: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * A meter, not a progress bar: progress measures a task moving to completion, a
  * meter a level within a range. The value read out is the formatted line, not a
  * percentage, so it matches what is on screen.
  */
 export const AnnouncedAsAMeter: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const meter = canvas.getByRole("meter", { name: "Gallery storage" });
@@ -216,6 +210,7 @@ export const AnnouncedAsAMeter: Story = {
 
 /** The numbers are always on screen, so the tone is never the only warning. */
 export const NotToneAlone: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("4.2 GB of 10 GB")).toBeVisible();
@@ -227,6 +222,7 @@ export const NotToneAlone: Story = {
  * on screen rather than copying a string into its own name.
  */
 export const NamedByARichLabel: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     label: (
       <>
@@ -247,6 +243,7 @@ export const NamedByARichLabel: Story = {
  * the real figure is read out and the overage is its description.
  */
 export const OverTheLimitStaysInRange: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { value: 11.5 },
   play: async ({ canvasElement }) => {
     const meter = within(canvasElement).getByRole("meter", {
@@ -299,6 +296,7 @@ const FILLS = [
  * translate them; the bar's value and its description read the same words.
  */
 export const LabelsCanBeTranslated: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     label: "Stockage de la galerie",
     value: 11.5,
@@ -321,6 +319,7 @@ export const LabelsCanBeTranslated: Story = {
  * yellow can't.
  */
 export const FillStandsOutFromTheTrack: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem", maxWidth: "26rem" }}>
       {FILLS.map((fill) => (
@@ -352,6 +351,7 @@ export const FillStandsOutFromTheTrack: Story = {
  * track keeps a border; outside it, the fill still differs from the track.
  */
 export const FillShowsInForcedColors: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const track = within(canvasElement).getByRole("meter");
     const fill = getComputedStyle(
@@ -374,6 +374,7 @@ export const FillShowsInForcedColors: Story = {
 
 /** Sections add up to the amount used, and each is named with its amount in words, not by color alone. */
 export const SectionsSumAndAreNamed: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     sections: [
       { label: "Photos", value: 4 },
@@ -405,6 +406,7 @@ export const SectionsSumAndAreNamed: Story = {
 
 /** The default formatter writes numbers in `locale`, unlike the fixed default. */
 export const LocaleReachesTheNumbers: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     formatValue: undefined,
     value: 1234,
@@ -421,6 +423,7 @@ export const LocaleReachesTheNumbers: Story = {
 
 /** In right to left the fill grows from the right, so it meets the track's right edge. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

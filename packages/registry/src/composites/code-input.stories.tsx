@@ -108,15 +108,9 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "4821" },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Typing moves to the next box, drops letters in a numeric code, and the last box reports the whole code once. */
 export const TypingAdvancesAndCompletes: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const first = canvas.getByRole("textbox", { name: "Character 1 of 6" });
@@ -139,6 +133,7 @@ export const TypingAdvancesAndCompletes: Story = {
 
 /** Backspace in an empty box clears the one before and moves back to it. */
 export const BackspaceWalksBack: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { defaultValue: "482" },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -155,6 +150,7 @@ export const BackspaceWalksBack: Story = {
 
 /** A click on a later empty box lands on the first empty one, so the code has no gaps. */
 export const FocusGoesToTheFirstEmptyBox: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { defaultValue: "48" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -169,6 +165,7 @@ export const FocusGoesToTheFirstEmptyBox: Story = {
 
 /** A pasted code spreads across the boxes, dropping spaces and dashes. */
 export const PasteFillsEveryBox: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -184,6 +181,7 @@ export const PasteFillsEveryBox: Story = {
 
 /** The whole code submits under `name`. */
 export const SubmitsTheCode: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState("");
     return (
@@ -211,6 +209,7 @@ export const SubmitsTheCode: Story = {
 
 /** In right to left the label starts at the right, but the boxes still read left to right, as codes do. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

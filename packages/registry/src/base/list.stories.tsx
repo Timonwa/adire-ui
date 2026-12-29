@@ -215,18 +215,12 @@ export const Nested: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * A list styled `list-none` keeps `role="list"`, which Safari drops otherwise; one
  * with the browser's markers needs no role.
  */
 export const DrawnMarkersKeepTheListRole: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { marker: "dot" },
   render: (args) => (
     <>
@@ -250,6 +244,7 @@ export const DrawnMarkersKeepTheListRole: Story = {
  * there are items and how many, so a read-aloud marker would be noise.
  */
 export const MarkersAreNotAnnounced: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { icon: <CheckIcon /> },
   play: async ({ canvasElement }) => {
     const [first] = within(canvasElement).getAllByRole("listitem");
@@ -264,6 +259,7 @@ export const MarkersAreNotAnnounced: Story = {
  * text color there and the list still looks like a list.
  */
 export const DotsShowInForcedColors: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { marker: "dot" },
   play: async ({ canvasElement }) => {
     const dot = canvasElement.querySelector(
@@ -283,6 +279,7 @@ export const DotsShowInForcedColors: Story = {
 
 /** In right to left each marker sits at the right of its line, before the words. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { marker: "dot" },
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {

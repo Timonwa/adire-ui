@@ -218,15 +218,9 @@ export const Disabled: Story = {
   args: { disabled: true, onRemove: fn() },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** The remove control is its own button, so a tag is dismissible without a mouse. */
 export const KeyboardRemoves: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onRemove: fn(), children: "Design" },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -243,6 +237,7 @@ export const KeyboardRemoves: Story = {
  * button rather than falling to the page, and a keyboard user can clear a row in turn.
  */
 export const RemovingKeepsFocusNearby: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <FilterListDemo />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -262,6 +257,7 @@ export const RemovingKeepsFocusNearby: Story = {
  * just above or below the drawn button still removes the tag.
  */
 export const RemoveHitAreaIsAtLeast24Pixels: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onRemove: fn(), size: "xs" },
   /* Padded, so every point around the button is on screen for elementFromPoint. */
   render: (args) => (
@@ -287,6 +283,7 @@ export const RemoveHitAreaIsAtLeast24Pixels: Story = {
 
 /** Backspace or Delete on the remove button removes the tag, as they delete a chosen item in a text field. */
 export const BackspaceRemoves: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onRemove: fn() },
   play: async ({ args, canvasElement }) => {
     const remove = within(canvasElement).getByRole("button", {
@@ -304,6 +301,7 @@ export const BackspaceRemoves: Story = {
 
 /** A disabled tag's remove button is disabled and its text is plain, not a link. */
 export const DisabledTagDoesNothing: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { disabled: true, href: "/patterns/indigo", onRemove: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -317,6 +315,7 @@ export const DisabledTagDoesNothing: Story = {
 
 /** In right to left the remove button sits at the left end of the tag, after the words. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { onRemove: fn() },
   play: async ({ canvasElement }) => {

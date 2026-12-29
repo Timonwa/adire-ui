@@ -34,7 +34,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 it("reads the gallery as a named region, each photo by its alt text", async () => {
   const phrases = await readStory(<NamedGalleryRegion />);
   await expect(phrases[0]).toBe("region, Adire workshop");
-  await expect(phrases).toContain("image, Indigo vat, wide");
+  await expect(phrases).toContain("image, Indigo pot, wide");
   await expect(phrases).toContain("image, Dye trays");
 });
 

@@ -109,15 +109,9 @@ export const WithADisabledChip: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Without `multiple`, pressing a chip lifts the one before, and pressing it again lifts it. */
 export const PressingOneLiftsTheOther: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -138,6 +132,7 @@ export const PressingOneLiftsTheOther: Story = {
 
 /** With `multiple`, every pressed chip stays pressed, reported in the options' order. */
 export const MultipleReportsInOrder: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { multiple: true, defaultValue: [] },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -158,6 +153,7 @@ export const MultipleReportsInOrder: Story = {
 
 /** Each pressed chip submits its value under the group's `name`, and a lifted one doesn't. */
 export const SubmitsEveryPressedValue: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { multiple: true },
   render: function Render(args) {
     const [sent, setSent] = useState<string[]>([]);
@@ -193,6 +189,7 @@ export const SubmitsEveryPressedValue: Story = {
 
 /** The chips are reached with Tab and pressed with Space or Enter. */
 export const PressesFromTheKeyboard: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { defaultValue: [] },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -207,6 +204,7 @@ export const PressesFromTheKeyboard: Story = {
 
 /** In right to left the chips run from the right, so the first sits right of the second. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

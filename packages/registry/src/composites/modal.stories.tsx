@@ -38,7 +38,7 @@ const meta = {
     hideClose: false,
     closeOnBackdrop: true,
     open: false,
-    onOpenChange: () => {},
+    onOpenChange: fn(),
     children: null,
   },
   argTypes: {
@@ -178,7 +178,7 @@ const meta = {
 /* Long enough to scroll inside a modal of any height. */
 const LONG_NOTES = Array.from({ length: 24 }, (_, index) => (
   <p key={index}>
-    Batch {index + 1}: the cloth went into the indigo vat at dawn and came out a
+    Batch {index + 1}: the cloth went into the indigo pot at dawn and came out a
     shade darker than the last.
   </p>
 ));
@@ -382,7 +382,7 @@ export const Unpadded: Story = {
             className="block h-auto w-full"
           />
           <p className="bg-media-scrim p-4 text-on-media text-sm">
-            Indigo Wax — twelve swatches, dipped four times.
+            Indigo Wax: twelve swatches, dipped four times.
           </p>
         </Modal>
       </>
@@ -484,13 +484,6 @@ export const WithHeaderAndFooter: Story = {
   render: () => <SlottedModal />,
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * Focus starts where you mark it. `showModal()` focuses the first `autofocus` element, but
  * React sets that attribute at mount, so an element already in the tree when the panel
@@ -498,6 +491,7 @@ export const WithHeaderAndFooter: Story = {
  * Without it the platform focuses the first focusable thing inside, which is usually right.
  */
 export const FocusStartsWhereMarked: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (
@@ -527,6 +521,7 @@ export const FocusStartsWhereMarked: Story = {
 
 /** Named, so it is not announced as an anonymous "dialog". */
 export const NamedForAssistiveTech: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
@@ -542,6 +537,7 @@ export const NamedForAssistiveTech: Story = {
  * would fire.
  */
 export const ClosingSyncsStateAndReturnsFocus: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: "Open modal" });
@@ -556,6 +552,7 @@ export const ClosingSyncsStateAndReturnsFocus: Story = {
 
 /** The page behind is inert while it is open: the platform's doing, not ours. */
 export const PageBehindIsInert: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: "Open modal" });
@@ -568,6 +565,7 @@ export const PageBehindIsInert: Story = {
 
 /** The page behind stops scrolling while it is open, and scrolls again once it closes. */
 export const PageBehindHoldsStill: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const page = document.documentElement;
@@ -586,6 +584,7 @@ export const PageBehindHoldsStill: Story = {
  * the edge. The top layer lifts it out of the layout, not out of CSS inheritance.
  */
 export const IgnoresACenteredParent: Story = {
+  tags: ["behavior", "!autodocs"],
   decorators: [
     (Story) => (
       <div className="text-center">
@@ -606,6 +605,7 @@ export const IgnoresACenteredParent: Story = {
  * with it, so the page behind never stays inert. Shown again, it opens again.
  */
 export const HiddenWhileOpenFreesThePage: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [isShown, setIsShown] = useState(true);
     const [open, setOpen] = useState(false);
@@ -650,6 +650,7 @@ const onOpenChangeSpy = fn();
  * the app already knows, and a second close would run its close logic twice.
  */
 export const ClosingFromTheAppIsNotReportedBack: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (
@@ -677,6 +678,7 @@ export const ClosingFromTheAppIsNotReportedBack: Story = {
  * must not throw the panel away.
  */
 export const SelectingTextKeepsItOpen: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
@@ -698,6 +700,7 @@ export const SelectingTextKeepsItOpen: Story = {
  * since content past the fold is otherwise out of reach without a pointer.
  */
 export const BodyIsANamedScrollableRegion: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <SlottedModal />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -715,6 +718,7 @@ export const BodyIsANamedScrollableRegion: Story = {
  * Focus is what the browser itself refuses, so that is what this checks.
  */
 export const FooterIsInertWhileBusy: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <SlottedModal busy />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -733,6 +737,7 @@ export const FooterIsInertWhileBusy: Story = {
  * the footer instead and goes back to Save when the work ends (2.4.3).
  */
 export const FocusStaysWhenWorkStarts: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <SlottedModal savingMs={600} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -751,6 +756,7 @@ export const FocusStaysWhenWorkStarts: Story = {
 
 /** Changing `bodyKey` resets the body: what was typed is cleared, and it scrolls back to the top. */
 export const BodyKeyResetsTheBody: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <SlottedModal />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -768,8 +774,9 @@ export const BodyKeyResetsTheBody: Story = {
 
 /** `title` names the modal, so a screen reader announces it on opening. */
 export const TitleNamesTheModal: Story = {
-  render: () => (
-    <Modal open title="Edit the pattern" onOpenChange={() => {}}>
+  tags: ["behavior", "!autodocs"],
+  render: ({ onOpenChange }) => (
+    <Modal open title="Edit the pattern" onOpenChange={onOpenChange}>
       <Input label="Name" />
     </Modal>
   ),
@@ -792,6 +799,7 @@ export const TitleNamesTheModal: Story = {
 
 /** `finalFocus` decides where focus goes when the modal closes, in place of the button that opened it. */
 export const FinalFocusWins: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render() {
     const [open, setOpen] = useState(false);
     const [target] = useState(() => ({ current: null as HTMLElement | null }));
@@ -837,6 +845,7 @@ export const FinalFocusWins: Story = {
 
 /** In right-to-left the close button hangs in the panel's top-left corner. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

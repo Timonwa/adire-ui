@@ -113,15 +113,9 @@ export const Sizes: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** A named landmark of in-page links, with exactly one marked as the current location. */
 export const NamedLandmarkOfLinks: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const nav = canvas.getByRole("navigation", { name: "On this page" });
@@ -136,6 +130,7 @@ export const NamedLandmarkOfLinks: Story = {
 
 /** Scrolling a heading past the line marks its link as current and reports it. */
 export const ScrollingMarksTheCurrentHeading: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const dyeing = canvas.getByRole("link", { name: "Dyeing in indigo" });
@@ -154,6 +149,7 @@ export const ScrollingMarksTheCurrentHeading: Story = {
 
 /** In right to left the rule sits at the right and deeper headings indent from the right. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

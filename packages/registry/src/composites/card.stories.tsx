@@ -384,18 +384,12 @@ export const Horizontal: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * A linked card is one link, not a clickable box: one tab stop, followed by Enter, with
  * the focus ring drawn around the whole card.
  */
 export const KeyboardFollowsALinkedCard: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { href: "/posts/typography" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -414,6 +408,7 @@ export const KeyboardFollowsALinkedCard: Story = {
  * under a still cursor.
  */
 export const LiftHoldsThroughAViewTransition: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     href: "/cloths/indigo",
     children: (
@@ -443,6 +438,7 @@ export const LiftHoldsThroughAViewTransition: Story = {
 
 /** A raised card is opaque, unlike a tinted one in a translucent theme, so nothing behind it shows through. */
 export const RaisedIsOpaque: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { variant: "raised", children: "Raised" },
   play: async ({ canvasElement }) => {
     const card = canvasElement.querySelector('[data-slot="card"]')!;
@@ -456,6 +452,7 @@ export const RaisedIsOpaque: Story = {
 
 /** In a horizontal card the image sits beside the body, from the card's top to its bottom edge. */
 export const HorizontalImageBesideTheBody: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { children: undefined },
   render: (args) => (
     <div style={{ maxWidth: "32rem" }}>
@@ -497,6 +494,7 @@ export const HorizontalImageBesideTheBody: Story = {
 
 /** In right to left a header's action sits at the card's left, after the title. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { children: undefined },
   render: (args) => (

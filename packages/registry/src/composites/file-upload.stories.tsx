@@ -120,15 +120,9 @@ export const WithAnError: Story = {
   args: { error: "Add at least one photo." },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Choosing files adds them to the list; one too large and one of the wrong kind are turned away, said aloud. */
 export const ChecksEachFile: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByLabelText(/Photos of the cloth/);
@@ -159,6 +153,7 @@ export const ChecksEachFile: Story = {
 
 /** Files past `maxFiles` are turned away, and a file's remove button takes it off. */
 export const LimitsAndRemoves: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByLabelText(/Photos of the cloth/);
@@ -183,6 +178,7 @@ export const LimitsAndRemoves: Story = {
 
 /** A drop adds files, and the zone marks itself while a file is dragged over it. */
 export const DropAddsFiles: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const zone = canvasElement.querySelector(
       '[data-slot="file-upload"]',
@@ -200,6 +196,7 @@ export const DropAddsFiles: Story = {
 
 /** A form submits the chosen files from the native input, dropped ones included. */
 export const SubmitsTheFiles: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState("");
     return (
@@ -238,6 +235,7 @@ export const SubmitsTheFiles: Story = {
 
 /** In right to left a file's name starts at the right and its remove button sits at the left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { defaultFiles: [makeFile("eleko.jpg", 1000, "image/jpeg")] },
   play: async ({ canvasElement }) => {

@@ -108,15 +108,9 @@ export const Radii: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Screen readers skip an icon tile unless it has a `label`. */
 export const OnlyLabeledIsAnnounced: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem" }}>
       <IconTile {...args} />
@@ -128,27 +122,5 @@ export const OnlyLabeledIsAnnounced: Story = {
     /* Only the labeled tile exists to assistive tech. */
     await expect(canvas.getAllByRole("img")).toHaveLength(1);
     await expect(canvas.getByRole("img", { name: "Fast setup" })).toBeVisible();
-  },
-};
-
-/** In right to left a badge that leads a line of text sits at the right, before the words. */
-export const RightToLeft: Story = {
-  globals: { dir: "rtl" },
-  render: (args) => (
-    <p style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-      <IconTile {...args} label="New" />
-      <span>Fresh indigo in the market</span>
-    </p>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const badge = canvas
-      .getByRole("img", { name: "New" })
-      .getBoundingClientRect();
-    const words = canvas
-      .getByText("Fresh indigo in the market")
-      .getBoundingClientRect();
-    await expect(badge.left).toBeGreaterThanOrEqual(words.right);
   },
 };

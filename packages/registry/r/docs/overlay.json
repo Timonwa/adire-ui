@@ -82,11 +82,6 @@
       "name": "ContainedCoversItsParent",
       "kind": "behavior",
       "description": "A contained scrim covers only its parent, not the viewport."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right-to-left the page behind the scrim starts at the right; the scrim has no side."
     }
   ]
 }

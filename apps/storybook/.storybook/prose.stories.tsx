@@ -21,7 +21,7 @@ export const Article: Story = {
         <article className="prose">
           <h2>Indigo Wax, a palette in twelve dips</h2>
           <p>
-            Each swatch is a dip in the vat: the lightest after one, the deepest
+            Each swatch is a dip in the pot: the lightest after one, the deepest
             after twelve. Read the <a href="#notes">dyer's notes</a> before
             mixing, and press <kbd>⌘</kbd> <kbd>K</kbd> to search.
           </p>
@@ -42,12 +42,12 @@ export const Article: Story = {
           <blockquote>
             <p>The cloth remembers every hand that folded it.</p>
           </blockquote>
-          <h3>Mixing the vat</h3>
+          <h3>Mixing the pot</h3>
           <p>
             Keep it at <code>pH 11</code>, and <mark>stir clockwise</mark>.
           </p>
           <pre>
-            <code>{"vat.add({ indigo: 30, lime: 20 });"}</code>
+            <code>{"pot.add({ indigo: 30, lime: 20 });"}</code>
           </pre>
           <table>
             <thead>

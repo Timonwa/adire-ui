@@ -42,15 +42,9 @@ export const OwnText: Story = {
   args: { children: "Skip to the price list" },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Hidden at first, it's the first Tab stop and shows while it has focus. */
 export const ShowsOnFocus: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const link = within(canvasElement).getByRole("link", {
       name: "Skip to main content",
@@ -71,6 +65,7 @@ export const ShowsOnFocus: Story = {
  * `<main>` is checked by hand in a browser.
  */
 export const PointsAtTheMainContent: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const link = canvas.getByRole("link", { name: "Skip to main content" });
@@ -84,6 +79,7 @@ export const PointsAtTheMainContent: Story = {
 
 /** In right to left, the focused link shows at the top right, where the page starts. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

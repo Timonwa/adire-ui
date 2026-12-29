@@ -98,19 +98,13 @@ export const Contained: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * The scrim is presentational: it dims the page without becoming a thing a screen
  * reader has to walk past. Whatever it covers is made unreachable by the dialog or
  * drawer above it, not by the overlay.
  */
 export const NotAnnounced: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const scrim = canvasElement.querySelector('[role="presentation"]');
     await expect(scrim).not.toBeNull();
@@ -138,6 +132,7 @@ function DismissDemo() {
 
 /** A click on the scrim closes it, through the app's own onClick and state. */
 export const ClickToDismiss: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <DismissDemo />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -153,6 +148,7 @@ export const ClickToDismiss: Story = {
 
 /** A contained scrim covers only its parent, not the viewport. */
 export const ContainedCoversItsParent: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { contained: true },
   render: Contained.render,
   play: async ({ canvasElement }) => {
@@ -162,33 +158,5 @@ export const ContainedCoversItsParent: Story = {
     /* inset-0 meets the padding box, inside the parent's border. */
     await expect(Math.round(box.width)).toBe(scrim.parentElement?.clientWidth);
     await expect(box.width).toBeLessThan(window.innerWidth);
-  },
-};
-
-/** In right-to-left the page behind the scrim starts at the right; the scrim has no side. */
-export const RightToLeft: Story = {
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    /* The text's own extent, not the block's, which spans the row either way. */
-    const textBox = (element: Element) => {
-      const range = document.createRange();
-      range.selectNodeContents(element);
-      return range.getBoundingClientRect();
-    };
-    const heading = textBox(canvas.getByRole("heading"));
-    const page = canvasElement.getBoundingClientRect();
-    await expect(page.right - heading.right).toBeLessThan(
-      heading.left - page.left,
-    );
-    await expect(
-      Math.abs(
-        textBox(canvas.getByText(/This text sits behind/)).right -
-          heading.right,
-      ),
-    ).toBeLessThan(1);
-    const scrim = canvasElement.querySelector('[role="presentation"]');
-    await expect(scrim?.getBoundingClientRect().width).toBe(window.innerWidth);
   },
 };

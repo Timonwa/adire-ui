@@ -225,15 +225,9 @@ export const ReadOnly: Story = {
   args: { readOnly: true, defaultChecked: true },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Space toggles, because it is a real checkbox and not a styled div. */
 export const KeyboardToggles: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const box = canvas.getByRole("checkbox");
@@ -248,6 +242,7 @@ const checkboxRef = createRef<HTMLInputElement>();
 
 /** A ref reaches the input, and the checkbox's own ref still sets indeterminate. */
 export const RefReachesTheCheckbox: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { indeterminate: true },
   render: (args) => <Checkbox {...args} ref={checkboxRef} />,
   play: async ({ canvasElement }) => {
@@ -262,6 +257,7 @@ export const RefReachesTheCheckbox: Story = {
  * around it grows the hit area: a press just outside the box still ticks it.
  */
 export const HitAreaIsAtLeast24Pixels: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { label: undefined, "aria-label": "Select the indigo bolt" },
   /* Padded, so every point around the box is on screen for elementFromPoint. */
   render: (args) => (
@@ -294,6 +290,7 @@ export const HitAreaIsAtLeast24Pixels: Story = {
  * Space, and screen readers hear it's read-only.
  */
 export const ReadOnlyKeepsItsState: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { readOnly: true, defaultChecked: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -312,6 +309,7 @@ export const ReadOnlyKeepsItsState: Story = {
 
 /** The error reaches the checkbox as its description and marks it invalid, without a live alert. */
 export const ErrorIsDescribed: Story = {
+  tags: ["behavior", "!autodocs"],
   args: WithError.args,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -329,6 +327,7 @@ export const ErrorIsDescribed: Story = {
  * value once it's ticked, never both.
  */
 export const UncheckedValueSubmits: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <form aria-label="Newsletter">
       <Checkbox {...args} name="digest" value="weekly" uncheckedValue="never" />
@@ -345,6 +344,7 @@ export const UncheckedValueSubmits: Story = {
 
 /** In right to left the box sits right of its label and description. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { description: "One message a week, never more." },
   play: async ({ canvasElement }) => {

@@ -110,15 +110,9 @@ export const Open: Story = {
   args: { open: true },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** The shortcut opens a named dialog with focus in the search field. */
 export const ShortcutOpensWithFocusInSearch: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await expect(body.queryByRole("dialog")).toBeNull();
@@ -135,6 +129,7 @@ export const ShortcutOpensWithFocusInSearch: Story = {
 
 /** Typing narrows the commands by each word and their keywords; Enter runs the first and closes. */
 export const SearchNarrowsAndEnterRuns: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { open: true },
   play: async ({ args, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
@@ -153,6 +148,7 @@ export const SearchNarrowsAndEnterRuns: Story = {
 
 /** The arrows move the active command and skip a disabled one. */
 export const ArrowsMoveAndSkipDisabled: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { open: true },
   play: async ({ args, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
@@ -178,6 +174,7 @@ export const ArrowsMoveAndSkipDisabled: Story = {
 
 /** With nothing matching, the menu says so. */
 export const SaysWhenNothingMatches: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { open: true },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
@@ -194,6 +191,7 @@ export const SaysWhenNothingMatches: Story = {
 
 /** In right to left the search text starts at the right and a shortcut sits at the left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { open: true },
   play: async ({ canvasElement }) => {

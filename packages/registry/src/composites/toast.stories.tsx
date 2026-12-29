@@ -326,13 +326,6 @@ export const NextLeavesAfterTheLastIsClosed: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * A named region holding a `status` per toast, never `alert`, which interrupts whatever
  * a screen reader is mid-sentence on. Something that must interrupt belongs in the page
@@ -340,6 +333,7 @@ export const NextLeavesAfterTheLastIsClosed: Story = {
  * toast is announced twice.
  */
 export const AnnouncedPolitely: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { duration: 0 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -352,6 +346,7 @@ export const AnnouncedPolitely: Story = {
 
 /** Timers hold while focus is inside the stack, so nothing vanishes mid-tab. */
 export const TimersPauseWhileFocused: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { toasts: undefined, onDismiss: undefined, duration: 400 },
   render: function Render(args) {
     useEffect(() => {
@@ -371,6 +366,7 @@ export const TimersPauseWhileFocused: Story = {
 
 /** Every toast is dismissible by keyboard alone. */
 export const KeyboardDismisses: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { duration: 0, toasts: SAMPLE.slice(0, 1) },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -388,6 +384,7 @@ export const KeyboardDismisses: Story = {
  * still takes the toast away instead of leaving it on screen for good.
  */
 export const LeavesWithoutAnAnimation: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { toasts: undefined, onDismiss: undefined },
   render: function Render(args) {
     useEffect(() => {
@@ -441,6 +438,7 @@ function watchChanges(root: Element) {
  * readers announce them; its close button isn't part of what is read.
  */
 export const WordsArriveAfterTheToast: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { toasts: undefined, onDismiss: undefined, duration: 0 },
   render: function Render(args) {
     useEffect(() => () => toast.dismiss(), []);
@@ -473,6 +471,7 @@ export const WordsArriveAfterTheToast: Story = {
  * the last returns it to where it was before the stack, never to the page.
  */
 export const ClosingKeepsFocus: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { toasts: undefined, onDismiss: undefined, duration: 0 },
   render: function Render(args) {
     useEffect(() => () => toast.dismiss(), []);
@@ -514,6 +513,7 @@ export const ClosingKeepsFocus: Story = {
 
 /** `toast.dismiss` plays the exit before the toast goes, as the close button does. */
 export const DismissPlaysTheExit: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { toasts: undefined, onDismiss: undefined, duration: 0 },
   render: function Render(args) {
     useEffect(() => {
@@ -540,6 +540,7 @@ export const DismissPlaysTheExit: Story = {
 
 /** Escape closes the toast that holds focus. */
 export const EscapeClosesTheFocusedToast: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { toasts: undefined, onDismiss: undefined, duration: 0 },
   render: function Render(args) {
     useEffect(() => {
@@ -559,6 +560,7 @@ export const EscapeClosesTheFocusedToast: Story = {
 
 /** F6 moves focus into the stack from anywhere on the page; with `hotkey={false}` it doesn't. */
 export const HotkeyReachesTheStack: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { toasts: undefined, onDismiss: undefined, duration: 0 },
   render: function Render(args) {
     useEffect(() => {
@@ -583,6 +585,7 @@ export const HotkeyReachesTheStack: Story = {
 
 /** With `hotkey={false}`, F6 leaves focus where it was. */
 export const HotkeyCanBeTurnedOff: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { toasts: undefined, onDismiss: undefined, duration: 0, hotkey: false },
   render: HotkeyReachesTheStack.render,
   play: async ({ canvasElement }) => {
@@ -599,6 +602,7 @@ export const HotkeyCanBeTurnedOff: Story = {
 
 /** `toast.promise` shows the loading words while the task runs, then the success words in the same toast. */
 export const PromiseFollowsTheTask: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { toasts: undefined, onDismiss: undefined, duration: 0 },
   render: function Render(args) {
     useEffect(() => {
@@ -628,6 +632,7 @@ export const PromiseFollowsTheTask: Story = {
 
 /** Showing a toast again with the same id restarts its time, so a repeated "Saved" doesn't vanish at once. */
 export const ReplacingRestartsTheTime: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { toasts: undefined, onDismiss: undefined, duration: 600 },
   render: function Render(args) {
     useEffect(() => {
@@ -662,6 +667,7 @@ export const ReplacingRestartsTheTime: Story = {
 
 /** In right-to-left `bottom-end` sits at the left of the screen, with the close button at each toast's left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { duration: 0, toasts: SAMPLE.slice(0, 1) },
   play: async ({ canvasElement }) => {

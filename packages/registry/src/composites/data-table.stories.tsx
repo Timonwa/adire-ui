@@ -1232,15 +1232,9 @@ export const CustomClasses: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** The first cell names its row, so a screen reader can say which row it is in. */
 export const RowsAreNamed: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -1251,6 +1245,7 @@ export const RowsAreNamed: Story = {
 
 /** Status is never on the sortable columns' color alone — aria-sort carries it. */
 export const UnsortableColumnsSaySoNothing: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const status = canvas.getByRole("columnheader", { name: "Status" });
@@ -1260,6 +1255,7 @@ export const UnsortableColumnsSaySoNothing: Story = {
 
 /** The count is announced, so selecting with a screen reader is not silent. */
 export const SelectionCountIsAnnounced: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     selectedIds: ["1", "3"],
     rowLabel: (palette: Palette) => `Select ${palette.name}`,
@@ -1275,6 +1271,7 @@ export const SelectionCountIsAnnounced: Story = {
 
 /** Wide tables scroll, and the region is focusable so a keyboard can reach them. */
 export const ScrollableRegionIsReachable: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ maxWidth: "14rem" }}>
       <PaletteTable {...args} rows={PALETTES} />
@@ -1294,6 +1291,7 @@ export const ScrollableRegionIsReachable: Story = {
  * which is why it is required, and why it is hidden by default.
  */
 export const CaptionNamesTheTable: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -1309,6 +1307,7 @@ export const CaptionNamesTheTable: Story = {
  * button, the checkbox is a checkbox, and the page controls are buttons.
  */
 export const KeyboardOperatesTheTable: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     onSortChange: fn(),
     selectedIds: [],
@@ -1331,6 +1330,7 @@ export const KeyboardOperatesTheTable: Story = {
 
 /** Searching narrows the rows, and a polite status says how many there are now. */
 export const SearchNarrowsAndAnnounces: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <ListTable />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -1352,6 +1352,7 @@ export const SearchNarrowsAndAnnounces: Story = {
 
 /** Each applied filter shows as a removable chip, and Clear all removes them together. */
 export const FiltersShowAsChips: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <ListTable />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -1377,6 +1378,7 @@ export const FiltersShowAsChips: Story = {
 
 /** A search that matches nothing says so, with the way back beside it. */
 export const NoMatchesOffersAWayBack: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <ListTable />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -1400,6 +1402,7 @@ export const NoMatchesOffersAWayBack: Story = {
 
 /** While rows load, only the body changes: the toolbar stays, so a search can go on. */
 export const ToolbarStaysWhileLoading: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <ListTable loading />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -1412,6 +1415,7 @@ export const ToolbarStaysWhileLoading: Story = {
 
 /** Sorting and paging go through the list's state, so the app fetches what was asked for. */
 export const SortAndPagingGoThroughTheList: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <ListTable />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -1432,6 +1436,7 @@ export const SortAndPagingGoThroughTheList: Story = {
 
 /** A filter on its own button opens just that filter, and clears just that filter. */
 export const OneFilterOnItsOwnButton: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <ListTable
       parts={(list) => ({
@@ -1467,6 +1472,7 @@ export const OneFilterOnItsOwnButton: Story = {
 
 /** The sort on its own button reorders the rows, and has nothing to clear. */
 export const SortOnItsOwnButton: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <ListTable
       parts={(list) => ({
@@ -1498,6 +1504,7 @@ export const SortOnItsOwnButton: Story = {
 
 /** With `pageBar={false}` there is no range line and no pager, and nothing else goes missing. */
 export const PageBarCanBeDropped: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <ListTable parts={() => ({ pageBar: false })} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -1521,6 +1528,7 @@ const pagingRegion = (canvasElement: HTMLElement) => {
  * landmark with the same name would make a screen reader's list of regions repeat itself.
  */
 export const LandmarksHaveUniqueNames: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <ListTable />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -1540,6 +1548,7 @@ export const LandmarksHaveUniqueNames: Story = {
  * that was there, silent, before the move.
  */
 export const MovingPagesIsAnnounced: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { defaultPageSize: 2, pageSizeOptions: [2, 4] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -1560,6 +1569,7 @@ export const MovingPagesIsAnnounced: Story = {
  * since the reader never moved a page.
  */
 export const SearchIsAnnouncedOnce: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <ListTable />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -1581,6 +1591,7 @@ export const SearchIsAnnouncedOnce: Story = {
  * so the focused control stays in sight.
  */
 export const FocusedRowClearsTheStickyHeader: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     stickyHeader: true,
     maxHeight: "12rem",
@@ -1618,6 +1629,7 @@ export const FocusedRowClearsTheStickyHeader: Story = {
  * every mode, forced colors included.
  */
 export const RowLinkFocusShows: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { rowHref: (row) => `#palette-${row.id}` },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -1634,6 +1646,7 @@ export const RowLinkFocusShows: Story = {
 
 /** A row action runs from a press or from Enter on its button, and only rows that respond get the hover tint. */
 export const RowActionRuns: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onRowAction: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -1651,6 +1664,7 @@ export const RowActionRuns: Story = {
 
 /** Rows that respond to nothing take no hover tint, so a tint never promises a press. */
 export const PlainRowsTakeNoHoverTint: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const row = within(canvasElement).getAllByRole("row")[1];
     await expect(row?.className).not.toContain("hover:bg-neutral-soft");
@@ -1659,6 +1673,7 @@ export const PlainRowsTakeNoHoverTint: Story = {
 
 /** A region that doesn't scroll takes no tab stop; one that does, does. */
 export const RegionTabStopOnlyWhenScrolling: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const region = within(canvasElement).getByRole("region", {
       name: "Recent palettes",
@@ -1669,6 +1684,7 @@ export const RegionTabStopOnlyWhenScrolling: Story = {
 
 /** The columns menu hides a column, and the header leaves the table with it. */
 export const ColumnsMenuHidesAColumn: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     columns: COLUMNS.map((column) =>
       column.rowHeader ? column : { ...column, hideable: true },
@@ -1703,6 +1719,7 @@ export const ColumnsMenuHidesAColumn: Story = {
 
 /** A resize handle widens its column from the keyboard, toward the end of the row. */
 export const ResizerTakesTheArrowKeys: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     columns: COLUMNS.map((column) =>
       column.id === "author" ? { ...column, resizable: true } : column,
@@ -1728,6 +1745,7 @@ export const ResizerTakesTheArrowKeys: Story = {
 
 /** The skeleton keeps the table's shape while the first rows load, and says so to screen readers. */
 export const SkeletonSaysItIsLoading: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { loading: "skeleton" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -1741,6 +1759,7 @@ export const SkeletonSaysItIsLoading: Story = {
 
 /** `className` reaches the same root while loading and empty as it does with rows. */
 export const OneRootInEveryState: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { rows: [], className: "palette-table" },
   play: async ({ canvasElement }) => {
     await expect(
@@ -1751,6 +1770,7 @@ export const OneRootInEveryState: Story = {
 
 /** `rowHref` with no `rowHeader` column has nowhere to put the link, so it warns in development. */
 export const RowLinkWithoutARowHeaderWarns: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     columns: COLUMNS.map((column) => ({ ...column, rowHeader: false })),
     rowHref: () => "#",
@@ -1770,6 +1790,7 @@ export const RowLinkWithoutARowHeaderWarns: Story = {
 
 /** A column with `sortDescFirst` sorts descending on its first click, so "most installs first" takes one click. */
 export const DescendingFirst: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     columns: COLUMNS.map((column) =>
       column.id === "installs" ? { ...column, sortDescFirst: true } : column,
@@ -1788,6 +1809,7 @@ export const DescendingFirst: Story = {
 
 /** `locale` writes the range line's numbers in the reader's language, here German. */
 export const RangeFollowsTheLocale: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     rows: MANY_PALETTES.slice(0, 5),
     totalCount: 12500,
@@ -1804,6 +1826,7 @@ export const RangeFollowsTheLocale: Story = {
 
 /** In right-to-left the first column is rightmost, end-aligned numbers hug the left, and the pages sit at the left end of the bar. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { defaultPageSize: 2 },
   play: async ({ canvasElement }) => {
