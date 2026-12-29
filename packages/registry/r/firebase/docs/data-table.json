@@ -95,7 +95,7 @@
           "description": "The sorted column and direction; the table never sorts by itself"
         },
         {
-          "name": "defaultSort",
+          "name": "fallbackSort",
           "type": "DataTableSort",
           "required": false,
           "description": "The sort your list falls back to when none is chosen, so its column cycles without a cleared state."
@@ -156,7 +156,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Tints the footer row"
+          "description": "Tints the column footer row"
         },
         {
           "name": "rowActions",
@@ -196,15 +196,10 @@
           "description": "A visible title at the start of the toolbar, with `list`."
         },
         {
-          "name": "titleAs",
-          "type": "DataTableTitleLevel",
-          "values": [
-            "h2",
-            "h3",
-            "h4"
-          ],
+          "name": "headingLevel",
+          "type": "DataTableHeadingLevel",
           "required": false,
-          "default": "\"h2\"",
+          "default": "2",
           "description": "The heading level of `title`, to fit your page's outline."
         },
         {
@@ -229,11 +224,11 @@
           "description": "Replaces the row of applied-filter chips; false drops it. With `list`."
         },
         {
-          "name": "footer",
+          "name": "pageBar",
           "type": "ReactNode | false",
           "required": false,
           "default": "The range line and page controls",
-          "description": "Replaces the range line and pagination under the table; false drops them."
+          "description": "Replaces the paging bar under the table, with its range line and page controls; false drops it."
         },
         {
           "name": "pageSize",
@@ -376,10 +371,10 @@
           "description": "Names one row's checkbox"
         },
         {
-          "name": "disableSelection",
+          "name": "getSelectionDisabledReason",
           "type": "never",
           "required": false,
-          "description": "Why a row cannot be selected, or nothing when it can"
+          "description": "Returns why a row can't be selected, or `undefined` when it can"
         },
         {
           "name": "className",
@@ -478,7 +473,7 @@
       "name": "SomeRowsCannotBeSelected",
       "kind": "example",
       "description": "A row that cannot be taken keeps its checkbox — disabled, and named with the reason — and select-all passes over it.",
-      "code": "{\n  args: {\n    selectedIds: [],\n    rowLabel: (palette: Palette) => `Select ${palette.name}`,\n    onSelectionChange: fn(),\n    disableSelection: (palette: Palette) =>\n      palette.status === \"archived\"\n        ? \"Archived palettes cannot be refunded\"\n        : undefined,\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const starch = canvas.getByRole(\"checkbox\", {\n      name: \"Select Starch — Archived palettes cannot be refunded\",\n    });\n    await expect(starch).toHaveAttribute(\"aria-disabled\", \"true\");\n    await userEvent.click(starch);\n    await expect(args.onSelectionChange).not.toHaveBeenCalled();\n\n    await userEvent.click(\n      canvas.getByRole(\"checkbox\", { name: \"Select all rows\" }),\n    );\n    await expect(args.onSelectionChange).toHaveBeenCalledWith([\"1\", \"2\", \"3\"]);\n  },\n}"
+      "code": "{\n  args: {\n    selectedIds: [],\n    rowLabel: (palette: Palette) => `Select ${palette.name}`,\n    onSelectionChange: fn(),\n    getSelectionDisabledReason: (palette: Palette) =>\n      palette.status === \"archived\"\n        ? \"Archived palettes cannot be refunded\"\n        : undefined,\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const starch = canvas.getByRole(\"checkbox\", {\n      name: \"Select Starch — Archived palettes cannot be refunded\",\n    });\n    await expect(starch).toHaveAttribute(\"aria-disabled\", \"true\");\n    await userEvent.click(starch);\n    await expect(args.onSelectionChange).not.toHaveBeenCalled();\n\n    await userEvent.click(\n      canvas.getByRole(\"checkbox\", { name: \"Select all rows\" }),\n    );\n    await expect(args.onSelectionChange).toHaveBeenCalledWith([\"1\", \"2\", \"3\"]);\n  },\n}"
     },
     {
       "name": "RowActions",
@@ -628,7 +623,7 @@
       "name": "WithoutTheToolbarOrFooter",
       "kind": "example",
       "description": "`false` drops a part: here the toolbar and the footer, leaving the table and its chips.",
-      "code": "{\n  render: () => <ListTable parts={() => ({ toolbar: false, footer: false })} />,\n}"
+      "code": "{\n  render: () => (\n    <ListTable parts={() => ({ toolbar: false, pageBar: false })} />\n  ),\n}"
     },
     {
       "name": "EmptyInYourOwnWords",
@@ -708,9 +703,9 @@
       "description": "The sort on its own button reorders the rows, and has nothing to clear."
     },
     {
-      "name": "FooterCanBeDropped",
+      "name": "PageBarCanBeDropped",
       "kind": "behavior",
-      "description": "With `footer={false}` there is no range line and no pager, and nothing else goes missing."
+      "description": "With `pageBar={false}` there is no range line and no pager, and nothing else goes missing."
     },
     {
       "name": "LandmarksHaveUniqueNames",

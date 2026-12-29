@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
-import { Menu, MENU_RADII, type MenuAction } from "@/ui/composites/menu";
+import { Menu, MENU_RADII, type MenuItem } from "@/ui/composites/menu";
 import { SIZES } from "@/lib/utils/scales";
 import {
   ANCHOR_ALIGNS,
@@ -11,7 +11,7 @@ import {
   type AnchorSide,
 } from "@/lib/utils/anchor";
 
-const ACTIONS: MenuAction[] = [
+const ITEMS: MenuItem[] = [
   { id: "edit", label: "Edit palette", onSelect: fn() },
   { id: "duplicate", label: "Duplicate", onSelect: fn() },
   { id: "archive", label: "Archive", onSelect: fn() },
@@ -22,7 +22,7 @@ const meta = {
   title: "Composites/Overlay/Menu",
   component: Menu,
   args: {
-    actions: ACTIONS,
+    items: ITEMS,
     label: "Palette actions",
     side: "bottom",
     align: "start",
@@ -42,7 +42,7 @@ const meta = {
       description:
         "The control that opens the menu, such as a Button, wired with `aria-haspopup`, `aria-expanded` and a click that toggles",
     },
-    actions: {
+    items: {
       control: false,
       description:
         "The items, in order: each an action to run with `onSelect` or a page to open with `href`",
@@ -110,7 +110,7 @@ export const Default: Story = {
 /** A destructive item takes danger text, and a rule above it sets it apart. */
 export const WithADangerousAction: Story = {
   args: {
-    actions: [
+    items: [
       { id: "edit", label: "Edit palette", onSelect: fn() },
       {
         id: "delete",
@@ -135,7 +135,7 @@ export const WithADangerousAction: Story = {
 /** A confirming item takes success text, and its label still says what it does. */
 export const WithASuccessAction: Story = {
   args: {
-    actions: [
+    items: [
       { id: "edit", label: "Edit palette", onSelect: fn() },
       {
         id: "approve",
@@ -158,7 +158,7 @@ export const WithASuccessAction: Story = {
 /** Icons and shortcuts ride along; the shortcut is shown, never bound for you. */
 export const WithIconsAndShortcuts: Story = {
   args: {
-    actions: ACTIONS.map((action, index) => ({
+    items: ITEMS.map((action, index) => ({
       ...action,
       shortcut: ["E", "D", "A"][index],
       icon: (
@@ -182,7 +182,7 @@ export const WithIconsAndShortcuts: Story = {
 /** A rule groups related actions without needing a heading for each group. */
 export const WithASeparator: Story = {
   args: {
-    actions: [
+    items: [
       { id: "edit", label: "Edit palette", onSelect: fn() },
       { id: "duplicate", label: "Duplicate", onSelect: fn() },
       {
@@ -209,7 +209,7 @@ export const WithASeparator: Story = {
  */
 export const WithAGroupLabel: Story = {
   args: {
-    actions: [
+    items: [
       { id: "edit", label: "Edit palette", onSelect: fn() },
       {
         id: "indigo",
@@ -243,7 +243,7 @@ export const WithAGroupLabel: Story = {
 /** An action that is really a navigation is a link, so it can be opened in a tab. */
 export const WithALink: Story = {
   args: {
-    actions: [
+    items: [
       { id: "view", label: "View palette", href: "#/palettes/indigo-wax" },
       { id: "edit", label: "Edit palette", onSelect: fn() },
     ],
@@ -262,7 +262,7 @@ export const WithALink: Story = {
  */
 export const WithADisabledAction: Story = {
   args: {
-    actions: [
+    items: [
       { id: "edit", label: "Edit palette", onSelect: fn() },
       { id: "unpublish", label: "Unpublish", disabled: true },
       { id: "archive", label: "Archive", onSelect: fn() },
@@ -400,7 +400,7 @@ export const Sizes: Story = {
 /** A click runs the item's action and closes the menu. */
 export const RunningAnAction: Story = {
   args: {
-    actions: [
+    items: [
       { id: "edit", label: "Edit palette", onSelect: fn() },
       { id: "duplicate", label: "Duplicate", onSelect: fn() },
     ],
@@ -411,7 +411,7 @@ export const RunningAnAction: Story = {
     await userEvent.click(
       await canvas.findByRole("menuitem", { name: "Duplicate" }),
     );
-    await expect(args.actions[1]?.onSelect).toHaveBeenCalledOnce();
+    await expect(args.items[1]?.onSelect).toHaveBeenCalledOnce();
     await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
   },
 };
@@ -469,7 +469,7 @@ export const KeyboardJumpsToEnds: Story = {
 /** Arrows and typing pass over a group's heading: it is text, never an item to land on. */
 export const KeyboardSkipsTheGroupLabel: Story = {
   args: {
-    actions: [
+    items: [
       { id: "edit", label: "Edit palette", onSelect: fn() },
       {
         id: "indigo",
@@ -539,14 +539,14 @@ export const KeyboardEscapeCloses: Story = {
 /** Enter runs the focused item. */
 export const KeyboardRunsAnAction: Story = {
   args: {
-    actions: [{ id: "edit", label: "Edit palette", onSelect: fn() }],
+    items: [{ id: "edit", label: "Edit palette", onSelect: fn() }],
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
     await canvas.findByRole("menu");
     await userEvent.keyboard("{Enter}");
-    await expect(args.actions[0]?.onSelect).toHaveBeenCalled();
+    await expect(args.items[0]?.onSelect).toHaveBeenCalled();
   },
 };
 
@@ -580,7 +580,7 @@ const onUnpublish = fn();
  */
 export const DisabledActionsTakeFocusButDoNotRun: Story = {
   args: {
-    actions: [
+    items: [
       { id: "edit", label: "Edit palette", onSelect: fn() },
       {
         id: "unpublish",
@@ -620,7 +620,7 @@ export const DisabledActionsTakeFocusButDoNotRun: Story = {
 /** Space runs a link item too, as the menu pattern asks, though a link has no Space of its own. */
 export const SpaceFollowsALink: Story = {
   args: {
-    actions: [
+    items: [
       { id: "edit", label: "Edit palette", onSelect: fn() },
       { id: "view", label: "View palette", href: "#/palettes/indigo-wax" },
     ],

@@ -16,15 +16,11 @@
           "required": false
         },
         {
-          "name": "titleAs",
-          "type": "DataTableTitleLevel",
-          "values": [
-            "h2",
-            "h3",
-            "h4"
-          ],
+          "name": "headingLevel",
+          "type": "DataTableHeadingLevel",
           "required": false,
-          "default": "\"h2\""
+          "default": "2",
+          "description": "The heading level of `title`, to fit your page's outline."
         },
         {
           "name": "children",

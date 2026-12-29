@@ -140,7 +140,7 @@ export default function SelectRows() {
 
 ### Stop some rows from being selected
 
-`disableSelection` returns why a row can't be selected, or `undefined` when it can. The row keeps its checkbox, disabled, with the reason in its name and in a [Tooltip](/docs/composites/tooltip), and the header checkbox skips it:
+`getSelectionDisabledReason` returns why a row can't be selected, or `undefined` when it can. The row keeps its checkbox, disabled, with the reason in its name and in a [Tooltip](/docs/composites/tooltip), and the header checkbox skips it:
 
 ```tsx preview
 import { useState } from "react";
@@ -159,7 +159,7 @@ export default function SomeRowsLocked() {
       selectedIds={selected}
       onSelectionChange={setSelected}
       rowLabel={(pattern) => `Select ${pattern.name}`}
-      disableSelection={(pattern) =>
+      getSelectionDisabledReason={(pattern) =>
         pattern.stock === 0 ? "Out of stock" : undefined
       }
     />
@@ -530,7 +530,7 @@ export default function SearchAndFilter() {
     <DataTable
       list={list}
       title="Patterns"
-      titleAs="h4"
+      headingLevel={4}
       caption="Patterns for sale"
       columns={columns}
       rows={rows}
@@ -545,7 +545,7 @@ export default function SearchAndFilter() {
 
 ### Build your own toolbar
 
-`toolbar` replaces the default toolbar. Pass a `DataTableToolbar` holding the parts you want, in your order: `DataTableSearch`, `DataTableFilter` for one filter on its own button, `DataTableFilterMenu` for every filter in one menu, and `DataTableSortMenu`. Each part reads the same `list`. `false` removes the toolbar, and `chips` and `footer` take a replacement or `false` the same way.
+`toolbar` replaces the default toolbar. Pass a `DataTableToolbar` holding the parts you want, in your order: `DataTableSearch`, `DataTableFilter` for one filter on its own button, `DataTableFilterMenu` for every filter in one menu, and `DataTableSortMenu`. Each part reads the same `list`. `false` removes the toolbar, and `chips` and `pageBar` take a replacement or `false` the same way.
 
 ```tsx preview
 import {
@@ -775,21 +775,21 @@ DataTable is your own file in `ui/composites/data-table.tsx`, so you can also ed
 
 DataTable reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
 
-| Token                         | Used for                                                            |
-| ----------------------------- | ------------------------------------------------------------------- |
-| `--border`, `--border-strong` | The rules between rows and cells, and the header and outer rules    |
-| `--bg`                        | The sticky header's background                                      |
-| `--bg-subtle`                 | The stripe on every other row, with `striped`                       |
-| `--bg-inset`                  | The header and footer fills, with `headerFilled` and `footerFilled` |
-| `--neutral-soft`              | A row's hover                                                       |
-| `--accent-soft`               | A selected row                                                      |
-| `--text`, `--muted`           | Header and cell text, and the visible caption                       |
-| `--subtle`                    | The sort arrows                                                     |
-| `--nav-item-hover`            | A sort button's hover                                               |
-| `--border-focus`              | The focus ring on the scrolling region, sort buttons and row links  |
-| `--radius`                    | The outer corners, at every `radius` step                           |
-| `--type-root`, `--type-ratio` | The text size at each `size`                                        |
-| `--density`                   | The cell padding at each `size`                                     |
+| Token                         | Used for                                                                   |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| `--border`, `--border-strong` | The rules between rows and cells, and the header and outer rules           |
+| `--bg`                        | The sticky header's background                                             |
+| `--bg-subtle`                 | The stripe on every other row, with `striped`                              |
+| `--bg-inset`                  | The header and column footer fills, with `headerFilled` and `footerFilled` |
+| `--neutral-soft`              | A row's hover                                                              |
+| `--accent-soft`               | A selected row                                                             |
+| `--text`, `--muted`           | Header and cell text, and the visible caption                              |
+| `--subtle`                    | The sort arrows                                                            |
+| `--nav-item-hover`            | A sort button's hover                                                      |
+| `--border-focus`              | The focus ring on the scrolling region, sort buttons and row links         |
+| `--radius`                    | The outer corners, at every `radius` step                                  |
+| `--type-root`, `--type-ratio` | The text size at each `size`                                               |
+| `--density`                   | The cell padding at each `size`                                            |
 
 ### Types and exports
 

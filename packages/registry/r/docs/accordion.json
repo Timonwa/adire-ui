@@ -117,9 +117,10 @@
         },
         {
           "name": "exclusive",
-          "type": "string",
+          "type": "boolean",
           "required": false,
-          "description": "A name that lets only one panel open at a time. Make it unique on the page"
+          "default": "false",
+          "description": "Lets only one panel open at a time"
         },
         {
           "name": "variant",
@@ -206,7 +207,7 @@
       "name": "Exclusive",
       "kind": "example",
       "description": "One panel at a time: the browser closes the open one when another opens, with no JavaScript.",
-      "code": "{\n  args: { exclusive: \"faq\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const first = panelOf(canvas, \"How does installing work?\");\n    const second = panelOf(canvas, \"Can I edit the files?\");\n    await userEvent.click(summaryOf(canvas, \"How does installing work?\"));\n    await expect(first).toHaveAttribute(\"open\");\n    await userEvent.click(summaryOf(canvas, \"Can I edit the files?\"));\n    await expect(second).toHaveAttribute(\"open\");\n    await expect(first).not.toHaveAttribute(\"open\");\n  },\n}"
+      "code": "{\n  args: { exclusive: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const first = panelOf(canvas, \"How does installing work?\");\n    const second = panelOf(canvas, \"Can I edit the files?\");\n    await userEvent.click(summaryOf(canvas, \"How does installing work?\"));\n    await expect(first).toHaveAttribute(\"open\");\n    await userEvent.click(summaryOf(canvas, \"Can I edit the files?\"));\n    await expect(second).toHaveAttribute(\"open\");\n    await expect(first).not.toHaveAttribute(\"open\");\n  },\n}"
     },
     {
       "name": "DefaultOpen",
@@ -242,6 +243,11 @@
       "name": "KeyboardFocus",
       "kind": "behavior",
       "description": "Reachable by keyboard with no tabindex of our own: `<summary>` is already in the tab order, and Enter/Space activation is the element's native behavior. That last part can't be asserted here: synthetic key events are untrusted, and browsers only run native activation for trusted ones. Default covers the equivalent toggle via click."
+    },
+    {
+      "name": "ExclusiveAccordionsStayApart",
+      "kind": "behavior",
+      "description": "Two exclusive accordions on one page each get their own group name, so opening a panel in one leaves the other's open panel alone."
     },
     {
       "name": "RightToLeft",

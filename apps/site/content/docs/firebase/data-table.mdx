@@ -143,7 +143,7 @@ export default function SearchAndFilter() {
     <DataTable
       list={list}
       title="Patterns"
-      titleAs="h4"
+      headingLevel={4}
       caption="Patterns for sale"
       columns={columns}
       rows={rows}
@@ -158,7 +158,7 @@ export default function SearchAndFilter() {
 
 ### Build your own toolbar
 
-`toolbar` replaces the default toolbar. Pass a `DataTableToolbar` holding the parts you want, in your order: `DataTableSearch`, `DataTableFilter` for one filter on its own button, `DataTableFilterMenu` for every filter in one menu, and `DataTableSortMenu`. This file re-exports each part, and each reads the same `list`. `false` removes the toolbar, and `chips` and `footer` take a replacement or `false` the same way.
+`toolbar` replaces the default toolbar. Pass a `DataTableToolbar` holding the parts you want, in your order: `DataTableSearch`, `DataTableFilter` for one filter on its own button, `DataTableFilterMenu` for every filter in one menu, and `DataTableSortMenu`. This file re-exports each part, and each reads the same `list`. `false` removes the toolbar, and `chips` and `pageBar` take a replacement or `false` the same way.
 
 ```tsx preview
 import {
@@ -419,7 +419,7 @@ export default function SortTheRows() {
 
 ### Select rows
 
-`selectedIds` adds a checkbox to each row and one in the header that selects every row on the page. `onSelectionChange` reports the new list of ids, from `rowKey`, for you to store. `rowLabel` is required with selection and names each row's checkbox. `disableSelection` returns why a row can't be selected, and the row keeps a disabled checkbox with that reason:
+`selectedIds` adds a checkbox to each row and one in the header that selects every row on the page. `onSelectionChange` reports the new list of ids, from `rowKey`, for you to store. `rowLabel` is required with selection and names each row's checkbox. `getSelectionDisabledReason` returns why a row can't be selected, and the row keeps a disabled checkbox with that reason:
 
 ```tsx preview
 import { useState } from "react";
@@ -438,7 +438,7 @@ export default function SelectRows() {
       selectedIds={selected}
       onSelectionChange={setSelected}
       rowLabel={(pattern) => `Select ${pattern.name}`}
-      disableSelection={(pattern) =>
+      getSelectionDisabledReason={(pattern) =>
         pattern.stock === 0 ? "Out of stock" : undefined
       }
       hasPreviousPage={false}
@@ -743,21 +743,21 @@ The page controls keep [Pagination](/docs/firebase/pagination#slots)'s own slots
 
 DataTable reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
 
-| Token                         | Used for                                                            |
-| ----------------------------- | ------------------------------------------------------------------- |
-| `--border`, `--border-strong` | The rules between rows and cells, and the header and outer rules    |
-| `--bg`                        | The sticky header's background                                      |
-| `--bg-subtle`                 | The stripe on every other row, with `striped`                       |
-| `--bg-inset`                  | The header and footer fills, with `headerFilled` and `footerFilled` |
-| `--neutral-soft`              | A row's hover                                                       |
-| `--accent-soft`               | A selected row                                                      |
-| `--text`, `--muted`           | Header and cell text, and the visible caption                       |
-| `--subtle`                    | The sort arrows                                                     |
-| `--nav-item-hover`            | A sort button's hover                                               |
-| `--border-focus`              | The focus ring on the scrolling region, sort buttons and row links  |
-| `--radius`                    | The outer corners, at every `radius` step                           |
-| `--type-root`, `--type-ratio` | The text size at each `size`                                        |
-| `--density`                   | The cell padding at each `size`                                     |
+| Token                         | Used for                                                                   |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| `--border`, `--border-strong` | The rules between rows and cells, and the header and outer rules           |
+| `--bg`                        | The sticky header's background                                             |
+| `--bg-subtle`                 | The stripe on every other row, with `striped`                              |
+| `--bg-inset`                  | The header and column footer fills, with `headerFilled` and `footerFilled` |
+| `--neutral-soft`              | A row's hover                                                              |
+| `--accent-soft`               | A selected row                                                             |
+| `--text`, `--muted`           | Header and cell text, and the visible caption                              |
+| `--subtle`                    | The sort arrows                                                            |
+| `--nav-item-hover`            | A sort button's hover                                                      |
+| `--border-focus`              | The focus ring on the scrolling region, sort buttons and row links         |
+| `--radius`                    | The outer corners, at every `radius` step                                  |
+| `--type-root`, `--type-ratio` | The text size at each `size`                                               |
+| `--density`                   | The cell padding at each `size`                                            |
 
 ### Types and exports
 

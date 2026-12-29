@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -320,10 +321,10 @@ export interface AccordionProps
   /** The level of every panel's title heading. Match it to your page outline. */
   headingLevel?: AccordionHeadingLevel;
   /**
-   * A name that lets only one panel open at a time, through the `<details>` `name`
-   * attribute. Make it unique on the page, so two accordions don't close each other's panels.
+   * Lets only one panel open at a time, through the `<details>` `name` attribute. Each
+   * accordion makes its own name, so two on a page never close each other's panels.
    */
-  exclusive?: string;
+  exclusive?: boolean;
 }
 
 /**
@@ -333,7 +334,7 @@ export interface AccordionProps
 export function Accordion({
   items,
   headingLevel = 3,
-  exclusive,
+  exclusive = false,
   variant = "soft",
   tone = "primary",
   size = "md",
@@ -341,6 +342,7 @@ export function Accordion({
   className,
   ...props
 }: AccordionProps) {
+  const groupName = useId();
   return (
     <div
       /* The stack holding every panel. */
@@ -354,7 +356,7 @@ export function Accordion({
           title={title}
           headingLevel={headingLevel}
           defaultOpen={defaultOpen}
-          name={exclusive}
+          name={exclusive ? groupName : undefined}
           variant={itemAxes.variant ?? variant}
           tone={itemAxes.tone ?? tone}
           size={itemAxes.size ?? size}

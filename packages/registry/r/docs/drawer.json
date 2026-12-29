@@ -66,7 +66,7 @@
           "description": "A row pinned below the body, for the drawer's actions"
         },
         {
-          "name": "padBody",
+          "name": "padded",
           "type": "boolean",
           "required": false,
           "default": "true",
@@ -193,8 +193,8 @@
     {
       "name": "UnpaddedBody",
       "kind": "example",
-      "description": "`padBody={false}` for content that pins itself to the top: a tab strip has to meet the header, and the body's padding would leave a gap the list scrolls through.",
-      "code": "{\n  args: { padBody: false },\n  render: function Render(args) {\n    const [open, setOpen] = useState(false);\n    return (\n      <>\n        <Button variant=\"outline\" tone=\"neutral\" onClick={() => setOpen(true)}>\n          Details\n        </Button>\n        <Drawer {...args} open={open} onOpenChange={setOpen}>\n          <Tabs\n            label=\"Record sections\"\n            listClassName=\"sticky top-0 z-10 bg-surface-raised\"\n            items={[\"Overview\", \"Activity\", \"Settings\"].map((name) => ({\n              value: name.toLowerCase(),\n              label: name,\n              content: (\n                <div className=\"flex flex-col gap-4 p-4\">\n                  {Array.from({ length: 30 }, (_, index) => (\n                    <p key={index}>\n                      {name} line {index + 1}.\n                    </p>\n                  ))}\n                </div>\n              ),\n            }))}\n          />\n        </Drawer>\n      </>\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Details\" }));\n    const tablist = await canvas.findByRole(\"tablist\");\n    const body = tablist.closest(\".overflow-auto\") as HTMLElement;\n    await expect(getComputedStyle(body).paddingTop).toBe(\"0px\");\n  },\n}"
+      "description": "`padded={false}` for content that pins itself to the top: a tab strip has to meet the header, and the body's padding would leave a gap the list scrolls through.",
+      "code": "{\n  args: { padded: false },\n  render: function Render(args) {\n    const [open, setOpen] = useState(false);\n    return (\n      <>\n        <Button variant=\"outline\" tone=\"neutral\" onClick={() => setOpen(true)}>\n          Details\n        </Button>\n        <Drawer {...args} open={open} onOpenChange={setOpen}>\n          <Tabs\n            label=\"Record sections\"\n            listClassName=\"sticky top-0 z-10 bg-surface-raised\"\n            items={[\"Overview\", \"Activity\", \"Settings\"].map((name) => ({\n              value: name.toLowerCase(),\n              label: name,\n              content: (\n                <div className=\"flex flex-col gap-4 p-4\">\n                  {Array.from({ length: 30 }, (_, index) => (\n                    <p key={index}>\n                      {name} line {index + 1}.\n                    </p>\n                  ))}\n                </div>\n              ),\n            }))}\n          />\n        </Drawer>\n      </>\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Details\" }));\n    const tablist = await canvas.findByRole(\"tablist\");\n    const body = tablist.closest(\".overflow-auto\") as HTMLElement;\n    await expect(getComputedStyle(body).paddingTop).toBe(\"0px\");\n  },\n}"
     },
     {
       "name": "Widths",

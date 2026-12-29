@@ -93,8 +93,11 @@ export interface ListFilterSort {
   onValueChange: (sortBy: string, sortOrder: ListFilterSortOrder) => void;
 }
 
-/** The button that opens the panel: an icon for the whole menu, or text naming what it holds. */
-export type ListFilterMenuTrigger = "icon" | "text";
+/** The values of `triggerVariant`: `icon` for a filter icon with a tooltip, or `text` for a button showing `label`. */
+export const LIST_FILTER_MENU_TRIGGER_VARIANTS = ["icon", "text"] as const;
+/** A value of `triggerVariant`: the button that opens the panel. */
+export type ListFilterMenuTriggerVariant =
+  (typeof LIST_FILTER_MENU_TRIGGER_VARIANTS)[number];
 
 /** ListFilterMenu's props. */
 export interface ListFilterMenuProps {
@@ -103,11 +106,11 @@ export interface ListFilterMenuProps {
   /** The sort controls. Leave it out for a list with one fixed order. */
   sort?: ListFilterSort;
   /** Whether any filter or the sort is changed from its default. It adds a dot to the trigger, adds `labels.applied` to its name and turns on the clear button. */
-  isDirty?: boolean;
+  dirty?: boolean;
   /** Called when the reader presses the clear button. Leave it out for a panel with nothing to clear, such as the sort alone. */
-  onReset?: () => void;
+  onClear?: () => void;
   /** The button that opens the panel: `icon` for a filter icon with a tooltip, or `text` for a button showing `label`. */
-  trigger?: ListFilterMenuTrigger;
+  triggerVariant?: ListFilterMenuTriggerVariant;
   /** Makes the panel's controls inert while your list fetches, without moving focus. */
   busy?: boolean;
   /**
@@ -126,7 +129,7 @@ export interface ListFilterMenuProps {
 
 /** ListFilterMenu's words: the trigger's applied note, the sort controls and the clear button. */
 export interface ListFilterMenuLabels {
-  /** Added to the trigger's name while `isDirty`, such as "Filter, filters applied". */
+  /** Added to the trigger's name while `dirty`, such as "Filter, filters applied". */
   applied: string;
   /** The label of the sort field's Select. */
   sortBy: string;
@@ -137,7 +140,7 @@ export interface ListFilterMenuLabels {
   /** The descending option's text. */
   descending: string;
   /** The clear button's text. */
-  reset: string;
+  clear: string;
 }
 
 /** ListFilterMenu's English words, which `labels` replaces one by one. */
@@ -147,7 +150,7 @@ export const DEFAULT_LIST_FILTER_MENU_LABELS: ListFilterMenuLabels = {
   order: "Order",
   ascending: "Ascending",
   descending: "Descending",
-  reset: "Clear filters",
+  clear: "Clear filters",
 };
 
 /**
@@ -158,9 +161,9 @@ export const DEFAULT_LIST_FILTER_MENU_LABELS: ListFilterMenuLabels = {
 export function ListFilterMenu({
   filters,
   sort,
-  isDirty = false,
-  onReset,
-  trigger = "icon",
+  dirty = false,
+  onClear,
+  triggerVariant = "icon",
   busy = false,
   label = sort ? "Filter and sort" : "Filter",
   labels: labelOverrides,
@@ -170,7 +173,7 @@ export function ListFilterMenu({
   const controlName = useId();
   const [isOpen, setIsOpen] = useState(false);
   /* The applied filters are out of sight in the panel, so the name says so. */
-  const triggerName = isDirty ? `${label}, ${labels.applied}` : label;
+  const triggerName = dirty ? `${label}, ${labels.applied}` : label;
 
   return (
     <Popover
@@ -178,11 +181,11 @@ export function ListFilterMenu({
       onOpenChange={setIsOpen}
       label={label}
       /* A text trigger already shows the name; an icon trigger's panel needs it written. */
-      showLabel={trigger === "icon"}
+      showLabel={triggerVariant === "icon"}
       align="end"
       size="md"
       trigger={
-        trigger === "text" ? (
+        triggerVariant === "text" ? (
           /* The visible text starts the name, so a voice command can say it. */
           <Button
             ref={ref}
@@ -193,7 +196,7 @@ export function ListFilterMenu({
             className="relative"
           >
             {label}
-            {isDirty && (
+            {dirty && (
               <span
                 aria-hidden="true"
                 /* The dot on the trigger while filters are applied. */
@@ -214,7 +217,7 @@ export function ListFilterMenu({
               className="relative"
             >
               {FILTER_ICON}
-              {isDirty && (
+              {dirty && (
                 <span
                   aria-hidden="true"
                   /* The dot on the trigger while filters are applied. */
@@ -311,18 +314,18 @@ export function ListFilterMenu({
             )}
             {/* Always here, unavailable while nothing is applied, so it's found in the same
               place. aria-disabled, so pressing it keeps focus as it turns off (2.4.3). */}
-            {onReset && (
+            {onClear && (
               <Button
                 size="sm"
                 variant="ghost"
                 tone="neutral"
-                aria-disabled={!isDirty || undefined}
+                aria-disabled={!dirty || undefined}
                 onClick={() => {
-                  if (isDirty) onReset();
+                  if (dirty) onClear();
                 }}
                 className="self-start"
               >
-                {labels.reset}
+                {labels.clear}
               </Button>
             )}
           </div>

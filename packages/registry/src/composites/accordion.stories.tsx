@@ -79,9 +79,8 @@ const meta = {
         "The level of each title's heading. Match it to your page outline",
     },
     exclusive: {
-      control: "text",
-      description:
-        "A name that lets only one panel open at a time. Make it unique on the page",
+      control: "boolean",
+      description: "Lets only one panel open at a time",
     },
   },
   parameters: { layout: "padded" },
@@ -152,7 +151,7 @@ export const HeadingSemantics: Story = {
 
 /** One panel at a time: the browser closes the open one when another opens, with no JavaScript. */
 export const Exclusive: Story = {
-  args: { exclusive: "faq" },
+  args: { exclusive: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const first = panelOf(canvas, "How does installing work?");
@@ -271,6 +270,36 @@ export const KeyboardFocus: Story = {
     summary.focus();
     await expect(summary).toHaveFocus();
     await expect(summary).not.toHaveAttribute("tabindex");
+  },
+};
+
+/**
+ * Two exclusive accordions on one page each get their own group name, so opening a
+ * panel in one leaves the other's open panel alone.
+ */
+export const ExclusiveAccordionsStayApart: Story = {
+  args: { exclusive: true },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      <Accordion {...args} />
+      <Accordion
+        {...args}
+        items={[
+          { id: "dye", title: "Which dye do you use?", content: "Indigo." },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(summaryOf(canvas, "Which dye do you use?"));
+    await userEvent.click(summaryOf(canvas, "How does installing work?"));
+    await expect(panelOf(canvas, "How does installing work?")).toHaveAttribute(
+      "open",
+    );
+    await expect(panelOf(canvas, "Which dye do you use?")).toHaveAttribute(
+      "open",
+    );
   },
 };
 

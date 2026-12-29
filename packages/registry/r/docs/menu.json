@@ -12,8 +12,8 @@
           "description": "The control that opens the menu, such as a Button, wired with `aria-haspopup`, `aria-expanded` and a click that toggles"
         },
         {
-          "name": "actions",
-          "type": "MenuAction[]",
+          "name": "items",
+          "type": "MenuItem[]",
           "required": true,
           "description": "The items, in order: each an action to run with `onSelect` or a page to open with `href`"
         },
@@ -111,43 +111,43 @@
       "name": "WithADangerousAction",
       "kind": "example",
       "description": "A destructive item takes danger text, and a rule above it sets it apart.",
-      "code": "{\n  args: {\n    actions: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"delete\",\n        label: \"Delete palette\",\n        tone: \"danger\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    await expect(\n      within(menu).getByRole(\"menuitem\", { name: \"Delete palette\" }),\n    ).toHaveClass(\"text-danger-text\");\n    await expect(within(menu).getByRole(\"separator\")).toBeInTheDocument();\n  },\n}"
+      "code": "{\n  args: {\n    items: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"delete\",\n        label: \"Delete palette\",\n        tone: \"danger\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    await expect(\n      within(menu).getByRole(\"menuitem\", { name: \"Delete palette\" }),\n    ).toHaveClass(\"text-danger-text\");\n    await expect(within(menu).getByRole(\"separator\")).toBeInTheDocument();\n  },\n}"
     },
     {
       "name": "WithASuccessAction",
       "kind": "example",
       "description": "A confirming item takes success text, and its label still says what it does.",
-      "code": "{\n  args: {\n    actions: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"approve\",\n        label: \"Approve palette\",\n        tone: \"success\",\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    await expect(\n      within(menu).getByRole(\"menuitem\", { name: \"Approve palette\" }),\n    ).toHaveClass(\"text-success-text\");\n  },\n}"
+      "code": "{\n  args: {\n    items: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"approve\",\n        label: \"Approve palette\",\n        tone: \"success\",\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    await expect(\n      within(menu).getByRole(\"menuitem\", { name: \"Approve palette\" }),\n    ).toHaveClass(\"text-success-text\");\n  },\n}"
     },
     {
       "name": "WithIconsAndShortcuts",
       "kind": "example",
       "description": "Icons and shortcuts ride along; the shortcut is shown, never bound for you.",
-      "code": "{\n  args: {\n    actions: ACTIONS.map((action, index) => ({\n      ...action,\n      shortcut: [\"E\", \"D\", \"A\"][index],\n      icon: (\n        <svg\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          strokeWidth=\"2\"\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n          aria-hidden=\"true\"\n          className=\"size-[1em] shrink-0\"\n        >\n          <circle cx=\"12\" cy=\"12\" r=\"10\" />\n        </svg>\n      ),\n    })),\n  },\n}"
+      "code": "{\n  args: {\n    items: ITEMS.map((action, index) => ({\n      ...action,\n      shortcut: [\"E\", \"D\", \"A\"][index],\n      icon: (\n        <svg\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          strokeWidth=\"2\"\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n          aria-hidden=\"true\"\n          className=\"size-[1em] shrink-0\"\n        >\n          <circle cx=\"12\" cy=\"12\" r=\"10\" />\n        </svg>\n      ),\n    })),\n  },\n}"
     },
     {
       "name": "WithASeparator",
       "kind": "example",
       "description": "A rule groups related actions without needing a heading for each group.",
-      "code": "{\n  args: {\n    actions: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      { id: \"duplicate\", label: \"Duplicate\", onSelect: fn() },\n      {\n        id: \"archive\",\n        label: \"Archive\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    /* A separator, and it is not announced as one of the actions. */\n    await expect(within(menu).getByRole(\"separator\")).toBeInTheDocument();\n    await expect(within(menu).getAllByRole(\"menuitem\")).toHaveLength(3);\n  },\n}"
+      "code": "{\n  args: {\n    items: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      { id: \"duplicate\", label: \"Duplicate\", onSelect: fn() },\n      {\n        id: \"archive\",\n        label: \"Archive\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    /* A separator, and it is not announced as one of the actions. */\n    await expect(within(menu).getByRole(\"separator\")).toBeInTheDocument();\n    await expect(within(menu).getAllByRole(\"menuitem\")).toHaveLength(3);\n  },\n}"
     },
     {
       "name": "WithAGroupLabel",
       "kind": "example",
       "description": "A heading over a set of related actions. Items with the same `groupLabel` form one group, named by the heading, which is text and never an item.",
-      "code": "{\n  args: {\n    actions: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"indigo\",\n        label: \"Indigo\",\n        groupLabel: \"Dye the cloth in\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n      {\n        id: \"kola\",\n        label: \"Kola nut\",\n        groupLabel: \"Dye the cloth in\",\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    const group = within(menu).getByRole(\"group\", { name: \"Dye the cloth in\" });\n    await expect(within(group).getAllByRole(\"menuitem\")).toHaveLength(2);\n    /* The heading is not one of the actions. */\n    await expect(within(menu).getAllByRole(\"menuitem\")).toHaveLength(3);\n    await expect(\n      within(menu).queryByRole(\"menuitem\", { name: /Dye the cloth in/ }),\n    ).toBeNull();\n  },\n}"
+      "code": "{\n  args: {\n    items: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"indigo\",\n        label: \"Indigo\",\n        groupLabel: \"Dye the cloth in\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n      {\n        id: \"kola\",\n        label: \"Kola nut\",\n        groupLabel: \"Dye the cloth in\",\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    const group = within(menu).getByRole(\"group\", { name: \"Dye the cloth in\" });\n    await expect(within(group).getAllByRole(\"menuitem\")).toHaveLength(2);\n    /* The heading is not one of the actions. */\n    await expect(within(menu).getAllByRole(\"menuitem\")).toHaveLength(3);\n    await expect(\n      within(menu).queryByRole(\"menuitem\", { name: /Dye the cloth in/ }),\n    ).toBeNull();\n  },\n}"
     },
     {
       "name": "WithALink",
       "kind": "example",
       "description": "An action that is really a navigation is a link, so it can be opened in a tab.",
-      "code": "{\n  args: {\n    actions: [\n      { id: \"view\", label: \"View palette\", href: \"#/palettes/indigo-wax\" },\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const item = await canvas.findByRole(\"menuitem\", { name: \"View palette\" });\n    await expect(item).toHaveAttribute(\"href\", \"#/palettes/indigo-wax\");\n  },\n}"
+      "code": "{\n  args: {\n    items: [\n      { id: \"view\", label: \"View palette\", href: \"#/palettes/indigo-wax\" },\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const item = await canvas.findByRole(\"menuitem\", { name: \"View palette\" });\n    await expect(item).toHaveAttribute(\"href\", \"#/palettes/indigo-wax\");\n  },\n}"
     },
     {
       "name": "WithADisabledAction",
       "kind": "example",
       "description": "An action that cannot run right now stays in the list, and the arrows still land on it, so a reader learns it exists; pressing it does nothing.",
-      "code": "{\n  args: {\n    actions: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      { id: \"unpublish\", label: \"Unpublish\", disabled: true },\n      { id: \"archive\", label: \"Archive\", onSelect: fn() },\n    ],\n  },\n}"
+      "code": "{\n  args: {\n    items: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      { id: \"unpublish\", label: \"Unpublish\", disabled: true },\n      { id: \"archive\", label: \"Archive\", onSelect: fn() },\n    ],\n  },\n}"
     },
     {
       "name": "Sides",

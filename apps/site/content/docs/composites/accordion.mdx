@@ -231,7 +231,7 @@ export default function OpenOnArrival() {
 
 ### Let one panel open at a time
 
-`exclusive` takes a name, and opening a panel then closes the one that was open. The browser does this through the `name` attribute of `<details>`, so it needs no JavaScript; a browser without support lets several panels stay open. Give each accordion its own name, because panels that share a name on one page close each other.
+`exclusive` lets one panel open at a time: opening a panel closes the one that was open. The browser does this through the `name` attribute of `<details>`, so it needs no JavaScript; a browser without support lets several panels stay open. Each accordion makes its own name, so two on one page never close each other's panels. To group AccordionItems you place yourself, give them the same `name`.
 
 ```tsx preview
 import { Accordion } from "@/ui/composites/accordion";
@@ -240,7 +240,7 @@ export default function OnePanelAtATime() {
   return (
     <Accordion
       className="w-full"
-      exclusive="dye-steps"
+      exclusive
       items={[
         {
           id: "fold",
@@ -366,7 +366,6 @@ Your part:
 - Set `headingLevel` one below the heading the accordion sits under, so the page outline has no gaps.
 - Write each `title` so it says what the panel holds, such as the question it answers.
 - Keep `title` to text. A link or a button inside the `<summary>` is a control inside a control.
-- Give each `exclusive` accordion a name no other accordion on the page uses.
 
 ### Keyboard
 

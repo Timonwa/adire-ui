@@ -293,7 +293,7 @@ export function IndigoHouse() {
                 rowKey={(order) => order.id}
                 size="lg"
                 radius="none"
-                footer={false}
+                pageBar={false}
                 headerFilled
                 tableClassName="text-sm text-start [&_:is(th,td)]:whitespace-nowrap [&_thead_tr]:border-b-0 [&_thead_th]:px-4 [&_thead_th]:py-2 [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:text-muted [&_tbody_:is(th,td)]:px-4 [&_tbody_:is(th,td)]:py-2.5 [&_tbody_th]:font-normal [&_tbody_th]:text-heading"
               />

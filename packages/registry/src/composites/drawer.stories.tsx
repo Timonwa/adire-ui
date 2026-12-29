@@ -149,7 +149,7 @@ const meta = {
     size: "md",
     dismissible: true,
     busy: false,
-    padBody: true,
+    padded: true,
     hideClose: false,
     closeOnBackdrop: true,
     open: false,
@@ -174,7 +174,7 @@ const meta = {
       control: false,
       description: "A row pinned below the body, for the drawer's actions",
     },
-    padBody: {
+    padded: {
       control: "boolean",
       description:
         "False drops the body's padding, for content pinned to the top",
@@ -266,11 +266,11 @@ export const Default: Story = {
 };
 
 /**
- * `padBody={false}` for content that pins itself to the top: a tab strip has to meet
+ * `padded={false}` for content that pins itself to the top: a tab strip has to meet
  * the header, and the body's padding would leave a gap the list scrolls through.
  */
 export const UnpaddedBody: Story = {
-  args: { padBody: false },
+  args: { padded: false },
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (

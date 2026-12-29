@@ -39,7 +39,7 @@ import {
   DataTableToolbar,
   DEFAULT_LIST_LABELS,
   type DataTableListLabels,
-  type DataTableTitleLevel,
+  type DataTableHeadingLevel,
 } from "@/ui/composites/data-table-shared";
 import type { UseListControlsResult } from "@/ui/composites/list-controls";
 import { LoadingState } from "@/ui/composites/loading-state";
@@ -188,7 +188,7 @@ export interface DataTableBaseProps<Row>
   /** The sorted column and its direction. DataTable never sorts the rows itself, so sort them in your code. */
   sort?: DataTableSort;
   /** The sort your list falls back to when none is chosen, so its column cycles without a cleared state. */
-  defaultSort?: DataTableSort;
+  fallbackSort?: DataTableSort;
   /**
    * Called with the next sort when a sortable header is clicked: unsorted, then ascending,
    * then descending, then `undefined`, so the reader can get back to the original order.
@@ -216,7 +216,7 @@ export interface DataTableBaseProps<Row>
   layout?: DataTableLayout;
   /** Tints the header row, a shade deeper than a stripe. */
   headerFilled?: boolean;
-  /** Tints the footer row, matching the header. */
+  /** Tints the `<tfoot>` row of column footers, matching the header. */
   footerFilled?: boolean;
 
   /**
@@ -251,9 +251,9 @@ export interface DataTableBaseProps<Row>
   title?: string;
   /**
    * The heading level of `title`, to fit your page's outline.
-   * @default "h2"
+   * @default 2
    */
-  titleAs?: DataTableTitleLevel;
+  headingLevel?: DataTableHeadingLevel;
   /**
    * The table's words, to replace any of the English defaults, such as for translation.
    * @default DEFAULT_DATA_TABLE_LABELS
@@ -270,10 +270,10 @@ export interface DataTableBaseProps<Row>
    */
   chips?: ReactNode | false;
   /**
-   * Replaces the range line and pagination under the table; false drops them.
+   * Replaces the paging bar under the table, with its range line and page controls; false drops it.
    * @default The range line and page controls
    */
-  footer?: ReactNode | false;
+  pageBar?: ReactNode | false;
 }
 
 /** The selection props: none of them, or `selectedIds`, `onSelectionChange` and `rowLabel` together. */
@@ -282,7 +282,7 @@ export type DataTableSelection<Row> =
       selectedIds?: undefined;
       onSelectionChange?: never;
       rowLabel?: never;
-      disableSelection?: never;
+      getSelectionDisabledReason?: never;
     }
   | {
       /** The ids of the selected rows, from `rowKey`. Passing it adds a checkbox column. */
@@ -298,7 +298,7 @@ export type DataTableSelection<Row> =
        * Returns why a row can't be selected, or `undefined` when it can. The row keeps a
        * disabled checkbox named with the reason, and select-all skips it.
        */
-      disableSelection?: (row: Row) => string | undefined;
+      getSelectionDisabledReason?: (row: Row) => string | undefined;
     };
 
 /** DataTable's words: the list's and the paging's, and the table's own. */
@@ -357,7 +357,7 @@ export function DataTable<Row>({
   borders = "rows",
   radius = "lg",
   sort: sortProp,
-  defaultSort,
+  fallbackSort,
   onSortChange: onSortChangeProp,
   loading = false,
   empty,
@@ -386,14 +386,14 @@ export function DataTable<Row>({
   selectedIds,
   onSelectionChange,
   rowLabel,
-  disableSelection,
+  getSelectionDisabledReason,
   list,
   title,
-  titleAs,
+  headingLevel,
   labels: labelOverrides,
   toolbar,
   chips,
-  footer,
+  pageBar: pageBarProp,
   className,
   tableClassName,
   ...props
@@ -474,7 +474,9 @@ export function DataTable<Row>({
   const selected = new Set(selectedIds ?? []);
   /* Select-all covers the page on screen, not rows the reader cannot see, and
      not rows it is not allowed to take. */
-  const allIds = pageRows.filter((row) => !disableSelection?.(row)).map(rowKey);
+  const allIds = pageRows
+    .filter((row) => !getSelectionDisabledReason?.(row))
+    .map(rowKey);
   const allSelected =
     pageRows.length > 0 && allIds.every((id) => selected.has(id));
   const someSelected = allIds.some((id) => selected.has(id));
@@ -503,7 +505,11 @@ export function DataTable<Row>({
         className="flex w-full flex-col gap-3"
       >
         {toolbar === undefined ? (
-          <DataTableToolbar list={controls} title={title} titleAs={titleAs} />
+          <DataTableToolbar
+            list={controls}
+            title={title}
+            headingLevel={headingLevel}
+          />
         ) : (
           toolbar || null
         )}
@@ -581,8 +587,6 @@ export function DataTable<Row>({
 				   border sits on the table's bottom one, hence the negative margin —
 				   two abutting borders would otherwise read as one thick rule. */
         borders !== "none" && "-mt-px border-t border-border-strong",
-
-        footerFilled && "bg-bg-inset",
       )}
     />
   );
@@ -716,7 +720,7 @@ export function DataTable<Row>({
 									   asc — except on the column the list already falls back to,
 									   where cleared and current are the same state, so clearing
 									   would leave the header stuck on one direction forever. */
-                  const isFallbackColumn = defaultSort?.columnId === column.id;
+                  const isFallbackColumn = fallbackSort?.columnId === column.id;
                   const next: DataTableSort | undefined = !isSorted
                     ? { columnId: column.id, direction: "asc" }
                     : sort.direction === "asc"
@@ -838,7 +842,7 @@ export function DataTable<Row>({
                       <td className={cn(sizes.cell, "relative z-10 w-0")}>
                         <SelectionCheckbox
                           label={rowLabel(row)}
-                          reason={disableSelection?.(row)}
+                          reason={getSelectionDisabledReason?.(row)}
                           checked={isSelected}
                           onToggle={() => toggleRow(id)}
                         />
@@ -944,7 +948,7 @@ export function DataTable<Row>({
             )}
           </table>
         </div>
-        {footer === undefined ? pageBar : footer || null}
+        {pageBarProp === undefined ? pageBar : pageBarProp || null}
       </div>
     </BusyWrap>,
   );

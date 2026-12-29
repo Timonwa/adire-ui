@@ -47,8 +47,8 @@ export default function FilterPatterns() {
           setSortOrder(order);
         },
       }}
-      isDirty={market !== ""}
-      onReset={() => setMarket("")}
+      dirty={market !== ""}
+      onClear={() => setMarket("")}
     />
   );
 }
@@ -66,7 +66,7 @@ Import ListFilterMenu from your `ui` folder, the one [adire-ui.json](/docs/cli/a
 import { ListFilterMenu } from "@/ui/composites/list-filter-menu";
 ```
 
-Describe each filter with a `key`, a `label`, its `options`, the selected `value` and `onValueChange`, and pass them as `filters`. `sort` takes the fields to sort by, the current field and order, and one `onValueChange` for both. `isDirty` says whether anything is applied, and `onReset` clears it:
+Describe each filter with a `key`, a `label`, its `options`, the selected `value` and `onValueChange`, and pass them as `filters`. `sort` takes the fields to sort by, the current field and order, and one `onValueChange` for both. `dirty` says whether anything is applied, and `onClear` clears it:
 
 ```tsx
 <ListFilterMenu
@@ -88,8 +88,8 @@ Describe each filter with a `key`, a `label`, its `options`, the selected `value
       setSortOrder(order);
     },
   }}
-  isDirty={market !== ""}
-  onReset={() => setMarket("")}
+  dirty={market !== ""}
+  onClear={() => setMarket("")}
 />
 ```
 
@@ -100,7 +100,7 @@ ListFilterMenu renders a button that opens a [Popover](/docs/composites/popover)
 Use ListFilterMenu to narrow and order a list you build yourself, such as a [CardGrid](/docs/composites/card-grid) or a page of cards. Every control stays in one place at every width. These do nearby jobs:
 
 - **[DataTable](/docs/composites/data-table)** draws this menu in its own toolbar when you pass it `list`, with chips for the applied filters.
-- **[useListControls](/docs/utilities/use-list-controls)** keeps the search, filter, sort and paging state for a list. Its `filters`, `isDirty`, `reset` and `isPending` fit ListFilterMenu's `filters`, `isDirty`, `onReset` and `busy` as they are.
+- **[useListControls](/docs/utilities/use-list-controls)** keeps the search, filter, sort and paging state for a list. Its `filters`, `isDirty`, `reset` and `isPending` fit ListFilterMenu's `filters`, `dirty`, `onClear` and `busy` as they are.
 - **[SearchInput](/docs/composites/search-input)** narrows a list by text the reader types.
 - **[SegmentedControl](/docs/composites/segmented-control)** shows a few choices side by side, for one filter the reader changes often.
 
@@ -135,8 +135,8 @@ export default function SeveralValues() {
           onValueChange: setDyes,
         },
       ]}
-      isDirty={dyes.length > 0}
-      onReset={() => setDyes([])}
+      dirty={dyes.length > 0}
+      onClear={() => setDyes([])}
     />
   );
 }
@@ -184,8 +184,8 @@ export default function WithoutSort() {
           onValueChange: setDyer,
         },
       ]}
-      isDirty={market !== "" || dyer !== ""}
-      onReset={() => {
+      dirty={market !== "" || dyer !== ""}
+      onClear={() => {
         setMarket("");
         setDyer("");
       }}
@@ -196,7 +196,7 @@ export default function WithoutSort() {
 
 ### Sort without filtering
 
-Pass an empty `filters` array and a `sort` for a menu that only orders the list. Leave out `onReset`, since there's nothing to clear. With one field in `sort.options`, the panel shows only the order.
+Pass an empty `filters` array and a `sort` for a menu that only orders the list. Leave out `onClear`, since there's nothing to clear. With one field in `sort.options`, the panel shows only the order.
 
 ```tsx preview
 import { useState } from "react";
@@ -217,7 +217,7 @@ export default function SortOnly() {
 
   return (
     <ListFilterMenu
-      trigger="text"
+      triggerVariant="text"
       label="Sort"
       filters={[]}
       sort={{
@@ -236,7 +236,7 @@ export default function SortOnly() {
 
 ### Show the trigger as text
 
-`trigger="text"` replaces the filter icon with a button showing `label`, for a toolbar that gives each filter its own button. The icon trigger, the default, shows `label` in a tooltip and as the panel's heading instead.
+`triggerVariant="text"` replaces the filter icon with a button showing `label`, for a toolbar that gives each filter its own button. The icon trigger, the default, shows `label` in a tooltip and as the panel's heading instead.
 
 ```tsx preview
 import { useState } from "react";
@@ -260,7 +260,7 @@ export default function TextTriggers() {
   return (
     <>
       <ListFilterMenu
-        trigger="text"
+        triggerVariant="text"
         label="Market"
         filters={[
           {
@@ -271,11 +271,11 @@ export default function TextTriggers() {
             onValueChange: setMarket,
           },
         ]}
-        isDirty={market !== ""}
-        onReset={() => setMarket("")}
+        dirty={market !== ""}
+        onClear={() => setMarket("")}
       />
       <ListFilterMenu
-        trigger="text"
+        triggerVariant="text"
         label="Dye"
         filters={[
           {
@@ -287,8 +287,8 @@ export default function TextTriggers() {
             onValueChange: setDyes,
           },
         ]}
-        isDirty={dyes.length > 0}
-        onReset={() => setDyes([])}
+        dirty={dyes.length > 0}
+        onClear={() => setDyes([])}
       />
     </>
   );
@@ -297,7 +297,7 @@ export default function TextTriggers() {
 
 ### Show that filters are applied
 
-`isDirty` tells the menu that a filter or the sort is changed from its default. The trigger then shows a dot, its name gains `labels.applied` ("Filter and sort, filters applied"), and the clear button turns on. While `isDirty` is false, the clear button stays in place, marked unavailable, and pressing it does nothing:
+`dirty` tells the menu that a filter or the sort is changed from its default. The trigger then shows a dot, its name gains `labels.applied` ("Filter and sort, filters applied"), and the clear button turns on. While `dirty` is false, the clear button stays in place, marked unavailable, and pressing it does nothing:
 
 ```tsx preview
 import { useState } from "react";
@@ -323,8 +323,8 @@ export default function FiltersApplied() {
           onValueChange: setMarket,
         },
       ]}
-      isDirty={market !== ""}
-      onReset={() => setMarket("")}
+      dirty={market !== ""}
+      onClear={() => setMarket("")}
     />
   );
 }
@@ -378,8 +378,8 @@ export default function Translated() {
             setSortOrder(order);
           },
         }}
-        isDirty={market !== ""}
-        onReset={() => setMarket("")}
+        dirty={market !== ""}
+        onClear={() => setMarket("")}
         label="Filtrer et trier"
         labels={{
           applied: "filtres appliqués",
@@ -387,7 +387,7 @@ export default function Translated() {
           order: "Ordre",
           ascending: "Croissant",
           descending: "Décroissant",
-          reset: "Effacer les filtres",
+          clear: "Effacer les filtres",
         }}
       />
     </div>
@@ -418,7 +418,7 @@ export default function RightToLeft() {
         label="تصفية"
         labels={{
           applied: "عوامل التصفية مطبقة",
-          reset: "مسح عوامل التصفية",
+          clear: "مسح عوامل التصفية",
         }}
         filters={[
           {
@@ -429,8 +429,8 @@ export default function RightToLeft() {
             onValueChange: setMarket,
           },
         ]}
-        isDirty={market !== ""}
-        onReset={() => setMarket("")}
+        dirty={market !== ""}
+        onClear={() => setMarket("")}
       />
     </div>
   );
@@ -458,8 +458,8 @@ export function English() {
             onValueChange: setMarket,
           },
         ]}
-        isDirty={market !== ""}
-        onReset={() => setMarket("")}
+        dirty={market !== ""}
+        onClear={() => setMarket("")}
       />
     </div>
   );
@@ -472,7 +472,7 @@ ListFilterMenu handles these, on top of what [Accessibility](/docs/guides/access
 
 - The trigger is a native `<button>` with `aria-expanded`. The panel is a group named by `label`, so a screen reader says what it has opened.
 - The icon trigger is named by `label`, and its tooltip is that same name, so a screen reader reads it once. A text trigger's name starts with its visible text, so a voice control user can say what they see.
-- While `isDirty`, the trigger's name adds `labels.applied`, so the applied filters aren't shown by the dot alone.
+- While `dirty`, the trigger's name adds `labels.applied`, so the applied filters aren't shown by the dot alone.
 - Each filter's control is labeled with the filter's name. A multi-value filter is a `<fieldset>` with the name as its legend, so each checkbox is read with it.
 - Opening the panel moves focus to its first control. <kbd>Escape</kbd>, a click outside or moving focus out closes it.
 - The clear button uses `aria-disabled` rather than `disabled` while nothing is applied, so it keeps focus as it turns off.
@@ -482,7 +482,7 @@ Your part:
 
 - Give each filter a `label` that names what it narrows by, such as "Market".
 - Include an option for "all" in a single-value filter, such as "Any market", so the reader can undo it from the Select.
-- Set `isDirty` from your list's state, so the dot, the name and the clear button match what's applied.
+- Set `dirty` from your list's state, so the dot, the name and the clear button match what's applied.
 - Announce the new result count after a change yourself, since ListFilterMenu doesn't know it. [DataTable](/docs/composites/data-table) does this for you with `list`.
 
 ### Keyboard
@@ -524,9 +524,9 @@ ListFilterMenu is your own file in `ui/composites/list-filter-menu.tsx`, so you 
 
 ListFilterMenu reads one token itself from your [theme](/docs/theming/themes). The trigger, panel and controls are other components and read their own tokens, which their pages list. The [Token reference](/docs/theming/tokens) lists every token.
 
-| Token      | Used for                               |
-| ---------- | -------------------------------------- |
-| `--accent` | The dot on the trigger while `isDirty` |
+| Token      | Used for                             |
+| ---------- | ------------------------------------ |
+| `--accent` | The dot on the trigger while `dirty` |
 
 ### Types and exports
 

@@ -364,7 +364,7 @@ Pass it the result's `sort`, as in `<SortableHeader sort={list.sort} columnId="p
 
 ### Hand the filters and sort to ListFilterMenu
 
-[ListFilterMenu](/docs/composites/list-filter-menu) draws every filter and the sort in one panel behind a button. The result's `filters` and `sort` fit its props as they are. Pass `isDirty` and `reset` for its reset button, and `isPending` as `busy`:
+[ListFilterMenu](/docs/composites/list-filter-menu) draws every filter and the sort in one panel behind a button. The result's `filters` and `sort` fit its props as they are. Pass `isDirty` as `dirty` and `reset` as `onClear` for its clear button, and `isPending` as `busy`:
 
 ```tsx
 import { ListFilterMenu } from "@/ui/composites/list-filter-menu";
@@ -375,8 +375,8 @@ export function PatternFilters({ list }: { list: UseListControlsResult }) {
     <ListFilterMenu
       filters={list.filters}
       sort={list.sort}
-      isDirty={list.isDirty}
-      onReset={list.reset}
+      dirty={list.isDirty}
+      onClear={list.reset}
       busy={list.isPending}
     />
   );
@@ -660,7 +660,7 @@ export default function PatternsTable() {
     <DataTable
       list={list}
       title="Patterns"
-      titleAs="h4"
+      headingLevel={4}
       caption="Patterns for sale"
       columns={columns}
       rows={rows}

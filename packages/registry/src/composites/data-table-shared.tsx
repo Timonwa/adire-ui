@@ -10,7 +10,8 @@ import { SearchInput } from "@/ui/composites/search-input";
 import { cn } from "@/lib/utils/cn";
 import { formatCount } from "@/lib/utils/number";
 
-export type DataTableTitleLevel = "h2" | "h3" | "h4";
+/** A value of `headingLevel`: the level of the toolbar's title, to fit your page's outline. */
+export type DataTableHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 export interface DataTableListLabels {
   clearAll: string;
@@ -37,7 +38,11 @@ export type DataTableListControls = UseListControlsResult<string>;
 export interface DataTableToolbarProps {
   list: DataTableListControls;
   title?: string;
-  titleAs?: DataTableTitleLevel;
+  /**
+   * The heading level of `title`, to fit your page's outline.
+   * @default 2
+   */
+  headingLevel?: DataTableHeadingLevel;
   /** The controls, in order. Leave it out for search and the filter menu. */
   children?: ReactNode;
   className?: string;
@@ -51,7 +56,7 @@ export interface DataTableToolbarProps {
 export function DataTableToolbar({
   list,
   title,
-  titleAs: Title = "h2",
+  headingLevel = 2,
   children,
   className,
 }: DataTableToolbarProps) {
@@ -67,6 +72,7 @@ export function DataTableToolbar({
     list.filters.length > 0 ||
     list.sort.options.length > 0;
   if (!title && !hasDefaults) return null;
+  const Title = `h${headingLevel}` as const;
 
   return (
     <div
@@ -125,8 +131,8 @@ export function DataTableFilterMenu({ list }: DataTablePartProps) {
     <ListFilterMenu
       filters={filters}
       sort={sort.options.length > 0 ? toMenuSort(sort) : undefined}
-      isDirty={list.isDirty}
-      onReset={list.reset}
+      dirty={list.isDirty}
+      onClear={list.reset}
       busy={list.isPending}
     />
   );
@@ -144,12 +150,12 @@ export function DataTableFilter({ list, filter: key }: DataTableFilterProps) {
   const applied = list.activeFilters.filter((entry) => entry.key === key);
   return (
     <ListFilterMenu
-      trigger="text"
+      triggerVariant="text"
       label={filter.label}
       filters={[filter]}
-      isDirty={applied.length > 0}
+      dirty={applied.length > 0}
       /* A single-choice filter has one chip, whose removal restores its default. */
-      onReset={() =>
+      onClear={() =>
         filter.multiple ? filter.onValueChange([]) : applied[0]?.remove()
       }
       busy={list.isPending}
@@ -165,7 +171,7 @@ export function DataTableSortMenu({
   if (list.sort.options.length === 0) return null;
   return (
     <ListFilterMenu
-      trigger="text"
+      triggerVariant="text"
       label={label}
       filters={[]}
       sort={toMenuSort(list.sort)}

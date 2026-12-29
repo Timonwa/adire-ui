@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
+  LIST_FILTER_MENU_TRIGGER_VARIANTS,
   ListFilterMenu,
   type ListFilterGroup,
 } from "@/ui/composites/list-filter-menu";
@@ -53,9 +54,9 @@ const meta = {
       sortOrder: "asc",
       onValueChange: fn(),
     },
-    isDirty: false,
+    dirty: false,
     busy: false,
-    onReset: fn(),
+    onClear: fn(),
   },
   argTypes: {
     filters: {
@@ -67,12 +68,12 @@ const meta = {
       description:
         "The sort fields and order; leave it out for a list with one fixed order",
     },
-    isDirty: {
+    dirty: {
       control: "boolean",
       description:
         "Whether anything is changed from its default: adds the dot and turns on the clear button",
     },
-    onReset: {
+    onClear: {
       control: false,
       description: "Called when the reader presses the clear button",
     },
@@ -80,9 +81,9 @@ const meta = {
       control: "boolean",
       description: "Makes the panel's controls inert while the list fetches",
     },
-    trigger: {
+    triggerVariant: {
       control: "inline-radio",
-      options: ["icon", "text"],
+      options: [...LIST_FILTER_MENU_TRIGGER_VARIANTS],
       description:
         "A filter icon with a tooltip, or a button showing the label",
     },
@@ -107,7 +108,7 @@ export const Default: Story = {};
  * and says so in its name, and Clear turns on.
  */
 export const Filtered: Story = {
-  args: { isDirty: true },
+  args: { dirty: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -144,9 +145,9 @@ function MultiChoiceMenu({
     <ListFilterMenu
       {...args}
       busy={args.busy || isFetching}
-      isDirty={dyes.length > 0}
-      onReset={() => {
-        args.onReset?.();
+      dirty={dyes.length > 0}
+      onClear={() => {
+        args.onClear?.();
         setDyes([]);
       }}
       filters={[
@@ -185,7 +186,7 @@ export const WithoutSort: Story = {
 
 /** Clear works once there is something to clear. */
 export const Clearing: Story = {
-  args: { isDirty: true, onReset: fn() },
+  args: { dirty: true, onClear: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -199,13 +200,13 @@ export const Clearing: Story = {
     await userEvent.click(
       canvas.getByRole("button", { name: "Clear filters" }),
     );
-    await expect(args.onReset).toHaveBeenCalled();
+    await expect(args.onClear).toHaveBeenCalled();
   },
 };
 
 /** Nothing inside can be touched while the list is fetching the next set. */
 export const Busy: Story = {
-  args: { busy: true, isDirty: true },
+  args: { busy: true, dirty: true },
   render: function Render(args) {
     const [order, setOrder] = useState<"asc" | "desc">("asc");
     return (
@@ -225,7 +226,7 @@ export const Busy: Story = {
 /** Every word it shows can be replaced, for a UI that isn't in English. */
 export const CustomWording: Story = {
   args: {
-    isDirty: true,
+    dirty: true,
     label: "Filtrer et trier",
     labels: {
       applied: "filtres appliqués",
@@ -233,7 +234,7 @@ export const CustomWording: Story = {
       order: "Ordre",
       ascending: "Croissant",
       descending: "Décroissant",
-      reset: "Effacer les filtres",
+      clear: "Effacer les filtres",
     },
   },
   play: async ({ canvasElement }) => {
@@ -259,12 +260,12 @@ export const CustomWording: Story = {
 
 /**
  * A text trigger names what the panel holds, for a toolbar that shows each filter on
- * its own: one menu per filter, and one for the sort. Leave out `onReset` where there
+ * its own: one menu per filter, and one for the sort. Leave out `onClear` where there
  * is nothing to clear, as with the sort alone.
  */
 export const WithATextTrigger: Story = {
   args: {
-    trigger: "text",
+    triggerVariant: "text",
     label: "Status",
     filters: FILTERS.slice(0, 1),
     sort: undefined,
@@ -324,7 +325,7 @@ export const TriggerNameIsReadOnce: Story = {
  * the same place every time.
  */
 export const ClearStaysInPlace: Story = {
-  args: { isDirty: false, onReset: fn() },
+  args: { dirty: false, onClear: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -333,7 +334,7 @@ export const ClearStaysInPlace: Story = {
     const clear = await canvas.findByRole("button", { name: "Clear filters" });
     await expect(clear).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(clear);
-    await expect(args.onReset).not.toHaveBeenCalled();
+    await expect(args.onClear).not.toHaveBeenCalled();
   },
 };
 
@@ -419,7 +420,12 @@ export const MultiChoiceKeepsEveryValue: Story = {
 
 /** A text trigger's name starts with its visible text, and says when filters apply. */
 export const TextTriggerSaysWhatItHolds: Story = {
-  args: { trigger: "text", label: "Status", isDirty: true, sort: undefined },
+  args: {
+    triggerVariant: "text",
+    label: "Status",
+    dirty: true,
+    sort: undefined,
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", {

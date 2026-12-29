@@ -87,7 +87,7 @@ export interface DrawerProps extends PanelAxes {
    * Set to `false` to drop the body's padding, for content pinned to the top of the body,
    * such as a tab strip that has to meet the header. That content sets its own spacing.
    */
-  padBody?: boolean;
+  padded?: boolean;
   /** Announced to screen readers while `busy`, and shown as the title of the layer over the blocked content. */
   busyLabel?: string;
   /** The drawer's content, in the body that scrolls. */
@@ -111,7 +111,7 @@ export function Drawer({
   depth = "md",
   size = "md",
   footer,
-  padBody = true,
+  padded = true,
   busy = false,
   busyLabel = "Working…",
   className,
@@ -234,7 +234,7 @@ export function Drawer({
               className={cn(
                 "min-h-0 flex-1 overflow-auto",
                 FOCUS_RING_INSET,
-                padBody && sizes.pad,
+                padded && sizes.pad,
               )}
             >
               {children}

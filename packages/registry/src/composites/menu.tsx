@@ -86,17 +86,17 @@ const SIZES: Record<
 };
 
 /* Three by default. To add one, name it here and give it a class below. */
-/** A value of an action's `tone`: the color of its text, for what the action does. */
-export type MenuActionTone = "neutral" | "danger" | "success";
+/** A value of an item's `tone`: the color of its text, for what the item does. */
+export type MenuItemTone = "neutral" | "danger" | "success";
 
-const ACTION_TONES: Record<MenuActionTone, string> = {
+const ITEM_TONE_CLASSES: Record<MenuItemTone, string> = {
   neutral: "text-text",
   danger: "text-danger-text",
   success: "text-success-text",
 };
 
 /** One item in a menu: an action it runs, or a page it opens with `href`. */
-export interface MenuAction {
+export interface MenuItem {
   /** A unique id for the item, used as its React key. */
   id: string;
   /** The item's text, which is also its accessible name and what typing a letter matches. */
@@ -109,11 +109,11 @@ export interface MenuAction {
   disabled?: boolean;
   /**
    * Colors the item for what it does: `danger` for a destructive action, `success` for a confirming one,
-   * and any tone the app has added to `MenuActionTone`. The tone reinforces the label, never replaces it,
+   * and any tone the app has added to `MenuItemTone`. The tone reinforces the label, never replaces it,
    * so the label must say what the action does.
    * @default "neutral"
    */
-  tone?: MenuActionTone;
+  tone?: MenuItemTone;
   /** Draws a rule above this item, to set it apart from the items before it without a heading. */
   separatorBefore?: boolean;
   /** A visible heading for a group: adjacent items with the same `groupLabel` form one named group under it. */
@@ -132,7 +132,7 @@ export interface MenuProps {
    */
   trigger: ReactNode;
   /** The items, in order. Each is an action to run or a page to open. */
-  actions: MenuAction[];
+  items: MenuItem[];
   /** Whether the menu is open. Keep it in your state and update it from `onOpenChange`. */
   open: boolean;
   /** Called with the new open state when the trigger is clicked, or with `false` when an item runs or the menu is dismissed. */
@@ -152,23 +152,22 @@ export interface MenuProps {
 }
 
 /* Adjacent items with the same groupLabel run together, so each heading names one group. */
-function getActionRuns(actions: MenuAction[]) {
-  const runs: { groupLabel?: string; start: number; items: MenuAction[] }[] =
-    [];
-  actions.forEach((action, index) => {
+function getItemRuns(items: MenuItem[]) {
+  const runs: { groupLabel?: string; start: number; items: MenuItem[] }[] = [];
+  items.forEach((item, index) => {
     const last = runs.at(-1);
     if (
       last &&
-      action.groupLabel !== undefined &&
-      last.groupLabel === action.groupLabel &&
-      !action.separatorBefore
+      item.groupLabel !== undefined &&
+      last.groupLabel === item.groupLabel &&
+      !item.separatorBefore
     ) {
-      last.items.push(action);
+      last.items.push(item);
     } else {
       runs.push({
-        groupLabel: action.groupLabel,
+        groupLabel: item.groupLabel,
         start: index,
-        items: [action],
+        items: [item],
       });
     }
   });
@@ -190,7 +189,7 @@ function getActionRuns(actions: MenuAction[]) {
  */
 export function Menu({
   trigger,
-  actions,
+  items,
   open,
   onOpenChange,
   label,
@@ -217,10 +216,10 @@ export function Menu({
   useDismiss([anchorRef, panelRef], { open, onDismiss: close });
   useReturnFocus(open, { containerRef: panelRef });
 
-  const lastIndex = actions.length - 1;
+  const lastIndex = items.length - 1;
   const firstEnabled = Math.max(
     0,
-    actions.findIndex((action) => !action.disabled),
+    items.findIndex((item) => !item.disabled),
   );
 
   // The roving index resets each time the menu opens — state adjusted on the
@@ -245,11 +244,11 @@ export function Menu({
 
   /* Wraps, which the menu pattern asks for — a list of actions is a loop. */
   const step = (direction: 1 | -1) =>
-    move((activeIndex + direction + actions.length) % actions.length);
+    move((activeIndex + direction + items.length) % items.length);
 
-  const run = (action: MenuAction) => {
-    if (action.disabled) return;
-    action.onSelect?.();
+  const run = (item: MenuItem) => {
+    if (item.disabled) return;
+    item.onSelect?.();
     close();
   };
 
@@ -302,24 +301,22 @@ export function Menu({
             ? event.key.toLowerCase()
             : typed.current.query + event.key.toLowerCase();
         typed.current.at = now;
-        const match = actions.findIndex((action) =>
-          getNodeText(action.label)
-            .toLowerCase()
-            .startsWith(typed.current.query),
+        const match = items.findIndex((item) =>
+          getNodeText(item.label).toLowerCase().startsWith(typed.current.query),
         );
         if (match !== -1) move(match);
       }
     }
   };
 
-  const renderItem = (action: MenuAction, index: number) => {
+  const renderItem = (item: MenuItem, index: number) => {
     const shared = {
       /* One item, a button or a link. */
       "data-slot": "menu-item",
       role: "menuitem",
       /* Roving tabindex: one stop for the menu, arrows for the rest. */
       tabIndex: index === activeIndex ? 0 : -1,
-      "aria-disabled": action.disabled || undefined,
+      "aria-disabled": item.disabled || undefined,
       /* On each item, not the menu: focus only ever sits on an item. */
       onKeyDown,
       onMouseEnter: () => move(index),
@@ -331,41 +328,41 @@ export function Menu({
         sizes.item,
         RADIUS_CLASSES[radius === "none" ? "none" : "sm"],
         FOCUS_RING_INSET,
-        ACTION_TONES[action.tone ?? "neutral"],
-        !action.disabled && "hover:bg-neutral-soft focus:bg-neutral-soft",
-        action.disabled && "cursor-not-allowed text-subtle",
+        ITEM_TONE_CLASSES[item.tone ?? "neutral"],
+        !item.disabled && "hover:bg-neutral-soft focus:bg-neutral-soft",
+        item.disabled && "cursor-not-allowed text-subtle",
       ),
     };
 
     const body = (
       <>
-        {action.icon}
+        {item.icon}
         <span
           /* The item's label. */
           data-slot="menu-item-label"
           className="flex-1 truncate"
         >
-          {action.label}
+          {item.label}
         </span>
-        {action.shortcut && (
+        {item.shortcut && (
           <span
             aria-hidden="true"
             /* The shortcut at the item's end. */
             data-slot="menu-item-shortcut"
             className="ps-3 text-subtle text-xs"
           >
-            {action.shortcut}
+            {item.shortcut}
           </span>
         )}
       </>
     );
 
-    return action.href ? (
+    return item.href ? (
       <Link
         {...shared}
-        href={action.href}
+        href={item.href}
         onClick={(event) => {
-          if (action.disabled) {
+          if (item.disabled) {
             event.preventDefault();
             return;
           }
@@ -375,7 +372,7 @@ export function Menu({
         {body}
       </Link>
     ) : (
-      <button {...shared} type="button" onClick={() => run(action)}>
+      <button {...shared} type="button" onClick={() => run(item)}>
         {body}
       </button>
     );
@@ -422,7 +419,7 @@ export function Menu({
           className,
         )}
       >
-        {getActionRuns(actions).map((group) => {
+        {getItemRuns(items).map((group) => {
           const first = group.items[0];
           const separator = first?.separatorBefore && (
             <div
@@ -464,9 +461,9 @@ export function Menu({
                 >
                   {group.groupLabel}
                 </div>
-                {group.items.map((action, offset) => (
-                  <Fragment key={action.id}>
-                    {renderItem(action, group.start + offset)}
+                {group.items.map((item, offset) => (
+                  <Fragment key={item.id}>
+                    {renderItem(item, group.start + offset)}
                   </Fragment>
                 ))}
               </div>

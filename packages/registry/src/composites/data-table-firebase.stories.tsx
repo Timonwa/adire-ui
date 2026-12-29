@@ -138,10 +138,10 @@ function ListTable({
   parts,
 }: {
   loading?: boolean;
-  /** Swaps the table's default toolbar, chips or footer, given the list. */
+  /** Swaps the table's default toolbar, chips or paging bar, given the list. */
   parts?: (
     list: UseListControlsResult<"status", "cursor">,
-  ) => Pick<DataTableBaseProps<Palette>, "toolbar" | "chips" | "footer">;
+  ) => Pick<DataTableBaseProps<Palette>, "toolbar" | "chips" | "pageBar">;
 }) {
   const list = useListControls({
     paging: "cursor",
@@ -228,7 +228,10 @@ const meta = {
       description: "Shows the caption above the table",
     },
     headerFilled: { control: "boolean", description: "Tints the header row" },
-    footerFilled: { control: "boolean", description: "Tints the footer row" },
+    footerFilled: {
+      control: "boolean",
+      description: "Tints the column footer row",
+    },
     maxHeight: {
       control: "text",
       description:
@@ -289,9 +292,10 @@ const meta = {
       description: "Called with the new list of selected ids",
     },
     rowLabel: { control: false, description: "Names one row's checkbox" },
-    disableSelection: {
+    getSelectionDisabledReason: {
       control: false,
-      description: "Why a row cannot be selected, or nothing when it can",
+      description:
+        "Returns why a row can't be selected, or `undefined` when it can",
     },
     rowActions: {
       control: false,
@@ -508,7 +512,7 @@ export const SomeRowsCannotBeSelected: Story = {
     selectedIds: [],
     rowLabel: (palette: Palette) => `Select ${palette.name}`,
     onSelectionChange: fn(),
-    disableSelection: (palette: Palette) =>
+    getSelectionDisabledReason: (palette: Palette) =>
       palette.status === "archived"
         ? "Archived palettes cannot be refunded"
         : undefined,
@@ -1070,7 +1074,9 @@ export const YourOwnToolbar: Story = {
 
 /** `false` drops a part: here the toolbar and the footer, leaving the table and its chips. */
 export const WithoutTheToolbarOrFooter: Story = {
-  render: () => <ListTable parts={() => ({ toolbar: false, footer: false })} />,
+  render: () => (
+    <ListTable parts={() => ({ toolbar: false, pageBar: false })} />
+  ),
 };
 
 /** The empty state in your own words, for an app that translates its copy. */
@@ -1370,9 +1376,9 @@ export const SortOnItsOwnButton: Story = {
   },
 };
 
-/** With `footer={false}` there is no range line and no pager, and nothing else goes missing. */
-export const FooterCanBeDropped: Story = {
-  render: () => <ListTable parts={() => ({ footer: false })} />,
+/** With `pageBar={false}` there is no range line and no pager, and nothing else goes missing. */
+export const PageBarCanBeDropped: Story = {
+  render: () => <ListTable parts={() => ({ pageBar: false })} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("navigation")).toBeNull();

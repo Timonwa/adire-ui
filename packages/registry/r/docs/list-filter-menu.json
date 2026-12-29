@@ -18,21 +18,21 @@
           "description": "The sort fields and order; leave it out for a list with one fixed order"
         },
         {
-          "name": "isDirty",
+          "name": "dirty",
           "type": "boolean",
           "required": false,
           "default": "false",
           "description": "Whether anything is changed from its default: adds the dot and turns on the clear button"
         },
         {
-          "name": "onReset",
+          "name": "onClear",
           "type": "() => void",
           "required": false,
           "description": "Called when the reader presses the clear button"
         },
         {
-          "name": "trigger",
-          "type": "ListFilterMenuTrigger",
+          "name": "triggerVariant",
+          "type": "ListFilterMenuTriggerVariant",
           "values": [
             "text",
             "icon"
@@ -83,7 +83,7 @@
       "name": "Filtered",
       "kind": "example",
       "description": "Applied filters are out of sight inside the panel, so the trigger carries a dot and says so in its name, and Clear turns on.",
-      "code": "{\n  args: { isDirty: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: /filters applied/i }),\n    ).toBeVisible();\n  },\n}"
+      "code": "{\n  args: { dirty: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: /filters applied/i }),\n    ).toBeVisible();\n  },\n}"
     },
     {
       "name": "OneFilter",
@@ -107,25 +107,25 @@
       "name": "Clearing",
       "kind": "example",
       "description": "Clear works once there is something to clear.",
-      "code": "{\n  args: { isDirty: true, onReset: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: /filter and sort/i }),\n    );\n    await waitFor(() =>\n      expect(\n        canvas.getByRole(\"group\", { name: \"Filter and sort\" }),\n      ).toBeVisible(),\n    );\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Clear filters\" }),\n    );\n    await expect(args.onReset).toHaveBeenCalled();\n  },\n}"
+      "code": "{\n  args: { dirty: true, onClear: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: /filter and sort/i }),\n    );\n    await waitFor(() =>\n      expect(\n        canvas.getByRole(\"group\", { name: \"Filter and sort\" }),\n      ).toBeVisible(),\n    );\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Clear filters\" }),\n    );\n    await expect(args.onClear).toHaveBeenCalled();\n  },\n}"
     },
     {
       "name": "Busy",
       "kind": "example",
       "description": "Nothing inside can be touched while the list is fetching the next set.",
-      "code": "{\n  args: { busy: true, isDirty: true },\n  render: function Render(args) {\n    const [order, setOrder] = useState<\"asc\" | \"desc\">(\"asc\");\n    return (\n      <ListFilterMenu\n        {...args}\n        sort={{\n          options: SORTS,\n          sortBy: \"name\",\n          sortOrder: order,\n          onValueChange: (_, next) => setOrder(next),\n        }}\n      />\n    );\n  },\n}"
+      "code": "{\n  args: { busy: true, dirty: true },\n  render: function Render(args) {\n    const [order, setOrder] = useState<\"asc\" | \"desc\">(\"asc\");\n    return (\n      <ListFilterMenu\n        {...args}\n        sort={{\n          options: SORTS,\n          sortBy: \"name\",\n          sortOrder: order,\n          onValueChange: (_, next) => setOrder(next),\n        }}\n      />\n    );\n  },\n}"
     },
     {
       "name": "CustomWording",
       "kind": "example",
       "description": "Every word it shows can be replaced, for a UI that isn't in English.",
-      "code": "{\n  args: {\n    isDirty: true,\n    label: \"Filtrer et trier\",\n    labels: {\n      applied: \"filtres appliqués\",\n      sortBy: \"Trier par\",\n      order: \"Ordre\",\n      ascending: \"Croissant\",\n      descending: \"Décroissant\",\n      reset: \"Effacer les filtres\",\n    },\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", {\n        name: \"Filtrer et trier, filtres appliqués\",\n      }),\n    );\n    await waitFor(() =>\n      expect(\n        canvas.getByRole(\"group\", { name: \"Filtrer et trier\" }),\n      ).toBeVisible(),\n    );\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Effacer les filtres\" }),\n    ).toBeVisible();\n    await expect(\n      canvas.getByRole(\"radio\", { name: \"Décroissant\" }),\n    ).toBeInTheDocument();\n  },\n}"
+      "code": "{\n  args: {\n    dirty: true,\n    label: \"Filtrer et trier\",\n    labels: {\n      applied: \"filtres appliqués\",\n      sortBy: \"Trier par\",\n      order: \"Ordre\",\n      ascending: \"Croissant\",\n      descending: \"Décroissant\",\n      clear: \"Effacer les filtres\",\n    },\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", {\n        name: \"Filtrer et trier, filtres appliqués\",\n      }),\n    );\n    await waitFor(() =>\n      expect(\n        canvas.getByRole(\"group\", { name: \"Filtrer et trier\" }),\n      ).toBeVisible(),\n    );\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Effacer les filtres\" }),\n    ).toBeVisible();\n    await expect(\n      canvas.getByRole(\"radio\", { name: \"Décroissant\" }),\n    ).toBeInTheDocument();\n  },\n}"
     },
     {
       "name": "WithATextTrigger",
       "kind": "example",
-      "description": "A text trigger names what the panel holds, for a toolbar that shows each filter on its own: one menu per filter, and one for the sort. Leave out `onReset` where there is nothing to clear, as with the sort alone.",
-      "code": "{\n  args: {\n    trigger: \"text\",\n    label: \"Status\",\n    filters: FILTERS.slice(0, 1),\n    sort: undefined,\n  },\n}"
+      "description": "A text trigger names what the panel holds, for a toolbar that shows each filter on its own: one menu per filter, and one for the sort. Leave out `onClear` where there is nothing to clear, as with the sort alone.",
+      "code": "{\n  args: {\n    triggerVariant: \"text\",\n    label: \"Status\",\n    filters: FILTERS.slice(0, 1),\n    sort: undefined,\n  },\n}"
     },
     {
       "name": "PanelIsNamed",

@@ -8,7 +8,7 @@ import { useState } from "react";
 import { Button } from "@/ui/base/button";
 import { Menu } from "@/ui/composites/menu";
 
-const ACTIONS = [
+const ITEMS = [
   { id: "edit", label: "Edit the pattern" },
   { id: "duplicate", label: "Duplicate" },
   { id: "archive", label: "Archive" },
@@ -20,7 +20,7 @@ export default function PatternActions() {
   return (
     <Menu
       label="Pattern actions"
-      actions={ACTIONS}
+      items={ITEMS}
       open={open}
       onOpenChange={setOpen}
       trigger={
@@ -39,16 +39,16 @@ export default function PatternActions() {
 
 ## Usage
 
-Import Menu, and the `MenuAction` type for your items, from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import Menu, and the `MenuItem` type for your items, from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import { Menu, type MenuAction } from "@/ui/composites/menu";
+import { Menu, type MenuItem } from "@/ui/composites/menu";
 ```
 
-Describe each item with an `id`, a `label` and an `onSelect` that runs the action. Keep the open state in your component. Pass Menu the items as `actions`, the state as `open` and `onOpenChange`, the button as `trigger` and a `label` that names the menu:
+Describe each item with an `id`, a `label` and an `onSelect` that runs the action. Keep the open state in your component. Pass Menu the items as `items`, the state as `open` and `onOpenChange`, the button as `trigger` and a `label` that names the menu:
 
 ```tsx
-const actions: MenuAction[] = [
+const items: MenuItem[] = [
   { id: "edit", label: "Edit the pattern", onSelect: editPattern },
   { id: "archive", label: "Archive", onSelect: archivePattern },
 ];
@@ -57,7 +57,7 @@ const [open, setOpen] = useState(false);
 
 <Menu
   label="Pattern actions"
-  actions={actions}
+  items={items}
   open={open}
   onOpenChange={setOpen}
   trigger={<Button>Actions</Button>}
@@ -86,7 +86,7 @@ import { useState } from "react";
 import { Button } from "@/ui/base/button";
 import { Menu } from "@/ui/composites/menu";
 
-const ACTIONS = [
+const ITEMS = [
   { id: "edit", label: "Edit the pattern" },
   { id: "duplicate", label: "Duplicate" },
   { id: "delete", label: "Delete the pattern", separatorBefore: true },
@@ -98,7 +98,7 @@ export default function Separator() {
   return (
     <Menu
       label="Pattern actions"
-      actions={ACTIONS}
+      items={ITEMS}
       open={open}
       onOpenChange={setOpen}
       trigger={
@@ -113,14 +113,14 @@ export default function Separator() {
 
 ### Color an action by what it does
 
-`tone` on an item colors its text: `danger` for an action that deletes or can't be undone, and `success` for one that confirms. Items default to `neutral`. The color only adds to the label, so the label still has to say what the action does. To add a tone, name it in `MenuActionTone` in your `menu.tsx` and give it a class in `ACTION_TONES`.
+`tone` on an item colors its text: `danger` for an action that deletes or can't be undone, and `success` for one that confirms. Items default to `neutral`. The color only adds to the label, so the label still has to say what the action does. To add a tone, name it in `MenuItemTone` in your `menu.tsx` and give it a class in `ITEM_TONE_CLASSES`.
 
 ```tsx preview
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
-import { Menu, type MenuAction } from "@/ui/composites/menu";
+import { Menu, type MenuItem } from "@/ui/composites/menu";
 
-const ACTIONS: MenuAction[] = [
+const ITEMS: MenuItem[] = [
   { id: "edit", label: "Edit the pattern" },
   { id: "approve", label: "Approve for the market", tone: "success" },
   { id: "delete", label: "Delete the pattern", tone: "danger" },
@@ -132,7 +132,7 @@ export default function Tones() {
   return (
     <Menu
       label="Pattern actions"
-      actions={ACTIONS}
+      items={ITEMS}
       open={open}
       onOpenChange={setOpen}
       trigger={
@@ -154,7 +154,7 @@ import { useState } from "react";
 import { Button } from "@/ui/base/button";
 import { Menu } from "@/ui/composites/menu";
 
-const ACTIONS = [
+const ITEMS = [
   { id: "edit", label: "Edit the pattern" },
   {
     id: "indigo",
@@ -172,7 +172,7 @@ export default function Groups() {
   return (
     <Menu
       label="Pattern actions"
-      actions={ACTIONS}
+      items={ITEMS}
       open={open}
       onOpenChange={setOpen}
       trigger={
@@ -193,11 +193,11 @@ export default function Groups() {
 import { useState } from "react";
 import { Archive, Copy, Pencil } from "lucide-react";
 import { Button } from "@/ui/base/button";
-import { Menu, type MenuAction } from "@/ui/composites/menu";
+import { Menu, type MenuItem } from "@/ui/composites/menu";
 
 const ICON = "size-[1em] shrink-0";
 
-const ACTIONS: MenuAction[] = [
+const ITEMS: MenuItem[] = [
   {
     id: "edit",
     label: "Edit the pattern",
@@ -223,7 +223,7 @@ export default function IconsAndShortcuts() {
   return (
     <Menu
       label="Pattern actions"
-      actions={ACTIONS}
+      items={ITEMS}
       open={open}
       onOpenChange={setOpen}
       trigger={
@@ -245,7 +245,7 @@ import { useState } from "react";
 import { Button } from "@/ui/base/button";
 import { Menu } from "@/ui/composites/menu";
 
-const ACTIONS = [
+const ITEMS = [
   { id: "view", label: "View the pattern", href: "#" },
   { id: "dyer", label: "See the dyer's other work", href: "#" },
   { id: "archive", label: "Archive" },
@@ -257,7 +257,7 @@ export default function Links() {
   return (
     <Menu
       label="Pattern actions"
-      actions={ACTIONS}
+      items={ITEMS}
       open={open}
       onOpenChange={setOpen}
       trigger={
@@ -279,7 +279,7 @@ import { useState } from "react";
 import { Button } from "@/ui/base/button";
 import { Menu } from "@/ui/composites/menu";
 
-const ACTIONS = [
+const ITEMS = [
   { id: "edit", label: "Edit the pattern" },
   { id: "unpublish", label: "Take off the market", disabled: true },
   { id: "archive", label: "Archive" },
@@ -291,7 +291,7 @@ export default function DisabledAction() {
   return (
     <Menu
       label="Pattern actions"
-      actions={ACTIONS}
+      items={ITEMS}
       open={open}
       onOpenChange={setOpen}
       trigger={
@@ -315,7 +315,7 @@ import { Menu } from "@/ui/composites/menu";
 
 const SIDES = ["top", "bottom", "start", "end"] as const;
 
-const ACTIONS = [
+const ITEMS = [
   { id: "edit", label: "Edit the pattern" },
   { id: "archive", label: "Archive" },
 ];
@@ -330,7 +330,7 @@ export default function Sides() {
           key={side}
           side={side}
           label={`Actions at the ${side}`}
-          actions={ACTIONS}
+          items={ITEMS}
           open={openSide === side}
           onOpenChange={(next) => setOpenSide(next ? side : null)}
           trigger={
@@ -356,7 +356,7 @@ import { Menu } from "@/ui/composites/menu";
 
 const ALIGNS = ["start", "center", "end"] as const;
 
-const ACTIONS = [
+const ITEMS = [
   { id: "edit", label: "Edit the pattern" },
   { id: "archive", label: "Archive" },
 ];
@@ -373,7 +373,7 @@ export default function Aligns() {
           key={align}
           align={align}
           label={`Actions aligned to the ${align}`}
-          actions={ACTIONS}
+          items={ITEMS}
           open={openAlign === align}
           onOpenChange={(next) => setOpenAlign(next ? align : null)}
           trigger={
@@ -399,7 +399,7 @@ import { Menu } from "@/ui/composites/menu";
 
 const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
 
-const ACTIONS = [
+const ITEMS = [
   { id: "edit", label: "Edit the pattern" },
   { id: "archive", label: "Archive" },
 ];
@@ -414,7 +414,7 @@ export default function Sizes() {
           key={size}
           size={size}
           label={`Actions at ${size}`}
-          actions={ACTIONS}
+          items={ITEMS}
           open={openSize === size}
           onOpenChange={(next) => setOpenSize(next ? size : null)}
           trigger={
@@ -440,7 +440,7 @@ import { Menu } from "@/ui/composites/menu";
 
 const RADII = ["none", "sm", "md", "lg", "xl"] as const;
 
-const ACTIONS = [
+const ITEMS = [
   { id: "edit", label: "Edit the pattern" },
   { id: "archive", label: "Archive" },
 ];
@@ -457,7 +457,7 @@ export default function Radii() {
           key={radius}
           radius={radius}
           label={`Actions with ${radius} corners`}
-          actions={ACTIONS}
+          items={ITEMS}
           open={openRadius === radius}
           onOpenChange={(next) => setOpenRadius(next ? radius : null)}
           trigger={
@@ -481,7 +481,7 @@ import { useState } from "react";
 import { Button } from "@/ui/base/button";
 import { Menu } from "@/ui/composites/menu";
 
-const ACTIONS = [
+const ITEMS = [
   { id: "edit", label: "تعديل النقش", shortcut: "Ctrl+E" },
   { id: "duplicate", label: "نسخ", shortcut: "Ctrl+D" },
   { id: "archive", label: "أرشفة" },
@@ -494,7 +494,7 @@ export default function RightToLeft() {
     <div dir="rtl" lang="ar">
       <Menu
         label="إجراءات النقش"
-        actions={ACTIONS}
+        items={ITEMS}
         open={open}
         onOpenChange={setOpen}
         trigger={
@@ -507,7 +507,7 @@ export default function RightToLeft() {
   );
 }
 
-const ENGLISH_ACTIONS = [
+const ENGLISH_ITEMS = [
   { id: "edit", label: "Edit the pattern", shortcut: "Ctrl+E" },
   { id: "duplicate", label: "Duplicate", shortcut: "Ctrl+D" },
   { id: "archive", label: "Archive" },
@@ -520,7 +520,7 @@ export function English() {
     <div>
       <Menu
         label="Pattern actions"
-        actions={ENGLISH_ACTIONS}
+        items={ENGLISH_ITEMS}
         open={open}
         onOpenChange={setOpen}
         trigger={
@@ -577,7 +577,7 @@ These keys work on the trigger and the open menu:
 <Menu
   className="min-w-64"
   label="Pattern actions"
-  actions={actions}
+  items={items}
   open={open}
   onOpenChange={setOpen}
   trigger={<Button>Actions</Button>}
@@ -598,7 +598,7 @@ Menu is your own file in `ui/composites/menu.tsx`, so you can also edit it direc
 
 ### Props
 
-The table lists Menu's props. Each item's fields are in `MenuAction`, under [Types and exports](#types-and-exports).
+The table lists Menu's props. Each item's fields are in `MenuItem`, under [Types and exports](#types-and-exports).
 
 <PropsTable item="menu" />
 
