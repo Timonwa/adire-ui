@@ -282,6 +282,7 @@ export const FIELD_BUTTON_SIZE_FOR: Record<Size, Size> = {
 /** Every `variant` a Button or IconButton takes, from the most to the least prominent. */
 export const INTERACTIVE_VARIANTS = [
   "solid",
+  "surface",
   "soft",
   "outline",
   "ghost",
@@ -440,6 +441,17 @@ export const LABEL_TONE_CLASSES: Record<
   },
 };
 
+/** The `surface` look for a label, such as a Badge or a Tag: the `soft` tint with a border in the tone. */
+export const LABEL_SURFACE_TONE_CLASSES: Record<Tone, string> = {
+  primary: "border border-accent bg-accent-soft text-accent-text",
+  secondary: "border border-secondary bg-secondary-soft text-secondary-text",
+  neutral: "border border-border-strong bg-neutral-soft text-text",
+  success: "border border-success bg-success-soft text-success-text",
+  warning: "border border-warning-border bg-warning-soft text-warning-text",
+  danger: "border border-danger bg-danger-soft text-danger-text",
+  info: "border border-info bg-info-soft text-info-text",
+};
+
 /**
  * The classes for each `variant` and `tone`, for something that *carries* a tone, such
  * as an alert. Status tones tint the words; brand tones leave them in the body color,
@@ -559,11 +571,14 @@ export type LinkVariant = (typeof LINK_VARIANTS)[number];
 /* `none` is Link's default because the components that render it pass their own complete
    className: a styled default would underline every link-shaped Button. It is also why
    base resets anchors: a link inside a button must look like a button. */
-/** The classes for each link variant. */
+/* The current page reads as where you are, not somewhere to go: heading color and weight, so it
+   isn't marked by color alone (1.4.1). */
+const CURRENT_PAGE =
+  "aria-[current=page]:font-semibold aria-[current=page]:text-heading aria-[current=page]:no-underline";
+
+/** The classes for each link variant. A link with `aria-current="page"` drops its link color and underline. */
 export const LINK_VARIANT_CLASSES: Record<LinkVariant, string> = {
   none: "",
-  primary:
-    "text-link underline decoration-link/40 underline-offset-2 transition-colors hover:text-link-hover hover:decoration-2 hover:decoration-link-hover",
-  secondary:
-    "text-link-secondary underline decoration-link-secondary/40 underline-offset-2 transition-colors hover:text-link-secondary-hover hover:decoration-2 hover:decoration-link-secondary-hover",
+  primary: `text-link underline decoration-link/40 underline-offset-2 transition-colors hover:text-link-hover hover:decoration-2 hover:decoration-link-hover ${CURRENT_PAGE}`,
+  secondary: `text-link-secondary underline decoration-link-secondary/40 underline-offset-2 transition-colors hover:text-link-secondary-hover hover:decoration-2 hover:decoration-link-secondary-hover ${CURRENT_PAGE}`,
 };

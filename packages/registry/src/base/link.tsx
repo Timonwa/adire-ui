@@ -3,25 +3,27 @@
 import { createContext, createElement, use } from "react";
 import type { ComponentProps, ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { LINK_VARIANT_CLASSES, type LinkVariant } from "@/lib/utils/scales";
+import {
+  DISABLED,
+  LINK_VARIANT_CLASSES,
+  type LinkVariant,
+} from "@/lib/utils/scales";
 
 /** A value of `variant`: `none` adds no classes, `primary` and `secondary` color and underline the link. */
 export type { LinkVariant };
 
-/**
- * The one seam every internal link in the library routes through — Button,
- * IconButton, Card, Breadcrumbs and TabsNav all render this. Set your router once,
- * near the root of your app, and the whole set follows:
- *
- *     <LinkProvider component={RouterLink}>{children}</LinkProvider>
- *
- * The component receives `href`. Routers differ: Next.js's link takes `href` as it
- * is, while one that takes `to` — for example React Router's — needs a two-line
- * wrapper that passes one as the other.
- * At your app's root, not in this file: `adire-ui add --overwrite` restores this file,
- * and a router set here would go with it. A plain `<a>` to an
- * internal route costs a full page reload; an offsite address takes `external`.
- */
+/** The values of `underline`: `always`, `hover` for an underline only under the pointer, or `none`. */
+export const LINK_UNDERLINES = ["always", "hover", "none"] as const;
+/** A value of `underline`: when the link shows an underline. */
+export type LinkUnderline = (typeof LINK_UNDERLINES)[number];
+
+const UNDERLINE_CLASSES: Record<LinkUnderline, string> = {
+  always: "underline",
+  hover: "no-underline hover:underline",
+  none: "no-underline hover:no-underline",
+};
+
+/* Every internal link in the library routes through this, so one router set at the root reaches all of them. */
 const LinkComponentContext = createContext<ElementType>("a");
 
 /** LinkProvider's props: the router link to use, and the app it wraps. */
@@ -32,7 +34,11 @@ export interface LinkProviderProps {
   children: ReactNode;
 }
 
-/** Sets the router link every Link inside it renders, including the ones in Button, Card and Breadcrumbs. */
+/**
+ * Sets the router link every Link inside it renders, including the ones in Button, Card and
+ * Breadcrumbs. Wrap your app in it once, at the root; in an app your server renders, put it in a
+ * client file your root layout imports. Without it, links are plain `<a>` elements.
+ */
 export function LinkProvider({ component, children }: LinkProviderProps) {
   return (
     <LinkComponentContext value={component}>{children}</LinkComponentContext>
@@ -45,6 +51,17 @@ export interface LinkProps extends ComponentProps<"a"> {
   href: string;
   /** How the link looks. `none` adds no classes; use `primary` for a link in running text, so it's underlined. */
   variant?: LinkVariant;
+  /**
+   * When the link shows an underline, in place of its variant's. Keep the underline on a link in
+   * running text, where it's what tells the link from the words around it.
+   * @default The variant's: always for `primary` and `secondary`
+   */
+  underline?: LinkUnderline;
+  /**
+   * Shows the link but stops it going anywhere: it renders a `<span>` with the link role and
+   * `aria-disabled`, which a screen reader announces as a dimmed link, and drops `href` and `onClick`.
+   */
+  disabled?: boolean;
   /**
    * Replaces the router link for this one link, such as `"a"` so the browser handles the address.
    * @default LinkProvider's link, or "a"
@@ -92,6 +109,8 @@ const EXTERNAL_ARROW = (
 export function Link({
   as,
   variant = "none",
+  underline,
+  disabled = false,
   external = false,
   newTabLabel = DEFAULT_NEW_TAB_LABEL,
   externalIcon = EXTERNAL_ARROW,
@@ -100,6 +119,27 @@ export function Link({
   ...props
 }: LinkProps) {
   const routerLink = use(LinkComponentContext);
+  const classes = cn(
+    LINK_VARIANT_CLASSES[variant],
+    underline && UNDERLINE_CLASSES[underline],
+    className,
+  );
+  if (disabled) {
+    /* A link with no href is not a link, so the role and state say what it is (4.1.2). */
+    const { href: _href, onClick: _onClick, ...rest } = props;
+    return (
+      <span
+        /* The link. */
+        data-slot="link"
+        role="link"
+        aria-disabled="true"
+        className={cn(classes, "cursor-not-allowed", DISABLED)}
+        {...rest}
+      >
+        {children}
+      </span>
+    );
+  }
   /* createElement, not JSX: the router comes from context and never changes identity,
 	   but the React Compiler's lint reads `<Component>` here as a component made in render. */
   return createElement(
@@ -107,7 +147,7 @@ export function Link({
     {
       /* The link. */
       "data-slot": "link",
-      className: cn(LINK_VARIANT_CLASSES[variant], className),
+      className: classes,
       ...(external && { target: "_blank", rel: "noopener noreferrer" }),
       ...props,
     },

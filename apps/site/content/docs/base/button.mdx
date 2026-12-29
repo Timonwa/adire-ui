@@ -1,6 +1,6 @@
 ---
 title: "Button"
-description: "Runs an action as a native button, or goes to another page as a link styled like one when you pass `href`."
+description: "Runs an action as a native button, or goes to another page as a link styled like one when you pass href."
 ---
 
 ```tsx preview
@@ -29,49 +29,50 @@ Pass the label as `children` and the action as `onClick`:
 <Button onClick={savePattern}>Save the pattern</Button>
 ```
 
-Button renders a `<button type="button">`, so it doesn't submit a form unless you set `type="submit"`. With `href`, it renders a link instead, with the same classes.
+Button renders a `<button type="button">`, so it doesn't submit a form unless you set `type="submit"`. With `href`, it renders a link with the same look in place of the button.
 
 ## When to use it
 
-Use Button for an action the reader starts, such as saving, sending or opening a dialog, and for a link that needs to stand out as the next step. These do nearby jobs:
+Use Button for an action the reader starts, such as saving, sending or opening a dialog, and for a link that should stand out as the next step. These do nearby jobs:
 
-- **[IconButton](/docs/base/icon-button)** shows one icon and no visible text, such as a close button. It requires a `label` for screen readers.
+- **[IconButton](/docs/base/icon-button)** shows one icon and no visible text, such as a close button.
 - **[Link](/docs/base/link)** goes to another page from inside a sentence, styled as text.
-- **[Link](/docs/base/link)** with `external` goes to another site in a new tab and tells screen reader users so.
 - **[Switch](/docs/base/switch)** turns a setting on or off. Button has no on or off state.
 
 ## Examples
 
 ### Choose a variant
 
-`variant` sets how much the button stands out, from `solid`, the default, down to `link`. Give the main action on a screen `solid`, and the actions beside it a quieter variant.
+`variant` sets how much the button stands out, from `solid`, the default, down to `link`:
 
 ```tsx preview
-import { Button } from "@/ui/base/button";
+import { Button, INTERACTIVE_VARIANTS } from "@/ui/base/button";
 
 export default function Variants() {
   return (
-    <>
-      <Button variant="solid">Solid</Button>
-      <Button variant="soft">Soft</Button>
-      <Button variant="outline">Outline</Button>
-      <Button variant="ghost">Ghost</Button>
-      <Button variant="link">Link</Button>
-    </>
+    <div className="flex flex-wrap gap-2">
+      {INTERACTIVE_VARIANTS.map((variant) => (
+        <Button key={variant} variant={variant}>
+          {variant}
+        </Button>
+      ))}
+    </div>
   );
 }
 ```
 
+Give the main action on a screen `solid`, and the actions beside it a quieter variant. `surface` tints the button and draws a border in the tone's color. It sits between `solid` and `soft`.
+
 ### Choose a tone
 
-`tone` picks the color family, from `primary`, the default, to `info`. Use `danger` for an action that deletes something, so the color matches the label. Every variant takes every tone.
+`tone` picks the color family. It defaults to `primary`. Use `danger` for an action that deletes something:
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
 
 export default function Tones() {
   return (
-    <>
+    <div className="flex flex-wrap gap-2">
       <Button tone="primary">Primary</Button>
       <Button tone="secondary">Secondary</Button>
       <Button tone="neutral">Neutral</Button>
@@ -79,23 +80,23 @@ export default function Tones() {
       <Button tone="warning">Warning</Button>
       <Button tone="danger">Danger</Button>
       <Button tone="info">Info</Button>
-    </>
+    </div>
   );
 }
 ```
 
-A Button in the actions of an [Alert](/docs/composites/alert) takes the alert's tone when you don't set `tone`.
+Inside a component that colors its own buttons, such as an [Alert](/docs/composites/alert), a Button with no `tone` takes the container's tone. Its own `tone` still wins.
 
 ### Set the size
 
-`size` sets the height, padding, text size and icon size together, from `xs` to `3xl`. It defaults to `md`.
+`size` sets the height, padding, text size and icon size together, from `xs` to `3xl`. It defaults to `md`, the height of a form field at the same size, so a button lines up beside an input:
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
 
 export default function Sizes() {
   return (
-    <>
+    <div className="flex flex-wrap items-center gap-2">
       <Button size="xs">xs</Button>
       <Button size="sm">sm</Button>
       <Button size="md">md</Button>
@@ -103,38 +104,56 @@ export default function Sizes() {
       <Button size="xl">xl</Button>
       <Button size="2xl">2xl</Button>
       <Button size="3xl">3xl</Button>
-    </>
+    </div>
+  );
+}
+```
+
+### Fit a dense row
+
+`compact` makes the button shorter and its padding tighter while keeping the text size. Use it where space is tight, such as a toolbar or a table row:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+
+export default function Compact() {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button variant="outline" tone="neutral">
+        Edit
+      </Button>
+      <Button variant="outline" tone="neutral" compact>
+        Edit
+      </Button>
+    </div>
   );
 }
 ```
 
 ### Round the corners
 
-`radius` sets the corners, from `none` to `full`. It defaults to `md`, the same step form fields use, so a button beside an [Input](/docs/base/input) has the same corners. Every step from `xs` to `3xl` is worked out from the `--radius` your [style](/docs/theming/styles) sets.
+`radius` sets the corners, from `none` to `full`. It defaults to `md`, the step form fields use, so a button beside an input shares its corners. The steps from `xs` to `3xl` are worked out from the `--radius` your [style](/docs/theming/styles) sets:
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
 
 export default function Radii() {
   return (
-    <>
+    <div className="flex flex-wrap gap-2">
       <Button radius="none">none</Button>
-      <Button radius="xs">xs</Button>
       <Button radius="sm">sm</Button>
       <Button radius="md">md</Button>
       <Button radius="lg">lg</Button>
       <Button radius="xl">xl</Button>
-      <Button radius="2xl">2xl</Button>
-      <Button radius="3xl">3xl</Button>
       <Button radius="full">full</Button>
-    </>
+    </div>
   );
 }
 ```
 
 ### Add an icon
 
-`start` places an icon before the label and `end` after it. Button sizes any `svg` inside it to match `size`, so pass the icon without a size class. Button doesn't hide the icon from screen readers, so add `aria-hidden` to it. This example uses `lucide-react`, and any icon that renders an `svg` works the same way.
+`start` places an icon before the label, and `end` places one after it. Button sizes the icon to match `size`, so pass it without a size class. Add `aria-hidden` to it, since the label already names the button. This example uses `lucide-react`; any icon that renders an `<svg>` works the same way.
 
 ```tsx preview
 import { ChevronRight, Plus } from "lucide-react";
@@ -142,19 +161,49 @@ import { Button } from "@/ui/base/button";
 
 export default function Icons() {
   return (
-    <>
+    <div className="flex flex-wrap gap-2">
       <Button start={<Plus aria-hidden />}>New pattern</Button>
       <Button variant="outline" end={<ChevronRight aria-hidden />}>
         Continue
       </Button>
-    </>
+    </div>
+  );
+}
+```
+
+### Stretch to the full width
+
+`fullWidth` stretches the button to the width of its container. Its content sits in the middle by default. `justify` moves it: `start`, `end`, or `between`, which pushes the `start` and `end` icons to the edges, as in a settings list:
+
+```tsx preview
+import { ChevronRight } from "lucide-react";
+import { Button } from "@/ui/base/button";
+
+export default function FullWidth() {
+  return (
+    <div className="grid w-full max-w-sm gap-2">
+      <Button fullWidth>Place the order</Button>
+      <Button
+        fullWidth
+        justify="between"
+        variant="outline"
+        tone="neutral"
+        end={<ChevronRight aria-hidden />}
+      >
+        Dye works settings
+      </Button>
+    </div>
   );
 }
 ```
 
 ### Show that an action is running
 
-`loading` replaces the `start` icon with a [Spinner](/docs/base/spinner), so the button keeps its width. While loading, the button sets `aria-busy` and `aria-disabled`, stays focusable and ignores clicks, so the action can't run twice. Use `disabled` instead when the action isn't available.
+`loading` shows a [Spinner](/docs/base/spinner) while the action runs. The button stays focusable and ignores clicks, and the action can't run twice. It also sets `aria-busy` and `aria-disabled`, and screen readers say it's busy. Three props change how the wait looks:
+
+- `loadingText` replaces the label while loading, such as "Saving…".
+- `loadingPlacement="center"` puts the spinner in the middle and hides the label. The button keeps its width, and screen readers still read the label. By default, the spinner takes the place of the `start` icon.
+- `spinner` takes your own spinner in place of Adire UI's.
 
 ```tsx preview
 import { Plus } from "lucide-react";
@@ -162,8 +211,34 @@ import { Button } from "@/ui/base/button";
 
 export default function Loading() {
   return (
-    <Button loading start={<Plus aria-hidden />}>
-      Adding the pattern
+    <div className="flex flex-wrap gap-2">
+      <Button loading start={<Plus aria-hidden />}>
+        Add the pattern
+      </Button>
+      <Button loading loadingText="Saving…">
+        Save the pattern
+      </Button>
+      <Button loading loadingPlacement="center">
+        Save the pattern
+      </Button>
+    </div>
+  );
+}
+```
+
+Use `disabled` instead when the action isn't available at all.
+
+### Keep a disabled button focusable
+
+A `disabled` button leaves the Tab order. A keyboard user then can't reach it to learn why it's unavailable. `focusableWhenDisabled` keeps it in the Tab order: Button sets `aria-disabled` in place of the native `disabled` attribute, and still ignores presses. Pair it with a [Tooltip](/docs/composites/tooltip) or nearby text that says why.
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+
+export default function Unavailable() {
+  return (
+    <Button disabled focusableWhenDisabled>
+      Publish the pattern
     </Button>
   );
 }
@@ -204,28 +279,26 @@ While `loading` is set, a click doesn't submit the form again.
 
 ### Make it a link
 
-`href` renders a link with the button's classes, instead of a `<button>`.
-
-`linkAs` replaces the link for one button: `linkAs="a"` lets the browser download a file instead of the router handling the address.
+`href` renders a link with the button's look, in place of a `<button>`. It renders through [Link](/docs/base/link), which uses your router's link. `linkAs` replaces that for one button; `linkAs="a"` renders a plain `<a>`, such as for a file the browser downloads:
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
 
 export default function AsLink() {
   return (
-    <>
+    <div className="flex flex-wrap gap-2">
       <Button href="#">See the patterns</Button>
       <Button href="#" linkAs="a" download variant="soft">
         Download the price list
       </Button>
-    </>
+    </div>
   );
 }
 ```
 
 ### Style another element as a button
 
-`getButtonClasses` returns Button's classes for an element that can't be a Button, such as the label of a file input. It takes `variant`, `tone`, `size`, `radius`, `fullWidth` and `className`, with the same defaults as Button.
+`getButtonClasses` returns Button's classes for an element that can't be a Button, such as the label of a file input. It takes the same look props as Button, with the same defaults: `variant`, `tone`, `size`, `radius`, `fullWidth`, `justify`, `compact` and `className`.
 
 ```tsx preview
 import { getButtonClasses } from "@/ui/base/button";
@@ -242,7 +315,9 @@ export default function UploadLabel() {
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, `start` places its icon to the right of the label and `end` to the left. Button doesn't flip the icon's drawing, so give an icon that points a direction `rtl:-scale-x-100`. This example uses Arabic labels ("New pattern" and "Continue"), with `lang="ar"` so screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, `start` places its icon to the right of the label and `end` to the left. Button doesn't flip the icon's drawing. Give an icon that points a way, such as a chevron, `rtl:-scale-x-100`.
+
+This example's Arabic labels say "New pattern" and "Continue", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { ChevronRight, Plus } from "lucide-react";
@@ -281,17 +356,17 @@ export function English() {
 
 Button handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders a native `<button>`, or an `<a>` with `href`, so the browser gives it its role, focus and keys.
-- It defaults to `type="button"`, so a button inside a form doesn't submit it by accident.
-- `disabled` sets the native attribute, which takes the button out of the Tab order.
-- `loading` keeps the button focusable and sets `aria-busy` and `aria-disabled`. It ignores clicks and stops a submit button from submitting.
+- It renders a native `<button>`, or an `<a>` with `href`, and the browser gives it its role, focus and keys.
+- It defaults to `type="button"`, and a button inside a form doesn't submit it by accident.
+- `disabled` sets the native attribute, which takes the button out of the Tab order. With `focusableWhenDisabled`, it sets `aria-disabled` and stays reachable.
+- `loading` keeps the button focusable, sets `aria-busy` and `aria-disabled`, and ignores clicks. On a submit button, it also stops the form from submitting. With `loadingPlacement="center"`, the hidden label still names the button.
 - The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
 - [`adire-ui check contrast`](/docs/cli/check) checks each tone's label against its fill, in light and dark.
 
 Your part:
 
-- Write a label that names the action, such as "Delete the pattern", not "OK". `children` is required, so a button always has a name.
-- Add `aria-hidden` to icons in `start` and `end`, so a screen reader reads only the label.
+- Write a label that names the action, such as "Delete the pattern", not "OK". `children` is required: a button always has a name.
+- Add `aria-hidden` to icons in `start` and `end`.
 - Use [IconButton](/docs/base/icon-button) for a button with an icon and no visible text.
 - Use `href` for anything that goes to another page, so the reader can open it in a new tab.
 - With `href`, `loading` sets only `aria-busy` and doesn't block clicks. If the reader must not leave while work runs, stop the navigation in your own handler.
@@ -308,7 +383,7 @@ These keys come from the browser:
 
 ## Styling
 
-`className` adds your classes after Button's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `px-8` replaces the `md` size's `px-4`:
+`className` adds your classes after Button's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `px-8` replaces the `md` size's padding:
 
 ```tsx
 <Button className="px-8 tracking-wide uppercase">Start dyeing</Button>
@@ -322,7 +397,7 @@ To change every button, target its slot in your `overrides.css`; [Slots](#slots)
 }
 ```
 
-Button is your own file in `ui/base/button.tsx`, so you can also edit its variants and sizes there. To change Button for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Button is your own file in `ui/base/button.tsx`, so you can also edit its variants and sizes there. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -336,19 +411,19 @@ Button is your own file in `ui/base/button.tsx`, so you can also edit its varian
 
 ### Tokens
 
-Button reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone; the other tones read their own roles, such as `--danger`, `--on-danger` and `--danger-soft`. The [Token reference](/docs/theming/tokens) lists every token.
+Button reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone. The other tones read their own roles, such as `--danger`, `--on-danger` and `--danger-soft`. The [Token reference](/docs/theming/tokens) lists every token.
 
-| Token                                  | Used for                                                              |
-| -------------------------------------- | --------------------------------------------------------------------- |
-| `--accent`, `--accent-strong`          | The `solid` fill and its hover, and the `outline` border              |
-| `--on-accent`                          | The label on the `solid` fill                                         |
-| `--accent-soft`, `--accent-soft-hover` | The `soft` fill and its hover, and the hover of `outline` and `ghost` |
-| `--accent-text`                        | The label of the `soft`, `outline`, `ghost` and `link` variants       |
-| `--cta-shadow`                         | The shadow under a `solid` `primary` button                           |
-| `--border-focus`                       | The focus ring                                                        |
-| `--radius`                             | The corners at every `radius` step from `xs` to `3xl`                 |
-| `--type-root`, `--type-ratio`          | The label's text size at each `size`                                  |
-| `--density`                            | The height, padding and gap between the icon and the label            |
+| Token                                  | Used for                                                                               |
+| -------------------------------------- | -------------------------------------------------------------------------------------- |
+| `--accent`, `--accent-strong`          | The `solid` fill and its hover, and the border of `surface` and `outline`              |
+| `--on-accent`                          | The label on the `solid` fill                                                          |
+| `--accent-soft`, `--accent-soft-hover` | The `surface` and `soft` fills and their hover, and the hover of `outline` and `ghost` |
+| `--accent-text`                        | The label of every variant but `solid`                                                 |
+| `--cta-shadow`                         | The shadow under a `solid` `primary` button                                            |
+| `--border-focus`                       | The focus ring                                                                         |
+| `--radius`                             | The corners at every `radius` step from `xs` to `3xl`                                  |
+| `--type-root`, `--type-ratio`          | The label's text size at each `size`                                                   |
+| `--density`                            | The height, padding and gap between the icon and the label                             |
 
 ### Types and exports
 

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { AnchorHTMLAttributes } from "react";
-import { expect, userEvent, within } from "storybook/test";
-import { Link, LinkProvider } from "@/ui/base/link";
+import { expect, fn, userEvent, within } from "storybook/test";
+import { LINK_UNDERLINES, Link, LinkProvider } from "@/ui/base/link";
 import { LINK_VARIANTS } from "@/lib/utils/scales";
 
 const meta = {
@@ -18,6 +18,17 @@ const meta = {
       options: [...LINK_VARIANTS],
       description:
         "How the link looks: none adds no classes, primary and secondary color and underline it",
+    },
+    underline: {
+      control: "inline-radio",
+      options: [...LINK_UNDERLINES],
+      description:
+        "When the link shows an underline, in place of its variant's; keep it on links in running text",
+    },
+    disabled: {
+      control: "boolean",
+      description:
+        "Shows the link but stops it going anywhere, announced as a dimmed link",
     },
     external: {
       control: "boolean",
@@ -179,6 +190,49 @@ export const WithRouterComponent: Story = {
   },
 };
 
+/** Each `underline` on a `primary` link: always, only under the pointer, or never. */
+export const Underlines: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "1.5rem" }}>
+      {LINK_UNDERLINES.map((underline) => (
+        <Link
+          {...args}
+          key={underline}
+          variant="primary"
+          underline={underline}
+          href={`/patterns/${underline}`}
+        >
+          {`Underline ${underline}`}
+        </Link>
+      ))}
+    </div>
+  ),
+};
+
+/** A link to a page that isn't ready: shown, dimmed, and going nowhere. */
+export const Disabled: Story = {
+  args: { disabled: true, variant: "primary", children: "Night market" },
+};
+
+/** The link to the page you're on, marked with `aria-current="page"`, reads as where you are. */
+export const CurrentPage: Story = {
+  render: (args) => (
+    <nav aria-label="Markets" style={{ display: "flex", gap: "1.5rem" }}>
+      <Link {...args} variant="primary" href="/markets/abeokuta">
+        Abeokuta
+      </Link>
+      <Link
+        {...args}
+        variant="primary"
+        href="/markets/lagos"
+        aria-current="page"
+      >
+        Lagos
+      </Link>
+    </nav>
+  ),
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -213,6 +267,45 @@ export const WithLinkProvider: Story = {
     const link = canvas.getByRole("link", { name: "Pricing" });
     await expect(link).toHaveAttribute("data-router", "true");
     await expect(link).toHaveAttribute("href", "/pricing");
+  },
+};
+
+/**
+ * A disabled link has the link role and `aria-disabled`, keeps no address and ignores a
+ * click, so it neither navigates nor runs a handler.
+ */
+export const DisabledGoesNowhere: Story = {
+  args: { disabled: true, children: "Night market", onClick: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Night market" });
+    await expect(link).toHaveAttribute("aria-disabled", "true");
+    await expect(link).not.toHaveAttribute("href");
+    await expect(link.tagName).toBe("SPAN");
+    await userEvent.click(link);
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
+};
+
+/**
+ * The current page's link is set apart by weight as well as color, so it isn't marked by
+ * color alone, while its neighbor keeps the link look.
+ */
+export const CurrentPageStandsApart: Story = {
+  render: CurrentPage.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const current = canvas.getByRole("link", { name: "Lagos" });
+    const other = canvas.getByRole("link", { name: "Abeokuta" });
+    await expect(Number(getComputedStyle(current).fontWeight)).toBeGreaterThan(
+      Number(getComputedStyle(other).fontWeight),
+    );
+    await expect(getComputedStyle(other).textDecorationLine).toContain(
+      "underline",
+    );
+    await expect(getComputedStyle(current).textDecorationLine).not.toContain(
+      "underline",
+    );
   },
 };
 

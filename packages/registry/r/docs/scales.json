@@ -97,6 +97,7 @@
     ],
     "INTERACTIVE_VARIANTS": [
       "solid",
+      "surface",
       "soft",
       "outline",
       "ghost",
@@ -104,6 +105,7 @@
     ],
     "InteractiveVariant": [
       "solid",
+      "surface",
       "soft",
       "outline",
       "ghost",

@@ -3,6 +3,8 @@ import { createRef } from "react";
 import { useFormStatus } from "react-dom";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
+  BUTTON_JUSTIFY,
+  BUTTON_LOADING_PLACEMENTS,
   Button,
   getButtonClasses,
   INTERACTIVE_VARIANTS,
@@ -112,6 +114,35 @@ const meta = {
     fullWidth: {
       control: "boolean",
       description: "Stretches the button to the width of its container",
+    },
+    justify: {
+      control: "inline-radio",
+      options: [...BUTTON_JUSTIFY],
+      description:
+        "Where a full-width button puts its content: `between` pushes `start` and `end` to the edges",
+    },
+    compact: {
+      control: "boolean",
+      description: "Less height and padding at the same text size",
+    },
+    loadingText: {
+      control: "text",
+      description: "The label while `loading`, in place of `children`",
+    },
+    loadingPlacement: {
+      control: "inline-radio",
+      options: [...BUTTON_LOADING_PLACEMENTS],
+      description:
+        "Where the spinner shows while `loading`: in place of the `start` icon, or centered over the hidden label",
+    },
+    spinner: {
+      control: false,
+      description: "Your own spinner in place of Adire UI's",
+    },
+    focusableWhenDisabled: {
+      control: "boolean",
+      description:
+        "Keeps a disabled button in the Tab order with `aria-disabled`, so a tooltip can say why",
     },
     href: {
       control: false,
@@ -395,6 +426,46 @@ export const FullWidth: Story = {
   parameters: { layout: "padded" },
 };
 
+/** A full-width button with its label at the start and a chevron pushed to the end, as in a settings list. */
+export const JustifyBetween: Story = {
+  args: {
+    fullWidth: true,
+    justify: "between",
+    variant: "outline",
+    tone: "neutral",
+    children: "Dye works settings",
+    end: <ChevronIcon />,
+  },
+  parameters: { layout: "padded" },
+};
+
+/** Compact at every size: the same text in less height, for a dense toolbar or table row. */
+export const Compact: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
+      {SIZES.map((size) => (
+        <Button {...args} key={size} size={size} compact>
+          {`Compact ${size}`}
+        </Button>
+      ))}
+    </div>
+  ),
+};
+
+/** The label changes while the action runs, such as "Saving…" in place of "Save the pattern". */
+export const LoadingText: Story = {
+  args: {
+    loading: true,
+    children: "Save the pattern",
+    loadingText: "Saving…",
+  },
+};
+
+/** The spinner centered over the hidden label, so the button keeps its width and shows only the wait. */
+export const CenteredSpinner: Story = {
+  args: { loading: true, loadingPlacement: "center" },
+};
+
 /**
  * `className` lands after Button's own classes and wins a clash, so `px-8` replaces the
  * size's padding instead of fighting it.
@@ -460,6 +531,53 @@ export const BesideAField: Story = {
     const field = canvas.getByRole("searchbox");
     await expect(radius(field)).not.toBe("0px");
     await expect(radius(canvas.getByRole("button"))).toBe(radius(field));
+  },
+};
+
+/**
+ * With `focusableWhenDisabled`, a disabled button stays in the Tab order with
+ * `aria-disabled`, so a tooltip can explain it, and still ignores a press.
+ */
+export const FocusableWhileDisabled: Story = {
+  args: { disabled: true, focusableWhenDisabled: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Dye the cloth" });
+    await expect(button).not.toBeDisabled();
+    await expect(button).toHaveAttribute("aria-disabled", "true");
+    await userEvent.tab();
+    await expect(button).toHaveFocus();
+    await userEvent.click(button);
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
+};
+
+/**
+ * A centered spinner keeps the button's width and its accessible name, and `loadingText`
+ * replaces the label while the work runs.
+ */
+export const LoadingKeepsWidthAndName: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem" }}>
+      <Button {...args}>Dye the cloth</Button>
+      <Button {...args} loading loadingPlacement="center">
+        Dye the cloth
+      </Button>
+      <Button {...args} loading loadingText="Dyeing…">
+        Dye the cloth
+      </Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const buttons = within(canvasElement).getAllByRole("button");
+    const [idle, centered, texted] = buttons;
+    await expect(centered).toHaveAccessibleName("Dye the cloth");
+    await expect(centered?.getBoundingClientRect().width).toBeCloseTo(
+      idle?.getBoundingClientRect().width ?? 0,
+      0,
+    );
+    await expect(texted).toHaveAccessibleName("Dyeing…");
+    await expect(texted).not.toHaveTextContent("Dye the cloth");
   },
 };
 

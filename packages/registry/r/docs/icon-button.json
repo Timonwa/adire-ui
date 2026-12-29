@@ -16,6 +16,7 @@
           "type": "IconButtonVariant",
           "values": [
             "solid",
+            "surface",
             "soft",
             "outline",
             "ghost",
@@ -38,7 +39,7 @@
             "info"
           ],
           "required": false,
-          "default": "\"neutral\"",
+          "default": "The tone of a container that sets `ButtonToneContext`, such as Alert, or \"neutral\"",
           "description": "The color family, such as neutral or danger"
         },
         {
@@ -81,6 +82,16 @@
           "required": false,
           "default": "false",
           "description": "Shows a spinner in place of the icon and ignores clicks, keeping the button focusable"
+        },
+        {
+          "name": "edge",
+          "type": "IconButtonEdge",
+          "values": [
+            "start",
+            "end"
+          ],
+          "required": false,
+          "description": "Pulls the button out by the space around its icon on one side, to line the icon up with nearby text"
         },
         {
           "name": "href",
@@ -150,6 +161,18 @@
       "kind": "example",
       "description": "With href it renders an anchor, so an icon-only control can still be opened in a new tab.",
       "code": "{\n  args: { href: \"https://example.com\", label: \"Open settings\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"link\", { name: \"Open settings\" }),\n    ).toHaveAttribute(\"href\", \"https://example.com\");\n  },\n}"
+    },
+    {
+      "name": "Edge",
+      "kind": "example",
+      "description": "`edge=\"end\"` at the end of a heading row: the close icon's edge lines up with the end of the text below, rather than sitting in from it.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.25rem\", maxWidth: \"20rem\" }}>\n      <div\n        style={{\n          display: \"flex\",\n          alignItems: \"center\",\n          justifyContent: \"space-between\",\n        }}\n      >\n        <strong>Pattern notes</strong>\n        <IconButton {...args} edge=\"end\" />\n      </div>\n      <p style={{ margin: 0 }}>Fold the cloth into squares and tie each one.</p>\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "TakesTheContainerTone",
+      "kind": "example",
+      "description": "Inside a container that sets `ButtonToneContext`, such as Alert, an IconButton takes the container's tone, as Button does, and its own `tone` still wins.",
+      "code": "{\n  render: (args) => (\n    <ButtonToneContext value=\"danger\">\n      <IconButton {...args} tone={undefined} label=\"Close the warning\" />\n      <IconButton {...args} label=\"Close as neutral\" tone=\"neutral\" />\n    </ButtonToneContext>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const fromContainer = canvas.getByRole(\"button\", {\n      name: \"Close the warning\",\n    });\n    const own = canvas.getByRole(\"button\", { name: \"Close as neutral\" });\n    await expect(fromContainer.className).toContain(\"text-danger-text\");\n    await expect(own.className).not.toContain(\"text-danger-text\");\n  },\n}"
     },
     {
       "name": "KeyboardActivates",

@@ -1,12 +1,36 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
-import { Badge } from "@/ui/base/badge";
-import {
-  PASSIVE_VARIANTS,
-  RADIUS_STEPS,
-  SIZES,
-  TONES,
-} from "@/lib/utils/scales";
+import { expect, userEvent, within } from "storybook/test";
+import { BADGE_VARIANTS, Badge } from "@/ui/base/badge";
+import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
+
+/* Story-local icons: the badge sizes any glyph it's given. */
+function CheckIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  );
+}
+
+function ArrowIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
 
 const meta = {
   title: "Base/Display/Badge",
@@ -22,8 +46,9 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: [...PASSIVE_VARIANTS],
-      description: "How the badge is painted: a fill, a tint or an outline",
+      options: [...BADGE_VARIANTS],
+      description:
+        "How the badge is painted: a fill, a tint with a border, a tint, an outline or colored text",
     },
     tone: {
       control: "select",
@@ -43,6 +68,27 @@ const meta = {
     dot: {
       control: "boolean",
       description: "Shows a dot in the tone's color before the text",
+    },
+    circle: {
+      control: "boolean",
+      description: "Makes the badge as wide as it's tall, for a short count",
+    },
+    start: {
+      control: false,
+      description: "An icon before the text, sized to match `size`",
+    },
+    end: {
+      control: false,
+      description: "An icon after the text, sized to match `size`",
+    },
+    href: {
+      control: "text",
+      description: "Renders the badge as a link to this address",
+    },
+    linkAs: {
+      control: false,
+      description:
+        'Replaces the router link for a badge with `href`, such as `"a"`',
     },
     children: { control: "text", description: "The text the badge shows" },
   },
@@ -64,7 +110,7 @@ export const VariantsAndTones: Story = {
   parameters: { layout: "padded" },
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
-      {PASSIVE_VARIANTS.map((variant) => (
+      {BADGE_VARIANTS.map((variant) => (
         <div
           key={variant}
           style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}
@@ -134,6 +180,38 @@ export const Count: Story = {
   args: { children: "3", tone: "danger", variant: "solid", size: "sm" },
 };
 
+/** A count of one or two digits in a circle, as wide as it's tall at every size. */
+export const Circle: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+      {SIZES.map((size) => (
+        <Badge {...args} key={size} size={size} circle tone="primary">
+          8
+        </Badge>
+      ))}
+    </div>
+  ),
+};
+
+/** An icon before or after the text, sized with the badge. */
+export const StartAndEnd: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem" }}>
+      <Badge {...args} tone="success" start={<CheckIcon />}>
+        Dyed
+      </Badge>
+      <Badge {...args} end={<ArrowIcon />}>
+        Night market
+      </Badge>
+    </div>
+  ),
+};
+
+/** A category badge that links to the category's page. */
+export const AsLink: Story = {
+  args: { href: "/patterns/indigo", children: "Indigo" },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -173,6 +251,39 @@ export const DotShowsInForcedColors: Story = {
     const page = getComputedStyle(probe).backgroundColor;
     probe.remove();
     await expect(getComputedStyle(dot).backgroundColor).not.toBe(page);
+  },
+};
+
+/**
+ * With `href`, the badge is a link named by its text that takes keyboard focus; without
+ * it, it's plain text that Tab skips.
+ */
+export const LinkBadgeIsALink: Story = {
+  render: (args) => (
+    <p>
+      <Badge variant={args.variant} tone={args.tone} href="/patterns/indigo">
+        Indigo
+      </Badge>{" "}
+      <Badge {...args}>Adire</Badge>
+    </p>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Indigo" });
+    await expect(link).toHaveAttribute("href", "/patterns/indigo");
+    await userEvent.tab();
+    await expect(link).toHaveFocus();
+    await expect(canvas.queryByRole("link", { name: "Adire" })).toBeNull();
+  },
+};
+
+/** A circle badge holding one digit is exactly as wide as it's tall. */
+export const CircleIsSquare: Story = {
+  args: { circle: true, children: "8" },
+  play: async ({ canvasElement }) => {
+    const badge = within(canvasElement).getByText("8");
+    const box = badge.getBoundingClientRect();
+    await expect(Math.round(box.width)).toBe(Math.round(box.height));
   },
 };
 

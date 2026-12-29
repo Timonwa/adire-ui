@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "LinkProvider",
-      "description": "Sets the router link every Link inside it renders, including the ones in Button, Card and Breadcrumbs.",
+      "description": "Sets the router link every Link inside it renders, including the ones in Button, Card and Breadcrumbs. Wrap your app in it once, at the root; in an app your server renders, put it in a client file your root layout imports. Without it, links are plain `<a>` elements.",
       "props": [
         {
           "name": "component",
@@ -41,6 +41,25 @@
           "required": false,
           "default": "\"none\"",
           "description": "How the link looks: none adds no classes, primary and secondary color and underline it"
+        },
+        {
+          "name": "underline",
+          "type": "LinkUnderline",
+          "values": [
+            "none",
+            "always",
+            "hover"
+          ],
+          "required": false,
+          "default": "The variant's: always for `primary` and `secondary`",
+          "description": "When the link shows an underline, in place of its variant's; keep it on links in running text"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the link but stops it going anywhere, announced as a dimmed link"
         },
         {
           "name": "as",
@@ -126,6 +145,24 @@
       "code": "{\n  args: { as: FakeRouterLink },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Pricing\" });\n    await expect(link).toHaveAttribute(\"data-router\", \"true\");\n    await expect(link).toHaveAttribute(\"href\", \"/pricing\");\n  },\n}"
     },
     {
+      "name": "Underlines",
+      "kind": "example",
+      "description": "Each `underline` on a `primary` link: always, only under the pointer, or never.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1.5rem\" }}>\n      {LINK_UNDERLINES.map((underline) => (\n        <Link\n          {...args}\n          key={underline}\n          variant=\"primary\"\n          underline={underline}\n          href={`/patterns/${underline}`}\n        >\n          {`Underline ${underline}`}\n        </Link>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "A link to a page that isn't ready: shown, dimmed, and going nowhere.",
+      "code": "{\n  args: { disabled: true, variant: \"primary\", children: \"Night market\" },\n}"
+    },
+    {
+      "name": "CurrentPage",
+      "kind": "example",
+      "description": "The link to the page you're on, marked with `aria-current=\"page\"`, reads as where you are.",
+      "code": "{\n  render: (args) => (\n    <nav aria-label=\"Markets\" style={{ display: \"flex\", gap: \"1.5rem\" }}>\n      <Link {...args} variant=\"primary\" href=\"/markets/abeokuta\">\n        Abeokuta\n      </Link>\n      <Link\n        {...args}\n        variant=\"primary\"\n        href=\"/markets/lagos\"\n        aria-current=\"page\"\n      >\n        Lagos\n      </Link>\n    </nav>\n  ),\n}"
+    },
+    {
       "name": "KeyboardReaches",
       "kind": "behavior",
       "description": "Tab reaches it and it announces as a link, because it is one: an anchor with an href, never a div with a click handler. That is also what gives it Enter, the context menu, and open-in-new-tab for free."
@@ -134,6 +171,16 @@
       "name": "WithLinkProvider",
       "kind": "behavior",
       "description": "Set once in the app's layout, and every Link inside renders through your router."
+    },
+    {
+      "name": "DisabledGoesNowhere",
+      "kind": "behavior",
+      "description": "A disabled link has the link role and `aria-disabled`, keeps no address and ignores a click, so it neither navigates nor runs a handler."
+    },
+    {
+      "name": "CurrentPageStandsApart",
+      "kind": "behavior",
+      "description": "The current page's link is set apart by weight as well as color, so it isn't marked by color alone, while its neighbor keeps the link look."
     },
     {
       "name": "RightToLeft",

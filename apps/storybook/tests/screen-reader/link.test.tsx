@@ -5,8 +5,14 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/link.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Primary, External, ExternalWithoutIcon } =
-  composeStories(stories);
+const {
+  Default,
+  Primary,
+  External,
+  ExternalWithoutIcon,
+  Disabled,
+  CurrentPage,
+} = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -53,4 +59,16 @@ it("says an external link opens in a new tab, and never reads the arrow", async 
 it("still says so without the arrow", async () => {
   const phrases = await readStory(<ExternalWithoutIcon />);
   await expect(phrases[0]).toBe("link, Pattern archive(opens in new tab)");
+});
+
+it("reads a disabled link as a link that's unavailable", async () => {
+  await virtual.start({ container: await render(<Disabled />) });
+  await expect(virtual.lastSpokenPhrase()).resolves.toBe(
+    "link, Night market, disabled",
+  );
+});
+
+it("reads the current page's link as the current page", async () => {
+  const phrases = await readStory(<CurrentPage />);
+  await expect(phrases).toContain("link, Lagos, current page");
 });

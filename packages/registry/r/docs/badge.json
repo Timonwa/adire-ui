@@ -3,19 +3,21 @@
   "components": [
     {
       "name": "Badge",
-      "description": "A short label for a status, a category or a count, which can't be pressed. For one that can, use Chip.",
+      "description": "A short label for a status, a category or a count. It can't be pressed; with `href` it's a link to a page, such as a category's. For one that toggles, use Chip.",
       "props": [
         {
           "name": "variant",
           "type": "BadgeVariant",
           "values": [
             "solid",
+            "surface",
             "soft",
-            "outline"
+            "outline",
+            "plain"
           ],
           "required": false,
           "default": "\"soft\"",
-          "description": "How the badge is painted: a fill, a tint or an outline"
+          "description": "How the badge is painted: a fill, a tint with a border, a tint, an outline or colored text"
         },
         {
           "name": "tone",
@@ -75,14 +77,47 @@
           "description": "Shows a dot in the tone's color before the text"
         },
         {
+          "name": "circle",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Makes the badge as wide as it's tall, for a short count"
+        },
+        {
+          "name": "start",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon before the text, sized to match `size`"
+        },
+        {
+          "name": "end",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon after the text, sized to match `size`"
+        },
+        {
           "name": "children",
           "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>",
           "required": false,
           "description": "The text the badge shows"
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "Renders the badge as a link to this address"
+        },
+        {
+          "name": "linkAs",
+          "type": "ElementType",
+          "required": false,
+          "default": "LinkProvider's link, or \"a\"",
+          "description": "Replaces the router link for a badge with `href`, such as `\"a\"`"
         }
       ],
       "passesThrough": [
-        "span"
+        "span",
+        "a"
       ]
     }
   ],
@@ -97,7 +132,7 @@
       "name": "VariantsAndTones",
       "kind": "example",
       "description": "The full variant × tone matrix.",
-      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {PASSIVE_VARIANTS.map((variant) => (\n        <div\n          key={variant}\n          style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}\n        >\n          {TONES.map((tone) => (\n            <Badge {...args} key={tone} variant={variant} tone={tone}>\n              {`${variant} ${tone}`}\n            </Badge>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {BADGE_VARIANTS.map((variant) => (\n        <div\n          key={variant}\n          style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}\n        >\n          {TONES.map((tone) => (\n            <Badge {...args} key={tone} variant={variant} tone={tone}>\n              {`${variant} ${tone}`}\n            </Badge>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
     },
     {
       "name": "WithDot",
@@ -124,6 +159,24 @@
       "code": "{\n  args: { children: \"3\", tone: \"danger\", variant: \"solid\", size: \"sm\" },\n}"
     },
     {
+      "name": "Circle",
+      "kind": "example",
+      "description": "A count of one or two digits in a circle, as wide as it's tall at every size.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", alignItems: \"center\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <Badge {...args} key={size} size={size} circle tone=\"primary\">\n          8\n        </Badge>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "StartAndEnd",
+      "kind": "example",
+      "description": "An icon before or after the text, sized with the badge.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\" }}>\n      <Badge {...args} tone=\"success\" start={<CheckIcon />}>\n        Dyed\n      </Badge>\n      <Badge {...args} end={<ArrowIcon />}>\n        Night market\n      </Badge>\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "AsLink",
+      "kind": "example",
+      "description": "A category badge that links to the category's page.",
+      "code": "{\n  args: { href: \"/patterns/indigo\", children: \"Indigo\" },\n}"
+    },
+    {
       "name": "DotIsNotAnnounced",
       "kind": "behavior",
       "description": "The dot is decoration and carries no text, so the badge reads as its words alone. Whatever a dot's color means has to be in those words, since a screen reader can't pass on a color."
@@ -132,6 +185,16 @@
       "name": "DotShowsInForcedColors",
       "kind": "behavior",
       "description": "The dot is a background color, which forced colors drops, so it takes the system text color there rather than vanishing."
+    },
+    {
+      "name": "LinkBadgeIsALink",
+      "kind": "behavior",
+      "description": "With `href`, the badge is a link named by its text that takes keyboard focus; without it, it's plain text that Tab skips."
+    },
+    {
+      "name": "CircleIsSquare",
+      "kind": "behavior",
+      "description": "A circle badge holding one digit is exactly as wide as it's tall."
     },
     {
       "name": "RightToLeft",

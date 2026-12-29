@@ -1,7 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Button, INTERACTIVE_VARIANTS } from "@/ui/base/button";
-import { IconButton } from "@/ui/base/icon-button";
+import {
+  Button,
+  ButtonToneContext,
+  INTERACTIVE_VARIANTS,
+} from "@/ui/base/button";
+import { ICON_BUTTON_EDGES, IconButton } from "@/ui/base/icon-button";
 import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 /* Story-local icon — the component is icon-library-agnostic. */
@@ -58,6 +62,12 @@ const meta = {
       control: "select",
       options: [...RADIUS_STEPS],
       description: "The corners; full makes a round button",
+    },
+    edge: {
+      control: "inline-radio",
+      options: [...ICON_BUTTON_EDGES],
+      description:
+        "Pulls the button out by the space around its icon on one side, to line the icon up with nearby text",
     },
     loading: {
       control: "boolean",
@@ -196,6 +206,50 @@ export const AsLink: Story = {
     await expect(
       canvas.getByRole("link", { name: "Open settings" }),
     ).toHaveAttribute("href", "https://example.com");
+  },
+};
+
+/**
+ * `edge="end"` at the end of a heading row: the close icon's edge lines up with the end of
+ * the text below, rather than sitting in from it.
+ */
+export const Edge: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.25rem", maxWidth: "20rem" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <strong>Pattern notes</strong>
+        <IconButton {...args} edge="end" />
+      </div>
+      <p style={{ margin: 0 }}>Fold the cloth into squares and tie each one.</p>
+    </div>
+  ),
+};
+
+/**
+ * Inside a container that sets `ButtonToneContext`, such as Alert, an IconButton takes the
+ * container's tone, as Button does, and its own `tone` still wins.
+ */
+export const TakesTheContainerTone: Story = {
+  render: (args) => (
+    <ButtonToneContext value="danger">
+      <IconButton {...args} tone={undefined} label="Close the warning" />
+      <IconButton {...args} label="Close as neutral" tone="neutral" />
+    </ButtonToneContext>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const fromContainer = canvas.getByRole("button", {
+      name: "Close the warning",
+    });
+    const own = canvas.getByRole("button", { name: "Close as neutral" });
+    await expect(fromContainer.className).toContain("text-danger-text");
+    await expect(own.className).not.toContain("text-danger-text");
   },
 };
 
