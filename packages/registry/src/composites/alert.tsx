@@ -9,7 +9,7 @@ import {
   MESSAGE_TONE_CLASSES,
   RADIUS_CLASSES,
   TEXT_CLASSES,
-  type Live,
+  type LiveLevel,
   type Radius,
   type Size,
   type Tone,
@@ -27,7 +27,7 @@ export type AlertSize = Size;
 /** The corner steps, from `none` to `full`. */
 export type AlertRadius = Radius;
 /** How a screen reader announces the alert when it appears: `off`, `polite` or `assertive`. */
-export type AlertLive = Live;
+export type AlertLive = LiveLevel;
 /** The heading levels the title can take, so it fits your page's outline. */
 export type AlertHeadingLevel = 2 | 3 | 4 | 5 | 6;
 

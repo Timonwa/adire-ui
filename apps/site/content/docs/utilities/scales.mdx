@@ -152,10 +152,10 @@ A `radius` typed `NoteRadius` then rejects `"full"` as a type error.
 
 ### Store a decorative color
 
-`SWATCHES` is the fixed palette for a color that means nothing but "this one, not that one", such as a folder's color. Store a swatch's `key`, which stays the same when the theme changes, and paint it with `SWATCH_TOKENS`, which maps each key to its CSS color:
+`SWATCHES` is the fixed palette for a color that means nothing but "this one, not that one", such as a folder's color. Store a swatch's `key`, which stays the same when the theme changes, and paint it with `SWATCH_COLORS`, which maps each key to its CSS color:
 
 ```tsx preview
-import { SWATCH_TOKENS, type SwatchKey } from "@/lib/utils/scales";
+import { SWATCH_COLORS, type SwatchKey } from "@/lib/utils/scales";
 
 const FOLDERS: { name: string; color: SwatchKey }[] = [
   { name: "Indigo cloth", color: "blue" },
@@ -171,7 +171,7 @@ export default function FolderColors() {
           <span
             aria-hidden
             className="size-3 rounded-full"
-            style={{ backgroundColor: SWATCH_TOKENS[folder.color] }}
+            style={{ backgroundColor: SWATCH_COLORS[folder.color] }}
           />
           {folder.name}
         </li>
@@ -199,7 +199,7 @@ Every ladder, map and type, with its definition and doc comment, read from `lib/
 
 <ExportReference
   file="lib/scales.ts"
-  names="SIZES, Size, TEXT_CLASSES, TEXT_DENSE_CLASSES, TONES, Tone, PASSIVE_VARIANTS, PassiveVariant, SOLID_TONE_CLASSES, LABEL_TONE_CLASSES, MESSAGE_TONE_CLASSES, SURFACE_TONE_CLASSES, FILL_TONE_CLASSES, ACCENT_TONE_CLASSES, RADIUS_STEPS, Radius, RADIUS_CLASSES, GAPS, Gap, GAP_CLASSES, GAP_PX, FIELD_HEIGHT_CLASSES, FIELD_TEXT_CLASSES, FIELD_LABEL_CLASSES, FIELD_HELPER_CLASSES, FIELD_BUTTON_SIZE_FOR, SLIDER_SIZE_CLASSES, PANEL, PANEL_WIDTHS, PanelWidth, PANEL_WIDTH_CLASSES, SCRIM, FOCUS_RING, FOCUS_RING_INSET, FOCUS_RING_PEER, DISABLED, TARGET_FLOOR, LIVE_LEVELS, Live, LIVE_ROLES, LINK_VARIANTS, LinkVariant, LINK_VARIANT_CLASSES, SWATCHES, SwatchKey, SwatchToken, SWATCH_TOKENS"
+  names="SIZES, Size, TEXT_CLASSES, TEXT_DENSE_CLASSES, TONES, Tone, PASSIVE_VARIANTS, PassiveVariant, INTERACTIVE_VARIANTS, InteractiveVariant, ELEVATION_STEPS, Elevation, ELEVATION_CLASSES, SOLID_TONE_CLASSES, LABEL_TONE_CLASSES, MESSAGE_TONE_CLASSES, SURFACE_TONE_CLASSES, FILL_TONE_CLASSES, ACCENT_TONE_CLASSES, RADIUS_STEPS, Radius, RADIUS_CLASSES, GAPS, Gap, GAP_CLASSES, GAP_PX, FIELD_HEIGHT_CLASSES, FIELD_TEXT_CLASSES, FIELD_LABEL_CLASSES, FIELD_HELPER_CLASSES, FIELD_BUTTON_SIZE_FOR, SLIDER_SIZE_CLASSES, PANEL, PANEL_WIDTHS, PanelWidth, PANEL_WIDTH_CLASSES, SCRIM, FOCUS_RING, FOCUS_RING_INSET, FOCUS_RING_PEER, DISABLED, TARGET_FLOOR, LIVE_LEVELS, LiveLevel, LIVE_ROLES, LINK_VARIANTS, LinkVariant, LINK_VARIANT_CLASSES, SWATCHES, SwatchKey, SwatchColor, SWATCH_COLORS"
 />
 
 ## Related

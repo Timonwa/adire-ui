@@ -6,10 +6,10 @@ import {
   FOCUS_RING,
   SWATCHES,
   TARGET_FLOOR,
-  SWATCH_TOKENS,
+  SWATCH_COLORS,
   type Size,
   type SwatchKey,
-  type SwatchToken,
+  type SwatchColor,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the swatch's diameter, from `xs` to `3xl`. */
@@ -17,8 +17,8 @@ export type SwatchSize = Size;
 
 /* The palette is a scale, not this component's own: an app storing a pick needs
    the keys without pulling a client component into its server graph. */
-export { SWATCHES, SWATCH_TOKENS };
-export type { SwatchKey, SwatchToken };
+export { SWATCHES, SWATCH_COLORS };
+export type { SwatchKey, SwatchColor };
 
 /* Dot size plus padding; TARGET_FLOOR keeps the hit area at 24px (WCAG 2.5.8) where
    density shrinks the box below it. */
@@ -54,7 +54,7 @@ export interface SwatchPickerProps extends Omit<
 /**
  * A row of color swatches for picking one decorative color, such as a label's color. It
  * reports a key, which reads plainly in a database and survives a change of theme; paint a
- * stored key with `SWATCH_TOKENS[key]`. Pressing the chosen swatch again clears it.
+ * stored key with `SWATCH_COLORS[key]`. Pressing the chosen swatch again clears it.
  */
 export function SwatchPicker({
   label,
@@ -87,7 +87,7 @@ export function SwatchPicker({
             aria-pressed={selected}
             aria-label={getSwatchLabel?.(swatch.label) ?? swatch.label}
             onClick={() => onValueChange(selected ? "" : swatch.key)}
-            style={{ backgroundColor: swatch.token }}
+            style={{ backgroundColor: swatch.color }}
             className={cn(
               /* ring-inset gives light swatches a detectable boundary —
 							   the lightest tint alone is ~2.4:1 on a light background. */

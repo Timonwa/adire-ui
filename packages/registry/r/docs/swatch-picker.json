@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "SwatchPicker",
-      "description": "A row of color swatches for picking one decorative color, such as a label's color. It reports a key, which reads plainly in a database and survives a change of theme; paint a stored key with `SWATCH_TOKENS[key]`. Pressing the chosen swatch again clears it.",
+      "description": "A row of color swatches for picking one decorative color, such as a label's color. It reports a key, which reads plainly in a database and survives a change of theme; paint a stored key with `SWATCH_COLORS[key]`. Pressing the chosen swatch again clears it.",
       "props": [
         {
           "name": "label",

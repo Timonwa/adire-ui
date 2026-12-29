@@ -54,28 +54,28 @@ export type Tone = (typeof TONES)[number];
  * values hold across themes.
  */
 export const SWATCHES = [
-  { key: "light-gray", token: "var(--color-tint-1)", label: "Light gray" },
-  { key: "gray", token: "var(--color-tint-2)", label: "Gray" },
-  { key: "brown", token: "var(--color-tint-3)", label: "Brown" },
-  { key: "orange", token: "var(--color-tint-4)", label: "Orange" },
-  { key: "amber", token: "var(--color-tint-5)", label: "Amber" },
-  { key: "green", token: "var(--color-tint-6)", label: "Green" },
-  { key: "teal", token: "var(--color-tint-7)", label: "Teal" },
-  { key: "blue", token: "var(--color-tint-8)", label: "Blue" },
-  { key: "purple", token: "var(--color-tint-9)", label: "Purple" },
-  { key: "pink", token: "var(--color-tint-10)", label: "Pink" },
-  { key: "red", token: "var(--color-tint-11)", label: "Red" },
+  { key: "light-gray", color: "var(--color-tint-1)", label: "Light gray" },
+  { key: "gray", color: "var(--color-tint-2)", label: "Gray" },
+  { key: "brown", color: "var(--color-tint-3)", label: "Brown" },
+  { key: "orange", color: "var(--color-tint-4)", label: "Orange" },
+  { key: "amber", color: "var(--color-tint-5)", label: "Amber" },
+  { key: "green", color: "var(--color-tint-6)", label: "Green" },
+  { key: "teal", color: "var(--color-tint-7)", label: "Teal" },
+  { key: "blue", color: "var(--color-tint-8)", label: "Blue" },
+  { key: "purple", color: "var(--color-tint-9)", label: "Purple" },
+  { key: "pink", color: "var(--color-tint-10)", label: "Pink" },
+  { key: "red", color: "var(--color-tint-11)", label: "Red" },
 ] as const;
 
 /** A swatch's key, such as `teal`: the value to store. */
 export type SwatchKey = (typeof SWATCHES)[number]["key"];
 /** A swatch's CSS color, a `var(--color-tint-<n>)`. */
-export type SwatchToken = (typeof SWATCHES)[number]["token"];
+export type SwatchColor = (typeof SWATCHES)[number]["color"];
 
 /** Maps each key to its CSS color, to paint a stored key. */
-export const SWATCH_TOKENS = Object.fromEntries(
-  SWATCHES.map((swatch) => [swatch.key, swatch.token]),
-) as Record<SwatchKey, SwatchToken>;
+export const SWATCH_COLORS = Object.fromEntries(
+  SWATCHES.map((swatch) => [swatch.key, swatch.color]),
+) as Record<SwatchKey, SwatchColor>;
 
 /**
  * The rounding ladder, squarest first: this array is its order, and the record below
@@ -277,17 +277,41 @@ export const FIELD_BUTTON_SIZE_FOR: Record<Size, Size> = {
   "3xl": "lg",
 };
 
+/** Every `variant` a Button or IconButton takes, from the most to the least prominent. */
+export const INTERACTIVE_VARIANTS = [
+  "solid",
+  "soft",
+  "outline",
+  "ghost",
+  "link",
+] as const;
+/** A value of an interactive `variant`: how much a control stands out, from `solid` down to `link`. */
+export type InteractiveVariant = (typeof INTERACTIVE_VARIANTS)[number];
+
+/** Every `elevation` a surface takes: `none`, then your theme's shadow ramp from the flattest to the deepest. */
+export const ELEVATION_STEPS = ["none", "1", "2", "3", "4"] as const;
+/** A value of `elevation`: `none` adds no shadow, and `1` to `4` add a shadow from your theme's ramp. */
+export type Elevation = (typeof ELEVATION_STEPS)[number];
+/** The shadow class for each `elevation`. */
+export const ELEVATION_CLASSES: Record<Elevation, string> = {
+  none: "shadow-none",
+  "1": "shadow-1",
+  "2": "shadow-2",
+  "3": "shadow-3",
+  "4": "shadow-4",
+};
+
 /** How assertively a screen reader interrupts when something appears, quietest first. */
 export const LIVE_LEVELS = ["off", "polite", "assertive"] as const;
 /** How a message announces itself: `off`, `polite` or `assertive`. */
-export type Live = (typeof LIVE_LEVELS)[number];
+export type LiveLevel = (typeof LIVE_LEVELS)[number];
 
 /**
  * The ARIA role for each live level: `polite` is `status`, which waits for a pause, and
  * `assertive` is `alert`, which interrupts. `off` adds no role, the right choice for a
  * message already on the page when it loads, since a live region only announces changes.
  */
-export const LIVE_ROLES: Record<Live, "alert" | "status" | undefined> = {
+export const LIVE_ROLES: Record<LiveLevel, "alert" | "status" | undefined> = {
   off: undefined,
   polite: "status",
   assertive: "alert",

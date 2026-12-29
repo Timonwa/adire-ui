@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils/cn";
 import {
   LIVE_ROLES,
   RADIUS_CLASSES,
-  type Live,
+  type LiveLevel,
   type Radius,
   type Size,
 } from "@/lib/utils/scales";
@@ -25,7 +25,7 @@ export const STATE_HEADING_LEVELS = [1, 2, 3, 4, 5, 6] as const;
 /** The `headingLevel` prop's type: the level the title takes as a heading. */
 export type StateHeadingLevel = (typeof STATE_HEADING_LEVELS)[number];
 /** How a screen reader announces the panel when it appears: `off`, `polite` or `assertive`. */
-export type StateLive = Live;
+export type StateLive = LiveLevel;
 
 /* Two gaps, not one: `gap` separates the media, the words and the actions, while
    `textGap` keeps the title and description reading as one paragraph. */

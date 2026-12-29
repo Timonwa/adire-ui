@@ -52,12 +52,12 @@ Use SwatchPicker to pick a color that only tells things apart, such as the color
 
 ### Paint with the chosen color
 
-`SWATCH_TOKENS` maps each key to its CSS color, such as `var(--color-tint-7)` for `teal`. Use it to paint anything with a stored key:
+`SWATCH_COLORS` maps each key to its CSS color, such as `var(--color-tint-7)` for `teal`. Use it to paint anything with a stored key:
 
 ```tsx preview
 import { useState } from "react";
 import {
-  SWATCH_TOKENS,
+  SWATCH_COLORS,
   SwatchPicker,
   type SwatchKey,
 } from "@/ui/base/swatch-picker";
@@ -75,7 +75,7 @@ export default function CollectionColor() {
         <span
           aria-hidden
           className="size-3 rounded-full border border-border-strong"
-          style={{ backgroundColor: color ? SWATCH_TOKENS[color] : undefined }}
+          style={{ backgroundColor: color ? SWATCH_COLORS[color] : undefined }}
         />
         Lagoon collection
       </p>
@@ -107,7 +107,7 @@ export default function Collections() {
             <span
               aria-hidden
               className="size-3 rounded-full"
-              style={{ backgroundColor: swatch?.token }}
+              style={{ backgroundColor: swatch?.color }}
             />
             {collection.name}, {swatch?.label}
           </li>

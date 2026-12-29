@@ -8,13 +8,18 @@ import type {
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import {
+  ELEVATION_CLASSES,
+  ELEVATION_STEPS,
   FOCUS_RING,
   RADIUS_CLASSES,
   SURFACE_TONE_CLASSES,
+  type Elevation,
   type Radius,
   type Size,
   type Tone,
 } from "@/lib/utils/scales";
+
+export { ELEVATION_STEPS };
 
 /** A value of `variant`: how the card is painted, as a fill, a tint or an outline. */
 export type CardVariant = "solid" | "soft" | "outline";
@@ -24,10 +29,8 @@ export type CardTone = Tone;
 export type CardSize = Size;
 /** A value of `radius`: the corners, from `none` to `full`. */
 export type CardRadius = Radius;
-/** Every `elevation` a Card takes: `none`, then your theme's shadow ramp from the flattest to the deepest. */
-export const ELEVATION_STEPS = ["none", "1", "2", "3", "4"] as const;
 /** A value of `elevation`: `none` adds no shadow, and `1` to `4` add a shadow from your theme's ramp. */
-export type CardElevation = (typeof ELEVATION_STEPS)[number];
+export type CardElevation = Elevation;
 
 /* --card-pad is what the sections bleed against, so an image can reach the card's
    edge without knowing which size it is in. */
@@ -39,14 +42,6 @@ const SIZES: Record<CardSize, string> = {
   xl: "p-6 [--card-pad:1.5rem]",
   "2xl": "p-8 [--card-pad:2rem]",
   "3xl": "p-10 [--card-pad:2.5rem]",
-};
-
-const ELEVATIONS: Record<CardElevation, string> = {
-  none: "shadow-none",
-  "1": "shadow-1",
-  "2": "shadow-2",
-  "3": "shadow-3",
-  "4": "shadow-4",
 };
 
 /** The props that set a card's look, whether it renders a link or another element. */
@@ -116,7 +111,7 @@ export function Card({
     SIZES[size],
     RADIUS_CLASSES[radius],
     /* The house panel already carries a shadow, so only add one when asked. */
-    elevation !== "none" && ELEVATIONS[elevation],
+    elevation !== "none" && ELEVATION_CLASSES[elevation],
     /* forced-colors drops backgrounds; the edge keeps the card a card. */
     "forced-colors:border forced-colors:border-[CanvasText]",
     className,

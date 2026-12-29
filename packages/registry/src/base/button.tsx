@@ -15,20 +15,16 @@ import {
   type Radius,
   type Size,
   type Tone,
+  INTERACTIVE_VARIANTS,
+  type InteractiveVariant,
 } from "@/lib/utils/scales";
 import { Link } from "@/ui/base/link";
 import { Spinner } from "@/ui/base/spinner";
 
-/** Every `variant` a Button or IconButton takes, from the most to the least prominent. */
-export const INTERACTIVE_VARIANTS = [
-  "solid",
-  "soft",
-  "outline",
-  "ghost",
-  "link",
-] as const;
+export { INTERACTIVE_VARIANTS };
+
 /** A value of `variant`: how much the button stands out, from `solid` down to `link`. */
-export type ButtonVariant = (typeof INTERACTIVE_VARIANTS)[number];
+export type ButtonVariant = InteractiveVariant;
 /** A value of `tone`: the color family, such as `primary` or `danger`. */
 export type ButtonTone = Tone;
 /** A value of `size`: the height, padding, text size and icon size together, from `xs` to `3xl`. */

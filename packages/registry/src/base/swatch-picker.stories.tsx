@@ -5,7 +5,7 @@ import { SwatchPicker } from "@/ui/base/swatch-picker";
 import {
   SIZES,
   SWATCHES,
-  SWATCH_TOKENS,
+  SWATCH_COLORS,
   type SwatchKey,
 } from "@/lib/utils/scales";
 
@@ -65,7 +65,7 @@ function PickerDemo({
         {color ? (
           <span
             style={{
-              background: SWATCH_TOKENS[color],
+              background: SWATCH_COLORS[color],
               color: "white",
               padding: "0.125rem 0.5rem",
               borderRadius: "1rem",

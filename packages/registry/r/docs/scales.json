@@ -50,7 +50,7 @@
       "pink",
       "red"
     ],
-    "SwatchToken": [
+    "SwatchColor": [
       "var(--color-tint-1)",
       "var(--color-tint-2)",
       "var(--color-tint-3)",
@@ -95,12 +95,40 @@
       "3xl",
       "none"
     ],
+    "INTERACTIVE_VARIANTS": [
+      "solid",
+      "soft",
+      "outline",
+      "ghost",
+      "link"
+    ],
+    "InteractiveVariant": [
+      "solid",
+      "soft",
+      "outline",
+      "ghost",
+      "link"
+    ],
+    "ELEVATION_STEPS": [
+      "none",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "Elevation": [
+      "none",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
     "LIVE_LEVELS": [
       "off",
       "polite",
       "assertive"
     ],
-    "Live": [
+    "LiveLevel": [
       "off",
       "polite",
       "assertive"

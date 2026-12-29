@@ -37,8 +37,8 @@
             "solid",
             "soft",
             "outline",
-            "link",
-            "ghost"
+            "ghost",
+            "link"
           ],
           "required": false,
           "default": "\"solid\"",
