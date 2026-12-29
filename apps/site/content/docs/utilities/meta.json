@@ -6,6 +6,7 @@
     "scales",
     "number",
     "refs",
+    "dom",
     "get-initials-from-name",
     "page-items",
     "use-list-controls",
@@ -14,7 +15,6 @@
     "use-dismiss",
     "use-escape-key",
     "use-return-focus",
-    "get-composed-trigger-click",
     "use-modal-dialog",
     "use-focus-held-while-inert"
   ]

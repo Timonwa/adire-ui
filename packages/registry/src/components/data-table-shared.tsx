@@ -8,7 +8,7 @@ import type { UseListControlsResult } from "@/ui/components/list-controls-shared
 import { ListFilterMenu } from "@/ui/components/list-filter-menu";
 import { SearchInput } from "@/ui/components/search-input";
 import { cn } from "@/lib/utils/cn";
-import { formatNumberWithLocale } from "@/lib/utils/number";
+import { formatCount } from "@/lib/utils/number";
 
 export type DataTableTitleLevel = "h2" | "h3" | "h4";
 
@@ -28,7 +28,7 @@ export const DEFAULT_LIST_LABELS: DataTableListLabels = {
   clearSearchAndFilters: "Clear search and filters",
   /* English's plural rule, as @timonwa/app-utilities' formatCountWithNoun falls back to. */
   results: (count) =>
-    `${formatNumberWithLocale(count, { locale: "en-US" })} ${count === 1 ? "result" : "results"}`,
+    `${formatCount(count)} ${count === 1 ? "result" : "results"}`,
 };
 
 /** The list result the parts read, with the page's data already handed over. */

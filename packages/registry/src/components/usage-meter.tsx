@@ -1,6 +1,6 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { clampNumber, formatNumberWithLocale } from "@/lib/utils/number";
+import { clampNumber, formatCount } from "@/lib/utils/number";
 import { FILL_TONES, type Size, type Tone } from "@/lib/utils/scales";
 
 /** A value of `size`: the bar's thickness and the text around it. */
@@ -78,8 +78,7 @@ export interface UsageMeterProps extends Omit<
 }
 
 /* Module-level, not an inline default: the React Compiler can't reorder a function in a parameter list. */
-const formatAmount = (amount: number) =>
-  formatNumberWithLocale(amount, { locale: "en-US" });
+const formatAmount = (amount: number) => formatCount(amount);
 const DEFAULT_AMOUNT_LABEL = (used: string, limit: string) =>
   `${used} of ${limit}`;
 const DEFAULT_OVER_LABEL = (amount: string) => `Over by ${amount}`;

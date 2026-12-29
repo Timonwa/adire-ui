@@ -1,4 +1,5 @@
 import { useMemo, type Ref, type RefCallback } from "react";
+import { FOCUSABLE_SELECTOR, isFocusable } from "@/lib/utils/dom";
 
 /**
  * Returns one ref callback that sets both `own` and `caller`, for an element that a
@@ -33,23 +34,13 @@ function setRef<T>(ref: Ref<T> | undefined, node: T | null): () => void {
   };
 }
 
-const FOCUSABLE =
-  "a[href], button, input, select, textarea, summary, [tabindex]";
-
 /* The first control after the element in reading order, or the last one before it, in
    the open dialog if there is one: the place a keyboard user was working. */
 function getNeighborControl(node: HTMLElement): HTMLElement | undefined {
   const scope = node.closest("dialog") ?? node.ownerDocument.body;
   const controls = Array.from(
-    scope.querySelectorAll<HTMLElement>(FOCUSABLE),
-  ).filter(
-    (control) =>
-      !node.contains(control) &&
-      control.tabIndex >= 0 &&
-      !control.matches(":disabled") &&
-      !control.closest("[inert]") &&
-      control.getClientRects().length > 0,
-  );
+    scope.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+  ).filter((control) => !node.contains(control) && isFocusable(control));
   const isAfter = (control: HTMLElement) =>
     Boolean(
       node.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING,

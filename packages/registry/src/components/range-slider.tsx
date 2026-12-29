@@ -9,10 +9,11 @@ import type {
 import { Input } from "@/ui/base/input";
 import { FieldGroup, type FieldGroupProps } from "@/ui/components/field-group";
 import { cn } from "@/lib/utils/cn";
+import { isRightToLeft } from "@/lib/utils/dom";
 import {
   addDecimals,
   clampNumber,
-  formatNumberWithLocale,
+  formatCount,
   roundNumberToNearest,
 } from "@/lib/utils/number";
 import {
@@ -96,11 +97,9 @@ export function resolveRangeKeyDelta(
 }
 
 /** The writing direction the element actually renders in — a dir on any ancestor counts. */
-const isRightToLeft = (element: Element) => element.matches(":dir(rtl)");
 
 /* A fixed locale, so server and browser render the same digits; pass formatValue for another. */
-const defaultFormatValue = (value: number) =>
-  formatNumberWithLocale(value, { locale: "en-US" });
+const defaultFormatValue = (value: number) => formatCount(value);
 const defaultFormatFieldValue = (value: number) => String(value);
 
 /**

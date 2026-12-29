@@ -3,6 +3,7 @@
 import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { joinIds } from "@/lib/utils/dom";
 import { TARGET_FLOOR, type Size, type Tone } from "@/lib/utils/scales";
 
 /** A value of `tone`: the color the track fills with when the switch is on. */
@@ -143,10 +144,10 @@ export function Switch({
   const sizes = SIZES[size];
 
   /* Merge, never replace: a form library may pass its own describedby. */
-  const describedBy =
-    [consumerDescribedBy, label && description ? descriptionId : undefined]
-      .filter(Boolean)
-      .join(" ") || undefined;
+  const describedBy = joinIds(
+    consumerDescribedBy,
+    label && description ? descriptionId : undefined,
+  );
 
   /* Bare, the track alone is the target, under 24px tall at the small sizes: a label
      around it grows the hit area (2.5.8). With a visible label the row is the target. */

@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ElementType, ReactNode } from "react";
 import { Select } from "@/ui/components/select";
 import { cn } from "@/lib/utils/cn";
-import { clampNumber, formatNumberWithLocale } from "@/lib/utils/number";
+import { clampNumber, formatCount } from "@/lib/utils/number";
 import {
   Pagination,
   type CursorDirection,
@@ -210,9 +210,7 @@ function describeRows(page: number, perPage: number, total: number): string {
   const from = total > 0 ? (page - 1) * perPage + 1 : 0;
   const to = Math.min(page * perPage, total);
   /* Grouped like the paged twin's range, so 1,200 reads the same in both. */
-  const format = (value: number) =>
-    formatNumberWithLocale(value, { locale: "en-US" });
-  return `${format(from)}–${format(to)} of ${format(total)}`;
+  return `${formatCount(from)}–${formatCount(to)} of ${formatCount(total)}`;
 }
 
 /** PageBar's props: the paging props it reads, plus the hook's result and the landmark's name. */

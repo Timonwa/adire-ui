@@ -64,7 +64,7 @@ const [open, setOpen] = useState(false);
 />;
 ```
 
-Menu renders each item as a `<button>`, or as a link when the item has `href`, in the order you list them. Choosing an item runs its `onSelect` and closes the menu. Menu adds `aria-haspopup`, `aria-expanded`, `aria-controls` and a toggling click to the `trigger` element. Pass one that hands those to its button, such as a [Button](/docs/base/button). The trigger's own `onClick` still runs, before the toggle, through [getComposedTriggerClick](/docs/utilities/get-composed-trigger-click).
+Menu renders each item as a `<button>`, or as a link when the item has `href`, in the order you list them. Choosing an item runs its `onSelect` and closes the menu. Menu adds `aria-haspopup`, `aria-expanded`, `aria-controls` and a toggling click to the `trigger` element. Pass one that hands those to its button, such as a [Button](/docs/base/button). The trigger's own `onClick` still runs, before the toggle, through [composeEventHandlers](/docs/utilities/dom#add-an-overlays-click-to-a-cloned-trigger).
 
 ## When to use it
 

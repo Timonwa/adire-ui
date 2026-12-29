@@ -9,6 +9,7 @@ import type {
   Ref,
 } from "react";
 import { cn } from "@/lib/utils/cn";
+import { joinIds } from "@/lib/utils/dom";
 import type { Size } from "@/lib/utils/scales";
 
 /** A value of `size`: the text size of the label and the lines under the control, from `xs` to `3xl`. */
@@ -82,15 +83,11 @@ export function Field({
         >
       >
     | undefined;
-  /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
-  const describedByIds = [
+  const describedBy = joinIds(
     only?.props["aria-describedby"],
     description ? descriptionId : undefined,
     error ? errorId : undefined,
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const describedBy = describedByIds || undefined;
+  );
   const control = only
     ? cloneElement(only, {
         id: only.props.id ?? controlId,

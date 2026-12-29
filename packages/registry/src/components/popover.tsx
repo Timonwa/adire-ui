@@ -4,7 +4,6 @@ import { cloneElement, isValidElement, useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { IconButton } from "@/ui/base/icon-button";
 import {
-  getComposedTriggerClick,
   useAnchoredPanel,
   useDismiss,
   useReturnFocus,
@@ -13,6 +12,11 @@ import {
   type OverlayTriggerProps,
 } from "@/ui/components/overlay-shared";
 import { cn } from "@/lib/utils/cn";
+import {
+  composeEventHandlers,
+  FOCUSABLE_SELECTOR,
+  isFocusable,
+} from "@/lib/utils/dom";
 import {
   FOCUS_RING,
   PANEL,
@@ -122,15 +126,16 @@ export function Popover({
     if (!open) return;
     const panel = panelRef.current;
     if (!panel) return;
-    const focusable =
-      '[autofocus], a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    /* Visible ones only: inside [hidden], display: none or a closed <details>, an
-		   element matches the selector but can't take focus. */
-    const isVisible = (element: HTMLElement) =>
-      "checkVisibility" in element ? element.checkVisibility() : true;
+    /* An [autofocus] element counts even with tabindex="-1": the app chose it. */
     const findFirst = (root: HTMLElement | null) =>
-      [...(root?.querySelectorAll<HTMLElement>(focusable) ?? [])].find(
-        isVisible,
+      [
+        ...(root?.querySelectorAll<HTMLElement>(
+          `[autofocus], ${FOCUSABLE_SELECTOR}`,
+        ) ?? []),
+      ].find(
+        (element) =>
+          isFocusable(element) ||
+          (element.hasAttribute("autofocus") && element.checkVisibility()),
       );
     const first = findFirst(contentRef.current) ?? findFirst(panel);
     // preventScroll: the panel is positioned a tick later, and would pull the page to where it waits.
@@ -154,7 +159,7 @@ export function Popover({
           ? cloneElement(trigger, {
               "aria-expanded": open,
               "aria-controls": panelId,
-              onClick: getComposedTriggerClick(trigger.props.onClick, () =>
+              onClick: composeEventHandlers(trigger.props.onClick, () =>
                 onOpenChange(!open),
               ),
             })

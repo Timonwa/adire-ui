@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { isRightToLeft } from "@/lib/utils/dom";
 import {
   TAB_SIZES,
   TabBadge,
@@ -98,7 +99,7 @@ export function Tabs({
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     /* Horizontal arrows follow the reading order, so they swap in right-to-left. */
-    const reversed = event.currentTarget.matches(":dir(rtl)");
+    const reversed = isRightToLeft(event.currentTarget);
     const keys = vertical
       ? { prev: "ArrowUp", next: "ArrowDown" }
       : reversed

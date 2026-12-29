@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import type { ComponentProps, CSSProperties, ReactNode, Ref } from "react";
 import { Label } from "@/ui/base/label";
 import { cn } from "@/lib/utils/cn";
-import { clampNumber, formatNumberWithLocale } from "@/lib/utils/number";
+import { clampNumber, formatCount } from "@/lib/utils/number";
 import {
   DISABLED,
   FOCUS_RING,
@@ -45,8 +45,7 @@ const VALUE_SIZES: Record<SliderSize, string> = {
 };
 
 /* A fixed locale, so server and browser render the same digits; pass formatValue for another. */
-const defaultFormatValue = (value: number) =>
-  formatNumberWithLocale(value, { locale: "en-US" });
+const defaultFormatValue = (value: number) => formatCount(value);
 
 /** Slider's props, with the outer `<div>`'s attributes apart from `defaultValue` and `onChange`. */
 export interface SliderProps extends Omit<

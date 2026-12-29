@@ -12,6 +12,7 @@ import {
   type SegmentedControlSize,
   type SegmentedControlTone,
 } from "@/ui/components/segmented-control";
+import { getNodeText } from "@/lib/utils/dom";
 
 /** The toggle's sizes: the size ladder, from `xs` to `3xl`. */
 export type ThemeToggleSize = SegmentedControlSize;
@@ -166,16 +167,6 @@ const DEFAULT_LABELS: ThemeToggleLabels = {
   dark: "Dark",
   system: "System",
 };
-
-/* A label may be an element, so the accessible name takes its text rather than "[object Object]". */
-function getNodeText(node: ReactNode): string {
-  if (typeof node === "string" || typeof node === "number") return String(node);
-  if (isValidElement<{ children?: ReactNode }>(node))
-    return getNodeText(node.props.children);
-  if (typeof node === "object" && node !== null && Symbol.iterator in node)
-    return Array.from(node, getNodeText).join("");
-  return "";
-}
 
 /**
  * Light, dark or follow the system, as one radio group, so arrow keys move between

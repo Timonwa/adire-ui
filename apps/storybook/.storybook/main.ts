@@ -58,6 +58,9 @@ const config: StorybookConfig = {
             import.meta.url,
           ),
         ),
+        "@/lib/utils/dom": fileURLToPath(
+          new URL("../../../packages/registry/src/lib/dom.ts", import.meta.url),
+        ),
         "@/ui": fileURLToPath(
           new URL("../../../packages/registry/src", import.meta.url),
         ),

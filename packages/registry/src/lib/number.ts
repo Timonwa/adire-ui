@@ -80,6 +80,17 @@ function createNumberFormat(
   return undefined;
 }
 
+/** The locale Adire UI's components format numbers in unless you pass one: fixed, so server and browser render the same digits. */
+export const DEFAULT_LOCALE = "en-US";
+
+/** Formats a count with grouped digits, such as `"12,500"`, in `locale`, which defaults to `DEFAULT_LOCALE`. */
+export function formatCount(
+  count: number,
+  locale: string = DEFAULT_LOCALE,
+): string {
+  return formatNumberWithLocale(count, { locale });
+}
+
 /**
  * Formats a number as text for a locale, passing every other option to
  * `Intl.NumberFormat`. The locale defaults to the runtime's, so pass one when the server

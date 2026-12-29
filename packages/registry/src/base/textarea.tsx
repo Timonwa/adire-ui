@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
 import type { Size } from "@/lib/utils/scales";
 
@@ -135,16 +136,12 @@ export function Textarea({
   const isAtLimit = Boolean(maxLength && length >= maxLength);
 
   /* Merge, never replace: a form library may pass its own describedby. */
-  /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
-  const describedByIds = [
+  const describedBy = joinIds(
     consumerDescribedBy,
     description ? descriptionId : undefined,
     error ? errorId : undefined,
     showCount ? countId : undefined,
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const describedBy = describedByIds || undefined;
+  );
 
   return (
     <span className={cn("block", disabled && "opacity-70")}>

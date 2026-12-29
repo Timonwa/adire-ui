@@ -3,6 +3,7 @@
 import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { joinIds } from "@/lib/utils/dom";
 import { FIELD_HEIGHT, FIELD_TEXT, type Size } from "@/lib/utils/scales";
 import { Select } from "@/ui/components/select";
 
@@ -162,15 +163,11 @@ export function InputSelect({
   const selectAtStart = selectPosition === "start";
 
   /* Merge, never replace: a form library may pass its own describedby. */
-  /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
-  const describedByIds = [
+  const describedBy = joinIds(
     consumerDescribedBy,
     description ? descriptionId : undefined,
     error ? errorId : undefined,
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const describedBy = describedByIds || undefined;
+  );
 
   /* The frame owns the chrome, so the controls drop the forms-layer border, ring and
      background and take only the ladder's height and padding. outline-hidden, not

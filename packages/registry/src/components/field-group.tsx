@@ -3,6 +3,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { useId } from "react";
 import { cn } from "@/lib/utils/cn";
+import { joinIds } from "@/lib/utils/dom";
 import type { Size } from "@/lib/utils/scales";
 
 /** A value of `size`: the legend's and the helper lines' text size and the gap between controls, from `xs` to `3xl`. */
@@ -73,15 +74,11 @@ export function FieldGroup({
   /* The caller's ids first, then both lines, never one instead of the other: the
 	   description carries the rule the group answers to, and an error appears exactly
 	   when a reader needs that rule in front of them. */
-  /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
-  const describedByIds = [
+  const describedBy = joinIds(
     consumerDescribedBy,
     description ? descriptionId : undefined,
     error ? errorId : undefined,
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const describedBy = describedByIds || undefined;
+  );
 
   return (
     <fieldset

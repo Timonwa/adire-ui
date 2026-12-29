@@ -23,6 +23,7 @@ import {
   type OverlayTriggerProps,
 } from "@/ui/components/overlay-shared";
 import { cn } from "@/lib/utils/cn";
+import { composeEventHandlers, joinIds } from "@/lib/utils/dom";
 import type { Size } from "@/lib/utils/scales";
 
 /** A value of `size`: the tip's padding and text size together, from `xs` to `3xl`. */
@@ -139,20 +140,18 @@ export function Tooltip({
   const tipAttribute = asLabel ? "aria-labelledby" : "aria-describedby";
   /* Always, not only while open: a hidden tip still names and describes, so an
      `asLabel` control is never nameless and browse mode reads the description (4.1.2). */
+  const ownIds: unknown = isValidElement(children)
+    ? (aria[tipAttribute] ?? children.props[tipAttribute])
+    : undefined;
   const described = isValidElement(children)
     ? cloneElement(children, {
         ...aria,
-        [tipAttribute]: [
-          aria[tipAttribute] ?? children.props[tipAttribute],
+        [tipAttribute]: joinIds(
+          typeof ownIds === "string" ? ownIds : undefined,
           tipId,
-        ]
-          .filter(Boolean)
-          .join(" "),
+        ),
         ...(onClick && {
-          onClick: (event: MouseEvent<HTMLElement>) => {
-            children.props.onClick?.(event);
-            onClick(event);
-          },
+          onClick: composeEventHandlers(children.props.onClick, onClick),
         }),
       })
     : children;

@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
 import {
   ACCENT_TONES,
@@ -91,10 +92,10 @@ export function Checkbox({
   }, [indeterminate]);
 
   /* Merge, never replace: a form library may pass its own describedby. */
-  const describedBy =
-    [consumerDescribedBy, label && description ? descriptionId : undefined]
-      .filter(Boolean)
-      .join(" ") || undefined;
+  const describedBy = joinIds(
+    consumerDescribedBy,
+    label && description ? descriptionId : undefined,
+  );
 
   const input = (
     <input

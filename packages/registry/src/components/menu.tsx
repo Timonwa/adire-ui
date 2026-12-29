@@ -12,7 +12,6 @@ import {
 import type { ReactNode } from "react";
 import { Link } from "@/ui/base/link";
 import {
-  getComposedTriggerClick,
   useAnchoredPanel,
   useDismiss,
   useReturnFocus,
@@ -21,6 +20,7 @@ import {
   type OverlayTriggerProps,
 } from "@/ui/components/overlay-shared";
 import { cn } from "@/lib/utils/cn";
+import { composeEventHandlers, getNodeText } from "@/lib/utils/dom";
 import {
   FOCUS_RING_INSET,
   PANEL,
@@ -173,16 +173,6 @@ function getActionRuns(actions: MenuAction[]) {
     }
   });
   return runs;
-}
-
-/* A label may be an element, so typeahead matches its text rather than "[object Object]". */
-function getNodeText(node: ReactNode): string {
-  if (typeof node === "string" || typeof node === "number") return String(node);
-  if (isValidElement<{ children?: ReactNode }>(node))
-    return getNodeText(node.props.children);
-  if (typeof node === "object" && node !== null && Symbol.iterator in node)
-    return Array.from(node, getNodeText).join("");
-  return "";
 }
 
 /**
@@ -406,7 +396,7 @@ export function Menu({
               "aria-haspopup": "menu",
               "aria-expanded": open,
               "aria-controls": menuId,
-              onClick: getComposedTriggerClick(trigger.props.onClick, () =>
+              onClick: composeEventHandlers(trigger.props.onClick, () =>
                 onOpenChange(!open),
               ),
             })

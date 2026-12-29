@@ -13,6 +13,7 @@ import {
 import { isValidElement, useEffect, useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { getNodeText, joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
 import { FIELD_HEIGHT, PANEL, TEXT, type Size } from "@/lib/utils/scales";
 import { Spinner } from "@/ui/base/spinner";
@@ -178,16 +179,6 @@ const CHECK = (
   </svg>
 );
 
-/* A label may be an element, so typeahead matches its text rather than "[object Object]". */
-function getNodeText(node: ReactNode): string {
-  if (typeof node === "string" || typeof node === "number") return String(node);
-  if (isValidElement<{ children?: ReactNode }>(node))
-    return getNodeText(node.props.children);
-  if (typeof node === "object" && node !== null && Symbol.iterator in node)
-    return Array.from(node, getNodeText).join("");
-  return "";
-}
-
 function isGroup(
   option: SelectOption | SelectOptionGroup,
 ): option is SelectOptionGroup {
@@ -263,15 +254,11 @@ export function Select({
   const active = items[activeIndex];
 
   const shownError: ReactNode = error ?? invalidMessage;
-  /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
-  const describedByIds = [
+  const describedBy = joinIds(
     consumerDescribedBy,
     description ? descriptionId : undefined,
     shownError ? errorId : undefined,
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const describedBy = describedByIds || undefined;
+  );
 
   /* Anchored in the top layer: the list is a popover, so it escapes any
 	   overflow-hidden ancestor, and Floating UI keeps it under the field while

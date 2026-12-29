@@ -58,7 +58,7 @@ const [open, setOpen] = useState(false);
 </Popover>;
 ```
 
-Popover adds `aria-expanded`, `aria-controls` and a toggling click to the `trigger` element. Pass one that hands those to its button, such as a [Button](/docs/base/button). The trigger's own `onClick` still runs, before the toggle, through [getComposedTriggerClick](/docs/utilities/get-composed-trigger-click). Popover calls `onOpenChange(false)` on Escape, on a press or focus outside the panel and on its close button. The panel stays in the page while it's closed, hidden, so `children` keep their state between openings.
+Popover adds `aria-expanded`, `aria-controls` and a toggling click to the `trigger` element. Pass one that hands those to its button, such as a [Button](/docs/base/button). The trigger's own `onClick` still runs, before the toggle, through [composeEventHandlers](/docs/utilities/dom#add-an-overlays-click-to-a-cloned-trigger). Popover calls `onOpenChange(false)` on Escape, on a press or focus outside the panel and on its close button. The panel stays in the page while it's closed, hidden, so `children` keep their state between openings.
 
 ## When to use it
 

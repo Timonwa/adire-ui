@@ -17,6 +17,7 @@ import {
   useState,
 } from "react";
 import type { MouseEvent, MouseEventHandler, RefObject } from "react";
+import { isRightToLeft } from "@/lib/utils/dom";
 
 /**
  * The edges of its trigger a panel can open from. `start` and `end` follow the reading
@@ -36,27 +37,11 @@ export type OverlayTriggerProps = Record<string, unknown> & {
   onClick?: MouseEventHandler<HTMLElement>;
 };
 
-/**
- * Returns a click handler for a cloned trigger that runs `ownClick`, the trigger's own
- * `onClick`, first, then `onTrigger`, the overlay's. When `ownClick` calls
- * `preventDefault()`, `onTrigger` doesn't run, so the overlay stays as it was.
- */
-export function getComposedTriggerClick(
-  ownClick: MouseEventHandler<HTMLElement> | undefined,
-  onTrigger: () => void,
-) {
-  return (event: MouseEvent<HTMLElement>) => {
-    ownClick?.(event);
-    if (!event.defaultPrevented) onTrigger();
-  };
-}
-
 /* Floating UI's sides are physical and only its alignment follows the direction, so
    `start` and `end` swap here when the anchor reads right-to-left. */
 function getPlacementSide(side: AnchorSide, anchor: Element) {
   if (side === "top" || side === "bottom") return side;
-  const isRightToLeft = anchor.matches(":dir(rtl)");
-  return (side === "start") !== isRightToLeft ? "left" : "right";
+  return (side === "start") !== isRightToLeft(anchor) ? "left" : "right";
 }
 
 /** How `useAnchoredPanel` places a panel against its anchor. */

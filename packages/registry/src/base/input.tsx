@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { joinIds } from "@/lib/utils/dom";
 import { FIELD_HEIGHT, FIELD_TEXT, type Size } from "@/lib/utils/scales";
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
@@ -129,8 +130,7 @@ export function Input({
   const isAtLimit = Boolean(props.maxLength && length >= props.maxLength);
 
   /* Merge, never replace: a form library may pass its own describedby. */
-  /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
-  const describedByIds = [
+  const describedBy = joinIds(
     consumerDescribedBy,
     /* A prefix or suffix ("$", ".com") is part of the value; an icon reads as nothing. */
     start ? startId : undefined,
@@ -138,10 +138,7 @@ export function Input({
     description ? descriptionId : undefined,
     error ? errorId : undefined,
     showCount ? countId : undefined,
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const describedBy = describedByIds || undefined;
+  );
 
   const field = (
     <span className="relative block">

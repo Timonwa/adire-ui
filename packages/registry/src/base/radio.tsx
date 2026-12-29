@@ -3,6 +3,7 @@
 import { createContext, useContext, useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { joinIds } from "@/lib/utils/dom";
 import {
   ACCENT_TONES,
   TARGET_FLOOR,
@@ -109,15 +110,11 @@ export function RadioGroup({
 
   /* Merge, never replace, as on every field: a screen reader reads these on entering
      the group, so the rule and the error reach the radios the way a label's do. */
-  /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
-  const describedByIds = [
+  const describedBy = joinIds(
     consumerDescribedBy,
     description ? descriptionId : undefined,
     error ? errorId : undefined,
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const describedBy = describedByIds || undefined;
+  );
 
   return (
     <fieldset
@@ -253,10 +250,10 @@ export function Radio({
   const inputId = id ?? autoId;
   const descriptionId = `${inputId}-description`;
   /* Merge, never replace: a form library may pass its own describedby. */
-  const describedBy =
-    [consumerDescribedBy, label && description ? descriptionId : undefined]
-      .filter(Boolean)
-      .join(" ") || undefined;
+  const describedBy = joinIds(
+    consumerDescribedBy,
+    label && description ? descriptionId : undefined,
+  );
   const sizes = SIZES[size ?? group.size];
   const isControlled = group.value !== undefined && value !== undefined;
 

@@ -1,6 +1,6 @@
 ---
 title: "number"
-description: "Helpers for clamping a number into a range, formatting it for a locale, adding and rounding decimals exactly, and working out a percentage."
+description: "Helpers for clamping a number into a range, formatting it or a count for a locale, adding and rounding decimals exactly, and working out a percentage."
 ---
 
 ## Install
@@ -76,6 +76,15 @@ formatNumberWithLocale(1234567.5, { locale: "de-DE" }); // "1.234.567,5"
 
 An invalid `locale` falls back to the runtime's.
 
+### Format a count the way the components do
+
+`formatCount` groups a count's digits in `DEFAULT_LOCALE`, `"en-US"`, which Adire UI's components format their numbers in unless you pass a locale. Pass a second argument for another locale:
+
+```tsx
+formatCount(12500); // "12,500"
+formatCount(12500, "fr-FR"); // "12 500"
+```
+
 ### Add decimals without a rounding error
 
 `addDecimals` adds two numbers as the decimals they print as, where `+` adds their binary values and can show a long tail. Pass a negative second number to subtract:
@@ -115,7 +124,7 @@ Each helper and option type, with its definition and doc comment, read from `lib
 
 <ExportReference
   file="lib/number.ts"
-  names="clampNumber, ClampNumberOptions, formatNumberWithLocale, FormatNumberWithLocaleOptions, addDecimals, roundNumberToNearest, calculateNumberPercentage, CalculateNumberPercentageOptions"
+  names="clampNumber, ClampNumberOptions, formatNumberWithLocale, FormatNumberWithLocaleOptions, formatCount, DEFAULT_LOCALE, addDecimals, roundNumberToNearest, calculateNumberPercentage, CalculateNumberPercentageOptions"
 />
 
 ## Related

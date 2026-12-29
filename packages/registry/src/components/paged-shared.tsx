@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ElementType, ReactNode } from "react";
 import { Select } from "@/ui/components/select";
 import { cn } from "@/lib/utils/cn";
-import { clampNumber, formatNumberWithLocale } from "@/lib/utils/number";
+import { clampNumber, formatCount } from "@/lib/utils/number";
 import {
   Pagination,
   type PaginationSize,
@@ -98,8 +98,6 @@ export interface Paging<Item> {
 }
 
 /* Grouped digits in a fixed locale ("1,001–1,010 of 12,500"), the same on server and browser. */
-const formatCount = (count: number) =>
-  formatNumberWithLocale(count, { locale: "en-US" });
 
 /**
  * The paging DataTable and DataGrid both run on: they differ in how an item is drawn,

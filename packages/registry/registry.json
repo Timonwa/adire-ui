@@ -270,6 +270,18 @@
       ]
     },
     {
+      "name": "dom",
+      "type": "registry:lib",
+      "title": "dom",
+      "description": "Small DOM helpers the components share: joinIds for aria-describedby lists, getNodeText for a node's text, isRightToLeft, FOCUSABLE_SELECTOR and isFocusable, and composeEventHandlers to run an app's handler before a component's.",
+      "files": [
+        {
+          "path": "src/lib/dom.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "refs",
       "type": "registry:lib",
       "title": "refs",
@@ -279,7 +291,8 @@
           "path": "src/lib/refs.ts",
           "type": "registry:lib"
         }
-      ]
+      ],
+      "registryDependencies": ["@adire-ui/dom"]
     },
     {
       "name": "avatar",
@@ -344,6 +357,7 @@
       "description": "A native checkbox with its label and hint wired to it, in every tone and size. It has a mixed state for a Select all box, and a 24-pixel target when it has no visible label.",
       "registryDependencies": [
         "@adire-ui/cn",
+        "@adire-ui/dom",
         "@adire-ui/refs",
         "@adire-ui/scales"
       ],
@@ -459,7 +473,11 @@
       "type": "registry:ui",
       "title": "Input",
       "description": "A text field for one line, with its label, hint, error and character count wired to it. It takes an icon or a prefix inside, and its heights match Button's.",
-      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
+      "registryDependencies": [
+        "@adire-ui/cn",
+        "@adire-ui/dom",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/base/input.tsx",
@@ -515,7 +533,11 @@
       "type": "registry:ui",
       "title": "Radio",
       "description": "Native radios in a RadioGroup, a fieldset whose legend names the set. The group gives every radio its name, tone and size, and controls the selection with `value` and `onValueChange`.",
-      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
+      "registryDependencies": [
+        "@adire-ui/cn",
+        "@adire-ui/dom",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/base/radio.tsx",
@@ -530,6 +552,7 @@
       "description": "The browser's own select, with its label, hint and error wired to it and a chevron at its end. The open list is the platform's, which on a phone is its own picker; for a list drawn in your theme, use Select.",
       "registryDependencies": [
         "@adire-ui/cn",
+        "@adire-ui/dom",
         "@adire-ui/scales",
         "@adire-ui/spinner"
       ],
@@ -597,7 +620,11 @@
       "type": "registry:ui",
       "title": "Switch",
       "description": "Turns one setting on or off. It renders a native checkbox with `role=\"switch\"`, drawn as a track and thumb in any tone and size, with an optional description and a thumb that mirrors in right to left.",
-      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
+      "registryDependencies": [
+        "@adire-ui/cn",
+        "@adire-ui/dom",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/base/switch.tsx",
@@ -629,6 +656,7 @@
       "description": "A text field for several lines, with its label, hint, error and character count wired to it. It can grow with its content up to `maxRows`.",
       "registryDependencies": [
         "@adire-ui/cn",
+        "@adire-ui/dom",
         "@adire-ui/refs",
         "@adire-ui/scales"
       ],
@@ -750,7 +778,11 @@
       "type": "registry:ui",
       "title": "Tabs",
       "description": "Tabs that each show a panel on the same page, following the ARIA tabs pattern. The arrow keys move between tabs, Home and End jump to the ends, and every panel stays in the page so what the reader typed survives a switch. Horizontal or vertical, with automatic or manual selection.",
-      "registryDependencies": ["@adire-ui/cn", "@adire-ui/tabs-shared"],
+      "registryDependencies": [
+        "@adire-ui/cn",
+        "@adire-ui/dom",
+        "@adire-ui/tabs-shared"
+      ],
       "files": [
         {
           "path": "src/components/tabs.tsx",
@@ -917,6 +949,7 @@
       "description": "A text field and a Select in one frame, such as an amount and its currency or a phone number and its dial code. Each stays a real control with its own name, and both submit with a form. The select sits at either end and swaps sides in right-to-left.",
       "registryDependencies": [
         "@adire-ui/cn",
+        "@adire-ui/dom",
         "@adire-ui/scales",
         "@adire-ui/select"
       ],
@@ -978,6 +1011,7 @@
       "description": "A low and a high value on one track, with two thumbs to drag and a typed field for each, inside a fieldset with one legend. Each thumb has the slider role, its bounds and a formatted value for screen readers. The step, snapping, key and parsing helpers are exported, and the typed fields can be hidden for a compact filter row.",
       "registryDependencies": [
         "@adire-ui/cn",
+        "@adire-ui/dom",
         "@adire-ui/field-group",
         "@adire-ui/input",
         "@adire-ui/number",
@@ -1074,6 +1108,7 @@
       "description": "Light, dark or follow the system, as a radio group for a settings page or one button that cycles for a navbar. Reads and saves ThemeModeProvider's mode, or takes mode and onModeChange from an app that keeps it.",
       "registryDependencies": [
         "@adire-ui/button",
+        "@adire-ui/dom",
         "@adire-ui/icon-button",
         "@adire-ui/segmented-control",
         "@adire-ui/theme-mode-provider",
@@ -1239,6 +1274,7 @@
       "dependencies": ["@floating-ui/dom"],
       "registryDependencies": [
         "@adire-ui/cn",
+        "@adire-ui/dom",
         "@adire-ui/refs",
         "@adire-ui/scales",
         "@adire-ui/spinner"
@@ -1310,7 +1346,11 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "Ties a label, a hint and an error to one control that has no props for them, such as a control you built or one from another package. It gives the control an id, aria-describedby, aria-invalid and aria-required, and points its label at that id. Input, Select and Textarea take these props themselves and don't need it.",
-      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
+      "registryDependencies": [
+        "@adire-ui/cn",
+        "@adire-ui/dom",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/components/field.tsx",
@@ -1323,7 +1363,11 @@
       "type": "registry:ui",
       "title": "Field group",
       "description": "Names several controls that answer one question together, such as the lines of an address, with a fieldset and legend. Takes a shared hint and error, and lays the controls out in a stack, a wrapping row or columns that drop as the space narrows. Disabling the group disables every control inside.",
-      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
+      "registryDependencies": [
+        "@adire-ui/cn",
+        "@adire-ui/dom",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/components/field-group.tsx",
@@ -1337,7 +1381,7 @@
       "title": "Anchored overlay (shared)",
       "description": "The positioning, dismissal and focus return that Popover, Tooltip and Menu share. It places a panel beside its trigger, flips and shifts it to stay on screen, closes it on Escape one layer at a time or on a press or focus outside, and returns focus when it closes. Installed with Popover, Tooltip and Menu.",
       "dependencies": ["@floating-ui/dom"],
-      "registryDependencies": [],
+      "registryDependencies": ["@adire-ui/dom"],
       "files": [
         {
           "path": "src/components/overlay-shared.tsx",
@@ -1370,6 +1414,7 @@
       "description": "A panel of text or controls beside the button that opened it, without blocking the page behind. Focus moves into the panel, and Escape, a click outside or tabbing away closes it and hands focus back. The panel is a named group in the top layer, so no scrolling container can clip it.",
       "registryDependencies": [
         "@adire-ui/cn",
+        "@adire-ui/dom",
         "@adire-ui/icon-button",
         "@adire-ui/overlay-shared",
         "@adire-ui/scales"
@@ -1388,6 +1433,7 @@
       "description": "A short phrase about a control, shown when the pointer rests on it or it takes focus. It's wired as the control's description, or its name with asLabel. The pointer can move onto the tip, and Escape hides it without moving focus.",
       "registryDependencies": [
         "@adire-ui/cn",
+        "@adire-ui/dom",
         "@adire-ui/overlay-shared",
         "@adire-ui/scales"
       ],
@@ -1405,6 +1451,7 @@
       "description": "A list of actions behind a button, each running an action or opening a page. It follows the ARIA menu pattern: arrow keys move focus between items and wrap, Home and End jump, typing jumps to a label, Escape closes and returns focus, and Tab closes and moves on. Items can have separators, group headings, icons, shortcuts and a danger or success tone.",
       "registryDependencies": [
         "@adire-ui/cn",
+        "@adire-ui/dom",
         "@adire-ui/link",
         "@adire-ui/overlay-shared",
         "@adire-ui/scales"
