@@ -1,5 +1,5 @@
 import { ExternalLink } from "@/ui/base/external-link";
-import { Card } from "@/ui/components/card";
+import { Card } from "@/ui/composites/card";
 import type { DocsLink } from "@/lib/types";
 
 export interface DocsPageFooterProps {

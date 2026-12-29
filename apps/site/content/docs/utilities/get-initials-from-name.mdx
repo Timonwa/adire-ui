@@ -5,7 +5,7 @@ description: "Returns the initials Avatar shows for a name, and `getAvatarToneFr
 
 ## Install
 
-`getInitialsFromName` and `getAvatarToneFromName` ship in the `avatar` item, beside [Avatar](/docs/base/avatar). Avatar and [AvatarGroup](/docs/components/avatar-group) install them for you. To add them on their own, run:
+`getInitialsFromName` and `getAvatarToneFromName` ship in the `avatar` item, beside [Avatar](/docs/base/avatar). Avatar and [AvatarGroup](/docs/composites/avatar-group) install them for you. To add them on their own, run:
 
 ```bash
 npx adire-ui add avatar
@@ -33,7 +33,7 @@ Both are plain functions with no state. `avatar.tsx` starts with `"use client"`,
 Use these helpers to show a person's initials or color outside Avatar. A list row, a chart legend or a component of your own can then match the avatar. For the avatar itself, use one of these:
 
 - **[Avatar](/docs/base/avatar)** calls both helpers on its `name` prop, so pass the name and leave the initials and the color to it.
-- **[AvatarGroup](/docs/components/avatar-group)** shows a row of avatars, each with its own initials and color.
+- **[AvatarGroup](/docs/composites/avatar-group)** shows a row of avatars, each with its own initials and color.
 
 ## Examples
 
@@ -148,7 +148,7 @@ Both helpers and the types they use, with their definitions and doc comments, re
   <Card title="Avatar" href="/docs/base/avatar">
     A person's photo, or their initials in a color picked from their name.
   </Card>
-  <Card title="AvatarGroup" href="/docs/components/avatar-group">
+  <Card title="AvatarGroup" href="/docs/composites/avatar-group">
     A row of overlapping avatars, each with its own initials and color.
   </Card>
 </Cards>

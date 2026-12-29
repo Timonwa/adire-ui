@@ -114,7 +114,7 @@ Replace the home route's component in `src/routes/index.tsx` with one that uses 
 ```tsx title="src/routes/index.tsx"
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/ui/base/button";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 
 export const Route = createFileRoute("/")({ component: Home });
 

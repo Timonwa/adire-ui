@@ -3,7 +3,7 @@ import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
 import { userEvent as realKeys } from "vitest/browser";
-import * as stories from "@/ui/components/accordion.stories";
+import * as stories from "@/ui/composites/accordion.stories";
 import { cleanup, render } from "./render";
 
 const { Default, HeadingSemantics } = composeStories(stories);

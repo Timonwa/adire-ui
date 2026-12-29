@@ -5,7 +5,7 @@ description: "How Adire UI's components meet WCAG 2.2 AA: elements, accessible n
 
 # Build accessible components
 
-Use this skill when you build or review a component's markup, keyboard and focus behavior, announcements, colors or right-to-left layout. The rules apply to every file in `packages/registry/src/base/` and `packages/registry/src/components/`.
+Use this skill when you build or review a component's markup, keyboard and focus behavior, announcements, colors or right-to-left layout. The rules apply to every file in `packages/registry/src/base/` and `packages/registry/src/composites/`.
 
 - **Target WCAG 2.2 AA exactly.** Meet each AA criterion as written and add nothing stricter. The one exception is the increase-contrast mode, covered in Use color and contrast.
 - **Build for every way people use the page:** screen readers, the keyboard alone, screen magnifiers, voice control and Windows forced colors mode.
@@ -99,7 +99,7 @@ The shared hooks and constants these rules name, with their files, are listed in
 
 - **Announce a status without moving focus** (4.1.3), from a live region that exists before its text changes. Render the region on every render and change only its text: `BusyWrap` renders `<p aria-live="polite" aria-atomic="true" className="sr-only">` with an empty string when idle.
 - **Fill a region one render after it mounts.** Screen readers often skip a region that appears with its text already in it. A component that announces as it appears (`Alert` with `live`, the state panels, each toast) renders its words through `LiveText` (`live-shared.tsx`).
-  - Base can't import from the components tier, so a labeled `Spinner` does the same with its own effect.
+  - Base can't import from composites, so a labeled `Spinner` does the same with its own effect.
   - Put only the words inside the region. A panel's actions and a toast's buttons sit outside it.
   - Never nest live regions. The `Toaster` stack is a labeled `role="region"` that isn't live, and each toast inside is `role="status"`.
 - **Announce politely by default.** Interrupt only for what must interrupt. `Alert` maps its `live` prop through `LIVE_ROLES` in `scales.ts` (`off`, `polite` as `status`, `assertive` as `alert`). It defaults to `off`, which suits a message already present on load, and to `assertive` for a `danger` alert that scrolls into view.

@@ -5,7 +5,7 @@ description: "Opens a native dialog as a modal from a React open value, reports 
 
 ## Install
 
-`useModalDialog` ships in the `modal-shared` item. [Dialog](/docs/components/dialog), [Modal](/docs/components/modal) and [Drawer](/docs/components/drawer) install it for you. To add it on its own, run:
+`useModalDialog` ships in the `modal-shared` item. [Dialog](/docs/composites/dialog), [Modal](/docs/composites/modal) and [Drawer](/docs/composites/drawer) install it for you. To add it on its own, run:
 
 ```bash
 npx adire-ui add modal-shared
@@ -15,10 +15,10 @@ The item also installs [IconButton](/docs/base/icon-button), [`cn`](/docs/utilit
 
 ## Usage
 
-Import the hook from the `components` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import the hook from the `composites` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import { useModalDialog } from "@/ui/components/modal-shared";
+import { useModalDialog } from "@/ui/composites/modal-shared";
 ```
 
 Pass a ref to a `<dialog>`, its `open` state and a function that sets `open` to false:
@@ -33,9 +33,9 @@ When `open` turns true, the hook opens the dialog with `showModal()`. When `open
 
 Use `useModalDialog` for a modal of your own built on a native `<dialog>`. These do nearby jobs:
 
-- **[Dialog](/docs/components/dialog)** asks a question, with a title, a message and buttons to confirm or cancel.
-- **[Modal](/docs/components/modal)** shows any content you give it in a modal panel.
-- **[Drawer](/docs/components/drawer)** slides a modal panel in from an edge of the screen.
+- **[Dialog](/docs/composites/dialog)** asks a question, with a title, a message and buttons to confirm or cancel.
+- **[Modal](/docs/composites/modal)** shows any content you give it in a modal panel.
+- **[Drawer](/docs/composites/drawer)** slides a modal panel in from an edge of the screen.
 - **[useDismiss](/docs/utilities/use-dismiss)** and **[useReturnFocus](/docs/utilities/use-return-focus)** cover a panel that doesn't block the page, such as a popover.
 
 `ModalPanel`, in the same file, is the panel Dialog, Modal and Drawer are built on: this hook with their widths, corners, padding and close button.
@@ -48,7 +48,7 @@ Keep `open` in state, set it from a button and pass a function that sets it back
 
 ```tsx preview
 import { useId, useRef, useState } from "react";
-import { useModalDialog } from "@/ui/components/modal-shared";
+import { useModalDialog } from "@/ui/composites/modal-shared";
 
 export default function OpenFromState() {
   const titleId = useId();
@@ -96,7 +96,7 @@ Mark the control that should take focus first with `data-initial-focus`. Start o
 
 ```tsx preview
 import { useId, useRef, useState } from "react";
-import { useModalDialog } from "@/ui/components/modal-shared";
+import { useModalDialog } from "@/ui/composites/modal-shared";
 
 export default function InitialFocus() {
   const titleId = useId();
@@ -161,7 +161,7 @@ import {
   backdropClose,
   isOnBackdrop,
   useModalDialog,
-} from "@/ui/components/modal-shared";
+} from "@/ui/composites/modal-shared";
 
 export default function BackdropClick() {
   const titleId = useId();
@@ -255,13 +255,13 @@ Your part:
 ## Related
 
 <Cards>
-  <Card title="Dialog" href="/docs/components/dialog">
+  <Card title="Dialog" href="/docs/composites/dialog">
     A modal question with a title, a message and buttons to confirm or cancel.
   </Card>
-  <Card title="Modal" href="/docs/components/modal">
+  <Card title="Modal" href="/docs/composites/modal">
     A modal panel for any content, built on this hook.
   </Card>
-  <Card title="Drawer" href="/docs/components/drawer">
+  <Card title="Drawer" href="/docs/composites/drawer">
     A modal panel pinned to an edge of the screen.
   </Card>
   <Card title="useReturnFocus" href="/docs/utilities/use-return-focus">

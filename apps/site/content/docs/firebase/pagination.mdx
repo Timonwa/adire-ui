@@ -5,7 +5,7 @@ description: "Previous and next controls for a list paged by Firestore cursor: i
 
 ```tsx preview
 import { useState } from "react";
-import { Pagination } from "@/ui/components/pagination-firebase";
+import { Pagination } from "@/ui/composites/pagination-firebase";
 
 // Stands in for your Firestore query: each page knows only whether a page exists each way.
 const PAGES = ["Indigo", "Kola nut", "Cassava starch", "Raffia"];
@@ -37,14 +37,14 @@ Pagination installs from the Firebase registry, by its full name. Set Adire UI u
 
 <Install item="@adire-ui-firebase/pagination" />
 
-It installs `pagination-firebase.tsx` into your `ui/components/` folder, with [Link](/docs/base/link) and the [`cn`](/docs/utilities/cn) and [`scales`](/docs/utilities/scales) helpers from Adire UI's own registry. [Firebase](/docs/firebase) covers the registry.
+It installs `pagination-firebase.tsx` into your `ui/composites/` folder, with [Link](/docs/base/link) and the [`cn`](/docs/utilities/cn) and [`scales`](/docs/utilities/scales) helpers from Adire UI's own registry. [Firebase](/docs/firebase) covers the registry.
 
 ## Usage
 
 Import Pagination from your `ui` folder, by its `-firebase` file name:
 
 ```tsx
-import { Pagination } from "@/ui/components/pagination-firebase";
+import { Pagination } from "@/ui/composites/pagination-firebase";
 ```
 
 Pass whether a page exists before this one as `hasPrevious`, and after it as `hasNext`, from your latest query. Then pass either `onNavigate`, which makes the controls buttons and reports the direction the reader asked for, or `href`, which makes them links:
@@ -66,7 +66,7 @@ Use this Pagination under a list you lay out yourself and read from Firestore by
 
 - **[DataTable](/docs/firebase/data-table)** shows records in a table paged by cursor, with these controls under it.
 - **[DataGrid](/docs/firebase/data-grid)** shows records as cards paged by cursor, with the same controls.
-- **[Pagination](/docs/components/pagination)**, Adire UI's own, takes a page number and a page count, for a list that knows how many pages it has.
+- **[Pagination](/docs/composites/pagination)**, Adire UI's own, takes a page number and a page count, for a list that knows how many pages it has.
 
 ## Examples
 
@@ -76,7 +76,7 @@ Use this Pagination under a list you lay out yourself and read from Firestore by
 
 ```tsx preview
 import { useState } from "react";
-import { Pagination } from "@/ui/components/pagination-firebase";
+import { Pagination } from "@/ui/composites/pagination-firebase";
 
 const VARIANTS = ["worded", "summary", "edges"] as const;
 const PAGE_COUNT = 6;
@@ -115,7 +115,7 @@ First uses the same flag as Previous, and Last the same as Next. Your code decid
 `summary` is the text between the controls, such as "Page 3", formatted by your code. Without it, the controls sit side by side and nothing carries `aria-current`. Count the pages yourself as the reader moves, or show a range when you know one:
 
 ```tsx preview
-import { Pagination } from "@/ui/components/pagination-firebase";
+import { Pagination } from "@/ui/composites/pagination-firebase";
 
 export default function Summaries() {
   return (
@@ -143,7 +143,7 @@ export default function Summaries() {
 When your query reports no page in a direction, pass `false` for that flag. The controls for that direction stay in the row, disabled, so the row doesn't shift. Here the reader is on the first page:
 
 ```tsx preview
-import { Pagination } from "@/ui/components/pagination-firebase";
+import { Pagination } from "@/ui/composites/pagination-firebase";
 
 export default function FirstPage() {
   return (
@@ -164,7 +164,7 @@ export default function FirstPage() {
 `href` takes a function that returns the address for a direction, built from the cursors your code holds, and makes each control a link. Use it when the cursor lives in the address, so the reader can bookmark a page or open it in a new tab:
 
 ```tsx preview
-import { Pagination } from "@/ui/components/pagination-firebase";
+import { Pagination } from "@/ui/composites/pagination-firebase";
 
 // Stands in for the cursors your latest query returned.
 const cursors = { previous: "order-0141", next: "order-0160" };
@@ -192,7 +192,7 @@ Each link renders through [Link](/docs/base/link), and `linkAs` replaces it for 
 `previousWord` and `nextWord` set the visible words in the `worded` shape. `previousLabel` and `nextLabel` set the controls' accessible names, and `firstLabel` and `lastLabel` do the same in the `edges` shape. `label` names the `<nav>` landmark. Change them together for an app in another language.
 
 ```tsx preview
-import { Pagination } from "@/ui/components/pagination-firebase";
+import { Pagination } from "@/ui/composites/pagination-firebase";
 
 export default function Words() {
   return (
@@ -219,7 +219,7 @@ Keep the visible word inside the accessible name, as "Earlier bolts" holds "Earl
 `size` sets the controls' height, padding, text size and icon size together, from `xs` to `3xl`. It defaults to `md`.
 
 ```tsx preview
-import { Pagination } from "@/ui/components/pagination-firebase";
+import { Pagination } from "@/ui/composites/pagination-firebase";
 
 const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
 
@@ -248,7 +248,7 @@ export default function Sizes() {
 `radius` sets each control's corners, from `none` to `full`. It defaults to `md`. Every step from `xs` to `3xl` is worked out from the `--radius` your [style](/docs/theming/styles) sets.
 
 ```tsx preview
-import { Pagination } from "@/ui/components/pagination-firebase";
+import { Pagination } from "@/ui/composites/pagination-firebase";
 
 const RADII = [
   "none",
@@ -287,7 +287,7 @@ export default function Radii() {
 In a right-to-left (RTL) layout, Previous sits at the right and Next at the left, and every chevron flips to point the way it goes. This example uses Arabic words ("Previous" and "Next", with the summary "Page 3"), with `lang="ar"` so screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
 
 ```tsx preview
-import { Pagination } from "@/ui/components/pagination-firebase";
+import { Pagination } from "@/ui/composites/pagination-firebase";
 
 export default function RightToLeft() {
   return (
@@ -369,7 +369,7 @@ To change every Pagination, target its parts in your `overrides.css`; [Slots](#s
 }
 ```
 
-Pagination is your own file in `ui/components/pagination-firebase.tsx`, so you can also edit it directly. To change Pagination for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Pagination is your own file in `ui/composites/pagination-firebase.tsx`, so you can also edit it directly. To change Pagination for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 

@@ -1,4 +1,4 @@
-import { Card, CardDescription, CardTitle } from "@/ui/components/card";
+import { Card, CardDescription, CardTitle } from "@/ui/composites/card";
 import type { BlogPost } from "@/lib/types";
 
 function PostCard({

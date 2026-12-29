@@ -27,11 +27,11 @@ A section in the other direction, such as an Arabic quote on an English page, ta
 
 Adire UI lays components out with start and end instead of left and right, so the same classes work in both directions. In a right-to-left layout:
 
-- **Layout runs from the right.** A label's icon sits at the right, and a field's `start` content at its right edge. A row of avatars or buttons starts at the right, and a [Drawer](/docs/components/drawer) with `edge="start"` comes in from the right.
-- **Panels open toward the reading direction.** `side="start"` and `side="end"` on [Popover](/docs/components/popover), [Menu](/docs/components/menu) and [Tooltip](/docs/components/tooltip) swap sides. `align="start"` lines a panel up with its trigger's right edge.
-- **Icons that point sideways flip.** [Breadcrumbs](/docs/components/breadcrumbs)' separators, [Pagination](/docs/components/pagination)'s chevrons and [ExternalLink](/docs/base/external-link)'s arrow point the other way.
-- **Controls move toward the reading direction.** [Switch](/docs/base/switch) and [DualToggle](/docs/base/dual-toggle) slide their thumb to the left when on. A [ProgressBar](/docs/base/progress-bar) with no value sweeps from right to left, and [Slider](/docs/components/slider) and [RangeSlider](/docs/components/range-slider) fill from the right.
-- **Arrow keys follow the reading order.** In [Tabs](/docs/components/tabs) and [RangeSlider](/docs/components/range-slider), Right moves back and Left moves forward. Up and Down never swap. Controls built on native inputs, such as Slider and the radios in SegmentedControl, keep the browser's own arrow keys.
+- **Layout runs from the right.** A label's icon sits at the right, and a field's `start` content at its right edge. A row of avatars or buttons starts at the right, and a [Drawer](/docs/composites/drawer) with `edge="start"` comes in from the right.
+- **Panels open toward the reading direction.** `side="start"` and `side="end"` on [Popover](/docs/composites/popover), [Menu](/docs/composites/menu) and [Tooltip](/docs/composites/tooltip) swap sides. `align="start"` lines a panel up with its trigger's right edge.
+- **Icons that point sideways flip.** [Breadcrumbs](/docs/composites/breadcrumbs)' separators, [Pagination](/docs/composites/pagination)'s chevrons and [ExternalLink](/docs/base/external-link)'s arrow point the other way.
+- **Controls move toward the reading direction.** [Switch](/docs/base/switch) and [DualToggle](/docs/base/dual-toggle) slide their thumb to the left when on. A [ProgressBar](/docs/base/progress-bar) with no value sweeps from right to left, and [Slider](/docs/composites/slider) and [RangeSlider](/docs/composites/range-slider) fill from the right.
+- **Arrow keys follow the reading order.** In [Tabs](/docs/composites/tabs) and [RangeSlider](/docs/composites/range-slider), Right moves back and Left moves forward. Up and Down never swap. Controls built on native inputs, such as Slider and the radios in SegmentedControl, keep the browser's own arrow keys.
 
 Each component's page ends with a right-to-left example showing what it changes.
 
@@ -39,7 +39,7 @@ Each component's page ends with a right-to-left example showing what it changes.
 
 Some things keep their direction in both layouts, because their meaning doesn't depend on reading order:
 
-- **Icons that point up or down,** such as [Accordion](/docs/components/accordion)'s chevron, which rotates from down to up.
+- **Icons that point up or down,** such as [Accordion](/docs/composites/accordion)'s chevron, which rotates from down to up.
 - **A [Gradient](/docs/base/gradient)'s `direction`**, such as `to bottom right`, which is physical. Don't use a gradient's direction to carry meaning.
 - **Numbers and Latin text** inside right-to-left text, which the browser lays out left to right within the line.
 - **Photos and avatars.** Nothing inside an image is flipped.
@@ -70,4 +70,4 @@ Set `dir="rtl"` on `<html>` in your browser's developer tools and step through e
 
 - [Change default text](/docs/guides/default-text) covers translating every label a component shows or announces.
 - [Accessibility](/docs/guides/accessibility) covers what every component handles for screen readers and the keyboard.
-- [Tabs](/docs/components/tabs) shows the arrow keys swapping in its right-to-left example.
+- [Tabs](/docs/composites/tabs) shows the arrow keys swapping in its right-to-left example.

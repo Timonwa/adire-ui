@@ -169,7 +169,7 @@ In a single app with an `@/*` alias pointing at `src/`, `init` and `add` write:
 
 - **`adire-ui.json`** at the project's root.
 - **`src/adire-ui/`**, the folder beside your stylesheet: Adire UI's stylesheets and your themes.
-- **`src/ui/base/`** and **`src/ui/components/`**: the components, imported as `@/ui/base/...` and `@/ui/components/...`.
+- **`src/ui/base/`** and **`src/ui/composites/`**: the components, imported as `@/ui/base/...` and `@/ui/composites/...`.
 - **`src/lib/utils/`**: helpers such as `cn`, imported as `@/lib/utils/...`.
 - **One line in your stylesheet**, after Tailwind CSS's import: `@import "./adire-ui/index.css";`.
 - **Adire UI's MCP server** in `.mcp.json`, `.cursor/mcp.json` or `.vscode/mcp.json`, for each of Claude Code, Cursor and VS Code the project already uses. A file with comments is left for you to edit, and `init` says what to add.

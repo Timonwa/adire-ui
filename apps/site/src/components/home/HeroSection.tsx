@@ -7,10 +7,10 @@ import { ROUTES } from "@/lib/config";
 /** The first screen: what Adire UI is, the way in, and a Button to try. */
 export function HeroSection({
   base,
-  components,
+  composites,
 }: {
   base: number;
-  components: number;
+  composites: number;
 }) {
   return (
     <section className="relative">
@@ -24,11 +24,11 @@ export function HeroSection({
           className="mb-8 inline-flex items-center gap-2 rounded-full border border-border bg-surface-raised py-1 ps-1.5 pe-3 text-[0.8125rem] text-text shadow-1 transition-colors hover:border-border-strong hover:text-heading"
         >
           <span className="rounded-full bg-accent-soft px-2 py-0.5 font-medium whitespace-nowrap text-accent-text">
-            {base} + {components}
+            {base} + {composites}
           </span>
           <span className="whitespace-nowrap sm:hidden">components</span>
           <span className="hidden sm:inline">
-            components, in base and components
+            components, in base and composites
           </span>
           <ArrowRight aria-hidden="true" className="size-3.5" />
         </Link>

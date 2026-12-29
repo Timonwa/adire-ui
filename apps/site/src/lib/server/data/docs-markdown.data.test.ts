@@ -89,7 +89,7 @@ describe("toMarkdown", () => {
 
 describe("a component page's copy", () => {
   const button = pageMarkdown("base/button");
-  const dataTable = pageMarkdown("components/data-table");
+  const dataTable = pageMarkdown("composites/data-table");
 
   it("keeps the code samples whole", () => {
     expect(button).toContain('<Button variant="solid">Solid</Button>');
@@ -129,7 +129,7 @@ describe("a component page's copy", () => {
 
   it("lists the related pages as links", () => {
     expect(dataTable).toMatch(
-      /^- \[DataGrid\]\(\/docs\/components\/data-grid\): \S/m,
+      /^- \[DataGrid\]\(\/docs\/composites\/data-grid\): \S/m,
     );
   });
 });
@@ -198,7 +198,7 @@ describe("the item a page documents", () => {
     const page = getDocsPageSource("theme-modes/theme-toggle");
     if (!page) throw new Error("content/docs has no theme-toggle page.");
     expect(getPageComponent(page)?.path).toBe(
-      "src/components/theme-toggle.tsx",
+      "src/composites/theme-toggle.tsx",
     );
   });
 });

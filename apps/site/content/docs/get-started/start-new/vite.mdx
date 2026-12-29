@@ -75,7 +75,7 @@ Add a button and a light and dark toggle. [`add`](/docs/cli/add) installs each o
 npx adire-ui add button theme-toggle
 ```
 
-The files go to `src/ui/base/`, `src/ui/components/` and `src/lib/utils/`.
+The files go to `src/ui/base/`, `src/ui/composites/` and `src/lib/utils/`.
 
 </Step>
 <Step>
@@ -109,7 +109,7 @@ Replace `src/App.tsx` with a page that uses them:
 
 ```tsx title="src/App.tsx"
 import { Button } from "@/ui/base/button";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 
 function App() {
   return (

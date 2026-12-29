@@ -2,7 +2,7 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/components/search-input.stories";
+import * as stories from "@/ui/composites/search-input.stories";
 import { cleanup, render } from "./render";
 
 const { Default, WithValue, Loading, WithError } = composeStories(stories);

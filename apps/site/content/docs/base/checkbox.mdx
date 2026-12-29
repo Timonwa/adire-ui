@@ -37,7 +37,7 @@ Use Checkbox for a choice the reader turns on or off before submitting a form, s
 
 - **[Switch](/docs/base/switch)** turns a setting on or off, for a setting that takes effect as soon as the reader flips it.
 - **[Radio](/docs/base/radio)** picks exactly one option from a set.
-- **[FieldGroup](/docs/components/field-group)** names a set of checkboxes that answer one question, with a `<legend>` screen readers announce with each box.
+- **[FieldGroup](/docs/composites/field-group)** names a set of checkboxes that answer one question, with a `<legend>` screen readers announce with each box.
 
 ## Examples
 
@@ -219,7 +219,7 @@ Checkbox handles these, on top of what [Accessibility](/docs/guides/accessibilit
 Your part:
 
 - Write a `label` that says what ticking the box does, such as "Email me when a new pattern is listed".
-- Wrap a set of boxes that answer one question in a [FieldGroup](/docs/components/field-group), so screen readers announce the question with each box.
+- Wrap a set of boxes that answer one question in a [FieldGroup](/docs/composites/field-group), so screen readers announce the question with each box.
 - Give a box with no visible label an `aria-label` that names its row, such as "Select Ada Lovelace's order", not "Select".
 - Keep `indeterminate` in step with the boxes it stands for, from your own state.
 
@@ -289,7 +289,7 @@ Checkbox reads these tokens from your [theme](/docs/theming/themes). The color r
   <Card title="Radio" href="/docs/base/radio">
     Exactly one option picked from a set.
   </Card>
-  <Card title="FieldGroup" href="/docs/components/field-group">
+  <Card title="FieldGroup" href="/docs/composites/field-group">
     One question for a set of checkboxes, announced with each box.
   </Card>
   <Card title="Build forms" href="/docs/guides/forms">

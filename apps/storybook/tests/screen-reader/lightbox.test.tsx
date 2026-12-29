@@ -2,7 +2,7 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/components/lightbox.stories";
+import * as stories from "@/ui/composites/lightbox.stories";
 import { cleanup, render } from "./render";
 
 const { Default } = composeStories(stories);

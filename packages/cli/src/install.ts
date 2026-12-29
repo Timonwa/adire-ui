@@ -46,8 +46,8 @@ const FOLDERS: [
 ][] = [
   ["src/base/", (config, rest) => posix.join(config.ui.dir, "base", rest)],
   [
-    "src/components/",
-    (config, rest) => posix.join(config.ui.dir, "components", rest),
+    "src/composites/",
+    (config, rest) => posix.join(config.ui.dir, "composites", rest),
   ],
   ["src/lib/", (config, rest) => posix.join(config.lib.dir, "utils", rest)],
   ["src/css/", (config, rest) => posix.join(config.css, rest)],

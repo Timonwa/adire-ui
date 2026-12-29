@@ -19,7 +19,7 @@ import {
 import { Link } from "@/ui/base/link";
 import { Input } from "@/ui/base/input";
 import { Spinner } from "@/ui/base/spinner";
-import { Modal } from "@/ui/components/modal";
+import { Modal } from "@/ui/composites/modal";
 import {
   SEARCH_SECTIONS,
   loadPagefind,

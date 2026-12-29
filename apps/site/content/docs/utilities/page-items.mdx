@@ -5,7 +5,7 @@ description: "Returns the row of page numbers and gaps Pagination's numbers shap
 
 ## Install
 
-`pageItems` ships in the `pagination` item, beside [Pagination](/docs/components/pagination). Pagination, [DataTable](/docs/components/data-table) and [DataGrid](/docs/components/data-grid) install it for you. To add it on its own, run:
+`pageItems` ships in the `pagination` item, beside [Pagination](/docs/composites/pagination). Pagination, [DataTable](/docs/composites/data-table) and [DataGrid](/docs/composites/data-grid) install it for you. To add it on its own, run:
 
 ```bash
 npx adire-ui add pagination
@@ -13,10 +13,10 @@ npx adire-ui add pagination
 
 ## Usage
 
-Import the helper from the `components` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import the helper from the `composites` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import { pageItems } from "@/ui/components/pagination";
+import { pageItems } from "@/ui/composites/pagination";
 ```
 
 Pass the current page, the page count, the sibling count and the boundary count. It returns page numbers, with `"gap-start"` and `"gap-end"` where a stretch of pages is left out:
@@ -31,7 +31,7 @@ pageItems(10, 20, 1, 1); // [1, "gap-start", 9, 10, 11, "gap-end", 20]
 
 Use `pageItems` to draw page numbers in controls of your own, such as a compact pager in a sidebar or one with a different look. For finished controls, use one of these:
 
-- **[Pagination](/docs/components/pagination)** with `variant="numbers"` calls `pageItems` with its `siblingCount` and `boundaryCount`, both `1` by default, and draws the row as buttons or links.
+- **[Pagination](/docs/composites/pagination)** with `variant="numbers"` calls `pageItems` with its `siblingCount` and `boundaryCount`, both `1` by default, and draws the row as buttons or links.
 - **[usePaging](/docs/utilities/use-paging)** works out the page, the page count and the items to show, which `pageItems` needs as input.
 
 ## Examples
@@ -84,7 +84,7 @@ Render each number as a control and each gap as an ellipsis. `"gap-start"` and `
 
 ```tsx preview
 import { useState } from "react";
-import { pageItems } from "@/ui/components/pagination";
+import { pageItems } from "@/ui/composites/pagination";
 
 export default function CompactPager() {
   const [page, setPage] = useState(10);
@@ -130,7 +130,7 @@ export default function CompactPager() {
 ## Related
 
 <Cards>
-  <Card title="Pagination" href="/docs/components/pagination">
+  <Card title="Pagination" href="/docs/composites/pagination">
     Finished page controls that draw this row in the `numbers` shape.
   </Card>
   <Card title="usePaging" href="/docs/utilities/use-paging">

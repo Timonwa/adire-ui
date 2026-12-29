@@ -102,7 +102,7 @@ To keep the mode yourself, pass `mode` and `onModeChange` together; TypeScript r
 
 import { useState } from "react";
 import { applyMode, readStoredMode } from "@/ui/base/theme-script";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 
 export function ModeSwitch() {
   const [mode, setMode] = useState(() => readStoredMode());

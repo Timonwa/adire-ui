@@ -9,7 +9,7 @@ const registry = fileURLToPath(
 /* Every component's stories have a screen-reader test beside the others here, reading
    what a screen reader says for them. */
 it("has a screen-reader test for every story file", () => {
-  const missing = ["base", "components"].flatMap((tier) =>
+  const missing = ["base", "composites"].flatMap((tier) =>
     readdirSync(`${registry}${tier}`)
       .filter((file) => file.endsWith(".stories.tsx"))
       .map((file) => file.replace(".stories.tsx", ".test.tsx"))

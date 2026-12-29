@@ -6,12 +6,12 @@ import { Avatar } from "@/ui/base/avatar";
 import { Badge, type BadgeTone } from "@/ui/base/badge";
 import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
-import { Alert } from "@/ui/components/alert";
-import { Card } from "@/ui/components/card";
-import { DataTable, type DataColumn } from "@/ui/components/data-table";
-import { Drawer } from "@/ui/components/drawer";
-import { SearchInput } from "@/ui/components/search-input";
-import { UsageMeter } from "@/ui/components/usage-meter";
+import { Alert } from "@/ui/composites/alert";
+import { Card } from "@/ui/composites/card";
+import { DataTable, type DataColumn } from "@/ui/composites/data-table";
+import { Drawer } from "@/ui/composites/drawer";
+import { SearchInput } from "@/ui/composites/search-input";
+import { UsageMeter } from "@/ui/composites/usage-meter";
 
 interface Order {
   id: string;

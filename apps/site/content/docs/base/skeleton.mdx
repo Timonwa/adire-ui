@@ -37,11 +37,11 @@ Skeleton renders a `<div>` hidden from screen readers. It has no size of its own
 
 Use Skeleton while content loads, when you know its shape, so the layout doesn't move when the content arrives. These do nearby jobs:
 
-- **[LoadingState](/docs/components/loading-state)** stands in for a whole region while it loads, and announces the wait to screen readers.
+- **[LoadingState](/docs/composites/loading-state)** stands in for a whole region while it loads, and announces the wait to screen readers.
 - **[Spinner](/docs/base/spinner)** shows that something is loading, in a small space such as a button.
 - **[ProgressBar](/docs/base/progress-bar)** shows how far along a task is.
 
-[DataTable](/docs/components/data-table) and [PhotoGrid](/docs/components/photo-grid) export skeletons of their own, built on their own layout.
+[DataTable](/docs/composites/data-table) and [PhotoGrid](/docs/composites/photo-grid) export skeletons of their own, built on their own layout.
 
 ## Examples
 
@@ -148,7 +148,7 @@ Skeleton handles these, on top of what [Accessibility](/docs/guides/accessibilit
 Your part:
 
 - Set `aria-busy="true"` on the region the placeholders fill, and remove it when the content arrives.
-- Announce a long wait in words, for example with [LoadingState](/docs/components/loading-state), since the placeholders say nothing to a screen reader.
+- Announce a long wait in words, for example with [LoadingState](/docs/composites/loading-state), since the placeholders say nothing to a screen reader.
 - Keep the placeholders the size of the content, so nothing moves when it arrives.
 
 Skeleton takes no keyboard input, so it has no keys of its own.
@@ -199,7 +199,7 @@ Skeleton reads these tokens from your [theme](/docs/theming/themes), through the
 ## Related
 
 <Cards>
-  <Card title="LoadingState" href="/docs/components/loading-state">
+  <Card title="LoadingState" href="/docs/composites/loading-state">
     Stands in for a region while its content loads, and announces the wait.
   </Card>
   <Card title="Spinner" href="/docs/base/spinner">

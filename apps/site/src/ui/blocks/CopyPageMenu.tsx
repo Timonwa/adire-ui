@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
-import { Menu, type MenuAction } from "@/ui/components/menu";
+import { Menu, type MenuAction } from "@/ui/composites/menu";
 import { useCopyToClipboard } from "@/lib/hooks";
 
 function openAssistant(base: string, markdownUrl: string) {

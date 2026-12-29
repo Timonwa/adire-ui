@@ -1,8 +1,8 @@
-import type { DataColumn } from "@/ui/components/data-table";
+import type { DataColumn } from "@/ui/composites/data-table";
 import {
   getFilterValues,
   type PagedListParams,
-} from "@/ui/components/list-controls-shared";
+} from "@/ui/composites/list-controls-shared";
 
 export type Pattern = {
   id: string;

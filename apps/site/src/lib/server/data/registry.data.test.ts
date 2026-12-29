@@ -21,7 +21,7 @@ describe("a block's item", () => {
     const toggle = resolveBlockItem("theme-toggle");
     expect(toggle).toMatchObject({
       title: "ThemeToggle",
-      path: "src/components/theme-toggle.tsx",
+      path: "src/composites/theme-toggle.tsx",
     });
     expect(isCatalogComponent(toggle)).toBe(false);
     expect(COMPONENTS.some((entry) => entry.name === "theme-toggle")).toBe(
@@ -35,12 +35,12 @@ describe("a block's item", () => {
       item: "@adire-ui-firebase/data-table",
       name: "data-table",
       title: "DataTable",
-      path: "src/components/data-table-firebase.tsx",
+      path: "src/composites/data-table-firebase.tsx",
     });
     expect(isCatalogComponent(table)).toBe(false);
     /* The bare name is Adire UI's own DataTable, never the twin. */
     expect(resolveBlockItem("data-table").path).toBe(
-      "src/components/data-table.tsx",
+      "src/composites/data-table.tsx",
     );
   });
 

@@ -55,7 +55,7 @@ The CLI installs the component, the Firebase paging it runs on, and the Adire UI
 Each file keeps its `-firebase` name when it installs, beside Adire UI's components. The files import each other by those names, so import them the same way:
 
 ```tsx
-import { DataTable } from "@/ui/components/data-table-firebase";
+import { DataTable } from "@/ui/composites/data-table-firebase";
 ```
 
 ## Page a table by cursor
@@ -68,8 +68,8 @@ Give DataTable a `list` from `useListControls` with `paging: "cursor"`. The tabl
 import {
   DataTable,
   type DataColumn,
-} from "@/ui/components/data-table-firebase";
-import { useListControls } from "@/ui/components/list-controls-shared";
+} from "@/ui/composites/data-table-firebase";
+import { useListControls } from "@/ui/composites/list-controls-shared";
 
 type Order = { id: string; pattern: string; status: string };
 
@@ -127,7 +127,7 @@ Without `list`, page the table yourself: pass `hasPreviousPage`, `hasNextPage` a
 
 This section is for people working on Adire UI.
 
-The sources sit beside Adire UI's own in `packages/registry/src/components/`, with a `-firebase` suffix: `data-table-firebase.tsx`, `data-grid-firebase.tsx`, `pagination-firebase.tsx` and `paged-firebase-shared.tsx`, with the stories beside them. The manifest is [`registry.json`](registry.json) in this folder, and `pnpm build` builds it into `packages/registry/r/firebase/`.
+The sources sit beside Adire UI's own in `packages/registry/src/composites/`, with a `-firebase` suffix: `data-table-firebase.tsx`, `data-grid-firebase.tsx`, `pagination-firebase.tsx` and `paged-firebase-shared.tsx`, with the stories beside them. The manifest is [`registry.json`](registry.json) in this folder, and `pnpm build` builds it into `packages/registry/r/firebase/`.
 
 - **Mirror every change.** A change to `data-table`, `data-grid`, `pagination` or `paged-shared`, or to their stories, goes into the Firebase twin in the same commit, and the other way round. Nothing else keeps the copies aligned. `pagination-firebase.tsx` is a rewrite rather than a copy, so mirror its behavior, not its lines.
 - **Keep the `-firebase` file names.** The twins import each other by those names. `packages/registry/tests/registry.test.ts` fails if any import, in a component or a story, names a file nothing installs.

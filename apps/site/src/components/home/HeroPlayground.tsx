@@ -5,8 +5,8 @@ import { RotateCcw, Save } from "lucide-react";
 import { Button, type ButtonTone, type ButtonVariant } from "@/ui/base/button";
 import { Input } from "@/ui/base/input";
 import { Switch } from "@/ui/base/switch";
-import { SegmentedControl } from "@/ui/components/segmented-control";
-import { CopyButton } from "@/ui/components/docs";
+import { SegmentedControl } from "@/ui/composites/segmented-control";
+import { CopyButton } from "@/ui/composites/docs";
 
 const VARIANTS = [
   "solid",

@@ -2,8 +2,8 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import { Modal } from "@/ui/components/modal";
-import * as stories from "@/ui/components/modal.stories";
+import { Modal } from "@/ui/composites/modal";
+import * as stories from "@/ui/composites/modal.stories";
 import { cleanup, render } from "./render";
 
 const { Default } = composeStories(stories);

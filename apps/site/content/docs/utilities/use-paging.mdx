@@ -5,7 +5,7 @@ description: "Works out which page of a list to show, its items and its range li
 
 ## Install
 
-`usePaging` ships in the `paged-shared` item, with `PageBar`, the bar of page controls it feeds. [DataTable](/docs/components/data-table) and [DataGrid](/docs/components/data-grid) install it for you. To add it on its own, run:
+`usePaging` ships in the `paged-shared` item, with `PageBar`, the bar of page controls it feeds. [DataTable](/docs/composites/data-table) and [DataGrid](/docs/composites/data-grid) install it for you. To add it on its own, run:
 
 ```bash
 npx adire-ui add paged-shared
@@ -13,10 +13,10 @@ npx adire-ui add paged-shared
 
 ## Usage
 
-Import the hook and the bar from the `components` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import the hook and the bar from the `composites` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import { PageBar, usePaging } from "@/ui/components/paged-shared";
+import { PageBar, usePaging } from "@/ui/composites/paged-shared";
 ```
 
 Pass the list's items and the paging props. Render `visible`, and pass the result to `PageBar` as `paging`:
@@ -31,9 +31,9 @@ const paging = usePaging(patterns, { rowsPerPage: 4 });
 
 Use `usePaging` for a list of your own that pages. It keeps the count line, the page controls and the items on one page. These use it, or cover a wider or narrower need:
 
-- **[DataTable](/docs/components/data-table)** and **[DataGrid](/docs/components/data-grid)** run on `usePaging` and `PageBar`, and take the same paging props. Use them for rows or cards and leave the paging to them.
+- **[DataTable](/docs/composites/data-table)** and **[DataGrid](/docs/composites/data-grid)** run on `usePaging` and `PageBar`, and take the same paging props. Use them for rows or cards and leave the paging to them.
 - **[useListControls](/docs/utilities/use-list-controls)** keeps search, filters and sort as well as the page, and gives `params` for your fetch.
-- **[Pagination](/docs/components/pagination)** is the page controls alone, for a list whose page you track yourself.
+- **[Pagination](/docs/composites/pagination)** is the page controls alone, for a list whose page you track yourself.
 
 ## Examples
 
@@ -42,7 +42,7 @@ Use `usePaging` for a list of your own that pages. It keeps the count line, the 
 Pass the whole list and `rowsPerPage`. `visible` holds the current page's items, and `PageBar` shows the range line and the page controls. Its `label` names the pagination landmark:
 
 ```tsx preview
-import { PageBar, usePaging } from "@/ui/components/paged-shared";
+import { PageBar, usePaging } from "@/ui/composites/paged-shared";
 import { patterns } from "./patterns";
 
 export default function PagedPatterns() {
@@ -152,13 +152,13 @@ A `rangeLabel` you pass to `usePaging` replaces the announced text, and `false` 
 ## Related
 
 <Cards>
-  <Card title="DataTable" href="/docs/components/data-table">
+  <Card title="DataTable" href="/docs/composites/data-table">
     Rows of records in a table, paged by this hook.
   </Card>
-  <Card title="DataGrid" href="/docs/components/data-grid">
+  <Card title="DataGrid" href="/docs/composites/data-grid">
     Records as a grid of your own cards, paged by this hook.
   </Card>
-  <Card title="Pagination" href="/docs/components/pagination">
+  <Card title="Pagination" href="/docs/composites/pagination">
     The page controls `PageBar` renders, for a list whose page you track
     yourself.
   </Card>

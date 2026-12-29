@@ -588,7 +588,7 @@ function reExportedFiles(sourceFile: ts.SourceFile): ts.SourceFile[] {
       !ts.isStringLiteral(statement.moduleSpecifier)
     )
       return [];
-    const match = /^@\/ui\/(base|components)\/([a-z0-9-]+)$/.exec(
+    const match = /^@\/ui\/(base|composites)\/([a-z0-9-]+)$/.exec(
       statement.moduleSpecifier.text,
     );
     if (!match) return [];

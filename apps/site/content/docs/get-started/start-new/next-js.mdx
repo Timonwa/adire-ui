@@ -67,7 +67,7 @@ Add a button, a light and dark toggle and an image. [`add`](/docs/cli/add) insta
 npx adire-ui add button theme-toggle image
 ```
 
-The files go to `src/ui/base/`, `src/ui/components/` and `src/lib/utils/`.
+The files go to `src/ui/base/`, `src/ui/composites/` and `src/lib/utils/`.
 
 </Step>
 <Step>
@@ -131,7 +131,7 @@ Replace `src/app/page.tsx` with a page that uses them. It stays a Server Compone
 ```tsx title="src/app/page.tsx"
 import { Button } from "@/ui/base/button";
 import { Image } from "@/ui/base/image";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 
 export default function Home() {
   return (

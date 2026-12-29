@@ -54,7 +54,7 @@ export interface McpOptions {
   registry?: string;
 }
 
-const TIERS = ["base", "components", "lib", "css", "theme", "style"] as const;
+const TIERS = ["base", "composites", "lib", "css", "theme", "style"] as const;
 type Tier = (typeof TIERS)[number];
 
 const TOOLS = [
@@ -70,7 +70,7 @@ const TOOLS = [
           type: "string",
           enum: [...TIERS],
           description:
-            "Only this tier: base (one element), components (built from others), lib, css, theme or style",
+            "Only this tier: base (one element), composites (built from base), lib, css, theme or style",
         },
         query: {
           type: "string",
@@ -170,14 +170,14 @@ function tierOf(item: Pick<RegistryIndexItem, "name" | "files">): Tier {
   if (item.name.startsWith("style-")) return "style";
   const path = item.files[0]?.path ?? "";
   if (path.startsWith("src/base/")) return "base";
-  if (path.startsWith("src/components/")) return "components";
+  if (path.startsWith("src/composites/")) return "composites";
   if (path.startsWith("src/lib/")) return "lib";
   return "css";
 }
 
 /* How the registry imports a file, which install rewrites to the app's aliases. */
 function registryImport(path: string): string | null {
-  const match = path.match(/^src\/(base|components|lib)\/(.+)\.tsx?$/);
+  const match = path.match(/^src\/(base|composites|lib)\/(.+)\.tsx?$/);
   if (!match) return null;
   return match[1] === "lib"
     ? `@/lib/utils/${match[2]}`

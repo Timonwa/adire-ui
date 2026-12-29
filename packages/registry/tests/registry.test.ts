@@ -130,7 +130,7 @@ describe("dependencies resolve", () => {
         [...closure(item.id)].flatMap((id) => installs(byId.get(id))),
       );
       for (const [, imported] of source.matchAll(
-        /from "@\/(?:ui\/(?:base|components|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g,
+        /from "@\/(?:ui\/(?:base|composites|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g,
       )) {
         if (installed.has(imported)) continue;
         /* A file may import a sibling shipped by the same item. */
@@ -153,7 +153,7 @@ describe("dependencies resolve", () => {
       const imported = new Set(
         [
           ...source.matchAll(
-            /from "@\/(?:ui\/(?:base|components|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g,
+            /from "@\/(?:ui\/(?:base|composites|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g,
           ),
         ].map(([, name]) => name),
       );

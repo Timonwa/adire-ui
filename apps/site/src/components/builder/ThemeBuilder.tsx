@@ -15,7 +15,7 @@ import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
 import { DemoFrame } from "@/ui/blocks/DemoFrame";
 import { WidthPicker } from "@/ui/blocks/WidthPicker";
-import { Alert } from "@/ui/components/alert";
+import { Alert } from "@/ui/composites/alert";
 import {
   composeTheme,
   decodePreset,

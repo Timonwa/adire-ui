@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
    it skips the rest silently. So every component and hook runs through it here, and a
    skip or an error fails, naming the reason. */
 
-const DIRS = ["src/base", "src/components", "src/lib"];
+const DIRS = ["src/base", "src/composites", "src/lib"];
 const files = DIRS.flatMap((dir) =>
   readdirSync(dir)
     .filter(

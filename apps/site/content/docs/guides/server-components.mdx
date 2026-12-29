@@ -9,7 +9,7 @@ In an app without React Server Components, such as a Vite app, `"use client"` ha
 
 ## Which components run on the client
 
-A component that needs state, effects or event handlers starts with `"use client"`, such as [Button](/docs/base/button), [Input](/docs/base/input), [Dialog](/docs/components/dialog) and [DataTable](/docs/components/data-table). The rest have no `"use client"` line and render on the server with no JavaScript of their own, such as [Badge](/docs/base/badge), [Card](/docs/components/card), [Pagination](/docs/components/pagination) and [Stepper](/docs/components/stepper).
+A component that needs state, effects or event handlers starts with `"use client"`, such as [Button](/docs/base/button), [Input](/docs/base/input), [Dialog](/docs/composites/dialog) and [DataTable](/docs/composites/data-table). The rest have no `"use client"` line and render on the server with no JavaScript of their own, such as [Badge](/docs/base/badge), [Card](/docs/composites/card), [Pagination](/docs/composites/pagination) and [Stepper](/docs/composites/stepper).
 
 To check a component, open its file in your `ui` folder and look at its first line.
 
@@ -20,7 +20,7 @@ Pass a client component strings, numbers, booleans, plain objects or JSX from a 
 ```tsx title="app/page.tsx"
 import { Button } from "@/ui/base/button";
 import { Image } from "@/ui/base/image";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 
 export default function Home() {
   return (
@@ -49,7 +49,7 @@ A function prop, such as `onClick` or `onValueChange`, can't cross from a server
 
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
-import { Dialog } from "@/ui/components/dialog";
+import { Dialog } from "@/ui/composites/dialog";
 
 export function DyeDialog() {
   const [open, setOpen] = useState(false);
@@ -79,7 +79,7 @@ Some client components take functions as data, such as DataTable's `columns`, wh
 ```tsx title="app/orders/orders-table.tsx"
 "use client";
 
-import { DataTable, type DataColumn } from "@/ui/components/data-table";
+import { DataTable, type DataColumn } from "@/ui/composites/data-table";
 
 type Order = { id: string; cloth: string; dyer: string };
 
@@ -119,10 +119,10 @@ export default async function OrdersPage() {
 
 ## Pass functions to server-safe components
 
-A component with no `"use client"` line runs on the server, so it takes functions from a server page. [Pagination](/docs/components/pagination) builds each page's link from an `href` function, and works from a server page as it is:
+A component with no `"use client"` line runs on the server, so it takes functions from a server page. [Pagination](/docs/composites/pagination) builds each page's link from an `href` function, and works from a server page as it is:
 
 ```tsx title="app/patterns/page.tsx"
-import { Pagination } from "@/ui/components/pagination";
+import { Pagination } from "@/ui/composites/pagination";
 
 export default async function PatternsPage({
   searchParams,
@@ -141,7 +141,7 @@ export default async function PatternsPage({
 }
 ```
 
-[Stepper](/docs/components/stepper)'s `href` function works the same way, and [TabsNav](/docs/components/tabs-nav) renders its links on the server too. With `href`, the controls are links, so moving between pages needs no handler in a client file.
+[Stepper](/docs/composites/stepper)'s `href` function works the same way, and [TabsNav](/docs/composites/tabs-nav) renders its links on the server too. With `href`, the controls are links, so moving between pages needs no handler in a client file.
 
 ## Put providers in a client file
 

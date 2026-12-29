@@ -6,8 +6,8 @@ import { PanelLeftClose } from "lucide-react";
 import { ExternalLink } from "@/ui/base/external-link";
 import { IconButton } from "@/ui/base/icon-button";
 import { Link } from "@/ui/base/link";
-import { AccordionItem } from "@/ui/components/accordion";
-import { SearchInput } from "@/ui/components/search-input";
+import { AccordionItem } from "@/ui/composites/accordion";
+import { SearchInput } from "@/ui/composites/search-input";
 import type { DocsLink, DocsNav } from "@/lib/types";
 
 /* Next.js serves pages with a trailing slash; the nav's hrefs have none. */

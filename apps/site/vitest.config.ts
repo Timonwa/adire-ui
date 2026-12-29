@@ -15,10 +15,10 @@ export default defineConfig({
         replacement: `${SRC}/testing/server-only.ts`,
       },
       {
-        find: /^@\/ui\/(base|components)\/docs(\/.*)?$/,
+        find: /^@\/ui\/(base|composites)\/docs(\/.*)?$/,
         replacement: `${SRC}/ui/$1/docs$2`,
       },
-      { find: /^@\/ui\/(base|components)\//, replacement: `${REGISTRY}/$1/` },
+      { find: /^@\/ui\/(base|composites)\//, replacement: `${REGISTRY}/$1/` },
       {
         find: /^@\/lib\/utils\/(cn|scales|number|refs|dom)$/,
         replacement: `${REGISTRY}/lib/$1.ts`,

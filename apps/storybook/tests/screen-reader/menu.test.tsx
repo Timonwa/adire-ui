@@ -3,8 +3,8 @@ import { composeStories } from "@storybook/react-vite";
 import { useState, type ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
 import { userEvent as realKeys } from "vitest/browser";
-import { Menu } from "@/ui/components/menu";
-import * as stories from "@/ui/components/menu.stories";
+import { Menu } from "@/ui/composites/menu";
+import * as stories from "@/ui/composites/menu.stories";
 import { cleanup, render } from "./render";
 
 const { Default } = composeStories(stories);

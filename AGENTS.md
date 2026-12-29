@@ -37,7 +37,7 @@ Before every commit, run `pnpm check:quick` and the tests for what you changed, 
 ```text
 packages/registry/        the library, package adire-ui-registry
   src/base/               components that render one element, each with its story
-  src/components/         components built from others, *-shared.tsx internals, *-firebase twins
+  src/composites/         components built from base, *-shared.tsx internals, *-firebase twins
   src/lib/                cn, scales (shared prop vocabularies and class maps), number, refs
   src/css/                index.css, partial stylesheets, theme-variables.json, themes/ (built)
   src/public/             adire-ui-mode.js, the mode script for apps rendered only in the browser
@@ -60,8 +60,8 @@ _private/                 gitignored notes and the install-test starters
 .claude/skills/           project skills, one recurring job each
 ```
 
-- The tiers are `base/` and `components/`. They stay separate in the repo, at install, in imports, in Storybook and in the docs. The names `blocks` (page sections) and `templates` (whole pages) are kept for later tiers.
-- A file installs by its manifest path's folder (`targetFor` in `packages/cli/src/install.ts`): `src/base/` to `<ui>/base/`, `src/components/` to `<ui>/components/`, `src/lib/` to `<lib>/utils/`, and `src/css/` to an `adire-ui/` folder beside the app's stylesheet. Manifest paths are relative to `packages/registry/`. `adire-ui.json` holds the app's folders and aliases.
+- The tiers are `base/` and `composites/` (named 29 December 2026: everything Adire UI ships is a component, so the second tier is named for being built from base). They stay separate in the repo, at install, in imports, in Storybook and in the docs. The names `blocks` (page sections) and `templates` (whole pages) are kept for later tiers.
+- A file installs by its manifest path's folder (`targetFor` in `packages/cli/src/install.ts`): `src/base/` to `<ui>/base/`, `src/composites/` to `<ui>/composites/`, `src/lib/` to `<lib>/utils/`, and `src/css/` to an `adire-ui/` folder beside the app's stylesheet. Manifest paths are relative to `packages/registry/`. `adire-ui.json` holds the app's folders and aliases.
 - Registry code imports `@/ui/…` and `@/lib/utils/…`; the CLI rewrites them to the app's aliases, and `packages/typescript-config/registry.json` maps them to `packages/registry/src/` for the registry and Storybook. A preset is extended as one chain (`registry.json` and `nextjs.json` each extend `react.json`), because Next.js's bundler ignores an `extends` array.
 - `adire-ui init` copies `adire-ui-mode.js` into the public folder of an app rendered only in the browser; server-rendered apps use `ThemeScript`.
 - Files are kebab-case and flat in their tier. A `.test.ts` sits beside a component only when it has logic to test.
@@ -89,7 +89,7 @@ The project skills in `.claude/skills/` carry the detail behind these rules. Ope
 - Build for keyboard and screen readers first: native `button`, `a` and `input`, and nothing shown by color alone.
 - A custom form control with a `name` submits its value through a hidden input, so it works in any form setup.
 - `DataTable` owns its toolbar, header, rows, footer and pagination as separable parts; apps don't rebuild them around it.
-- `packages/registry/tests/react-compiler.test.ts` runs every file in `src/base`, `src/components` and `src/lib` through the React Compiler and fails on any function it skips. Rewrite the code; never suppress the rule.
+- `packages/registry/tests/react-compiler.test.ts` runs every file in `src/base`, `src/composites` and `src/lib` through the React Compiler and fails on any function it skips. Rewrite the code; never suppress the rule.
 - Hooks and helpers take the best of Adire UI and the owner's packages, `@timonwa/react-hooks` and `@timonwa/app-utilities`: on each point, whichever handles more cases wins. Copy that behavior in with a one-line comment naming the source; never add either package as a dependency.
 - Comment only the reason the code can't show: one line by default, up to three when it needs more, five at most for something critical. Keep existing comments unless they're wrong.
 - A doc comment (`/** … */`) on an exported component, prop, type, constant or function is user documentation, not a code comment: the website's props and exports tables show it, and the MCP server's docs fall back to it after a story's `argTypes` description. Every one gets a doc comment that says what it's for, even where the name seems to say it, because a missing one shows as a dash. A prop whose default is set anywhere but the component's own destructuring, such as in a part it's passed to, or whose destructured default is a name that doesn't show the value, carries a `@default` tag, which the props table and the MCP docs read and prefer. Writing a component's docs page includes reviewing these and its `argTypes` descriptions, editing weak ones and adding missing ones.
@@ -123,7 +123,7 @@ These are Adire UI's naming decisions.
 
 ## Stories and tests
 
-- Stories are CSF3 with `satisfies Meta<…>`, `component` and `argTypes`, titled `Base/<Group>/<Name>` or `Components/<Group>/<Name>`. The groups are Disclosure, Display, Feedback, Forms, Navigation and Overlay.
+- Stories are CSF3 with `satisfies Meta<…>`, `component` and `argTypes`, titled `Base/<Group>/<Name>` or `Composites/<Group>/<Name>`. The groups are Disclosure, Display, Feedback, Forms, Navigation and Overlay.
 - The first story is `Default`, and every story has a doc comment. Variation stories sit above the `Accessibility` divider and `play`-only behavior stories below it. Use the `scales.ts` ladders (`SIZES`, `TONES`, `RADIUS_STEPS`) rather than writing steps out. `packages/registry/tests/stories.test.ts` checks these rules.
 - A component's story and its `-story` registry item ship in the same change.
 - Every story runs in every pass in `apps/storybook/.storybook/passes.ts`: light, dark, increased contrast in light and dark, right-to-left, forced colors, the Compact style, WebKit and Firefox. Axe checks WCAG 2.2 AA in each, and a canary story fails on purpose first, so a setup where Axe stops running can't pass. An assertion that can't hold in one pass by design checks what holds there instead, with a comment.
@@ -137,7 +137,7 @@ These are Adire UI's naming decisions.
 
 `@adire-ui-firebase` is a second registry for apps that page by Firestore cursor, with Previous and Next and no page numbers. It holds twins of `data-table`, `data-grid`, `pagination` and `paged-shared`.
 
-- The manifest is `packages/registry/firebase/registry.json`, built into `packages/registry/r/firebase/`. The sources sit in `packages/registry/src/components/` with a `-firebase` suffix and keep it when installed, because they import each other by those names. Item names drop it (`@adire-ui-firebase/data-table`).
+- The manifest is `packages/registry/firebase/registry.json`, built into `packages/registry/r/firebase/`. The sources sit in `packages/registry/src/composites/` with a `-firebase` suffix and keep it when installed, because they import each other by those names. Item names drop it (`@adire-ui-firebase/data-table`).
 - A change to one of the four, or to its stories, goes into its twin in the same commit, in both directions. `pnpm check:twins` lists the doc comments that differ, for you to judge; the paging props differ on purpose. `pagination-firebase` is a rewrite, so mirror its behavior, not its lines.
 - Firebase items depend on shared `@adire-ui/…` items (`cn`, `scales`, `checkbox`) and never on the regular four; `packages/registry/tests/registry.test.ts` enforces it.
 - Firebase appears only in `packages/registry/firebase/README.md` and the website's unlisted pages in `apps/site/content/docs/firebase/`, never in `README.md`, `CONTRIBUTING.md`, `docs/` or a listed page of the site. Update that README when the twins change in a way users notice.

@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
-import { StepperItem, StepperList } from "@/ui/components/stepper";
+import { StepperItem, StepperList } from "@/ui/composites/stepper";
 
 /** Numbered steps, written as `<Steps>` around one `<Step>` per step. */
 export function Steps({ className, ...props }: ComponentProps<"ol">) {

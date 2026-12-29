@@ -6,7 +6,7 @@ What Adire UI does, in plain words. Use it to answer "what does Adire UI do?" on
 
 Adire UI is a React component library for Tailwind CSS v4. Its components install into your project as source files you own and can edit.
 
-It ships its components in two tiers. Each component in base renders one element, such as a button or an input. The components tier is built from base, such as a dialog or a data table.
+It ships its components in two tiers. Each component in base renders one element, such as a button or an input. Each composite is built from base, such as a dialog or a data table.
 
 ## One theme file for the whole look
 

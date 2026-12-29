@@ -3,22 +3,22 @@ title: "Show records in a table"
 description: "Build a table of records from your API with search, filters, sort and pages, using DataTable and `useListControls`."
 ---
 
-Most apps list records the reader searches, filters, sorts and pages through, such as orders or customers. This guide builds that list from [DataTable](/docs/components/data-table) and [useListControls](/docs/utilities/use-list-controls), fetching each page from your API. Each step links to the page with every option.
+Most apps list records the reader searches, filters, sorts and pages through, such as orders or customers. This guide builds that list from [DataTable](/docs/composites/data-table) and [useListControls](/docs/utilities/use-list-controls), fetching each page from your API. Each step links to the page with every option.
 
 ## Choose the component
 
 Pick by how the records read best:
 
-- **[DataTable](/docs/components/data-table)** for records the reader compares across the same columns, such as orders or invoices.
-- **[DataGrid](/docs/components/data-grid)** for records that read better as cards, such as products with a photo. It takes the same paging, loading and busy props as DataTable, but no `list`, so you draw its search and filters yourself from [useListControls](/docs/utilities/use-list-controls).
-- **[Pagination](/docs/components/pagination)** with your own markup, for any other list split into pages.
+- **[DataTable](/docs/composites/data-table)** for records the reader compares across the same columns, such as orders or invoices.
+- **[DataGrid](/docs/composites/data-grid)** for records that read better as cards, such as products with a photo. It takes the same paging, loading and busy props as DataTable, but no `list`, so you draw its search and filters yourself from [useListControls](/docs/utilities/use-list-controls).
+- **[Pagination](/docs/composites/pagination)** with your own markup, for any other list split into pages.
 
 ## Describe the columns
 
 Each column has an `id`, a `header` and a `cell` function that returns what the cell shows. Give the column that names each row `rowHeader: true`, so a screen reader can say which row a cell is in:
 
 ```tsx
-import { DataTable, type DataColumn } from "@/ui/components/data-table";
+import { DataTable, type DataColumn } from "@/ui/composites/data-table";
 
 const columns: DataColumn<Order>[] = [
   {
@@ -50,15 +50,15 @@ Pass the columns, the rows, a `rowKey` that returns each row's unique id and a `
 />
 ```
 
-With every row in `rows`, DataTable shows 10 rows a page by default and adds page controls under the table. `rowsPerPage` sets another number, as [Change the rows per page](/docs/components/data-table#change-the-rows-per-page) shows. That's enough for a list your app already holds. When the list comes from your API a page at a time, add the list's state next.
+With every row in `rows`, DataTable shows 10 rows a page by default and adds page controls under the table. `rowsPerPage` sets another number, as [Change the rows per page](/docs/composites/data-table#change-the-rows-per-page) shows. That's enough for a list your app already holds. When the list comes from your API a page at a time, add the list's state next.
 
 ## Add search, filters, sort and pages
 
 [useListControls](/docs/utilities/use-list-controls) keeps the list's search, filters, sort and page in one state. Pass its result to DataTable as `list`, and the table draws a toolbar with the search box and one menu for the filters and sort. It also adds a chip for each applied filter and the page controls. Then fetch the rows for `list.params`, and pass their total as `totalRows`. Here `queryPatterns` stands in for your fetch:
 
 ```tsx preview
-import { DataTable } from "@/ui/components/data-table";
-import { useListControls } from "@/ui/components/list-controls-shared";
+import { DataTable } from "@/ui/composites/data-table";
+import { useListControls } from "@/ui/composites/list-controls-shared";
 import { columns, queryPatterns } from "./patterns";
 
 const MARKETS = [
@@ -148,7 +148,7 @@ DataTable has a state for each moment of a fetch:
 - **A later fetch,** such as a new page or filter: `busy` keeps the rows on screen, dimmed and inert, and announces `busyLabel`, so the table doesn't flicker.
 - **No rows at all:** DataTable shows `emptyLabel` and `emptyDescriptionLabel`. With `list`, a search or filter that matches nothing shows a way to clear them instead.
 
-[Show loading and busy states](/docs/components/data-table#show-loading-and-busy-states) and [Write your own empty state](/docs/components/data-table#write-your-own-empty-state) show each one.
+[Show loading and busy states](/docs/composites/data-table#show-loading-and-busy-states) and [Write your own empty state](/docs/composites/data-table#write-your-own-empty-state) show each one.
 
 ## Keep the list in the URL
 
@@ -158,14 +158,14 @@ Pass a `source` as the hook's second argument, and the list's state lives in you
 
 These go on the same DataTable, each covered on its page:
 
-- [Select rows](/docs/components/data-table#select-rows) with a checkbox column, for actions on several rows at once.
-- [Add actions to each row](/docs/components/data-table#add-actions-to-each-row) in a menu at the row's end.
-- [Open a page from each row](/docs/components/data-table#open-a-page-from-each-row) with a link in the row header.
-- [Show totals in a footer](/docs/components/data-table#show-totals-in-a-footer) under the rows.
+- [Select rows](/docs/composites/data-table#select-rows) with a checkbox column, for actions on several rows at once.
+- [Add actions to each row](/docs/composites/data-table#add-actions-to-each-row) in a menu at the row's end.
+- [Open a page from each row](/docs/composites/data-table#open-a-page-from-each-row) with a link in the row header.
+- [Show totals in a footer](/docs/composites/data-table#show-totals-in-a-footer) under the rows.
 
 ## Next steps
 
-- [DataTable](/docs/components/data-table) lists every prop, slot and token the table takes.
+- [DataTable](/docs/composites/data-table) lists every prop, slot and token the table takes.
 - [useListControls](/docs/utilities/use-list-controls) covers cursor paging, filters with several values and a search that runs on submit.
-- [DataGrid](/docs/components/data-grid) shows the same paged records as cards.
+- [DataGrid](/docs/composites/data-grid) shows the same paged records as cards.
 - [Connect your router](/docs/guides/connect-your-router) makes the row links open through your router.

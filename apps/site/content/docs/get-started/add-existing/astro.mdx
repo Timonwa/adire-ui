@@ -76,9 +76,9 @@ npx adire-ui add button theme-toggle
 
 Each Astro island is its own React root, so a provider in an `.astro` page can't reach inside one. Put `ThemeModeProvider` inside the island, around the components that need it:
 
-```tsx title="src/components/ModeControls.tsx"
+```tsx title="src/composites/ModeControls.tsx"
 import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 
 // Each Astro island is its own React root, so the provider goes inside the island.
 export function ModeControls() {

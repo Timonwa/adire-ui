@@ -192,7 +192,7 @@ describe("list_components", () => {
       expect.objectContaining({ name: "button", tier: "base" }),
     );
     expect(items).toContainEqual(
-      expect.objectContaining({ name: "data-table", tier: "components" }),
+      expect.objectContaining({ name: "data-table", tier: "composites" }),
     );
     expect(items.some((item) => item.name.endsWith("-story"))).toBe(false);
   });
@@ -321,7 +321,7 @@ describe("get_component", () => {
       })
     ).json();
     expect(twin.install).toBe("npx adire-ui add @adire-ui-firebase/pagination");
-    expect(twin.import).toBe("@/ui/components/pagination-firebase");
+    expect(twin.import).toBe("@/ui/composites/pagination-firebase");
   });
 
   it("tells the model when a name doesn't exist", async () => {

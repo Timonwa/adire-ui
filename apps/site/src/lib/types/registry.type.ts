@@ -1,4 +1,4 @@
-export type Tier = "base" | "components";
+export type Tier = "base" | "composites";
 
 export interface ComponentEntry {
   /** The name `npx adire-ui add` takes and a docs block's `item` names: "button", or "@adire-ui-firebase/data-table" for another registry's item. */

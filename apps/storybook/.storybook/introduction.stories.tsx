@@ -25,7 +25,7 @@ const SECTIONS = [
     text: "Components that render one element, such as a button or an input.",
   },
   {
-    name: "Components",
+    name: "Composites",
     text: "Components built from base, such as a dialog or a data table.",
   },
   {

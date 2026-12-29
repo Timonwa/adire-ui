@@ -6,7 +6,7 @@ import { GAPS, RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 /* The story conventions, as checks. Each of these caught something real when it was a
    one-off script; here they keep it caught. */
 
-const DIRS = ["src/base", "src/components"];
+const DIRS = ["src/base", "src/composites"];
 const files = DIRS.flatMap((dir) =>
   readdirSync(dir)
     .filter((file) => file.endsWith(".stories.tsx"))
@@ -68,7 +68,7 @@ describe("every story file", () => {
     const wrong = files.filter((path) => {
       const title = read(path).match(/\n  title:\s*"([^"]+)"/)?.[1] ?? "";
       const parts = title.split("/");
-      const tier = path.includes("/base/") ? "Base" : "Components";
+      const tier = path.includes("/base/") ? "Base" : "Composites";
       return (
         parts.length !== 3 ||
         parts[0] !== tier ||

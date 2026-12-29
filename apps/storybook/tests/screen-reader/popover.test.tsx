@@ -2,8 +2,8 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import { Popover } from "@/ui/components/popover";
-import * as stories from "@/ui/components/popover.stories";
+import { Popover } from "@/ui/composites/popover";
+import * as stories from "@/ui/composites/popover.stories";
 import { cleanup, render } from "./render";
 
 const { Default } = composeStories(stories);

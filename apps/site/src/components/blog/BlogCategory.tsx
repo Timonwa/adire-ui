@@ -1,6 +1,6 @@
 import { Badge } from "@/ui/base/badge";
 import { Link } from "@/ui/base/link";
-import { TabsNav } from "@/ui/components/tabs-nav";
+import { TabsNav } from "@/ui/composites/tabs-nav";
 import {
   BLOG_CATEGORY_TONES,
   toCategoryTitle,

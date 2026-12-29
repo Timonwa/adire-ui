@@ -9,8 +9,8 @@ import { IconButton } from "@/ui/base/icon-button";
 import { Link } from "@/ui/base/link";
 import { useThemeMode } from "@/ui/base/theme-mode-provider";
 import { FOOTER_LINK } from "@/ui/blocks/Footer";
-import { Drawer } from "@/ui/components/drawer";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { Drawer } from "@/ui/composites/drawer";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 import {
   DISCUSSIONS_URL,
   GITHUB_URL,

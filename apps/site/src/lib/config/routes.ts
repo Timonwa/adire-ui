@@ -22,7 +22,7 @@ export const ROUTES = {
   docs: {
     root: route("/docs/"),
     installation: route("/docs/get-started/installation"),
-    components: route("/docs/components"),
+    composites: route("/docs/composites"),
     /* Every component and utility on one page, the Components sidebar's overview. */
     catalog: route("/docs/catalog"),
     cli: route("/docs/cli"),

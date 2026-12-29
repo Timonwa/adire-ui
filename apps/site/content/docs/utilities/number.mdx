@@ -5,7 +5,7 @@ description: "Helpers for clamping a number into a range, formatting it or a cou
 
 ## Install
 
-The number helpers are the `number` item. Components that show or take a number install it for you, such as [ProgressBar](/docs/base/progress-bar), [Slider](/docs/components/slider), [RangeSlider](/docs/components/range-slider), [UsageMeter](/docs/components/usage-meter) and [Pagination](/docs/components/pagination). To add it on its own, run:
+The number helpers are the `number` item. Components that show or take a number install it for you, such as [ProgressBar](/docs/base/progress-bar), [Slider](/docs/composites/slider), [RangeSlider](/docs/composites/range-slider), [UsageMeter](/docs/composites/usage-meter) and [Pagination](/docs/composites/pagination). To add it on its own, run:
 
 ```bash
 npx adire-ui add number
@@ -34,8 +34,8 @@ The helpers are plain functions with no state, so they run on the server and in 
 
 Use these helpers for numbers you show to the reader or take from a control. For the controls themselves, use one of these:
 
-- **[Slider](/docs/components/slider)** and **[RangeSlider](/docs/components/range-slider)** take a number or a range from the reader, already clamped and rounded to their `step`.
-- **[ProgressBar](/docs/base/progress-bar)** and **[UsageMeter](/docs/components/usage-meter)** show how much of a total is done or used.
+- **[Slider](/docs/composites/slider)** and **[RangeSlider](/docs/composites/range-slider)** take a number or a range from the reader, already clamped and rounded to their `step`.
+- **[ProgressBar](/docs/base/progress-bar)** and **[UsageMeter](/docs/composites/usage-meter)** show how much of a total is done or used.
 
 ## Examples
 
@@ -130,13 +130,13 @@ Each helper and option type, with its definition and doc comment, read from `lib
 ## Related
 
 <Cards>
-  <Card title="Slider" href="/docs/components/slider">
+  <Card title="Slider" href="/docs/composites/slider">
     A control for one number, clamped to its range and rounded to its step.
   </Card>
   <Card title="ProgressBar" href="/docs/base/progress-bar">
     A bar that shows how much of a task is done.
   </Card>
-  <Card title="UsageMeter" href="/docs/components/usage-meter">
+  <Card title="UsageMeter" href="/docs/composites/usage-meter">
     A meter that shows how much of a limit is used.
   </Card>
 </Cards>

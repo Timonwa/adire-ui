@@ -5,7 +5,7 @@ description: "Keeps focus off the page body while content is inert during a wait
 
 ## Install
 
-`useFocusHeldWhileInert` ships in the `busy-shared` item, with `BusyWrap`, the busy state built on it. [DataTable](/docs/components/data-table), [DataGrid](/docs/components/data-grid), [PhotoGrid](/docs/components/photo-grid), [ListFilterMenu](/docs/components/list-filter-menu), [Dialog](/docs/components/dialog), [Modal](/docs/components/modal) and [Drawer](/docs/components/drawer) install it for you. To add it on its own, run:
+`useFocusHeldWhileInert` ships in the `busy-shared` item, with `BusyWrap`, the busy state built on it. [DataTable](/docs/composites/data-table), [DataGrid](/docs/composites/data-grid), [PhotoGrid](/docs/composites/photo-grid), [ListFilterMenu](/docs/composites/list-filter-menu), [Dialog](/docs/composites/dialog), [Modal](/docs/composites/modal) and [Drawer](/docs/composites/drawer) install it for you. To add it on its own, run:
 
 ```bash
 npx adire-ui add busy-shared
@@ -13,10 +13,10 @@ npx adire-ui add busy-shared
 
 ## Usage
 
-Import the hook from the `components` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import the hook from the `composites` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import { useFocusHeldWhileInert } from "@/ui/components/busy-shared";
+import { useFocusHeldWhileInert } from "@/ui/composites/busy-shared";
 ```
 
 Pass whether the content is inert and a ref to an element outside it, the holder. Spread the returned `onFocus` and `onBlur` on the element that turns inert:
@@ -53,7 +53,7 @@ Make the content `inert` for the length of the wait, and pass the same value to 
 
 ```tsx preview
 import { useRef, useState } from "react";
-import { useFocusHeldWhileInert } from "@/ui/components/busy-shared";
+import { useFocusHeldWhileInert } from "@/ui/composites/busy-shared";
 
 export default function HoldFocusWhileSaving() {
   const holderRef = useRef<HTMLDivElement>(null);
@@ -105,7 +105,7 @@ While it holds focus, the hook sets `tabIndex` to `-1` on the holder, and remove
 
 ### Let BusyWrap do it
 
-`BusyWrap` runs the hook on its own box. It also dims the content, makes it inert, shows a spinner and announces `busyLabel` in a live region outside the inert content. Import it from `@/ui/components/busy-shared`, as DataTable, DataGrid and the modal panels do:
+`BusyWrap` runs the hook on its own box. It also dims the content, makes it inert, shows a spinner and announces `busyLabel` in a live region outside the inert content. Import it from `@/ui/composites/busy-shared`, as DataTable, DataGrid and the modal panels do:
 
 ```tsx
 <BusyWrap busy={saving} busyLabel="Saving the pattern…">
@@ -113,7 +113,7 @@ While it holds focus, the hook sets `tabIndex` to `-1` on the holder, and remove
 </BusyWrap>
 ```
 
-Call the hook directly when the inert element can't sit inside `BusyWrap`. [Modal](/docs/components/modal) does this for its footer: the footer row is the holder, and the row of buttons inside it turns inert.
+Call the hook directly when the inert element can't sit inside `BusyWrap`. [Modal](/docs/composites/modal) does this for its footer: the footer row is the holder, and the row of buttons inside it turns inert.
 
 ## Accessibility
 
@@ -140,10 +140,10 @@ Your part:
 ## Related
 
 <Cards>
-  <Card title="DataTable" href="/docs/components/data-table">
+  <Card title="DataTable" href="/docs/composites/data-table">
     Rows that stay on screen, dimmed and inert, while the next page loads.
   </Card>
-  <Card title="Modal" href="/docs/components/modal">
+  <Card title="Modal" href="/docs/composites/modal">
     A modal panel whose body and footer hold focus while `busy`.
   </Card>
   <Card title="useReturnFocus" href="/docs/utilities/use-return-focus">

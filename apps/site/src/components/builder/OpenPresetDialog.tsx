@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Input } from "@/ui/base/input";
-import { Dialog } from "@/ui/components/dialog";
+import { Dialog } from "@/ui/composites/dialog";
 import { decodePreset, type Preset } from "@/lib/utils";
 
 /** Loads a preset code into every input. */

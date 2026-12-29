@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import { Link } from "@/ui/base/link";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 import { fetchStarCount } from "@/lib/server";
 import { formatStarCount } from "@/lib/utils";
 import { GitHubMark } from "@/ui/assets/GitHubMark";

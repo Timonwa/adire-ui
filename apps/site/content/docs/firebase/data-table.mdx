@@ -5,7 +5,7 @@ description: "Shows records read from Firestore in a real `<table>`, paged by cu
 
 ```tsx preview
 import { useState } from "react";
-import { DataTable } from "@/ui/components/data-table-firebase";
+import { DataTable } from "@/ui/composites/data-table-firebase";
 import { columns, patterns } from "./patterns";
 
 const PAGE_SIZE = 4;
@@ -43,7 +43,7 @@ DataTable installs from the Firebase registry, by its full name. Set Adire UI up
 
 <Install item="@adire-ui-firebase/data-table" />
 
-It installs `data-table-firebase.tsx` into your `ui/components/` folder, with the cursor paging it runs on (`paged-firebase-shared.tsx` and [Pagination](/docs/firebase/pagination)'s `pagination-firebase.tsx`). From Adire UI's own registry, it brings the toolbar and list state Adire UI's own DataTable uses: `data-table-shared.tsx` and [useListControls](/docs/utilities/use-list-controls). It also brings [Checkbox](/docs/base/checkbox), [Tooltip](/docs/components/tooltip), [EmptyState](/docs/components/empty-state), [LoadingState](/docs/components/loading-state) and the helpers they use. [Firebase](/docs/firebase) covers the registry.
+It installs `data-table-firebase.tsx` into your `ui/composites/` folder, with the cursor paging it runs on (`paged-firebase-shared.tsx` and [Pagination](/docs/firebase/pagination)'s `pagination-firebase.tsx`). From Adire UI's own registry, it brings the toolbar and list state Adire UI's own DataTable uses: `data-table-shared.tsx` and [useListControls](/docs/utilities/use-list-controls). It also brings [Checkbox](/docs/base/checkbox), [Tooltip](/docs/composites/tooltip), [EmptyState](/docs/composites/empty-state), [LoadingState](/docs/composites/loading-state) and the helpers they use. [Firebase](/docs/firebase) covers the registry.
 
 ## Usage
 
@@ -53,7 +53,7 @@ Import DataTable, and the `DataColumn` type for your columns, from your `ui` fol
 import {
   DataTable,
   type DataColumn,
-} from "@/ui/components/data-table-firebase";
+} from "@/ui/composites/data-table-firebase";
 ```
 
 Describe each column with an `id`, a `header` and a `cell` function. Then pass this page's `rows` from your query, a `rowKey` for each row's unique id and a `caption` that names the table. Pass what your query reported as `hasPreviousPage` and `hasNextPage`, and `onNavigate` to hear which way the reader asked to go:
@@ -82,7 +82,7 @@ const columns: DataColumn<Order>[] = [
 
 `onNavigate` reports `"first"`, `"previous"`, `"next"` or `"last"`, and your code fetches that page with the cursor it holds for that direction. Once you pass `list` or any of `hasPreviousPage`, `hasNextPage`, `onNavigate` or `pageHref`, DataTable shows the rows as given and stops slicing them. Pass none of them and it pages the rows you give it in memory, 10 at a time.
 
-The caption is required, because it's the table's name for screen readers. DataTable never sorts, filters or selects the rows by itself: it reports what the reader asked for, and your code runs the query. Everything but the paging works as in Adire UI's own [DataTable](/docs/components/data-table).
+The caption is required, because it's the table's name for screen readers. DataTable never sorts, filters or selects the rows by itself: it reports what the reader asked for, and your code runs the query. Everything but the paging works as in Adire UI's own [DataTable](/docs/composites/data-table).
 
 ## When to use it
 
@@ -90,7 +90,7 @@ Use this DataTable for records read from Firestore by cursor that the reader com
 
 - **[DataGrid](/docs/firebase/data-grid)** shows the same kind of records as cards, paged by cursor.
 - **[Pagination](/docs/firebase/pagination)** gives the cursor page controls alone, for a list you lay out yourself.
-- **[DataTable](/docs/components/data-table)**, Adire UI's own, pages by page number, for a list that knows its total.
+- **[DataTable](/docs/composites/data-table)**, Adire UI's own, pages by page number, for a list that knows its total.
 
 ## Examples
 
@@ -112,8 +112,8 @@ const list = useListControls({
 This preview has no cursors, so `queryPatterns` slices a local list by `list.params.page` and passes `totalRows`, which tells the list where it ends:
 
 ```tsx preview
-import { DataTable } from "@/ui/components/data-table-firebase";
-import { useListControls } from "@/ui/components/list-controls-shared";
+import { DataTable } from "@/ui/composites/data-table-firebase";
+import { useListControls } from "@/ui/composites/list-controls-shared";
 import { columns, queryPatterns } from "./patterns";
 
 const MARKETS = [
@@ -167,8 +167,8 @@ import {
   DataTableSearch,
   DataTableSortMenu,
   DataTableToolbar,
-} from "@/ui/components/data-table-firebase";
-import { useListControls } from "@/ui/components/list-controls-shared";
+} from "@/ui/composites/data-table-firebase";
+import { useListControls } from "@/ui/composites/list-controls-shared";
 import { columns, queryPatterns } from "./patterns";
 
 const MARKETS = [
@@ -220,7 +220,7 @@ A cursor query has no total, so DataTable writes no range line on its own. `rang
 
 ```tsx preview
 import { useState } from "react";
-import { DataTable } from "@/ui/components/data-table-firebase";
+import { DataTable } from "@/ui/composites/data-table-firebase";
 import { columns, patterns } from "./patterns";
 
 const PAGE_SIZE = 4;
@@ -259,7 +259,7 @@ DataTable announces the line once the new rows arrive, so a screen reader hears 
 
 ```tsx preview
 import { useState } from "react";
-import { DataTable } from "@/ui/components/data-table-firebase";
+import { DataTable } from "@/ui/composites/data-table-firebase";
 import { columns, patterns } from "./patterns";
 
 const PAGE_SIZE = 4;
@@ -298,7 +298,7 @@ export default function PageControls() {
 `pageHref` returns the address for each direction, built from the cursors your code holds, and makes the page controls links. Use it when the cursor lives in the URL. Read the cursor from the address, run your query and pass its rows and flags:
 
 ```tsx preview
-import { DataTable } from "@/ui/components/data-table-firebase";
+import { DataTable } from "@/ui/composites/data-table-firebase";
 import { columns, patterns } from "./patterns";
 
 // Stands in for the page and cursors your latest query returned.
@@ -336,7 +336,7 @@ Each link renders through [Link](/docs/base/link), and `linkAs` replaces it for 
 
 ```tsx preview
 import { useState } from "react";
-import { DataTable } from "@/ui/components/data-table-firebase";
+import { DataTable } from "@/ui/composites/data-table-firebase";
 import { columns, patterns } from "./patterns";
 
 export default function RowsPerPage() {
@@ -380,7 +380,7 @@ import { useState } from "react";
 import {
   DataTable,
   type DataTableSort,
-} from "@/ui/components/data-table-firebase";
+} from "@/ui/composites/data-table-firebase";
 import { columns, patterns } from "./patterns";
 
 const sortableColumns = columns.map((column) =>
@@ -423,7 +423,7 @@ export default function SortTheRows() {
 
 ```tsx preview
 import { useState } from "react";
-import { DataTable } from "@/ui/components/data-table-firebase";
+import { DataTable } from "@/ui/composites/data-table-firebase";
 import { columns, patterns } from "./patterns";
 
 export default function SelectRows() {
@@ -457,7 +457,7 @@ Selected ids stay in your state when the reader moves to another page, so a sele
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
-import { DataTable } from "@/ui/components/data-table-firebase";
+import { DataTable } from "@/ui/composites/data-table-firebase";
 import { columns, patterns } from "./patterns";
 
 export default function RowActions() {
@@ -491,7 +491,7 @@ export default function RowActions() {
 `rowHref` returns the address each row opens. The cell in the `rowHeader` column holds a real link stretched across the row, so a click anywhere on the row follows it. ⌘-click, middle-click and copying the link work as on any link:
 
 ```tsx preview
-import { DataTable } from "@/ui/components/data-table-firebase";
+import { DataTable } from "@/ui/composites/data-table-firebase";
 import { columns, patterns } from "./patterns";
 
 export default function RowLinks() {
@@ -512,10 +512,10 @@ export default function RowLinks() {
 
 ### Show loading and busy states
 
-`loading` replaces the table with a [LoadingState](/docs/components/loading-state), for the first query when there are no rows to show. `busy` is for a query that replaces rows already on screen, such as the next page: the rows stay, dimmed and inert, so the table doesn't flicker, and `busyLabel` is announced. With `list`, the table also shows as busy while a change to the list is being applied, such as during a router transition.
+`loading` replaces the table with a [LoadingState](/docs/composites/loading-state), for the first query when there are no rows to show. `busy` is for a query that replaces rows already on screen, such as the next page: the rows stay, dimmed and inert, so the table doesn't flicker, and `busyLabel` is announced. With `list`, the table also shows as busy while a change to the list is being applied, such as during a router transition.
 
 ```tsx preview
-import { DataTable } from "@/ui/components/data-table-firebase";
+import { DataTable } from "@/ui/composites/data-table-firebase";
 import { columns, patterns } from "./patterns";
 
 export default function LoadingAndBusy() {
@@ -550,7 +550,7 @@ export default function LoadingAndBusy() {
 `DataTableSkeleton` draws the table's shape in placeholder bars, with the same widths and density as the table, so nothing moves when the rows arrive. Use it as a `<Suspense>` fallback or for a first query, passing it the same `columns` and `size` as the table. It's hidden from screen readers, so mark the area as loading yourself, such as with `aria-busy`:
 
 ```tsx preview
-import { DataTableSkeleton } from "@/ui/components/data-table-firebase";
+import { DataTableSkeleton } from "@/ui/composites/data-table-firebase";
 import { columns } from "./patterns";
 
 export default function Skeleton() {
@@ -564,10 +564,10 @@ export default function Skeleton() {
 
 ### Write your own empty state
 
-With no rows, DataTable shows an [EmptyState](/docs/components/empty-state) in place of the table. `emptyLabel` and `emptyDescriptionLabel` change its words, and `empty` replaces it with your own content. With `list`, a search or filter that matches nothing shows a "nothing matches" state with a way to clear the filters instead.
+With no rows, DataTable shows an [EmptyState](/docs/composites/empty-state) in place of the table. `emptyLabel` and `emptyDescriptionLabel` change its words, and `empty` replaces it with your own content. With `list`, a search or filter that matches nothing shows a "nothing matches" state with a way to clear the filters instead.
 
 ```tsx preview
-import { DataTable } from "@/ui/components/data-table-firebase";
+import { DataTable } from "@/ui/composites/data-table-firebase";
 import { columns } from "./patterns";
 
 export default function Empty() {
@@ -592,7 +592,7 @@ In a right-to-left (RTL) layout, the first column sits at the right and columns 
 import {
   DataTable,
   type DataColumn,
-} from "@/ui/components/data-table-firebase";
+} from "@/ui/composites/data-table-firebase";
 import { naira } from "./patterns";
 
 type Row = { id: string; name: string; dyer: string; price: number };
@@ -723,7 +723,7 @@ To change every table, target its parts in your `overrides.css`; [Slots](#slots)
 }
 ```
 
-DataTable is your own file in `ui/components/data-table-firebase.tsx`, so you can also edit it directly. To change DataTable for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+DataTable is your own file in `ui/composites/data-table-firebase.tsx`, so you can also edit it directly. To change DataTable for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 

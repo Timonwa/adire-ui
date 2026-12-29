@@ -5,7 +5,7 @@ description: "Closes a non-modal panel when the reader presses or moves focus ou
 
 ## Install
 
-`useDismiss` ships in the `overlay-shared` item. [Popover](/docs/components/popover) and [Menu](/docs/components/menu) install it for you. To add it on its own, run:
+`useDismiss` ships in the `overlay-shared` item. [Popover](/docs/composites/popover) and [Menu](/docs/composites/menu) install it for you. To add it on its own, run:
 
 ```bash
 npx adire-ui add overlay-shared
@@ -13,10 +13,10 @@ npx adire-ui add overlay-shared
 
 ## Usage
 
-Import the hook from the `components` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import the hook from the `composites` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import { useDismiss } from "@/ui/components/overlay-shared";
+import { useDismiss } from "@/ui/composites/overlay-shared";
 ```
 
 Pass the panel's `open` state, a function that closes it and refs to every element that counts as inside:
@@ -35,7 +35,7 @@ Use `useDismiss` for a panel that sits over the page without blocking it, such a
 - **[useModalDialog](/docs/utilities/use-modal-dialog)** runs a modal `<dialog>`, which blocks presses outside it and handles Escape itself.
 - **[useAnchoredPanel](/docs/utilities/use-anchored-panel)** places the panel beside its trigger.
 - **[useReturnFocus](/docs/utilities/use-return-focus)** puts focus back on the trigger when the panel closes.
-- **[Popover](/docs/components/popover)** is a finished panel with this hook already wired in.
+- **[Popover](/docs/composites/popover)** is a finished panel with this hook already wired in.
 
 ## Examples
 
@@ -45,7 +45,7 @@ Pass the trigger and the panel as the inside elements. A press anywhere else clo
 
 ```tsx preview
 import { useId, useRef, useState } from "react";
-import { useDismiss } from "@/ui/components/overlay-shared";
+import { useDismiss } from "@/ui/composites/overlay-shared";
 
 export default function OutsidePress() {
   const panelId = useId();
@@ -136,7 +136,7 @@ Your part:
   <Card title="useAnchoredPanel" href="/docs/utilities/use-anchored-panel">
     Place the panel beside its trigger and keep it on screen.
   </Card>
-  <Card title="Popover" href="/docs/components/popover">
+  <Card title="Popover" href="/docs/composites/popover">
     A finished panel that closes on an outside press, focus outside or Escape.
   </Card>
 </Cards>

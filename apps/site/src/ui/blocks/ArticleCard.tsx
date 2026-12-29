@@ -7,7 +7,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/ui/components/card";
+} from "@/ui/composites/card";
 import { cn } from "@/lib/utils";
 
 export interface ArticleCardProps {

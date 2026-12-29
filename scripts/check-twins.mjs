@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 
-const SRC = "packages/registry/src/components";
+const SRC = "packages/registry/src/composites";
 const PAIRS = [
   ["data-table", "data-table-firebase"],
   ["data-grid", "data-grid-firebase"],

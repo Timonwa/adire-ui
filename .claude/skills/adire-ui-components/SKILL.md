@@ -1,6 +1,6 @@
 ---
 name: adire-ui-components
-description: How Adire UI's components, hooks and helpers are built in packages/registry/src/. Covers picking the tier and file, writing server-safe React 19 code that passes the React Compiler test, shaping props and parts (native props, ref, className, controlled and uncontrolled state, callbacks, labels, compound parts, form values), styling with theme tokens and scales.ts, naming every prop, type, slot and file, and renaming without breaking apps. Use when adding, changing, reviewing or renaming anything in packages/registry/src/base, src/components or src/lib.
+description: How Adire UI's components, hooks and helpers are built in packages/registry/src/. Covers picking the tier and file, writing server-safe React 19 code that passes the React Compiler test, shaping props and parts (native props, ref, className, controlled and uncontrolled state, callbacks, labels, compound parts, form values), styling with theme tokens and scales.ts, naming every prop, type, slot and file, and renaming without breaking apps. Use when adding, changing, reviewing or renaming anything in packages/registry/src/base, src/composites or src/lib.
 ---
 
 # Build Adire UI components
@@ -23,13 +23,13 @@ Lookup material is in `references/`:
 
 ## Pick the tier and the file
 
-- **Base renders one element.** A button, an input, a badge: `packages/registry/src/base/`. Base imports only other base files and `src/lib/`; `packages/registry/tests/registry.test.ts` fails on a base file that imports from `@/ui/components/`, because installing a button must never fetch a table.
-- **A component is built from base.** A dialog, a select, a data table: `packages/registry/src/components/`. A block (a page section) and a template (a whole page) are later tiers built from components; don't put either in `components/`.
+- **Base renders one element.** A button, an input, a badge: `packages/registry/src/base/`. Base imports only other base files and `src/lib/`; `packages/registry/tests/registry.test.ts` fails on a base file that imports from `@/ui/composites/`, because installing a button must never fetch a table.
+- **A composite is built from base.** A dialog, a select, a data table: `packages/registry/src/composites/`. A block (a page section) and a template (a whole page) are later tiers built from components; don't put either in `components/`.
 - **Search `packages/registry/src/` before you build.** A new need is often an existing component with one more prop. Never paste a near-copy of a component; the Firebase twins are the one recorded exception (AGENTS.md, Firebase twins).
-- **Internals two or more components share go in a `*-shared.tsx` file** in `src/components/`, named for what it holds: `overlay-shared.tsx` (anchoring, dismissal, Escape), `modal-shared.tsx`, `busy-shared.tsx`. It installs as its own registry item.
+- **Internals two or more components share go in a `*-shared.tsx` file** in `src/composites/`, named for what it holds: `overlay-shared.tsx` (anchoring, dismissal, Escape), `modal-shared.tsx`, `busy-shared.tsx`. It installs as its own registry item.
 - **A pure helper or a hook a base file needs goes in `src/lib/`**, since base can't import from `components/`. It installs to the app's `<lib>/utils/` folder and is imported as `@/lib/utils/<name>` (`useMergedRefs` and `keepFocusNearby` in `lib/refs.ts`). Add its path to `packages/typescript-config/registry.json`, which lists each lib file by name.
-- **Name the file in kebab-case, flat in its tier:** `search-input.tsx`, never a folder per component. The file name is the item name and the import path, so `@/ui/components/search-input` exports `SearchInput`.
-- **Import through the registry's aliases:** `@/ui/base/<name>`, `@/ui/components/<name>` and `@/lib/utils/<name>`, never a relative path. The CLI's `rewriteImports` (`packages/cli/src/install.ts`) swaps `@/ui/` and `@/lib/` for the app's own aliases, and a relative path would break when the tiers install to different folders.
+- **Name the file in kebab-case, flat in its tier:** `search-input.tsx`, never a folder per component. The file name is the item name and the import path, so `@/ui/composites/search-input` exports `SearchInput`.
+- **Import through the registry's aliases:** `@/ui/base/<name>`, `@/ui/composites/<name>` and `@/lib/utils/<name>`, never a relative path. The CLI's `rewriteImports` (`packages/cli/src/install.ts`) swaps `@/ui/` and `@/lib/` for the app's own aliases, and a relative path would break when the tiers install to different folders.
 - **Order imports:** React, external packages, internal aliases, then relative paths.
 
 ## Write the component
@@ -72,7 +72,7 @@ The repo compiles with `strict` and `noUncheckedIndexedAccess`, so the code pass
 
 ### Pass the React Compiler test
 
-`packages/registry/tests/react-compiler.test.ts` runs every file in `src/base`, `src/components` and `src/lib` through the React Compiler and fails on any function it skips, because an app with the compiler on silently loses memoization for that function.
+`packages/registry/tests/react-compiler.test.ts` runs every file in `src/base`, `src/composites` and `src/lib` through the React Compiler and fails on any function it skips, because an app with the compiler on silently loses memoization for that function.
 
 - **Rewrite the code when it fails; never suppress the rule.** The failure names the line and the reason. A common fix is to give a compound condition a name first, as `input.tsx` does with `isAtLimit`.
 - **Don't write `useMemo`, `useCallback` or `memo` by reflex.** Apps with the compiler memoize for you. Keep one only where an app without the compiler would re-render every context consumer, or where an identity must hold across renders, with a comment saying which (`theme-mode-provider.tsx`, `lib/refs.ts`).

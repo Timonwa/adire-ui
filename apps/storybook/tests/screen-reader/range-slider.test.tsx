@@ -2,7 +2,7 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/components/range-slider.stories";
+import * as stories from "@/ui/composites/range-slider.stories";
 import { cleanup, render } from "./render";
 
 const { Default, Money, WithUnit, Disabled } = composeStories(stories);

@@ -307,7 +307,7 @@ describe("runInit", () => {
     expect(JSON.parse(read(ui, "package.json")).exports).toEqual({
       "./globals.css": "./src/styles/globals.css",
       "./base/*": "./src/base/*.tsx",
-      "./components/*": "./src/components/*.tsx",
+      "./composites/*": "./src/composites/*.tsx",
       "./lib/*": "./src/lib/*.ts",
     });
   });
@@ -327,8 +327,8 @@ describe("planInstall", () => {
     expect(targetFor("src/base/button.tsx", config)).toBe(
       "src/ui/base/button.tsx",
     );
-    expect(targetFor("src/components/data-table.tsx", config)).toBe(
-      "src/ui/components/data-table.tsx",
+    expect(targetFor("src/composites/data-table.tsx", config)).toBe(
+      "src/ui/composites/data-table.tsx",
     );
     expect(targetFor("src/lib/cn.ts", config)).toBe("src/lib/utils/cn.ts");
     expect(targetFor("src/css/themes/river.css", config)).toBe(

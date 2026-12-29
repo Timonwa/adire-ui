@@ -5,7 +5,7 @@ description: "Puts focus back on the control that opened a non-modal panel when 
 
 ## Install
 
-`useReturnFocus` ships in the `overlay-shared` item. [Popover](/docs/components/popover) and [Menu](/docs/components/menu) install it for you. To add it on its own, run:
+`useReturnFocus` ships in the `overlay-shared` item. [Popover](/docs/composites/popover) and [Menu](/docs/composites/menu) install it for you. To add it on its own, run:
 
 ```bash
 npx adire-ui add overlay-shared
@@ -13,10 +13,10 @@ npx adire-ui add overlay-shared
 
 ## Usage
 
-Import the hook from the `components` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import the hook from the `composites` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import { useReturnFocus } from "@/ui/components/overlay-shared";
+import { useReturnFocus } from "@/ui/composites/overlay-shared";
 ```
 
 Pass the panel's `open` state and a ref to the panel:
@@ -45,7 +45,7 @@ The **Done** button closes the panel and removes it from the page, which drops f
 
 ```tsx preview
 import { useId, useRef, useState } from "react";
-import { useReturnFocus } from "@/ui/components/overlay-shared";
+import { useReturnFocus } from "@/ui/composites/overlay-shared";
 
 export default function ReturnFocus() {
   const panelId = useId();
@@ -142,7 +142,7 @@ Your part:
     Merge refs, and move focus to a neighbor when the focused element is
     removed.
   </Card>
-  <Card title="Popover" href="/docs/components/popover">
+  <Card title="Popover" href="/docs/composites/popover">
     A finished panel that moves focus in when it opens and back when it closes.
   </Card>
 </Cards>

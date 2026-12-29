@@ -23,10 +23,10 @@ npx adire-ui add @adire-ui-firebase/data-table
 
 The CLI installs the component, the cursor paging it runs on and the items it needs from Adire UI's own registry. [adire-ui.json](/docs/cli/adire-ui-json) records each Firebase item by its full name, such as `@adire-ui-firebase/data-table`, and [`remove`](/docs/cli/remove) and [`diff`](/docs/cli/diff) take the same name.
 
-Each file keeps its `-firebase` name when it installs, beside Adire UI's components in your `ui/components/` folder. The files import each other by those names, so import them the same way:
+Each file keeps its `-firebase` name when it installs, beside Adire UI's components in your `ui/composites/` folder. The files import each other by those names, so import them the same way:
 
 ```tsx
-import { DataTable } from "@/ui/components/data-table-firebase";
+import { DataTable } from "@/ui/composites/data-table-firebase";
 ```
 
 ## What's in the registry
@@ -85,7 +85,7 @@ Each page covers one component, with live examples driven by local data shaped l
   <Card title="useListControls" href="/docs/utilities/use-list-controls">
     The search, filter, sort and cursor state behind DataTable's toolbar.
   </Card>
-  <Card title="DataTable" href="/docs/components/data-table">
+  <Card title="DataTable" href="/docs/composites/data-table">
     Adire UI's own DataTable, paged by page number, for a list that knows its
     total.
   </Card>

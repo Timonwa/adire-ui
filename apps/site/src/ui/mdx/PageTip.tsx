@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Badge } from "@/ui/base/badge";
-import { Alert } from "@/ui/components/alert";
+import { Alert } from "@/ui/composites/alert";
 
 /** A page's one tip, the first thing in its body: a short label, then a sentence or two of MDX. */
 export function PageTip({

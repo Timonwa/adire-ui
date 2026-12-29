@@ -5,7 +5,7 @@ description: "Small DOM helpers the components share: join ids for `aria-describ
 
 ## Install
 
-The DOM helpers are the `dom` item. Every component that uses one installs it for you, such as [Input](/docs/base/input), [Select](/docs/components/select), [Popover](/docs/components/popover) and [Tooltip](/docs/components/tooltip). To add it on its own, run:
+The DOM helpers are the `dom` item. Every component that uses one installs it for you, such as [Input](/docs/base/input), [Select](/docs/composites/select), [Popover](/docs/composites/popover) and [Tooltip](/docs/composites/tooltip). To add it on its own, run:
 
 ```bash
 npx adire-ui add dom
@@ -128,7 +128,7 @@ export default function CountedReveal() {
 
 ### Stop a component's behavior for one click
 
-Call `event.preventDefault()` in your handler, and `composeEventHandlers` skips the component's. [Popover](/docs/components/popover), [Menu](/docs/components/menu) and [Tooltip](/docs/components/tooltip) compose their triggers this way, so a trigger can keep its panel shut:
+Call `event.preventDefault()` in your handler, and `composeEventHandlers` skips the component's. [Popover](/docs/composites/popover), [Menu](/docs/composites/menu) and [Tooltip](/docs/composites/tooltip) compose their triggers this way, so a trigger can keep its panel shut:
 
 ```tsx
 <Popover

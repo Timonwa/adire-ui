@@ -5,7 +5,7 @@ description: "Lets the reader pick light, dark or system mode, as a radio group 
 
 ```tsx preview
 import { useState } from "react";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 import type { ThemeMode } from "@/ui/base/theme-script";
 
 export default function PickAMode() {
@@ -23,7 +23,7 @@ export default function PickAMode() {
 Import ThemeToggle from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 ```
 
 Render it anywhere inside [ThemeModeProvider](/docs/theme-modes/theme-mode-provider). It reads the provider's mode and saves the reader's choice through it:
@@ -40,7 +40,7 @@ Use ThemeToggle to let the reader choose light, dark or system mode. Its `segmen
 
 These do nearby jobs, and each relates to ThemeToggle differently:
 
-- **[SegmentedControl](/docs/components/segmented-control):** the `segmented` variant is a SegmentedControl with the three modes filled in. Use SegmentedControl itself to pick between options of your own, such as a list or grid view.
+- **[SegmentedControl](/docs/composites/segmented-control):** the `segmented` variant is a SegmentedControl with the three modes filled in. Use SegmentedControl itself to pick between options of your own, such as a list or grid view.
 - **[Switch](/docs/base/switch):** a switch has two states, on and off, so a light and dark switch has no place for system mode. Use ThemeToggle to offer all three.
 - **[ThemeModeProvider](/docs/theme-modes/theme-mode-provider)'s `setMode`:** changes the mode from a control of your own, such as an item in a settings menu. Use it when neither of ThemeToggle's variants fits your design.
 
@@ -52,7 +52,7 @@ ThemeToggle has two variants. The default, `segmented`, shows every mode as a ra
 
 ```tsx preview
 import { useState } from "react";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 import type { ThemeMode } from "@/ui/base/theme-script";
 
 export default function OneButton() {
@@ -67,7 +67,7 @@ export default function OneButton() {
 
 ```tsx preview
 import { useState } from "react";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 import type { ThemeMode } from "@/ui/base/theme-script";
 
 export default function ButtonWithName() {
@@ -89,7 +89,7 @@ export default function ButtonWithName() {
 
 ```tsx preview
 import { useState } from "react";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 import type { ThemeMode } from "@/ui/base/theme-script";
 
 export default function NextModeButton() {
@@ -114,7 +114,7 @@ export default function NextModeButton() {
 
 ```tsx preview
 import { useState } from "react";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 import type { ThemeMode } from "@/ui/base/theme-script";
 
 export default function TwoModes() {
@@ -131,7 +131,7 @@ export default function TwoModes() {
 
 ```tsx preview
 import { useState } from "react";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 import type { ThemeMode } from "@/ui/base/theme-script";
 
 export default function NamedGroup() {
@@ -153,7 +153,7 @@ export default function NamedGroup() {
 
 ```tsx preview
 import { useState } from "react";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 import type { ThemeMode } from "@/ui/base/theme-script";
 
 export default function OwnWords() {
@@ -174,7 +174,7 @@ export default function OwnWords() {
 
 ```tsx preview
 import { useState } from "react";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 import type { ThemeMode } from "@/ui/base/theme-script";
 
 export default function Sizes() {
@@ -234,7 +234,7 @@ export default function Sizes() {
 
 ```tsx preview
 import { useState } from "react";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 import type { ThemeMode } from "@/ui/base/theme-script";
 
 export default function Tones() {
@@ -300,7 +300,7 @@ In a right-to-left (RTL) layout, the options run from right to left, so Light si
 
 ```tsx preview
 import { useState } from "react";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 import type { ThemeMode } from "@/ui/base/theme-script";
 
 export default function RightToLeft() {
@@ -375,9 +375,9 @@ To change every theme toggle, target its slot in your `overrides.css`; [Slots](#
 }
 ```
 
-The `segmented` variant renders [SegmentedControl](/docs/components/segmented-control), which keeps its own `segmented-control-*` slots for the track and options.
+The `segmented` variant renders [SegmentedControl](/docs/composites/segmented-control), which keeps its own `segmented-control-*` slots for the track and options.
 
-ThemeToggle is your own file in `ui/components/theme-toggle.tsx`, so you can also edit it directly, such as to swap its icons. To change ThemeToggle for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+ThemeToggle is your own file in `ui/composites/theme-toggle.tsx`, so you can also edit it directly, such as to swap its icons. To change ThemeToggle for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -419,7 +419,7 @@ ThemeToggle reads these tokens from your [theme](/docs/theming/themes), through 
     Sets the first mode before the page paints, so the toggle and the page
     agree.
   </Card>
-  <Card title="SegmentedControl" href="/docs/components/segmented-control">
+  <Card title="SegmentedControl" href="/docs/composites/segmented-control">
     A row of options of your own, the control the segmented variant is built on.
   </Card>
   <Card

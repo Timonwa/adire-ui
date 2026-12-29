@@ -34,7 +34,7 @@ description: "A native button for actions, or a link styled as a button when you
 Each folder is a sidebar group, ordered by its `meta.json`:
 
 - `title` names the group, and `pages` lists the files and folders by name, in sidebar order.
-- `"..."` stands for every page not listed. The `base` and `components` folders use it, so a new component page needs no entry there.
+- `"..."` stands for every page not listed. The `base` and `composites` folders use it, so a new component page needs no entry there.
 - `"[Text](url)"` adds a link, and `"external:[Text](url)"` one that leaves the site.
 - `"unlisted": true` keeps a folder's pages out of the sidebar, search, the sitemap and `llms.txt`.
 - `"flat": true` lists a group's links under a divider with no heading, for a few loose links such as Resources.
@@ -43,7 +43,7 @@ A page missing from a list that has no `"..."` still renders, but isn't in the s
 
 ## Components a page can use
 
-A page can't import anything. It uses only these components, which the renderer passes to every page (`apps/site/src/ui/mdx/mdx-components.ts` and `apps/site/src/components/docs/docs-blocks.tsx`). Adire UI's own components appear only in preview blocks.
+A page can't import anything. It uses only these components, which the renderer passes to every page (`apps/site/src/ui/mdx/mdx-components.ts` and `apps/site/src/composites/docs/docs-blocks.tsx`). Adire UI's own components appear only in preview blocks.
 
 | Component                                                                                                    | Use it for                                                                                                                                                                                                                                                                                                 |
 | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -68,7 +68,7 @@ A page can't import anything. It uses only these components, which the renderer 
 A fence labeled `tsx preview` is a live example. `apps/site/scripts/build-examples.mjs` writes each one as a component, and the page renders it with its code beside it, so the code shown is the code that runs and `pnpm typecheck` covers it.
 
 - **A whole file:** its imports and an `export default` component. The build fails on a block without `export default`.
-- **Imports as an app writes them:** `@/ui/base/<name>`, `@/ui/components/<name>`, or `@/lib/utils/` with `cn`, `scales`, `number` or `refs`. Any other `@/` import fails the build with its page and line, because a reader doesn't have that file.
+- **Imports as an app writes them:** `@/ui/base/<name>`, `@/ui/composites/<name>`, or `@/lib/utils/` with `cn`, `scales`, `number` or `refs`. Any other `@/` import fails the build with its page and line, because a reader doesn't have that file.
 - **Shared sample data** lives in `apps/site/content/examples/` and is imported as `"./<name>"`. Use it when several examples need the same rows.
 - **A right-to-left example can export `English`** beside its Arabic `export default`: the same layout with English text and no `dir` or `lang`. The preview's toolbar then shows a **Language** dropdown (Arabic first) that swaps which one renders (`src/ui/mdx/ExampleLanguages.tsx`), and the code tab and the Markdown copy keep the whole file, so write the prose without pointing at the dropdown.
 - **No elisions.** A preview block has to compile, so it never uses a comment in place of code.

@@ -8,12 +8,12 @@ import {
   DataTableSearch,
   DataTableToolbar,
   type DataColumn,
-} from "@/ui/components/data-table";
-import { DEFAULT_LIST_LABELS } from "@/ui/components/data-table-shared";
+} from "@/ui/composites/data-table";
+import { DEFAULT_LIST_LABELS } from "@/ui/composites/data-table-shared";
 import {
   getFilterValues,
   useListControls,
-} from "@/ui/components/list-controls-shared";
+} from "@/ui/composites/list-controls-shared";
 import { cn } from "@/lib/utils/cn";
 import { useSequence } from "@/lib/hooks";
 import { Stage } from "../Stage";

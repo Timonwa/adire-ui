@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardImage,
   CardTitle,
-} from "@/ui/components/card";
+} from "@/ui/composites/card";
 import { GITHUB_URL } from "@/lib/config";
 import { listShowcaseProjects } from "@/lib/server";
 

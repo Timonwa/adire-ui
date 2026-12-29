@@ -2,7 +2,7 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/components/data-grid-firebase.stories";
+import * as stories from "@/ui/composites/data-grid-firebase.stories";
 import { cleanup, render } from "./render";
 
 const { Default, Paginated, Empty } = composeStories(stories);

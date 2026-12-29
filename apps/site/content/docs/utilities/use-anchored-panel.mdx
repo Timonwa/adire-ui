@@ -5,7 +5,7 @@ description: "Places a panel beside the control that opened it, flips and shifts
 
 ## Install
 
-`useAnchoredPanel` ships in the `overlay-shared` item. [Popover](/docs/components/popover), [Tooltip](/docs/components/tooltip) and [Menu](/docs/components/menu) install it for you. To add it on its own, run:
+`useAnchoredPanel` ships in the `overlay-shared` item. [Popover](/docs/composites/popover), [Tooltip](/docs/composites/tooltip) and [Menu](/docs/composites/menu) install it for you. To add it on its own, run:
 
 ```bash
 npx adire-ui add overlay-shared
@@ -15,10 +15,10 @@ The item also installs `@floating-ui/dom`, which works out the panel's position.
 
 ## Usage
 
-Import the hook from the `components` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import the hook from the `composites` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import { useAnchoredPanel } from "@/ui/components/overlay-shared";
+import { useAnchoredPanel } from "@/ui/composites/overlay-shared";
 ```
 
 Pass a ref to the anchor, a ref to the panel and the panel's `open` state:
@@ -33,9 +33,9 @@ Give the panel `popover="manual"` and the classes `absolute inset-auto m-0`, whi
 
 Use `useAnchoredPanel` for a panel of your own that opens beside a control, such as a date picker or a color list. It only places the panel. For the rest, use one of these:
 
-- **[Popover](/docs/components/popover)** is a finished panel beside a button, with placement, dismissal and focus already handled.
-- **[Tooltip](/docs/components/tooltip)** shows a short hint beside a control on hover and focus.
-- **[Menu](/docs/components/menu)** lists actions beside a button, with arrow keys between them.
+- **[Popover](/docs/composites/popover)** is a finished panel beside a button, with placement, dismissal and focus already handled.
+- **[Tooltip](/docs/composites/tooltip)** shows a short hint beside a control on hover and focus.
+- **[Menu](/docs/composites/menu)** lists actions beside a button, with arrow keys between them.
 - **[useDismiss](/docs/utilities/use-dismiss)** closes the panel on a press or focus outside it, or on Escape.
 - **[useReturnFocus](/docs/utilities/use-return-focus)** puts focus back on the control that opened the panel when it closes.
 
@@ -47,7 +47,7 @@ Keep `open` in state and toggle it from the button. The panel stays in the page 
 
 ```tsx preview
 import { useId, useRef, useState } from "react";
-import { useAnchoredPanel } from "@/ui/components/overlay-shared";
+import { useAnchoredPanel } from "@/ui/composites/overlay-shared";
 
 export default function PanelBesideAButton() {
   const panelId = useId();
@@ -88,8 +88,8 @@ export default function PanelBesideAButton() {
 
 ```tsx preview
 import { useRef, useState } from "react";
-import { useAnchoredPanel } from "@/ui/components/overlay-shared";
-import type { AnchorSide } from "@/ui/components/overlay-shared";
+import { useAnchoredPanel } from "@/ui/composites/overlay-shared";
+import type { AnchorSide } from "@/ui/composites/overlay-shared";
 
 function SidePanel({ side }: { side: AnchorSide }) {
   const [open, setOpen] = useState(false);
@@ -138,7 +138,7 @@ export default function Sides() {
 
 ```tsx preview
 import { useId, useRef, useState } from "react";
-import { useAnchoredPanel } from "@/ui/components/overlay-shared";
+import { useAnchoredPanel } from "@/ui/composites/overlay-shared";
 
 const PATTERNS = [
   "Olokun",
@@ -208,7 +208,7 @@ useAnchoredPanel(anchorRef, panelRef, { open, gap: 12, padding: 16 });
 
 ```tsx preview
 import { useRef, useState } from "react";
-import { useAnchoredPanel } from "@/ui/components/overlay-shared";
+import { useAnchoredPanel } from "@/ui/composites/overlay-shared";
 
 export default function RightToLeft() {
   const [open, setOpen] = useState(false);
@@ -281,7 +281,7 @@ export function English() {
 ## Related
 
 <Cards>
-  <Card title="Popover" href="/docs/components/popover">
+  <Card title="Popover" href="/docs/composites/popover">
     A finished panel beside a button, built on this hook.
   </Card>
   <Card title="useDismiss" href="/docs/utilities/use-dismiss">

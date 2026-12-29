@@ -200,7 +200,7 @@ describe("an item named for its concept", () => {
 
 describe("exports read from any registry file", () => {
   it("returns the named exports in the order asked, with their definitions", () => {
-    const items = getFileExports("components/overlay-shared.tsx", [
+    const items = getFileExports("composites/overlay-shared.tsx", [
       "useEscapeKey",
       "useReturnFocus",
     ]);
@@ -219,7 +219,7 @@ describe("exports read from any registry file", () => {
 
 describe("an overloaded function", () => {
   it("shows every overload, one per line", () => {
-    const [hook] = getFileExports("components/list-controls-shared.tsx", [
+    const [hook] = getFileExports("composites/list-controls-shared.tsx", [
       "useListControls",
     ]);
     const code = hook?.shape?.kind === "code" ? hook.shape.code : "";

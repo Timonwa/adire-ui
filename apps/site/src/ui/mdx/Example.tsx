@@ -1,8 +1,8 @@
 import { DOCS_EXAMPLES } from "@/generated/examples";
 import { highlightCode } from "@/lib/utils";
 import { CodePanel } from "@/ui/blocks/CodePanel";
-import { CopyButton } from "@/ui/components/docs";
-import { Tabs } from "@/ui/components/tabs";
+import { CopyButton } from "@/ui/composites/docs";
+import { Tabs } from "@/ui/composites/tabs";
 import {
   ExampleLanguageDemo,
   ExampleLanguagePicker,

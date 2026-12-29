@@ -65,7 +65,7 @@ Run [`add`](/docs/cli/add) from your app's folder or the workspace root:
 npx adire-ui add button
 ```
 
-The CLI finds the one `adire-ui.json` in the workspace and installs into the UI package: components in `src/base/` and `src/components/`, helpers in `src/lib/utils/`. It rewrites each file's imports to the package's name, such as `import { cn } from "@workspace/ui/lib/utils/cn";`. It installs the npm packages a component needs into the UI package, so they go in that package's `package.json`.
+The CLI finds the one `adire-ui.json` in the workspace and installs into the UI package: components in `src/base/` and `src/composites/`, helpers in `src/lib/utils/`. It rewrites each file's imports to the package's name, such as `import { cn } from "@workspace/ui/lib/utils/cn";`. It installs the npm packages a component needs into the UI package, so they go in that package's `package.json`.
 
 When more than one package in the workspace has an `adire-ui.json`, `add` stops and asks you to run it inside the one to add to.
 

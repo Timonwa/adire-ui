@@ -22,7 +22,7 @@ Pass the prop on the use you're changing. This Dialog asks before deleting a pat
 ```tsx preview
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
-import { Dialog } from "@/ui/components/dialog";
+import { Dialog } from "@/ui/composites/dialog";
 
 export default function DeleteThePattern() {
   const [open, setOpen] = useState(false);
@@ -53,7 +53,7 @@ Pass every label in your app's language. This Pagination uses French names for i
 
 ```tsx preview
 import { useState } from "react";
-import { Pagination } from "@/ui/components/pagination";
+import { Pagination } from "@/ui/composites/pagination";
 
 export default function PagesInFrench() {
   const [page, setPage] = useState(3);
@@ -98,14 +98,14 @@ UsageMeter works the same way with `amountLabel`, which gets the used and limit 
 
 Components that show a number format it in `en-US` by default, such as "1,250". Where a component takes a formatter, pass one for your locale:
 
-- **[Slider](/docs/components/slider)** takes `formatValue`.
-- **[RangeSlider](/docs/components/range-slider)** takes `formatValue` for the shown values and `formatFieldValue` for its number fields.
-- **[UsageMeter](/docs/components/usage-meter)** takes `formatValue`.
+- **[Slider](/docs/composites/slider)** takes `formatValue`.
+- **[RangeSlider](/docs/composites/range-slider)** takes `formatValue` for the shown values and `formatFieldValue` for its number fields.
+- **[UsageMeter](/docs/composites/usage-meter)** takes `formatValue`.
 
 [`formatNumberWithLocale`](/docs/utilities/number) from Adire UI's `number` utility takes a `locale` and any `Intl.NumberFormat` option:
 
 ```tsx
-import { Slider } from "@/ui/components/slider";
+import { Slider } from "@/ui/composites/slider";
 import { formatNumberWithLocale } from "@/lib/utils/number";
 
 <Slider
@@ -123,7 +123,7 @@ import { formatNumberWithLocale } from "@/lib/utils/number";
 />;
 ```
 
-The range under [DataTable](/docs/components/data-table) and [DataGrid](/docs/components/data-grid), such as "1–10 of 240", is replaced as a whole through `rangeLabel`. [Pagination](/docs/components/pagination)'s text between its controls comes from `summary`, a function given the page and the page count.
+The range under [DataTable](/docs/composites/data-table) and [DataGrid](/docs/composites/data-grid), such as "1–10 of 240", is replaced as a whole through `rangeLabel`. [Pagination](/docs/composites/pagination)'s text between its controls comes from `summary`, a function given the page and the page count.
 
 ## Change the text for your whole app
 
@@ -135,7 +135,7 @@ Passing the same labels on every use repeats them. There are two ways to set the
 A wrapper that sets Dialog's buttons in French:
 
 ```tsx title="components/app-dialog.tsx"
-import { Dialog, type DialogProps } from "@/ui/components/dialog";
+import { Dialog, type DialogProps } from "@/ui/composites/dialog";
 
 export function AppDialog(props: DialogProps) {
   return <Dialog confirmLabel="Confirmer" cancelLabel="Annuler" {...props} />;
@@ -149,8 +149,8 @@ Props passed to `AppDialog` still win, because they come after the defaults.
 A few strings are written into the component's file with no prop for them. To change them, edit the file:
 
 - **[ExternalLink](/docs/base/external-link)** adds "(opens in new tab)" for screen readers. `announceNewTab={false}` removes it when your link text already says so.
-- **[Modal](/docs/components/modal)** names its panel "Content" when you give it neither `label` nor `labelledBy`. Pass either one and this name never applies.
-- **[DataTable](/docs/components/data-table)** shows "N of M selected" while rows are selected, and names its page controls with your `caption` plus "pages".
+- **[Modal](/docs/composites/modal)** names its panel "Content" when you give it neither `label` nor `labelledBy`. Pass either one and this name never applies.
+- **[DataTable](/docs/composites/data-table)** shows "N of M selected" while rows are selected, and names its page controls with your `caption` plus "pages".
 
 ## Next steps
 

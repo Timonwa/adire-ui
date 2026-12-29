@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 /* Every exported component names its root with data-slot="<kebab-case name>", the hook
    apps style parts by and the scope `--density` is applied in. */
 
-const DIRS = ["src/base", "src/components"];
+const DIRS = ["src/base", "src/composites"];
 const files = DIRS.flatMap((dir) =>
   readdirSync(dir)
     .filter((file) => file.endsWith(".tsx") && !file.includes(".stories."))

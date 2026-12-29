@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { DEFAULT_LIST_LABELS } from "@/ui/components/data-table-shared";
+import { DEFAULT_LIST_LABELS } from "@/ui/composites/data-table-shared";
 import { getDemoUrl } from "@/lib/utils";
 import {
   ORDERS,

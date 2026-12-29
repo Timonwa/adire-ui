@@ -9,7 +9,7 @@ Use this skill when you write or change a Storybook story, a play test, a screen
 
 In Adire UI, every story is also a test. The `storybook` Vitest project renders each story in a real browser, runs its `play` function, and runs Axe on it. A violation fails the run. Every story runs once in each pass in `apps/storybook/.storybook/passes.ts`: light, dark, increased contrast, right-to-left, forced colors, the Compact style, WebKit and Firefox. Write a story only when it shows or proves something, because each one adds a Storybook page and a test in every pass.
 
-`packages/registry/src/base/switch.stories.tsx`, `packages/registry/src/base/button.stories.tsx` and `packages/registry/src/components/dialog.stories.tsx` are complete examples. The test projects, the commands and the integrity checks are in [references/test-projects.md](references/test-projects.md).
+`packages/registry/src/base/switch.stories.tsx`, `packages/registry/src/base/button.stories.tsx` and `packages/registry/src/composites/dialog.stories.tsx` are complete examples. The test projects, the commands and the integrity checks are in [references/test-projects.md](references/test-projects.md).
 
 ## Set up the story file
 
@@ -24,7 +24,7 @@ In Adire UI, every story is also a test. The `storybook` Vitest project renders 
 
 ## Title the file
 
-Title a story in base `Base/<Group>/<Name>` and one in components `Components/<Group>/<Name>`, such as `Components/Overlay/Dialog`. The group is one of Disclosure, Display, Feedback, Forms, Navigation or Overlay. Choose it by how the component behaves, not by how it looks or which app it suits. `stories.test.ts` checks the tier against the file's folder and the group against its `GROUPS` list.
+Title a story in base `Base/<Group>/<Name>` and a composite `Composites/<Group>/<Name>`, such as `Composites/Overlay/Dialog`. The group is one of Disclosure, Display, Feedback, Forms, Navigation or Overlay. Choose it by how the component behaves, not by how it looks or which app it suits. `stories.test.ts` checks the tier against the file's folder and the group against its `GROUPS` list.
 
 A new group needs the owner's agreement. Add it to `GROUPS` in `packages/registry/tests/stories.test.ts` and to `storySort` in `apps/storybook/.storybook/preview.tsx` in the same change. `storySort` orders the sidebar; inside a file, stories keep the order the file declares them in.
 

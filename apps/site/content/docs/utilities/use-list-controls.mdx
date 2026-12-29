@@ -5,7 +5,7 @@ description: "Keeps a list's search, filters, sort and paging in one state, and 
 
 ## Install
 
-useListControls ships in the `list-controls-shared` item. [DataTable](/docs/components/data-table) installs it for you; for a list you build yourself, add it on its own:
+useListControls ships in the `list-controls-shared` item. [DataTable](/docs/composites/data-table) installs it for you; for a list you build yourself, add it on its own:
 
 ```bash
 npx adire-ui add list-controls-shared
@@ -16,7 +16,7 @@ npx adire-ui add list-controls-shared
 Import the hook from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import { useListControls } from "@/ui/components/list-controls-shared";
+import { useListControls } from "@/ui/composites/list-controls-shared";
 ```
 
 Call it with what the list offers: a search box, its filters, its sort choices and a page size. It returns each control's values and handlers, and `params` for your fetch:
@@ -40,11 +40,11 @@ useListControls is a hook, so call it in a client component. It keeps the state 
 
 Use useListControls for a list the reader searches, filters, sorts or pages, where every control has to agree on one state. These work with it, or cover a narrower need:
 
-- **[DataTable](/docs/components/data-table)** takes the hook's result as `list` and draws the toolbar, the filter chips and the page controls from it.
-- **[ListFilterMenu](/docs/components/list-filter-menu)** holds no state of its own. The hook's `filters`, `sort`, `isDirty`, `reset` and `isPending` fit its props as they are.
-- **[Pagination](/docs/components/pagination)** gives page controls alone, for a list that only pages.
-- **[SearchInput](/docs/components/search-input)** takes search text, for a list that only searches.
-- **[DataGrid](/docs/components/data-grid)** shows rows as cards. It takes no `list`, so pass its paging props from the hook's `pagination`.
+- **[DataTable](/docs/composites/data-table)** takes the hook's result as `list` and draws the toolbar, the filter chips and the page controls from it.
+- **[ListFilterMenu](/docs/composites/list-filter-menu)** holds no state of its own. The hook's `filters`, `sort`, `isDirty`, `reset` and `isPending` fit its props as they are.
+- **[Pagination](/docs/composites/pagination)** gives page controls alone, for a list that only pages.
+- **[SearchInput](/docs/composites/search-input)** takes search text, for a list that only searches.
+- **[DataGrid](/docs/composites/data-grid)** shows rows as cards. It takes no `list`, so pass its paging props from the hook's `pagination`.
 
 ## Examples
 
@@ -57,7 +57,7 @@ import { useEffect, useState } from "react";
 import {
   useListControls,
   type PagedListParams,
-} from "@/ui/components/list-controls-shared";
+} from "@/ui/composites/list-controls-shared";
 
 type Pattern = { id: string; name: string };
 type PatternPage = { rows: Pattern[]; total: number };
@@ -116,8 +116,8 @@ export function PatternList() {
 `search` in the config adds a search box, and `label` names it for screen readers. The result's `search` holds the typed `draft`, `onValueChange` to set it and `clear` to empty it. In the default `live` mode, the search runs 300 milliseconds after the last keystroke; `debounceMs` changes the wait. `maxLength` cuts the draft to that many characters:
 
 ```tsx
-import { SearchInput } from "@/ui/components/search-input";
-import { useListControls } from "@/ui/components/list-controls-shared";
+import { SearchInput } from "@/ui/composites/search-input";
+import { useListControls } from "@/ui/composites/list-controls-shared";
 
 export function PatternSearch() {
   const { search } = useListControls({
@@ -151,8 +151,8 @@ export function PatternSearch() {
 
 ```tsx
 import { Button } from "@/ui/base/button";
-import { SearchInput } from "@/ui/components/search-input";
-import { useListControls } from "@/ui/components/list-controls-shared";
+import { SearchInput } from "@/ui/composites/search-input";
+import { useListControls } from "@/ui/composites/list-controls-shared";
 
 export function PatternSearchForm() {
   const { search } = useListControls({
@@ -186,7 +186,7 @@ Each entry in `filters` takes a `key`, a `label` and its `options`. The result's
 
 ```tsx
 import { NativeSelect } from "@/ui/base/native-select";
-import { useListControls } from "@/ui/components/list-controls-shared";
+import { useListControls } from "@/ui/composites/list-controls-shared";
 
 const MARKETS = [
   { value: "abeokuta", label: "Abeokuta" },
@@ -254,7 +254,7 @@ const list = useListControls({
 
 ```tsx
 import { Checkbox } from "@/ui/base/checkbox";
-import { useListControls } from "@/ui/components/list-controls-shared";
+import { useListControls } from "@/ui/composites/list-controls-shared";
 
 const MARKETS = [
   { value: "abeokuta", label: "Abeokuta" },
@@ -292,7 +292,7 @@ export function MarketChecklist() {
 `getFilterValues` splits a multi-choice filter's stored string back into a list. Pass it `params.filters` and the filter's key. It returns an empty list when the filter isn't set:
 
 ```tsx
-import { getFilterValues } from "@/ui/components/list-controls-shared";
+import { getFilterValues } from "@/ui/composites/list-controls-shared";
 
 // "abeokuta,lagos" becomes ["abeokuta", "lagos"].
 const markets = getFilterValues(list.params.filters, "market");
@@ -307,7 +307,7 @@ Use it where your API takes a list rather than one string, or where you filter r
 ```tsx
 import { Button } from "@/ui/base/button";
 import { Tag } from "@/ui/base/tag";
-import type { UseListControlsResult } from "@/ui/components/list-controls-shared";
+import type { UseListControlsResult } from "@/ui/composites/list-controls-shared";
 
 export function AppliedFilters({ list }: { list: UseListControlsResult }) {
   if (!list.isFiltered) return null;
@@ -337,7 +337,7 @@ export function AppliedFilters({ list }: { list: UseListControlsResult }) {
 
 ```tsx
 import type { ReactNode } from "react";
-import type { ListControlsSort } from "@/ui/components/list-controls-shared";
+import type { ListControlsSort } from "@/ui/composites/list-controls-shared";
 
 export function SortableHeader({
   sort,
@@ -364,11 +364,11 @@ Pass it the result's `sort`, as in `<SortableHeader sort={list.sort} columnId="p
 
 ### Hand the filters and sort to ListFilterMenu
 
-[ListFilterMenu](/docs/components/list-filter-menu) draws every filter and the sort in one panel behind a button. The result's `filters` and `sort` fit its props as they are. Pass `isDirty` and `reset` for its reset button, and `isPending` as `busy`:
+[ListFilterMenu](/docs/composites/list-filter-menu) draws every filter and the sort in one panel behind a button. The result's `filters` and `sort` fit its props as they are. Pass `isDirty` and `reset` for its reset button, and `isPending` as `busy`:
 
 ```tsx
-import { ListFilterMenu } from "@/ui/components/list-filter-menu";
-import type { UseListControlsResult } from "@/ui/components/list-controls-shared";
+import { ListFilterMenu } from "@/ui/composites/list-filter-menu";
+import type { UseListControlsResult } from "@/ui/composites/list-controls-shared";
 
 export function PatternFilters({ list }: { list: UseListControlsResult }) {
   return (
@@ -390,8 +390,8 @@ export function PatternFilters({ list }: { list: UseListControlsResult }) {
 A paged list is the default. `pagination` holds `page`, `onPageChange` and `pageCount`, which the hook works out from `totalRows` and the page size. `range` holds the rows on screen for a "21–40 of 95" line, or `null` when nothing is on screen. `pageSizeOptions` offers page sizes through `pagination.onPageSizeChange`:
 
 ```tsx
-import { Pagination } from "@/ui/components/pagination";
-import { useListControls } from "@/ui/components/list-controls-shared";
+import { Pagination } from "@/ui/composites/pagination";
+import { useListControls } from "@/ui/composites/list-controls-shared";
 
 export function PatternPages({ total }: { total: number }) {
   const { pagination, range } = useListControls({
@@ -426,7 +426,7 @@ When your API returns no count, pass `hasNext` instead of `totalRows`. `paginati
 ```tsx
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
-import { useListControls } from "@/ui/components/list-controls-shared";
+import { useListControls } from "@/ui/composites/list-controls-shared";
 
 type OrderPage = {
   rows: { id: string; customer: string }[];
@@ -478,7 +478,7 @@ export function OrderPager() {
 `status` says which state the list is in: `loading` while `isLoading` is true, `results` when there are rows, `no-matches` when a search or filter leaves nothing and `empty` when there's nothing at all. Without `totalRows`, pass `pageRowCount`, the rows on the current page, so the hook can tell:
 
 ```tsx
-import type { UseListControlsResult } from "@/ui/components/list-controls-shared";
+import type { UseListControlsResult } from "@/ui/composites/list-controls-shared";
 
 export function ListMessage({ list }: { list: UseListControlsResult }) {
   switch (list.status) {
@@ -501,7 +501,7 @@ export function ListMessage({ list }: { list: UseListControlsResult }) {
 }
 ```
 
-[LoadingState](/docs/components/loading-state) and [EmptyState](/docs/components/empty-state) fit the `loading` and `empty` cases.
+[LoadingState](/docs/composites/loading-state) and [EmptyState](/docs/composites/empty-state) fit the `loading` and `empty` cases.
 
 ### Pass the page's data in later
 
@@ -514,7 +514,7 @@ const controls = list.resolve({
 });
 ```
 
-[DataTable](/docs/components/data-table) calls `resolve` for you, with its `rows`, `totalRows` and `loading`, so a list you pass it needs no counts of its own.
+[DataTable](/docs/composites/data-table) calls `resolve` for you, with its `rows`, `totalRows` and `loading`, so a list you pass it needs no counts of its own.
 
 ### Keep the state in the URL
 
@@ -526,7 +526,7 @@ A source works with any router that reads and writes search params. This one rea
 import type {
   PagedListParams,
   PagedListSource,
-} from "@/ui/components/list-controls-shared";
+} from "@/ui/composites/list-controls-shared";
 
 const FILTER_KEYS = ["market"] as const;
 const LIST_KEYS = ["q", "sort", "order", "limit", "page", ...FILTER_KEYS];
@@ -596,7 +596,7 @@ Pass it your router's search params and setter. With React Router, for example, 
 
 ```tsx
 import { useSearchParams } from "react-router";
-import { useListControls } from "@/ui/components/list-controls-shared";
+import { useListControls } from "@/ui/composites/list-controls-shared";
 import { usePatternsInUrl } from "./use-patterns-in-url";
 
 export function PatternsPage() {
@@ -628,11 +628,11 @@ A cursor source is the same shape with `CursorListSource`, whose actions add `go
 
 ### Connect it to DataTable
 
-`list` on [DataTable](/docs/components/data-table) takes the hook's result and draws a toolbar with the search box and one menu for the filters and sort. It adds a chip for each applied filter, and the page controls under the table. The table's sort and paging run through the same state. Fetch the rows for `list.params`, and pass their total as DataTable's `totalRows`. Here `queryPatterns` stands in for your fetch:
+`list` on [DataTable](/docs/composites/data-table) takes the hook's result and draws a toolbar with the search box and one menu for the filters and sort. It adds a chip for each applied filter, and the page controls under the table. The table's sort and paging run through the same state. Fetch the rows for `list.params`, and pass their total as DataTable's `totalRows`. Here `queryPatterns` stands in for your fetch:
 
 ```tsx preview
-import { DataTable } from "@/ui/components/data-table";
-import { useListControls } from "@/ui/components/list-controls-shared";
+import { DataTable } from "@/ui/composites/data-table";
+import { useListControls } from "@/ui/composites/list-controls-shared";
 import { columns, queryPatterns } from "./patterns";
 
 const MARKETS = [
@@ -671,7 +671,7 @@ export default function PatternsTable() {
 }
 ```
 
-DataTable takes a paged list only. [DataTable's page](/docs/components/data-table#build-your-own-toolbar) shows how to build its toolbar from your own choice of parts.
+DataTable takes a paged list only. [DataTable's page](/docs/composites/data-table#build-your-own-toolbar) shows how to build its toolbar from your own choice of parts.
 
 ## API reference
 
@@ -685,16 +685,16 @@ The reference lists the hook, `getFilterValues` and every type the config, a sou
 ## Related
 
 <Cards>
-  <Card title="DataTable" href="/docs/components/data-table">
+  <Card title="DataTable" href="/docs/composites/data-table">
     A table that draws its toolbar, chips and pager from the result.
   </Card>
-  <Card title="ListFilterMenu" href="/docs/components/list-filter-menu">
+  <Card title="ListFilterMenu" href="/docs/composites/list-filter-menu">
     Every filter and the sort in one panel, fed by the hook's filters and sort.
   </Card>
-  <Card title="Pagination" href="/docs/components/pagination">
+  <Card title="Pagination" href="/docs/composites/pagination">
     Page controls for a list you lay out yourself.
   </Card>
-  <Card title="SearchInput" href="/docs/components/search-input">
+  <Card title="SearchInput" href="/docs/composites/search-input">
     A search field with a clear button, for the hook's search box.
   </Card>
 </Cards>

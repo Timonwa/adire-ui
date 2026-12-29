@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from "react";
 import { Link2 } from "lucide-react";
-import { SegmentedControl } from "@/ui/components/segmented-control";
+import { SegmentedControl } from "@/ui/composites/segmented-control";
 import type { Release, ReleasePackage } from "@/lib/types";
 import { Link } from "@/ui/base/link";
 

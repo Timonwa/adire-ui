@@ -501,7 +501,7 @@ function planProjectEdits(
     ) as Record<string, unknown>;
     const wanted: Record<string, string> = {
       "./base/*": `./${toPosix(join(config.ui.dir, "base"))}/*.tsx`,
-      "./components/*": `./${toPosix(join(config.ui.dir, "components"))}/*.tsx`,
+      "./composites/*": `./${toPosix(join(config.ui.dir, "composites"))}/*.tsx`,
       "./lib/*": `./${config.lib.dir}/*.ts`,
     };
     const missing = Object.entries(wanted).filter(([key]) => !(key in exports));

@@ -2,7 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/ui/base/link";
-import { Tabs } from "@/ui/components/tabs";
+import { Tabs } from "@/ui/composites/tabs";
 import { DialogDemoPanel } from "./components-section/DialogDemoPanel";
 import { OrdersTableDemoPanel } from "./components-section/OrdersTableDemoPanel";
 import { PhoneFieldDemoPanel } from "./components-section/PhoneFieldDemoPanel";

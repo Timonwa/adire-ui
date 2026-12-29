@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
-import { Accordion } from "@/ui/components/accordion";
-import { Dialog } from "@/ui/components/dialog";
-import { Popover } from "@/ui/components/popover";
+import { Accordion } from "@/ui/composites/accordion";
+import { Dialog } from "@/ui/composites/dialog";
+import { Popover } from "@/ui/composites/popover";
 import { Stage } from "../Stage";
 import { usePreviewFrame } from "../use-preview-frame";
 

@@ -1,5 +1,5 @@
 import { Children, isValidElement, type ReactNode } from "react";
-import { Tabs as AdireUiTabs } from "@/ui/components/tabs";
+import { Tabs as AdireUiTabs } from "@/ui/composites/tabs";
 
 export interface TabProps {
   /** Matches an entry in Tabs' `items`; without one, the tab takes the `items` entry at its place. */

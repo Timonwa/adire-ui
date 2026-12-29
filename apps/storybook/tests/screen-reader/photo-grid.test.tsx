@@ -2,7 +2,7 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/components/photo-grid.stories";
+import * as stories from "@/ui/composites/photo-grid.stories";
 import { cleanup, render } from "./render";
 
 const {

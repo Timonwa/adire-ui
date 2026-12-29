@@ -35,10 +35,10 @@ Pass how far along the work is as `value`, from 0 to 100, and what is progressin
 
 Use ProgressBar for a task that moves toward done, such as an upload, an import or the steps of a long job. These do nearby jobs:
 
-- **[UsageMeter](/docs/components/usage-meter)** shows how much of a quota is spent, a level in a range rather than a task moving to done.
+- **[UsageMeter](/docs/composites/usage-meter)** shows how much of a quota is spent, a level in a range rather than a task moving to done.
 - **[Spinner](/docs/base/spinner)** shows that something is loading, in a small space such as a button.
-- **[LoadingState](/docs/components/loading-state)** stands in for a whole region while its content loads.
-- **[Stepper](/docs/components/stepper)** shows which step of a process the reader is on, by name.
+- **[LoadingState](/docs/composites/loading-state)** stands in for a whole region while its content loads.
+- **[Stepper](/docs/composites/stepper)** shows which step of a process the reader is on, by name.
 
 ## Examples
 
@@ -195,7 +195,7 @@ ProgressBar handles these, on top of what [Accessibility](/docs/guides/accessibi
 Your part:
 
 - Write a `label` that names the task, such as "Uploading photos", not "Progress".
-- ProgressBar has no live region, so screen readers don't reliably announce its value as it changes. When the work finishes or fails, say so in text, such as a [Toast](/docs/components/toast).
+- ProgressBar has no live region, so screen readers don't reliably announce its value as it changes. When the work finishes or fails, say so in text, such as a [Toast](/docs/composites/toast).
 - With `showValue`, a screen reader reads the percentage twice: once as the bar's value and once as text.
 
 ProgressBar takes no keyboard input, so it has no keys of its own.
@@ -255,13 +255,13 @@ ProgressBar reads these tokens from your [theme](/docs/theming/themes). The colo
 ## Related
 
 <Cards>
-  <Card title="UsageMeter" href="/docs/components/usage-meter">
+  <Card title="UsageMeter" href="/docs/composites/usage-meter">
     How much of a quota is spent, as a bar with the numbers beside it.
   </Card>
   <Card title="Spinner" href="/docs/base/spinner">
     A spinning circle that shows something is loading.
   </Card>
-  <Card title="LoadingState" href="/docs/components/loading-state">
+  <Card title="LoadingState" href="/docs/composites/loading-state">
     Stands in for a region while its content loads, and announces the wait.
   </Card>
 </Cards>

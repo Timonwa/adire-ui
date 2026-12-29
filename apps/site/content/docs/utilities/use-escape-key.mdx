@@ -5,7 +5,7 @@ description: "Calls your function when Escape is pressed, for the innermost open
 
 ## Install
 
-`useEscapeKey` ships in the `overlay-shared` item. [Popover](/docs/components/popover), [Tooltip](/docs/components/tooltip) and [Menu](/docs/components/menu) install it for you. To add it on its own, run:
+`useEscapeKey` ships in the `overlay-shared` item. [Popover](/docs/composites/popover), [Tooltip](/docs/composites/tooltip) and [Menu](/docs/composites/menu) install it for you. To add it on its own, run:
 
 ```bash
 npx adire-ui add overlay-shared
@@ -13,10 +13,10 @@ npx adire-ui add overlay-shared
 
 ## Usage
 
-Import the hook from the `components` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import the hook from the `composites` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import { useEscapeKey } from "@/ui/components/overlay-shared";
+import { useEscapeKey } from "@/ui/composites/overlay-shared";
 ```
 
 Pass whether the layer is open and the function that closes it:
@@ -33,7 +33,7 @@ Use `useEscapeKey` for a layer that closes on Escape but not on a press elsewher
 
 - **[useDismiss](/docs/utilities/use-dismiss)** also closes a panel on a press or focus outside it. It calls `useEscapeKey` for you, so don't call both for one panel.
 - **[useModalDialog](/docs/utilities/use-modal-dialog)** runs a modal `<dialog>`, which closes on Escape by itself.
-- **[Tooltip](/docs/components/tooltip)** is a finished hint that closes on Escape through this hook.
+- **[Tooltip](/docs/composites/tooltip)** is a finished hint that closes on Escape through this hook.
 
 A `keydown` listener of your own can't stand in for it: two listeners on the document both run on one press, so it would close every open layer at once.
 
@@ -45,7 +45,7 @@ Pass the panel's `open` state as `enabled`. The listener is on the document, so 
 
 ```tsx preview
 import { useState } from "react";
-import { useEscapeKey } from "@/ui/components/overlay-shared";
+import { useEscapeKey } from "@/ui/composites/overlay-shared";
 
 export default function CloseOnEscape() {
   const [open, setOpen] = useState(false);
@@ -80,7 +80,7 @@ Give each layer its own `useEscapeKey`. With a panel open inside another, the fi
 ```tsx preview
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { useEscapeKey } from "@/ui/components/overlay-shared";
+import { useEscapeKey } from "@/ui/composites/overlay-shared";
 
 function Layer({ label, children }: { label: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -129,7 +129,7 @@ useEscapeKey(isTooltipShown, hideTooltip);
 `useEscapeKey` handles these:
 
 - Each Escape press closes only the innermost open layer, so the reader backs out one step at a time.
-- It calls `preventDefault()` on the press it handles, so a [Dialog](/docs/components/dialog) or other modal `<dialog>` around the layer stays open.
+- It calls `preventDefault()` on the press it handles, so a [Dialog](/docs/composites/dialog) or other modal `<dialog>` around the layer stays open.
 - It skips a press that cancels an input method editor (IME) composition, and a press that something inside the layer already handled with `preventDefault()`.
 - It listens on the document, so a tooltip shown on hover closes on Escape without the pointer moving, as WCAG 1.4.13 asks.
 
@@ -150,7 +150,7 @@ Your part:
   <Card title="useDismiss" href="/docs/utilities/use-dismiss">
     Close a panel on a press or focus outside it, as well as on Escape.
   </Card>
-  <Card title="Tooltip" href="/docs/components/tooltip">
+  <Card title="Tooltip" href="/docs/composites/tooltip">
     A hint beside a control that closes on Escape through this hook.
   </Card>
   <Card title="useModalDialog" href="/docs/utilities/use-modal-dialog">

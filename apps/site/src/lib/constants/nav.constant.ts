@@ -36,7 +36,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     title: "Library",
     links: [
       { title: "Base", href: "/docs/base" },
-      { title: "Components", href: ROUTES.docs.components },
+      { title: "Composites", href: ROUTES.docs.composites },
       { title: "Utilities", href: "/docs/utilities" },
       { title: "Styles", href: "/docs/theming/styles" },
       { title: "Themes", href: "/docs/theming/themes" },

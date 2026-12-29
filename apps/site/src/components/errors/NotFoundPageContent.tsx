@@ -2,7 +2,7 @@ import { getDocsNav } from "@/lib/server";
 import { ExternalLink } from "@/ui/base/external-link";
 import { Link } from "@/ui/base/link";
 import { GITHUB_URL, ROUTES } from "@/lib/config";
-import { SearchField } from "@/ui/components/docs";
+import { SearchField } from "@/ui/composites/docs";
 import { DocsLayout } from "@/ui/layouts/DocsLayout";
 import { SiteLayout } from "@/ui/layouts/SiteLayout";
 import { SiteProviders } from "@/ui/providers/SiteProviders";

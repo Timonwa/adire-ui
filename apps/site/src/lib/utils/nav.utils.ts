@@ -5,7 +5,7 @@ type DocsSection = "docs" | "components" | "cli" | "guides";
 
 /* The docs folders each section's sidebar holds; every folder not listed here is in Docs. */
 const SECTION_FOLDERS: Record<Exclude<DocsSection, "docs">, string[]> = {
-  components: ["base", "components", "utilities"],
+  components: ["base", "composites", "utilities"],
   cli: ["cli"],
   guides: ["guides"],
 };

@@ -4,8 +4,8 @@ import { useId, useState } from "react";
 import { Link2 } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import { Checkbox } from "@/ui/base/checkbox";
-import { Modal } from "@/ui/components/modal";
-import { SegmentedControl } from "@/ui/components/segmented-control";
+import { Modal } from "@/ui/composites/modal";
+import { SegmentedControl } from "@/ui/composites/segmented-control";
 import {
   PACKAGE_RUNNERS,
   isPackageManager,

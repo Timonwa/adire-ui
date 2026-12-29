@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Tabs } from "@/ui/components/tabs";
+import { Tabs } from "@/ui/composites/tabs";
 import { CodePanel, CodeSurface } from "@/ui/blocks/CodePanel";
-import { CopyButton } from "@/ui/components/docs";
+import { CopyButton } from "@/ui/composites/docs";
 import {
   PACKAGE_MANAGERS,
   PACKAGE_RUNNERS,

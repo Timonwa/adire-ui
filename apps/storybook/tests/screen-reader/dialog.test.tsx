@@ -3,8 +3,8 @@ import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
 import { userEvent as realKeys } from "vitest/browser";
-import { Dialog } from "@/ui/components/dialog";
-import * as stories from "@/ui/components/dialog.stories";
+import { Dialog } from "@/ui/composites/dialog";
+import * as stories from "@/ui/composites/dialog.stories";
 import { cleanup, render } from "./render";
 
 const { Default, RefReachesTheDialog } = composeStories(stories);

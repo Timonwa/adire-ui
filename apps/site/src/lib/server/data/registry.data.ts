@@ -50,7 +50,7 @@ function toExportName(name: string): string {
 
 function getTier(path: string): Tier | null {
   if (path.startsWith("src/base/")) return "base";
-  if (path.startsWith("src/components/")) return "components";
+  if (path.startsWith("src/composites/")) return "composites";
   return null;
 }
 

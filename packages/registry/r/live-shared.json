@@ -5,7 +5,7 @@
   "description": "Renders a live region's text a moment after the region appears, so screen readers announce it. Installed with Alert, Toast, EmptyState, LoadingState and ErrorState; not meant to be used on its own.",
   "files": [
     {
-      "path": "src/components/live-shared.tsx",
+      "path": "src/composites/live-shared.tsx",
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport type { ReactNode } from \"react\";\n\n/**\n * Renders a live region's text one commit after the region mounts, because screen readers\n * often skip a region that arrives with its text already in it. Alert, Toast and the state\n * panels render their words through it; it isn't meant to be used on its own.\n */\nexport function LiveText({ children }: { children: ReactNode }) {\n  const [isMounted, setIsMounted] = useState(false);\n  useEffect(() => setIsMounted(true), []);\n  return isMounted ? children : null;\n}\n"
     }

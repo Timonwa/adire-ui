@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Card as AdireUiCard } from "@/ui/components/card";
+import { Card as AdireUiCard } from "@/ui/composites/card";
 
 export interface CardsProps {
   children?: ReactNode;

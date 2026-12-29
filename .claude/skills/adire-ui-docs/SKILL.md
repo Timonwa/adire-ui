@@ -38,10 +38,10 @@ Adire UI's docs follow the Google developer documentation style guide. This skil
 
 Use one term per concept, defined once and then used exactly. A synonym reads as a second concept. These are Adire UI's:
 
-- **Tiers:** base, components, blocks and templates, each built from the one before it. Name a tier by its bare name: "base", never "base components", and later "blocks" and "templates", never "block components". Everything Adire UI ships is a component: "a component in base", "the components tier". Say "item" only for a registry entry.
+- **Tiers:** base, composites, blocks and templates, each built from the one before it. Name a tier by its bare name: "base", "composites", and later "blocks" and "templates", never "base components" or "composite components". Everything Adire UI ships is a component: "a component in base", "a composite". Say "item" only for a registry entry.
   - **Base:** renders one element, such as a button or an input, in `packages/registry/src/base/`.
-  - **Component:** built from base, such as a dialog or a data table, in `packages/registry/src/components/`.
-  - **Block:** a page section built from components.
+  - **Composite:** built from base, such as a dialog or a data table, in `packages/registry/src/composites/`.
+  - **Block:** a page section built from composites.
   - **Template:** a whole page built from blocks.
 - **Item:** an entry in the registry, which `npx adire-ui add` installs.
 - **Style:** corners, spacing, type sizes, depth and motion, one file in `packages/registry/styles/`. List them in the order AGENTS.md, Naming gives.

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
-import { Dialog } from "@/ui/components/dialog";
+import { Dialog } from "@/ui/composites/dialog";
 import { Stage } from "../Stage";
 import { usePreviewFrame, useReportToPage } from "../use-preview-frame";
 import { DIALOG_ORDER } from "./landing-demo.data";

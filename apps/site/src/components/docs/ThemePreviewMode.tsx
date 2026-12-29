@@ -2,7 +2,7 @@
 
 import { createContext, use, useState, type ReactNode } from "react";
 import { useThemeMode } from "@/ui/base/theme-mode-provider";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 import { PreviewStage } from "@/ui/blocks/PreviewStage";
 import type { PreviewMode } from "@/lib/constants";
 import { getThemePreviewUrl } from "@/lib/utils";
