@@ -70,7 +70,7 @@ export function DataTableToolbar({
     children !== undefined ||
     Boolean(list.search) ||
     list.filters.length > 0 ||
-    list.sort.options.length > 0;
+    list.sort !== undefined;
   if (!title && !hasDefaults) return null;
   const Title = `h${headingLevel}` as const;
 
@@ -126,11 +126,11 @@ export function DataTableSearch({ list, className }: DataTablePartProps) {
 /** Every filter and the sort in one panel behind an icon button. Nothing when the list has neither. */
 export function DataTableFilterMenu({ list }: DataTablePartProps) {
   const { filters, sort } = list;
-  if (filters.length === 0 && sort.options.length === 0) return null;
+  if (filters.length === 0 && !sort) return null;
   return (
     <ListFilterMenu
       filters={filters}
-      sort={sort.options.length > 0 ? toMenuSort(sort) : undefined}
+      sort={sort}
       dirty={list.isDirty}
       onClear={list.reset}
       busy={list.isPending}
@@ -168,24 +168,17 @@ export function DataTableSortMenu({
   list,
   label = "Sort",
 }: DataTablePartProps & { label?: string }) {
-  if (list.sort.options.length === 0) return null;
+  if (!list.sort) return null;
   return (
     <ListFilterMenu
       triggerVariant="text"
       label={label}
       filters={[]}
-      sort={toMenuSort(list.sort)}
+      sort={list.sort}
       busy={list.isPending}
     />
   );
 }
-
-const toMenuSort = (sort: DataTableListControls["sort"]) => ({
-  options: sort.options,
-  sortBy: sort.sortBy,
-  sortOrder: sort.sortOrder,
-  onValueChange: sort.onValueChange,
-});
 
 export interface DataTableChipsProps {
   list: DataTableListControls;

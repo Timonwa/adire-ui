@@ -11,6 +11,9 @@ import { Fieldset } from "@/ui/composites/fieldset";
 import { Popover } from "@/ui/composites/popover";
 import { SegmentedControl } from "@/ui/composites/segmented-control";
 import { Tooltip } from "@/ui/composites/tooltip";
+import type { SelectOption, Sort } from "@/lib/utils/scales";
+
+export type { SelectOption, Sort };
 
 /* Lucide `sliders-horizontal` — the control that narrows a list. */
 const FILTER_ICON = (
@@ -35,17 +38,6 @@ const FILTER_ICON = (
   </svg>
 );
 
-/** Which way the list is sorted: `asc` for ascending, `desc` for descending. */
-export type ListFilterSortOrder = "asc" | "desc";
-
-/** One choice in a filter or in the sort's field list. */
-export interface ListFilterOption {
-  /** The value your code filters or sorts by. */
-  value: string;
-  /** The text the reader sees. */
-  label: string;
-}
-
 /** A filter that takes one value at a time, shown as a Select. */
 export interface ListFilterSingleGroup {
   /** A stable key for the filter, used as its React key. */
@@ -55,7 +47,7 @@ export interface ListFilterSingleGroup {
   /** Leave it out, or pass `false`, for a filter that takes one value. */
   multiple?: false;
   /** Every value the list can be narrowed to, including the one that means "all", such as "Any status". */
-  options: readonly ListFilterOption[];
+  options: readonly SelectOption[];
   /** The selected value. */
   value: string;
   /** Called with the newly selected value. */
@@ -71,7 +63,7 @@ export interface ListFilterMultiGroup {
   /** Marks the filter as taking several values. */
   multiple: true;
   /** The values the list can be narrowed to, one checkbox each. */
-  options: readonly ListFilterOption[];
+  options: readonly SelectOption[];
   /** The checked values. */
   values: readonly string[];
   /** Called with the new list of checked values. */
@@ -84,13 +76,11 @@ export type ListFilterGroup = ListFilterSingleGroup | ListFilterMultiGroup;
 /** The sort controls: the fields to sort by, and the order. */
 export interface ListFilterSort {
   /** The fields the list can be sorted by. With one, the panel shows only the order. */
-  options: readonly ListFilterOption[];
-  /** The field the list is sorted by. */
-  sortBy: string;
-  /** The sort order. */
-  sortOrder: ListFilterSortOrder;
-  /** Called with the field and order whenever either changes. */
-  onValueChange: (sortBy: string, sortOrder: ListFilterSortOrder) => void;
+  options: readonly SelectOption[];
+  /** The field the list is sorted by and its direction, or `undefined` for the list's own order. */
+  value: Sort | undefined;
+  /** Called with the new sort whenever the field or the direction changes. */
+  onValueChange: (value: Sort) => void;
 }
 
 /** The values of `triggerVariant`: `icon` for a filter icon with a tooltip, or `text` for a button showing `label`. */
@@ -287,9 +277,12 @@ export function ListFilterMenu({
                     label={labels.sortBy}
                     size="sm"
                     options={[...sort.options]}
-                    value={sort.sortBy}
+                    value={sort.value?.columnId ?? ""}
                     onValueChange={(value) =>
-                      sort.onValueChange(value, sort.sortOrder)
+                      sort.onValueChange({
+                        columnId: value,
+                        direction: sort.value?.direction ?? "asc",
+                      })
                     }
                   />
                 )}
@@ -302,12 +295,13 @@ export function ListFilterMenu({
                     { value: "asc", label: labels.ascending },
                     { value: "desc", label: labels.descending },
                   ]}
-                  value={sort.sortOrder}
+                  value={sort.value?.direction ?? "asc"}
                   onValueChange={(value) =>
-                    sort.onValueChange(
-                      sort.sortBy,
-                      value === "desc" ? "desc" : "asc",
-                    )
+                    sort.onValueChange({
+                      columnId:
+                        sort.value?.columnId ?? sort.options[0]?.value ?? "",
+                      direction: value === "desc" ? "desc" : "asc",
+                    })
                   }
                 />
               </>

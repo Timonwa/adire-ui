@@ -949,6 +949,7 @@
         "@adire-ui/fieldset",
         "@adire-ui/icon-button",
         "@adire-ui/popover",
+        "@adire-ui/scales",
         "@adire-ui/segmented-control",
         "@adire-ui/select",
         "@adire-ui/tooltip"
@@ -1231,7 +1232,11 @@
       "type": "registry:ui",
       "title": "List controls (shared)",
       "description": "The state a list's toolbar, chips, header and pager read from: search, single and multi-choice filters with removable chips, sort, paged or cursor pagination, the range line and a status for the empty states. Keeps its own state, or reads the app's (from the URL through its router, for example). Installed with DataTable, or on its own for a list you build yourself.",
-      "registryDependencies": ["@adire-ui/number"],
+      "registryDependencies": [
+        "@adire-ui/dom",
+        "@adire-ui/number",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/composites/list-controls.tsx",
@@ -2189,7 +2194,10 @@
       "type": "registry:item",
       "title": "List filter menu — Storybook story",
       "description": "Optional: the ListFilterMenu story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": ["@adire-ui/list-filter-menu"],
+      "registryDependencies": [
+        "@adire-ui/list-filter-menu",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/composites/list-filter-menu.stories.tsx",

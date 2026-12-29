@@ -6,6 +6,7 @@ import {
   ListFilterMenu,
   type ListFilterGroup,
 } from "@/ui/composites/list-filter-menu";
+import type { SortDirection } from "@/lib/utils/scales";
 
 const STATUSES = [
   { value: "", label: "Any status" },
@@ -50,8 +51,7 @@ const meta = {
     filters: FILTERS,
     sort: {
       options: SORTS,
-      sortBy: "name",
-      sortOrder: "asc",
+      value: { columnId: "name", direction: "asc" },
       onValueChange: fn(),
     },
     dirty: false,
@@ -208,15 +208,14 @@ export const Clearing: Story = {
 export const Busy: Story = {
   args: { busy: true, dirty: true },
   render: function Render(args) {
-    const [order, setOrder] = useState<"asc" | "desc">("asc");
+    const [order, setOrder] = useState<SortDirection>("asc");
     return (
       <ListFilterMenu
         {...args}
         sort={{
           options: SORTS,
-          sortBy: "name",
-          sortOrder: order,
-          onValueChange: (_, next) => setOrder(next),
+          value: { columnId: "name", direction: order },
+          onValueChange: (next) => setOrder(next.direction),
         }}
       />
     );

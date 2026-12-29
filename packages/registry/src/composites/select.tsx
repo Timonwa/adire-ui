@@ -30,6 +30,8 @@ import {
   type Size,
   FIELD_HELPER_CLASSES,
   FIELD_LABEL_CLASSES,
+  type SelectOption,
+  type SelectOptionGroup,
 } from "@/lib/utils/scales";
 import { Spinner } from "@/ui/base/spinner";
 
@@ -69,27 +71,7 @@ const SIZES: Record<SelectSize, { field: string; option: string }> = {
   },
 };
 
-/** One option in a Select's list. */
-export interface SelectOption {
-  /** The value `onValueChange` reports and a form submits. Unique within the list. */
-  value: string;
-  /** What the option shows, in the list and in the field once chosen. Typing a letter matches its text. */
-  label: ReactNode;
-  /** A second line under the label, saying what choosing this option means. */
-  description?: ReactNode;
-  /** Keeps the option in the list but stops it being chosen; the keyboard steps over it. */
-  disabled?: boolean;
-  /** An icon before the label in the list. Size it in `em` so it follows the text, and give it `aria-hidden`. */
-  icon?: ReactNode;
-}
-
-/** Options under a heading, as `optgroup` groups them in a native select. */
-export interface SelectOptionGroup {
-  /** The group's heading, which also names the group for screen readers. */
-  label: ReactNode;
-  /** The options under the heading. */
-  options: SelectOption[];
-}
+export type { SelectOption, SelectOptionGroup };
 
 /** The props Select takes besides its name, plus every `<button>` attribute except `value`, `defaultValue`, `onChange` and `children`. */
 export interface SelectBaseProps extends Omit<

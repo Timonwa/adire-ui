@@ -26,6 +26,8 @@
  * type error.
  */
 
+import type { ReactNode } from "react";
+
 /** The size ladder, smallest first: the words a component's `size` prop takes. */
 export const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
 /** A step on the size ladder, from `xs` to `3xl`. */
@@ -300,6 +302,41 @@ export const ELEVATION_CLASSES: Record<Elevation, string> = {
   "3": "shadow-3",
   "4": "shadow-4",
 };
+
+/** Which way a list is sorted: `asc` for ascending, `desc` for descending. */
+export const SORT_DIRECTIONS = ["asc", "desc"] as const;
+/** A value of a sort's `direction`: `asc` or `desc`. */
+export type SortDirection = (typeof SORT_DIRECTIONS)[number];
+
+/** A sort: the column or field the list is sorted by, and its direction. DataTable, ListFilterMenu and `useListControls` take and report this shape. */
+export interface Sort {
+  /** The column's id, or the sort option's `value` the list is sorted by. */
+  columnId: string;
+  /** Which way the list is sorted. */
+  direction: SortDirection;
+}
+
+/** One choice in a list of options: in Select, a filter or a sort menu. */
+export interface SelectOption {
+  /** The value `onValueChange` reports and a form submits. Unique within the list. */
+  value: string;
+  /** What the option shows, in the list and in the field once chosen. Typing a letter matches its text. */
+  label: ReactNode;
+  /** A second line under the label, saying what choosing this option means. */
+  description?: ReactNode;
+  /** Keeps the option in the list but stops it being chosen; the keyboard steps over it. */
+  disabled?: boolean;
+  /** An icon before the label in the list. Size it in `em` so it follows the text, and give it `aria-hidden`. */
+  icon?: ReactNode;
+}
+
+/** Options under a heading, as `optgroup` groups them in a native select. */
+export interface SelectOptionGroup {
+  /** The group's heading, which also names the group for screen readers. */
+  label: ReactNode;
+  /** The options under the heading. */
+  options: SelectOption[];
+}
 
 /** How assertively a screen reader interrupts when something appears, quietest first. */
 export const LIVE_LEVELS = ["off", "polite", "assertive"] as const;

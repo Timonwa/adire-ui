@@ -22,7 +22,7 @@ The shared hooks and constants these rules name, with their files, are listed in
 - **Use the platform's widget when one exists.** `AlertDialog`, `Modal` and `Drawer` are a `<dialog>` opened with `showModal()`. `Accordion` is `<details>` and `<summary>`, with `name` for one panel open at a time. Popovers, menus, the select list and tooltips use the Popover API (`popover="manual"`).
 - **Add `role="list"` to a `<ul>` or `<ol>` styled `list-none`.** Safari drops list semantics from an unstyled list outside a `<nav>` (`list.tsx`, `avatar-group.tsx`).
 - **Add an ARIA `role` only when no element fits**, such as tabs, a menu or a select-only combobox. Then follow its WAI-ARIA Authoring Practices pattern in full: every role, state, property and key. A role without its keyboard support is worse than no role.
-- **Let the app choose heading levels.** A component that renders a heading takes the level as a prop with a named type, because only the app knows the page outline. Examples are `headingLevel` on `Card`, `Accordion` and `Alert` (`CardHeadingLevel = 2 | 3 | 4 | 5 | 6`) and `titleAs` on `DataTable`. Size the heading with classes, never by its level.
+- **Let the app choose heading levels.** A component that renders a heading takes the level as a prop with a named type, because only the app knows the page outline. Examples are `headingLevel` on `Card`, `Accordion`, `Alert` and `DataTable` (`CardHeadingLevel = 2 | 3 | 4 | 5 | 6`). Size the heading with classes, never by its level.
 
 ## Name every control
 

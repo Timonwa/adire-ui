@@ -14,6 +14,9 @@ import {
   RADIUS_CLASSES,
   type Radius,
   type Size,
+  type Sort,
+  type SortDirection,
+  SORT_DIRECTIONS,
   TEXT_DENSE_CLASSES,
 } from "@/lib/utils/scales";
 import { Checkbox } from "@/ui/base/checkbox";
@@ -87,16 +90,11 @@ export type DataTableRadius = Exclude<Radius, "full">;
  * setting, so it stays separated from the first row.
  */
 export type DataTableBorders = "none" | "rows" | "all";
-/** Which way a column is sorted: `asc` for ascending, `desc` for descending. */
-export type SortDirection = "asc" | "desc";
+export { SORT_DIRECTIONS };
+export type { SortDirection };
 
 /** The sorted column and its direction, as `sort` takes it and `onSortChange` reports it. */
-export interface DataTableSort {
-  /** The `id` of the sorted column. */
-  columnId: string;
-  /** Ascending or descending. */
-  direction: SortDirection;
-}
+export type DataTableSort = Sort;
 
 /** One column of a DataTable: its header, how to draw each cell, and its options. */
 export interface DataColumn<Row> {
@@ -402,18 +400,14 @@ export function DataTable<Row>({
   const sizes = SIZES[size];
   /* With a list, its state drives sort and paging; the props remain for a table used
 	   without one. */
-  const controls = list?.resolve({
+  const controls = list?.withData({
     pageRowCount: rows.length,
     totalCount,
     hasNextPage: hasNextPageProp,
     isLoading: loading,
   });
   const listSort = controls?.sort;
-  const sort: DataTableSort | undefined = listSort
-    ? listSort.sortBy
-      ? { columnId: listSort.sortBy, direction: listSort.sortOrder }
-      : undefined
-    : sortProp;
+  const sort: DataTableSort | undefined = listSort ? listSort.value : sortProp;
   const onSortChange = listSort
     ? (next: DataTableSort | undefined) => {
         /* Cleared on the third click: the list's own toggle knows its default order. */
@@ -421,7 +415,7 @@ export function DataTable<Row>({
           if (sort) listSort.getColumnSort(sort.columnId).toggle();
           return;
         }
-        listSort.onValueChange(next.columnId, next.direction);
+        listSort.onValueChange(next);
       }
     : onSortChangeProp;
   const listPaging = controls?.pagination;

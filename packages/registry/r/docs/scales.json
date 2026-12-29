@@ -123,6 +123,14 @@
       "3",
       "4"
     ],
+    "SORT_DIRECTIONS": [
+      "asc",
+      "desc"
+    ],
+    "SortDirection": [
+      "asc",
+      "desc"
+    ],
     "LIVE_LEVELS": [
       "off",
       "polite",

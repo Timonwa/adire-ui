@@ -209,15 +209,41 @@ describe("useListControls — filters and chips", () => {
 describe("useListControls — sort", () => {
   it("cycles a column unsorted → ascending → descending → back to the default", () => {
     const hook = renderHook(() => useListControls(CONFIG));
-    const column = () => hook.result.sort.getColumnSort("installs");
-    expect(column().ariaSort).toBeUndefined();
-    act(() => column().toggle());
-    expect(column().ariaSort).toBe("ascending");
-    act(() => column().toggle());
-    expect(column().ariaSort).toBe("descending");
-    act(() => column().toggle());
-    expect(column().sortOrder).toBeNull();
-    expect(hook.result.sort.sortBy).toBe("name");
+    const column = () => hook.result.sort?.getColumnSort("installs");
+    expect(column()?.ariaSort).toBeUndefined();
+    act(() => column()?.toggle());
+    expect(column()?.ariaSort).toBe("ascending");
+    act(() => column()?.toggle());
+    expect(column()?.ariaSort).toBe("descending");
+    act(() => column()?.toggle());
+    expect(column()?.direction).toBeNull();
+    expect(hook.result.sort?.value).toEqual({
+      columnId: "name",
+      direction: "asc",
+    });
+  });
+
+  it("takes and reports one sort value", () => {
+    const hook = renderHook(() => useListControls(CONFIG));
+    act(() =>
+      hook.result.sort?.onValueChange({
+        columnId: "installs",
+        direction: "desc",
+      }),
+    );
+    expect(hook.result.sort?.value).toEqual({
+      columnId: "installs",
+      direction: "desc",
+    });
+    expect(hook.result.params.sortBy).toBe("installs");
+    expect(hook.result.params.sortOrder).toBe("desc");
+  });
+
+  it("has no sort for a list with no sort options", () => {
+    const hook = renderHook(() =>
+      useListControls({ ...CONFIG, sortOptions: undefined }),
+    );
+    expect(hook.result.sort).toBeUndefined();
   });
 });
 
@@ -243,11 +269,11 @@ describe("useListControls — status", () => {
     expect(filtered.result.status).toBe("no-matches");
   });
 
-  it("takes the page's data late through resolve", () => {
+  it("takes the page's data late through withData", () => {
     const hook = renderHook(() =>
       useListControls({ ...CONFIG, totalCount: undefined }),
     );
-    const resolved = hook.result.resolve({ pageRowCount: 0, totalCount: 0 });
+    const resolved = hook.result.withData({ pageRowCount: 0, totalCount: 0 });
     expect(resolved.status).toBe("empty");
     expect(resolved.range).toBeNull();
   });

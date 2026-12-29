@@ -5,10 +5,7 @@ description: "Holds a list's filters and sort in one panel behind a single butto
 
 ```tsx preview
 import { useState } from "react";
-import {
-  ListFilterMenu,
-  type ListFilterSortOrder,
-} from "@/ui/composites/list-filter-menu";
+import { ListFilterMenu, type Sort } from "@/ui/composites/list-filter-menu";
 
 const MARKETS = [
   { value: "", label: "Any market" },
@@ -24,8 +21,10 @@ const SORT_FIELDS = [
 
 export default function FilterPatterns() {
   const [market, setMarket] = useState("");
-  const [sortBy, setSortBy] = useState("name");
-  const [sortOrder, setSortOrder] = useState<ListFilterSortOrder>("asc");
+  const [sort, setSort] = useState<Sort>({
+    columnId: "name",
+    direction: "asc",
+  });
 
   return (
     <ListFilterMenu
@@ -40,12 +39,8 @@ export default function FilterPatterns() {
       ]}
       sort={{
         options: SORT_FIELDS,
-        sortBy,
-        sortOrder,
-        onValueChange: (field, order) => {
-          setSortBy(field);
-          setSortOrder(order);
-        },
+        value: sort,
+        onValueChange: setSort,
       }}
       dirty={market !== ""}
       onClear={() => setMarket("")}
@@ -66,7 +61,7 @@ Import ListFilterMenu from your `ui` folder, the one [adire-ui.json](/docs/cli/a
 import { ListFilterMenu } from "@/ui/composites/list-filter-menu";
 ```
 
-Describe each filter with a `key`, a `label`, its `options`, the selected `value` and `onValueChange`, and pass them as `filters`. `sort` takes the fields to sort by, the current field and order, and one `onValueChange` for both. `dirty` says whether anything is applied, and `onClear` clears it:
+Describe each filter with a `key`, a `label`, its `options`, the selected `value` and `onValueChange`, and pass them as `filters`. `sort` takes the fields to sort by as `options`, the current sort as `value`, a `{ columnId, direction }` object, and an `onValueChange` that gets the new one. `dirty` says whether anything is applied, and `onClear` clears it:
 
 ```tsx
 <ListFilterMenu
@@ -81,12 +76,8 @@ Describe each filter with a `key`, a `label`, its `options`, the selected `value
   ]}
   sort={{
     options: sortFields,
-    sortBy,
-    sortOrder,
-    onValueChange: (field, order) => {
-      setSortBy(field);
-      setSortOrder(order);
-    },
+    value: sort,
+    onValueChange: setSort,
   }}
   dirty={market !== ""}
   onClear={() => setMarket("")}
@@ -200,10 +191,7 @@ Pass an empty `filters` array and a `sort` for a menu that only orders the list.
 
 ```tsx preview
 import { useState } from "react";
-import {
-  ListFilterMenu,
-  type ListFilterSortOrder,
-} from "@/ui/composites/list-filter-menu";
+import { ListFilterMenu, type Sort } from "@/ui/composites/list-filter-menu";
 
 const SORT_FIELDS = [
   { value: "name", label: "Name" },
@@ -212,8 +200,10 @@ const SORT_FIELDS = [
 ];
 
 export default function SortOnly() {
-  const [sortBy, setSortBy] = useState("listed");
-  const [sortOrder, setSortOrder] = useState<ListFilterSortOrder>("desc");
+  const [sort, setSort] = useState<Sort>({
+    columnId: "listed",
+    direction: "desc",
+  });
 
   return (
     <ListFilterMenu
@@ -222,12 +212,8 @@ export default function SortOnly() {
       filters={[]}
       sort={{
         options: SORT_FIELDS,
-        sortBy,
-        sortOrder,
-        onValueChange: (field, order) => {
-          setSortBy(field);
-          setSortOrder(order);
-        },
+        value: sort,
+        onValueChange: setSort,
       }}
     />
   );
@@ -336,10 +322,7 @@ export default function FiltersApplied() {
 
 ```tsx preview
 import { useState } from "react";
-import {
-  ListFilterMenu,
-  type ListFilterSortOrder,
-} from "@/ui/composites/list-filter-menu";
+import { ListFilterMenu, type Sort } from "@/ui/composites/list-filter-menu";
 
 const MARKETS = [
   { value: "", label: "Tous les marchés" },
@@ -354,8 +337,10 @@ const SORT_FIELDS = [
 
 export default function Translated() {
   const [market, setMarket] = useState("lagos");
-  const [sortBy, setSortBy] = useState("name");
-  const [sortOrder, setSortOrder] = useState<ListFilterSortOrder>("asc");
+  const [sort, setSort] = useState<Sort>({
+    columnId: "name",
+    direction: "asc",
+  });
 
   return (
     <div lang="fr">
@@ -371,12 +356,8 @@ export default function Translated() {
         ]}
         sort={{
           options: SORT_FIELDS,
-          sortBy,
-          sortOrder,
-          onValueChange: (field, order) => {
-            setSortBy(field);
-            setSortOrder(order);
-          },
+          value: sort,
+          onValueChange: setSort,
         }}
         dirty={market !== ""}
         onClear={() => setMarket("")}

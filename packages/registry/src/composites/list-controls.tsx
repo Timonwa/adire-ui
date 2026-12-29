@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useEffectEvent, useState } from "react";
+import { getNodeText } from "@/lib/utils/dom";
 import { clampNumber } from "@/lib/utils/number";
+import type { SelectOption, Sort, SortDirection } from "@/lib/utils/scales";
 
-/** Which way a list is sorted: `asc` for ascending, `desc` for descending. */
-export type ListSortOrder = "asc" | "desc";
 /** How a list pages: `paged` jumps to a page by number, `cursor` moves from a cursor the API returned. */
 export type ListPagingKind = "paged" | "cursor";
 /** Which way a cursor list last moved: `forward` to the next page, `back` to the previous one, `last` to the end. */
@@ -35,7 +35,7 @@ export type PagedListParams<TFilterKey extends string = string> = {
   /** The sort option's `value`, or `""` for the API's own order. */
   sortBy: string;
   /** The sort's direction. */
-  sortOrder: ListSortOrder;
+  sortOrder: SortDirection;
   /** The search text, or `""` for no search. */
   search: string;
   /** The filters set, by key. A multi-choice filter's values are joined with `,`; read them with `getFilterValues`. */
@@ -49,7 +49,7 @@ export type CursorListParams<TFilterKey extends string = string> = {
   /** The sort option's `value`, or `""` for the API's own order. */
   sortBy: string;
   /** The sort's direction. */
-  sortOrder: ListSortOrder;
+  sortOrder: SortDirection;
   /** The search text, or `""` for no search. */
   search: string;
   /** The cursor the page starts from; `""` on the first page. */
@@ -75,7 +75,7 @@ export type ListCommonActions<TFilterKey extends string = string> = {
   /** Sets how many rows a page holds. */
   setPageSize(pageSize: number): void;
   /** Sets the sort option and its direction. */
-  setSort(sortBy: string, sortOrder: ListSortOrder): void;
+  setSort(sortBy: string, sortOrder: SortDirection): void;
   /** Live search, as the user types. */
   setSearch(value: string): void;
   /** Submitted search, on Enter or a button. */
@@ -161,16 +161,6 @@ export type CursorListSource<TFilterKey extends string = string> = {
 export type ListSource<TFilterKey extends string = string> =
   PagedListSource<TFilterKey> | CursorListSource<TFilterKey>;
 
-/** One choice in a filter or the sort menu. */
-export type ListControlsOption = {
-  /** What's stored in the params and sent to the API. */
-  value: string;
-  /** What the reader sees, in the control and on a chip. */
-  label: string;
-  /** How many rows have this value, where the API reports it. */
-  count?: number;
-};
-
 /** One filter the list offers. */
 export type ListControlsFilterConfig<TFilterKey extends string = string> = {
   /** The filter's key in `params.filters`. */
@@ -178,7 +168,7 @@ export type ListControlsFilterConfig<TFilterKey extends string = string> = {
   /** The filter's name, for its control and its chips. */
   label: string;
   /** The values the reader can choose from. */
-  options: readonly ListControlsOption[];
+  options: readonly SelectOption[];
   /** Several values at once, stored joined with `,`. */
   multiple?: boolean;
   /**
@@ -248,7 +238,7 @@ export type UseListControlsConfig<TFilterKey extends string = string> =
      */
     noFilterValue?: string;
     /** The choices for the sort menu. */
-    sortOptions?: readonly ListControlsOption[];
+    sortOptions?: readonly SelectOption[];
     /**
      * The sort the list starts with and returns to when a column's sort is cleared.
      * @default ""
@@ -258,7 +248,7 @@ export type UseListControlsConfig<TFilterKey extends string = string> =
      * The direction of `defaultSortBy`.
      * @default "asc"
      */
-    defaultSortOrder?: ListSortOrder;
+    defaultSortOrder?: SortDirection;
     /**
      * How many rows a page holds at the start.
      * @default 10
@@ -301,7 +291,7 @@ export type ListControlsSingleFilter<TFilterKey extends string = string> = {
   /** Always `false`, to tell it from a multi-choice filter. */
   multiple: false;
   /** The "everything" choice first, then the configured options. */
-  options: ListControlsOption[];
+  options: SelectOption[];
   /** The chosen value, or the no-filter value when it isn't set. */
   value: string;
   /** Sets the filter; the no-filter value clears it. */
@@ -317,7 +307,7 @@ export type ListControlsMultiFilter<TFilterKey extends string = string> = {
   /** Always `true`, to tell it from a single-choice filter. */
   multiple: true;
   /** The configured options, with no "everything" choice. */
-  options: ListControlsOption[];
+  options: SelectOption[];
   /** Empty means "all". */
   values: string[];
   /** Replaces the chosen values. */
@@ -346,8 +336,8 @@ export type ListControlsActiveFilter<TFilterKey extends string = string> = {
 
 /** One column header's sort state, from `sort.getColumnSort`. */
 export type ListControlsColumnSort = {
-  /** Null when the list is sorted by another column. */
-  sortOrder: ListSortOrder | null;
+  /** The column's direction, or `null` when the list is sorted by another column. */
+  direction: SortDirection | null;
   /** Undefined on unsorted columns, so only the sorted header carries `aria-sort`. */
   ariaSort: ListAriaSort | undefined;
   /** Unsorted, then ascending, then descending, then back to the list's default sort. */
@@ -357,13 +347,11 @@ export type ListControlsColumnSort = {
 /** What a sort menu or sortable headers need, under the result's `sort`. */
 export type ListControlsSort = {
   /** The configured sort choices. */
-  options: readonly ListControlsOption[];
-  /** The sort option in use, or `""` for none. */
-  sortBy: string;
-  /** The direction in use. */
-  sortOrder: ListSortOrder;
+  options: readonly SelectOption[];
+  /** The sort in use, or `undefined` for the API's own order. */
+  value: Sort | undefined;
   /** Sets the sort option and its direction. */
-  onValueChange: (sortBy: string, sortOrder: ListSortOrder) => void;
+  onValueChange: (value: Sort) => void;
   /** Returns one column header's sort state and its toggle, given the column's id as a sort value. */
   getColumnSort: (columnId: string) => ListControlsColumnSort;
 };
@@ -455,8 +443,8 @@ export type UseListControlsResult<
   filters: ListControlsFilter<TFilterKey>[];
   /** One entry per applied filter value, for removable chips. */
   activeFilters: ListControlsActiveFilter<TFilterKey>[];
-  /** The sort menu's and sortable headers' state. */
-  sort: ListControlsSort;
+  /** The sort menu's and sortable headers' state. Undefined unless `sortOptions` is configured. */
+  sort: ListControlsSort | undefined;
   /** The page controls' state, for the list's paging kind. */
   pagination: ListControlsPaginationFor<TKind>;
   /** Null when nothing is on screen. */
@@ -479,7 +467,9 @@ export type UseListControlsResult<
    * The same controls with `status`, `range` and the page count worked out from
    * this data, for a table handed the rows after the hook ran.
    */
-  resolve: (data: ListControlsData) => UseListControlsResult<TFilterKey, TKind>;
+  withData: (
+    data: ListControlsData,
+  ) => UseListControlsResult<TFilterKey, TKind>;
 };
 
 const DEFAULT_DEBOUNCE_MS = 300;
@@ -487,7 +477,7 @@ const DEFAULT_ALL_LABEL = "All";
 const DEFAULT_NO_FILTER_VALUE = "all";
 const DEFAULT_PAGE_SIZE = 10;
 const FILTER_VALUE_SEPARATOR = ",";
-const ARIA_SORT: Record<ListSortOrder, ListAriaSort> = {
+const ARIA_SORT: Record<SortDirection, ListAriaSort> = {
   asc: "ascending",
   desc: "descending",
 };
@@ -538,7 +528,7 @@ type LocalListState<TFilterKey extends string> = {
   search: string;
   filters: ListFilterValues<TFilterKey>;
   sortBy: string;
-  sortOrder: ListSortOrder;
+  sortOrder: SortDirection;
   pageSize: number;
   page: number;
   cursor: string;
@@ -688,7 +678,7 @@ function useLocalListSource<TFilterKey extends string>(
 /* What the result is built from; the page-dependent parts are worked out per data. */
 type ListResultBase<TFilterKey extends string> = Omit<
   UseListControlsResult<TFilterKey>,
-  "pagination" | "range" | "status" | "resolve"
+  "pagination" | "range" | "status" | "withData"
 > & {
   list: ListSource<TFilterKey>;
   cursors: ListControlsCursors | undefined;
@@ -794,7 +784,7 @@ function buildListResult<TFilterKey extends string>(
     pagination,
     range,
     status,
-    resolve: (nextData) => buildListResult(base, { ...data, ...nextData }),
+    withData: (nextData) => buildListResult(base, { ...data, ...nextData }),
   };
 }
 
@@ -892,7 +882,9 @@ export function useListControls<TFilterKey extends string = string>(
   const activeFilters: ListControlsActiveFilter<TFilterKey>[] = [];
   for (const filter of filterConfigs) {
     const getValueLabel = (value: string) =>
-      filter.options.find((option) => option.value === value)?.label ?? value;
+      getNodeText(
+        filter.options.find((option) => option.value === value)?.label ?? value,
+      );
     if (filter.multiple) {
       const values = getFilterValues(filterValues, filter.key);
       const changeValues = (nextValues: readonly string[]) =>
@@ -949,29 +941,38 @@ export function useListControls<TFilterKey extends string = string>(
     }
   }
 
-  const sort: ListControlsSort = {
-    options: sortOptions,
-    sortBy: params.sortBy,
-    sortOrder: params.sortOrder,
-    onValueChange: (sortBy, sortOrder) => actions.setSort(sortBy, sortOrder),
-    getColumnSort: (columnId) => {
-      const sortOrder = params.sortBy === columnId ? params.sortOrder : null;
-      return {
-        sortOrder,
-        ariaSort: sortOrder ? ARIA_SORT[sortOrder] : undefined,
-        toggle: () => {
-          if (sortOrder !== "desc") {
-            actions.setSort(columnId, sortOrder === "asc" ? "desc" : "asc");
-          } else if (columnId === defaultSortBy) {
-            // On the fallback column, cleared and current are one state, so cycle instead.
-            actions.setSort(columnId, "asc");
-          } else {
-            actions.setSort(defaultSortBy, defaultSortOrder);
-          }
-        },
-      };
-    },
-  };
+  const sort: ListControlsSort | undefined =
+    sortOptions.length === 0
+      ? undefined
+      : {
+          options: sortOptions,
+          value: params.sortBy
+            ? { columnId: params.sortBy, direction: params.sortOrder }
+            : undefined,
+          onValueChange: (value) =>
+            actions.setSort(value.columnId, value.direction),
+          getColumnSort: (columnId) => {
+            const direction =
+              params.sortBy === columnId ? params.sortOrder : null;
+            return {
+              direction,
+              ariaSort: direction ? ARIA_SORT[direction] : undefined,
+              toggle: () => {
+                if (direction !== "desc") {
+                  actions.setSort(
+                    columnId,
+                    direction === "asc" ? "desc" : "asc",
+                  );
+                } else if (columnId === defaultSortBy) {
+                  // On the fallback column, cleared and current are one state, so cycle instead.
+                  actions.setSort(columnId, "asc");
+                } else {
+                  actions.setSort(defaultSortBy, defaultSortOrder);
+                }
+              },
+            };
+          },
+        };
 
   const isFiltered = params.search !== "" || activeFilters.length > 0;
   const isDirty =

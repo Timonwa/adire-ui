@@ -113,7 +113,7 @@
       "name": "Busy",
       "kind": "example",
       "description": "Nothing inside can be touched while the list is fetching the next set.",
-      "code": "{\n  args: { busy: true, dirty: true },\n  render: function Render(args) {\n    const [order, setOrder] = useState<\"asc\" | \"desc\">(\"asc\");\n    return (\n      <ListFilterMenu\n        {...args}\n        sort={{\n          options: SORTS,\n          sortBy: \"name\",\n          sortOrder: order,\n          onValueChange: (_, next) => setOrder(next),\n        }}\n      />\n    );\n  },\n}"
+      "code": "{\n  args: { busy: true, dirty: true },\n  render: function Render(args) {\n    const [order, setOrder] = useState<SortDirection>(\"asc\");\n    return (\n      <ListFilterMenu\n        {...args}\n        sort={{\n          options: SORTS,\n          value: { columnId: \"name\", direction: order },\n          onValueChange: (next) => setOrder(next.direction),\n        }}\n      />\n    );\n  },\n}"
     },
     {
       "name": "CustomWording",

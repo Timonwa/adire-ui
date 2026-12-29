@@ -344,23 +344,27 @@ export function SortableHeader({
   columnId,
   children,
 }: {
-  sort: ListControlsSort;
+  sort: ListControlsSort | undefined;
   columnId: string;
   children: ReactNode;
 }) {
-  const columnSort = sort.getColumnSort(columnId);
+  const columnSort = sort?.getColumnSort(columnId);
 
   return (
-    <th scope="col" aria-sort={columnSort.ariaSort}>
-      <button type="button" onClick={columnSort.toggle}>
-        {children}
-      </button>
+    <th scope="col" aria-sort={columnSort?.ariaSort}>
+      {columnSort ? (
+        <button type="button" onClick={columnSort.toggle}>
+          {children}
+        </button>
+      ) : (
+        children
+      )}
     </th>
   );
 }
 ```
 
-Pass it the result's `sort`, as in `<SortableHeader sort={list.sort} columnId="price">Price</SortableHeader>`. On the `defaultSortBy` column, a click on descending returns to ascending, since that column's default and cleared states are the same sort.
+Pass it the result's `sort`, which is `undefined` unless you pass `sortOptions`, as in `<SortableHeader sort={list.sort} columnId="price">Price</SortableHeader>`. On the `defaultSortBy` column, a click on descending returns to ascending, since that column's default and cleared states are the same sort.
 
 ### Hand the filters and sort to ListFilterMenu
 
@@ -505,16 +509,16 @@ export function ListMessage({ list }: { list: UseListControlsResult }) {
 
 ### Pass the page's data in later
 
-`resolve` returns the same result with `status`, `range` and the page count worked out from data you pass it. Use it when the rows arrive in a part of the tree below the hook, such as a component that fetches its own page:
+`withData` returns the same result with `status`, `range` and the page count worked out from data you pass it. Use it when the rows arrive in a part of the tree below the hook, such as a component that fetches its own page:
 
 ```tsx
-const controls = list.resolve({
+const controls = list.withData({
   pageRowCount: rows.length,
   totalCount: total,
 });
 ```
 
-[DataTable](/docs/composites/data-table) calls `resolve` for you, with its `rows`, `totalCount` and `loading`, so a list you pass it needs no counts of its own.
+[DataTable](/docs/composites/data-table) calls `withData` for you, with its `rows`, `totalCount` and `loading`, so a list you pass it needs no counts of its own.
 
 ### Keep the state in the URL
 
@@ -679,7 +683,7 @@ The reference lists the hook, `getFilterValues` and every type the config, a sou
 
 <ExportReference
   file="composites/list-controls.tsx"
-  names="useListControls, getFilterValues, UseListControlsConfig, UseListControlsResult, ListControlsSearchConfig, ListControlsFilterConfig, ListControlsOption, ListControlsCursors, ListControlsData, ListControlsSearch, ListControlsFilter, ListControlsSingleFilter, ListControlsMultiFilter, ListControlsActiveFilter, ListControlsSort, ListControlsColumnSort, ListControlsPagination, ListControlsPagedPagination, ListControlsCursorPagination, ListControlsPageSize, ListControlsPaginationFor, ListControlsRange, ListControlsStatus, ListParams, ListParamsFor, PagedListParams, CursorListParams, ListFilterValues, ListSource, PagedListSource, CursorListSource, ListCommonActions, PagedListActions, CursorListActions, ListFilterSettings, ListSortOrder, ListPagingKind, ListCursorDirection, ListSearchMode, ListAriaSort"
+  names="useListControls, getFilterValues, UseListControlsConfig, UseListControlsResult, ListControlsSearchConfig, ListControlsFilterConfig, ListControlsCursors, ListControlsData, ListControlsSearch, ListControlsFilter, ListControlsSingleFilter, ListControlsMultiFilter, ListControlsActiveFilter, ListControlsSort, ListControlsColumnSort, ListControlsPagination, ListControlsPagedPagination, ListControlsCursorPagination, ListControlsPageSize, ListControlsPaginationFor, ListControlsRange, ListControlsStatus, ListParams, ListParamsFor, PagedListParams, CursorListParams, ListFilterValues, ListSource, PagedListSource, CursorListSource, ListCommonActions, PagedListActions, CursorListActions, ListFilterSettings, ListPagingKind, ListCursorDirection, ListSearchMode, ListAriaSort"
 />
 
 ## Related
