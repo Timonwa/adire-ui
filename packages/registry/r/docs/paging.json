@@ -40,13 +40,20 @@
           "description": "Density classes from the host, so the bar matches what it sits under."
         },
         {
-          "name": "rowsPerPage",
+          "name": "pageSize",
           "type": "number",
           "required": false,
-          "description": "Rows on one page. The component pages the rows it's given and keeps track of the\npage itself, so a long list never becomes one endless scroll."
+          "description": "Rows on one page, when you keep the size in state. Pass it with `onPageSizeChange`.\nWithout it, the component keeps the size, starting at `defaultPageSize`."
         },
         {
-          "name": "rowsPerPageOptions",
+          "name": "defaultPageSize",
+          "type": "number",
+          "required": false,
+          "default": "10",
+          "description": "Rows on one page at first, when you don't pass `pageSize`. The component pages the rows\nit's given, so a long list never becomes one endless scroll."
+        },
+        {
+          "name": "pageSizeOptions",
           "type": "number[]",
           "required": false,
           "default": "[], so no control shows",
@@ -57,10 +64,10 @@
           "type": "number",
           "required": false,
           "default": "1, kept by the component",
-          "description": "The current page, for a list your server pages. Pass it with only that page's rows\nand the component stops slicing. It needs `totalRows` or `hasNextPage`."
+          "description": "The current page, for a list your server pages. Pass it with only that page's rows\nand the component stops slicing. It needs `totalCount` or `hasNextPage`."
         },
         {
-          "name": "totalRows",
+          "name": "totalCount",
           "type": "number",
           "required": false,
           "description": "The number of rows across every page, which page numbers need. When your API returns\nno count, pass `hasNextPage` instead, and the control shows only Previous and Next."
@@ -78,10 +85,10 @@
           "description": "Called with the page the reader asked for. Fetch it when your server pages."
         },
         {
-          "name": "onRowsPerPageChange",
-          "type": "(rowsPerPage: number) => void",
+          "name": "onPageSizeChange",
+          "type": "(pageSize: number) => void",
           "required": false,
-          "description": "Called with the new rows per page. A new size also means page one, so set both in\none update: `onPageChange` doesn't fire as well, or one change could overwrite the other."
+          "description": "Called with the new rows per page. A new size also means page one: when you keep the\nsize, set both in one update, since `onPageChange` doesn't fire as well, or one\nchange could overwrite the other."
         },
         {
           "name": "paginationVariant",
@@ -117,7 +124,7 @@
           "description": "Replaces the line saying which rows show (\"11–20 of 41\"), or false to drop it."
         },
         {
-          "name": "rowsPerPageLabel",
+          "name": "pageSizeLabel",
           "type": "string",
           "required": false,
           "default": "\"Rows per page\"",

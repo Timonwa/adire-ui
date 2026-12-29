@@ -264,14 +264,20 @@
           "description": "Replaces the range line and pagination under the table; false drops them."
         },
         {
-          "name": "rowsPerPage",
+          "name": "pageSize",
           "type": "number",
           "required": false,
-          "default": "10",
           "description": "Rows on one page"
         },
         {
-          "name": "rowsPerPageOptions",
+          "name": "defaultPageSize",
+          "type": "number",
+          "required": false,
+          "default": "10",
+          "description": "Rows on one page at first, when you don't pass `pageSize`. The component pages the rows\nit's given, so a long list never becomes one endless scroll."
+        },
+        {
+          "name": "pageSizeOptions",
           "type": "number[]",
           "required": false,
           "default": "[], so no control shows",
@@ -285,7 +291,7 @@
           "description": "The current page, for a list your server pages"
         },
         {
-          "name": "totalRows",
+          "name": "totalCount",
           "type": "number",
           "required": false,
           "description": "The number of rows across every page"
@@ -303,8 +309,8 @@
           "description": "Called with the page the reader asked for"
         },
         {
-          "name": "onRowsPerPageChange",
-          "type": "(rowsPerPage: number) => void",
+          "name": "onPageSizeChange",
+          "type": "(pageSize: number) => void",
           "required": false,
           "description": "Called with the new rows per page"
         },
@@ -335,7 +341,7 @@
           "description": "Replaces the line saying which rows show, or false"
         },
         {
-          "name": "rowsPerPageLabel",
+          "name": "pageSizeLabel",
           "type": "string",
           "required": false,
           "default": "\"Rows per page\"",
@@ -596,43 +602,49 @@
       "name": "Paginated",
       "kind": "example",
       "description": "Paging is not something a table opts into: it holds the page itself and slices the rows it was given, so two rows a page needs one prop.",
-      "code": "{\n  args: { rowsPerPage: 2, borders: \"all\", headerFilled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByText(\"1\\u20132 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Next page\" }));\n    await expect(\n      canvas.getByText(\"3\\u20134 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await expect(\n      canvas.getByRole(\"rowheader\", { name: \"Kampala\" }),\n    ).toBeVisible();\n  },\n}"
+      "code": "{\n  args: { defaultPageSize: 2, borders: \"all\", headerFilled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByText(\"1\\u20132 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Next page\" }));\n    await expect(\n      canvas.getByText(\"3\\u20134 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await expect(\n      canvas.getByRole(\"rowheader\", { name: \"Kampala\" }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "PageSizeFollowsYourState",
+      "kind": "example",
+      "description": "`pageSize` from your state wins: a new value takes effect at once, so a size the app changes, such as from its own setting, is never ignored.",
+      "code": "{\n  render: function Render(args) {\n    const [size, setSize] = useState(1);\n    return (\n      <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n        <Button variant=\"outline\" onClick={() => setSize(2)}>\n          Show two a page\n        </Button>\n        <DataTable {...args} pageSize={size} onPageSizeChange={setSize} />\n      </div>\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByText(\"1\\u20131 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Show two a page\" }),\n    );\n    await expect(\n      canvas.getByText(\"1\\u20132 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n  },\n}"
     },
     {
       "name": "RowsPerPageIsReset",
       "kind": "example",
       "description": "The rows-per-page control resets to page one — page four of ten is off the end at fifty a page.",
-      "code": "{\n  args: {\n    rowsPerPage: 1,\n    rowsPerPageOptions: [1, 2, 4],\n    paginationVariant: \"numbers\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Go to page 4\" }));\n    await expect(\n      canvas.getByText(\"4\\u20134 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await userEvent.click(\n      canvas.getByRole(\"combobox\", { name: \"Rows per page\" }),\n    );\n    await userEvent.click(canvas.getByRole(\"option\", { name: \"2\" }));\n    await expect(\n      canvas.getByText(\"1\\u20132 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n  },\n}"
+      "code": "{\n  args: {\n    defaultPageSize: 1,\n    pageSizeOptions: [1, 2, 4],\n    paginationVariant: \"numbers\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Go to page 4\" }));\n    await expect(\n      canvas.getByText(\"4\\u20134 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await userEvent.click(\n      canvas.getByRole(\"combobox\", { name: \"Rows per page\" }),\n    );\n    await userEvent.click(canvas.getByRole(\"option\", { name: \"2\" }));\n    await expect(\n      canvas.getByText(\"1\\u20132 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n  },\n}"
     },
     {
       "name": "ServerPaged",
       "kind": "example",
-      "description": "When the server pages, pass the page and only its rows: the table stops slicing and reports the page asked for instead. `totalRows` gives it the count it cannot see from one page.",
-      "code": "{\n  render: function Render(args) {\n    const perPage = 2;\n    const [page, setPage] = useState(2);\n    return (\n      <PaletteTable\n        {...args}\n        rows={PALETTES.slice((page - 1) * perPage, page * perPage)}\n        page={page}\n        rowsPerPage={perPage}\n        totalRows={PALETTES.length}\n        onPageChange={setPage}\n        rowsPerPageOptions={[]}\n      />\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByText(\"3\\u20134 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Previous page\" }),\n    );\n    await expect(\n      canvas.getByText(\"1\\u20132 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n  },\n}"
+      "description": "When the server pages, pass the page and only its rows: the table stops slicing and reports the page asked for instead. `totalCount` gives it the count it cannot see from one page.",
+      "code": "{\n  render: function Render(args) {\n    const pageSize = 2;\n    const [page, setPage] = useState(2);\n    return (\n      <PaletteTable\n        {...args}\n        rows={PALETTES.slice((page - 1) * pageSize, page * pageSize)}\n        page={page}\n        pageSize={pageSize}\n        totalCount={PALETTES.length}\n        onPageChange={setPage}\n        pageSizeOptions={[]}\n      />\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByText(\"3\\u20134 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Previous page\" }),\n    );\n    await expect(\n      canvas.getByText(\"1\\u20132 of 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n  },\n}"
     },
     {
       "name": "ServerPagedWithoutATotal",
       "kind": "example",
-      "description": "An API that returns a `has_next` flag and no count, as GitHub and Stripe do. Pass `hasNextPage` instead of `totalRows`: the range line drops the total it cannot know, and the control keeps to Previous/Next since page numbers would have to be invented. It spares the server a COUNT over the whole filtered set.",
-      "code": "{\n  render: function Render(args) {\n    const perPage = 2;\n    const [page, setPage] = useState(1);\n    return (\n      <PaletteTable\n        {...args}\n        rows={PALETTES.slice((page - 1) * perPage, page * perPage)}\n        page={page}\n        rowsPerPage={perPage}\n        hasNextPage={page * perPage < PALETTES.length}\n        onPageChange={setPage}\n        rowsPerPageOptions={[]}\n      />\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* A range, with no \"of 4\" — the server never said how many there are. */\n    await expect(\n      canvas.getByText(\"1\\u20132\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Next page\" }));\n    await expect(\n      canvas.getByText(\"3\\u20134\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n  },\n}"
+      "description": "An API that returns a `has_next` flag and no count, as GitHub and Stripe do. Pass `hasNextPage` instead of `totalCount`: the range line drops the total it cannot know, and the control keeps to Previous/Next since page numbers would have to be invented. It spares the server a COUNT over the whole filtered set.",
+      "code": "{\n  render: function Render(args) {\n    const pageSize = 2;\n    const [page, setPage] = useState(1);\n    return (\n      <PaletteTable\n        {...args}\n        rows={PALETTES.slice((page - 1) * pageSize, page * pageSize)}\n        page={page}\n        pageSize={pageSize}\n        hasNextPage={page * pageSize < PALETTES.length}\n        onPageChange={setPage}\n        pageSizeOptions={[]}\n      />\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* A range, with no \"of 4\" — the server never said how many there are. */\n    await expect(\n      canvas.getByText(\"1\\u20132\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Next page\" }));\n    await expect(\n      canvas.getByText(\"3\\u20134\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n  },\n}"
     },
     {
       "name": "Busy",
       "kind": "example",
       "description": "Busy is not loading: the rows a reader was looking at stay on screen, dimmed and inert, so the table neither flickers nor lets them sort data that is halfway replaced. Loading is for the first fetch, when there is nothing to keep.",
-      "code": "{\n  args: { busy: true, rowsPerPage: 2, borders: \"all\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* The rows are still there — that is the whole point. */\n    await expect(\n      canvas.getByRole(\"rowheader\", { name: \"Indigo Wax\" }),\n    ).toBeVisible();\n    await expect(canvas.getByText(\"Updating…\")).toBeInTheDocument();\n    /* Inert, so the sort buttons cannot be reached while it is in flight. */\n    await expect(canvas.getByRole(\"table\").closest(\"[inert]\")).not.toBeNull();\n  },\n}"
+      "code": "{\n  args: { busy: true, defaultPageSize: 2, borders: \"all\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* The rows are still there — that is the whole point. */\n    await expect(\n      canvas.getByRole(\"rowheader\", { name: \"Indigo Wax\" }),\n    ).toBeVisible();\n    await expect(canvas.getByText(\"Updating…\")).toBeInTheDocument();\n    /* Inert, so the sort buttons cannot be reached while it is in flight. */\n    await expect(canvas.getByRole(\"table\").closest(\"[inert]\")).not.toBeNull();\n  },\n}"
     },
     {
       "name": "FixedColumnWidths",
       "kind": "example",
       "description": "With the automatic layout a browser measures each page's contents, so the columns jump as a reader pages through. A width on any column — or `layout=\"fixed\"` — pins them: the widths are declared once in a colgroup, ahead of the rows.",
-      "code": "{\n  args: {\n    rowsPerPage: 2,\n    borders: \"all\",\n    columns: COLUMNS.map((column) =>\n      column.id === \"author\"\n        ? { ...column, width: \"18rem\" }\n        : column.id === \"name\"\n          ? { ...column, width: \"8rem\" }\n          : column,\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const widthOf = (name: string) =>\n      canvas.getByRole(\"columnheader\", { name }).getBoundingClientRect().width;\n    const before = widthOf(\"Author\");\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Next page\" }));\n    /* Page two holds names of a different length; the column does not care. */\n    await expect(widthOf(\"Author\")).toBeCloseTo(before, 0);\n  },\n}"
+      "code": "{\n  args: {\n    defaultPageSize: 2,\n    borders: \"all\",\n    columns: COLUMNS.map((column) =>\n      column.id === \"author\"\n        ? { ...column, width: \"18rem\" }\n        : column.id === \"name\"\n          ? { ...column, width: \"8rem\" }\n          : column,\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const widthOf = (name: string) =>\n      canvas.getByRole(\"columnheader\", { name }).getBoundingClientRect().width;\n    const before = widthOf(\"Author\");\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Next page\" }));\n    /* Page two holds names of a different length; the column does not care. */\n    await expect(widthOf(\"Author\")).toBeCloseTo(before, 0);\n  },\n}"
     },
     {
       "name": "NarrowerThanItsColumns",
       "kind": "example",
       "description": "Every column declares a width and the viewport is narrower than their sum. A fixed layout would otherwise read those widths as proportions and scale all of them down until the cells overlapped, so the table floors at their sum and scrolls instead.",
-      "code": "{\n  decorators: [\n    (Story) => (\n      <div className=\"w-96\">\n        <Story />\n      </div>\n    ),\n  ],\n  args: {\n    rowsPerPage: 3,\n    borders: \"all\",\n    columns: COLUMNS.map((column) => ({ ...column, width: \"12rem\" })),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    for (const name of [\"Palette\", \"Status\"]) {\n      await expect(\n        canvas.getByRole(\"columnheader\", { name }).getBoundingClientRect()\n          .width,\n      ).toBeCloseTo(192, 0);\n    }\n  },\n}"
+      "code": "{\n  decorators: [\n    (Story) => (\n      <div className=\"w-96\">\n        <Story />\n      </div>\n    ),\n  ],\n  args: {\n    defaultPageSize: 3,\n    borders: \"all\",\n    columns: COLUMNS.map((column) => ({ ...column, width: \"12rem\" })),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    for (const name of [\"Palette\", \"Status\"]) {\n      await expect(\n        canvas.getByRole(\"columnheader\", { name }).getBoundingClientRect()\n          .width,\n      ).toBeCloseTo(192, 0);\n    }\n  },\n}"
     },
     {
       "name": "WithAListToolbar",

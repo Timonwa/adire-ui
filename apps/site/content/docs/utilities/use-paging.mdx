@@ -19,13 +19,13 @@ Import the hook and the bar from the `composites` folder in your `ui` folder, th
 import { PageBar, usePaging } from "@/ui/composites/paging";
 ```
 
-Pass the list's items and the paging props. Render `visible`, and pass the result to `PageBar` as `paging`:
+Pass the list's items and the paging props. Render `items`, and pass the result to `PageBar` as `paging`:
 
 ```tsx
-const paging = usePaging(patterns, { rowsPerPage: 4 });
+const paging = usePaging(patterns, { defaultPageSize: 4 });
 ```
 
-`usePaging` is a hook, so call it in a client component. Without `page`, it keeps the page in React state, starting on page 1, and slices `items` itself. `rowsPerPage` defaults to `10`. The page it returns is always held between the first page and the last. A list that shrinks under a filter never leaves the reader past its end.
+`usePaging` is a hook, so call it in a client component. Without `page`, it keeps the page in React state, starting on page 1, and slices `items` itself. `pageSize` defaults to `10`. The page it returns is always held between the first page and the last. A list that shrinks under a filter never leaves the reader past its end.
 
 ## When to use it
 
@@ -39,19 +39,19 @@ Use `usePaging` for a list of your own that pages. It keeps the count line, the 
 
 ### Page a list in memory
 
-Pass the whole list and `rowsPerPage`. `visible` holds the current page's items, and `PageBar` shows the range line and the page controls. Its `label` names the pagination landmark:
+Pass the whole list and `defaultPageSize`. `items` holds the current page's items, and `PageBar` shows the range line and the page controls. Its `label` names the pagination landmark:
 
 ```tsx preview
 import { PageBar, usePaging } from "@/ui/composites/paging";
 import { patterns } from "./patterns";
 
 export default function PagedPatterns() {
-  const paging = usePaging(patterns, { rowsPerPage: 4 });
+  const paging = usePaging(patterns, { defaultPageSize: 4 });
 
   return (
     <div className="flex w-full flex-col gap-3">
       <ul className="flex flex-col gap-1 text-sm text-text">
-        {paging.visible.map((pattern) => (
+        {paging.items.map((pattern) => (
           <li key={pattern.id}>
             {pattern.name}, by {pattern.dyer}
           </li>
@@ -70,25 +70,25 @@ The range line groups digits in a fixed locale, `en-US`, so the server and the r
 
 ### Let your server page the list
 
-Pass `page` and you own the page: `usePaging` stops slicing and hands `items` back as `visible`. Pass only that page's items, the count across every page as `totalRows`, and `onPageChange` to fetch the page the reader asks for:
+Pass `page` and you own the page: `usePaging` stops slicing and hands your items back as they are. Pass only that page's items, the count across every page as `totalCount`, and `onPageChange` to fetch the page the reader asks for:
 
 ```tsx
 const [page, setPage] = useState(1);
-const { rows, total } = useOrders({ page, limit: 20 }); // your fetch
+const { rows, total } = useOrders({ page, pageSize: 20 }); // your fetch
 
 const paging = usePaging(rows, {
   page,
-  totalRows: total,
-  rowsPerPage: 20,
+  totalCount: total,
+  defaultPageSize: 20,
   onPageChange: setPage,
 });
 ```
 
-With a known total, `pageCount` comes from `totalRows`, and `from` and `to` count from the start of the whole list. A `page` past the last page is held to the last.
+With a known total, `pageCount` comes from `totalCount`, and `from` and `to` count from the start of the whole list. A `page` past the last page is held to the last.
 
 ### Page an API that reports no total
 
-When your API returns no count, pass `hasNextPage` with `page`, in place of `totalRows`. `totalKnown` is then `false`, and `pageCount` is the current page plus one while `hasNextPage` is true:
+When your API returns no count, pass `hasNextPage` with `page`, in place of `totalCount`. `isTotalKnown` is then `false`, and `pageCount` is the current page plus one while `hasNextPage` is true:
 
 ```tsx
 const paging = usePaging(rows, {
@@ -102,31 +102,27 @@ The range line drops its total, such as `"21–40"`. `PageBar` shows only previo
 
 ### Let the reader choose the rows per page
 
-`rowsPerPageOptions` on `PageBar` shows a rows-per-page control, which calls `setPerPage`. Without `onRowsPerPageChange`, the hook keeps the new size itself, returns to page 1 and calls `onPageChange(1)`:
+`pageSizeOptions` on `PageBar` shows a rows-per-page control, which calls `setPageSize`. When you don't pass `pageSize`, the hook keeps the new size itself, returns to page 1, and calls `onPageSizeChange` and then `onPageChange(1)`:
 
 ```tsx
-<PageBar
-  paging={paging}
-  label="Order pages"
-  rowsPerPageOptions={[10, 20, 50]}
-/>
+<PageBar paging={paging} label="Order pages" pageSizeOptions={[10, 20, 50]} />
 ```
 
-Pass `onRowsPerPageChange` to own the size, with `rowsPerPage` as its value. The hook then calls `onRowsPerPageChange` alone and leaves the page to you, so set the page back to 1 in the same update:
+Pass `pageSize` with `onPageSizeChange` to keep the size in your state. The hook then calls `onPageSizeChange` alone and leaves the page to you, so set the page back to 1 in the same update:
 
 ```tsx
-const [query, setQuery] = useState({ page: 1, limit: 20 });
+const [query, setQuery] = useState({ page: 1, pageSize: 20 });
 
 const paging = usePaging(rows, {
   page: query.page,
-  totalRows: total,
-  rowsPerPage: query.limit,
+  totalCount: total,
+  pageSize: query.pageSize,
   onPageChange: (page) => setQuery({ ...query, page }),
-  onRowsPerPageChange: (limit) => setQuery({ page: 1, limit }),
+  onPageSizeChange: (pageSize) => setQuery({ page: 1, pageSize }),
 });
 ```
 
-Without `onRowsPerPageChange`, `rowsPerPage` sets only the starting size. A later change to it doesn't change the hook's size.
+`pageSize` always wins: a new value you pass takes effect at once. For a size the hook keeps, pass `defaultPageSize` instead.
 
 ### Announce the new range
 
@@ -142,7 +138,7 @@ A `rangeLabel` you pass to `usePaging` replaces the announced text, and `false` 
 
 ## API reference
 
-`usePaging`, the props it reads and the result it returns, with their definitions and doc comments, read from `composites/paging.tsx`. `usePaging` reads `page`, `totalRows`, `hasNextPage`, `rowsPerPage`, `onPageChange`, `onRowsPerPageChange` and `rangeLabel`; `PageBar` reads the rest:
+`usePaging`, the props it reads and the result it returns, with their definitions and doc comments, read from `composites/paging.tsx`. `usePaging` reads `page`, `totalCount`, `hasNextPage`, `pageSize`, `onPageChange`, `onPageSizeChange` and `rangeLabel`; `PageBar` reads the rest:
 
 <ExportReference
   file="composites/paging.tsx"

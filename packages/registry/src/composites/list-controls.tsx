@@ -31,7 +31,7 @@ export type PagedListParams<TFilterKey extends string = string> = {
   /** The page to fetch, counted from 1. */
   page: number;
   /** How many rows a page holds. */
-  limit: number;
+  pageSize: number;
   /** The sort option's `value`, or `""` for the API's own order. */
   sortBy: string;
   /** The sort's direction. */
@@ -45,7 +45,7 @@ export type PagedListParams<TFilterKey extends string = string> = {
 /** What a cursor list fetches with: the cursor and its direction, the page size, the sort, the search and the filters. */
 export type CursorListParams<TFilterKey extends string = string> = {
   /** How many rows a page holds. */
-  limit: number;
+  pageSize: number;
   /** The sort option's `value`, or `""` for the API's own order. */
   sortBy: string;
   /** The sort's direction. */
@@ -73,7 +73,7 @@ export type ListParams<TFilterKey extends string = string> =
 /** The changes every list source makes to its state. Each should return to the first page, as the hook's own state does, except a search repeated unchanged. */
 export type ListCommonActions<TFilterKey extends string = string> = {
   /** Sets how many rows a page holds. */
-  setLimit(limit: number): void;
+  setPageSize(pageSize: number): void;
   /** Sets the sort option and its direction. */
   setSort(sortBy: string, sortOrder: ListSortOrder): void;
   /** Live search, as the user types. */
@@ -223,9 +223,9 @@ export type ListControlsData = {
   /** Rows on the current page. */
   pageRowCount?: number;
   /** Rows matched across every page; leave out when the API doesn't count. */
-  totalRows?: number;
+  totalCount?: number;
   /** Whether a further page exists, for an API that reports no total. */
-  hasNext?: boolean;
+  hasNextPage?: boolean;
   /** True while there are no rows yet for these params. */
   isLoading?: boolean;
 };
@@ -384,7 +384,7 @@ export type ListControlsPagedPagination = ListControlsPageSize & {
   kind: "paged";
   /** The current page, counted from 1 and kept within `pageCount`. */
   page: number;
-  /** How many pages there are, worked out from `totalRows` and the page size. */
+  /** How many pages there are, worked out from `totalCount` and the page size. */
   pageCount: number;
   /** False when the API reported no total, so `pageCount` is only "here, plus one if there's more". */
   isTotalKnown: boolean;
@@ -401,14 +401,14 @@ export type ListControlsCursorPagination = ListControlsPageSize & {
   /** Null until a total is known. */
   pageCount: number | null;
   /** Whether Previous can move, from the page and the API's previous cursor. */
-  hasPrevious: boolean;
-  /** Whether Next can move, from `hasNext`, the API's next cursor or the total. */
-  hasNext: boolean;
+  hasPreviousPage: boolean;
+  /** Whether Next can move, from `hasNextPage`, the API's next cursor or the total. */
+  hasNextPage: boolean;
   /** Moves to the first page. */
   goToFirst: () => void;
-  /** Moves back, when `hasPrevious`. */
+  /** Moves back, when `hasPreviousPage`. */
   goToPrevious: () => void;
-  /** Moves forward, when `hasNext`. */
+  /** Moves forward, when `hasNextPage`. */
   goToNext: () => void;
   /** Moves to the last page. */
   goToLast: () => void;
@@ -441,7 +441,7 @@ export type ListControlsRange = {
   /** The last row on screen. */
   to: number;
   /** Null when the API reported no total. */
-  totalRows: number | null;
+  totalCount: number | null;
 };
 
 /** What `useListControls` returns: each control's state and handlers, and the params to fetch with. */
@@ -539,7 +539,7 @@ type LocalListState<TFilterKey extends string> = {
   filters: ListFilterValues<TFilterKey>;
   sortBy: string;
   sortOrder: ListSortOrder;
-  limit: number;
+  pageSize: number;
   page: number;
   cursor: string;
   direction: ListCursorDirection | "";
@@ -564,7 +564,7 @@ function useLocalListSource<TFilterKey extends string>(
     filters: getFilterDefaults(config.filters ?? []),
     sortBy: config.defaultSortBy ?? "",
     sortOrder: config.defaultSortOrder ?? "asc",
-    limit: config.pageSize ?? DEFAULT_PAGE_SIZE,
+    pageSize: config.pageSize ?? DEFAULT_PAGE_SIZE,
     ...FIRST_PAGE,
   }));
   const [state, setState] = useState(initialState);
@@ -590,7 +590,7 @@ function useLocalListSource<TFilterKey extends string>(
     );
 
   const common: ListCommonActions<TFilterKey> = {
-    setLimit: (limit) => updateList({ limit }),
+    setPageSize: (pageSize) => updateList({ pageSize }),
     setSort: (sortBy, sortOrder) => updateList({ sortBy, sortOrder }),
     setSearch: submitSearch,
     submitSearch,
@@ -620,10 +620,10 @@ function useLocalListSource<TFilterKey extends string>(
     reset: () => setState(initialState),
   };
 
-  const { search, filters, sortBy, sortOrder, limit, page } = state;
+  const { search, filters, sortBy, sortOrder, pageSize, page } = state;
   if (config.paging !== "cursor") {
     return {
-      params: { page, limit, sortBy, sortOrder, search, filters },
+      params: { page, pageSize, sortBy, sortOrder, search, filters },
       actions: {
         ...common,
         setPage: (nextPage) =>
@@ -637,7 +637,7 @@ function useLocalListSource<TFilterKey extends string>(
 
   return {
     params: {
-      limit,
+      pageSize,
       sortBy,
       sortOrder,
       search,
@@ -658,7 +658,7 @@ function useLocalListSource<TFilterKey extends string>(
           page:
             total === undefined
               ? current.page
-              : Math.max(1, Math.ceil(total / current.limit)),
+              : Math.max(1, Math.ceil(total / current.pageSize)),
           total,
         })),
       goToNext: (cursor, total) => {
@@ -692,7 +692,7 @@ type ListResultBase<TFilterKey extends string> = Omit<
 > & {
   list: ListSource<TFilterKey>;
   cursors: ListControlsCursors | undefined;
-  limit: number;
+  pageSize: number;
   pageSizeControls: ListControlsPageSize;
 };
 
@@ -702,53 +702,54 @@ function buildListResult<TFilterKey extends string>(
   base: ListResultBase<TFilterKey>,
   data: ListControlsData,
 ): UseListControlsResult<TFilterKey> {
-  const { list, cursors, limit, pageSizeControls, ...shared } = base;
-  const { pageRowCount, hasNext: reportedHasNext, isLoading } = data;
-  const totalRows =
-    data.totalRows ?? (isCursorSource(list) ? list.params.total : undefined);
-  const isTotalKnown = totalRows !== undefined;
+  const { list, cursors, pageSize, pageSizeControls, ...shared } = base;
+  const { pageRowCount, hasNextPage: reportedHasNext, isLoading } = data;
+  const totalCount =
+    data.totalCount ?? (isCursorSource(list) ? list.params.total : undefined);
+  const isTotalKnown = totalCount !== undefined;
 
   let pagination: ListControlsPagination;
   let page: number;
   if (isCursorSource(list)) {
     const cursorActions = list.actions;
     const pageCount = isTotalKnown
-      ? Math.max(1, Math.ceil(totalRows / limit))
+      ? Math.max(1, Math.ceil(totalCount / pageSize))
       : null;
     const isLast = list.params.direction === "last";
     page =
       isLast && pageCount !== null
         ? pageCount
         : clampNumber(list.params.page, { min: 1, max: pageCount });
-    const hasNext =
+    const hasNextPage =
       !isLast &&
       (reportedHasNext ??
         (cursors
           ? cursors.next !== null
           : pageCount !== null && page < pageCount));
-    const hasPrevious =
+    const hasPreviousPage =
       (page > 1 || isLast) && (!cursors || cursors.previous !== null);
     pagination = {
       ...pageSizeControls,
       kind: "cursor",
       page,
       pageCount,
-      hasPrevious,
-      hasNext,
+      hasPreviousPage,
+      hasNextPage,
       goToFirst: () => cursorActions.goToFirst(),
       goToPrevious: () => {
-        if (hasPrevious)
-          cursorActions.goToPrevious(cursors?.previous ?? "", totalRows);
+        if (hasPreviousPage)
+          cursorActions.goToPrevious(cursors?.previous ?? "", totalCount);
       },
       goToNext: () => {
-        if (hasNext) cursorActions.goToNext(cursors?.next ?? "", totalRows);
+        if (hasNextPage)
+          cursorActions.goToNext(cursors?.next ?? "", totalCount);
       },
-      goToLast: () => cursorActions.goToLast(totalRows),
+      goToLast: () => cursorActions.goToLast(totalCount),
     };
   } else {
     const pagedActions = list.actions;
     const pageCount = isTotalKnown
-      ? Math.max(1, Math.ceil(totalRows / limit))
+      ? Math.max(1, Math.ceil(totalCount / pageSize))
       : Math.max(1, list.params.page) + (reportedHasNext ? 1 : 0);
     // A filter that shrinks the list can leave the page past the end.
     page = clampNumber(list.params.page, { min: 1, max: pageCount });
@@ -766,20 +767,20 @@ function buildListResult<TFilterKey extends string>(
   }
 
   const visibleCount = isTotalKnown
-    ? Math.max(0, Math.min(page * limit, totalRows) - (page - 1) * limit)
+    ? Math.max(0, Math.min(page * pageSize, totalCount) - (page - 1) * pageSize)
     : (pageRowCount ?? 0);
-  const from = (page - 1) * limit + 1;
+  const from = (page - 1) * pageSize + 1;
   const range: ListControlsRange | null =
     visibleCount > 0
       ? {
           page,
           from,
           to: from + visibleCount - 1,
-          totalRows: totalRows ?? null,
+          totalCount: totalCount ?? null,
         }
       : null;
 
-  const knownCount = totalRows ?? pageRowCount;
+  const knownCount = totalCount ?? pageRowCount;
   const status: ListControlsStatus = isLoading
     ? "loading"
     : knownCount === undefined || knownCount > 0
@@ -975,18 +976,18 @@ export function useListControls<TFilterKey extends string = string>(
   const isFiltered = params.search !== "" || activeFilters.length > 0;
   const isDirty =
     list.isDirty ??
-    (params.limit !== (config.pageSize ?? DEFAULT_PAGE_SIZE) ||
+    (params.pageSize !== (config.pageSize ?? DEFAULT_PAGE_SIZE) ||
       params.sortBy !== defaultSortBy ||
       params.sortOrder !== defaultSortOrder ||
       params.search !== "" ||
       !areFiltersEqual(params.filters, filterDefaults));
 
   const pageSizeControls: ListControlsPageSize = {
-    pageSize: params.limit,
+    pageSize: params.pageSize,
     pageSizeOptions,
-    onPageSizeChange: (pageSize) => actions.setLimit(pageSize),
+    onPageSizeChange: (pageSize) => actions.setPageSize(pageSize),
   };
-  const limit = Math.max(1, params.limit);
+  const pageSize = Math.max(1, params.pageSize);
 
   const clearDraft = () => {
     setDraft("");
@@ -997,7 +998,7 @@ export function useListControls<TFilterKey extends string = string>(
     {
       list,
       cursors,
-      limit,
+      pageSize,
       pageSizeControls,
       search,
       filters,
@@ -1018,8 +1019,8 @@ export function useListControls<TFilterKey extends string = string>(
     },
     {
       pageRowCount: config.pageRowCount,
-      totalRows: config.totalRows,
-      hasNext: config.hasNext,
+      totalCount: config.totalCount,
+      hasNextPage: config.hasNextPage,
       isLoading: config.isLoading,
     },
   );

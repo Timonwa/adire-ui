@@ -50,11 +50,11 @@ Pass the columns, the rows, a `rowKey` that returns each row's unique id and a `
 />
 ```
 
-With every row in `rows`, DataTable shows 10 rows a page by default and adds page controls under the table. `rowsPerPage` sets another number, as [Change the rows per page](/docs/composites/data-table#change-the-rows-per-page) shows. That's enough for a list your app already holds. When the list comes from your API a page at a time, add the list's state next.
+With every row in `rows`, DataTable shows 10 rows a page by default and adds page controls under the table. `pageSize` sets another number, as [Change the rows per page](/docs/composites/data-table#change-the-rows-per-page) shows. That's enough for a list your app already holds. When the list comes from your API a page at a time, add the list's state next.
 
 ## Add search, filters, sort and pages
 
-[useListControls](/docs/utilities/use-list-controls) keeps the list's search, filters, sort and page in one state. Pass its result to DataTable as `list`, and the table draws a toolbar with the search box and one menu for the filters and sort. It also adds a chip for each applied filter and the page controls. Then fetch the rows for `list.params`, and pass their total as `totalRows`. Here `queryPatterns` stands in for your fetch:
+[useListControls](/docs/utilities/use-list-controls) keeps the list's search, filters, sort and page in one state. Pass its result to DataTable as `list`, and the table draws a toolbar with the search box and one menu for the filters and sort. It also adds a chip for each applied filter and the page controls. Then fetch the rows for `list.params`, and pass their total as `totalCount`. Here `queryPatterns` stands in for your fetch:
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table";
@@ -80,7 +80,7 @@ export default function PatternsTable() {
     defaultSortBy: "name",
     pageSize: 5,
   });
-  const { rows, totalRows } = queryPatterns(list.params);
+  const { rows, totalCount } = queryPatterns(list.params);
 
   return (
     <DataTable
@@ -90,7 +90,7 @@ export default function PatternsTable() {
       caption="Patterns for sale"
       columns={columns}
       rows={rows}
-      totalRows={totalRows}
+      totalCount={totalCount}
       rowKey={(pattern) => pattern.id}
     />
   );
@@ -124,7 +124,7 @@ useEffect(() => {
 }, [query]);
 ```
 
-Pass the API's rows and total to DataTable, and `loading` while the first page is on its way. DataTable hands `totalRows` and `loading` to the list, which counts the pages from them:
+Pass the API's rows and total to DataTable, and `loading` while the first page is on its way. DataTable hands `totalCount` and `loading` to the list, which counts the pages from them:
 
 ```tsx
 <DataTable
@@ -132,13 +132,13 @@ Pass the API's rows and total to DataTable, and `loading` while the first page i
   caption="Cloth orders"
   columns={columns}
   rows={data?.rows ?? []}
-  totalRows={data?.total}
+  totalCount={data?.total}
   loading={data === undefined}
   rowKey={(order) => order.id}
 />
 ```
 
-`params` holds `page`, `limit`, `sortBy`, `sortOrder`, `search` and `filters`. [Fetch with the list's params](/docs/utilities/use-list-controls#fetch-with-the-lists-params) shows a whole `toQuery`. A data library such as TanStack Query works the same way, with the query string in its key.
+`params` holds `page`, `pageSize`, `sortBy`, `sortOrder`, `search` and `filters`. [Fetch with the list's params](/docs/utilities/use-list-controls#fetch-with-the-lists-params) shows a whole `toQuery`. A data library such as TanStack Query works the same way, with the query string in its key.
 
 ## Show the loading, busy and empty states
 

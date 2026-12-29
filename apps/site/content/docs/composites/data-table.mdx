@@ -59,7 +59,7 @@ const columns: DataColumn<Pattern>[] = [
 
 The caption is required, because it's the table's name for screen readers. It stays hidden unless you set `showCaption`, since most tables already sit under a visible heading. `rowHeader: true` makes a column's cells name their rows, so a screen reader can say which row a cell is in.
 
-DataTable shows 10 rows a page by default and adds the page controls under the table. `rowsPerPage` sets another number, as [Change the rows per page](#change-the-rows-per-page) shows. It never sorts, filters or selects the rows by itself: it reports what the reader asked for, and your code changes `rows`.
+DataTable shows 10 rows a page by default and adds the page controls under the table. `pageSize` sets another number, as [Change the rows per page](#change-the-rows-per-page) shows. It never sorts, filters or selects the rows by itself: it reports what the reader asked for, and your code changes `rows`.
 
 ## When to use it
 
@@ -221,7 +221,7 @@ export default function RowLinks() {
 
 ### Change the rows per page
 
-`rowsPerPage` sets how many rows a page shows. `rowsPerPageOptions` adds a control under the table for the reader to choose, and a new choice goes back to page one.
+`pageSize` sets how many rows a page shows. `pageSizeOptions` adds a control under the table for the reader to choose, and a new choice goes back to page one.
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table";
@@ -234,8 +234,8 @@ export default function RowsPerPage() {
       columns={columns}
       rows={patterns}
       rowKey={(pattern) => pattern.id}
-      rowsPerPage={5}
-      rowsPerPageOptions={[5, 10]}
+      defaultPageSize={5}
+      pageSizeOptions={[5, 10]}
     />
   );
 }
@@ -243,7 +243,7 @@ export default function RowsPerPage() {
 
 ### Page on your server
 
-When your server pages the list, pass `page` and only that page's rows, and DataTable stops slicing. `totalRows` gives the count for the page numbers, and `onPageChange` reports the page the reader asked for, for you to fetch. When your API returns no count, pass `hasNextPage` instead of `totalRows`, and the controls show only Previous and Next.
+When your server pages the list, pass `page` and only that page's rows, and DataTable stops slicing. `totalCount` gives the count for the page numbers, and `onPageChange` reports the page the reader asked for, for you to fetch. When your API returns no count, pass `hasNextPage` instead of `totalCount`, and the controls show only Previous and Next.
 
 ```tsx preview
 import { useState } from "react";
@@ -263,9 +263,9 @@ export default function ServerPaging() {
       columns={columns}
       rows={rows}
       rowKey={(pattern) => pattern.id}
-      rowsPerPage={PAGE_SIZE}
+      pageSize={PAGE_SIZE}
       page={page}
-      totalRows={patterns.length}
+      totalCount={patterns.length}
       onPageChange={setPage}
     />
   );
@@ -379,7 +379,7 @@ export default function StickyHeader() {
       columns={columns}
       rows={patterns}
       rowKey={(pattern) => pattern.id}
-      rowsPerPage={12}
+      defaultPageSize={12}
       stickyHeader
       maxHeight="16rem"
     />
@@ -415,7 +415,7 @@ export default function ColumnWidths() {
       columns={fixedColumns}
       rows={patterns}
       rowKey={(pattern) => pattern.id}
-      rowsPerPage={4}
+      defaultPageSize={4}
     />
   );
 }
@@ -496,7 +496,7 @@ export default function Empty() {
 
 `list` takes the state from [useListControls](/docs/utilities/use-list-controls) and draws a toolbar above the table: a title, a search box, and one menu for the filters and sort. Applied filters show as removable chips, a search that matches nothing offers a way to clear it, and the result count is announced. DataTable's sort and paging run through the same state.
 
-The list still doesn't filter the rows itself. `list.params` holds the search, filters, sort and page for your fetch, and you pass the rows it returns with `totalRows`. Here `queryPatterns` stands in for that fetch. `titleAs` sets the title's heading level to fit your page.
+The list still doesn't filter the rows itself. `list.params` holds the search, filters, sort and page for your fetch, and you pass the rows it returns with `totalCount`. Here `queryPatterns` stands in for that fetch. `titleAs` sets the title's heading level to fit your page.
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table";
@@ -522,7 +522,7 @@ export default function SearchAndFilter() {
     defaultSortBy: "name",
     pageSize: 5,
   });
-  const { rows, totalRows } = queryPatterns(list.params);
+  const { rows, totalCount } = queryPatterns(list.params);
 
   return (
     <DataTable
@@ -532,7 +532,7 @@ export default function SearchAndFilter() {
       caption="Patterns for sale"
       columns={columns}
       rows={rows}
-      totalRows={totalRows}
+      totalCount={totalCount}
       rowKey={(pattern) => pattern.id}
     />
   );
@@ -575,7 +575,7 @@ export default function OwnToolbar() {
     defaultSortBy: "name",
     pageSize: 5,
   });
-  const { rows, totalRows } = queryPatterns(list.params);
+  const { rows, totalCount } = queryPatterns(list.params);
 
   return (
     <DataTable
@@ -590,7 +590,7 @@ export default function OwnToolbar() {
       caption="Patterns for sale"
       columns={columns}
       rows={rows}
-      totalRows={totalRows}
+      totalCount={totalCount}
       rowKey={(pattern) => pattern.id}
     />
   );

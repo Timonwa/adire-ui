@@ -25,7 +25,7 @@ export default function PatternGrid() {
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
       minItemWidth="12rem"
-      rowsPerPage={6}
+      defaultPageSize={6}
     />
   );
 }
@@ -56,7 +56,7 @@ Pass CardGrid the `items` and a `label` that names the list. `itemKey` returns e
 
 The label is required, because it's the list's name for screen readers. CardGrid renders a `<ul>` with each card in an `<li>`, and fits as many columns as the width allows. It decides nothing about the card itself: `renderItem` returns whatever your app draws, such as a [Card](/docs/composites/card).
 
-CardGrid shows 12 items a page by default and adds the page controls under the grid. `rowsPerPage` sets another number, as [Change the items per page](#change-the-items-per-page) shows. It pages with the same props as [DataTable](/docs/composites/data-table), so a list pages the same way in both.
+CardGrid shows 12 items a page by default and adds the page controls under the grid. `pageSize` sets another number, as [Change the items per page](#change-the-items-per-page) shows. It pages with the same props as [DataTable](/docs/composites/data-table), so a list pages the same way in both.
 
 ## When to use it
 
@@ -139,7 +139,7 @@ export default function Gaps() {
 
 ### Change the items per page
 
-`rowsPerPage` sets how many cards a page shows. `rowsPerPageOptions` adds a control under the grid for the reader to choose, and a new choice goes back to page one. The control is labeled "Items per page" unless you set `rowsPerPageLabel`.
+`pageSize` sets how many cards a page shows. `pageSizeOptions` adds a control under the grid for the reader to choose, and a new choice goes back to page one. The control is labeled "Items per page" unless you set `pageSizeLabel`.
 
 ```tsx preview
 import { CardGrid } from "@/ui/composites/card-grid";
@@ -162,8 +162,8 @@ export default function ItemsPerPage() {
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
       minItemWidth="10rem"
-      rowsPerPage={4}
-      rowsPerPageOptions={[4, 8, 12]}
+      defaultPageSize={4}
+      pageSizeOptions={[4, 8, 12]}
     />
   );
 }
@@ -193,7 +193,7 @@ export default function PageControls() {
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
       minItemWidth="8rem"
-      rowsPerPage={3}
+      defaultPageSize={3}
       paginationVariant="numbers"
     />
   );
@@ -204,7 +204,7 @@ export default function PageControls() {
 
 ### Page on your server
 
-When your server pages the list, pass `page` and only that page's items, and CardGrid stops slicing. `totalRows` gives the count for the range line and page numbers, and `onPageChange` reports the page the reader asked for, for you to fetch.
+When your server pages the list, pass `page` and only that page's items, and CardGrid stops slicing. `totalCount` gives the count for the range line and page numbers, and `onPageChange` reports the page the reader asked for, for you to fetch.
 
 ```tsx preview
 import { useState } from "react";
@@ -234,9 +234,9 @@ export default function ServerPaging() {
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
       minItemWidth="10rem"
-      rowsPerPage={PAGE_SIZE}
+      pageSize={PAGE_SIZE}
       page={page}
-      totalRows={patterns.length}
+      totalCount={patterns.length}
       onPageChange={setPage}
     />
   );
@@ -247,7 +247,7 @@ export default function ServerPaging() {
 
 ### Page without a total
 
-When your API returns no count, pass `hasNextPage` instead of `totalRows`. The range line drops the total it can't know, and the controls show only Previous and Next.
+When your API returns no count, pass `hasNextPage` instead of `totalCount`. The range line drops the total it can't know, and the controls show only Previous and Next.
 
 ```tsx preview
 import { useState } from "react";
@@ -278,7 +278,7 @@ export default function NoTotal() {
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
       minItemWidth="10rem"
-      rowsPerPage={PAGE_SIZE}
+      pageSize={PAGE_SIZE}
       page={page}
       hasNextPage={hasNextPage}
       onPageChange={setPage}
@@ -469,7 +469,7 @@ export default function RightToLeft() {
           </article>
         )}
         minItemWidth="9rem"
-        rowsPerPage={2}
+        defaultPageSize={2}
         rangeLabel={false}
       />
     </div>
@@ -496,7 +496,7 @@ export function English() {
           </article>
         )}
         minItemWidth="9rem"
-        rowsPerPage={2}
+        defaultPageSize={2}
         rangeLabel={false}
       />
     </div>

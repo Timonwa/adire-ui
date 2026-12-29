@@ -79,10 +79,10 @@ describe("what an item reads", { timeout: 30_000 }, () => {
     const names = getProps(
       resolveBlockItem("@adire-ui-firebase/pagination"),
     ).map((prop) => prop.name);
-    expect(names).toContain("hasNext");
+    expect(names).toContain("hasNextPage");
     expect(
       getProps(resolveBlockItem("pagination")).map((p) => p.name),
-    ).not.toContain("hasNext");
+    ).not.toContain("hasNextPage");
   });
 
   it("links a twin to no Storybook page rather than its regular file's", () => {

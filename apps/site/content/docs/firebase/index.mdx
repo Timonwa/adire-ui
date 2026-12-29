@@ -48,16 +48,16 @@ Only the paging differs. Each Firebase component reports which way the reader as
 
 | Prop or behavior      | Adire UI's own                             | Firebase version                                                       |
 | --------------------- | ------------------------------------------ | ---------------------------------------------------------------------- |
-| Pagination's input    | `page` and `pageCount`                     | `hasPrevious` and `hasNext`                                            |
+| Pagination's input    | `page` and `pageCount`                     | `hasPreviousPage` and `hasNextPage`                                    |
 | Pagination reports    | `onPageChange(page)`                       | `onNavigate(direction)`: `"first"`, `"previous"`, `"next"` or `"last"` |
 | Pagination links      | `href(page)`                               | `href(direction)`                                                      |
 | Pagination shapes     | `worded`, `summary`, `numbers` and `edges` | `worded`, `summary` and `edges`, with no page numbers                  |
-| Table and grid input  | `page`, `totalRows` and `hasNextPage`      | `hasPreviousPage` and `hasNextPage`                                    |
+| Table and grid input  | `page`, `totalCount` and `hasNextPage`     | `hasPreviousPage` and `hasNextPage`                                    |
 | Table and grid report | `onPageChange(page)`                       | `onNavigate(direction)`                                                |
 | Table and grid links  | `pageHref(page)`                           | `pageHref(direction)`                                                  |
 | DataTable's `list`    | `useListControls` with page numbers        | `useListControls` with `paging: "cursor"`                              |
 
-DataTable and CardGrid still take `page` and `totalRows` when you know them, to write the range line, such as "21–40 of 120". Without them, pass `rangeLabel`, such as "Page 3", to show the reader where they are. The slot names match Adire UI's own, so one rule in `overrides.css` styles both.
+DataTable and CardGrid still take `page` and `totalCount` when you know them, to write the range line, such as "21–40 of 120". Without them, pass `rangeLabel`, such as "Page 3", to show the reader where they are. The slot names match Adire UI's own, so one rule in `overrides.css` styles both.
 
 ## The components
 

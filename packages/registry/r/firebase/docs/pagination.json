@@ -6,13 +6,13 @@
       "description": "Controls for moving through a list paged by cursor: a `<nav>` landmark around previous and next, with an optional summary between. A dead end stays in the row, disabled. Pass `href` for links, or `onNavigate` for buttons. It slices no data: it reports the way the reader asked to go.",
       "props": [
         {
-          "name": "hasPrevious",
+          "name": "hasPreviousPage",
           "type": "boolean",
           "required": true,
           "description": "Whether a page exists before this one, as your query reports"
         },
         {
-          "name": "hasNext",
+          "name": "hasNextPage",
           "type": "boolean",
           "required": true,
           "description": "Whether a page exists after this one, as your query reports"
@@ -154,13 +154,13 @@
       "name": "FirstPage",
       "kind": "example",
       "description": "On the first page nothing lies behind, so previous is a dead end that still reports itself.",
-      "code": "{\n  args: { hasPrevious: false, summary: \"Page 1\" },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const previous = canvas.getByRole(\"button\", { name: \"Previous page\" });\n    await expect(previous).toHaveAttribute(\"aria-disabled\", \"true\");\n    await userEvent.click(previous);\n    await expect(args.onNavigate).not.toHaveBeenCalled();\n  },\n}"
+      "code": "{\n  args: { hasPreviousPage: false, summary: \"Page 1\" },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const previous = canvas.getByRole(\"button\", { name: \"Previous page\" });\n    await expect(previous).toHaveAttribute(\"aria-disabled\", \"true\");\n    await userEvent.click(previous);\n    await expect(args.onNavigate).not.toHaveBeenCalled();\n  },\n}"
     },
     {
       "name": "LastPage",
       "kind": "example",
       "description": "At the end, next is disabled.",
-      "code": "{\n  args: { hasNext: false, summary: \"Page 62\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Next page\" }),\n    ).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Previous page\" }),\n    ).toBeVisible();\n  },\n}"
+      "code": "{\n  args: { hasNextPage: false, summary: \"Page 62\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Next page\" }),\n    ).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Previous page\" }),\n    ).toBeVisible();\n  },\n}"
     },
     {
       "name": "RealLinks",

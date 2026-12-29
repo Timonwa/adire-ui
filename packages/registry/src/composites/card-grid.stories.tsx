@@ -150,12 +150,12 @@ const meta = {
       control: false,
       description: "Replaces the empty state shown when there are no items",
     },
-    rowsPerPage: { control: "number", description: "Items on one page" },
-    rowsPerPageOptions: {
+    pageSize: { control: "number", description: "Items on one page" },
+    pageSizeOptions: {
       control: false,
       description: "Shows a control for the items per page, with these choices",
     },
-    rowsPerPageLabel: {
+    pageSizeLabel: {
       control: "text",
       description: "The label of the items-per-page control",
     },
@@ -164,7 +164,7 @@ const meta = {
       description:
         "The current page, for a list your server pages; CardGrid stops slicing",
     },
-    totalRows: {
+    totalCount: {
       control: false,
       description:
         "The number of items across every page, which page numbers need",
@@ -178,7 +178,7 @@ const meta = {
       control: false,
       description: "Called with the page the reader asked for",
     },
-    onRowsPerPageChange: {
+    onPageSizeChange: {
       control: false,
       description: "Called with the new number of items per page",
     },
@@ -325,7 +325,7 @@ export const Gaps: Story = {
  * grid slices the items it was given and holds the page itself.
  */
 export const Paginated: Story = {
-  args: { rowsPerPage: 2 },
+  args: { defaultPageSize: 2 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -345,7 +345,7 @@ export const Paginated: Story = {
  * item shows, whatever the page size, and there is no page bar to step through.
  */
 export const Unpaged: Story = {
-  args: { paged: false, rowsPerPage: 2 },
+  args: { paged: false, defaultPageSize: 2 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getAllByRole("listitem")).toHaveLength(5);
@@ -354,20 +354,20 @@ export const Unpaged: Story = {
 };
 
 /**
- * A server that pages: pass the current page, that page's items, and `totalRows`.
+ * A server that pages: pass the current page, that page's items, and `totalCount`.
  * The grid stops slicing and the range line comes from the total the server gave.
  */
 export const ServerPaged: Story = {
   render: function Render(args) {
-    const perPage = 2;
+    const pageSize = 2;
     const [page, setPage] = useState(2);
     return (
       <CardGrid
         {...args}
-        items={PALETTES.slice((page - 1) * perPage, page * perPage)}
+        items={PALETTES.slice((page - 1) * pageSize, page * pageSize)}
         page={page}
-        rowsPerPage={perPage}
-        totalRows={PALETTES.length}
+        pageSize={pageSize}
+        totalCount={PALETTES.length}
         onPageChange={setPage}
       />
     );
@@ -388,21 +388,21 @@ export const ServerPaged: Story = {
 
 /**
  * An API that returns a `has_next` flag and no count, as GitHub and Stripe do.
- * Pass `hasNextPage` instead of `totalRows`: the range line drops the total it
+ * Pass `hasNextPage` instead of `totalCount`: the range line drops the total it
  * cannot know, and the control keeps to Previous/Next since page numbers would
  * have to be invented.
  */
 export const ServerPagedWithoutATotal: Story = {
   render: function Render(args) {
-    const perPage = 2;
+    const pageSize = 2;
     const [page, setPage] = useState(1);
     return (
       <CardGrid
         {...args}
-        items={PALETTES.slice((page - 1) * perPage, page * perPage)}
+        items={PALETTES.slice((page - 1) * pageSize, page * pageSize)}
         page={page}
-        rowsPerPage={perPage}
-        hasNextPage={page * perPage < PALETTES.length}
+        pageSize={pageSize}
+        hasNextPage={page * pageSize < PALETTES.length}
         onPageChange={setPage}
       />
     );
@@ -425,7 +425,7 @@ export const ServerPagedWithoutATotal: Story = {
  * arrives.
  */
 export const Busy: Story = {
-  args: { busy: true, rowsPerPage: 3 },
+  args: { busy: true, defaultPageSize: 3 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -478,7 +478,7 @@ export const NamedListOfItems: Story = {
 
 /** The page bar is reachable and operable by keyboard, like the table's own. */
 export const KeyboardOperatesThePageBar: Story = {
-  args: { rowsPerPage: 2 },
+  args: { defaultPageSize: 2 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const next = canvas.getByRole("button", { name: "Next page" });
@@ -496,7 +496,7 @@ export const KeyboardOperatesThePageBar: Story = {
  * that was there, silent, before the move: the cards change with no other word.
  */
 export const MovingPagesIsAnnounced: Story = {
-  args: { rowsPerPage: 2, rowsPerPageOptions: [2, 5] },
+  args: { defaultPageSize: 2, pageSizeOptions: [2, 5] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const region = canvasElement.querySelector<HTMLElement>(
@@ -517,7 +517,7 @@ export const MovingPagesIsAnnounced: Story = {
 /** In right-to-left the first card sits at the right, and the pages at the left end of the bar. */
 export const RightToLeft: Story = {
   globals: { dir: "rtl" },
-  args: { rowsPerPage: 2, minItemWidth: "8rem" },
+  args: { defaultPageSize: 2, minItemWidth: "8rem" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");
     const canvas = within(canvasElement);

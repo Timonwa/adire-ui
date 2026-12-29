@@ -268,7 +268,7 @@ export function DataTableAnnouncer({ list, labels }: DataTableAnnouncerProps) {
   const { range, status } = list;
   const count =
     status === "results" && range
-      ? (range.totalRows ?? range.to - range.from + 1)
+      ? (range.totalCount ?? range.to - range.from + 1)
       : status === "no-matches"
         ? 0
         : undefined;

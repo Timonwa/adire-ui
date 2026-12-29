@@ -40,13 +40,20 @@
           "description": "Density classes from the host, so the bar matches what it sits under."
         },
         {
-          "name": "rowsPerPage",
+          "name": "pageSize",
           "type": "number",
           "required": false,
-          "description": "Rows on one page. The component pages the rows it's given and keeps track of the\npage itself, so a long list never becomes one endless scroll."
+          "description": "Rows on one page, when you keep the size in state. Pass it with `onPageSizeChange`.\nWithout it, the component keeps the size, starting at `defaultPageSize`."
         },
         {
-          "name": "rowsPerPageOptions",
+          "name": "defaultPageSize",
+          "type": "number",
+          "required": false,
+          "default": "10",
+          "description": "Rows on one page at first, when you don't pass `pageSize`. The component pages the rows\nit's given, so a long list never becomes one endless scroll."
+        },
+        {
+          "name": "pageSizeOptions",
           "type": "number[]",
           "required": false,
           "default": "[], so no control shows",
@@ -71,8 +78,8 @@
           "description": "Which way the reader asked for; the host fetches with the cursor it holds."
         },
         {
-          "name": "onRowsPerPageChange",
-          "type": "(rowsPerPage: number) => void",
+          "name": "onPageSizeChange",
+          "type": "(pageSize: number) => void",
           "required": false,
           "description": "Called with the new rows per page. A new size also starts the list over, since the\ncursors you hold were for the old size, so do both in one update."
         },
@@ -108,7 +115,7 @@
           "description": "Where the cursor landed, 1-based, and how many rows the whole list has. With both,\na cursor-paged host gets the same range line local paging writes (\"21–40 of 120\")."
         },
         {
-          "name": "totalRows",
+          "name": "totalCount",
           "type": "number",
           "required": false,
           "description": "The number of rows in the whole list, with `page`, for the range line's total."
@@ -121,7 +128,7 @@
           "description": "Replaces the line saying which rows show (\"11–20 of 41\"), or false to drop it."
         },
         {
-          "name": "rowsPerPageLabel",
+          "name": "pageSizeLabel",
           "type": "string",
           "required": false,
           "default": "\"Rows per page\"",

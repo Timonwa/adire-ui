@@ -20,8 +20,8 @@ const meta = {
   title: "Composites/Navigation/Pagination (Firebase)",
   component: Pagination,
   args: {
-    hasPrevious: true,
-    hasNext: true,
+    hasPreviousPage: true,
+    hasNextPage: true,
     summary: "Page 4",
     size: "md",
     radius: "md",
@@ -29,12 +29,12 @@ const meta = {
     onNavigate: fn(),
   },
   argTypes: {
-    hasPrevious: {
+    hasPreviousPage: {
       control: "boolean",
       description:
         "Whether a page exists before this one, as your query reports",
     },
-    hasNext: {
+    hasNextPage: {
       control: "boolean",
       description:
         "Whether a page exists after this one, as your query reports",
@@ -128,7 +128,7 @@ export const Default: Story = {
 
 /** On the first page nothing lies behind, so previous is a dead end that still reports itself. */
 export const FirstPage: Story = {
-  args: { hasPrevious: false, summary: "Page 1" },
+  args: { hasPreviousPage: false, summary: "Page 1" },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const previous = canvas.getByRole("button", { name: "Previous page" });
@@ -140,7 +140,7 @@ export const FirstPage: Story = {
 
 /** At the end, next is disabled. */
 export const LastPage: Story = {
-  args: { hasNext: false, summary: "Page 62" },
+  args: { hasNextPage: false, summary: "Page 62" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -192,8 +192,8 @@ function CursorList() {
       </ul>
       <Pagination
         variant="edges"
-        hasPrevious={page > 0}
-        hasNext={page < lastPage}
+        hasPreviousPage={page > 0}
+        hasNextPage={page < lastPage}
         summary={`${page * PAGE_SIZE + 1}–${page * PAGE_SIZE + visible.length} of ${PALETTES.length}`}
         onNavigate={(direction) => setPage(targets[direction])}
       />

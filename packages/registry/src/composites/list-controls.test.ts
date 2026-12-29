@@ -62,7 +62,7 @@ const CONFIG: UseListControlsConfig<"status" | "color"> & { paging?: "paged" } =
     ],
     defaultSortBy: "name",
     pageSize: 10,
-    totalRows: 95,
+    totalCount: 95,
   };
 
 type PagedList = ReturnType<typeof useListControls<"status" | "color">>;
@@ -122,7 +122,7 @@ describe("useListControls — paging", () => {
       page: 1,
       from: 1,
       to: 10,
-      totalRows: 95,
+      totalCount: 95,
     });
     if (hook.result.pagination.kind !== "paged") throw new Error("paged");
     const { onPageChange } = hook.result.pagination;
@@ -131,7 +131,7 @@ describe("useListControls — paging", () => {
       page: 10,
       from: 91,
       to: 95,
-      totalRows: 95,
+      totalCount: 95,
     });
   });
 
@@ -232,12 +232,12 @@ describe("useListControls — status", () => {
     expect(results.result.status).toBe("results");
 
     const empty = renderHook(() =>
-      useListControls({ ...CONFIG, totalRows: 0 }),
+      useListControls({ ...CONFIG, totalCount: 0 }),
     );
     expect(empty.result.status).toBe("empty");
 
     const filtered = renderHook(() =>
-      useListControls({ ...CONFIG, totalRows: 0 }),
+      useListControls({ ...CONFIG, totalCount: 0 }),
     );
     act(() => getMulti(filtered.result, "color").onValueChange(["kola"]));
     expect(filtered.result.status).toBe("no-matches");
@@ -245,9 +245,9 @@ describe("useListControls — status", () => {
 
   it("takes the page's data late through resolve", () => {
     const hook = renderHook(() =>
-      useListControls({ ...CONFIG, totalRows: undefined }),
+      useListControls({ ...CONFIG, totalCount: undefined }),
     );
-    const resolved = hook.result.resolve({ pageRowCount: 0, totalRows: 0 });
+    const resolved = hook.result.resolve({ pageRowCount: 0, totalCount: 0 });
     expect(resolved.status).toBe("empty");
     expect(resolved.range).toBeNull();
   });
@@ -296,7 +296,7 @@ describe("useListControls — controlled source", () => {
   function makeCursorSource(): CursorListSource<"status"> {
     return {
       params: {
-        limit: 10,
+        pageSize: 10,
         sortBy: "name",
         sortOrder: "asc",
         search: "",
@@ -307,7 +307,7 @@ describe("useListControls — controlled source", () => {
         filters: {},
       },
       actions: {
-        setLimit: vi.fn(),
+        setPageSize: vi.fn(),
         setSort: vi.fn(),
         setSearch: vi.fn(),
         submitSearch: vi.fn(),
@@ -355,8 +355,8 @@ describe("useListControls — controlled source", () => {
     const { pagination } = hook.result;
     if (pagination.kind !== "cursor") throw new Error("cursor");
     expect(pagination.pageCount).toBe(4);
-    expect(pagination.hasPrevious).toBe(false);
-    expect(pagination.hasNext).toBe(true);
+    expect(pagination.hasPreviousPage).toBe(false);
+    expect(pagination.hasNextPage).toBe(true);
     act(() => pagination.goToNext());
     expect(source.actions.goToNext).toHaveBeenCalledWith("cursor-2", 35);
     /* No previous cursor, so Previous does nothing rather than send an empty one. */

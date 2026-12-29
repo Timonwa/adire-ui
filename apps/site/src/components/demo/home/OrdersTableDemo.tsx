@@ -116,7 +116,7 @@ export function OrdersTableDemo() {
     defaultSortBy: "collectBy",
     pageSize: 3,
   });
-  const { search, filters, sortBy, sortOrder, page, limit } = list.params;
+  const { search, filters, sortBy, sortOrder, page, pageSize } = list.params;
   const statuses = getFilterValues(filters, "status");
   const matched = matchOrders(search, statuses);
   const factor = sortOrder === "asc" ? 1 : -1;
@@ -184,8 +184,10 @@ export function OrdersTableDemo() {
           list={list}
           caption="Cloth orders"
           columns={COLUMNS}
-          rows={loading ? [] : sorted.slice((page - 1) * limit, page * limit)}
-          totalRows={matched.length}
+          rows={
+            loading ? [] : sorted.slice((page - 1) * pageSize, page * pageSize)
+          }
+          totalCount={matched.length}
           rowKey={(order) => order.id}
           loading={loading}
           loadingLabel={LOADING_LABEL}

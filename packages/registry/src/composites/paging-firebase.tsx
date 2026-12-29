@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { ElementType, ReactNode } from "react";
 import { Select } from "@/ui/composites/select";
 import { cn } from "@/lib/utils/cn";
+import { useControllableState } from "@/lib/utils/state";
 import { clampNumber, formatCount } from "@/lib/utils/number";
 import {
   Pagination,
@@ -19,16 +20,22 @@ import {
 /** The paging props DataTable and CardGrid take, which `usePaging` and `PageBar` read. */
 export interface PagingProps {
   /**
-   * Rows on one page. The component pages the rows it's given and keeps track of the
-   * page itself, so a long list never becomes one endless scroll.
+   * Rows on one page, when you keep the size in state. Pass it with `onPageSizeChange`.
+   * Without it, the component keeps the size, starting at `defaultPageSize`.
    */
-  rowsPerPage?: number;
+  pageSize?: number;
+  /**
+   * Rows on one page at first, when you don't pass `pageSize`. The component pages the rows
+   * it's given, so a long list never becomes one endless scroll.
+   * @default 10
+   */
+  defaultPageSize?: number;
   /**
    * Shows a rows-per-page control with these choices. It's off by default, because each
    * change refetches at the reader's size: useful in an admin table, noise on a public list.
    * @default [], so no control shows
    */
-  rowsPerPageOptions?: number[];
+  pageSizeOptions?: number[];
   /**
    * Takes the paging over, for a server that pages by cursor: pass only this page's
    * items and what the API reported, and the slicing stops.
@@ -42,7 +49,7 @@ export interface PagingProps {
    * Called with the new rows per page. A new size also starts the list over, since the
    * cursors you hold were for the old size, so do both in one update.
    */
-  onRowsPerPageChange?: (rowsPerPage: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
   /**
    * The shape of the page control, as Pagination's `variant` takes it. It defaults to
    * `summary`, two arrows beside the range line, since the line already says where you are.
@@ -62,7 +69,7 @@ export interface PagingProps {
    */
   page?: number;
   /** The number of rows in the whole list, with `page`, for the range line's total. */
-  totalRows?: number;
+  totalCount?: number;
   /**
    * Replaces the line saying which rows show ("11–20 of 41"), or false to drop it.
    * @default "<from>–<to> of <total>"
@@ -72,27 +79,27 @@ export interface PagingProps {
    * The label of the rows-per-page control, for translation.
    * @default "Rows per page"
    */
-  rowsPerPageLabel?: string;
+  pageSizeLabel?: string;
 }
 
 /** What `usePaging` returns: the items to show, the range, and the handlers the page controls call. */
 export interface Paging<Item> {
   /** Whether a page exists before this one: `hasPreviousPage` when you page, otherwise worked out from the list. */
-  hasPrevious: boolean;
+  hasPreviousPage: boolean;
   /** Whether a page exists after this one: `hasNextPage` when you page, otherwise worked out from the list. */
-  hasNext: boolean;
-  /** The rows per page in use: `rowsPerPage` when you pass `onRowsPerPageChange`, otherwise the hook's own. */
-  perPage: number;
+  hasNextPage: boolean;
+  /** The rows per page in use: `pageSize` when you pass it, otherwise the hook's own. */
+  pageSize: number;
   /** The items for the current page: sliced from the list, or handed over untouched when you page. */
-  visible: Item[];
+  items: Item[];
   /** Local paging only; a cursor-paged host writes its own range line. */
   rangeLabel?: string;
   /** The range, said once the reader has moved to another page or page size. */
   announcement: ReactNode;
   /** Moves one way: calls `onNavigate` when you page, otherwise moves the hook's own page. */
   navigate: (direction: CursorDirection) => void;
-  /** Changes the rows per page and calls `onRowsPerPageChange`; when the hook pages, it also returns to the first page. */
-  setPerPage: (perPage: number) => void;
+  /** Changes the rows per page and calls `onPageSizeChange`; when the hook pages, it also returns to the first page. */
+  setPageSize: (pageSize: number) => void;
 }
 
 /**
@@ -108,19 +115,24 @@ export function usePaging<Item>(
     hasNextPage,
     onNavigate,
     pageHref,
-    rowsPerPage = 10,
-    onRowsPerPageChange,
+    pageSize: controlledPageSize,
+    defaultPageSize = 10,
+    onPageSizeChange,
     page,
-    totalRows,
+    totalCount,
     rangeLabel,
   }: PagingProps,
 ): Paging<Item> {
   const [ownPage, setOwnPage] = useState(1);
-  const [ownPerPage, setOwnPerPage] = useState(rowsPerPage);
+  /* The size follows `pageSize` when you pass it, so a new value always takes. */
+  const [pageSize, setPageSizeState] = useControllableState(
+    controlledPageSize,
+    { defaultValue: defaultPageSize, onValueChange: onPageSizeChange },
+  );
   /* Where the reader asked to move from, until the new items arrive. */
   const [move, setMove] = useState<{
     first: Item | undefined;
-    perPage: number;
+    pageSize: number;
   }>();
   const [announcement, setAnnouncement] = useState<ReactNode>("");
 
@@ -129,50 +141,49 @@ export function usePaging<Item>(
     hasNextPage !== undefined ||
     onNavigate !== undefined ||
     pageHref !== undefined;
-  const perPage = onRowsPerPageChange ? rowsPerPage : ownPerPage;
 
   const total = items.length;
-  const pageCount = Math.max(1, Math.ceil(total / Math.max(perPage, 1)));
+  const pageCount = Math.max(1, Math.ceil(total / Math.max(pageSize, 1)));
   /* A filter that shrinks the list can leave the page past the end, and an empty
      table with "page 7 of 3" under it is a bug the reader cannot fix. */
   const current = clampNumber(ownPage, { min: 1, max: pageCount });
 
-  const visible = controlled
+  const pageItems = controlled
     ? items
-    : items.slice((current - 1) * perPage, current * perPage);
+    : items.slice((current - 1) * pageSize, current * pageSize);
   const range = !controlled
-    ? describeRows(current, perPage, total)
-    : page !== undefined && totalRows !== undefined
-      ? describeRows(page, perPage, totalRows)
+    ? describeRows(current, pageSize, total)
+    : page !== undefined && totalCount !== undefined
+      ? describeRows(page, pageSize, totalCount)
       : undefined;
 
   /* Announced when the items change, not when the request is made: a cursor host
      fetches before its rows arrive, and the range should be said once they have (4.1.3).
      With no range line there is nothing to say; the busy label covers the wait. */
-  const first = visible[0];
-  if (move && (move.first !== first || move.perPage !== perPage)) {
+  const first = pageItems[0];
+  if (move && (move.first !== first || move.pageSize !== pageSize)) {
     setMove(undefined);
     setAnnouncement(
       rangeLabel === false ? (range ?? "") : (rangeLabel ?? range ?? ""),
     );
   }
-  const remember = () => setMove({ first, perPage });
+  const remember = () => setMove({ first, pageSize });
 
   if (controlled) {
     return {
-      hasPrevious: hasPreviousPage ?? false,
-      hasNext: hasNextPage ?? false,
-      perPage,
-      visible,
+      hasPreviousPage: hasPreviousPage ?? false,
+      hasNextPage: hasNextPage ?? false,
+      pageSize,
+      items: pageItems,
       rangeLabel: range,
       announcement,
       navigate: (direction) => {
         remember();
         onNavigate?.(direction);
       },
-      setPerPage: (next) => {
+      setPageSize: (next) => {
         remember();
-        onRowsPerPageChange?.(next);
+        setPageSizeState(next);
       },
     };
   }
@@ -185,30 +196,29 @@ export function usePaging<Item>(
   };
 
   return {
-    hasPrevious: current > 1,
-    hasNext: current < pageCount,
-    perPage,
-    visible,
+    hasPreviousPage: current > 1,
+    hasNextPage: current < pageCount,
+    pageSize,
+    items: pageItems,
     rangeLabel: range,
     announcement,
     navigate: (direction) => {
       remember();
       setOwnPage(targets[direction]);
     },
-    setPerPage: (next) => {
+    setPageSize: (next) => {
       remember();
-      setOwnPerPage(next);
+      setPageSizeState(next);
       /* Page four of a ten-a-page list is off the end at fifty a page. */
       setOwnPage(1);
-      onRowsPerPageChange?.(next);
     },
   };
 }
 
 /** "21–40 of 120": the rows this page shows, out of the whole list. */
-function describeRows(page: number, perPage: number, total: number): string {
-  const from = total > 0 ? (page - 1) * perPage + 1 : 0;
-  const to = Math.min(page * perPage, total);
+function describeRows(page: number, pageSize: number, total: number): string {
+  const from = total > 0 ? (page - 1) * pageSize + 1 : 0;
+  const to = Math.min(page * pageSize, total);
   /* Grouped like the paged twin's range, so 1,200 reads the same in both. */
   return `${formatCount(from)}–${formatCount(to)} of ${formatCount(total)}`;
 }
@@ -234,18 +244,18 @@ export function PageBar<Item>({
   label,
   size = "sm",
   paginationVariant = "summary",
-  rowsPerPageOptions = [],
+  pageSizeOptions = [],
   rangeLabel,
-  rowsPerPageLabel = "Rows per page",
+  pageSizeLabel = "Rows per page",
   pageHref,
   linkAs,
   className,
 }: PageBarProps<Item>) {
-  /* A rowsPerPage the options do not list would leave the control showing a
+  /* A pageSize the options do not list would leave the control showing a
      number the list is not using, so the current value always earns a slot. */
-  const options = rowsPerPageOptions.includes(paging.perPage)
-    ? rowsPerPageOptions
-    : [...rowsPerPageOptions, paging.perPage].sort((a, b) => a - b);
+  const options = pageSizeOptions.includes(paging.pageSize)
+    ? pageSizeOptions
+    : [...pageSizeOptions, paging.pageSize].sort((a, b) => a - b);
   const rangeText =
     rangeLabel === false ? null : (rangeLabel ?? paging.rangeLabel);
 
@@ -262,20 +272,20 @@ export function PageBar<Item>({
       )}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
-        {rowsPerPageOptions.length > 0 && (
+        {pageSizeOptions.length > 0 && (
           <span
-            /* The rows-per-page label and its Select, shown with `rowsPerPageOptions`. */
+            /* The rows-per-page label and its Select, shown with `pageSizeOptions`. */
             data-slot="page-bar-rows"
             className="flex items-center gap-1.5"
           >
-            {rowsPerPageLabel}
+            {pageSizeLabel}
             {/* Select, not NativeSelect: its list sits in the top layer, so the
                 table's own scroll box can't clip it. */}
             <Select
-              aria-label={rowsPerPageLabel}
+              aria-label={pageSizeLabel}
               size="xs"
-              value={String(paging.perPage)}
-              onValueChange={(next) => paging.setPerPage(Number(next))}
+              value={String(paging.pageSize)}
+              onValueChange={(next) => paging.setPageSize(Number(next))}
               options={options.map((option) => ({
                 value: String(option),
                 label: String(option),
@@ -295,8 +305,8 @@ export function PageBar<Item>({
       </div>
 
       <Pagination
-        hasPrevious={paging.hasPrevious}
-        hasNext={paging.hasNext}
+        hasPreviousPage={paging.hasPreviousPage}
+        hasNextPage={paging.hasNextPage}
         variant={paginationVariant}
         size={size}
         label={label}

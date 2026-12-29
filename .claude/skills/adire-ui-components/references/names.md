@@ -44,7 +44,7 @@ These are the prop patterns, from AGENTS.md, Naming, with examples.
 | Native event passed through            | `onChange`                                                    | `Input`, `Checkbox`, `Switch`, `NativeSelect`, `Textarea`, `Radio` |
 | Boolean                                | a bare word                                                   | `disabled`, `loading`, `busy`, `striped`, `dismissible`            |
 | Shows or hides a part                  | `show*` when hidden by default, `hide*` when shown by default | `showLabel`, `showCount`, `hideClose`                              |
-| Visible text or accessible name        | ends in `Label`                                               | `closeLabel`, `rowsPerPageLabel`                                   |
+| Visible text or accessible name        | ends in `Label`                                               | `closeLabel`, `pageSizeLabel`                                      |
 | A group of labels                      | a `labels` object with a `<Component>Labels` type             | `labels?: Partial<PhotoGridLabels>`                                |
 | Slot for content                       | the place it renders                                          | `start`, `end`, `action`, `media`, `actions`                       |
 | Render function                        | `render<Thing>`                                               | `renderItem`, `renderSkeleton`                                     |

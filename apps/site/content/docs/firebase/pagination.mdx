@@ -16,8 +16,8 @@ export default function PatternPages() {
   return (
     <Pagination
       className="w-full"
-      hasPrevious={index > 0}
-      hasNext={index < PAGES.length - 1}
+      hasPreviousPage={index > 0}
+      hasNextPage={index < PAGES.length - 1}
       summary={`Page ${index + 1}`}
       onNavigate={(direction) =>
         setIndex((current) =>
@@ -47,12 +47,12 @@ Import Pagination from your `ui` folder, by its `-firebase` file name:
 import { Pagination } from "@/ui/composites/pagination-firebase";
 ```
 
-Pass whether a page exists before this one as `hasPrevious`, and after it as `hasNext`, from your latest query. Then pass either `onNavigate`, which makes the controls buttons and reports the direction the reader asked for, or `href`, which makes them links:
+Pass whether a page exists before this one as `hasPreviousPage`, and after it as `hasNextPage`, from your latest query. Then pass either `onNavigate`, which makes the controls buttons and reports the direction the reader asked for, or `href`, which makes them links:
 
 ```tsx
 <Pagination
-  hasPrevious={page.previousCursor !== null}
-  hasNext={page.nextCursor !== null}
+  hasPreviousPage={page.previousCursor !== null}
+  hasNextPage={page.nextCursor !== null}
   summary="Page 3"
   onNavigate={(direction) => loadPage(direction)}
 />
@@ -91,8 +91,8 @@ export default function Shapes() {
           key={variant}
           variant={variant}
           label={`Pages, ${variant}`}
-          hasPrevious={index > 0}
-          hasNext={index < PAGE_COUNT - 1}
+          hasPreviousPage={index > 0}
+          hasNextPage={index < PAGE_COUNT - 1}
           summary={`Page ${index + 1}`}
           onNavigate={(direction) =>
             setIndex((current) => {
@@ -122,15 +122,15 @@ export default function Summaries() {
     <div className="grid w-full max-w-lg gap-6">
       <Pagination
         label="Pages with a summary"
-        hasPrevious
-        hasNext
+        hasPreviousPage
+        hasNextPage
         summary="Page 3"
         onNavigate={() => {}}
       />
       <Pagination
         label="Pages without a summary"
-        hasPrevious
-        hasNext
+        hasPreviousPage
+        hasNextPage
         onNavigate={() => {}}
       />
     </div>
@@ -150,8 +150,8 @@ export default function FirstPage() {
     <Pagination
       className="w-full"
       variant="edges"
-      hasPrevious={false}
-      hasNext
+      hasPreviousPage={false}
+      hasNextPage
       summary="Page 1"
       onNavigate={() => {}}
     />
@@ -172,8 +172,8 @@ const cursors = { previous: "order-0141", next: "order-0160" };
 export default function Links() {
   return (
     <Pagination
-      hasPrevious
-      hasNext
+      hasPreviousPage
+      hasNextPage
       summary="Page 8"
       href={(direction) =>
         direction === "previous" || direction === "first"
@@ -198,8 +198,8 @@ export default function Words() {
   return (
     <Pagination
       className="w-full"
-      hasPrevious
-      hasNext
+      hasPreviousPage
+      hasNextPage
       summary="Bolt 2"
       label="Bolts"
       previousWord="Earlier"
@@ -232,8 +232,8 @@ export default function Sizes() {
           size={size}
           variant="summary"
           label={`Pages, ${size}`}
-          hasPrevious
-          hasNext
+          hasPreviousPage
+          hasNextPage
           summary="Page 2"
           onNavigate={() => {}}
         />
@@ -271,8 +271,8 @@ export default function Radii() {
           radius={radius}
           variant="edges"
           label={`Pages, ${radius}`}
-          hasPrevious
-          hasNext
+          hasPreviousPage
+          hasNextPage
           summary="Page 2"
           onNavigate={() => {}}
         />
@@ -293,8 +293,8 @@ export default function RightToLeft() {
   return (
     <div dir="rtl" lang="ar" className="w-full">
       <Pagination
-        hasPrevious
-        hasNext
+        hasPreviousPage
+        hasNextPage
         summary="الصفحة 3"
         label="الصفحات"
         previousWord="السابق"
@@ -311,8 +311,8 @@ export function English() {
   return (
     <div className="w-full">
       <Pagination
-        hasPrevious
-        hasNext
+        hasPreviousPage
+        hasNextPage
         summary="Page 3"
         label="Pages"
         previousWord="Previous"
@@ -358,7 +358,12 @@ These keys come from the browser, since each control is a button or a link:
 `className` adds your classes to the `<nav>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash:
 
 ```tsx
-<Pagination className="mt-6" hasPrevious hasNext onNavigate={loadPage} />
+<Pagination
+  className="mt-6"
+  hasPreviousPage
+  hasNextPage
+  onNavigate={loadPage}
+/>
 ```
 
 To change every Pagination, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This Pagination has the same slot names as Adire UI's own, so one rule styles both. For example, to set the summary in a lighter weight:

@@ -14,8 +14,8 @@ const PAGE_SIZE = 4;
 function readPage(index: number) {
   return {
     items: patterns.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE),
-    hasPrevious: index > 0,
-    hasNext: (index + 1) * PAGE_SIZE < patterns.length,
+    hasPreviousPage: index > 0,
+    hasNextPage: (index + 1) * PAGE_SIZE < patterns.length,
   };
 }
 
@@ -40,9 +40,9 @@ export default function PatternGrid() {
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
       minItemWidth="10rem"
-      rowsPerPage={PAGE_SIZE}
-      hasPreviousPage={page.hasPrevious}
-      hasNextPage={page.hasNext}
+      pageSize={PAGE_SIZE}
+      hasPreviousPage={page.hasPreviousPage}
+      hasNextPage={page.hasNextPage}
       onNavigate={(direction) =>
         setIndex((current) =>
           direction === "previous" ? current - 1 : current + 1,
@@ -101,7 +101,7 @@ Use this CardGrid for records read from Firestore by cursor that read better as 
 
 ### Show where the reader is
 
-A cursor query has no total, so CardGrid writes no range line on its own. `rangeLabel` sets the line beside the page controls, such as "Page 2", from a count your code keeps. When you do know the total, pass `page` and `totalRows` instead, and CardGrid writes the range, such as "5–8 of 12".
+A cursor query has no total, so CardGrid writes no range line on its own. `rangeLabel` sets the line beside the page controls, such as "Page 2", from a count your code keeps. When you do know the total, pass `page` and `totalCount` instead, and CardGrid writes the range, such as "5–8 of 12".
 
 ```tsx preview
 import { useState } from "react";
@@ -114,8 +114,8 @@ const PAGE_SIZE = 4;
 function readPage(index: number) {
   return {
     items: patterns.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE),
-    hasPrevious: index > 0,
-    hasNext: (index + 1) * PAGE_SIZE < patterns.length,
+    hasPreviousPage: index > 0,
+    hasNextPage: (index + 1) * PAGE_SIZE < patterns.length,
   };
 }
 
@@ -138,10 +138,10 @@ export default function WhereTheReaderIs() {
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
       minItemWidth="8rem"
-      rowsPerPage={PAGE_SIZE}
+      pageSize={PAGE_SIZE}
       rangeLabel={`Page ${index + 1}`}
-      hasPreviousPage={page.hasPrevious}
-      hasNextPage={page.hasNext}
+      hasPreviousPage={page.hasPreviousPage}
+      hasNextPage={page.hasNextPage}
       onNavigate={(direction) =>
         setIndex((current) =>
           direction === "previous" ? current - 1 : current + 1,
@@ -186,7 +186,7 @@ export default function PageControls() {
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
       minItemWidth="8rem"
-      rowsPerPage={PAGE_SIZE}
+      pageSize={PAGE_SIZE}
       paginationVariant="edges"
       rangeLabel={`Page ${index + 1}`}
       hasPreviousPage={index > 0}
@@ -234,7 +234,7 @@ export default function Links() {
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
       minItemWidth="8rem"
-      rowsPerPage={4}
+      defaultPageSize={4}
       hasPreviousPage
       hasNextPage
       pageHref={(direction) =>
@@ -251,7 +251,7 @@ Each link renders through [Link](/docs/base/link), and `linkAs` replaces it for 
 
 ### Let the reader change the items per page
 
-`rowsPerPageOptions` adds a control under the grid for the reader to choose how many items a page shows. `onRowsPerPageChange` reports the new size. Start the list over in the same update and fetch the first page at the new size. The cursors you hold were for the old size:
+`pageSizeOptions` adds a control under the grid for the reader to choose how many items a page shows. `onPageSizeChange` reports the new size. Start the list over in the same update and fetch the first page at the new size. The cursors you hold were for the old size:
 
 ```tsx preview
 import { useState } from "react";
@@ -281,9 +281,9 @@ export default function ItemsPerPage() {
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
       minItemWidth="8rem"
-      rowsPerPage={list.size}
-      rowsPerPageOptions={[4, 8, 12]}
-      onRowsPerPageChange={(size) => setList({ index: 0, size })}
+      pageSize={list.size}
+      pageSizeOptions={[4, 8, 12]}
+      onPageSizeChange={(size) => setList({ index: 0, size })}
       hasPreviousPage={list.index > 0}
       hasNextPage={(list.index + 1) * list.size < patterns.length}
       onNavigate={(direction) =>
@@ -297,11 +297,11 @@ export default function ItemsPerPage() {
 }
 ```
 
-The control is labeled "Items per page" unless you set `rowsPerPageLabel`. It's off unless you pass `rowsPerPageOptions`.
+The control is labeled "Items per page" unless you set `pageSizeLabel`. It's off unless you pass `pageSizeOptions`.
 
 ### Page the items in memory
 
-Without `hasPreviousPage`, `hasNextPage`, `onNavigate` or `pageHref`, CardGrid pages the items you give it itself, `rowsPerPage` at a time, 12 by default. Use it for a short list you read in one query:
+Without `hasPreviousPage`, `hasNextPage`, `onNavigate` or `pageHref`, CardGrid pages the items you give it itself, `pageSize` at a time, 12 by default. Use it for a short list you read in one query:
 
 ```tsx preview
 import { CardGrid } from "@/ui/composites/card-grid-firebase";
@@ -324,7 +324,7 @@ export default function InMemory() {
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
       minItemWidth="8rem"
-      rowsPerPage={3}
+      defaultPageSize={3}
     />
   );
 }
@@ -580,7 +580,7 @@ CardGrid handles these, on top of what [Accessibility](/docs/guides/accessibilit
 Your part:
 
 - Write a `label` that says what the items are, such as "Patterns for sale".
-- Pass `rangeLabel`, or `page` and `totalRows`, so the reader knows where they are and hears it after each move.
+- Pass `rangeLabel`, or `page` and `totalCount`, so the reader knows where they are and hears it after each move.
 - Give each card a heading at the level that fits your page.
 - Name each control inside a card after its item, such as "Buy Moon and stars".
 - Hide `renderSkeleton` placeholders from screen readers with `aria-hidden`.
@@ -606,8 +606,8 @@ CardGrid's own controls are the page controls. Your cards keep the keys of whate
   items={page.items}
   itemKey={(pattern) => pattern.id}
   renderItem={(pattern) => <PatternCard pattern={pattern} />}
-  hasPreviousPage={page.hasPrevious}
-  hasNextPage={page.hasNext}
+  hasPreviousPage={page.hasPreviousPage}
+  hasNextPage={page.hasNextPage}
   onNavigate={loadPage}
 />
 ```

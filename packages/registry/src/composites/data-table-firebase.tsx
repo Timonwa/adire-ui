@@ -340,15 +340,16 @@ export function DataTable<Row>({
   layout = "auto",
   headerFilled = false,
   footerFilled = false,
-  rowsPerPage: rowsPerPageProp = 10,
-  rowsPerPageOptions: rowsPerPageOptionsProp,
-  rowsPerPageLabel,
+  pageSize: pageSizeProp,
+  defaultPageSize = 10,
+  pageSizeOptions: pageSizeOptionsProp,
+  pageSizeLabel,
   hasPreviousPage: hasPreviousPageProp,
   hasNextPage: hasNextPageProp,
   onNavigate: onNavigateProp,
-  onRowsPerPageChange: onRowsPerPageChangeProp,
+  onPageSizeChange: onPageSizeChangeProp,
   page: pageProp,
-  totalRows,
+  totalCount,
   paginationVariant,
   pageHref,
   rangeLabel,
@@ -379,8 +380,8 @@ export function DataTable<Row>({
 	   without one. */
   const controls = list?.resolve({
     pageRowCount: rows.length,
-    totalRows,
-    hasNext: hasNextPageProp,
+    totalCount,
+    hasNextPage: hasNextPageProp,
     isLoading: loading,
   });
   const listSort = controls?.sort;
@@ -402,9 +403,9 @@ export function DataTable<Row>({
   const listPaging = controls?.pagination;
   const page = listPaging ? listPaging.page : pageProp;
   const hasPreviousPage = listPaging
-    ? listPaging.hasPrevious
+    ? listPaging.hasPreviousPage
     : hasPreviousPageProp;
-  const hasNextPage = listPaging ? listPaging.hasNext : hasNextPageProp;
+  const hasNextPage = listPaging ? listPaging.hasNextPage : hasNextPageProp;
   const onNavigate = listPaging
     ? (direction: CursorDirection) => {
         if (direction === "first") listPaging.goToFirst();
@@ -413,14 +414,14 @@ export function DataTable<Row>({
         else listPaging.goToLast();
       }
     : onNavigateProp;
-  const rowsPerPage = listPaging ? listPaging.pageSize : rowsPerPageProp;
-  const onRowsPerPageChange = listPaging
+  const pageSize = listPaging ? listPaging.pageSize : pageSizeProp;
+  const onPageSizeChange = listPaging
     ? listPaging.onPageSizeChange
-    : onRowsPerPageChangeProp;
-  const rowsPerPageOptions =
+    : onPageSizeChangeProp;
+  const pageSizeOptions =
     listPaging && listPaging.pageSizeOptions.length > 0
       ? [...listPaging.pageSizeOptions]
-      : rowsPerPageOptionsProp;
+      : pageSizeOptionsProp;
   const busy = busyProp || (controls?.isPending ?? false);
   const declaredWidths = columns.flatMap((column) => column.width ?? []);
   const fixed = layout === "fixed" || declaredWidths.length > 0;
@@ -436,13 +437,14 @@ export function DataTable<Row>({
     hasNextPage,
     onNavigate,
     pageHref,
-    rowsPerPage,
-    onRowsPerPageChange,
+    pageSize,
+    defaultPageSize,
+    onPageSizeChange,
     page,
-    totalRows,
+    totalCount,
     rangeLabel,
   });
-  const pageRows = paging.visible;
+  const pageRows = paging.items;
   const selectable = selectedIds !== undefined;
   const selected = new Set(selectedIds ?? []);
   /* Select-all covers the page on screen, not rows the reader cannot see, and
@@ -527,8 +529,8 @@ export function DataTable<Row>({
       paging={paging}
       label={`${caption} pages`}
       size={PAGINATION_SIZES[size]}
-      rowsPerPageOptions={rowsPerPageOptions}
-      rowsPerPageLabel={rowsPerPageLabel}
+      pageSizeOptions={pageSizeOptions}
+      pageSizeLabel={pageSizeLabel}
       rangeLabel={rangeLabel}
       paginationVariant={paginationVariant}
       pageHref={pageHref}

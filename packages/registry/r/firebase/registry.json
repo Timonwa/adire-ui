@@ -29,7 +29,8 @@
         "@adire-ui-firebase/pagination",
         "@adire-ui/cn",
         "@adire-ui/number",
-        "@adire-ui/select"
+        "@adire-ui/select",
+        "@adire-ui/state"
       ],
       "files": [
         {

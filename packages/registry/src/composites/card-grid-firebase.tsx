@@ -39,6 +39,11 @@ export type CardGridGap = Gap;
  */
 export interface CardGridProps<Row>
   extends PagingProps, BusyProps, Omit<ComponentProps<"div">, "children"> {
+  /**
+   * Cards on one page at first, when you don't pass `pageSize`.
+   * @default 12
+   */
+  defaultPageSize?: number;
   /** The items to show. CardGrid pages them itself unless you pass `hasPreviousPage`, `hasNextPage`, `onNavigate` or `pageHref`. */
   items: Row[];
   /** Returns a stable, unique id for an item. It's the React key. */
@@ -98,15 +103,16 @@ export function CardGrid<Row>({
   emptyLabel = "No items to show",
   emptyDescriptionLabel = "Items appear here once there is data.",
   paged = true,
-  rowsPerPage = 12,
-  rowsPerPageOptions,
-  rowsPerPageLabel = "Items per page",
+  pageSize,
+  defaultPageSize = 12,
+  pageSizeOptions,
+  pageSizeLabel = "Items per page",
   hasPreviousPage,
   hasNextPage,
   onNavigate,
-  onRowsPerPageChange,
+  onPageSizeChange,
   page,
-  totalRows,
+  totalCount,
   paginationVariant,
   pageHref,
   linkAs,
@@ -121,10 +127,11 @@ export function CardGrid<Row>({
     hasNextPage,
     onNavigate,
     pageHref,
-    rowsPerPage,
-    onRowsPerPageChange,
+    pageSize,
+    defaultPageSize,
+    onPageSizeChange,
     page,
-    totalRows,
+    totalCount,
     rangeLabel,
   });
   /* min() caps the track: without it a 16rem minimum overflows a 12rem
@@ -205,7 +212,7 @@ export function CardGrid<Row>({
                 </li>
               ))
             : null
-          : (paged ? paging.visible : items).map((item) => (
+          : (paged ? paging.items : items).map((item) => (
               <li
                 /* One item, holding your card. */
                 data-slot="card-grid-item"
@@ -221,8 +228,8 @@ export function CardGrid<Row>({
         <PageBar
           paging={paging}
           label={`${label} pages`}
-          rowsPerPageOptions={rowsPerPageOptions}
-          rowsPerPageLabel={rowsPerPageLabel}
+          pageSizeOptions={pageSizeOptions}
+          pageSizeLabel={pageSizeLabel}
           rangeLabel={rangeLabel}
           paginationVariant={paginationVariant}
           pageHref={pageHref}

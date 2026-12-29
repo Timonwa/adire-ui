@@ -150,12 +150,12 @@ const meta = {
       control: false,
       description: "Replaces the empty state shown when there are no items",
     },
-    rowsPerPage: { control: "number", description: "Items on one page" },
-    rowsPerPageOptions: {
+    pageSize: { control: "number", description: "Items on one page" },
+    pageSizeOptions: {
       control: false,
       description: "Shows a control for the items per page, with these choices",
     },
-    rowsPerPageLabel: {
+    pageSizeLabel: {
       control: "text",
       description: "The label of the items-per-page control",
     },
@@ -173,7 +173,7 @@ const meta = {
       control: false,
       description: "Called with the direction the reader asked for",
     },
-    onRowsPerPageChange: {
+    onPageSizeChange: {
       control: false,
       description: "Called with the new number of items per page",
     },
@@ -197,7 +197,7 @@ const meta = {
       description:
         "Where the cursor landed, counting from 1, for the range line",
     },
-    totalRows: {
+    totalCount: {
       control: false,
       description: "The number of items in the whole list, for the range line",
     },
@@ -329,7 +329,7 @@ export const Gaps: Story = {
  * grid slices the items it was given and holds the page itself.
  */
 export const Paginated: Story = {
-  args: { rowsPerPage: 2 },
+  args: { defaultPageSize: 2 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -349,7 +349,7 @@ export const Paginated: Story = {
  * item shows, whatever the page size, and there is no page bar to step through.
  */
 export const Unpaged: Story = {
-  args: { paged: false, rowsPerPage: 2 },
+  args: { paged: false, defaultPageSize: 2 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getAllByRole("listitem")).toHaveLength(5);
@@ -364,18 +364,18 @@ export const Unpaged: Story = {
  */
 export const ServerPagedByCursor: Story = {
   render: function Render(args) {
-    const perPage = 2;
+    const pageSize = 2;
     const [page, setPage] = useState(2);
-    const lastPage = Math.ceil(PALETTES.length / perPage);
+    const lastPage = Math.ceil(PALETTES.length / pageSize);
     return (
       <CardGrid
         {...args}
-        items={PALETTES.slice((page - 1) * perPage, page * perPage)}
-        rowsPerPage={perPage}
+        items={PALETTES.slice((page - 1) * pageSize, page * pageSize)}
+        pageSize={pageSize}
         hasPreviousPage={page > 1}
         hasNextPage={page < lastPage}
         page={page}
-        totalRows={PALETTES.length}
+        totalCount={PALETTES.length}
         onNavigate={(direction) =>
           setPage(
             direction === "first"
@@ -409,7 +409,7 @@ export const ServerPagedByCursor: Story = {
  * arrives.
  */
 export const Busy: Story = {
-  args: { busy: true, rowsPerPage: 3 },
+  args: { busy: true, defaultPageSize: 3 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -462,7 +462,7 @@ export const NamedListOfItems: Story = {
 
 /** The page bar is reachable and operable by keyboard, like the table's own. */
 export const KeyboardOperatesThePageBar: Story = {
-  args: { rowsPerPage: 2 },
+  args: { defaultPageSize: 2 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const next = canvas.getByRole("button", { name: "Next page" });
@@ -480,7 +480,7 @@ export const KeyboardOperatesThePageBar: Story = {
  * that was there, silent, before the move: the cards change with no other word.
  */
 export const MovingPagesIsAnnounced: Story = {
-  args: { rowsPerPage: 2, rowsPerPageOptions: [2, 5] },
+  args: { defaultPageSize: 2, pageSizeOptions: [2, 5] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const region = canvasElement.querySelector<HTMLElement>(
@@ -501,7 +501,7 @@ export const MovingPagesIsAnnounced: Story = {
 /** In right-to-left the first card sits at the right, and the pages at the left end of the bar. */
 export const RightToLeft: Story = {
   globals: { dir: "rtl" },
-  args: { rowsPerPage: 2, minItemWidth: "8rem" },
+  args: { defaultPageSize: 2, minItemWidth: "8rem" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");
     const canvas = within(canvasElement);

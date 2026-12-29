@@ -24,17 +24,17 @@ The registry has these items, the components and their optional Storybook storie
 
 Only the paging differs. Each Firebase component reports which way the reader asked to move, and your app fetches the page with the cursor it holds for that direction.
 
-| Prop or behavior     | Adire UI's own                                | Firebase version                                                       |
-| -------------------- | --------------------------------------------- | ---------------------------------------------------------------------- |
-| Pagination's input   | `page` and `pageCount`                        | `hasPrevious` and `hasNext`                                            |
-| Pagination reports   | `onPageChange(page)`                          | `onNavigate(direction)`: `"first"`, `"previous"`, `"next"` or `"last"` |
-| Pagination links     | `href(page)`                                  | `href(direction)`                                                      |
-| Pagination shapes    | `worded`, `summary`, `numbers` and `edges`    | `worded`, `summary` and `edges`, with no page numbers                  |
-| Table and grid       | `totalRows`, `hasNextPage` and `onPageChange` | `hasPreviousPage`, `hasNextPage` and `onNavigate`                      |
-| Table and grid links | `pageHref(page)`                              | `pageHref(direction)`                                                  |
-| DataTable's `list`   | `useListControls` with page numbers           | `useListControls` with `paging: "cursor"`                              |
+| Prop or behavior     | Adire UI's own                                 | Firebase version                                                       |
+| -------------------- | ---------------------------------------------- | ---------------------------------------------------------------------- |
+| Pagination's input   | `page` and `pageCount`                         | `hasPreviousPage` and `hasNextPage`                                    |
+| Pagination reports   | `onPageChange(page)`                           | `onNavigate(direction)`: `"first"`, `"previous"`, `"next"` or `"last"` |
+| Pagination links     | `href(page)`                                   | `href(direction)`                                                      |
+| Pagination shapes    | `worded`, `summary`, `numbers` and `edges`     | `worded`, `summary` and `edges`, with no page numbers                  |
+| Table and grid       | `totalCount`, `hasNextPage` and `onPageChange` | `hasPreviousPage`, `hasNextPage` and `onNavigate`                      |
+| Table and grid links | `pageHref(page)`                               | `pageHref(direction)`                                                  |
+| DataTable's `list`   | `useListControls` with page numbers            | `useListControls` with `paging: "cursor"`                              |
 
-In the `edges` shape, first and last sit outside previous and next. Pass `summary`, such as "Page 3", to show the reader where they are. DataTable and CardGrid still take `page` and `totalRows` when you know them, to label the range shown, such as "21–40 of 120".
+In the `edges` shape, first and last sit outside previous and next. Pass `summary`, such as "Page 3", to show the reader where they are. DataTable and CardGrid still take `page` and `totalCount` when you know them, to label the range shown, such as "21–40 of 120".
 
 ## Install a component
 

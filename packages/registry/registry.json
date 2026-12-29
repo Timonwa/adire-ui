@@ -1212,7 +1212,8 @@
         "@adire-ui/cn",
         "@adire-ui/number",
         "@adire-ui/pagination",
-        "@adire-ui/select"
+        "@adire-ui/select",
+        "@adire-ui/state"
       ],
       "files": [
         {

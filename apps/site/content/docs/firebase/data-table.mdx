@@ -21,7 +21,7 @@ export default function PatternTable() {
       columns={columns}
       rows={rows}
       rowKey={(pattern) => pattern.id}
-      rowsPerPage={PAGE_SIZE}
+      pageSize={PAGE_SIZE}
       rangeLabel={`Page ${index + 1}`}
       hasPreviousPage={index > 0}
       hasNextPage={(index + 1) * PAGE_SIZE < patterns.length}
@@ -109,7 +109,7 @@ const list = useListControls({
 });
 ```
 
-This preview has no cursors, so `queryPatterns` slices a local list by `list.params.page` and passes `totalRows`, which tells the list where it ends:
+This preview has no cursors, so `queryPatterns` slices a local list by `list.params.page` and passes `totalCount`, which tells the list where it ends:
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table-firebase";
@@ -137,7 +137,7 @@ export default function SearchAndFilter() {
     pageSize: 4,
   });
   // Stands in for your Firestore query, read with list.params.
-  const { rows, totalRows } = queryPatterns(list.params);
+  const { rows, totalCount } = queryPatterns(list.params);
 
   return (
     <DataTable
@@ -147,7 +147,7 @@ export default function SearchAndFilter() {
       caption="Patterns for sale"
       columns={columns}
       rows={rows}
-      totalRows={totalRows}
+      totalCount={totalCount}
       rowKey={(pattern) => pattern.id}
     />
   );
@@ -192,7 +192,7 @@ export default function OwnToolbar() {
     pageSize: 4,
   });
   // Stands in for your Firestore query, read with list.params.
-  const { rows, totalRows } = queryPatterns(list.params);
+  const { rows, totalCount } = queryPatterns(list.params);
 
   return (
     <DataTable
@@ -207,7 +207,7 @@ export default function OwnToolbar() {
       caption="Patterns for sale"
       columns={columns}
       rows={rows}
-      totalRows={totalRows}
+      totalCount={totalCount}
       rowKey={(pattern) => pattern.id}
     />
   );
@@ -216,7 +216,7 @@ export default function OwnToolbar() {
 
 ### Show where the reader is
 
-A cursor query has no total, so DataTable writes no range line on its own. `rangeLabel` sets the line beside the page controls, such as "Page 2", from a count your code keeps. When you do know the total, pass `page` and `totalRows` instead, and DataTable writes the range, such as "5–8 of 13":
+A cursor query has no total, so DataTable writes no range line on its own. `rangeLabel` sets the line beside the page controls, such as "Page 2", from a count your code keeps. When you do know the total, pass `page` and `totalCount` instead, and DataTable writes the range, such as "5–8 of 13":
 
 ```tsx preview
 import { useState } from "react";
@@ -236,9 +236,9 @@ export default function Range() {
       columns={columns}
       rows={rows}
       rowKey={(pattern) => pattern.id}
-      rowsPerPage={PAGE_SIZE}
+      pageSize={PAGE_SIZE}
       page={page}
-      totalRows={patterns.length}
+      totalCount={patterns.length}
       hasPreviousPage={page > 1}
       hasNextPage={page * PAGE_SIZE < patterns.length}
       onNavigate={(direction) =>
@@ -276,7 +276,7 @@ export default function PageControls() {
       columns={columns}
       rows={rows}
       rowKey={(pattern) => pattern.id}
-      rowsPerPage={PAGE_SIZE}
+      pageSize={PAGE_SIZE}
       paginationVariant="edges"
       rangeLabel={`Page ${index + 1}`}
       hasPreviousPage={index > 0}
@@ -315,7 +315,7 @@ export default function Links() {
       columns={columns}
       rows={page.rows}
       rowKey={(pattern) => pattern.id}
-      rowsPerPage={4}
+      defaultPageSize={4}
       hasPreviousPage
       hasNextPage
       pageHref={(direction) =>
@@ -332,7 +332,7 @@ Each link renders through [Link](/docs/base/link), and `linkAs` replaces it for 
 
 ### Let the reader change the rows per page
 
-`rowsPerPageOptions` adds a control under the table for the reader to choose how many rows a page shows. `onRowsPerPageChange` reports the new size. Start the list over in the same update and fetch the first page at the new size. The cursors you hold were for the old size. With `list`, set `pageSizeOptions` in `useListControls` instead, and the list does both.
+`pageSizeOptions` adds a control under the table for the reader to choose how many rows a page shows. `onPageSizeChange` reports the new size. Start the list over in the same update and fetch the first page at the new size. The cursors you hold were for the old size. With `list`, set `pageSizeOptions` in `useListControls` instead, and the list does both.
 
 ```tsx preview
 import { useState } from "react";
@@ -353,9 +353,9 @@ export default function RowsPerPage() {
       columns={columns}
       rows={rows}
       rowKey={(pattern) => pattern.id}
-      rowsPerPage={list.size}
-      rowsPerPageOptions={[4, 8, 12]}
-      onRowsPerPageChange={(size) => setList({ index: 0, size })}
+      pageSize={list.size}
+      pageSizeOptions={[4, 8, 12]}
+      onPageSizeChange={(size) => setList({ index: 0, size })}
       hasPreviousPage={list.index > 0}
       hasNextPage={(list.index + 1) * list.size < patterns.length}
       onNavigate={(direction) =>
@@ -369,7 +369,7 @@ export default function RowsPerPage() {
 }
 ```
 
-The control is labeled "Rows per page" unless you set `rowsPerPageLabel`.
+The control is labeled "Rows per page" unless you set `pageSizeLabel`.
 
 ### Sort the rows
 
@@ -683,7 +683,7 @@ Your part:
 
 - Write a `caption` that says what the rows are, such as "Cloth orders".
 - Set `rowHeader: true` on the column that names each row, and write a `rowLabel` that names each row, such as "Select order 1042".
-- Pass `rangeLabel`, or `page` and `totalRows`, so the reader knows where they are and hears it after each move.
+- Pass `rangeLabel`, or `page` and `totalCount`, so the reader knows where they are and hears it after each move.
 - Name each control in `rowActions` after its row, and return formatted text from `cell`.
 
 ### Keyboard

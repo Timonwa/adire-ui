@@ -165,7 +165,7 @@ function ListTable({
     pageSize: 5,
     pageSizeOptions: [5, 10],
   });
-  const { search, filters, sortBy, sortOrder, page, limit } = list.params;
+  const { search, filters, sortBy, sortOrder, page, pageSize } = list.params;
   const statuses = getFilterValues(filters, "status");
   const matched = MANY_PALETTES.filter(
     (palette) =>
@@ -186,8 +186,8 @@ function ListTable({
       title="Palettes"
       caption="Palettes"
       columns={COLUMNS}
-      rows={loading ? [] : sorted.slice((page - 1) * limit, page * limit)}
-      totalRows={matched.length}
+      rows={loading ? [] : sorted.slice((page - 1) * pageSize, page * pageSize)}
+      totalCount={matched.length}
       loading={loading}
       rowKey={(palette) => palette.id}
       {...parts?.(list)}
@@ -323,12 +323,12 @@ const meta = {
       description:
         "How the browser sizes the columns; `fixed` holds them still",
     },
-    rowsPerPage: { control: "number", description: "Rows on one page" },
-    rowsPerPageOptions: {
+    pageSize: { control: "number", description: "Rows on one page" },
+    pageSizeOptions: {
       control: false,
       description: "Shows a rows-per-page control with these choices",
     },
-    rowsPerPageLabel: {
+    pageSizeLabel: {
       control: "text",
       description: "The label of the rows-per-page control",
     },
@@ -336,7 +336,7 @@ const meta = {
       control: false,
       description: "The current page, for a list your server pages",
     },
-    totalRows: {
+    totalCount: {
       control: false,
       description: "The number of rows across every page",
     },
@@ -349,7 +349,7 @@ const meta = {
       control: false,
       description: "Called with the page the reader asked for",
     },
-    onRowsPerPageChange: {
+    onPageSizeChange: {
       control: false,
       description: "Called with the new rows per page",
     },
@@ -776,7 +776,7 @@ export const Sizes: Story = {
  * the rows it was given, so two rows a page needs one prop.
  */
 export const Paginated: Story = {
-  args: { rowsPerPage: 2, borders: "all", headerFilled: true },
+  args: { defaultPageSize: 2, borders: "all", headerFilled: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -792,12 +792,42 @@ export const Paginated: Story = {
   },
 };
 
+/**
+ * `pageSize` from your state wins: a new value takes effect at once, so a size the app
+ * changes, such as from its own setting, is never ignored.
+ */
+export const PageSizeFollowsYourState: Story = {
+  render: function Render(args) {
+    const [size, setSize] = useState(1);
+    return (
+      <div style={{ display: "grid", gap: "0.75rem" }}>
+        <Button variant="outline" onClick={() => setSize(2)}>
+          Show two a page
+        </Button>
+        <DataTable {...args} pageSize={size} onPageSizeChange={setSize} />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByText("1\u20131 of 4", { selector: COUNT_LINE }),
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Show two a page" }),
+    );
+    await expect(
+      canvas.getByText("1\u20132 of 4", { selector: COUNT_LINE }),
+    ).toBeVisible();
+  },
+};
+
 /** The rows-per-page control resets to page one — page four of ten is off the end
  * at fifty a page. */
 export const RowsPerPageIsReset: Story = {
   args: {
-    rowsPerPage: 1,
-    rowsPerPageOptions: [1, 2, 4],
+    defaultPageSize: 1,
+    pageSizeOptions: [1, 2, 4],
     paginationVariant: "numbers",
   },
   play: async ({ canvasElement }) => {
@@ -818,22 +848,22 @@ export const RowsPerPageIsReset: Story = {
 
 /**
  * When the server pages, pass the page and only its rows: the table stops slicing
- * and reports the page asked for instead. `totalRows` gives it the count it cannot
+ * and reports the page asked for instead. `totalCount` gives it the count it cannot
  * see from one page.
  */
 export const ServerPaged: Story = {
   render: function Render(args) {
-    const perPage = 2;
+    const pageSize = 2;
     const [page, setPage] = useState(2);
     return (
       <PaletteTable
         {...args}
-        rows={PALETTES.slice((page - 1) * perPage, page * perPage)}
+        rows={PALETTES.slice((page - 1) * pageSize, page * pageSize)}
         page={page}
-        rowsPerPage={perPage}
-        totalRows={PALETTES.length}
+        pageSize={pageSize}
+        totalCount={PALETTES.length}
         onPageChange={setPage}
-        rowsPerPageOptions={[]}
+        pageSizeOptions={[]}
       />
     );
   },
@@ -853,23 +883,23 @@ export const ServerPaged: Story = {
 
 /**
  * An API that returns a `has_next` flag and no count, as GitHub and Stripe do.
- * Pass `hasNextPage` instead of `totalRows`: the range line drops the total it
+ * Pass `hasNextPage` instead of `totalCount`: the range line drops the total it
  * cannot know, and the control keeps to Previous/Next since page numbers would
  * have to be invented. It spares the server a COUNT over the whole filtered set.
  */
 export const ServerPagedWithoutATotal: Story = {
   render: function Render(args) {
-    const perPage = 2;
+    const pageSize = 2;
     const [page, setPage] = useState(1);
     return (
       <PaletteTable
         {...args}
-        rows={PALETTES.slice((page - 1) * perPage, page * perPage)}
+        rows={PALETTES.slice((page - 1) * pageSize, page * pageSize)}
         page={page}
-        rowsPerPage={perPage}
-        hasNextPage={page * perPage < PALETTES.length}
+        pageSize={pageSize}
+        hasNextPage={page * pageSize < PALETTES.length}
         onPageChange={setPage}
-        rowsPerPageOptions={[]}
+        pageSizeOptions={[]}
       />
     );
   },
@@ -892,7 +922,7 @@ export const ServerPagedWithoutATotal: Story = {
  * replaced. Loading is for the first fetch, when there is nothing to keep.
  */
 export const Busy: Story = {
-  args: { busy: true, rowsPerPage: 2, borders: "all" },
+  args: { busy: true, defaultPageSize: 2, borders: "all" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     /* The rows are still there — that is the whole point. */
@@ -912,7 +942,7 @@ export const Busy: Story = {
  */
 export const FixedColumnWidths: Story = {
   args: {
-    rowsPerPage: 2,
+    defaultPageSize: 2,
     borders: "all",
     columns: COLUMNS.map((column) =>
       column.id === "author"
@@ -948,7 +978,7 @@ export const NarrowerThanItsColumns: Story = {
     ),
   ],
   args: {
-    rowsPerPage: 3,
+    defaultPageSize: 3,
     borders: "all",
     columns: COLUMNS.map((column) => ({ ...column, width: "12rem" })),
   },
@@ -1371,7 +1401,7 @@ export const LandmarksHaveUniqueNames: Story = {
  * that was there, silent, before the move.
  */
 export const MovingPagesIsAnnounced: Story = {
-  args: { rowsPerPage: 2, rowsPerPageOptions: [2, 4] },
+  args: { defaultPageSize: 2, pageSizeOptions: [2, 4] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const region = pagingRegion(canvasElement);
@@ -1466,7 +1496,7 @@ export const RowLinkFocusShows: Story = {
 /** In right-to-left the first column is rightmost, end-aligned numbers hug the left, and the pages sit at the left end of the bar. */
 export const RightToLeft: Story = {
   globals: { dir: "rtl" },
-  args: { rowsPerPage: 2 },
+  args: { defaultPageSize: 2 },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");
     const canvas = within(canvasElement);

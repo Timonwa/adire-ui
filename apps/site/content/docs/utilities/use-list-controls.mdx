@@ -50,7 +50,7 @@ Use useListControls for a list the reader searches, filters, sorts or pages, whe
 
 ### Fetch with the list's params
 
-Without a second argument, the hook keeps the list's state itself, in React state, so it works in any React app with no router. `params` holds the page, page size, sort, search and filters. Turn it into your API's query, and fetch again when it changes. Pass the API's total back as `totalRows`, so the hook can count the pages, and `isLoading` while the first page is on its way:
+Without a second argument, the hook keeps the list's state itself, in React state, so it works in any React app with no router. `params` holds the page, page size, sort, search and filters. Turn it into your API's query, and fetch again when it changes. Pass the API's total back as `totalCount`, so the hook can count the pages, and `isLoading` while the first page is on its way:
 
 ```tsx
 import { useEffect, useState } from "react";
@@ -65,7 +65,7 @@ type PatternPage = { rows: Pattern[]; total: number };
 function toQuery(params: PagedListParams) {
   const query = new URLSearchParams({
     page: String(params.page),
-    limit: String(params.limit),
+    limit: String(params.pageSize),
     sortBy: params.sortBy,
     sortOrder: params.sortOrder,
     search: params.search,
@@ -81,7 +81,7 @@ export function PatternList() {
   const list = useListControls({
     sortOptions: [{ value: "name", label: "Name" }],
     defaultSortBy: "name",
-    totalRows: data?.total,
+    totalCount: data?.total,
     isLoading: data === undefined,
   });
   // A string, so the effect runs when the params change and not on every render.
@@ -387,7 +387,7 @@ export function PatternFilters({ list }: { list: UseListControlsResult }) {
 
 ### Page by number
 
-A paged list is the default. `pagination` holds `page`, `onPageChange` and `pageCount`, which the hook works out from `totalRows` and the page size. `range` holds the rows on screen for a "21–40 of 95" line, or `null` when nothing is on screen. `pageSizeOptions` offers page sizes through `pagination.onPageSizeChange`:
+A paged list is the default. `pagination` holds `page`, `onPageChange` and `pageCount`, which the hook works out from `totalCount` and the page size. `range` holds the rows on screen for a "21–40 of 95" line, or `null` when nothing is on screen. `pageSizeOptions` offers page sizes through `pagination.onPageSizeChange`:
 
 ```tsx
 import { Pagination } from "@/ui/composites/pagination";
@@ -397,14 +397,14 @@ export function PatternPages({ total }: { total: number }) {
   const { pagination, range } = useListControls({
     pageSize: 20,
     pageSizeOptions: [20, 50],
-    totalRows: total,
+    totalCount: total,
   });
 
   return (
     <div className="flex items-center justify-between gap-4">
       {range && (
         <p>
-          {range.from}–{range.to} of {range.totalRows}
+          {range.from}–{range.to} of {range.totalCount}
         </p>
       )}
       <Pagination
@@ -417,11 +417,11 @@ export function PatternPages({ total }: { total: number }) {
 }
 ```
 
-When your API returns no count, pass `hasNext` instead of `totalRows`. `pagination.isTotalKnown` is then false and `range.totalRows` is `null`. `pageCount` is the current page, plus one while there's a next page. When a filter shrinks the list, `pagination.page` stays within the last page.
+When your API returns no count, pass `hasNextPage` instead of `totalCount`. `pagination.isTotalKnown` is then false and `range.totalCount` is `null`. `pageCount` is the current page, plus one while there's a next page. When a filter shrinks the list, `pagination.page` stays within the last page.
 
 ### Page by cursor
 
-`paging: "cursor"` is for an API that pages from a cursor it returns, with no jumping to a page by number. Pass the response's cursors as `cursors`. `params.cursor` and `params.direction` say where the next request starts: `""` for the first page, `forward` or `back` from a cursor, and `last` with an empty cursor for the last page. `pagination` holds `hasPrevious`, `hasNext` and a function to move each way:
+`paging: "cursor"` is for an API that pages from a cursor it returns, with no jumping to a page by number. Pass the response's cursors as `cursors`. `params.cursor` and `params.direction` say where the next request starts: `""` for the first page, `forward` or `back` from a cursor, and `last` with an empty cursor for the last page. `pagination` holds `hasPreviousPage`, `hasNextPage` and a function to move each way:
 
 ```tsx
 import { useState } from "react";
@@ -441,16 +441,16 @@ export function OrderPager() {
     paging: "cursor",
     pageSize: 20,
     cursors: data && { next: data.next, previous: data.previous },
-    totalRows: data?.total,
+    totalCount: data?.total,
     isLoading: data === undefined,
   });
-  // Fetch with params.cursor, params.direction and params.limit, then setData(page).
+  // Fetch with params.cursor, params.direction and params.pageSize, then setData(page).
 
   return (
     <nav aria-label="Order pages" className="flex items-center gap-2">
       <Button
         variant="outline"
-        disabled={!pagination.hasPrevious}
+        disabled={!pagination.hasPreviousPage}
         onClick={pagination.goToPrevious}
       >
         Previous
@@ -461,7 +461,7 @@ export function OrderPager() {
       </p>
       <Button
         variant="outline"
-        disabled={!pagination.hasNext}
+        disabled={!pagination.hasNextPage}
         onClick={pagination.goToNext}
       >
         Next
@@ -475,7 +475,7 @@ export function OrderPager() {
 
 ### Show the empty states
 
-`status` says which state the list is in: `loading` while `isLoading` is true, `results` when there are rows, `no-matches` when a search or filter leaves nothing and `empty` when there's nothing at all. Without `totalRows`, pass `pageRowCount`, the rows on the current page, so the hook can tell:
+`status` says which state the list is in: `loading` while `isLoading` is true, `results` when there are rows, `no-matches` when a search or filter leaves nothing and `empty` when there's nothing at all. Without `totalCount`, pass `pageRowCount`, the rows on the current page, so the hook can tell:
 
 ```tsx
 import type { UseListControlsResult } from "@/ui/composites/list-controls";
@@ -510,11 +510,11 @@ export function ListMessage({ list }: { list: UseListControlsResult }) {
 ```tsx
 const controls = list.resolve({
   pageRowCount: rows.length,
-  totalRows: total,
+  totalCount: total,
 });
 ```
 
-[DataTable](/docs/composites/data-table) calls `resolve` for you, with its `rows`, `totalRows` and `loading`, so a list you pass it needs no counts of its own.
+[DataTable](/docs/composites/data-table) calls `resolve` for you, with its `rows`, `totalCount` and `loading`, so a list you pass it needs no counts of its own.
 
 ### Keep the state in the URL
 
@@ -543,7 +543,7 @@ export function usePatternsInUrl(
   }
   const params: PagedListParams<FilterKey> = {
     page: Number(searchParams.get("page")) || 1,
-    limit: Number(searchParams.get("limit")) || 20,
+    pageSize: Number(searchParams.get("limit")) || 20,
     sortBy: searchParams.get("sort") ?? "name",
     sortOrder: searchParams.get("order") === "desc" ? "desc" : "asc",
     search: searchParams.get("q") ?? "",
@@ -572,7 +572,7 @@ export function usePatternsInUrl(
     params,
     actions: {
       setPage: (page) => update({ page: String(page) }, true),
-      setLimit: (limit) => update({ limit: String(limit) }),
+      setPageSize: (pageSize) => update({ limit: String(pageSize) }),
       setSort: (sortBy, sortOrder) =>
         update({ sort: sortBy, order: sortOrder }),
       setSearch,
@@ -628,7 +628,7 @@ A cursor source is the same shape with `CursorListSource`, whose actions add `go
 
 ### Connect it to DataTable
 
-`list` on [DataTable](/docs/composites/data-table) takes the hook's result and draws a toolbar with the search box and one menu for the filters and sort. It adds a chip for each applied filter, and the page controls under the table. The table's sort and paging run through the same state. Fetch the rows for `list.params`, and pass their total as DataTable's `totalRows`. Here `queryPatterns` stands in for your fetch:
+`list` on [DataTable](/docs/composites/data-table) takes the hook's result and draws a toolbar with the search box and one menu for the filters and sort. It adds a chip for each applied filter, and the page controls under the table. The table's sort and paging run through the same state. Fetch the rows for `list.params`, and pass their total as DataTable's `totalCount`. Here `queryPatterns` stands in for your fetch:
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table";
@@ -654,7 +654,7 @@ export default function PatternsTable() {
     defaultSortBy: "name",
     pageSize: 5,
   });
-  const { rows, totalRows } = queryPatterns(list.params);
+  const { rows, totalCount } = queryPatterns(list.params);
 
   return (
     <DataTable
@@ -664,7 +664,7 @@ export default function PatternsTable() {
       caption="Patterns for sale"
       columns={columns}
       rows={rows}
-      totalRows={totalRows}
+      totalCount={totalCount}
       rowKey={(pattern) => pattern.id}
     />
   );

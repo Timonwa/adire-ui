@@ -78,9 +78,9 @@ export interface PaginationBaseProps extends Omit<
   "children" | "onChange"
 > {
   /** Whether a page exists before this one, as your query reports. Without one, previous and first are dead ends. */
-  hasPrevious: boolean;
+  hasPreviousPage: boolean;
   /** Whether a page exists after this one, as your query reports. Without one, next and last are dead ends. */
-  hasNext: boolean;
+  hasNextPage: boolean;
   /** The text between the controls, such as "Page 3" or "21–40 of 1,248", formatted by your code. Without it, the controls sit side by side. */
   summary?: ReactNode;
   /** Sets the controls' height, padding, text size and icon size together. */
@@ -133,8 +133,8 @@ export type PaginationProps =
  * for links, or `onNavigate` for buttons. It slices no data: it reports the way the reader asked to go.
  */
 export function Pagination({
-  hasPrevious,
-  hasNext,
+  hasPreviousPage,
+  hasNextPage,
   summary,
   size = "md",
   radius = "md",
@@ -281,14 +281,14 @@ export function Pagination({
         )}
       >
         {variant === "edges" && (
-          <li>{step("first", firstLabel, CHEVRONS_LEFT, hasPrevious)}</li>
+          <li>{step("first", firstLabel, CHEVRONS_LEFT, hasPreviousPage)}</li>
         )}
         <li>
           {step(
             "previous",
             previousLabel,
             CHEVRON_LEFT,
-            hasPrevious,
+            hasPreviousPage,
             variant === "worded" ? previousWord : undefined,
           )}
         </li>
@@ -311,12 +311,12 @@ export function Pagination({
             "next",
             nextLabel,
             CHEVRON_RIGHT,
-            hasNext,
+            hasNextPage,
             variant === "worded" ? nextWord : undefined,
           )}
         </li>
         {variant === "edges" && (
-          <li>{step("last", lastLabel, CHEVRONS_RIGHT, hasNext)}</li>
+          <li>{step("last", lastLabel, CHEVRONS_RIGHT, hasNextPage)}</li>
         )}
       </ul>
     </nav>
