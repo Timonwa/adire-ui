@@ -429,7 +429,11 @@
       "type": "registry:ui",
       "title": "Image",
       "description": "Shows an image in a frame of a fixed shape, with a shimmer while it loads and a fallback in place of the browser's broken-image icon. ImageProvider sets your framework's image component once for every Image and Avatar.",
-      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
+      "registryDependencies": [
+        "@adire-ui/cn",
+        "@adire-ui/refs",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/base/image.tsx",

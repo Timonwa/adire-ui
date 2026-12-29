@@ -82,6 +82,30 @@
           "description": "The color behind the initials; `auto` picks one from `name`, so a person keeps the same color"
         },
         {
+          "name": "variant",
+          "type": "AvatarVariant",
+          "values": [
+            "solid",
+            "soft",
+            "outline"
+          ],
+          "required": false,
+          "default": "\"soft\"",
+          "description": "How the tone is painted: a fill, a tint or an outline; the tint reads as identity rather than an action"
+        },
+        {
+          "name": "fallback",
+          "type": "ReactNode",
+          "required": false,
+          "description": "What shows when there's no photo or it fails, such as an icon, in place of the initials or the silhouette"
+        },
+        {
+          "name": "onLoadingStatusChange",
+          "type": "(status: ImageLoadingStatus) => void",
+          "required": false,
+          "description": "Called with `loaded` or `error` when the photo finishes loading or fails, such as to log broken photo links"
+        },
+        {
           "name": "imageAs",
           "type": "ElementType",
           "required": false,
@@ -138,9 +162,26 @@
       "code": "{\n  args: { size: \"xl\" },\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <Avatar {...args} key={radius} radius={radius} />\n      ))}\n    </div>\n  ),\n}"
     },
     {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each variant, with the same tone: a fill, a tint or an outline.",
+      "code": "{\n  args: { tone: \"primary\" },\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {PASSIVE_VARIANTS.map((variant) => (\n        <Avatar {...args} key={variant} variant={variant} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "CustomFallback",
+      "kind": "example",
+      "description": "Your own fallback, such as a dyer's icon, in place of the initials.",
+      "code": "{\n  args: {\n    fallback: (\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        aria-hidden=\"true\"\n        className=\"size-1/2\"\n      >\n        <path d=\"M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z\" />\n      </svg>\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const avatar = canvas.getByRole(\"img\", { name: \"Ada Lovelace\" });\n    await expect(avatar.querySelector(\"svg\")).not.toBeNull();\n    await expect(avatar).not.toHaveTextContent(\"AL\");\n  },\n}"
+    },
+    {
       "name": "BrokenImageFallsBack",
       "kind": "behavior",
       "description": "A portrait that fails to load falls back to the initials, never a broken glyph."
+    },
+    {
+      "name": "NewPhotoAfterAFailure",
+      "kind": "behavior",
+      "description": "A new photo after a failed one shows, rather than the initials staying for good."
     },
     {
       "name": "Decorative",

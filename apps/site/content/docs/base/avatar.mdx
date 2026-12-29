@@ -131,6 +131,42 @@ export default function Tones() {
 }
 ```
 
+### Paint the tone as a fill or an outline
+
+`variant` sets how the tone is painted: `soft`, the default tint, `solid` or `outline`:
+
+```tsx preview
+import { Avatar } from "@/ui/base/avatar";
+
+export default function Variants() {
+  return (
+    <>
+      <Avatar variant="solid" tone="primary" name="Ada Lovelace" />
+      <Avatar variant="soft" tone="primary" name="Ada Lovelace" />
+      <Avatar variant="outline" tone="primary" name="Ada Lovelace" />
+    </>
+  );
+}
+```
+
+### Show your own fallback
+
+`fallback` replaces the initials and the silhouette, such as with an icon, when there's no photo or it fails:
+
+```tsx preview
+import { Palette } from "lucide-react";
+import { Avatar } from "@/ui/base/avatar";
+
+export default function Fallback() {
+  return (
+    <Avatar
+      name="Ada's dye works"
+      fallback={<Palette className="size-1/2" />}
+    />
+  );
+}
+```
+
 ### Let the name pick the color
 
 `tone` defaults to `auto`, which picks a tone from `name`. The same name always gets the same tone, so a person keeps one color on every page without you storing it. With no `name`, `auto` uses `neutral`. Different names get different colors:
@@ -195,7 +231,7 @@ export default function BesideTheName() {
 
 ### Render the photo through your image component
 
-Avatar renders its photo through the image component an `ImageProvider` sets for your app, or an `<img>` when there's none. [Use your image component](/docs/guides/images) covers setting it once. `imageAs` sets the component for one avatar. It receives an `<img>`'s props: `src`, `alt`, `className` and `onError`.
+Avatar renders its photo through the image component an `ImageProvider` sets for your app, or an `<img>` when there's none. [Use your image component](/docs/guides/images) covers setting it once. `imageAs` sets the component for one avatar. It receives an `<img>`'s props: `src`, `alt`, `className`, `ref`, `onLoad` and `onError`.
 
 ```tsx preview
 import type { ComponentProps } from "react";
@@ -216,7 +252,7 @@ export default function ImageAs() {
 }
 ```
 
-Pass `onError` through to the element, as `LazyImage` does with its spread, so the initials still show when the photo fails.
+Pass `onLoad`, `onError` and `ref` through to the element, as `LazyImage` does with its spread, so the initials still show when the photo fails.
 
 ### Get the initials from a name
 
@@ -301,7 +337,7 @@ Your part:
 - Pass `name`, or `alt`, so the avatar has a name that says who the person is.
 - Set `alt=""` when the person's name is written next to the avatar, so it isn't read twice.
 - Write `fallbackLabel` in your app's language when it shows the silhouette.
-- When your image component replaces `<img>`, pass `alt` and `onError` through to it.
+- When your image component replaces `<img>`, pass `alt`, `onLoad` and `onError` through to it.
 
 Avatar takes no keyboard input and isn't focusable. To make it open a profile, put it inside a link or a button that has its own name.
 

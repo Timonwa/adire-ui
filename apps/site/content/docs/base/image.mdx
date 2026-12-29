@@ -324,7 +324,7 @@ export default function Eager() {
 
 ### Render through your image component
 
-`ImageProvider` sets the component that renders the picture in every Image and [Avatar](/docs/base/avatar) inside it. Pass your framework's image component or a wrapper of your own. Put it once near the root of your app. The component receives an `<img>`'s props: `src`, `alt`, `width`, `height`, `loading`, `className`, `onLoad` and `onError`. `as` swaps the component for one Image.
+`ImageProvider` sets the component that renders the picture in every Image and [Avatar](/docs/base/avatar) inside it. Pass your framework's image component or a wrapper of your own. Put it once near the root of your app. The component receives an `<img>`'s props: `src`, `alt`, `width`, `height`, `loading`, `className`, `ref`, `onLoad` and `onError`. `imageAs` swaps the component for one Image.
 
 ```tsx preview
 import type { ComponentProps } from "react";
@@ -373,6 +373,34 @@ function Thumbnail({ src, alt }: { src: string; alt: string }) {
 
 export default function OwnComponent() {
   return <Thumbnail src={clothPhoto} alt="Indigo cloth swatch" />;
+}
+```
+
+### Show a fallback in your own component
+
+`useImageLoadingStatus(src)` tracks whether the file at `src` has loaded or failed. It returns `status` (`idle`, `loading`, `loaded` or `error`) and the `ref`, `onLoad` and `onError` to put on the `<img>`. A new `src` starts again at `loading`:
+
+```tsx preview
+import { useImageLoadingStatus } from "@/ui/base/image";
+
+function Swatch({ src, name }: { src: string; name: string }) {
+  const image = useImageLoadingStatus(src);
+  if (image.status === "error")
+    return <span className="text-sm text-muted">{name}</span>;
+  return (
+    <img
+      src={src}
+      alt={name}
+      ref={image.ref}
+      onLoad={image.onLoad}
+      onError={image.onError}
+      className="size-16 rounded-md object-cover"
+    />
+  );
+}
+
+export default function OwnFallback() {
+  return <Swatch src="/missing-swatch.png" name="Olokun swatch" />;
 }
 ```
 

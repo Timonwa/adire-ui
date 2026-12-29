@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
-import type { ComponentProps } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { useState, type ComponentProps } from "react";
 import { Image, ImageProvider } from "@/ui/base/image";
 import { RADIUS_STEPS } from "@/lib/utils/scales";
 
@@ -211,6 +211,52 @@ export const BrokenImageFallsBack: Story = {
   },
 };
 
+/* A file the browser can't decode: it fails without touching the network. */
+const BROKEN_SRC = "data:image/png;base64,AAAA";
+
+function SwapSource(props: ComponentProps<typeof Image>) {
+  const [src, setSrc] = useState(BROKEN_SRC);
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Image {...props} src={src} />
+      <button type="button" onClick={() => setSrc(DEMO_SRC)}>
+        Load another file
+      </button>
+    </div>
+  );
+}
+
+/** A new `src` after a failed one shows the new picture, not the old fallback. */
+export const NewSourceAfterAFailure: Story = {
+  render: (args) => <SwapSource {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelector('[data-slot="image-fallback"]'),
+      ).not.toBeNull(),
+    );
+    await expect(canvasElement.querySelector('[data-slot="image"]')).toBeNull();
+    await userEvent.click(canvas.getByRole("button"));
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-slot="image"]')).not.toBeNull(),
+    );
+    await expect(
+      canvasElement.querySelector('[data-slot="image-fallback"]'),
+    ).toBeNull();
+  },
+};
+
+/** Your `onLoad` runs, and Image's own still clears the shimmer. */
+export const YourHandlersRunToo: Story = {
+  args: { onLoad: fn(), loading: "eager" },
+  play: async ({ canvasElement, args }) => {
+    await waitFor(() => expect(args.onLoad).toHaveBeenCalled());
+    const frame = canvasElement.querySelector('[data-slot="image-frame"]');
+    await waitFor(() => expect(frame).not.toHaveClass("skeleton"));
+  },
+};
+
 /* Stands in for a framework's image component: it marks what it renders. */
 function FrameworkImage(props: ComponentProps<"img">) {
   return <img {...props} data-framework="" />;
@@ -231,9 +277,9 @@ export const RendersThroughTheProvider: Story = {
   },
 };
 
-/** `as` swaps the image component for one instance, provider or not. */
+/** `imageAs` swaps the image component for one instance, provider or not. */
 export const OneInstanceOverrides: Story = {
-  render: (args) => <Image {...args} as={FrameworkImage} />,
+  render: (args) => <Image {...args} imageAs={FrameworkImage} />,
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("img")).toHaveAttribute(
       "data-framework",
@@ -251,7 +297,7 @@ export const FillModeStaysInTheFrame: Story = {
   args: { wrapperClassName: "w-48", aspect: "square" },
   render: (args) => (
     <div className="p-8">
-      <Image {...args} as={FillImage} />
+      <Image {...args} imageAs={FillImage} />
     </div>
   ),
   play: async ({ canvasElement }) => {

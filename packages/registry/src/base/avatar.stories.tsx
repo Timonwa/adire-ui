@@ -1,9 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
-import type { ComponentProps } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { useState, type ComponentProps } from "react";
 import { Avatar } from "@/ui/base/avatar";
 import { ImageProvider } from "@/ui/base/image";
-import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
+import {
+  PASSIVE_VARIANTS,
+  RADIUS_STEPS,
+  SIZES,
+  TONES,
+} from "@/lib/utils/scales";
 
 /* Generated, not fetched: a remote portrait would make these stories depend on
    somebody else's uptime, and the tests run in CI. */
@@ -67,6 +72,21 @@ const meta = {
       ],
       description:
         "The color behind the initials; `auto` picks one from `name`, so a person keeps the same color",
+    },
+    variant: {
+      control: "select",
+      options: [...PASSIVE_VARIANTS],
+      description:
+        "How the tone is painted: a fill, a tint or an outline; the tint reads as identity rather than an action",
+    },
+    fallback: {
+      control: false,
+      description:
+        "What shows when there's no photo or it fails, such as an icon, in place of the initials or the silhouette",
+    },
+    onLoadingStatusChange: {
+      description:
+        "Called with `loaded` or `error` when the photo finishes loading or fails, such as to log broken photo links",
     },
   },
 } satisfies Meta<typeof Avatar>;
@@ -160,6 +180,42 @@ export const Radii: Story = {
   ),
 };
 
+/** Each variant, with the same tone: a fill, a tint or an outline. */
+export const Variants: Story = {
+  args: { tone: "primary" },
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+      {PASSIVE_VARIANTS.map((variant) => (
+        <Avatar {...args} key={variant} variant={variant} />
+      ))}
+    </div>
+  ),
+};
+
+/** Your own fallback, such as a dyer's icon, in place of the initials. */
+export const CustomFallback: Story = {
+  args: {
+    fallback: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+        className="size-1/2"
+      >
+        <path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z" />
+      </svg>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const avatar = canvas.getByRole("img", { name: "Ada Lovelace" });
+    await expect(avatar.querySelector("svg")).not.toBeNull();
+    await expect(avatar).not.toHaveTextContent("AL");
+  },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -178,6 +234,36 @@ export const BrokenImageFallsBack: Story = {
     const canvas = within(canvasElement);
     /* onError flips to the initials chip instead of a broken-image glyph. */
     await expect(await canvas.findByText("GH")).toBeVisible();
+  },
+};
+
+function SwapPhoto(props: ComponentProps<typeof Avatar>) {
+  const [src, setSrc] = useState("data:image/png;base64,AAAA");
+  return (
+    <div className="flex items-center gap-3">
+      <Avatar {...props} src={src} />
+      <button type="button" onClick={() => setSrc(PORTRAIT)}>
+        Load another photo
+      </button>
+    </div>
+  );
+}
+
+/** A new photo after a failed one shows, rather than the initials staying for good. */
+export const NewPhotoAfterAFailure: Story = {
+  args: { name: "Grace Hopper", onLoadingStatusChange: fn() },
+  render: (args) => <SwapPhoto {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText("GH")).toBeVisible();
+    await expect(args.onLoadingStatusChange).toHaveBeenCalledWith("error");
+    await expect(canvas.queryByAltText("Grace Hopper")).toBeNull();
+    await userEvent.click(canvas.getByRole("button"));
+    await expect(await canvas.findByAltText("Grace Hopper")).toBeVisible();
+    await waitFor(() =>
+      expect(args.onLoadingStatusChange).toHaveBeenLastCalledWith("loaded"),
+    );
+    await expect(canvas.queryByText("GH")).toBeNull();
   },
 };
 

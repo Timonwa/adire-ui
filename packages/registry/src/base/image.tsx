@@ -1,8 +1,15 @@
 "use client";
 
-import { createContext, createElement, useContext, useState } from "react";
-import type { ComponentProps, ElementType, ReactNode } from "react";
+import { createContext, createElement, use, useState } from "react";
+import type {
+  ComponentProps,
+  ElementType,
+  ReactNode,
+  RefCallback,
+  SyntheticEvent,
+} from "react";
 import { cn } from "@/lib/utils/cn";
+import { useMergedRefs } from "@/lib/utils/refs";
 import { RADII, type Radius } from "@/lib/utils/scales";
 
 /** A named frame shape: `auto` follows the image, `square` is 1:1, `video` 16:9, `portrait` 3:4 and `wide` 21:9. */
@@ -61,7 +68,71 @@ export function ImageProvider({ component, children }: ImageProviderProps) {
 
 /** Returns the image component the nearest `ImageProvider` set, or `"img"` outside one, for your own components that should follow it. */
 export function useImageComponent(): ElementType {
-  return useContext(ImageComponentContext);
+  return use(ImageComponentContext);
+}
+
+/** The loading states an image passes through, in order. */
+export const IMAGE_LOADING_STATUSES = [
+  "idle",
+  "loading",
+  "loaded",
+  "error",
+] as const;
+/** Where an image is: `idle` with no `src`, `loading`, then `loaded` or `error`. */
+export type ImageLoadingStatus = (typeof IMAGE_LOADING_STATUSES)[number];
+
+/** What `useImageLoadingStatus` returns: the status, and the ref and handlers to put on the `<img>`. */
+export interface ImageLoadingState {
+  /** Where the image for the current `src` is. */
+  status: ImageLoadingStatus;
+  /** Put on the `<img>`, so an image that loaded before hydration still counts as loaded. */
+  ref: RefCallback<HTMLImageElement>;
+  /** Put on the `<img>` as its `onLoad`. */
+  onLoad: () => void;
+  /** Put on the `<img>` as its `onError`. */
+  onError: () => void;
+}
+
+/**
+ * Tracks whether the image at `src` has loaded or failed, for your own components that
+ * show a fallback as Image and Avatar do. A new `src` starts again at `loading`.
+ */
+export function useImageLoadingStatus(
+  src: string | null | undefined,
+  onLoadingStatusChange?: (status: ImageLoadingStatus) => void,
+): ImageLoadingState {
+  /* Keyed by src, so a new src starts over without an effect resetting it. */
+  const [result, setResult] = useState<{
+    src: string;
+    status: "loaded" | "error";
+  } | null>(null);
+  const status: ImageLoadingStatus = !src
+    ? "idle"
+    : result?.src === src
+      ? result.status
+      : "loading";
+
+  const settle = (next: "loaded" | "error") => {
+    if (!src) return;
+    /* Returning the same object bails out, so a ref that reattaches can't loop. */
+    setResult((previous) =>
+      previous?.src === src && previous.status === next
+        ? previous
+        : { src, status: next },
+    );
+    if (status !== next) onLoadingStatusChange?.(next);
+  };
+
+  return {
+    status,
+    /* An image the browser finished before React hydrated fired its load event
+       unheard. Only a success is read here: a size-less SVG also reports width 0. */
+    ref: (node) => {
+      if (node?.complete && node.naturalWidth > 0) settle("loaded");
+    },
+    onLoad: () => settle("loaded"),
+    onError: () => settle("error"),
+  };
 }
 
 /** Props for `Image`: an `<img>`'s own props, which reach the picture, plus the frame's. */
@@ -84,8 +155,11 @@ export interface ImageProps extends Omit<ComponentProps<"img">, "alt"> {
   shimmer?: boolean;
   /** Classes for the frame, which sets the image's size, such as `w-64`. `className` goes on the picture itself. */
   wrapperClassName?: string;
-  /** An image component for this one Image, in place of the one `ImageProvider` set. */
-  as?: ElementType;
+  /**
+   * The image component for this one Image, in place of the one `ImageProvider` sets.
+   * @default The ImageProvider's component, or "img"
+   */
+  imageAs?: ElementType;
 }
 
 /* Just the glyph: the frame around it is the fallback wrapper's, so it isn't drawn twice. */
@@ -122,13 +196,16 @@ export function Image({
   wrapperClassName,
   className,
   loading = "lazy",
-  as,
+  imageAs,
+  onLoad,
+  onError,
+  ref,
   ...props
 }: ImageProps) {
   const imageComponent = useImageComponent();
-  const [failed, setFailed] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  const showFallback = !src || failed;
+  const image = useImageLoadingStatus(src);
+  const imageRef = useMergedRefs(image.ref, ref);
+  const showFallback = image.status === "idle" || image.status === "error";
   const presetAspect = Object.hasOwn(ASPECTS, aspect)
     ? ASPECTS[aspect as ImageAspectPreset]
     : undefined;
@@ -145,7 +222,7 @@ export function Image({
         "relative block overflow-hidden",
         presetAspect,
         RADII[radius],
-        shimmer && !loaded && !showFallback && "skeleton",
+        shimmer && image.status === "loading" && "skeleton",
         wrapperClassName,
       )}
     >
@@ -167,17 +244,25 @@ export function Image({
         </span>
       ) : (
         /* createElement, not JSX: as in Link, the component comes from context. */
-        createElement(as ?? imageComponent, {
+        createElement(imageAs ?? imageComponent, {
+          ...props,
           /* The picture itself, rendered through your image component. */
           "data-slot": "image",
+          ref: imageRef,
           src,
           alt,
           loading,
           decoding: "async",
-          onError: () => setFailed(true),
-          onLoad: () => setLoaded(true),
+          /* Yours run too: Image's own keep the fallback and shimmer working. */
+          onLoad: (event: SyntheticEvent<HTMLImageElement>) => {
+            image.onLoad();
+            onLoad?.(event);
+          },
+          onError: (event: SyntheticEvent<HTMLImageElement>) => {
+            image.onError();
+            onError?.(event);
+          },
           className: cn("size-full", FITS[fit], className),
-          ...props,
         })
       )}
     </span>

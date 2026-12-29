@@ -1,15 +1,27 @@
 "use client";
 
-import { createElement, useState } from "react";
-import type { ComponentProps, ElementType } from "react";
+import { createElement } from "react";
+import type { ComponentProps, ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { RADII, type Radius, type Size } from "@/lib/utils/scales";
-import { useImageComponent } from "@/ui/base/image";
+import {
+  LABEL_TONES,
+  RADII,
+  type PassiveVariant,
+  type Radius,
+  type Size,
+} from "@/lib/utils/scales";
+import {
+  useImageComponent,
+  useImageLoadingStatus,
+  type ImageLoadingStatus,
+} from "@/ui/base/image";
 
 /** A value of `size`: the diameter and the initials' text size together, from `xs` to `3xl`. */
 export type AvatarSize = Size;
 /** A value of `radius`: the corners, from `none` to `full`. */
 export type AvatarRadius = Radius;
+/** A value of `variant`: how the tone is painted behind the initials, as a fill, a tint or an outline. */
+export type AvatarVariant = PassiveVariant;
 /** A value of `tone`: the color behind the initials, or `auto` to pick one from the name. */
 export type AvatarTone =
   | "auto"
@@ -31,18 +43,9 @@ const SIZES: Record<AvatarSize, string> = {
   "3xl": "size-24 text-2xl",
 };
 
-/* Initials chips use the soft tone treatment so they read as identity, not action. */
-const TONES: Record<Exclude<AvatarTone, "auto">, string> = {
-  primary: "bg-accent-soft text-accent-text",
-  secondary: "bg-secondary-soft text-secondary-text",
-  neutral: "bg-neutral-soft text-text",
-  success: "bg-success-soft text-success-text",
-  warning: "bg-warning-soft text-warning-text",
-  danger: "bg-danger-soft text-danger-text",
-  info: "bg-info-soft text-info-text",
-};
-
-const TONE_ORDER = Object.keys(TONES) as Array<Exclude<AvatarTone, "auto">>;
+const TONE_ORDER = Object.keys(LABEL_TONES.soft) as Array<
+  Exclude<AvatarTone, "auto">
+>;
 
 /* Ported from @timonwa/app-utilities (string/get-initials-from-name): keep in step. */
 let graphemeSegmenter: Intl.Segmenter | undefined;
@@ -115,7 +118,7 @@ export function getAvatarToneFromName(
 }
 
 /** Avatar's props, plus a `<span>`'s attributes. */
-export interface AvatarProps extends ComponentProps<"span"> {
+export interface AvatarProps extends Omit<ComponentProps<"span">, "children"> {
   /** The photo's URL. It shows in place of the initials unless it fails to load. */
   src?: string | null;
   /** The person's name. It gives the initials, the color when `tone` is `auto`, and the default `alt`. */
@@ -130,6 +133,12 @@ export interface AvatarProps extends ComponentProps<"span"> {
   radius?: AvatarRadius;
   /** The color behind the initials. `auto` picks one from `name`, so a person keeps the same color everywhere. */
   tone?: AvatarTone;
+  /** How the tone is painted. The default tint reads as identity rather than an action. */
+  variant?: AvatarVariant;
+  /** What shows when there's no photo or it fails, such as an icon, in place of the initials or the silhouette. */
+  fallback?: ReactNode;
+  /** Called when the photo finishes loading or fails, such as to log broken photo links. */
+  onLoadingStatusChange?: (status: ImageLoadingStatus) => void;
   /**
    * The image component for this avatar's photo, in place of the one an `ImageProvider` sets.
    * @default The ImageProvider's component, or "img"
@@ -149,13 +158,16 @@ export function Avatar({
   size = "md",
   radius = "full",
   tone = "auto",
+  variant = "soft",
+  fallback,
+  onLoadingStatusChange,
   imageAs,
   className,
   ...props
 }: AvatarProps) {
   const imageComponent = useImageComponent();
-  const [imageFailed, setImageFailed] = useState(false);
-  const showImage = Boolean(src) && !imageFailed;
+  const image = useImageLoadingStatus(src, onLoadingStatusChange);
+  const showImage = image.status === "loading" || image.status === "loaded";
   const initials = name ? getInitialsFromName(name) : "";
   const resolvedTone =
     tone === "auto" ? (name ? getAvatarToneFromName(name) : "neutral") : tone;
@@ -170,7 +182,7 @@ export function Avatar({
         RADII[radius],
         /* The tone chip is always the backdrop, so transparent images (e.g.
 				   illustrated avatars) sit on the same color initials would. */
-        TONES[resolvedTone],
+        LABEL_TONES[variant][resolvedTone],
         className,
       )}
       {...(!showImage &&
@@ -187,8 +199,12 @@ export function Avatar({
           src: src ?? undefined,
           alt: alt ?? name ?? "",
           className: "size-full object-cover",
-          onError: () => setImageFailed(true),
+          ref: image.ref,
+          onLoad: image.onLoad,
+          onError: image.onError,
         })
+      ) : fallback ? (
+        fallback
       ) : initials ? (
         initials
       ) : (
