@@ -6,8 +6,5 @@ export const contentType = "image/png";
 export const alt = "Adire UI theme builder";
 
 export default function ShareImage() {
-  return shareImage({
-    eyebrow: "Theme builder",
-    title: "Pick colors, fonts and a style, then install your theme",
-  });
+  return shareImage({ badge: "Tool", label: "Theme builder" });
 }

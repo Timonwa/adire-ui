@@ -20,8 +20,10 @@ export default async function ShareImage({
   params: Promise<{ slug: string }>;
 }) {
   const post = getPost((await params).slug);
+  if (!post) return shareImage({ badge: "Blog post", label: "Blog" });
+  const category = toCategoryTitle(post.category);
   return shareImage({
-    eyebrow: post ? `Blog · ${toCategoryTitle(post.category)}` : "Blog",
-    title: post?.title ?? "Adire UI blog",
+    badge: "Blog post",
+    label: post.version ? `${category} · v${post.version}` : category,
   });
 }

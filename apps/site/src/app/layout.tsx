@@ -23,7 +23,12 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  /* In development, metadata points at the local server, so share images can be checked before they're deployed. */
+  metadataBase: new URL(
+    process.env.NODE_ENV === "development"
+      ? `http://localhost:${process.env.PORT ?? 3000}`
+      : SITE_URL,
+  ),
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   openGraph: { siteName: SITE_NAME, type: "website" },

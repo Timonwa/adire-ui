@@ -6,8 +6,5 @@ export const contentType = "image/png";
 export const alt = "Adire UI Changelog";
 
 export default function ShareImage() {
-  return shareImage({
-    eyebrow: "Changelog",
-    title: "Every release of the CLI and the components",
-  });
+  return shareImage({ badge: "Changelog", label: "Every release" });
 }

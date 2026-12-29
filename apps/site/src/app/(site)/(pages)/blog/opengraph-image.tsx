@@ -6,7 +6,5 @@ export const contentType = "image/png";
 export const alt = "Adire UI blog";
 
 export default function ShareImage() {
-  return shareImage({
-    title: "News, releases and stories from building Adire UI",
-  });
+  return shareImage({ badge: "Blog", label: "News and releases" });
 }

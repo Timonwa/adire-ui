@@ -1,5 +1,4 @@
-import { getDocsPageSource, listDocsSlugs } from "@/lib/server";
-import { getSidebarTitle } from "@/lib/utils";
+import { getPagePlace, listDocsSlugs } from "@/lib/server";
 import { shareImage } from "@/components/share/share-image";
 import {
   toShareImageName,
@@ -20,8 +19,10 @@ export async function GET(
   { params }: RouteContext<"/og/docs/[image]">,
 ) {
   const slug = fromShareImageName((await params).image);
+  const href = slug ? `/docs/${slug}` : "/docs";
+  const group = getPagePlace(href).group?.title ?? "Introduction";
   return shareImage({
-    eyebrow: getSidebarTitle(slug ? `/docs/${slug}` : "/docs"),
-    title: getDocsPageSource(slug)?.title ?? "Adire UI docs",
+    badge: "Docs",
+    label: group,
   });
 }
