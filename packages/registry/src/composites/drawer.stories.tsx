@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
+import {
+  expect,
+  fireEvent,
+  fn,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Input } from "@/ui/base/input";
 import { Tabs } from "@/ui/composites/tabs";
@@ -154,7 +161,7 @@ const meta = {
     hideClose: false,
     closeOnBackdrop: true,
     open: false,
-    onOpenChange: () => {},
+    onOpenChange: fn(),
     children: null,
   },
   argTypes: {
@@ -697,8 +704,8 @@ export const FocusStaysWhenWorkStarts: Story = {
 /** Focus starts on the close button itself, not a box around it. */
 export const FocusStartsOnTheCloseButton: Story = {
   tags: ["behavior", "!autodocs"],
-  render: () => (
-    <Drawer open title="Filters" onOpenChange={() => {}}>
+  render: ({ onOpenChange }) => (
+    <Drawer open title="Filters" onOpenChange={onOpenChange}>
       Filter the patterns.
     </Drawer>
   ),

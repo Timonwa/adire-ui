@@ -432,14 +432,14 @@ export const AttributesReachTheControl: Story = {
         {...args}
         id="site-theme"
         mode="light"
-        onModeChange={() => {}}
+        onModeChange={fn()}
       />
       <ThemeModeToggle
         {...args}
         id="site-theme-button"
         variant="button"
         mode="light"
-        onModeChange={() => {}}
+        onModeChange={fn()}
       />
     </div>
   ),

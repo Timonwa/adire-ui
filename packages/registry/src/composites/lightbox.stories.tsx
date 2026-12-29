@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef, useState } from "react";
-import { expect, spyOn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import { Lightbox, type LightboxPhoto } from "@/ui/composites/lightbox";
 import { PhotoGrid } from "@/ui/composites/photo-grid";
 
@@ -45,7 +45,7 @@ const meta = {
     zoom: true,
     counter: true,
     open: false,
-    onOpenChange: () => {},
+    onOpenChange: fn(),
   },
   argTypes: {
     photos: { control: false, description: "The photos to step through" },

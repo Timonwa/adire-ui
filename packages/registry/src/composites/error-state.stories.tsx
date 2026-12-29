@@ -281,7 +281,7 @@ export const KeyboardRetries: Story = {
 export const CopyingIsAnnounced: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
-    details: "TypeError: dye vat 7 reported no indigo (batch 2024-03)",
+    details: "TypeError: dye pot 7 reported no indigo (batch 2024-03)",
   },
   beforeEach: () => {
     const writeText = spyOn(navigator.clipboard, "writeText").mockResolvedValue(
@@ -330,9 +330,9 @@ function watchChanges(root: Element) {
 }
 
 const STACK =
-  "TypeError: dye vat 7 reported no indigo (batch 2024-03)\n  at mixBatch (vat.ts:88:11)\n  at dyeCloth (cloth.ts:41:5)";
+  "TypeError: dye pot 7 reported no indigo (batch 2024-03)\n  at mixBatch (pot.ts:88:11)\n  at dyeCloth (cloth.ts:41:5)";
 
-function FailsOnPress() {
+function FailsOnPress({ onRetry }: { onRetry?: () => void }) {
   const [isFailed, setIsFailed] = useState(false);
   return (
     <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
@@ -340,7 +340,7 @@ function FailsOnPress() {
       {isFailed && (
         <ErrorState
           title="The dye log didn't load"
-          onRetry={() => {}}
+          onRetry={onRetry}
           details={STACK}
         />
       )}
@@ -355,7 +355,8 @@ function FailsOnPress() {
  */
 export const OnlyTheWordsAreAnnounced: Story = {
   tags: ["behavior", "!autodocs"],
-  render: () => <FailsOnPress />,
+  args: { onRetry: fn() },
+  render: ({ onRetry }) => <FailsOnPress onRetry={onRetry} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const changedInside = watchChanges(canvasElement);

@@ -26,7 +26,7 @@ const meta = {
     /* Supplied so the args type is satisfied; the shared render below owns the
 		   open state and the panel's contents. */
     open: false,
-    onOpenChange: () => {},
+    onOpenChange: fn(),
     children: null,
     trigger: (
       <Button variant="outline" tone="neutral">

@@ -226,7 +226,7 @@
       "name": "Unpadded",
       "kind": "example",
       "description": "Unpadded, for content that owns the whole surface: a photo, a map, a video. The panel's own padding would draw a frame around it, and the close button hangs over the content rather than beside it, which is why it is placed by the composition and not the panel.",
-      "code": "{\n  args: { padded: false, radius: \"xl\", width: \"xl\" },\n  render: function Render(args) {\n    const [open, setOpen] = useState(false);\n    return (\n      <>\n        <Button onClick={() => setOpen(true)}>Open modal</Button>\n        <Modal {...args} open={open} onOpenChange={setOpen}>\n          <img\n            src={swatch(1200, 800)}\n            alt=\"Indigo cloth drying on a line\"\n            className=\"block h-auto w-full\"\n          />\n          <p className=\"bg-media-scrim p-4 text-on-media text-sm\">\n            Indigo Wax — twelve swatches, dipped four times.\n          </p>\n        </Modal>\n      </>\n    );\n  },\n}"
+      "code": "{\n  args: { padded: false, radius: \"xl\", width: \"xl\" },\n  render: function Render(args) {\n    const [open, setOpen] = useState(false);\n    return (\n      <>\n        <Button onClick={() => setOpen(true)}>Open modal</Button>\n        <Modal {...args} open={open} onOpenChange={setOpen}>\n          <img\n            src={swatch(1200, 800)}\n            alt=\"Indigo cloth drying on a line\"\n            className=\"block h-auto w-full\"\n          />\n          <p className=\"bg-media-scrim p-4 text-on-media text-sm\">\n            Indigo Wax: twelve swatches, dipped four times.\n          </p>\n        </Modal>\n      </>\n    );\n  },\n}"
     },
     {
       "name": "WithoutACloseButton",

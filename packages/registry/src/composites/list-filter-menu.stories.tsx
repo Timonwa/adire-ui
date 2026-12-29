@@ -518,6 +518,62 @@ export const OpenCanBeControlled: Story = {
   },
 };
 
+/**
+ * The whole panel works from the keyboard: Enter opens it with focus on the first control,
+ * Tab moves through the rest, Space checks a box, and Escape closes it and returns focus.
+ */
+export const KeyboardReachesEveryControl: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => <MultiChoiceMenu {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: /filter and sort/i });
+    await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+    await expect(
+      canvas.queryByRole("group", { name: "Filter and sort" }),
+    ).toBeNull();
+    await userEvent.keyboard("{Enter}");
+
+    const panel = await canvas.findByRole("group", { name: "Filter and sort" });
+    const inPanel = within(panel);
+    await waitFor(() =>
+      expect(inPanel.getByRole("combobox", { name: /Status/ })).toHaveFocus(),
+    );
+
+    const checkboxes = inPanel.getAllByRole("checkbox");
+    for (const checkbox of checkboxes) {
+      await userEvent.tab();
+      await expect(checkbox).toHaveFocus();
+    }
+    const last = checkboxes.at(-1);
+    await expect(last).not.toBeChecked();
+    await userEvent.keyboard(" ");
+    await expect(last).toBeChecked();
+
+    await userEvent.tab();
+    await expect(
+      inPanel.getByRole("combobox", { name: /Sort by/ }),
+    ).toHaveFocus();
+    await userEvent.tab();
+    await expect(
+      inPanel.getByRole("radio", { name: "Ascending" }),
+    ).toHaveFocus();
+    await userEvent.tab();
+    await expect(
+      inPanel.getByRole("button", { name: "Clear filters" }),
+    ).toHaveFocus();
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("group", { name: "Filter and sort" }),
+      ).toBeNull(),
+    );
+    await expect(trigger).toHaveFocus();
+  },
+};
+
 /** In right-to-left the panel, aligned to the end, meets its trigger's left edge. */
 export const RightToLeft: Story = {
   tags: ["behavior", "!autodocs"],

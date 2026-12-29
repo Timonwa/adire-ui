@@ -38,7 +38,7 @@ const meta = {
     hideClose: false,
     closeOnBackdrop: true,
     open: false,
-    onOpenChange: () => {},
+    onOpenChange: fn(),
     children: null,
   },
   argTypes: {
@@ -178,7 +178,7 @@ const meta = {
 /* Long enough to scroll inside a modal of any height. */
 const LONG_NOTES = Array.from({ length: 24 }, (_, index) => (
   <p key={index}>
-    Batch {index + 1}: the cloth went into the indigo vat at dawn and came out a
+    Batch {index + 1}: the cloth went into the indigo pot at dawn and came out a
     shade darker than the last.
   </p>
 ));
@@ -382,7 +382,7 @@ export const Unpadded: Story = {
             className="block h-auto w-full"
           />
           <p className="bg-media-scrim p-4 text-on-media text-sm">
-            Indigo Wax — twelve swatches, dipped four times.
+            Indigo Wax: twelve swatches, dipped four times.
           </p>
         </Modal>
       </>
@@ -775,8 +775,8 @@ export const BodyKeyResetsTheBody: Story = {
 /** `title` names the modal, so a screen reader announces it on opening. */
 export const TitleNamesTheModal: Story = {
   tags: ["behavior", "!autodocs"],
-  render: () => (
-    <Modal open title="Edit the pattern" onOpenChange={() => {}}>
+  render: ({ onOpenChange }) => (
+    <Modal open title="Edit the pattern" onOpenChange={onOpenChange}>
       <Input label="Name" />
     </Modal>
   ),

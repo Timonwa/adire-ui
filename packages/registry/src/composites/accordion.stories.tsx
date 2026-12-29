@@ -298,7 +298,7 @@ export const Controlled: Story = {
 };
 
 /**
- * Reachable by keyboard with no tabindex of our own: `<summary>` is already in
+ * Tab reaches each title in order with no tabindex of our own: `<summary>` is already in
  * the tab order, and Enter/Space activation is the element's native behavior.
  * That last part can't be asserted here: synthetic key events are untrusted, and
  * browsers only run native activation for trusted ones. Default covers the
@@ -308,10 +308,12 @@ export const KeyboardFocus: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const summary = summaryOf(canvas, "How is the cloth dyed?");
-    summary.focus();
-    await expect(summary).toHaveFocus();
-    await expect(summary).not.toHaveAttribute("tabindex");
+    for (const { title } of ITEMS) {
+      const summary = summaryOf(canvas, String(title));
+      await userEvent.tab();
+      await expect(summary).toHaveFocus();
+      await expect(summary).not.toHaveAttribute("tabindex");
+    }
   },
 };
 

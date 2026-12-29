@@ -144,10 +144,6 @@ export const FinishedStepsAreNavigable: Story = {
     );
     await expect(new Set(markers).size).toBe(1);
 
-    /* A finished step is a real button: focusable, and reachable by keyboard alone. */
-    const swatches = canvas.getByRole("button", { name: /Pattern/ });
-    swatches.focus();
-    await expect(swatches).toHaveFocus();
     /* The step you are on is not a control — there is nowhere to go — so its
 		   aria-current stays on the list item. */
     await expect(
@@ -289,6 +285,34 @@ export const StatesAreAnnounced: Story = {
     await expect(canvas.getByText(/, completed/)).toBeInTheDocument();
     const current = canvas.getByRole("listitem", { current: "step" });
     await expect(current).toHaveTextContent("Cloth");
+  },
+};
+
+/**
+ * Tab stops at each finished step and nowhere else, and Enter and Space both go back to
+ * the one in focus.
+ */
+export const KeyboardGoesBack: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { current: 2, onStepChange: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: /Pattern/ })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onStepChange).toHaveBeenLastCalledWith(0);
+
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: /Cloth/ })).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect(args.onStepChange).toHaveBeenLastCalledWith(1);
+    await expect(args.onStepChange).toHaveBeenCalledTimes(2);
+
+    /* The current step and the ones ahead aren't controls, so Tab leaves the stepper. */
+    await userEvent.tab();
+    await expect(
+      canvas.getByRole("navigation", { name: "Progress" }),
+    ).not.toContainElement(document.activeElement as HTMLElement);
   },
 };
 

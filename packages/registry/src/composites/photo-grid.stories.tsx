@@ -52,7 +52,7 @@ const swatch = (w: number, h: number, hue: number) =>
 const PHOTOS: Photo[] = [
   {
     src: swatch(1600, 1000, 20),
-    alt: "Indigo vat, wide",
+    alt: "Indigo pot, wide",
     width: 1600,
     height: 1000,
   },
@@ -458,11 +458,11 @@ export const OverlayControlsAreReachable: Story = {
     const canvas = within(canvasElement);
     await userEvent.tab();
     await expect(
-      canvas.getByRole("button", { name: "Indigo vat, wide" }),
+      canvas.getByRole("button", { name: "Indigo pot, wide" }),
     ).toHaveFocus();
     await userEvent.tab();
     await expect(
-      canvas.getByRole("button", { name: "Remove Indigo vat, wide" }),
+      canvas.getByRole("button", { name: "Remove Indigo pot, wide" }),
     ).toHaveFocus();
   },
 };
@@ -474,7 +474,7 @@ export const KeyboardActivatesATile: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
-    const first = canvas.getByRole("button", { name: "Indigo vat, wide" });
+    const first = canvas.getByRole("button", { name: "Indigo pot, wide" });
     await expect(first).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await expect(args.onPhotoClick).toHaveBeenCalledWith(0);
@@ -524,7 +524,7 @@ export const FocusShowsInsideTheTile: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
-    const tile = canvas.getByRole("button", { name: "Indigo vat, wide" });
+    const tile = canvas.getByRole("button", { name: "Indigo pot, wide" });
     await expect(tile).toHaveFocus();
     const ring = getComputedStyle(tile);
     await expect(ring.outlineStyle).toBe("solid");

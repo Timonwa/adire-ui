@@ -199,6 +199,11 @@
       "description": "The panel's open state can be controlled, and every open and close is reported."
     },
     {
+      "name": "KeyboardReachesEveryControl",
+      "kind": "behavior",
+      "description": "The whole panel works from the keyboard: Enter opens it with focus on the first control, Tab moves through the rest, Space checks a box, and Escape closes it and returns focus."
+    },
+    {
       "name": "RightToLeft",
       "kind": "behavior",
       "description": "In right-to-left the panel, aligned to the end, meets its trigger's left edge."

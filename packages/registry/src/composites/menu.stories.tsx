@@ -43,7 +43,7 @@ const meta = {
     size: "md",
     radius: "md",
     open: false,
-    onOpenChange: () => {},
+    onOpenChange: fn(),
     trigger: (
       <Button variant="outline" tone="neutral">
         Actions

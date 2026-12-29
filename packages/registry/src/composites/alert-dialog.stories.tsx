@@ -661,7 +661,7 @@ export const RefReachesTheDialog: Story = {
 /** With no body, the busy label is still announced, from a status region rendered from the start. */
 export const BusyIsAnnouncedWithoutABody: Story = {
   tags: ["behavior", "!autodocs"],
-  render: function Render() {
+  render: function Render({ onOpenChange }) {
     const [busy, setBusy] = useState(false);
     return (
       <AlertDialog
@@ -669,7 +669,7 @@ export const BusyIsAnnouncedWithoutABody: Story = {
         busy={busy}
         busyLabel="Publishing the pattern"
         title="Publish the pattern?"
-        onOpenChange={() => {}}
+        onOpenChange={onOpenChange}
         onConfirm={() => setBusy(true)}
         confirmLabel="Publish"
       />
@@ -692,7 +692,7 @@ export const BusyIsAnnouncedWithoutABody: Story = {
 /** Cancel closes with the reason `cancel`, so the app can tell it from Escape or the close button. */
 export const CancelReportsItsReason: Story = {
   tags: ["behavior", "!autodocs"],
-  render: function Render() {
+  render: function Render({ onConfirm }) {
     const [open, setOpen] = useState(true);
     const [reason, setReason] = useState("");
     return (
@@ -705,13 +705,13 @@ export const CancelReportsItsReason: Story = {
             setOpen(next);
             setReason(why ?? "");
           }}
-          onConfirm={() => {}}
+          onConfirm={onConfirm}
           confirmLabel="Delete"
         />
       </>
     );
   },
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     const dialog = await page.findByRole("alertdialog");
     await userEvent.click(
@@ -722,6 +722,7 @@ export const CancelReportsItsReason: Story = {
         "cancel",
       ),
     );
+    await expect(args.onConfirm).not.toHaveBeenCalled();
   },
 };
 
