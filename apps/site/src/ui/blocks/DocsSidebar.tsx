@@ -137,21 +137,17 @@ export function DocsSidebar({
             />
           </ul>
         )}
-        {groups.map((group) => (
-          <AccordionItem
-            /* Remounted when a search starts or ends, so every group opens to show its matches. */
-            key={`${group.id}-${query ? "found" : "browse"}`}
-            title={group.title}
-            headingLevel={2}
-            defaultOpen={
-              Boolean(query) || group.links.some((link) => contains(link, path))
-            }
-            variant="soft"
-            tone="neutral"
-            size="sm"
-            className="rounded-none border-t border-border bg-transparent pt-1 pb-2 [&>[data-slot=accordion-content]]:p-0 [&>[data-slot=accordion-trigger]]:rounded-md [&>[data-slot=accordion-trigger]]:px-3 [&>[data-slot=accordion-trigger]]:py-2 [&>[data-slot=accordion-trigger]]:text-2xs [&>[data-slot=accordion-trigger]]:font-semibold [&>[data-slot=accordion-trigger]]:tracking-[0.08em] [&>[data-slot=accordion-trigger]]:text-subtle [&>[data-slot=accordion-trigger]]:uppercase [&>[data-slot=accordion-trigger]]:hover:text-text"
-          >
-            <ul>
+        {groups.map((group, index) =>
+          group.flat ? (
+            /* A divider only when something comes before it, such as the introduction. */
+            <ul
+              key={group.id}
+              className={
+                index > 0 || nav.introduction
+                  ? "mt-1 border-t border-border pt-2"
+                  : undefined
+              }
+            >
               {group.links.map((link) => (
                 <NavItem
                   key={link.href}
@@ -162,8 +158,35 @@ export function DocsSidebar({
                 />
               ))}
             </ul>
-          </AccordionItem>
-        ))}
+          ) : (
+            <AccordionItem
+              /* Remounted when a search starts or ends, so every group opens to show its matches. */
+              key={`${group.id}-${query ? "found" : "browse"}`}
+              title={group.title}
+              headingLevel={2}
+              defaultOpen={
+                Boolean(query) ||
+                group.links.some((link) => contains(link, path))
+              }
+              variant="soft"
+              tone="neutral"
+              size="sm"
+              className="rounded-none border-t border-border bg-transparent pt-1 pb-2 [&>[data-slot=accordion-content]]:p-0 [&>[data-slot=accordion-trigger]]:rounded-md [&>[data-slot=accordion-trigger]]:px-3 [&>[data-slot=accordion-trigger]]:py-2 [&>[data-slot=accordion-trigger]]:text-2xs [&>[data-slot=accordion-trigger]]:font-semibold [&>[data-slot=accordion-trigger]]:tracking-[0.08em] [&>[data-slot=accordion-trigger]]:text-subtle [&>[data-slot=accordion-trigger]]:uppercase [&>[data-slot=accordion-trigger]]:hover:text-text"
+            >
+              <ul>
+                {group.links.map((link) => (
+                  <NavItem
+                    key={link.href}
+                    link={link}
+                    path={path}
+                    query={query}
+                    onNavigate={onNavigate}
+                  />
+                ))}
+              </ul>
+            </AccordionItem>
+          ),
+        )}
         {query &&
           groups.length === 0 &&
           !(nav.introduction && matches(nav.introduction, query)) && (

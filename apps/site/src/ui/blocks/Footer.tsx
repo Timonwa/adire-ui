@@ -7,6 +7,7 @@ import { XMark } from "@/ui/assets/XMark";
 import {
   AUTHOR_URL,
   GITHUB_URL,
+  LICENSE_URL,
   NEW_TAB,
   SITE_NAME,
   X_URL,
@@ -87,7 +88,18 @@ export function Footer() {
         ))}
       </div>
       <div className="mx-auto flex max-w-6xl flex-col gap-2 border-t border-border px-6 py-6 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
-        <p>© 2026 {SITE_NAME}. Released under the MIT license.</p>
+        <p>
+          © {new Date().getFullYear()} {SITE_NAME}. Released under the{" "}
+          <ExternalLink
+            variant="none"
+            href={LICENSE_URL}
+            hideIcon
+            className="text-text underline decoration-border-strong underline-offset-2 hover:decoration-text"
+          >
+            MIT license
+          </ExternalLink>
+          .
+        </p>
         <div className="flex items-center gap-5">
           <p>
             Built with{" "}

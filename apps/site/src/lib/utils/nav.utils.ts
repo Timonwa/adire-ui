@@ -1,33 +1,66 @@
 import { ROUTES } from "@/lib/config";
 import type { DocsNav, SiteNavLink } from "@/lib/types";
 
-/* The docs folders that make up the Components sidebar; every other folder is in the Docs sidebar. */
-const COMPONENT_FOLDERS = ["base", "components", "utilities"];
+type DocsSection = "docs" | "components" | "cli" | "guides";
 
-const isComponentPath = (pathname: string) =>
-  ["catalog", ...COMPONENT_FOLDERS].some(
-    (folder) =>
-      pathname === `/docs/${folder}` || pathname.startsWith(`/docs/${folder}/`),
-  );
+/* The docs folders each section's sidebar holds; every folder not listed here is in Docs. */
+const SECTION_FOLDERS: Record<Exclude<DocsSection, "docs">, string[]> = {
+  components: ["base", "components", "utilities"],
+  cli: ["cli"],
+  guides: ["guides"],
+};
+
+const isUnder = (pathname: string, folder: string) =>
+  pathname === `/docs/${folder}` || pathname.startsWith(`/docs/${folder}/`);
+
+/* The docs section a path belongs to; the catalog leads the Components section. */
+function getDocsSection(pathname: string): DocsSection {
+  if (isUnder(pathname, "catalog")) return "components";
+  for (const [section, folders] of Object.entries(SECTION_FOLDERS))
+    if (folders.some((folder) => isUnder(pathname, folder)))
+      return section as DocsSection;
+  return "docs";
+}
 
 /** The navbar section a path belongs to, so its link can show as current. */
 export function getNavSection(pathname: string): SiteNavLink["section"] | null {
-  if (pathname.startsWith("/docs/cli")) return "cli";
   if (pathname.startsWith("/builder")) return "create";
-  if (isComponentPath(pathname)) return "components";
-  if (pathname.startsWith("/docs")) return "docs";
+  if (pathname === "/blog" || pathname.startsWith("/blog/")) return "blog";
+  if (pathname.startsWith("/docs")) return getDocsSection(pathname);
   return null;
 }
 
-/** The sidebar a docs page shows: Components, led by the catalog page, or Docs. */
-export function getSidebar(nav: DocsNav, pathname: string): DocsNav {
-  const isComponents = isComponentPath(pathname);
+/** The section's name, for the sidebar's label and the phone's drawer. */
+export function getSidebarTitle(pathname: string): string {
   return {
-    introduction: isComponents
-      ? { title: "Overview", href: ROUTES.docs.catalog }
-      : nav.introduction,
-    groups: nav.groups.filter(
-      (group) => COMPONENT_FOLDERS.includes(group.id) === isComponents,
-    ),
+    docs: "Docs",
+    components: "Components",
+    cli: "CLI",
+    guides: "Guides",
+  }[getDocsSection(pathname)];
+}
+
+/** The sidebar a docs page shows: only its own section's groups. A section of one group lists its pages flat. */
+export function getSidebar(nav: DocsNav, pathname: string): DocsNav {
+  const section = getDocsSection(pathname);
+  if (section === "docs") {
+    const owned = Object.values(SECTION_FOLDERS).flat();
+    return {
+      introduction: nav.introduction,
+      groups: nav.groups.filter((group) => !owned.includes(group.id)),
+    };
+  }
+  const groups = nav.groups.filter((group) =>
+    SECTION_FOLDERS[section].includes(group.id),
+  );
+  return {
+    introduction:
+      section === "components"
+        ? { title: "Overview", href: ROUTES.docs.catalog }
+        : null,
+    groups:
+      groups.length === 1
+        ? groups.map((group) => ({ ...group, flat: true }))
+        : groups,
   };
 }

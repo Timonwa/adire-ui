@@ -6,7 +6,7 @@ import { PanelLeftOpen } from "lucide-react";
 import { IconButton } from "@/ui/base/icon-button";
 import { Drawer } from "@/ui/components/drawer";
 import type { DocsNav } from "@/lib/types";
-import { getNavSection, getSidebar } from "@/lib/utils";
+import { getSidebar, getSidebarTitle } from "@/lib/utils";
 import { DocsSidebar, normalizePath } from "@/ui/blocks/DocsSidebar";
 
 interface DocsLayoutValue {
@@ -33,7 +33,7 @@ export function DocsLayout({
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const path = normalizePath(usePathname());
   const sidebar = getSidebar(nav, path);
-  const title = getNavSection(path) === "components" ? "Components" : "Docs";
+  const title = getSidebarTitle(path);
 
   return (
     <DocsLayoutContext value={{ openSidebar: () => setIsDrawerOpen(true) }}>

@@ -177,11 +177,13 @@ export const toDocsHref = (slug: string) => (slug ? `/docs/${slug}` : "/docs");
 /* Each folder's meta.json orders its sidebar, as in Fumadocs: "title" names the group and
    "pages" lists files and folders by name, "..." for the rest, "[Text](url)" for a link,
    and "external:[Text](url)" for one that leaves the site. "unlisted": true keeps a folder's
-   pages out of the sidebar, search, the sitemap and llms.txt, for pages shared by link only. */
+   pages out of the sidebar, search, the sitemap and llms.txt, for pages shared by link only.
+   "flat": true lists a group's links under a divider, with no heading to open or close. */
 interface Meta {
   title?: string;
   pages?: string[];
   unlisted?: boolean;
+  flat?: boolean;
 }
 
 const LINK_ENTRY = /^(external:)?\[([^\]]+)\]\(([^)]+)\)$/;
@@ -312,6 +314,7 @@ export function getDocsNav(): DocsNav {
       groups.push({
         id: entry,
         title: readMeta(entry).title ?? entry,
+        flat: readMeta(entry).flat === true,
         links: getFolderLinks(entry),
       });
     } else {
@@ -341,6 +344,7 @@ export function getPagePlace(href: string): PagePlace {
           {
             id: unlisted,
             title: readMeta(unlisted).title ?? unlisted,
+            flat: false,
             links: getFolderLinks(unlisted),
           },
         ],

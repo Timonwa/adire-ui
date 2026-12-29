@@ -9,12 +9,12 @@ Adire UI gives AI coding tools two sources to build from: the MCP server, which 
 
 The MCP server reads your own app, so it knows what you've installed, your import paths and your theme. The docs are the same for every app, and explain how each component and command works. Each source gives your tool these:
 
-| What                   | Where                                            | What the tool gets                                                                                                                            |
-| ---------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| The MCP server         | `npx -y adire-ui mcp`, started by your editor    | Every item in the registry, each component's props and examples, the import paths in your app, what you've installed and your theme's tokens. |
-| `llms.txt`             | `https://adire-ui.vercel.app/llms.txt`           | Every docs page's title and description, grouped as in the sidebar, each with a link to the page's Markdown copy.                             |
-| A page's Markdown copy | `https://adire-ui.vercel.app/markdown/<slug>.md` | One docs page as Markdown, with its code samples and tables.                                                                                  |
-| Copy page              | The button above each docs page's title          | The page's Markdown copy on your clipboard, or the page opened in an assistant.                                                               |
+| What                   | Where                                         | What the tool gets                                                                                                                            |
+| ---------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| The MCP server         | `npx -y adire-ui mcp`, started by your editor | Every item in the registry, each component's props and examples, the import paths in your app, what you've installed and your theme's tokens. |
+| `llms.txt`             | `https://www.adire-ui.com/llms.txt`           | Every docs page's title and description, grouped as in the sidebar, each with a link to the page's Markdown copy.                             |
+| A page's Markdown copy | `https://www.adire-ui.com/markdown/<slug>.md` | One docs page as Markdown, with its code samples and tables.                                                                                  |
+| Copy page              | The button above each docs page's title       | The page's Markdown copy on your clipboard, or the page opened in an assistant.                                                               |
 
 In a Markdown copy's address, `<slug>` is the page's path after `/docs/`, such as `base/button` for the [Button](/docs/base/button) page.
 
@@ -38,7 +38,7 @@ When the tool connects, the server tells it how to build with Adire UI:
 For an assistant that can read a web address, give it `llms.txt`:
 
 ```text
-https://adire-ui.vercel.app/llms.txt
+https://www.adire-ui.com/llms.txt
 ```
 
 `llms.txt` lists every page with a link to its Markdown copy, so the assistant can open the pages it needs.

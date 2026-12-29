@@ -9,7 +9,13 @@ import {
 } from "react";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
-import { BookOpen, FileText, LayoutGrid, Search } from "lucide-react";
+import {
+  BookOpen,
+  FileText,
+  LayoutGrid,
+  Search,
+  SquareTerminal,
+} from "lucide-react";
 import { Link } from "@/ui/base/link";
 import { Input } from "@/ui/base/input";
 import { Spinner } from "@/ui/base/spinner";
@@ -26,6 +32,7 @@ import {
 const SECTION_ICONS: Record<SearchSection, ReactNode> = {
   Docs: <FileText className="size-4" />,
   Components: <LayoutGrid className="size-4" />,
+  CLI: <SquareTerminal className="size-4" />,
   Guides: <BookOpen className="size-4" />,
 };
 

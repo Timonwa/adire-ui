@@ -1,5 +1,6 @@
 import type { MDXComponents } from "mdx/types";
 import { ExternalLink } from "@/ui/base/external-link";
+import { ArticleCard, ArticleGrid } from "@/ui/blocks/ArticleCard";
 import { CardGrid } from "@/ui/blocks/CardGrid";
 import { GITHUB_URL } from "@/lib/config";
 import {
@@ -41,6 +42,27 @@ function PageGrid({ folder }: { folder: string }) {
         };
       })}
     />
+  );
+}
+
+/** PageGrid for guides: article cards, since a component drawing fits only components. */
+function GuideGrid({ folder }: { folder: string }) {
+  return (
+    <ArticleGrid>
+      {getFolderPages(folder).map((link) => (
+        <li key={link.href} className="flex">
+          <ArticleCard
+            title={link.title}
+            description={
+              getDocsPageSource(link.href.replace(/^\/docs\//, ""))?.summary ??
+              ""
+            }
+            href={link.href}
+            actionLabel="Read the guide"
+          />
+        </li>
+      ))}
+    </ArticleGrid>
   );
 }
 
@@ -86,6 +108,7 @@ export const DOCS_BLOCKS: MDXComponents = {
       lead={false}
     />
   ),
+  GuideGrid,
   PageGrid,
   Releases,
   ThemeList,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getDocsPageSource, listDocsSlugs } from "@/lib/server";
 import { DocsPageContent } from "@/components/docs/DocsPageContent";
+import { toShareImageName } from "@/components/share/docs-share-image";
 
 export const dynamicParams = false;
 
@@ -22,6 +23,7 @@ export async function generateMetadata({
   return {
     title: source.title,
     description: source.summary,
+    openGraph: { images: [`/og/docs/${toShareImageName(source.slug)}`] },
     ...(source.unlisted ? { robots: { index: false } } : {}),
   };
 }

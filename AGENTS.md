@@ -2,7 +2,7 @@
 
 Adire UI is a themeable React component library for Tailwind CSS v4. Apps install components as source they own with Adire UI's CLI, `npx adire-ui`, which records the app's setup in `adire-ui.json`.
 
-The CLI is published on npm as `adire-ui` and installs from the registry at the newest `adire-ui-registry@x.y.z` tag, `https://raw.githubusercontent.com/Timonwa/adire-ui/adire-ui-registry@<version>/packages/registry/r`, which it looks up through GitHub's API (`chooseRegistry` in `packages/cli/src/registry.ts`), so a merge to `main` reaches installs only once it's released. Storybook is live at [adire-ui-storybook.vercel.app](https://adire-ui-storybook.vercel.app/), and the website at [adire-ui.vercel.app](https://adire-ui.vercel.app/).
+The CLI is published on npm as `adire-ui` and installs from the registry at the newest `adire-ui-registry@x.y.z` tag, `https://raw.githubusercontent.com/Timonwa/adire-ui/adire-ui-registry@<version>/packages/registry/r`, which it looks up through GitHub's API (`chooseRegistry` in `packages/cli/src/registry.ts`), so a merge to `main` reaches installs only once it's released. Storybook is live at [storybook.adire-ui.com](https://storybook.adire-ui.com/), and the website at [www.adire-ui.com](https://www.adire-ui.com/).
 
 ## Commands
 

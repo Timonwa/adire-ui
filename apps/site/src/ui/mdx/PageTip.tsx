@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { Badge } from "@/ui/base/badge";
+import { Alert } from "@/ui/components/alert";
 
 /** A page's one tip, the first thing in its body: a short label, then a sentence or two of MDX. */
 export function PageTip({
@@ -9,11 +11,20 @@ export function PageTip({
   children: ReactNode;
 }) {
   return (
-    <div className="not-prose mb-8 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border bg-accent-soft px-3 py-2 text-sm text-text [&_a]:font-medium [&_a]:text-accent-text [&_a]:underline [&_a]:underline-offset-2 [&_code]:border-0 [&_code]:bg-transparent [&_code]:px-0 [&_p]:m-0">
-      <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent">
-        {label}
-      </span>
-      <div>{children}</div>
-    </div>
+    <Alert
+      tone="primary"
+      variant="soft"
+      size="sm"
+      icon={false}
+      title={
+        <Badge tone="primary" variant="solid" size="sm">
+          {label}
+        </Badge>
+      }
+      /* Links take the tip's own text color: the plain link color falls short of 4.5:1 on the tint. */
+      className="not-prose mb-8 [&_a]:font-medium [&_a]:text-inherit [&_a]:underline [&_a]:underline-offset-2 [&_p]:inline"
+    >
+      {children}
+    </Alert>
   );
 }

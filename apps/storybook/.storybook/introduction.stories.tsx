@@ -11,7 +11,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DOCS_URL = "https://adire-ui.vercel.app/docs";
+const DOCS_URL = "https://www.adire-ui.com/docs";
 
 const LINK = "font-medium text-link underline underline-offset-2";
 

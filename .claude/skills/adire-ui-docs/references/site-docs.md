@@ -37,6 +37,7 @@ Each folder is a sidebar group, ordered by its `meta.json`:
 - `"..."` stands for every page not listed. The `base` and `components` folders use it, so a new component page needs no entry there.
 - `"[Text](url)"` adds a link, and `"external:[Text](url)"` one that leaves the site.
 - `"unlisted": true` keeps a folder's pages out of the sidebar, search, the sitemap and `llms.txt`.
+- `"flat": true` lists a group's links under a divider with no heading, for a few loose links such as Resources.
 
 A page missing from a list that has no `"..."` still renders, but isn't in the sidebar. Add a new page to its folder's `meta.json` in the same change, and link to it from at least one other page.
 

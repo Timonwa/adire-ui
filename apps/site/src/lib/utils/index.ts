@@ -34,7 +34,7 @@ export { defaultPreset, shufflePreset } from "./builder-preset.utils";
 export { cn } from "@/lib/utils/cn";
 export { checkThemeContrast, type ContrastFailure } from "./contrast.utils";
 export { formatStarCount } from "./github.utils";
-export { getNavSection, getSidebar } from "./nav.utils";
+export { getNavSection, getSidebar, getSidebarTitle } from "./nav.utils";
 export {
   clampNumber,
   formatNumberWithLocale,
@@ -115,3 +115,4 @@ export {
 export { getDemoUrl, getThemePreviewUrl } from "./preview-url.utils";
 export { highlightCode } from "./highlight-code.utils";
 export { getPropsElement, type PropsElement } from "./props.utils";
+export { formatDay } from "./date.utils";

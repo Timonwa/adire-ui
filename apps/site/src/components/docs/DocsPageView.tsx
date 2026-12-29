@@ -103,7 +103,9 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
           ? "Components"
           : place.group?.id === "guides"
             ? "Guides"
-            : "Docs"
+            : place.group?.id === "cli"
+              ? "CLI"
+              : "Docs"
       }
       searchGroup={place.group?.title}
       full={source.full}
