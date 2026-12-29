@@ -325,7 +325,10 @@ describe("get_component", () => {
   });
 
   it("tells the model when a name doesn't exist", async () => {
-    const result = await call(empty(), "get_component", { name: "carousel" });
+    /* A name no component will ever take: "carousel" served here until Carousel shipped. */
+    const result = await call(empty(), "get_component", {
+      name: "no-such-component",
+    });
     expect(result.isError).toBe(true);
     expect(result.text).toContain("list_components");
   });

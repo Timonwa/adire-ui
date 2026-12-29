@@ -217,9 +217,11 @@ export function Tooltip({
           if (lastPointer.current === "touch") return;
           show(true);
         }}
-        onBlurCapture={() => {
-          /* The next focus may come from the keyboard, which a tap mustn't silence. */
-          lastPointer.current = "mouse";
+        onBlurCapture={(event) => {
+          /* The next focus may come from the keyboard, which a tap mustn't silence. A
+             window losing focus blurs the control without moving off it, so the tap still counts. */
+          if (event.target !== event.target.ownerDocument.activeElement)
+            lastPointer.current = "mouse";
           hide();
         }}
       >

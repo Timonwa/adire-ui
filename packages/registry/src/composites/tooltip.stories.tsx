@@ -1,5 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import {
+  expect,
+  fireEvent,
+  fn,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 import { IconButton } from "@/ui/base/icon-button";
 import { Button } from "@/ui/base/button";
 import { Tooltip } from "@/ui/composites/tooltip";
@@ -423,6 +430,14 @@ export const TouchShowsNoTip: Story = {
     const button = canvas.getByRole("button", { name: "Pending" });
     await userEvent.pointer({ keys: "[TouchA]", target: button });
     await new Promise((resolve) => setTimeout(resolve, 600));
+    await expect(canvas.queryByRole("tooltip")).toBeNull();
+    /* The window losing and regaining focus blurs and refocuses the tapped control in
+       place; that's still the tap, so no tip. */
+    if (document.activeElement !== button) button.focus();
+    await expect(canvas.queryByRole("tooltip")).toBeNull();
+    fireEvent.focusOut(button);
+    fireEvent.focusIn(button);
+    await new Promise((resolve) => setTimeout(resolve, 300));
     await expect(canvas.queryByRole("tooltip")).toBeNull();
     /* The keyboard still gets it. */
     button.blur();

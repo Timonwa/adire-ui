@@ -159,7 +159,7 @@
     {
       "name": "ArrowsMoveTheRating",
       "kind": "behavior",
-      "description": "The arrow keys move the rating, as with any radios."
+      "description": "The arrow keys move the rating, as with any radios: Down to the next star, Up to the one before."
     },
     {
       "name": "ChoosingAgainClears",

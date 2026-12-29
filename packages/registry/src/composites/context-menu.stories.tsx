@@ -217,10 +217,11 @@ export const RightToLeft: Story = {
     const move = within(menu).getByRole("menuitem", { name: "Move to" });
     await userEvent.click(move);
     const submenu = await canvas.findByRole("menu", { name: "Move to" });
-    await waitFor(() =>
-      expect(submenu.getBoundingClientRect().right).toBeLessThanOrEqual(
-        menu.getBoundingClientRect().left + 4,
-      ),
-    );
+    /* Which side, not the exact edge: a narrow window can push the submenu back over the menu a little. */
+    await waitFor(() => {
+      const sub = submenu.getBoundingClientRect();
+      const top = menu.getBoundingClientRect();
+      expect(sub.left + sub.width / 2).toBeLessThan(top.left + top.width / 2);
+    });
   },
 };

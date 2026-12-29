@@ -134,16 +134,18 @@ export const ClickingAStarRates: Story = {
   },
 };
 
-/** The arrow keys move the rating, as with any radios. */
+/** The arrow keys move the rating, as with any radios: Down to the next star, Up to the one before. */
 export const ArrowsMoveTheRating: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
     await expect(canvas.getByRole("radio", { name: "3 stars" })).toHaveFocus();
-    await userEvent.keyboard("{ArrowRight}");
-    /* The browser moves radios by reading order, so in right to left the left arrow goes up. */
-    const up = document.documentElement.dir === "rtl" ? 2 : 4;
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(up);
+    /* Down moves to the next radio in every browser and direction; browsers differ on
+       whether left and right swap in right to left, so the story doesn't rely on them. */
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(4);
+    await userEvent.keyboard("{ArrowUp}{ArrowUp}");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(2);
   },
 };
 

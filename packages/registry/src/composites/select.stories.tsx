@@ -326,10 +326,13 @@ export const WithGroups: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("combobox", { name: "Cloth" }));
     const group = canvas.getByRole("group", { name: "Tied and stitched" });
-    await waitFor(() =>
-      expect(
-        within(group).getByRole("option", { name: "Alabere" }),
-      ).toBeVisible(),
+    /* Longer than the default second: WebKit on a slow runner takes a while over the list's fade-in. */
+    await waitFor(
+      () =>
+        expect(
+          within(group).getByRole("option", { name: "Alabere" }),
+        ).toBeVisible(),
+      { timeout: 3000 },
     );
   },
 };

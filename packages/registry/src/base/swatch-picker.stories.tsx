@@ -379,12 +379,16 @@ export const ArrowKeysMoveBetweenSwatches: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const swatch = (name: string) => canvas.getByRole("button", { name });
+    /* The horizontal arrows follow the reading order, so they swap in right to left. */
+    const rtl = document.documentElement.dir === "rtl";
+    const next = rtl ? "{ArrowLeft}" : "{ArrowRight}";
+    const prev = rtl ? "{ArrowRight}" : "{ArrowLeft}";
     await userEvent.tab();
     await expect(swatch("Light gray")).toHaveFocus();
     /* Gray is disabled, so the arrow skips to Brown. */
-    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.keyboard(next);
     await expect(swatch("Brown")).toHaveFocus();
-    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
+    await userEvent.keyboard(`${prev}${prev}`);
     await expect(swatch("Red")).toHaveFocus();
     await userEvent.keyboard("{Home}");
     await expect(swatch("Light gray")).toHaveFocus();
