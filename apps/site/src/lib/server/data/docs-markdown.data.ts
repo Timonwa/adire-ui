@@ -217,6 +217,8 @@ export function getMarkdownBlocks(): MarkdownBlocks {
           ),
     PageGrid: ({ folder }) =>
       folder === undefined ? "" : pageGridMarkdown(folder),
+    GuideGrid: ({ folder }) =>
+      folder === undefined ? "" : pageGridMarkdown(folder),
     Releases: () => getReleasesMarkdown(),
     ThemeList: themesMarkdown,
   };

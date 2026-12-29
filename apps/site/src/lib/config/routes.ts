@@ -12,6 +12,8 @@ export const ROUTES = {
     home: route("/"),
     builder: route("/builder"),
     changelog: route("/changelog"),
+    blog: route("/blog"),
+    showcase: route("/showcase"),
   },
   /* Frames, never pages: each renders a demo on its own stylesheet. */
   preview: {
@@ -23,5 +25,7 @@ export const ROUTES = {
     components: route("/docs/components"),
     /* Every component and utility on one page, the Components sidebar's overview. */
     catalog: route("/docs/catalog"),
+    cli: route("/docs/cli"),
+    guides: route("/docs/guides"),
   },
 } as const;

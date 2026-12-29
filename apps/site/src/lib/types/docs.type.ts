@@ -14,6 +14,8 @@ export interface Heading {
 export interface DocsGroup {
   id: string;
   title: string;
+  /** Listed under a divider with no heading, as a section's only group or a few loose links. */
+  flat: boolean;
   links: DocsLink[];
 }
 

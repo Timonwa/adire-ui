@@ -1,5 +1,5 @@
 /** The sections search groups results under, in the order they're listed. */
-export const SEARCH_SECTIONS = ["Docs", "Components", "Guides"] as const;
+export const SEARCH_SECTIONS = ["Docs", "Components", "CLI", "Guides"] as const;
 export type SearchSection = (typeof SEARCH_SECTIONS)[number];
 
 export interface SearchResult {

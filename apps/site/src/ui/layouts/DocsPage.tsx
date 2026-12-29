@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ROUTES } from "@/lib/config";
 import type { Heading } from "@/lib/types";
+import type { SearchSection } from "@/lib/utils";
 import { Link } from "@/ui/base/link";
 import { PromoCard } from "@/ui/blocks/PromoCard";
 import { OnThisPage } from "@/ui/blocks/OnThisPage";
@@ -11,7 +12,7 @@ export interface DocsPageProps {
   groupTitle: string;
   headings: Heading[];
   /** Search's grouping for the page: its section, and the group shown beside a result. */
-  searchSection: "Docs" | "Components" | "Guides";
+  searchSection: SearchSection;
   searchGroup?: string;
   /** Wide, with no On this page, for a page that is a grid rather than reading. */
   full?: boolean;
