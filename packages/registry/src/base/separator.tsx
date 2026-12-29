@@ -9,11 +9,11 @@ export interface SeparatorProps extends ComponentProps<"div"> {
   /** Whether the line runs across, between stacked content, or down, between items in a row. */
   orientation?: SeparatorOrientation;
   /**
-   * Hides the line from screen readers. Set `false` to announce it as a separator. Ignored
-   * with `label`, since the label is text the reader sees.
-   * @default true
+   * Announces the line as a separator, for a break that means something, such as between
+   * two groups of settings. Without it the line is hidden from screen readers. A separator
+   * with `label` is always announced, since the label is text the reader sees.
    */
-  decorative?: boolean;
+  semantic?: boolean;
   /** Text centered on the line, such as "or", which also names the separator. Horizontal only. */
   label?: ReactNode;
 }
@@ -24,7 +24,7 @@ const LINE = "bg-border forced-colors:bg-[CanvasText]";
 /** A line in your theme's border color that divides content, across or down, with optional text in the middle. */
 export function Separator({
   orientation = "horizontal",
-  decorative,
+  semantic = false,
   label,
   className,
   ...props
@@ -34,7 +34,7 @@ export function Separator({
   const isLabeled = Boolean(label) && orientation === "horizontal";
   /* A labeled divider is never hidden: its label is visible content, so
 	   aria-hidden would hide real text from assistive tech. */
-  const isDecorative = isLabeled ? false : (decorative ?? true);
+  const isDecorative = !isLabeled && !semantic;
   const a11y = isDecorative
     ? { "aria-hidden": true as const }
     : {

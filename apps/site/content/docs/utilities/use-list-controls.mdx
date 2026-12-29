@@ -317,7 +317,7 @@ export function AppliedFilters({ list }: { list: UseListControlsResult }) {
       {list.activeFilters.map((filter) => (
         <Tag
           key={`${filter.key}-${filter.value}`}
-          name={`${filter.label}: ${filter.valueLabel}`}
+          textValue={`${filter.label}: ${filter.valueLabel}`}
           onRemove={filter.remove}
         >
           {filter.label}: {filter.valueLabel}

@@ -7,12 +7,12 @@ const meta = {
   title: "Base/Overlay/Overlay",
   component: Overlay,
   args: {
-    visible: true,
+    open: true,
     blur: true,
     opacity: "medium",
   },
   argTypes: {
-    visible: {
+    open: {
       control: "boolean",
       description: "Shows the scrim; when false, Overlay renders nothing",
     },
@@ -28,7 +28,7 @@ const meta = {
     },
   },
   parameters: { layout: "fullscreen" },
-  /* Content behind the scrim, so blur and dim are visible. */
+  /* Content behind the scrim, so blur and dim are open. */
   render: (args) => (
     <div style={{ padding: "2rem", minHeight: "14rem" }}>
       <h3>Page content</h3>
@@ -65,9 +65,9 @@ export const Opacities: Story = {
   ),
 };
 
-/** With `visible` false, Overlay renders nothing at all. */
+/** With `open` false, Overlay renders nothing at all. */
 export const Hidden: Story = {
-  args: { visible: false },
+  args: { open: false },
   play: async ({ canvasElement }) => {
     await expect(
       canvasElement.querySelector('[role="presentation"]'),
@@ -108,11 +108,7 @@ function DismissDemo() {
       >
         Show overlay
       </button>
-      <Overlay
-        visible={open}
-        onClick={() => setOpen(false)}
-        data-testid="scrim"
-      />
+      <Overlay open={open} onClick={() => setOpen(false)} data-testid="scrim" />
     </div>
   );
 }

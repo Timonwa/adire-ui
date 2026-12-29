@@ -15,10 +15,10 @@ const meta = {
       description:
         "Whether the line runs across, between stacked content, or down, between items in a row",
     },
-    decorative: {
+    semantic: {
       control: "boolean",
       description:
-        "Hides the line from screen readers; set `false` to announce it as a separator. Ignored with `label`",
+        "Announces the line as a separator, for a break that means something; without it the line is hidden from screen readers",
     },
     label: {
       control: "text",
@@ -75,9 +75,9 @@ export const Vertical: Story = {
   ),
 };
 
-/** A rule that marks real structure: `decorative={false}` exposes the separator role. */
+/** A rule that marks real structure: `semantic` exposes the separator role. */
 export const AnnouncedAsSeparator: Story = {
-  args: { decorative: false },
+  args: { semantic: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("separator")).toBeVisible();
@@ -124,7 +124,7 @@ export const RichLabelNamesIt: Story = {
  * text color there instead of vanishing into the page.
  */
 export const LineShowsInForcedColors: Story = {
-  args: { decorative: false },
+  args: { semantic: true },
   play: async ({ canvasElement }) => {
     const line = within(canvasElement).getByRole("separator");
     await expect(line.getBoundingClientRect().height).toBeGreaterThan(0);

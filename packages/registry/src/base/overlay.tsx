@@ -14,7 +14,7 @@ const OPACITIES: Record<OverlayOpacity, string> = {
 /** Overlay's props: a `<div>`'s attributes, plus whether it shows, the blur and the opacity. */
 export interface OverlayProps extends ComponentProps<"div"> {
   /** Shows the scrim. When `false`, Overlay renders nothing. */
-  visible: boolean;
+  open: boolean;
   /** Blurs the page behind the scrim. */
   blur?: boolean;
   /** How strongly the scrim dims the page. `medium` shows your theme's `--overlay` color as it is. */
@@ -27,13 +27,13 @@ export interface OverlayProps extends ComponentProps<"div"> {
  * It sits at the theme's `--z-overlay` level, so it stacks the same way everywhere.
  */
 export function Overlay({
-  visible,
+  open,
   blur = true,
   opacity = "medium",
   className,
   ...props
 }: OverlayProps) {
-  if (!visible) return null;
+  if (!open) return null;
 
   return (
     <div

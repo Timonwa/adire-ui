@@ -6,7 +6,7 @@
       "description": "A scrim that covers the viewport and dims the page, for a panel you build without a `<dialog>`. It has no role, focus or keys of its own; the panel above it owns them. It sits at the theme's `--z-overlay` level, so it stacks the same way everywhere.",
       "props": [
         {
-          "name": "visible",
+          "name": "open",
           "type": "boolean",
           "required": true,
           "description": "Shows the scrim; when false, Overlay renders nothing"
@@ -52,8 +52,8 @@
     {
       "name": "Hidden",
       "kind": "example",
-      "description": "With `visible` false, Overlay renders nothing at all.",
-      "code": "{\n  args: { visible: false },\n  play: async ({ canvasElement }) => {\n    await expect(\n      canvasElement.querySelector('[role=\"presentation\"]'),\n    ).toBeNull();\n  },\n}"
+      "description": "With `open` false, Overlay renders nothing at all.",
+      "code": "{\n  args: { open: false },\n  play: async ({ canvasElement }) => {\n    await expect(\n      canvasElement.querySelector('[role=\"presentation\"]'),\n    ).toBeNull();\n  },\n}"
     },
     {
       "name": "NotAnnounced",

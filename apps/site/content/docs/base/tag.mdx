@@ -178,14 +178,14 @@ export default function AppliedFilters() {
 
 ### Name the remove button
 
-`removeLabel` replaces "Remove", the first word of the button's name, for another language or another action. The tag's text still follows it. When `children` isn't a plain string, Tag can't read the text, so pass it as `name`. Without it, every remove button in a row is named only with `removeLabel`.
+`removeLabel` replaces "Remove", the first word of the button's name, for another language or another action. The tag's text still follows it. When `children` isn't a plain string, Tag can't read the text, so pass it as `textValue`. Without it, every remove button in a row is named only with `removeLabel`.
 
 ```tsx preview
 import { Tag } from "@/ui/base/tag";
 
 export default function AssignedDyer() {
   return (
-    <Tag removeLabel="Unassign" name="Grace Hopper" onRemove={() => {}}>
+    <Tag removeLabel="Unassign" textValue="Grace Hopper" onRemove={() => {}}>
       <strong>Grace</strong> Hopper
     </Tag>
   );
@@ -256,7 +256,7 @@ Tag handles these, on top of what [Accessibility](/docs/guides/accessibility) co
 Your part:
 
 - Take the tag out of your list in `onRemove`. Tag doesn't remove itself.
-- Pass `name` when `children` isn't a plain string, so the remove button's name includes the tag's text.
+- Pass `textValue` when `children` isn't a plain string, so the remove button's name includes the tag's text.
 - Translate `removeLabel` when your interface isn't in English.
 - Don't show meaning by tone alone: a tag's text says what it marks.
 

@@ -93,10 +93,10 @@
           "description": "The first word of the remove button's accessible name, which ends with the tag's text."
         },
         {
-          "name": "name",
+          "name": "textValue",
           "type": "string",
           "required": false,
-          "description": "The tag's text for the remove button's name. Pass it when `children` isn't a plain\nstring, or every remove button in a row is named only \"Remove\"."
+          "description": "The tag's text as plain words, for the remove button's name, when `children` isn't a plain string"
         }
       ],
       "passesThrough": [

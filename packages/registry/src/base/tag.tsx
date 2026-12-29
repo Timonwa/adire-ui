@@ -54,10 +54,10 @@ export interface TagProps extends ComponentProps<"span"> {
   /** The first word of the remove button's accessible name, which ends with the tag's text, as in "Remove indigo". */
   removeLabel?: string;
   /**
-   * The tag's text for the remove button's name. Pass it when `children` isn't a plain
-   * string, or every remove button in a row is named only "Remove".
+   * The tag's text as plain words, for the remove button's name. Pass it when `children`
+   * isn't a plain string, or every remove button in a row is named only "Remove".
    */
-  name?: string;
+  textValue?: string;
 }
 
 /**
@@ -73,7 +73,7 @@ export function Tag({
   start,
   onRemove,
   removeLabel = "Remove",
-  name,
+  textValue,
   className,
   children,
   ref,
@@ -114,7 +114,7 @@ export function Tag({
           type="button"
           onClick={onRemove}
           /* The tag text joins the name, so a row of removes stays distinguishable. */
-          aria-label={`${removeLabel} ${name ?? (typeof children === "string" ? children : "")}`.trim()}
+          aria-label={`${removeLabel} ${textValue ?? (typeof children === "string" ? children : "")}`.trim()}
           className={cn(
             /* Padding gives the glyph room to sit in; TARGET_FLOOR keeps the hit area
                24px at any density, where the padding alone is 21px on Compact (2.5.8). */

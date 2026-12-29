@@ -12,7 +12,7 @@ export default function DimThePage() {
       <p className="font-semibold">Today&apos;s market</p>
       <p>Twelve dyers have stalls open, with indigo cloth in every pattern.</p>
       {/* absolute keeps the scrim inside this box; leave it off to cover the viewport. */}
-      <Overlay visible className="absolute" />
+      <Overlay open className="absolute" />
     </div>
   );
 }
@@ -30,13 +30,13 @@ Import Overlay from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui
 import { Overlay } from "@/ui/base/overlay";
 ```
 
-Render it beside your panel, with `visible` set while the panel is open:
+Render it beside your panel, with `open` set while the panel is open:
 
 ```tsx
-<Overlay visible={isPanelOpen} onClick={closePanel} />
+<Overlay open={isPanelOpen} onClick={closePanel} />
 ```
 
-Overlay renders a `<div>` fixed over the whole viewport, filled with your theme's `--overlay` color and blurring the page behind it. When `visible` is `false`, it renders nothing. The examples on this page add `className="absolute"` and a `relative` box around it, so the scrim covers only the example.
+Overlay renders a `<div>` fixed over the whole viewport, filled with your theme's `--overlay` color and blurring the page behind it. When `open` is `false`, it renders nothing. The examples on this page add `className="absolute"` and a `relative` box around it, so the scrim covers only the example.
 
 ## When to use it
 
@@ -49,7 +49,7 @@ Use Overlay to dim the page behind a panel you build yourself without a `<dialog
 
 ### Show it and hide it
 
-`visible` shows the scrim when `true` and removes it when `false`. It fades in as it appears, unless the reader has asked for reduced motion. Here a button outside the scrim turns it on and off:
+`open` shows the scrim when `true` and removes it when `false`. It fades in as it appears, unless the reader has asked for reduced motion. Here a button outside the scrim turns it on and off:
 
 ```tsx preview
 import { useState } from "react";
@@ -69,7 +69,7 @@ export default function ShowAndHide() {
       </button>
       <div className="relative isolate overflow-hidden rounded-lg p-6">
         <p>Katherine Johnson&apos;s stall sells cloth by the length.</p>
-        <Overlay visible={dimmed} className="absolute" />
+        <Overlay open={dimmed} className="absolute" />
       </div>
     </div>
   );
@@ -88,15 +88,15 @@ export default function Opacities() {
     <div className="grid w-full grid-cols-3 gap-3">
       <div className="relative isolate overflow-hidden rounded-lg p-4">
         <p>Light</p>
-        <Overlay visible opacity="light" className="absolute" />
+        <Overlay open opacity="light" className="absolute" />
       </div>
       <div className="relative isolate overflow-hidden rounded-lg p-4">
         <p>Medium</p>
-        <Overlay visible opacity="medium" className="absolute" />
+        <Overlay open opacity="medium" className="absolute" />
       </div>
       <div className="relative isolate overflow-hidden rounded-lg p-4">
         <p>Dark</p>
-        <Overlay visible opacity="dark" className="absolute" />
+        <Overlay open opacity="dark" className="absolute" />
       </div>
     </div>
   );
@@ -114,7 +114,7 @@ export default function NoBlur() {
   return (
     <div className="relative isolate w-full overflow-hidden rounded-lg p-6">
       <p>Grace Hopper&apos;s order: three lengths of starch-resist cloth.</p>
-      <Overlay visible blur={false} className="absolute" />
+      <Overlay open blur={false} className="absolute" />
     </div>
   );
 }
@@ -135,7 +135,7 @@ export default function RightToLeft() {
       className="relative isolate w-full overflow-hidden rounded-lg p-6"
     >
       <p className="font-semibold">سوق اليوم</p>
-      <Overlay visible className="absolute" />
+      <Overlay open className="absolute" />
     </div>
   );
 }
@@ -144,7 +144,7 @@ export function English() {
   return (
     <div className="relative isolate w-full overflow-hidden rounded-lg p-6">
       <p className="font-semibold">Today's market</p>
-      <Overlay visible className="absolute" />
+      <Overlay open className="absolute" />
     </div>
   );
 }
@@ -175,7 +175,7 @@ Overlay takes no keyboard input and isn't in the Tab order. Your panel handles t
 `className` adds your classes after Overlay's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `bg-black/70` replaces the theme's `--overlay` color for one scrim:
 
 ```tsx
-<Overlay visible={isPanelOpen} className="bg-black/70" />
+<Overlay open={isPanelOpen} className="bg-black/70" />
 ```
 
 To change every overlay, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example:

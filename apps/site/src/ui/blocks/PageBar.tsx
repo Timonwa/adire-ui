@@ -41,7 +41,7 @@ export function PageBar({ groupTitle, headings }: PageBarProps) {
       {/* Adire UI's scrim, under the bar and over the page, so the list stands apart in either
           mode; a tap on it closes the list, and Esc is the keyboard's way. */}
       <Overlay
-        visible={isTocOpen}
+        open={isTocOpen}
         blur={false}
         onClick={() => setIsTocOpen(false)}
         className="inset-x-0 top-16 bottom-0 -z-10"

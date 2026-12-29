@@ -51,6 +51,11 @@ const meta = {
       description:
         "The first word of the remove button's accessible name, which ends with the tag's text.",
     },
+    textValue: {
+      control: "text",
+      description:
+        "The tag's text as plain words, for the remove button's name, when `children` isn't a plain string",
+    },
     children: {
       control: "text",
       description:

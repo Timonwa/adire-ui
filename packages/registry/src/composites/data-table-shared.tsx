@@ -208,7 +208,7 @@ export function DataTableChips({
           const name = `${chip.label}: ${chip.valueLabel}`;
           return (
             <li key={`${chip.key}-${chip.value}`}>
-              <Tag size="sm" name={name} onRemove={chip.remove}>
+              <Tag size="sm" textValue={name} onRemove={chip.remove}>
                 {name}
               </Tag>
             </li>

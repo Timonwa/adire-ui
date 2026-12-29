@@ -87,7 +87,7 @@ export default function Labeled() {
 
 ### Announce a break in the content
 
-`decorative` defaults to `true`, which hides the line from screen readers. Set `decorative={false}` when the break carries meaning, such as between two groups of content that a heading doesn't separate. The separator then has `role="separator"`, and a screen reader announces it.
+A Separator is hidden from screen readers unless you set `semantic`. Set it when the break carries meaning, such as between two groups of content that a heading doesn't separate. The separator then has `role="separator"`, and a screen reader announces it.
 
 ```tsx preview
 import { Separator } from "@/ui/base/separator";
@@ -96,7 +96,7 @@ export default function Announced() {
   return (
     <div className="w-full max-w-sm">
       <p>Moon and stars, dyed by Grace Hopper.</p>
-      <Separator decorative={false} className="my-4" />
+      <Separator semantic className="my-4" />
       <p>Stitched waves, dyed by Katherine Johnson.</p>
     </div>
   );
@@ -136,14 +136,14 @@ export function English() {
 Separator handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
 - By default, the line has `aria-hidden`, so a screen reader doesn't announce a break that's only visual.
-- With `decorative={false}`, it has `role="separator"` and an `aria-orientation` that matches `orientation`.
+- With `semantic`, it has `role="separator"` and an `aria-orientation` that matches `orientation`.
 - With `label`, it's always announced as a separator, named by the label through `aria-labelledby`, so the name holds even when the label contains markup.
 - In forced colors mode, the line takes the system text color, so it doesn't disappear.
 
 Your part:
 
 - Use headings, not separators, to start the sections of a page.
-- Set `decorative={false}` only when the break means something a screen reader user needs to hear.
+- Set `semantic` only when the break means something a screen reader user needs to hear.
 - Write a `label` that reads as a word on its own, such as "or", since it's the separator's name.
 
 Separator takes no keyboard input and isn't focusable.
