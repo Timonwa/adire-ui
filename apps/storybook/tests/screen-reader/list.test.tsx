@@ -2,10 +2,10 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/base/bullet-list.stories";
+import * as stories from "@/ui/base/list.stories";
 import { cleanup, render } from "./render";
 
-const { Default } = composeStories(stories);
+const { Default, Numbered, Icons } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -28,18 +28,38 @@ async function readStory(story: ReactNode): Promise<string[]> {
   return phrases;
 }
 
-it("reads a list with its item count and no markers", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
+const ITEMS = [
+  "Soak the cloth overnight",
+  "Tie the pattern with raffia",
+  "Dip it in the indigo three times",
+];
+
+function expected(items: string[]) {
+  return [
     "list",
-    "listitem, level 1, position 1, set size 3",
-    "Twelve swatches in every palette",
-    "end of listitem, level 1, position 1, set size 3",
-    "listitem, level 1, position 2, set size 3",
-    "Every theme, every component, forever",
-    "end of listitem, level 1, position 2, set size 3",
-    "listitem, level 1, position 3, set size 3",
-    "Contrast checked for every pairing",
-    "end of listitem, level 1, position 3, set size 3",
+    ...items.flatMap((item, index) => [
+      `listitem, level 1, position ${index + 1}, set size ${items.length}`,
+      item,
+      `end of listitem, level 1, position ${index + 1}, set size ${items.length}`,
+    ]),
     "end of list",
-  ]);
+  ];
+}
+
+it("reads a bulleted list with its item count", async () => {
+  await expect(readStory(<Default />)).resolves.toEqual(expected(ITEMS));
+});
+
+it("reads a numbered list the same way, with positions", async () => {
+  await expect(readStory(<Numbered />)).resolves.toEqual(expected(ITEMS));
+});
+
+it("reads an icon list with no icons announced", async () => {
+  await expect(readStory(<Icons />)).resolves.toEqual(
+    expected([
+      "Dyed by hand in natural indigo",
+      "Cut to any length at the market",
+      "Not for hot washes",
+    ]),
+  );
 });

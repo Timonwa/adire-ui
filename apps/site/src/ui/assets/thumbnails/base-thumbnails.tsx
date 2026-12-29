@@ -33,7 +33,7 @@ export const BASE_THUMBNAILS: Record<string, ReactNode> = {
       <Bar x={158} y={58} w={20} className="fill-warning" />
     </>
   ),
-  "bullet-list": (
+  list: (
     <>
       {[40, 58, 76].map((y, index) => (
         <g key={y}>

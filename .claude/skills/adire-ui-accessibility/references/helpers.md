@@ -15,7 +15,7 @@ Choose the element from this table before you reach for a `role`:
 | Controls that answer one question | `<fieldset>` with `<legend>`                                 | `components/field-group.tsx`              |
 | Rows of data                      | `<table>` with `<th scope>`                                  | `components/data-table.tsx`               |
 | Label and value pairs             | `<dl>`                                                       | Any component that shows details as pairs |
-| A list                            | `<ul>` or `<ol>`, with `role="list"` when styled `list-none` | `base/bullet-list.tsx`                    |
+| A list                            | `<ul>` or `<ol>`, with `role="list"` when styled `list-none` | `base/list.tsx`                           |
 | A floating panel                  | An element with `popover="manual"`                           | `components/popover.tsx`, `menu.tsx`      |
 
 ## Shared hooks and constants

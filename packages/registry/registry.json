@@ -312,15 +312,28 @@
       ]
     },
     {
-      "name": "bullet-list",
+      "name": "list",
       "type": "registry:ui",
-      "title": "Bullet list",
-      "description": "A bulleted list with dots in a tone's color, for feature lists and short points. Each item can set its own tone, and screen readers still read it as a list.",
+      "title": "List",
+      "description": "A bulleted, numbered or plain list, with markers, dots or icons in a tone's color. Each item can set its own icon and tone, and screen readers still read it as a list.",
       "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
       "files": [
         {
-          "path": "src/base/bullet-list.tsx",
+          "path": "src/base/list.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "list-story",
+      "type": "registry:item",
+      "title": "List — Storybook story",
+      "description": "Optional: the List story with interaction tests, for projects that run Storybook.",
+      "registryDependencies": ["@adire-ui/list", "@adire-ui/scales"],
+      "files": [
+        {
+          "path": "src/base/list.stories.tsx",
+          "type": "registry:file"
         }
       ]
     },
@@ -1599,19 +1612,6 @@
       "files": [
         {
           "path": "src/base/badge.stories.tsx",
-          "type": "registry:file"
-        }
-      ]
-    },
-    {
-      "name": "bullet-list-story",
-      "type": "registry:item",
-      "title": "Bullet list — Storybook story",
-      "description": "Optional: the BulletList story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": ["@adire-ui/bullet-list", "@adire-ui/scales"],
-      "files": [
-        {
-          "path": "src/base/bullet-list.stories.tsx",
           "type": "registry:file"
         }
       ]
