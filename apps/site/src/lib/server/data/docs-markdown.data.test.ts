@@ -129,7 +129,7 @@ describe("a component page's copy", () => {
 
   it("lists the related pages as links", () => {
     expect(dataTable).toMatch(
-      /^- \[DataGrid\]\(\/docs\/composites\/data-grid\): \S/m,
+      /^- \[CardGrid\]\(\/docs\/composites\/card-grid\): \S/m,
     );
   });
 });
@@ -153,7 +153,7 @@ describe("an item block in the copy", () => {
 
   it("renders the item its tag names, whichever page it's on", () => {
     const markdown = toMarkdown(
-      '<PropsTable item="theme-toggle" />\n\n<Install item="@adire-ui-firebase/data-table" />',
+      '<PropsTable item="theme-mode-toggle" />\n\n<Install item="@adire-ui-firebase/data-table" />',
       blocks,
     );
     expect(markdown).toMatch(/^\| `variant` \| /m);
@@ -173,15 +173,18 @@ describe("an item block in the copy", () => {
   });
 
   it("says a table holds every prop when the component takes no element's props", () => {
-    const markdown = toMarkdown('<PropsTable item="theme-script" />', blocks);
-    expect(markdown).toContain("ThemeScript takes these props:");
+    const markdown = toMarkdown(
+      '<PropsTable item="theme-mode-script" />',
+      blocks,
+    );
+    expect(markdown).toContain("ThemeModeScript takes these props:");
     expect(markdown).not.toContain("also takes every prop");
   });
 
   it("fills the theme-mode and Firebase pages' blocks", () => {
-    const toggle = pageMarkdown("theme-modes/theme-toggle");
-    expect(toggle).toContain("- npm: `npx adire-ui add theme-toggle`");
-    expect(toggle).toMatch(/^\| `theme-toggle-status` \| /m);
+    const toggle = pageMarkdown("theme-modes/theme-mode-toggle");
+    expect(toggle).toContain("- npm: `npx adire-ui add theme-mode-toggle`");
+    expect(toggle).toMatch(/^\| `theme-mode-toggle-status` \| /m);
     const table = pageMarkdown("firebase/data-table");
     expect(table).toMatch(/^\| `hasNextPage` \| /m);
     expect(table).toMatch(/^\| `DataTable` \| component \| /m);
@@ -195,10 +198,10 @@ describe("the item a page documents", () => {
         '```mdx\n<Install item="fenced" />\n```\n\n<Install item="button" />\n\n<PropsTable item="link" />',
       ),
     ).toEqual(["button", "link"]);
-    const page = getDocsPageSource("theme-modes/theme-toggle");
-    if (!page) throw new Error("content/docs has no theme-toggle page.");
+    const page = getDocsPageSource("theme-modes/theme-mode-toggle");
+    if (!page) throw new Error("content/docs has no theme-mode-toggle page.");
     expect(getPageComponent(page)?.path).toBe(
-      "src/composites/theme-toggle.tsx",
+      "src/composites/theme-mode-toggle.tsx",
     );
   });
 });

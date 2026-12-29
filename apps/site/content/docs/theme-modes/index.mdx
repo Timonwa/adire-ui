@@ -31,16 +31,16 @@ The script also sets `color-scheme` on `<html>`, so native scrollbars, form cont
 
 A script reads the saved choice and writes `data-mode` while the browser is still reading `<head>`, before anything is drawn. A dark-mode reader never sees a light page first. Which script depends on how your app renders:
 
-- **A server-rendered app**, such as one built with Next.js, renders [ThemeScript](/docs/theme-modes/theme-script) in `<head>` of its root layout. It's an inline `<script>` in the page's HTML.
+- **A server-rendered app**, such as one built with Next.js, renders [ThemeModeScript](/docs/theme-modes/theme-mode-script) in `<head>` of its root layout. It's an inline `<script>` in the page's HTML.
 - **An app rendered only in the browser**, such as a Vite app, loads `adire-ui-mode.js` from your public folder. The `<script>` tag is the first thing in `index.html`'s `<head>`. React renders after the first paint there, so a component would run too late.
 
 `npx adire-ui init` detects which kind of app it's in and sets up the matching script. [Keep the reader's choice](/docs/theme-modes/keep-the-choice) covers what both scripts read and how to store the choice elsewhere.
 
 ## How the mode changes later
 
-The script sets only the starting mode. To change it while the page is open, wrap your app in [ThemeModeProvider](/docs/theme-modes/theme-mode-provider). It saves a new choice and updates `data-mode`. While the choice is `system`, it follows the system setting as it changes, and it picks up a choice made in another tab. [ThemeToggle](/docs/theme-modes/theme-toggle) is a control for it: light, dark and system as a radio group, or one button that cycles through them.
+The script sets only the starting mode. To change it while the page is open, wrap your app in [ThemeModeProvider](/docs/theme-modes/theme-mode-provider). It saves a new choice and updates `data-mode`. While the choice is `system`, it follows the system setting as it changes, and it picks up a choice made in another tab. [ThemeModeToggle](/docs/theme-modes/theme-mode-toggle) is a control for it: light, dark and system as a radio group, or one button that cycles through them.
 
-`npx adire-ui add theme-toggle` installs ThemeToggle with ThemeModeProvider. `init` doesn't install either, so add them when your app needs a control.
+`npx adire-ui add theme-mode-toggle` installs ThemeModeToggle with ThemeModeProvider. `init` doesn't install either, so add them when your app needs a control.
 
 ## Remove a starter's own mode styles
 
@@ -53,9 +53,9 @@ Delete those rules from your stylesheet after `init`. Adire UI's theme sets the 
 
 ## Next steps
 
-- [ThemeScript](/docs/theme-modes/theme-script): the inline script for a server-rendered app.
+- [ThemeModeScript](/docs/theme-modes/theme-mode-script): the inline script for a server-rendered app.
 - [ThemeModeProvider](/docs/theme-modes/theme-mode-provider): keep the mode current and give a toggle something to call.
-- [ThemeToggle](/docs/theme-modes/theme-toggle): a light, dark and system control.
+- [ThemeModeToggle](/docs/theme-modes/theme-mode-toggle): a light, dark and system control.
 - [Keep the reader's choice](/docs/theme-modes/keep-the-choice): where the choice is saved, and how to keep it in a cookie or an account instead.
 - [High contrast](/docs/theme-modes/high-contrast): what changes when the system asks for more contrast.
 - [How theming works](/docs/theming): the theme file the modes live in.

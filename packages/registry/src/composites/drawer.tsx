@@ -67,7 +67,7 @@ const EDGES: Record<DrawerEdge, string> = {
   bottom: "inset-x-0 bottom-0 mt-auto w-full rounded-t-lg",
 };
 
-/** Drawer's props, plus the panel props it shares with Dialog and Modal. */
+/** Drawer's props, plus the panel props it shares with AlertDialog and Modal. */
 export interface DrawerProps extends PanelAxes {
   /** Whether the drawer is open. Set it from your own state. */
   open: boolean;

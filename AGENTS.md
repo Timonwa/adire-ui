@@ -63,7 +63,7 @@ _private/                 gitignored notes and the install-test starters
 - The tiers are `base/` and `composites/` (named 29 December 2026: everything Adire UI ships is a component, so the second tier is named for being built from base). They stay separate in the repo, at install, in imports, in Storybook and in the docs. The names `blocks` (page sections) and `templates` (whole pages) are kept for later tiers.
 - A file installs by its manifest path's folder (`targetFor` in `packages/cli/src/install.ts`): `src/base/` to `<ui>/base/`, `src/composites/` to `<ui>/composites/`, `src/lib/` to `<lib>/utils/`, and `src/css/` to an `adire-ui/` folder beside the app's stylesheet. Manifest paths are relative to `packages/registry/`. `adire-ui.json` holds the app's folders and aliases.
 - Registry code imports `@/ui/…` and `@/lib/utils/…`; the CLI rewrites them to the app's aliases, and `packages/typescript-config/registry.json` maps them to `packages/registry/src/` for the registry and Storybook. A preset is extended as one chain (`registry.json` and `nextjs.json` each extend `react.json`), because Next.js's bundler ignores an `extends` array.
-- `adire-ui init` copies `adire-ui-mode.js` into the public folder of an app rendered only in the browser; server-rendered apps use `ThemeScript`.
+- `adire-ui init` copies `adire-ui-mode.js` into the public folder of an app rendered only in the browser; server-rendered apps use `ThemeModeScript`.
 - Files are kebab-case and flat in their tier. A `.test.ts` sits beside a component only when it has logic to test. A file in `src/composites/` that isn't a component of its own, such as a `*-shared.tsx` internal or `paging.tsx`, is marked `"meta": { "support": true }` in its manifest, so it needs no story or page of its own.
 
 ## Skills
@@ -95,13 +95,13 @@ The project skills in `.claude/skills/` carry the detail behind these rules. Ope
 - Comment only the reason the code can't show: one line by default, up to three when it needs more, five at most for something critical. Keep existing comments unless they're wrong.
 - A doc comment (`/** … */`) on an exported component, prop, type, constant or function is user documentation, not a code comment: the website's props and exports tables show it, and the MCP server's docs fall back to it after a story's `argTypes` description. Every one gets a doc comment that says what it's for, even where the name seems to say it, because a missing one shows as a dash. A prop whose default is set anywhere but the component's own destructuring, such as in a part it's passed to, or whose destructured default is a name that doesn't show the value, carries a `@default` tag, which the props table and the MCP docs read and prefer. Writing a component's docs page includes reviewing these and its `argTypes` descriptions, editing weak ones and adding missing ones.
 - Import order: React, external packages, internal aliases, then relative paths.
-- Components make no network calls, and `dangerouslySetInnerHTML` appears only in `ThemeScript`'s fixed inline script. The CLI fetches registry files only, from the address it was given.
+- Components make no network calls, and `dangerouslySetInnerHTML` appears only in `ThemeModeScript`'s fixed inline script. The CLI fetches registry files only, from the address it was given.
 
 ## Naming
 
 These are Adire UI's naming decisions.
 
-- Props types end in `Props`. Named word sets are exported PascalCase types (`Size`, `ThemeToggleVariant`), and every word-set prop has one. Constants are `UPPER_SNAKE_CASE` (`SIZES`).
+- Props types end in `Props`. Named word sets are exported PascalCase types (`Size`, `ThemeModeToggleVariant`), and every word-set prop has one. Constants are `UPPER_SNAKE_CASE` (`SIZES`).
 - Callbacks are `on` plus what happened (`onClose`, `onPageChange`). A callback that reports a new value is `onValueChange(value)`, on props and value objects alike. `onChange` stays only where a native element passes its event through (Input, Checkbox, NativeSelect, Switch, Textarea, Radio). Opening and closing report `onOpenChange(open)`.
 - Boolean props are bare words, as in HTML: `disabled`, `loading`, `striped`, `dismissible`. A prop that shows or hides a part names the change from its default: `showLabel` when the label is hidden by default, `hideLabel` when it's shown. Uncontrolled starting values begin with `default` (`defaultOpen`).
 - Returned state that answers a question starts with `is`, `has` or `can` (`isPending`, `hasNextPage`).
@@ -116,7 +116,7 @@ These are Adire UI's naming decisions.
 
 - Style with theme tokens through utilities (`bg-accent`, `rounded-md`), never raw values. Write class names out in full, since `` `rounded-${size}` `` compiles to nothing; a class map used by more than one component goes in `packages/registry/src/lib/scales.ts`.
 - A theme is a style plus colors and fonts. In `packages/registry/`, a style is a file in `styles/`; a theme's colors and fonts are a file in `themes/`, which names its style on its first line (`/* @style soft */`) and holds two placeholders, and `scripts/build-themes.mjs` writes each style's `@theme` and `:root` blocks into them, marked `Style: <Name>`, to build `src/css/themes/`. Adire UI ships every theme in `themes/` as a `theme-<name>` item that installs an exact copy of its file. `default.css` is the default theme (the Soft style in cyan, yellow and slate), what `init` installs and Storybook shows, and the starting point for a new theme; `npx adire-ui theme <name>` installs and switches to another. Each theme's header names its theme builder preset, and the preset writes the theme back exactly (`packages/cli/src/custom-theme.test.ts`). Each theme declares every variable in `src/css/theme-variables.json`, which `pnpm build` writes.
-- Modes are attribute-based (`data-mode`), set before first paint by `ThemeScript` or `adire-ui-mode.js`. Each theme writes them as selector blocks: a dark block and its system-dark copy, and the same pair for high contrast.
+- Modes are attribute-based (`data-mode`), set before first paint by `ThemeModeScript` or `adire-ui-mode.js`. Each theme writes them as selector blocks: a dark block and its system-dark copy, and the same pair for high contrast.
 - Don't convert the themes to `light-dark()`: it was ruled out on 21 December 2026 because Tailwind CSS v4 supports older browsers than `light-dark()` does. The data and when to revisit are in #9.
 - Themes load no fonts; apps bring their own through `--font-family`.
 - Apps never edit Adire UI's base stylesheets (`index.css` and its partials); their theme file is theirs to edit, and the CLI never overwrites a changed file. Their stylesheet imports Tailwind CSS, then `adire-ui/index.css` (the one line `adire-ui init` adds, right after Tailwind CSS), then their own `overrides.css`. No item installs or edits the app's stylesheet or an `overrides.css`.
@@ -136,7 +136,7 @@ These are Adire UI's naming decisions.
 
 ## Firebase twins
 
-`@adire-ui-firebase` is a second registry for apps that page by Firestore cursor, with Previous and Next and no page numbers. It holds twins of `data-table`, `data-grid`, `pagination` and `paging`.
+`@adire-ui-firebase` is a second registry for apps that page by Firestore cursor, with Previous and Next and no page numbers. It holds twins of `data-table`, `card-grid`, `pagination` and `paging`.
 
 - The manifest is `packages/registry/firebase/registry.json`, built into `packages/registry/r/firebase/`. The sources sit in `packages/registry/src/composites/` with a `-firebase` suffix and keep it when installed, because they import each other by those names. Item names drop it (`@adire-ui-firebase/data-table`).
 - A change to one of the four, or to its stories, goes into its twin in the same commit, in both directions. `pnpm check:twins` lists the doc comments that differ, for you to judge; the paging props differ on purpose. `pagination-firebase` is a rewrite, so mirror its behavior, not its lines.

@@ -56,7 +56,7 @@ toast({
 Use Toast to report the result of something the reader did, such as a save or a sent message. Use it only when missing the message costs them nothing. These do nearby jobs:
 
 - **[Alert](/docs/composites/alert)** shows a message beside the content it's about, and stays until the reader or your code removes it. Use it for an error the reader has to act on.
-- **[AnnouncementBanner](/docs/composites/announcement-banner)** carries news about the whole site in a bar at the top of the page.
+- **[Banner](/docs/composites/banner)** carries news about the whole site in a bar at the top of the page.
 - **[ErrorState](/docs/composites/error-state)** takes the place of content that failed to load.
 
 ## Examples
@@ -494,7 +494,7 @@ Toast handles these, on top of what [Accessibility](/docs/guides/accessibility) 
 - Timers pause while the pointer is over the stack or focus is inside it. A toast doesn't leave while someone reads it or tabs through it.
 - A toast with an `action` has no timer, so the action stays reachable until the reader closes it.
 - When a toast closes with focus inside it, focus moves to the next toast's close button. After the last one, it goes back to where it was before the stack.
-- The stack sits in the browser's top layer, so it shows above an open [Dialog](/docs/composites/dialog).
+- The stack sits in the browser's top layer, so it shows above an open [AlertDialog](/docs/composites/alert-dialog).
 - Each icon is hidden from screen readers, and each tone's icon differs in shape as well as color.
 
 Your part:
@@ -572,7 +572,7 @@ Toast reads these tokens from your [theme](/docs/theming/themes). The [Token ref
   <Card title="Alert" href="/docs/composites/alert">
     A message beside the content it's about, which stays until it's removed.
   </Card>
-  <Card title="AnnouncementBanner" href="/docs/composites/announcement-banner">
+  <Card title="Banner" href="/docs/composites/banner">
     A bar at the top of the page for news about the whole site.
   </Card>
   <Card title="Button" href="/docs/base/button">

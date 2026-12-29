@@ -242,7 +242,7 @@ export function getProps(
 
 /**
  * Whether a component's props type takes props Adire UI doesn't declare itself, such as an
- * element's attributes or `ref`; false for one like ThemeScript, whose table is all it takes.
+ * element's attributes or `ref`; false for one like ThemeModeScript, whose table is all it takes.
  */
 export function takesOtherProps(entry: ComponentEntry): boolean {
   const sourceFile = getSourceFile(entry);

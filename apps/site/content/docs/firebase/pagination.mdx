@@ -65,7 +65,7 @@ A Firestore query returns a page and the cursors around it, not a total, so Pagi
 Use this Pagination under a list you lay out yourself and read from Firestore by cursor, such as a feed of cards. These do nearby jobs:
 
 - **[DataTable](/docs/firebase/data-table)** shows records in a table paged by cursor, with these controls under it.
-- **[DataGrid](/docs/firebase/data-grid)** shows records as cards paged by cursor, with the same controls.
+- **[CardGrid](/docs/firebase/card-grid)** shows records as cards paged by cursor, with the same controls.
 - **[Pagination](/docs/composites/pagination)**, Adire UI's own, takes a page number and a page count, for a list that knows how many pages it has.
 
 ## Examples
@@ -410,7 +410,7 @@ Pagination reads these tokens from your [theme](/docs/theming/themes). The [Toke
   <Card title="DataTable (Firebase)" href="/docs/firebase/data-table">
     Records in a table paged by cursor, with these controls under it.
   </Card>
-  <Card title="DataGrid (Firebase)" href="/docs/firebase/data-grid">
+  <Card title="CardGrid (Firebase)" href="/docs/firebase/card-grid">
     Records as cards paged by cursor, with the same controls.
   </Card>
   <Card title="Firebase" href="/docs/firebase">

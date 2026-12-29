@@ -11,7 +11,7 @@ import { Card } from "@/ui/composites/card";
 import { DataTable, type DataColumn } from "@/ui/composites/data-table";
 import { Drawer } from "@/ui/composites/drawer";
 import { SearchInput } from "@/ui/composites/search-input";
-import { UsageMeter } from "@/ui/composites/usage-meter";
+import { Meter } from "@/ui/composites/meter";
 
 interface Order {
   id: string;
@@ -123,7 +123,7 @@ function HouseMenu() {
           </li>
         ))}
       </ul>
-      <UsageMeter
+      <Meter
         label="Indigo in the dye pot"
         value={70}
         limit={100}
@@ -131,7 +131,7 @@ function HouseMenu() {
         tone="secondary"
         size="sm"
         thresholds={false}
-        className="mt-auto gap-2 rounded-lg border border-border bg-surface-raised p-3 [&>div:first-child]:flex-nowrap [&>div:first-child]:gap-x-2 [&_[data-slot=usage-meter-label]]:font-normal [&_[data-slot=usage-meter-label]]:whitespace-nowrap [&_[data-slot=usage-meter-label]]:text-muted [&_[data-slot=usage-meter-track]]:bg-secondary-soft [&_[data-slot=usage-meter-value]]:font-medium [&_[data-slot=usage-meter-value]]:text-heading"
+        className="mt-auto gap-2 rounded-lg border border-border bg-surface-raised p-3 [&>div:first-child]:flex-nowrap [&>div:first-child]:gap-x-2 [&_[data-slot=meter-label]]:font-normal [&_[data-slot=meter-label]]:whitespace-nowrap [&_[data-slot=meter-label]]:text-muted [&_[data-slot=meter-track]]:bg-secondary-soft [&_[data-slot=meter-value]]:font-medium [&_[data-slot=meter-value]]:text-heading"
       />
     </div>
   );

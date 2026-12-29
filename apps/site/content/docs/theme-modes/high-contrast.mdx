@@ -15,7 +15,7 @@ The browser reports the setting as the `prefers-contrast: more` media query. You
 
 Only the roles that carry text, borders and solid labels change, such as `--text`, `--muted`, `--border-strong`, `--border-focus`, `--accent` and `--on-accent`. Each moves to a stronger step of its own ramp, so the theme keeps its colors. Surfaces, shadows, sizes and motion stay as they are.
 
-High contrast isn't a mode a reader picks in your app. `data-mode` stays `light` or `dark`, and ThemeScript, ThemeModeProvider and ThemeToggle don't change it. The system setting turns it on and off.
+High contrast isn't a mode a reader picks in your app. `data-mode` stays `light` or `dark`, and ThemeModeScript, ThemeModeProvider and ThemeModeToggle don't change it. The system setting turns it on and off.
 
 The targets are stricter than WCAG 2.2 AA, which asks for 4.5:1 for text and 3:1 for controls and has no rule for this setting. A reader who asks their system for more contrast gets more than the minimum.
 
@@ -25,7 +25,7 @@ Turn the setting on, then look through your app in light and dark mode:
 
 1. Turn on increased contrast in your operating system's accessibility settings, or emulate `prefers-contrast: more` in your browser's developer tools.
 2. Reload your app. Roles such as `--muted` and `--border-strong` change to stronger colors, so secondary text and borders stand out more against the page.
-3. Switch to the other mode with your [ThemeToggle](/docs/theme-modes/theme-toggle), and check it there too.
+3. Switch to the other mode with your [ThemeModeToggle](/docs/theme-modes/theme-mode-toggle), and check it there too.
 
 Windows' contrast themes turn on forced colors mode, which replaces the page's colors with the system's own. That's a separate setting from increased contrast; Adire UI's components stay readable in it, and [Accessibility](/docs/guides/accessibility) covers it.
 

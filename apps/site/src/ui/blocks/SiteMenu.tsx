@@ -10,7 +10,7 @@ import { Link } from "@/ui/base/link";
 import { useThemeMode } from "@/ui/base/theme-mode-provider";
 import { FOOTER_LINK } from "@/ui/blocks/Footer";
 import { Drawer } from "@/ui/composites/drawer";
-import { ThemeToggle } from "@/ui/composites/theme-toggle";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 import {
   DISCUSSIONS_URL,
   GITHUB_URL,
@@ -73,7 +73,7 @@ export function SiteMenu() {
         </nav>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm sm:hidden">
           {/* Closes the menu first: iOS Safari leaves a frame that repaints while inert untouchable. */}
-          <ThemeToggle
+          <ThemeModeToggle
             variant="button"
             modes={["light", "dark"]}
             mode={resolvedMode}

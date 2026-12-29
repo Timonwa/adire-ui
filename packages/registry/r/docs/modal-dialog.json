@@ -49,7 +49,7 @@
     },
     {
       "name": "ModalPanel",
-      "description": "The modal surface Dialog, Modal and Drawer are built on: a native `<dialog>` opened with `showModal()`, with the shared widths, corners, padding and close button, and every way the panel can and can't be closed.",
+      "description": "The modal surface AlertDialog, Modal and Drawer are built on: a native `<dialog>` opened with `showModal()`, with the shared widths, corners, padding and close button, and every way the panel can and can't be closed.",
       "props": [
         {
           "name": "open",

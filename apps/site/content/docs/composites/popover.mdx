@@ -67,7 +67,7 @@ Use Popover for content the reader works with next to a control, such as a filte
 - **[Menu](/docs/composites/menu)** shows a list of actions, each of which runs and closes the menu.
 - **[Select](/docs/composites/select)** picks one value from a list, as a form field.
 - **[Tooltip](/docs/composites/tooltip)** shows a short phrase about a control on hover and focus, with nothing to click inside it.
-- **[Dialog](/docs/composites/dialog)** asks a question the reader must answer before going on, and blocks the page until they do.
+- **[AlertDialog](/docs/composites/alert-dialog)** asks a question the reader must answer before going on, and blocks the page until they do.
 - **[Modal](/docs/composites/modal)** holds content that needs the reader's full attention, with the page behind it blocked.
 
 ## Examples
@@ -381,7 +381,7 @@ Popover handles these, on top of what [Accessibility](/docs/guides/accessibility
 - The trigger gets `aria-expanded`, which says whether the panel is open, and `aria-controls`, which points at the panel.
 - The panel is a group named by `label`, not a dialog. A dialog role would tell a screen reader the page behind is unavailable, and with Popover it stays usable.
 - Opening moves focus into the panel: to the first control in `children`, then the close button, then the panel itself. Controls that are hidden are skipped.
-- Escape closes the panel. With a [Tooltip](/docs/composites/tooltip) or another overlay open inside it, Escape closes the innermost one first, and inside a [Dialog](/docs/composites/dialog) the dialog stays open.
+- Escape closes the panel. With a [Tooltip](/docs/composites/tooltip) or another overlay open inside it, Escape closes the innermost one first, and inside a [AlertDialog](/docs/composites/alert-dialog) the dialog stays open.
 - A press or focus outside the panel closes it, so tabbing out never leaves it open behind the reader. Focus stays where the reader moved it.
 - When the panel closes with focus inside it, such as on Escape or the close button, focus goes back to the trigger.
 - The panel sits in the browser's top layer, so a scrolling container can't cut it off, and it never gets wider than the screen.
@@ -392,7 +392,7 @@ Your part:
 - Write a `label` that says what the panel holds, such as "Filter patterns".
 - Pass a trigger that hands `aria-*` attributes and `onClick` to its button, such as a [Button](/docs/base/button) or a native `<button>`.
 - Set `showLabel` for a panel that holds a form, so it has a visible close button.
-- Use a [Dialog](/docs/composites/dialog) or a [Modal](/docs/composites/modal) instead when the reader must finish in the panel before doing anything else.
+- Use a [AlertDialog](/docs/composites/alert-dialog) or a [Modal](/docs/composites/modal) instead when the reader must finish in the panel before doing anything else.
 
 ### Keyboard
 
@@ -471,7 +471,7 @@ Popover reads these tokens from your [theme](/docs/theming/themes). The close bu
   <Card title="Tooltip" href="/docs/composites/tooltip">
     A short phrase about a control, shown on hover and focus.
   </Card>
-  <Card title="Dialog" href="/docs/composites/dialog">
+  <Card title="AlertDialog" href="/docs/composites/alert-dialog">
     A question the reader must answer before going on, with the page behind
     blocked.
   </Card>

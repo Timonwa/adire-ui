@@ -300,7 +300,7 @@ export const PAIRS: Pair[] = [
     "--surface-raised",
     "--border-strong",
     3.0,
-    "dual toggle thumb on its track",
+    "choice switch thumb on its track",
   ],
 ];
 

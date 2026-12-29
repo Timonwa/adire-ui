@@ -355,7 +355,7 @@ export function addAstroConfig(
   return edited;
 }
 
-/* Astro's page or layout that holds <head>: where the stylesheet and ThemeScript are imported. */
+/* Astro's page or layout that holds <head>: where the stylesheet and ThemeModeScript are imported. */
 export const ASTRO_HOSTS = [
   "src/layouts/Layout.astro",
   "src/pages/index.astro",

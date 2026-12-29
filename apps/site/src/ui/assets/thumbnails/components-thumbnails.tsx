@@ -63,7 +63,7 @@ export const COMPONENTS_THUMBNAILS: Record<string, ReactNode> = {
       <Bar x={84} y={70} w={60} className="fill-info-text/50" />
     </>
   ),
-  "announcement-banner": (
+  banner: (
     <Frame x={44} y={16} w={152} h={88}>
       <rect x={44} y={16} width={152} height={18} className="fill-accent" />
       <Bar x={86} y={23} w={68} className="fill-on-accent" />
@@ -111,7 +111,7 @@ export const COMPONENTS_THUMBNAILS: Record<string, ReactNode> = {
       <Bar x={84} y={92} w={28} className="fill-accent" />
     </Frame>
   ),
-  "data-grid": (
+  "card-grid": (
     <>
       {[44, 100, 156].map((x, index) => (
         <g key={x}>
@@ -212,7 +212,7 @@ export const COMPONENTS_THUMBNAILS: Record<string, ReactNode> = {
       <Bar x={110} y={88} w={20} className="fill-muted" />
     </>
   ),
-  "field-group": (
+  fieldset: (
     <>
       <Bar x={72} y={14} w={52} h={5} className="fill-heading" />
       <Bar x={72} y={28} w={24} className="fill-muted" />
@@ -603,7 +603,7 @@ export const COMPONENTS_THUMBNAILS: Record<string, ReactNode> = {
       <Bar x={106} y={76} w={28} className="fill-muted" />
     </>
   ),
-  "usage-meter": (
+  meter: (
     <>
       <Bar x={60} y={42} w={52} className="fill-heading" />
       <Bar x={144} y={42} w={36} />

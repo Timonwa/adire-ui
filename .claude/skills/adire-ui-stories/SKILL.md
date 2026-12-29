@@ -9,22 +9,22 @@ Use this skill when you write or change a Storybook story, a play test, a screen
 
 In Adire UI, every story is also a test. The `storybook` Vitest project renders each story in a real browser, runs its `play` function, and runs Axe on it. A violation fails the run. Every story runs once in each pass in `apps/storybook/.storybook/passes.ts`: light, dark, increased contrast, right-to-left, forced colors, the Compact style, WebKit and Firefox. Write a story only when it shows or proves something, because each one adds a Storybook page and a test in every pass.
 
-`packages/registry/src/base/switch.stories.tsx`, `packages/registry/src/base/button.stories.tsx` and `packages/registry/src/composites/dialog.stories.tsx` are complete examples. The test projects, the commands and the integrity checks are in [references/test-projects.md](references/test-projects.md).
+`packages/registry/src/base/switch.stories.tsx`, `packages/registry/src/base/button.stories.tsx` and `packages/registry/src/composites/alert-dialog.stories.tsx` are complete examples. The test projects, the commands and the integrity checks are in [references/test-projects.md](references/test-projects.md).
 
 ## Set up the story file
 
-- **Put it beside its component, named after it:** `dialog.tsx` and `dialog.stories.tsx`. `packages/registry/tests/stories.test.ts` fails when a component has no story file. `-shared.tsx` files are tested through the components that use them. `theme-script.tsx` and `theme-mode-provider.tsx` render nothing of their own, so each has a `.test.ts` instead.
+- **Put it beside its component, named after it:** `alert-dialog.tsx` and `alert-dialog.stories.tsx`. `packages/registry/tests/stories.test.ts` fails when a component has no story file. `-shared.tsx` files are tested through the components that use them. `theme-mode-script.tsx` and `theme-mode-provider.tsx` render nothing of their own, so each has a `.test.ts` instead.
 - **Import from Storybook 10's packages:** `Meta`, `StoryObj` and `composeStories` from `@storybook/react-vite`, and `expect`, `fn`, `userEvent`, `waitFor`, `within`, `fireEvent` and `spyOn` from `storybook/test`. The older `@storybook/react` and `@storybook/test` packages aren't installed.
-- **Type the meta with `satisfies`:** write `const meta = { … } satisfies Meta<typeof Dialog>;`, then `export default meta;` and `type Story = StoryObj<typeof meta>;`. Type each story `: Story`. `satisfies` checks the args against the component's props, and `StoryObj<typeof meta>` knows which args the meta already sets. `stories.test.ts` checks all four.
+- **Type the meta with `satisfies`:** write `const meta = { … } satisfies Meta<typeof AlertDialog>;`, then `export default meta;` and `type Story = StoryObj<typeof meta>;`. Type each story `: Story`. `satisfies` checks the args against the component's props, and `StoryObj<typeof meta>` knows which args the meta already sets. `stories.test.ts` checks all four.
 - **Put what every story shares on the meta:** `title`, `component`, the shared `args` and `argTypes`, and a shared `render` when the component needs state. Each story then holds only what differs.
-- **Give every public prop a control in `argTypes`:** `text`, `boolean`, `number`, `select` or `inline-radio`. A prop with a fixed set of values spreads the exported constant into `options` (`options: [...DIALOG_WIDTHS]`), so the control lists every value the type allows. A prop no control can drive, such as `open` on a controlled overlay or a callback, is `control: false`. Give each entry a `description` saying what the prop does, because the MCP server's docs show it (AGENTS.md, Code).
+- **Give every public prop a control in `argTypes`:** `text`, `boolean`, `number`, `select` or `inline-radio`. A prop with a fixed set of values spreads the exported constant into `options` (`options: [...ALERT_DIALOG_WIDTHS]`), so the control lists every value the type allows. A prop no control can drive, such as `open` on a controlled overlay or a callback, is `control: false`. Give each entry a `description` saying what the prop does, because the MCP server's docs show it (AGENTS.md, Code).
 - **Add a `description` only when the prop's name and type don't say enough.** Write a short phrase ("How wide the panel may get"). It replaces the prop's JSDoc in the MCP server's docs (`r/docs/`), and `registry.test.ts` fails when it describes a prop that doesn't exist.
 - **Make every callback an `fn()` spy in `args`**, never `argTypes: { onClose: { action: "…" } }`. A spy shows in the Actions panel, and a play test can check whether it was called.
-- **Render ladders from the exported constants:** `SIZES`, `TONES`, `RADIUS_STEPS` and `GAPS` from `@/lib/utils/scales`, or the component's own (`DIALOG_TONES`). `stories.test.ts` fails on a scale written out by hand, such as `["sm", "md", "lg"]`, because that copy keeps the old steps when the scale changes.
+- **Render ladders from the exported constants:** `SIZES`, `TONES`, `RADIUS_STEPS` and `GAPS` from `@/lib/utils/scales`, or the component's own (`ALERT_DIALOG_TONES`). `stories.test.ts` fails on a scale written out by hand, such as `["sm", "md", "lg"]`, because that copy keeps the old steps when the scale changes.
 
 ## Title the file
 
-Title a story in base `Base/<Group>/<Name>` and a composite `Composites/<Group>/<Name>`, such as `Composites/Overlay/Dialog`. The group is one of Disclosure, Display, Feedback, Forms, Navigation or Overlay. Choose it by how the component behaves, not by how it looks or which app it suits. `stories.test.ts` checks the tier against the file's folder and the group against its `GROUPS` list.
+Title a story in base `Base/<Group>/<Name>` and a composite `Composites/<Group>/<Name>`, such as `Composites/Overlay/AlertDialog`. The group is one of Disclosure, Display, Feedback, Forms, Navigation or Overlay. Choose it by how the component behaves, not by how it looks or which app it suits. `stories.test.ts` checks the tier against the file's folder and the group against its `GROUPS` list.
 
 A new group needs the owner's agreement. Add it to `GROUPS` in `packages/registry/tests/stories.test.ts` and to `storySort` in `apps/storybook/.storybook/preview.tsx` in the same change. `storySort` orders the sidebar; inside a file, stories keep the order the file declares them in.
 
@@ -61,7 +61,7 @@ onClose={() => {
 }}
 ```
 
-An overlay story renders its own trigger, such as `<Button onClick={() => setOpen(true)}>Open dialog</Button>`, so the play test opens it the way a person does. A ladder story for an overlay renders one button per step and opens one step at a time, because a modal dialog owns the top layer (`Sizes` in `dialog.stories.tsx`).
+An overlay story renders its own trigger, such as `<Button onClick={() => setOpen(true)}>Open dialog</Button>`, so the play test opens it the way a person does. A ladder story for an overlay renders one button per step and opens one step at a time, because a modal dialog owns the top layer (`Sizes` in `alert-dialog.stories.tsx`).
 
 ## Write sample text and wrapper markup
 
@@ -79,7 +79,7 @@ An overlay story renders its own trigger, such as `<Button onClick={() => setOpe
 - **Give every interactive component a keyboard story:** reach it with `userEvent.tab()`, press the keys its pattern defines (Enter, Space, arrows, Escape), and check where focus lands, including where it returns on close.
 - **Check styles on computed values:** `getComputedStyle(element).borderTopLeftRadius` in `button.stories.tsx`, `.color` in `link.stories.tsx`. Compare against a sibling or a value that must differ, so the check can fail.
 - **Don't test a hover style with `userEvent.hover`.** A simulated hover never matches CSS `:hover`, so the test passes without proving anything. Check the class instead, as `tabs.stories.tsx` does.
-- **Don't press Escape to close a modal `<dialog>`.** A simulated key press doesn't trigger the browser's close request. Call `dialog.close()`, then `fireEvent(dialog, new Event("close"))`, then check state and focus, as `ClosingSyncsStateAndReturnsFocus` in `dialog.stories.tsx` does. Check real key presses by hand and say so in the doc comment.
+- **Don't press Escape to close a modal `<dialog>`.** A simulated key press doesn't trigger the browser's close request. Call `dialog.close()`, then `fireEvent(dialog, new Event("close"))`, then check state and focus, as `ClosingSyncsStateAndReturnsFocus` in `alert-dialog.stories.tsx` does. Check real key presses by hand and say so in the doc comment.
 - **To prove the page behind an overlay is inert**, click it with `userEvent.click(trigger, { pointerEventsCheck: 0 })` and check that nothing changed.
 - **Stub a browser API with `spyOn` in the story's `beforeEach`**, and return the restore function so Storybook runs it after the story (`DangerScrollsIntoView` in `alert.stories.tsx`).
 - **Make each check hold in every pass.** Where one can't hold by design, check what does hold there and say why in a comment. `OnAndOffReadApart` in `switch.stories.tsx` checks the thumb's position in every pass and the fill colors outside forced colors. A position check reads `document.documentElement.dir` so it holds in the `rtl` pass.
@@ -89,7 +89,7 @@ An overlay story renders its own trigger, such as `<Button onClick={() => setOpe
 
 A component where something mirrors, such as start and end parts, arrow keys, a slider or an overlay placed at the start or end, ends its story file with a `RightToLeft` story, with `globals: { dir: "rtl" }`, the `behavior` tag and a one-sentence doc comment. It proves what mirrors:
 
-- Compare positions with `getBoundingClientRect()`. In `switch.stories.tsx`, the thumb sits right of the track's middle when off; in `dialog.stories.tsx`, the close button sits at the panel's left.
+- Compare positions with `getBoundingClientRect()`. In `switch.stories.tsx`, the thumb sits right of the track's middle when off; in `alert-dialog.stories.tsx`, the close button sits at the panel's left.
 - Press the horizontal arrow keys where the pattern reverses them.
   A component with nothing that mirrors needs no `RightToLeft` story; the `rtl` pass still runs its stories.
 

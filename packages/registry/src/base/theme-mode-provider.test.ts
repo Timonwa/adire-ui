@@ -7,7 +7,7 @@ import {
   type ThemeModeContextValue,
   type ThemeModeProviderProps,
 } from "@/ui/base/theme-mode-provider";
-import { MODE_KEY } from "@/ui/base/theme-script";
+import { MODE_STORAGE_KEY } from "@/ui/base/theme-mode-script";
 
 /* React warns unless the environment says act() is in use. */
 (
@@ -51,14 +51,14 @@ describe("ThemeModeProvider", () => {
     act(() => context!.setMode("dark"));
     expect(context!.mode).toBe("dark");
     expect(document.documentElement.dataset.mode).toBe("dark");
-    expect(localStorage.getItem(MODE_KEY)).toBe("dark");
+    expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe("dark");
   });
 
   /* On hydration useSyncExternalStore renders the server snapshot first, so a provider
      that stored on mount would write its default over the reader's choice on every load. */
   it("stores nothing until a choice is made", () => {
     render();
-    expect(localStorage.getItem(MODE_KEY)).toBeNull();
+    expect(localStorage.getItem(MODE_STORAGE_KEY)).toBeNull();
   });
 
   it("starts from defaultMode when nothing is stored", () => {
@@ -70,7 +70,7 @@ describe("ThemeModeProvider", () => {
     render({ storageKey: "docs-mode" });
     act(() => context!.setMode("light"));
     expect(localStorage.getItem("docs-mode")).toBe("light");
-    expect(localStorage.getItem(MODE_KEY)).toBeNull();
+    expect(localStorage.getItem(MODE_STORAGE_KEY)).toBeNull();
   });
 
   it("given mode, reports a choice through onModeChange and stores nothing", () => {
@@ -79,7 +79,7 @@ describe("ThemeModeProvider", () => {
     expect(document.documentElement.dataset.mode).toBe("light");
     act(() => context!.setMode("dark"));
     expect(onModeChange).toHaveBeenCalledWith("dark");
-    expect(localStorage.getItem(MODE_KEY)).toBeNull();
+    expect(localStorage.getItem(MODE_STORAGE_KEY)).toBeNull();
     /* The app saves the choice and hands it back. */
     render({ mode: "dark", onModeChange });
     expect(document.documentElement.dataset.mode).toBe("dark");

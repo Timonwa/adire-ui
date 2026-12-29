@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Modal",
-      "description": "A modal panel that holds your own content, such as a form, an editor or a photo. It's the panel Dialog is built on, without Dialog's title and buttons. It's a native `<dialog>` opened with `showModal()`, so the browser traps focus, dims and blocks the page behind and closes it on Escape. Focus starts on the control marked `data-initial-focus`, or else on the first control inside.",
+      "description": "A modal panel that holds your own content, such as a form, an editor or a photo. It's the panel AlertDialog is built on, without AlertDialog's title and buttons. It's a native `<dialog>` opened with `showModal()`, so the browser traps focus, dims and blocks the page behind and closes it on Escape. Focus starts on the control marked `data-initial-focus`, or else on the first control inside.",
       "props": [
         {
           "name": "open",

@@ -5,7 +5,7 @@ description: "Opens a native dialog as a modal from a React open value, reports 
 
 ## Install
 
-`useModalDialog` ships in the `modal-dialog` item. [Dialog](/docs/composites/dialog), [Modal](/docs/composites/modal) and [Drawer](/docs/composites/drawer) install it for you. To add it on its own, run:
+`useModalDialog` ships in the `modal-dialog` item. [AlertDialog](/docs/composites/alert-dialog), [Modal](/docs/composites/modal) and [Drawer](/docs/composites/drawer) install it for you. To add it on its own, run:
 
 ```bash
 npx adire-ui add modal-dialog
@@ -33,12 +33,12 @@ When `open` turns true, the hook opens the dialog with `showModal()`. When `open
 
 Use `useModalDialog` for a modal of your own built on a native `<dialog>`. These do nearby jobs:
 
-- **[Dialog](/docs/composites/dialog)** asks a question, with a title, a message and buttons to confirm or cancel.
+- **[AlertDialog](/docs/composites/alert-dialog)** asks a question, with a title, a message and buttons to confirm or cancel.
 - **[Modal](/docs/composites/modal)** shows any content you give it in a modal panel.
 - **[Drawer](/docs/composites/drawer)** slides a modal panel in from an edge of the screen.
 - **[useDismiss](/docs/utilities/use-dismiss)** and **[useReturnFocus](/docs/utilities/use-return-focus)** cover a panel that doesn't block the page, such as a popover.
 
-`ModalPanel`, in the same file, is the panel Dialog, Modal and Drawer are built on: this hook with their widths, corners, padding and close button.
+`ModalPanel`, in the same file, is the panel AlertDialog, Modal and Drawer are built on: this hook with their widths, corners, padding and close button.
 
 ## Examples
 
@@ -255,7 +255,7 @@ Your part:
 ## Related
 
 <Cards>
-  <Card title="Dialog" href="/docs/composites/dialog">
+  <Card title="AlertDialog" href="/docs/composites/alert-dialog">
     A modal question with a title, a message and buttons to confirm or cancel.
   </Card>
   <Card title="Modal" href="/docs/composites/modal">

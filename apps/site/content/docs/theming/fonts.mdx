@@ -127,7 +127,7 @@ export default function RootLayout({
 }
 ```
 
-Keep the rest of your layout, such as the `ThemeScript` that `adire-ui init` added to `<head>`.
+Keep the rest of your layout, such as the `ThemeModeScript` that `adire-ui init` added to `<head>`.
 
 ### Use Astro's font API
 
@@ -148,16 +148,16 @@ export default defineConfig({
 });
 ```
 
-Then render Astro's `Font` component in your layout's `<head>`, after `ThemeScript`:
+Then render Astro's `Font` component in your layout's `<head>`, after `ThemeModeScript`:
 
 ```astro title="src/layouts/Layout.astro"
 ---
 import { Font } from "astro:assets";
-import { ThemeScript } from "@/ui/base/theme-script";
+import { ThemeModeScript } from "@/ui/base/theme-mode-script";
 ---
 
 <head>
-  <ThemeScript />
+  <ThemeModeScript />
   <Font cssVariable="--font-family" />
 </head>
 ```

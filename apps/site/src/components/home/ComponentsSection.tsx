@@ -3,7 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/ui/base/link";
 import { Tabs } from "@/ui/composites/tabs";
-import { DialogDemoPanel } from "./components-section/DialogDemoPanel";
+import { AlertDialogDemoPanel } from "./components-section/AlertDialogDemoPanel";
 import { OrdersTableDemoPanel } from "./components-section/OrdersTableDemoPanel";
 import { PhoneFieldDemoPanel } from "./components-section/PhoneFieldDemoPanel";
 import { SectionHeading } from "./SectionHeading";
@@ -14,7 +14,7 @@ const DEMOS = [
   { value: "table", label: "DataTable", content: <OrdersTableDemoPanel /> },
   { value: "field", label: "Field", content: <PhoneFieldDemoPanel /> },
   { value: "toast", label: "Toast", content: <ToastDemoPanel /> },
-  { value: "dialog", label: "Dialog", content: <DialogDemoPanel /> },
+  { value: "dialog", label: "AlertDialog", content: <AlertDialogDemoPanel /> },
 ];
 
 /** Four complete components, built live on the page, each with its states and what it announces. */

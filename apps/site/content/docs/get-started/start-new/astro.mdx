@@ -44,7 +44,7 @@ npx adire-ui init
 
 - **Adire UI's stylesheets:** it writes them and the default theme to `src/styles/adire-ui/`, and adds Adire UI's import to `src/styles/global.css`, after Tailwind CSS's.
 - **The import alias:** it adds `"@/*": ["./src/*"]` to `paths` in `tsconfig.json`. Components install to `src/ui/` and helpers to `src/lib/`.
-- **Modes:** it installs [ThemeScript](/docs/theme-modes/theme-script) and renders it first in the `<head>` of `src/layouts/Layout.astro`. Each page then has its light or dark mode before it paints. Astro renders it at build time.
+- **Modes:** it installs [ThemeModeScript](/docs/theme-modes/theme-mode-script) and renders it first in the `<head>` of `src/layouts/Layout.astro`. Each page then has its light or dark mode before it paints. Astro renders it at build time.
 - **AI tools:** the template has a `.vscode/` folder, so `init` writes `.vscode/mcp.json` with Adire UI's [MCP server](/docs/cli/mcp) for VS Code, in the same plan. Delete it if you don't want it.
 - **adire-ui.json:** it records your folders, aliases and theme in [`adire-ui.json`](/docs/cli/adire-ui-json).
 
@@ -53,16 +53,16 @@ npx adire-ui init
 
 ### Import the stylesheet in your layout
 
-`astro add tailwind` writes `src/styles/global.css` but doesn't import it anywhere, and `init` doesn't either. Without the import, the site ships no CSS and every component renders unstyled. Import it at the top of the frontmatter in `src/layouts/Layout.astro`, beside the `ThemeScript` import `init` added:
+`astro add tailwind` writes `src/styles/global.css` but doesn't import it anywhere, and `init` doesn't either. Without the import, the site ships no CSS and every component renders unstyled. Import it at the top of the frontmatter in `src/layouts/Layout.astro`, beside the `ThemeModeScript` import `init` added:
 
 ```astro title="src/layouts/Layout.astro"
 ---
 import '../styles/global.css';
-import { ThemeScript } from "@/ui/base/theme-script";
+import { ThemeModeScript } from "@/ui/base/theme-mode-script";
 ---
 ```
 
-Every page that uses this layout then gets Adire UI's styles and `ThemeScript`.
+Every page that uses this layout then gets Adire UI's styles and `ThemeModeScript`.
 
 </Step>
 <Step>
@@ -72,7 +72,7 @@ Every page that uses this layout then gets Adire UI's styles and `ThemeScript`.
 Add a button and a light and dark toggle. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge`:
 
 ```bash
-npx adire-ui add button theme-toggle
+npx adire-ui add button theme-mode-toggle
 ```
 
 </Step>
@@ -84,19 +84,19 @@ Each Astro island is its own React root, so a provider in an `.astro` page can't
 
 ```tsx title="src/composites/ModeControls.tsx"
 import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
-import { ThemeToggle } from "@/ui/composites/theme-toggle";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 
 // Each Astro island is its own React root, so the provider goes inside the island.
 export function ModeControls() {
   return (
     <ThemeModeProvider>
-      <ThemeToggle />
+      <ThemeModeToggle />
     </ThemeModeProvider>
   );
 }
 ```
 
-Without the provider inside, `ThemeToggle` stops with `ThemeToggle needs mode and onModeChange, or a <ThemeModeProvider> around it.` Keep any component with state in one island with what controls it, such as a Dialog and the button that opens it.
+Without the provider inside, `ThemeModeToggle` stops with `ThemeModeToggle needs mode and onModeChange, or a <ThemeModeProvider> around it.` Keep any component with state in one island with what controls it, such as a AlertDialog and the button that opens it.
 
 </Step>
 <Step>

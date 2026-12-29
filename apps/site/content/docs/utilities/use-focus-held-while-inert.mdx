@@ -5,7 +5,7 @@ description: "Keeps focus off the page body while content is inert during a wait
 
 ## Install
 
-`useFocusHeldWhileInert` ships in the `focus` item. `BusyWrap`, the busy state built on it, installs it, and so do [DataTable](/docs/composites/data-table), [DataGrid](/docs/composites/data-grid), [PhotoGrid](/docs/composites/photo-grid), [ListFilterMenu](/docs/composites/list-filter-menu), [Dialog](/docs/composites/dialog), [Modal](/docs/composites/modal) and [Drawer](/docs/composites/drawer) install it for you. To add it on its own, run:
+`useFocusHeldWhileInert` ships in the `focus` item. `BusyWrap`, the busy state built on it, installs it, and so do [DataTable](/docs/composites/data-table), [CardGrid](/docs/composites/card-grid), [PhotoGrid](/docs/composites/photo-grid), [ListFilterMenu](/docs/composites/list-filter-menu), [AlertDialog](/docs/composites/alert-dialog), [Modal](/docs/composites/modal) and [Drawer](/docs/composites/drawer) install it for you. To add it on its own, run:
 
 ```bash
 npx adire-ui add focus
@@ -105,7 +105,7 @@ While it holds focus, the hook sets `tabIndex` to `-1` on a holder that has no `
 
 ### Let BusyWrap do it
 
-`BusyWrap` runs the hook on its own box. It also dims the content, makes it inert, shows a spinner and announces `busyLabel` in a live region outside the inert content. Import it from `@/ui/composites/busy-shared`, as DataTable, DataGrid and the modal panels do:
+`BusyWrap` runs the hook on its own box. It also dims the content, makes it inert, shows a spinner and announces `busyLabel` in a live region outside the inert content. Import it from `@/ui/composites/busy-shared`, as DataTable, CardGrid and the modal panels do:
 
 ```tsx
 <BusyWrap busy={saving} busyLabel="Saving the pattern…">

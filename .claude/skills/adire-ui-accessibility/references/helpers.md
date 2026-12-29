@@ -6,17 +6,17 @@ Lookup tables for the `adire-ui-accessibility` skill. Paths are relative to `pac
 
 Choose the element from this table before you reach for a `role`:
 
-| Content                           | Element                                                      | Example in Adire UI                       |
-| --------------------------------- | ------------------------------------------------------------ | ----------------------------------------- |
-| An action                         | `<button type="button">`                                     | `base/button.tsx`                         |
-| A link to a URL                   | `<a href>`, rendered through `Link`                          | `base/link.tsx`, `base/external-link.tsx` |
-| A modal                           | `<dialog>` opened with `showModal()`                         | `composites/dialog.tsx`, `modal.tsx`      |
-| Content that opens and closes     | `<details>` with `<summary>`                                 | `composites/accordion.tsx`                |
-| Controls that answer one question | `<fieldset>` with `<legend>`                                 | `composites/field-group.tsx`              |
-| Rows of data                      | `<table>` with `<th scope>`                                  | `composites/data-table.tsx`               |
-| Label and value pairs             | `<dl>`                                                       | Any component that shows details as pairs |
-| A list                            | `<ul>` or `<ol>`, with `role="list"` when styled `list-none` | `base/list.tsx`                           |
-| A floating panel                  | An element with `popover="manual"`                           | `composites/popover.tsx`, `menu.tsx`      |
+| Content                           | Element                                                      | Example in Adire UI                        |
+| --------------------------------- | ------------------------------------------------------------ | ------------------------------------------ |
+| An action                         | `<button type="button">`                                     | `base/button.tsx`                          |
+| A link to a URL                   | `<a href>`, rendered through `Link`                          | `base/link.tsx`, `base/external-link.tsx`  |
+| A modal                           | `<dialog>` opened with `showModal()`                         | `composites/alert-dialog.tsx`, `modal.tsx` |
+| Content that opens and closes     | `<details>` with `<summary>`                                 | `composites/accordion.tsx`                 |
+| Controls that answer one question | `<fieldset>` with `<legend>`                                 | `composites/fieldset.tsx`                  |
+| Rows of data                      | `<table>` with `<th scope>`                                  | `composites/data-table.tsx`                |
+| Label and value pairs             | `<dl>`                                                       | Any component that shows details as pairs  |
+| A list                            | `<ul>` or `<ol>`, with `role="list"` when styled `list-none` | `base/list.tsx`                            |
+| A floating panel                  | An element with `popover="manual"`                           | `composites/popover.tsx`, `menu.tsx`       |
 
 ## Shared hooks and constants
 
@@ -52,7 +52,7 @@ Forced colors mode replaces author colors with system colors and drops backgroun
 | ---------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | A surface defined only by its background | `forced-colors:border forced-colors:border-[CanvasText]`                              | `composites/card.tsx`, `alert.tsx`                                    |
 | A drawn track or bar                     | `forced-colors:border forced-colors:border-[ButtonBorder]`                            | `base/switch.tsx`, `base/progress-bar.tsx`                            |
-| A fill that shows a value                | `forced-colors:bg-[Highlight]`                                                        | `base/progress-bar.tsx`, `composites/usage-meter.tsx`                 |
+| A fill that shows a value                | `forced-colors:bg-[Highlight]`                                                        | `base/progress-bar.tsx`, `composites/meter.tsx`                       |
 | A selected item shown by its tone        | `bg-[Highlight] text-[HighlightText] forced-color-adjust-none` under `forced-colors:` | `composites/segmented-control.tsx`, `pagination.tsx`, `base/chip.tsx` |
 | A selected tab shown by its tone         | `forced-colors:underline`                                                             | `composites/tabs-shared.tsx`                                          |
 | A dot or line drawn as a background      | `forced-colors:bg-[CanvasText]`                                                       | `base/badge.tsx`, `base/separator.tsx`                                |

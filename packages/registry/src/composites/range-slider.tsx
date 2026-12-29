@@ -7,7 +7,7 @@ import type {
   ReactNode,
 } from "react";
 import { Input } from "@/ui/base/input";
-import { FieldGroup, type FieldGroupProps } from "@/ui/composites/field-group";
+import { Fieldset, type FieldsetProps } from "@/ui/composites/fieldset";
 import { cn } from "@/lib/utils/cn";
 import { isRightToLeft } from "@/lib/utils/dom";
 import {
@@ -114,9 +114,9 @@ export function parseRangeFieldValue(text: string): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-/** RangeSlider's props, with FieldGroup's `description`, `error` and `<fieldset>` attributes. */
+/** RangeSlider's props, with Fieldset's `description`, `error` and `<fieldset>` attributes. */
 export interface RangeSliderProps extends Omit<
-  FieldGroupProps,
+  FieldsetProps,
   "legend" | "children" | "onChange" | "size" | "defaultValue"
 > {
   /** The group's legend, and the start of each thumb's accessible name, such as "Price minimum". */
@@ -328,7 +328,7 @@ export function RangeSlider({
   };
 
   return (
-    <FieldGroup
+    <Fieldset
       legend={label}
       /* The `<fieldset>` holding the legend, summary, track and fields. */
       data-slot="range-slider"
@@ -421,7 +421,7 @@ export function RangeSlider({
           />
         </div>
       )}
-    </FieldGroup>
+    </Fieldset>
   );
 }
 

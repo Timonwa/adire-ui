@@ -11,7 +11,7 @@ import {
   type PaginationVariant,
 } from "@/ui/composites/pagination";
 
-/** The paging props DataTable and DataGrid take, which `usePaging` and `PageBar` read. */
+/** The paging props DataTable and CardGrid take, which `usePaging` and `PageBar` read. */
 export interface PagingProps {
   /**
    * Rows on one page. The component pages the rows it's given and keeps track of the
@@ -100,7 +100,7 @@ export interface Paging<Item> {
 /* Grouped digits in a fixed locale ("1,001–1,010 of 12,500"), the same on server and browser. */
 
 /**
- * The paging DataTable and DataGrid both run on: they differ in how an item is drawn,
+ * The paging DataTable and CardGrid both run on: they differ in how an item is drawn,
  * not in how a page is found. It slices `items` itself by default; pass `page` and you
  * own the page instead, with only that page's items, which is what a server-paged list needs.
  */

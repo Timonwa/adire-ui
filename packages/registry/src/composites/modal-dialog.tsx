@@ -115,8 +115,8 @@ export function backdropClose(
 }
 
 /* ── The panel ──────────────────────────────────────────────────────────────────
-   Modal and Dialog are one surface. The difference between them is what goes in it:
-   Modal takes whatever you give it, Dialog fixes a header and a footer around a
+   Modal and AlertDialog are one surface. The difference between them is what goes in it:
+   Modal takes whatever you give it, AlertDialog fixes a header and a footer around a
    question. Everything else (the surface, the widths, the rounding, the padding, the
    close button and where it sits, and every way the panel can and cannot be left) is
    here, once, so the two cannot drift apart again.
@@ -150,7 +150,7 @@ export const PANEL_SIZE: Record<Size, { pad: string; close: Size }> = {
   "3xl": { pad: "p-10", close: "lg" },
 };
 
-/** The props Dialog, Modal and Drawer share: the panel's size and every way it can be closed. */
+/** The props AlertDialog, Modal and Drawer share: the panel's size and every way it can be closed. */
 export interface PanelAxes {
   /**
    * The panel's maximum width, from `xs` to `3xl`. It doesn't change the text size, which `size` sets.
@@ -289,7 +289,7 @@ export interface ModalPanelProps extends PanelAxes {
 }
 
 /**
- * The modal surface Dialog, Modal and Drawer are built on: a native `<dialog>` opened with
+ * The modal surface AlertDialog, Modal and Drawer are built on: a native `<dialog>` opened with
  * `showModal()`, with the shared widths, corners, padding and close button, and every way
  * the panel can and can't be closed.
  */

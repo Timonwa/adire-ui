@@ -63,7 +63,7 @@ Drawer renders a native `<dialog>`, opens it with `showModal()` and slides it in
 Use Drawer for work beside the page the reader came from, such as filters for a list or a record's details. These do nearby jobs:
 
 - **[Modal](/docs/composites/modal)** opens your content in a centered panel instead.
-- **[Dialog](/docs/composites/dialog)** asks one question, with a cancel and a confirm button.
+- **[AlertDialog](/docs/composites/alert-dialog)** asks one question, with a cancel and a confirm button.
 - **[Popover](/docs/composites/popover)** opens a panel beside its trigger without blocking the page.
 
 ## Examples
@@ -512,7 +512,7 @@ Drawer is your own file in `ui/composites/drawer.tsx`, so you can also edit it d
 
 ### Props
 
-`width` and `radius` come from the panel props Drawer shares with Dialog and Modal, and have no effect on Drawer: `depth` sets its size.
+`width` and `radius` come from the panel props Drawer shares with AlertDialog and Modal, and have no effect on Drawer: `depth` sets its size.
 
 <PropsTable item="drawer" />
 
@@ -548,7 +548,7 @@ Drawer reads these tokens from your [theme](/docs/theming/themes). Its close but
   <Card title="Modal" href="/docs/composites/modal">
     A centered modal panel with your own content in it.
   </Card>
-  <Card title="Dialog" href="/docs/composites/dialog">
+  <Card title="AlertDialog" href="/docs/composites/alert-dialog">
     A modal question with a cancel and a confirm button.
   </Card>
   <Card title="Right-to-left layouts" href="/docs/guides/right-to-left">

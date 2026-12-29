@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Input } from "@/ui/base/input";
-import { Dialog } from "@/ui/composites/dialog";
+import { AlertDialog } from "@/ui/composites/alert-dialog";
 import { decodePreset, type Preset } from "@/lib/utils";
 
 /** Loads a preset code into every input. */
@@ -32,7 +32,7 @@ export function OpenPresetDialog({
   }
 
   return (
-    <Dialog
+    <AlertDialog
       open={open}
       onClose={onClose}
       title="Open a preset"
@@ -54,6 +54,6 @@ export function OpenPresetDialog({
         }}
         className="font-mono"
       />
-    </Dialog>
+    </AlertDialog>
   );
 }

@@ -3,13 +3,13 @@ title: "ThemeModeProvider"
 description: "Keeps light, dark or system mode current after the page loads, saves the reader's choice, and gives toggles and your own code the mode through `useThemeMode`."
 ---
 
-ThemeModeProvider keeps the page's mode current once it has loaded. [ThemeScript](/docs/theme-modes/theme-script) or `adire-ui-mode.js` sets the first mode before the page paints; the provider takes over from there. It saves a new choice and updates `data-mode` on `<html>`. While the choice is `system`, it follows the system setting, and it hears a choice made in another tab.
+ThemeModeProvider keeps the page's mode current once it has loaded. [ThemeModeScript](/docs/theme-modes/theme-mode-script) or `adire-ui-mode.js` sets the first mode before the page paints; the provider takes over from there. It saves a new choice and updates `data-mode` on `<html>`. While the choice is `system`, it follows the system setting, and it hears a choice made in another tab.
 
 ## Install
 
 <Install item="theme-mode-provider" />
 
-[ThemeToggle](/docs/theme-modes/theme-toggle) installs ThemeModeProvider too, so `npx adire-ui add theme-toggle` gives you both.
+[ThemeModeToggle](/docs/theme-modes/theme-mode-toggle) installs ThemeModeProvider too, so `npx adire-ui add theme-mode-toggle` gives you both.
 
 ## Usage
 
@@ -33,9 +33,9 @@ ThemeModeProvider is a client component, so in a framework with server component
 
 Use ThemeModeProvider in any app that lets the reader change the mode. For the rest of the job, use these:
 
-- **[ThemeScript](/docs/theme-modes/theme-script)** sets the first mode before the page paints in a server-rendered app. The provider doesn't replace it.
-- **[ThemeToggle](/docs/theme-modes/theme-toggle)** is the control that reads and changes the provider's mode.
-- **`applyMode`** from ThemeScript's file changes the mode without a provider. It suits an app with one control of its own and nothing else that reads the mode.
+- **[ThemeModeScript](/docs/theme-modes/theme-mode-script)** sets the first mode before the page paints in a server-rendered app. The provider doesn't replace it.
+- **[ThemeModeToggle](/docs/theme-modes/theme-mode-toggle)** is the control that reads and changes the provider's mode.
+- **`applyMode`** from ThemeModeScript's file changes the mode without a provider. It suits an app with one control of its own and nothing else that reads the mode.
 
 ## Examples
 
@@ -123,7 +123,7 @@ export function NightDyeingButton() {
 
 ### Start in a mode other than system
 
-`defaultMode` is the mode used when the browser has no saved choice. It defaults to `system`. Pass the same value to ThemeScript, so the first paint and the provider agree:
+`defaultMode` is the mode used when the browser has no saved choice. It defaults to `system`. Pass the same value to ThemeModeScript, so the first paint and the provider agree:
 
 ```tsx
 <ThemeModeProvider defaultMode="dark">{children}</ThemeModeProvider>
@@ -145,7 +145,7 @@ The provider still sets `data-mode` from `mode`, and resolves `system` from the 
 
 ### Save the choice under your own key
 
-`storageKey` is the `localStorage` key the choice is saved under. It defaults to `"adire-ui-mode"`, the same key ThemeScript reads. Change both together:
+`storageKey` is the `localStorage` key the choice is saved under. It defaults to `"adire-ui-mode"`, the same key ThemeModeScript reads. Change both together:
 
 ```tsx
 <ThemeModeProvider storageKey="pattern-book-mode">{children}</ThemeModeProvider>
@@ -153,7 +153,7 @@ The provider still sets `data-mode` from `mode`, and resolves `system` from the 
 
 ### Build a component that works with or without the provider
 
-`useOptionalThemeMode` returns the provider's value, or `null` outside one. ThemeToggle uses it to work either inside a provider or with its own `mode` and `onModeChange`:
+`useOptionalThemeMode` returns the provider's value, or `null` outside one. ThemeModeToggle uses it to work either inside a provider or with its own `mode` and `onModeChange`:
 
 ```tsx
 "use client";
@@ -178,12 +178,12 @@ ThemeModeProvider handles these, on top of what [Accessibility](/docs/guides/acc
 
 Your part:
 
-- Give the reader a control, such as [ThemeToggle](/docs/theme-modes/theme-toggle), and keep `system` on offer unless your product has a reason not to.
-- Match `defaultMode` and `storageKey` to ThemeScript's, so the first paint and the provider agree.
+- Give the reader a control, such as [ThemeModeToggle](/docs/theme-modes/theme-mode-toggle), and keep `system` on offer unless your product has a reason not to.
+- Match `defaultMode` and `storageKey` to ThemeModeScript's, so the first paint and the provider agree.
 
 ### Keyboard
 
-ThemeModeProvider renders nothing a reader interacts with, so it takes no keyboard input. [ThemeToggle](/docs/theme-modes/theme-toggle#keyboard) lists the keys for the control.
+ThemeModeProvider renders nothing a reader interacts with, so it takes no keyboard input. [ThemeModeToggle](/docs/theme-modes/theme-mode-toggle#keyboard) lists the keys for the control.
 
 ## Styling
 
@@ -212,10 +212,10 @@ ThemeModeProvider reads no tokens. It sets `data-mode`, which your theme's `[dat
 ## Related
 
 <Cards>
-  <Card title="ThemeToggle" href="/docs/theme-modes/theme-toggle">
+  <Card title="ThemeModeToggle" href="/docs/theme-modes/theme-mode-toggle">
     A light, dark and system control that reads and saves the provider's mode.
   </Card>
-  <Card title="ThemeScript" href="/docs/theme-modes/theme-script">
+  <Card title="ThemeModeScript" href="/docs/theme-modes/theme-mode-script">
     Sets the first mode before the page paints in a server-rendered app.
   </Card>
   <Card

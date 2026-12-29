@@ -41,7 +41,7 @@ npx adire-ui init
 @import "./adire-ui/index.css";
 ```
 
-It also installs [ThemeScript](/docs/theme-modes/theme-script) and renders it in the `<head>` of `src/app/layout.tsx`, so the page has its light or dark mode before it paints. It adds `suppressHydrationWarning` to `<html>`, because the script sets an attribute there before React hydrates.
+It also installs [ThemeModeScript](/docs/theme-modes/theme-mode-script) and renders it in the `<head>` of `src/app/layout.tsx`, so the page has its light or dark mode before it paints. It adds `suppressHydrationWarning` to `<html>`, because the script sets an attribute there before React hydrates.
 
 </Step>
 <Step>
@@ -64,7 +64,7 @@ Keep the two `@import` lines. Put your own CSS after them, in your own `override
 Add a button, a light and dark toggle and an image. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge`:
 
 ```bash
-npx adire-ui add button theme-toggle image
+npx adire-ui add button theme-mode-toggle image
 ```
 
 The files go to `src/ui/base/`, `src/ui/composites/` and `src/lib/utils/`.
@@ -108,7 +108,7 @@ export function Providers({ children }: { children: ReactNode }) {
 }
 ```
 
-Then wrap the page in `src/app/layout.tsx`, inside `<body>`. Leave the `<head>` with `ThemeScript` as `init` wrote it:
+Then wrap the page in `src/app/layout.tsx`, inside `<body>`. Leave the `<head>` with `ThemeModeScript` as `init` wrote it:
 
 ```tsx title="src/app/layout.tsx"
 import { Providers } from "./providers";
@@ -126,17 +126,17 @@ import { Providers } from "./providers";
 
 ### Use the components
 
-Replace `src/app/page.tsx` with a page that uses them. It stays a Server Component: Button, Image and ThemeToggle can all render from one.
+Replace `src/app/page.tsx` with a page that uses them. It stays a Server Component: Button, Image and ThemeModeToggle can all render from one.
 
 ```tsx title="src/app/page.tsx"
 import { Button } from "@/ui/base/button";
 import { Image } from "@/ui/base/image";
-import { ThemeToggle } from "@/ui/composites/theme-toggle";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 
 export default function Home() {
   return (
     <main className="flex flex-col gap-4 p-8">
-      <ThemeToggle />
+      <ThemeModeToggle />
       <Button href="/patterns">See the patterns</Button>
       <Image
         src="/cloth.png"
@@ -149,7 +149,7 @@ export default function Home() {
 }
 ```
 
-Put an image named `cloth.png` in `public/`, or change `src` to one you have. A remote image also needs Next.js's `images.remotePatterns`. [Server Components](/docs/guides/server-components) covers which Adire UI components need a client file of their own, such as a Dialog with its open state.
+Put an image named `cloth.png` in `public/`, or change `src` to one you have. A remote image also needs Next.js's `images.remotePatterns`. [Server Components](/docs/guides/server-components) covers which Adire UI components need a client file of their own, such as a AlertDialog with its open state.
 
 </Step>
 <Step>

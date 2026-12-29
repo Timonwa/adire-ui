@@ -36,9 +36,9 @@ export function readTheme(name: string): string {
 
 /* Documented under Theme modes instead of in a tier, as the plan's sidebar groups them, so the catalogs leave them out. */
 const THEME_MODE_PARTS = new Set([
-  "theme-script",
+  "theme-mode-script",
   "theme-mode-provider",
-  "theme-toggle",
+  "theme-mode-toggle",
 ]);
 
 function toExportName(name: string): string {

@@ -42,7 +42,7 @@ npx adire-ui init
 
 - Adire UI's stylesheets and the default theme, in an `adire-ui/` folder beside your main stylesheet.
 - One line in your main stylesheet, `@import "./adire-ui/index.css";`, right after Tailwind CSS's import.
-- A script that sets light or dark mode before the first paint: [ThemeScript](/docs/theme-modes/theme-script) in a server-rendered app, or `public/adire-ui-mode.js` in an app rendered only in the browser or a setup `init` doesn't recognize.
+- A script that sets light or dark mode before the first paint: [ThemeModeScript](/docs/theme-modes/theme-mode-script) in a server-rendered app, or `public/adire-ui-mode.js` in an app rendered only in the browser or a setup `init` doesn't recognize.
 - [adire-ui.json](/docs/cli/adire-ui-json), which records your folders, aliases, theme and every installed file.
 
 When your app needs Tailwind CSS or an alias, the plan also lists the config files `init` changes and the npm packages it installs.

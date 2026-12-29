@@ -59,7 +59,7 @@ The other seeds set shadows (`--depth-y`, `--depth-blur` and `--depth-alpha`), m
 
 A _mode_ is light, dark or system, each with an increased-contrast variant. The mode is the `data-mode` attribute on `<html>`, which the theme's selector blocks read: `data-mode="dark"` turns on the dark block, and with no attribute set, the page follows the system setting.
 
-The attribute is set before the page first paints, so a dark-mode reader never sees a light flash. [ThemeScript](/docs/theme-modes/theme-script) sets it in a server-rendered app, and `adire-ui-mode.js` in an app rendered only in the browser. [Set up modes](/docs/theme-modes) covers both. Increased contrast follows the system's setting; [High contrast](/docs/theme-modes/high-contrast) covers what changes.
+The attribute is set before the page first paints, so a dark-mode reader never sees a light flash. [ThemeModeScript](/docs/theme-modes/theme-mode-script) sets it in a server-rendered app, and `adire-ui-mode.js` in an app rendered only in the browser. [Set up modes](/docs/theme-modes) covers both. Increased contrast follows the system's setting; [High contrast](/docs/theme-modes/high-contrast) covers what changes.
 
 ## What your app owns
 
@@ -78,6 +78,6 @@ Adire UI owns `adire-ui/index.css` and the partial stylesheets it imports (`base
 - [Use your own fonts](/docs/theming/fonts): load your fonts and pass them to the theme.
 - [Customize with overrides.css](/docs/theming/overrides): change one component or one token without editing Adire UI's files.
 - [Token reference](/docs/theming/tokens): every variable a theme declares, by group.
-- [Set up modes](/docs/theme-modes): light, dark and system modes, with [ThemeScript](/docs/theme-modes/theme-script), [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) and [ThemeToggle](/docs/theme-modes/theme-toggle).
+- [Set up modes](/docs/theme-modes): light, dark and system modes, with [ThemeModeScript](/docs/theme-modes/theme-mode-script), [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) and [ThemeModeToggle](/docs/theme-modes/theme-mode-toggle).
 - [Keep the reader's choice](/docs/theme-modes/keep-the-choice): save the mode a reader picks.
 - [High contrast](/docs/theme-modes/high-contrast): what changes when the system asks for more contrast.

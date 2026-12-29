@@ -149,7 +149,7 @@ const ARIA_SORT: Record<SortDirection, "ascending" | "descending"> = {
 
 /**
  * DataTable's props apart from selection and the `<table>` attributes. The paging props
- * are the ones DataGrid takes too, so a list pages the same way in both.
+ * are the ones CardGrid takes too, so a list pages the same way in both.
  */
 export interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
   /** The columns, in order. */

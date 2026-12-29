@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { FOCUS_RING, FOCUS_RING_INSET } from "@/lib/utils/scales";
 import { Button } from "@/ui/base/button";
-import { IconBadge } from "@/ui/base/icon-badge";
+import { IconTile } from "@/ui/base/icon-tile";
 import { IconButton } from "@/ui/base/icon-button";
 import { StatePanel, type StatePanelProps } from "@/ui/composites/state-shared";
 
@@ -151,9 +151,9 @@ export function ErrorState({
       media={
         media ??
         (icon === false ? undefined : (
-          <IconBadge variant="soft" tone="danger" size={size}>
+          <IconTile variant="soft" tone="danger" size={size}>
             {icon ?? DEFAULT_ICON}
-          </IconBadge>
+          </IconTile>
         ))
       }
       actions={

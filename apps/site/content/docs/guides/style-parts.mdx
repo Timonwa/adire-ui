@@ -82,22 +82,22 @@ These are the attributes Adire UI's components set for state:
 
 | Attribute       | Set on                                                                                                        |
 | --------------- | ------------------------------------------------------------------------------------------------------------- |
-| `aria-invalid`  | A form field with an `error`, and FieldGroup and RadioGroup with one                                          |
+| `aria-invalid`  | A form field with an `error`, and Fieldset and RadioGroup with one                                            |
 | `aria-current`  | The current page or step, in Breadcrumbs, Pagination, Stepper and TabsNav                                     |
 | `aria-selected` | The selected tab in Tabs, and the chosen option in Select's list                                              |
 | `aria-expanded` | A trigger whose panel is open, in Menu, Popover and Select                                                    |
 | `aria-pressed`  | A toggle that's on, in Chip, SwatchPicker and PasswordInput's show button                                     |
 | `aria-disabled` | A link or control that can't be used but stays in place, such as Pagination's previous link on the first page |
-| `aria-busy`     | A control or list that's loading, such as a loading Button, Select or DataGrid                                |
+| `aria-busy`     | A control or list that's loading, such as a loading Button, Select or CardGrid                                |
 | `aria-sort`     | DataTable's header cell for the sorted column                                                                 |
 | `open`          | An open AccordionItem, which is a `<details>`                                                                 |
 
 ## Reach a component inside another
 
-A component inside another keeps its own slot. Dialog's buttons are Buttons, so they carry `data-slot="button"` inside `data-slot="dialog"`. Target the inner one under the outer one to change it only there:
+A component inside another keeps its own slot. AlertDialog's buttons are Buttons, so they carry `data-slot="button"` inside `data-slot="dialog"`. Target the inner one under the outer one to change it only there:
 
 ```css title="overrides.css"
-[data-slot="dialog-footer"] [data-slot="button"] {
+[data-slot="alert-dialog-footer"] [data-slot="button"] {
   min-width: 8rem;
 }
 ```

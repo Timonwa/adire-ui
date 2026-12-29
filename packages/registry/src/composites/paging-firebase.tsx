@@ -16,7 +16,7 @@ import {
    and two flags, and is told which way was asked for. Local mode slices a list in
    memory and drives the same flags from its own page index. */
 
-/** The paging props DataTable and DataGrid take, which `usePaging` and `PageBar` read. */
+/** The paging props DataTable and CardGrid take, which `usePaging` and `PageBar` read. */
 export interface PagingProps {
   /**
    * Rows on one page. The component pages the rows it's given and keeps track of the
@@ -96,7 +96,7 @@ export interface Paging<Item> {
 }
 
 /**
- * The paging both DataTable and DataGrid run on: they differ in how an item is
+ * The paging both DataTable and CardGrid run on: they differ in how an item is
  * drawn, not in how a page is found. Local by default: the whole list is here and
  * gets sliced. Pass the flags (or `onNavigate` / `pageHref`) and the host owns it,
  * which is what a cursor-paged list needs.

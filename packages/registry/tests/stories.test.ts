@@ -47,10 +47,10 @@ const componentFiles = ["registry.json", "firebase/registry.json"].flatMap(
 
 it("finds a story file for every component", () => {
   const components = componentFiles.filter(
-    /* theme-script and theme-mode-provider render nothing of their own, so each has a
+    /* theme-mode-script and theme-mode-provider render nothing of their own, so each has a
        unit test instead of a visual one. */
     (path) =>
-      !path.endsWith("/theme-script.tsx") &&
+      !path.endsWith("/theme-mode-script.tsx") &&
       !path.endsWith("/theme-mode-provider.tsx"),
   );
   expect(components.length).toBeGreaterThan(0);

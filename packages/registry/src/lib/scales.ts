@@ -275,7 +275,7 @@ export const LIVE_ROLES: Record<Live, "alert" | "status" | undefined> = {
 export const PANEL = "border border-border bg-surface-raised shadow-3";
 
 /**
- * The steps an overlay panel's width takes: the size ladder, shared by Dialog, Modal and
+ * The steps an overlay panel's width takes: the size ladder, shared by AlertDialog, Modal and
  * Drawer, so a word means one width on each.
  */
 /* A panel that takes the whole viewport isn't on this ladder: that's a takeover, which
@@ -330,7 +330,7 @@ export const SOLID_TONE_CLASSES: Record<Tone, string> = {
 
 /**
  * The classes for each `variant` and `tone`, for something that *is* the tone, such as a
- * badge, a tag or an icon badge. A brand tone tints the words as well as the fill.
+ * badge, a tag or an icon tile. A brand tone tints the words as well as the fill.
  */
 export const LABEL_TONE_CLASSES: Record<
   PassiveVariant,

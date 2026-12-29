@@ -5,7 +5,7 @@ description: "Helpers for clamping a number into a range, formatting it or a cou
 
 ## Install
 
-The number helpers are the `number` item. Components that show or take a number install it for you, such as [ProgressBar](/docs/base/progress-bar), [Slider](/docs/composites/slider), [RangeSlider](/docs/composites/range-slider), [UsageMeter](/docs/composites/usage-meter) and [Pagination](/docs/composites/pagination). To add it on its own, run:
+The number helpers are the `number` item. Components that show or take a number install it for you, such as [ProgressBar](/docs/base/progress-bar), [Slider](/docs/composites/slider), [RangeSlider](/docs/composites/range-slider), [Meter](/docs/composites/meter) and [Pagination](/docs/composites/pagination). To add it on its own, run:
 
 ```bash
 npx adire-ui add number
@@ -35,7 +35,7 @@ The helpers are plain functions with no state, so they run on the server and in 
 Use these helpers for numbers you show to the reader or take from a control. For the controls themselves, use one of these:
 
 - **[Slider](/docs/composites/slider)** and **[RangeSlider](/docs/composites/range-slider)** take a number or a range from the reader, already clamped and rounded to their `step`.
-- **[ProgressBar](/docs/base/progress-bar)** and **[UsageMeter](/docs/composites/usage-meter)** show how much of a total is done or used.
+- **[ProgressBar](/docs/base/progress-bar)** and **[Meter](/docs/composites/meter)** show how much of a total is done or used.
 
 ## Examples
 
@@ -136,7 +136,7 @@ Each helper and option type, with its definition and doc comment, read from `lib
   <Card title="ProgressBar" href="/docs/base/progress-bar">
     A bar that shows how much of a task is done.
   </Card>
-  <Card title="UsageMeter" href="/docs/composites/usage-meter">
+  <Card title="Meter" href="/docs/composites/meter">
     A meter that shows how much of a limit is used.
   </Card>
 </Cards>

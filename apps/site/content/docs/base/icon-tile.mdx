@@ -1,0 +1,347 @@
+---
+title: "IconTile"
+description: "Shows one icon in a tinted tile, for feature lists, stat cards and empty states. Screen readers skip it unless you give it a `label`."
+---
+
+```tsx preview
+import { Sparkles } from "lucide-react";
+import { IconTile } from "@/ui/base/icon-tile";
+
+export default function NewPatterns() {
+  return (
+    <IconTile>
+      <Sparkles />
+    </IconTile>
+  );
+}
+```
+
+## Install
+
+<Install item="icon-tile" />
+
+## Usage
+
+Import IconTile from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { IconTile } from "@/ui/base/icon-tile";
+```
+
+Pass the icon as `children`. IconTile sizes any `svg` inside it to match `size`, so pass the icon without a size class:
+
+```tsx
+<IconTile tone="success">
+  <Leaf />
+</IconTile>
+```
+
+IconTile renders a `<span>` that screen readers skip, since the icon usually sits beside text that says the same thing. Pass `label` when the icon means something on its own. The examples use icons from `lucide-react`, and any icon that renders an `svg` works the same way.
+
+## When to use it
+
+Use IconTile to set an icon apart, such as at the start of each row in a feature list. It also suits the top of a stat card. These do nearby jobs:
+
+- **[Badge](/docs/base/badge)** shows a short text label, such as a status or a count.
+- **[IconButton](/docs/base/icon-button)** is an icon the reader presses to run an action.
+- **[Avatar](/docs/base/avatar)** shows a person's photo or initials.
+
+## Examples
+
+### Choose a variant
+
+`variant` sets how the tile is painted: `solid` fills it, `soft` tints it and `outline` draws its border. It defaults to `soft`.
+
+```tsx preview
+import { Palette } from "lucide-react";
+import { IconTile } from "@/ui/base/icon-tile";
+
+export default function Variants() {
+  return (
+    <>
+      <IconTile variant="solid">
+        <Palette />
+      </IconTile>
+      <IconTile variant="soft">
+        <Palette />
+      </IconTile>
+      <IconTile variant="outline">
+        <Palette />
+      </IconTile>
+    </>
+  );
+}
+```
+
+### Choose a tone
+
+`tone` picks the color of the tile and the icon, from `primary`, the default, to `info`. Every variant takes every tone.
+
+```tsx preview
+import { Palette } from "lucide-react";
+import { IconTile } from "@/ui/base/icon-tile";
+
+export default function Tones() {
+  return (
+    <>
+      <IconTile tone="primary">
+        <Palette />
+      </IconTile>
+      <IconTile tone="secondary">
+        <Palette />
+      </IconTile>
+      <IconTile tone="neutral">
+        <Palette />
+      </IconTile>
+      <IconTile tone="success">
+        <Palette />
+      </IconTile>
+      <IconTile tone="warning">
+        <Palette />
+      </IconTile>
+      <IconTile tone="danger">
+        <Palette />
+      </IconTile>
+      <IconTile tone="info">
+        <Palette />
+      </IconTile>
+    </>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the tile's size and the icon's together, from `xs` to `3xl`. It defaults to `md`.
+
+```tsx preview
+import { Palette } from "lucide-react";
+import { IconTile } from "@/ui/base/icon-tile";
+
+export default function Sizes() {
+  return (
+    <>
+      <IconTile size="xs">
+        <Palette />
+      </IconTile>
+      <IconTile size="sm">
+        <Palette />
+      </IconTile>
+      <IconTile size="md">
+        <Palette />
+      </IconTile>
+      <IconTile size="lg">
+        <Palette />
+      </IconTile>
+      <IconTile size="xl">
+        <Palette />
+      </IconTile>
+      <IconTile size="2xl">
+        <Palette />
+      </IconTile>
+      <IconTile size="3xl">
+        <Palette />
+      </IconTile>
+    </>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets the corners, from `none` to `full`, a circle. It defaults to `lg`. Every step from `xs` to `3xl` is worked out from the `--radius` your [style](/docs/theming/styles) sets.
+
+```tsx preview
+import { Palette } from "lucide-react";
+import { IconTile } from "@/ui/base/icon-tile";
+
+export default function Radii() {
+  return (
+    <>
+      <IconTile radius="none">
+        <Palette />
+      </IconTile>
+      <IconTile radius="xs">
+        <Palette />
+      </IconTile>
+      <IconTile radius="sm">
+        <Palette />
+      </IconTile>
+      <IconTile radius="md">
+        <Palette />
+      </IconTile>
+      <IconTile radius="lg">
+        <Palette />
+      </IconTile>
+      <IconTile radius="xl">
+        <Palette />
+      </IconTile>
+      <IconTile radius="2xl">
+        <Palette />
+      </IconTile>
+      <IconTile radius="3xl">
+        <Palette />
+      </IconTile>
+      <IconTile radius="full">
+        <Palette />
+      </IconTile>
+    </>
+  );
+}
+```
+
+### Lead a line of text
+
+Put IconTile before the text it marks, as in a feature list. The text says what the icon means, so leave out `label` and screen readers skip the tile.
+
+```tsx preview
+import { Droplets, Truck } from "lucide-react";
+import { IconTile } from "@/ui/base/icon-tile";
+
+export default function FeatureRows() {
+  return (
+    <div className="grid gap-3">
+      <p className="flex items-center gap-3">
+        <IconTile size="sm">
+          <Droplets />
+        </IconTile>
+        Dyed by hand in natural indigo
+      </p>
+      <p className="flex items-center gap-3">
+        <IconTile size="sm">
+          <Truck />
+        </IconTile>
+        Sent from the market within a week
+      </p>
+    </div>
+  );
+}
+```
+
+### Name an icon that stands alone
+
+`label` gives the tile an accessible name, for an icon with no text beside it that says the same thing. With `label`, IconTile has `role="img"`, so a screen reader reads it as an image with that name.
+
+```tsx preview
+import { BadgeCheck } from "lucide-react";
+import { IconTile } from "@/ui/base/icon-tile";
+
+export default function Labeled() {
+  return (
+    <p className="flex items-center gap-2">
+      Ada's dye works
+      <IconTile label="Verified seller" tone="success" size="xs">
+        <BadgeCheck />
+      </IconTile>
+    </p>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, an IconTile that leads a line sits to the right of the text. The tile itself doesn't mirror, and neither does the icon, so give an icon that points a direction `rtl:-scale-x-100`. This example uses Arabic text ("Dyed by hand in natural indigo"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Droplets } from "lucide-react";
+import { IconTile } from "@/ui/base/icon-tile";
+
+export default function RightToLeft() {
+  return (
+    <p dir="rtl" lang="ar" className="flex items-center gap-3">
+      <IconTile size="sm">
+        <Droplets />
+      </IconTile>
+      مصبوغ يدويًا بالنيلة الطبيعية
+    </p>
+  );
+}
+
+export function English() {
+  return (
+    <p className="flex items-center gap-3">
+      <IconTile size="sm">
+        <Droplets />
+      </IconTile>
+      Dyed by hand in natural indigo
+    </p>
+  );
+}
+```
+
+## Accessibility
+
+IconTile handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- Without `label`, the tile and its icon have `aria-hidden`, so the icon isn't read beside text that says the same thing.
+- With `label`, the tile has `role="img"` and an `aria-label` of `label`, so a screen reader reads it as one image with that name.
+- [`adire-ui check contrast`](/docs/cli/check) checks each tone's color against its fill, in light and dark.
+
+Your part:
+
+- Pass `label` when the icon means something the text around it doesn't say, such as a verified mark.
+- Write a `label` that says what the icon means, such as "Verified seller", not what it shows, such as "Check mark".
+- Don't put a link or a button inside IconTile: it's hidden from screen readers or read as an image, so a control inside it can't be reached.
+
+IconTile takes no keyboard input and isn't focusable. For an icon the reader presses, use [IconButton](/docs/base/icon-button).
+
+## Styling
+
+`className` adds your classes after IconTile's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `shadow-1` lifts the tile off the page:
+
+```tsx
+<IconTile className="shadow-1">
+  <Palette />
+</IconTile>
+```
+
+To change every icon tile, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to draw every icon with a thinner line:
+
+```css
+[data-slot="icon-tile"] svg {
+  stroke-width: 1.5;
+}
+```
+
+IconTile is your own file in `ui/base/icon-tile.tsx`, so you can also edit it directly. To change IconTile for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="icon-tile" />
+
+### Slots
+
+<SlotsTable item="icon-tile" />
+
+### Tokens
+
+IconTile reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone; the other tones read their own roles, such as `--success`, `--on-success`, `--success-soft` and `--success-text`. The `neutral` tone reads `--neutral-soft` and `--text` for `soft`, and `--border-strong` for `outline`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token           | Used for                                              |
+| --------------- | ----------------------------------------------------- |
+| `--accent`      | The `solid` fill and the `outline` border             |
+| `--on-accent`   | The icon on the `solid` fill                          |
+| `--accent-soft` | The `soft` fill                                       |
+| `--accent-text` | The icon in the `soft` and `outline` variants         |
+| `--radius`      | The corners at every `radius` step from `xs` to `3xl` |
+| `--density`     | The tile's size and the icon's at each `size`         |
+
+### Types and exports
+
+<TypesAndExports item="icon-tile" />
+
+## Related
+
+<Cards>
+  <Card title="Badge" href="/docs/base/badge">
+    A short text label for a status, a category or a count.
+  </Card>
+  <Card title="IconButton" href="/docs/base/icon-button">
+    A square button for one icon, with a required label for screen readers.
+  </Card>
+  <Card title="EmptyState" href="/docs/composites/empty-state">
+    A message for a list with nothing in it, led by an IconTile.
+  </Card>
+</Cards>

@@ -9,7 +9,7 @@ import {
 } from "@/ui/composites/state-shared";
 
 /* Two steps up the spinner's own ladder, so the circle carries the same weight as
-   the icon badge the other states show: a bare spinner reads smaller than a
+   the icon tile the other states show: a bare spinner reads smaller than a
    filled badge of the same box. The scale flattens at the top: the spinner has no
    step beyond 3xl. */
 const SPINNER_SIZES: Record<StateSize, SpinnerSize> = {

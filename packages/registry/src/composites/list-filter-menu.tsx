@@ -7,7 +7,7 @@ import { Checkbox } from "@/ui/base/checkbox";
 import { IconButton } from "@/ui/base/icon-button";
 import { BusyWrap } from "@/ui/composites/busy-shared";
 import { Select } from "@/ui/composites/select";
-import { FieldGroup } from "@/ui/composites/field-group";
+import { Fieldset } from "@/ui/composites/fieldset";
 import { Popover } from "@/ui/composites/popover";
 import { SegmentedControl } from "@/ui/composites/segmented-control";
 import { Tooltip } from "@/ui/composites/tooltip";
@@ -225,7 +225,7 @@ export function ListFilterMenu({
             {filters.map((filter) =>
               filter.multiple ? (
                 /* A fieldset, so each checkbox is announced with the filter it belongs to. */
-                <FieldGroup key={filter.key} legend={filter.label} size="sm">
+                <Fieldset key={filter.key} legend={filter.label} size="sm">
                   {filter.options.map((option) => (
                     <Checkbox
                       key={option.value}
@@ -243,7 +243,7 @@ export function ListFilterMenu({
                       }
                     />
                   ))}
-                </FieldGroup>
+                </Fieldset>
               ) : (
                 <Select
                   key={filter.key}

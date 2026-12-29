@@ -222,7 +222,7 @@ describe("list_components", () => {
       name: string;
     }[];
     expect(themes.map((item) => item.name)).toContain("theme-default");
-    expect(themes.map((item) => item.name)).not.toContain("theme-toggle");
+    expect(themes.map((item) => item.name)).not.toContain("theme-mode-toggle");
   });
 
   it("says what this app has installed", async () => {

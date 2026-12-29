@@ -42,7 +42,7 @@ Lookup material is in `references/`:
 - **Leave it off where a server page passes a function prop**, such as `Pagination`'s `href` builder. A server component can't pass a function into a client component.
 - **Prefer a native element that already has the behavior:** `Accordion` is `<details>` and `<summary>`, which open and close with no React state, so the file stays server-safe.
 - **Make no network calls.** A component takes data and reports intent; the app fetches. `DataTable` never sorts or pages its own data: it calls `onSortChange` and `onPageChange` and renders the rows it's given.
-- **Never use `dangerouslySetInnerHTML`.** `ThemeScript`'s fixed inline script is the one exception.
+- **Never use `dangerouslySetInnerHTML`.** `ThemeModeScript`'s fixed inline script is the one exception.
 
 ### Write strict TypeScript
 
@@ -52,7 +52,7 @@ The repo compiles with `strict` and `noUncheckedIndexedAccess`, so the code pass
 - **Handle the `undefined` an index can return** with `?.` or `??`: `tabs[index]` is `HTMLButtonElement | undefined`. A `Record<Size, string>` indexed by a `Size` needs no check.
 - **Use `as` only for `as const`** or a narrowing the code proves but the compiler can't follow, such as splitting `ButtonProps` on `href` (`button.tsx`). Never use `as` to make data fit a type.
 - **Make props that change the rendered element a discriminated union** on the prop that decides, as `ButtonProps` and `CardProps` are on `href`.
-- **Make a list component generic over its record** (`DataTable<Row>`, `DataGrid<Row>`), so apps pass their own rows without a cast.
+- **Make a list component generic over its record** (`DataTable<Row>`, `CardGrid<Row>`), so apps pass their own rows without a cast.
 - **Build word sets from a constant:** `export const SIZES = [...] as const` with `export type Size = (typeof SIZES)[number]`. No `enum` and no value `namespace`. Use `satisfies` to check a subset against its ladder and keep its literals (`POPOVER_RADII` in `popover.tsx`).
 - **Annotate parameters, props and exported return types; let locals infer.** Use `import type` or an inline `type` for type-only imports.
 - **Export every type an exported component, prop type or function uses.** `registry.test.ts` fails on a hidden one, because an app would re-declare it by hand and the copy would drift.
@@ -98,7 +98,7 @@ The repo compiles with `strict` and `noUncheckedIndexedAccess`, so the code pass
 
 - **Let every value a user can change work both ways.** Controlled is `value` with `onValueChange`; uncontrolled is `defaultValue` alone. Internal state updates only when uncontrolled, and the callback fires either way (`select` in `tabs.tsx`).
 - **Name the state for what it is.** A control whose job is one value uses `value`, `defaultValue` and `onValueChange(value)` (`Tabs`, `Select`, `Slider`). Any other piece of state uses its own name in the same three forms: `open`, `defaultOpen` and `onOpenChange(open)`; `page` and `onPageChange(page)`.
-- **An overlay that renders its own trigger** (`Popover`, `Menu`) supports `defaultOpen` as well as `open`. One the app opens from its own state (`Dialog`, `Modal`, `Drawer`) takes `open` and `onOpenChange` alone.
+- **An overlay that renders its own trigger** (`Popover`, `Menu`) supports `defaultOpen` as well as `open`. One the app opens from its own state (`AlertDialog`, `Modal`, `Drawer`) takes `open` and `onOpenChange` alone.
 - **Report intent where the app owns the data.** `DataTable`'s `onSortChange` and `onSelectionChange` report what the user asked for; the app sorts and selects, so a server-paged table sorts on the server.
 
 ### Own the behavior
@@ -118,7 +118,7 @@ The repo compiles with `strict` and `noUncheckedIndexedAccess`, so the code pass
 
 - **Export parts as separate named exports:** `Card`, `CardHeader`, `CardTitle`, `CardBody`. Never use static properties such as `Card.Header`, which a server component can't reach through a client module.
 - **Ship a data-driven wrapper for the common case beside the parts.** `Accordion` takes `items` and renders `AccordionItem`s; an app that needs more uses the parts.
-- **Prefer `children` and slot props** (`start`, `end`, `action`, `media`) to render functions. Use a render function only when the caller needs values from inside: `renderItem` and `renderSkeleton` on `DataGrid`.
+- **Prefer `children` and slot props** (`start`, `end`, `action`, `media`) to render functions. Use a render function only when the caller needs values from inside: `renderItem` and `renderSkeleton` on `CardGrid`.
 - **Let a nested Adire UI component keep its own slot,** props and behavior. `DataTable` owns its toolbar, header, rows, footer and pagination as separable parts, so an app arranges them rather than rebuilding them (AGENTS.md, Code).
 - **Render nothing for a region given nothing:** no empty wrapper, padding or landmark. `StatePanel` renders its title, description and actions only when each has content (`state-shared.tsx`).
 
@@ -167,7 +167,7 @@ A renamed prop, type, slot or file breaks every app that uses it, and the type c
 1. Search every place the name appears: `git grep -n <name>` across `packages/registry`, `packages/cli`, `apps/storybook` and `apps/site/content`.
 2. Change the declaration, its default, every read and every caller, and the stories: args, `argTypes`, descriptions and comments. `registry.test.ts` fails on an `argTypes` entry for a prop that no longer exists.
 3. For an inverted boolean (`showX` to `hideX`), flip the default and the logic along with the name.
-4. Make the same rename in the Firebase twin in the same commit when the component is `data-table`, `data-grid`, `pagination` or `paging`, and in `packages/registry/firebase/README.md`.
+4. Make the same rename in the Firebase twin in the same commit when the component is `data-table`, `card-grid`, `pagination` or `paging`, and in `packages/registry/firebase/README.md`.
 5. Update the screen-reader test in `apps/storybook/tests/screen-reader/`, the component's docs page, `FEATURES.md` and AGENTS.md wherever the old name appears.
 6. Run `pnpm typecheck`, then `pnpm build` and `pnpm verify`.
 7. Add a changeset that says what to rename, old name to new: it's the only notice an upgrading app gets (AGENTS.md, Workflow).

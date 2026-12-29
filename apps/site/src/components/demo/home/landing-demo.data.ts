@@ -4,7 +4,7 @@
 /** Wraps spoken text in curly quotes, as the panels show it. */
 export const quote = (text: string) => `“${text}”`;
 
-export const DIALOG_ORDER = "A-1042";
+export const ALERT_DIALOG_ORDER = "A-1042";
 
 export const FIRST_TOAST_ORDER = 1041;
 

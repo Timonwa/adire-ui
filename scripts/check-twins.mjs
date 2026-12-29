@@ -8,7 +8,7 @@ import ts from "typescript";
 const SRC = "packages/registry/src/composites";
 const PAIRS = [
   ["data-table", "data-table-firebase"],
-  ["data-grid", "data-grid-firebase"],
+  ["card-grid", "card-grid-firebase"],
   ["pagination", "pagination-firebase"],
   ["paging", "paging-firebase"],
 ];

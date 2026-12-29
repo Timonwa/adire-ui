@@ -23,7 +23,7 @@ When a field has no visible label, such as a search box in a toolbar, pass `aria
 
 ## Submit each value with the form
 
-Give each control a `name`, and the form submits its value under it. Controls built on native elements submit as any `<input>` does. That includes [Slider](/docs/composites/slider), a native range, and [DualToggle](/docs/base/dual-toggle) and [SegmentedControl](/docs/composites/segmented-control), which are native radios. [RadioGroup](/docs/base/radio) gives each Radio inside it the same `name`, so the form submits the selected one's `value`.
+Give each control a `name`, and the form submits its value under it. Controls built on native elements submit as any `<input>` does. That includes [Slider](/docs/composites/slider), a native range, and [ChoiceSwitch](/docs/base/choice-switch) and [SegmentedControl](/docs/composites/segmented-control), which are native radios. [RadioGroup](/docs/base/radio) gives each Radio inside it the same `name`, so the form submits the selected one's `value`.
 
 The custom controls carry a hidden native element when you pass `name`:
 
@@ -141,16 +141,16 @@ Say what to do, not only what's wrong: "Enter four capital letters", not "Invali
 
 ## Group controls that answer one question
 
-Wrap related controls in a [FieldGroup](/docs/composites/field-group), such as the lines of an address. It renders a `<fieldset>` with `legend` as its `<legend>`, and a screen reader announces the legend with each control inside it:
+Wrap related controls in a [Fieldset](/docs/composites/fieldset), such as the lines of an address. It renders a `<fieldset>` with `legend` as its `<legend>`, and a screen reader announces the legend with each control inside it:
 
 ```tsx
-<FieldGroup legend="Delivery address" layout="columns">
+<Fieldset legend="Delivery address" layout="columns">
   <Input label="Street" name="street" autoComplete="street-address" />
   <Input label="City" name="city" autoComplete="address-level2" />
-</FieldGroup>
+</Fieldset>
 ```
 
-FieldGroup takes its own `description` and `error` for the whole group. `disabled` on it disables every control inside, as on any `<fieldset>`. A set of radios uses [RadioGroup](/docs/base/radio), which is a fieldset too.
+Fieldset takes its own `description` and `error` for the whole group. `disabled` on it disables every control inside, as on any `<fieldset>`. A set of radios uses [RadioGroup](/docs/base/radio), which is a fieldset too.
 
 ## Label a control from somewhere else
 

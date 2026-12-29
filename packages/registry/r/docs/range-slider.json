@@ -148,7 +148,7 @@
         },
         {
           "name": "layout",
-          "type": "FieldGroupLayout",
+          "type": "FieldsetLayout",
           "values": [
             "stack",
             "row",

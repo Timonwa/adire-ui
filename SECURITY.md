@@ -48,12 +48,12 @@ Components are different. `npx adire-ui add` copies them into your app as source
 
 Adire UI's components hold no secrets and make no network calls. The CLI makes network calls only to fetch registry files. A report is in scope when one of these parts does something it shouldn't:
 
-| Part          | Examples of a vulnerability                                                                                                                                                |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The CLI       | Writing files outside the project, changing files it didn't show you first, fetching from anywhere but the registry address it was given, running code from registry files |
-| Components    | Rendering text from props as HTML, or otherwise letting props run script                                                                                                   |
-| `ThemeScript` | Its fixed inline script, the only place Adire UI sets HTML directly                                                                                                        |
-| The registry  | A file that installs somewhere other than its stated path, or an item that pulls in a dependency it doesn't declare                                                        |
+| Part              | Examples of a vulnerability                                                                                                                                                |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The CLI           | Writing files outside the project, changing files it didn't show you first, fetching from anywhere but the registry address it was given, running code from registry files |
+| Components        | Rendering text from props as HTML, or otherwise letting props run script                                                                                                   |
+| `ThemeModeScript` | Its fixed inline script, the only place Adire UI sets HTML directly                                                                                                        |
+| The registry      | A file that installs somewhere other than its stated path, or an item that pulls in a dependency it doesn't declare                                                        |
 
 ## What's out of scope
 

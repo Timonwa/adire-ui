@@ -29,7 +29,7 @@ export type ModalRadius = PanelRadius;
 /** A value of `size`: the padding and the close button's size, from `xs` to `3xl`. */
 export type ModalSize = Size;
 
-/** Modal's props, plus the panel props it shares with Dialog and Drawer. */
+/** Modal's props, plus the panel props it shares with AlertDialog and Drawer. */
 export interface ModalProps extends PanelAxes {
   /** Whether the modal is open. Set it from your own state. */
   open: boolean;
@@ -67,7 +67,7 @@ export interface ModalProps extends PanelAxes {
 
 /**
  * A modal panel that holds your own content, such as a form, an editor or a photo. It's
- * the panel Dialog is built on, without Dialog's title and buttons.
+ * the panel AlertDialog is built on, without AlertDialog's title and buttons.
  *
  * It's a native `<dialog>` opened with `showModal()`, so the browser traps focus, dims
  * and blocks the page behind and closes it on Escape. Focus starts on the control marked

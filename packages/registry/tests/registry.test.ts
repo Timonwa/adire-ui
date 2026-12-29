@@ -452,7 +452,7 @@ describe("the two registries", () => {
   it("never pull the regular twin into a Firebase item", () => {
     /* A Firebase table that brought the regular pagination along would install two
 		   pagers, and the app would have no way to tell which one it imports. */
-    const twins = ["data-table", "data-grid", "pagination", "paging"];
+    const twins = ["data-table", "card-grid", "pagination", "paging"];
     const pulled: string[] = [];
     for (const item of items.filter((i) =>
       i.id.startsWith("@adire-ui-firebase/"),

@@ -54,7 +54,7 @@ Use EmptyState where a list, table or search has nothing to show, such as a new 
 - **[ErrorState](/docs/composites/error-state)** takes the place of content that failed to load, with a retry button.
 - **[Alert](/docs/composites/alert)** shows a message beside content that's still on the page.
 
-[DataTable](/docs/composites/data-table) and [DataGrid](/docs/composites/data-grid) already show an EmptyState when they have no rows.
+[DataTable](/docs/composites/data-table) and [CardGrid](/docs/composites/card-grid) already show an EmptyState when they have no rows.
 
 ## Examples
 
@@ -421,7 +421,7 @@ EmptyState is your own file in `ui/composites/empty-state.tsx`, so you can also 
 
 ### Tokens
 
-EmptyState reads these tokens from your [theme](/docs/theming/themes), some through [IconBadge](/docs/base/icon-badge). The [Token reference](/docs/theming/tokens) lists every token.
+EmptyState reads these tokens from your [theme](/docs/theming/themes), some through [IconTile](/docs/base/icon-tile). The [Token reference](/docs/theming/tokens) lists every token.
 
 | Token                         | Used for                                                        |
 | ----------------------------- | --------------------------------------------------------------- |
@@ -446,7 +446,7 @@ EmptyState reads these tokens from your [theme](/docs/theming/themes), some thro
   <Card title="ErrorState" href="/docs/composites/error-state">
     The panel for content that failed to load, with a retry button.
   </Card>
-  <Card title="IconBadge" href="/docs/base/icon-badge">
+  <Card title="IconTile" href="/docs/base/icon-tile">
     The tinted tile EmptyState shows its icon in.
   </Card>
   <Card title="DataTable" href="/docs/composites/data-table">

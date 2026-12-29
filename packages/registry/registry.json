@@ -432,14 +432,14 @@
       ]
     },
     {
-      "name": "dual-toggle",
+      "name": "choice-switch",
       "type": "registry:ui",
-      "title": "Dual toggle",
+      "title": "Choice switch",
       "description": "Chooses between two named values, such as Retail and Wholesale, with a switch-style track between their labels. It's built from native radios, so it announces as a choice rather than an on or off switch.",
       "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
       "files": [
         {
-          "path": "src/base/dual-toggle.tsx",
+          "path": "src/base/choice-switch.tsx",
           "type": "registry:ui"
         }
       ]
@@ -471,14 +471,14 @@
       ]
     },
     {
-      "name": "icon-badge",
+      "name": "icon-tile",
       "type": "registry:ui",
-      "title": "Icon badge",
+      "title": "Icon tile",
       "description": "One icon in a tinted tile, for feature lists, stat cards and empty states. Screen readers skip it unless you pass a label.",
       "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
       "files": [
         {
-          "path": "src/base/icon-badge.tsx",
+          "path": "src/base/icon-tile.tsx",
           "type": "registry:ui"
         }
       ]
@@ -719,23 +719,23 @@
       ]
     },
     {
-      "name": "theme-script",
+      "name": "theme-mode-script",
       "type": "registry:ui",
-      "title": "Theme script",
+      "title": "Theme mode script",
       "description": "An inline script for <head> that sets light or dark mode on <html> before the page paints, so a server-rendered app never flashes the wrong mode. Ships applyMode and the helpers a toggle of your own needs.",
       "files": [
         {
-          "path": "src/base/theme-script.tsx",
+          "path": "src/base/theme-mode-script.tsx",
           "type": "registry:ui"
         }
       ],
       "registryDependencies": []
     },
     {
-      "name": "theme-mode-script",
+      "name": "adire-ui-mode",
       "type": "registry:item",
-      "title": "Theme mode script",
-      "description": "ThemeScript's script as a file, for apps rendered in the browser only (a Vite app, for example): loaded from index.html's <head>, it sets light or dark mode before the page paints. adire-ui init installs it into the app's public folder.",
+      "title": "Mode script file",
+      "description": "ThemeModeScript's script as a file, for apps rendered in the browser only (a Vite app, for example): loaded from index.html's <head>, it sets light or dark mode before the page paints. adire-ui init installs it into the app's public folder.",
       "files": [
         {
           "path": "src/public/adire-ui-mode.js",
@@ -907,9 +907,9 @@
       ]
     },
     {
-      "name": "announcement-banner",
+      "name": "banner",
       "type": "registry:ui",
-      "title": "Announcement banner",
+      "title": "Banner",
       "description": "Shows news about your whole site in a bar at the top of the page, above the header. Renders a named `aside` with a message, one action and a close button, or one link with `href`. `backgroundImage` adds a photo with a dark layer and light text.",
       "registryDependencies": [
         "@adire-ui/card",
@@ -921,15 +921,15 @@
       ],
       "files": [
         {
-          "path": "src/composites/announcement-banner.tsx",
+          "path": "src/composites/banner.tsx",
           "type": "registry:ui"
         }
       ]
     },
     {
-      "name": "data-grid",
+      "name": "card-grid",
       "type": "registry:ui",
-      "title": "Data grid",
+      "title": "Card grid",
       "description": "Shows records as a grid of your own cards in a named list, with paging built in. It owns the layout, the list semantics and the loading, busy and empty states, pages with the same props as data-table, and takes each card from renderItem.",
       "registryDependencies": [
         "@adire-ui/busy-shared",
@@ -941,7 +941,7 @@
       ],
       "files": [
         {
-          "path": "src/composites/data-grid.tsx",
+          "path": "src/composites/card-grid.tsx",
           "type": "registry:ui"
         }
       ]
@@ -972,7 +972,7 @@
         "@adire-ui/busy-shared",
         "@adire-ui/button",
         "@adire-ui/checkbox",
-        "@adire-ui/field-group",
+        "@adire-ui/fieldset",
         "@adire-ui/icon-button",
         "@adire-ui/popover",
         "@adire-ui/segmented-control",
@@ -991,7 +991,7 @@
       "type": "registry:ui",
       "title": "Theme mode provider",
       "description": "Keeps the page's mode current after it loads: saves a new choice, follows the system setting while the choice is system, and hears a choice made in another tab. Ships useThemeMode for anything that needs the mode.",
-      "registryDependencies": ["@adire-ui/theme-script"],
+      "registryDependencies": ["@adire-ui/theme-mode-script"],
       "files": [
         {
           "path": "src/base/theme-mode-provider.tsx",
@@ -1069,7 +1069,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
-        "@adire-ui/field-group",
+        "@adire-ui/fieldset",
         "@adire-ui/input",
         "@adire-ui/number",
         "@adire-ui/scales"
@@ -1160,9 +1160,9 @@
       ]
     },
     {
-      "name": "theme-toggle",
+      "name": "theme-mode-toggle",
       "type": "registry:ui",
-      "title": "Theme toggle",
+      "title": "Theme mode toggle",
       "description": "Light, dark or follow the system, as a radio group for a settings page or one button that cycles for a navbar. Reads and saves ThemeModeProvider's mode, or takes mode and onModeChange from an app that keeps it.",
       "registryDependencies": [
         "@adire-ui/button",
@@ -1170,29 +1170,29 @@
         "@adire-ui/icon-button",
         "@adire-ui/segmented-control",
         "@adire-ui/theme-mode-provider",
-        "@adire-ui/theme-script"
+        "@adire-ui/theme-mode-script"
       ],
       "files": [
         {
-          "path": "src/composites/theme-toggle.tsx",
+          "path": "src/composites/theme-mode-toggle.tsx",
           "type": "registry:ui"
         }
       ]
     },
     {
-      "name": "theme-toggle-story",
+      "name": "theme-mode-toggle-story",
       "type": "registry:item",
-      "title": "Theme toggle — Storybook story",
-      "description": "Optional: the ThemeToggle story with interaction tests, for projects that run Storybook.",
+      "title": "Theme mode toggle — Storybook story",
+      "description": "Optional: the ThemeModeToggle story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire-ui/scales",
         "@adire-ui/theme-mode-provider",
-        "@adire-ui/theme-script",
-        "@adire-ui/theme-toggle"
+        "@adire-ui/theme-mode-script",
+        "@adire-ui/theme-mode-toggle"
       ],
       "files": [
         {
-          "path": "src/composites/theme-toggle.stories.tsx",
+          "path": "src/composites/theme-mode-toggle.stories.tsx",
           "type": "registry:file"
         }
       ]
@@ -1228,7 +1228,7 @@
       "name": "paging",
       "type": "registry:ui",
       "title": "Paging (shared)",
-      "description": "The paging DataTable and DataGrid share. It holds the usePaging hook, which works out the page, its items and its range for a list paged in memory or by your server, and PageBar, the count line, rows-per-page control and page controls under the list.",
+      "description": "The paging DataTable and CardGrid share. It holds the usePaging hook, which works out the page, its items and its range for a list paged in memory or by your server, and PageBar, the count line, rows-per-page control and page controls under the list.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/number",
@@ -1290,7 +1290,7 @@
       "name": "busy-shared",
       "type": "registry:ui",
       "title": "Busy overlay (shared)",
-      "description": "The busy state for data being replaced. The content on screen stays, dimmed and inert, while a live region announces the wait. DataTable, DataGrid, PhotoGrid, ListFilterMenu, Dialog, Modal and Drawer install it.",
+      "description": "The busy state for data being replaced. The content on screen stays, dimmed and inert, while a live region announces the wait. DataTable, CardGrid, PhotoGrid, ListFilterMenu, AlertDialog, Modal and Drawer install it.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/focus",
@@ -1384,9 +1384,9 @@
       ]
     },
     {
-      "name": "usage-meter",
+      "name": "meter",
       "type": "registry:ui",
-      "title": "Usage meter",
+      "title": "Meter",
       "description": "Shows how much of a quota is used: a labeled bar with the amounts beside it that turns amber and then red as it fills. It renders a meter rather than a progress bar, and reads the amounts to screen readers. The thresholds can be set or turned off, and an amount over the limit is shown in words.",
       "registryDependencies": [
         "@adire-ui/cn",
@@ -1395,7 +1395,7 @@
       ],
       "files": [
         {
-          "path": "src/composites/usage-meter.tsx",
+          "path": "src/composites/meter.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1437,9 +1437,9 @@
       ]
     },
     {
-      "name": "field-group",
+      "name": "fieldset",
       "type": "registry:ui",
-      "title": "Field group",
+      "title": "Fieldset",
       "description": "Names several controls that answer one question together, such as the lines of an address, with a fieldset and legend. Takes a shared hint and error, and lays the controls out in a stack, a wrapping row or columns that drop as the space narrows. Disabling the group disables every control inside.",
       "registryDependencies": [
         "@adire-ui/cn",
@@ -1448,7 +1448,7 @@
       ],
       "files": [
         {
-          "path": "src/composites/field-group.tsx",
+          "path": "src/composites/fieldset.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1457,7 +1457,7 @@
       "name": "modal-dialog",
       "type": "registry:ui",
       "title": "Modal panel (shared)",
-      "description": "The modal panel Dialog, Modal and Drawer share: a native <dialog> opened with showModal(), which traps focus, blocks the page behind and closes on Escape. It keeps React's open state in step with the dialog, returns focus on close, and starts focus on the control marked data-initial-focus.",
+      "description": "The modal panel AlertDialog, Modal and Drawer share: a native <dialog> opened with showModal(), which traps focus, blocks the page behind and closes on Escape. It keeps React's open state in step with the dialog, returns focus on close, and starts focus on the control marked data-initial-focus.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/icon-button",
@@ -1536,9 +1536,9 @@
       ]
     },
     {
-      "name": "dialog",
+      "name": "alert-dialog",
       "type": "registry:ui",
-      "title": "Dialog",
+      "title": "Alert dialog",
       "description": "Asks the reader one question in a modal panel, with its consequence and a cancel and a confirm button. Focus starts on cancel, so Enter never confirms by accident, and confirmDisabled holds the confirm button until something inside is done.",
       "registryDependencies": [
         "@adire-ui/busy-shared",
@@ -1549,7 +1549,7 @@
       ],
       "files": [
         {
-          "path": "src/composites/dialog.tsx",
+          "path": "src/composites/alert-dialog.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1613,11 +1613,8 @@
       "name": "empty-state",
       "type": "registry:ui",
       "title": "Empty state",
-      "description": "Takes the place of a list, table or region with nothing in it, with an icon badge, a title, a description and actions. Its default words work as they are; `live` announces it when it replaces content.",
-      "registryDependencies": [
-        "@adire-ui/icon-badge",
-        "@adire-ui/state-shared"
-      ],
+      "description": "Takes the place of a list, table or region with nothing in it, with an icon tile, a title, a description and actions. Its default words work as they are; `live` announces it when it replaces content.",
+      "registryDependencies": ["@adire-ui/icon-tile", "@adire-ui/state-shared"],
       "files": [
         {
           "path": "src/composites/empty-state.tsx",
@@ -1646,8 +1643,8 @@
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/cn",
-        "@adire-ui/icon-badge",
         "@adire-ui/icon-button",
+        "@adire-ui/icon-tile",
         "@adire-ui/scales",
         "@adire-ui/state-shared"
       ],
@@ -1789,14 +1786,14 @@
       ]
     },
     {
-      "name": "icon-badge-story",
+      "name": "icon-tile-story",
       "type": "registry:item",
-      "title": "Icon badge — Storybook story",
-      "description": "Optional: the IconBadge story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": ["@adire-ui/icon-badge", "@adire-ui/scales"],
+      "title": "Icon tile — Storybook story",
+      "description": "Optional: the IconTile story with interaction tests, for projects that run Storybook.",
+      "registryDependencies": ["@adire-ui/icon-tile", "@adire-ui/scales"],
       "files": [
         {
-          "path": "src/base/icon-badge.stories.tsx",
+          "path": "src/base/icon-tile.stories.tsx",
           "type": "registry:file"
         }
       ]
@@ -1983,14 +1980,14 @@
       ]
     },
     {
-      "name": "dual-toggle-story",
+      "name": "choice-switch-story",
       "type": "registry:item",
-      "title": "Dual toggle — Storybook story",
-      "description": "Optional: the DualToggle story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": ["@adire-ui/dual-toggle", "@adire-ui/scales"],
+      "title": "Choice switch — Storybook story",
+      "description": "Optional: the ChoiceSwitch story with interaction tests, for projects that run Storybook.",
+      "registryDependencies": ["@adire-ui/choice-switch", "@adire-ui/scales"],
       "files": [
         {
-          "path": "src/base/dual-toggle.stories.tsx",
+          "path": "src/base/choice-switch.stories.tsx",
           "type": "registry:file"
         }
       ]
@@ -2152,12 +2149,12 @@
       ]
     },
     {
-      "name": "announcement-banner-story",
+      "name": "banner-story",
       "type": "registry:item",
-      "title": "Announcement banner — Storybook story",
-      "description": "Optional: the AnnouncementBanner story with interaction tests, for projects that run Storybook.",
+      "title": "Banner — Storybook story",
+      "description": "Optional: the Banner story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire-ui/announcement-banner",
+        "@adire-ui/banner",
         "@adire-ui/card",
         "@adire-ui/external-link",
         "@adire-ui/link",
@@ -2165,27 +2162,27 @@
       ],
       "files": [
         {
-          "path": "src/composites/announcement-banner.stories.tsx",
+          "path": "src/composites/banner.stories.tsx",
           "type": "registry:file"
         }
       ]
     },
     {
-      "name": "data-grid-story",
+      "name": "card-grid-story",
       "type": "registry:item",
-      "title": "Data grid — Storybook story",
-      "description": "Optional: the DataGrid story with interaction tests, for projects that run Storybook.",
+      "title": "Card grid — Storybook story",
+      "description": "Optional: the CardGrid story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
         "@adire-ui/badge",
         "@adire-ui/card",
-        "@adire-ui/data-grid",
+        "@adire-ui/card-grid",
         "@adire-ui/pagination",
         "@adire-ui/scales",
         "@adire-ui/skeleton"
       ],
       "files": [
         {
-          "path": "src/composites/data-grid.stories.tsx",
+          "path": "src/composites/card-grid.stories.tsx",
           "type": "registry:file"
         }
       ]
@@ -2361,14 +2358,14 @@
       ]
     },
     {
-      "name": "usage-meter-story",
+      "name": "meter-story",
       "type": "registry:item",
-      "title": "Usage meter — Storybook story",
-      "description": "Optional: the UsageMeter story with interaction tests, for projects that run Storybook.",
-      "registryDependencies": ["@adire-ui/scales", "@adire-ui/usage-meter"],
+      "title": "Meter — Storybook story",
+      "description": "Optional: the Meter story with interaction tests, for projects that run Storybook.",
+      "registryDependencies": ["@adire-ui/meter", "@adire-ui/scales"],
       "files": [
         {
-          "path": "src/composites/usage-meter.stories.tsx",
+          "path": "src/composites/meter.stories.tsx",
           "type": "registry:file"
         }
       ]
@@ -2406,19 +2403,19 @@
       ]
     },
     {
-      "name": "field-group-story",
+      "name": "fieldset-story",
       "type": "registry:item",
-      "title": "Field group — Storybook story",
-      "description": "Optional: the FieldGroup story with interaction tests, for projects that run Storybook.",
+      "title": "Fieldset — Storybook story",
+      "description": "Optional: the Fieldset story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire-ui/field-group",
+        "@adire-ui/fieldset",
         "@adire-ui/input",
         "@adire-ui/radio",
         "@adire-ui/scales"
       ],
       "files": [
         {
-          "path": "src/composites/field-group.stories.tsx",
+          "path": "src/composites/fieldset.stories.tsx",
           "type": "registry:file"
         }
       ]
@@ -2481,18 +2478,18 @@
       ]
     },
     {
-      "name": "dialog-story",
+      "name": "alert-dialog-story",
       "type": "registry:item",
-      "title": "Dialog — Storybook story",
-      "description": "Optional: the Dialog story with interaction tests, for projects that run Storybook.",
+      "title": "Alert dialog — Storybook story",
+      "description": "Optional: the AlertDialog story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
+        "@adire-ui/alert-dialog",
         "@adire-ui/button",
-        "@adire-ui/dialog",
         "@adire-ui/scales"
       ],
       "files": [
         {
-          "path": "src/composites/dialog.stories.tsx",
+          "path": "src/composites/alert-dialog.stories.tsx",
           "type": "registry:file"
         }
       ]

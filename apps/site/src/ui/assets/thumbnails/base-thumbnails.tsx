@@ -91,7 +91,7 @@ export const BASE_THUMBNAILS: Record<string, ReactNode> = {
       <Bar x={156} y={58} w={16} />
     </>
   ),
-  "dual-toggle": (
+  "choice-switch": (
     <>
       <Bar x={64} y={58} w={22} className="fill-muted" />
       <Bar x={96} y={48} w={48} h={24} className="fill-accent" />
@@ -107,7 +107,7 @@ export const BASE_THUMBNAILS: Record<string, ReactNode> = {
     </>
   ),
   gradient: <GradientDrawing />,
-  "icon-badge": (
+  "icon-tile": (
     <>
       <Box x={100} y={40} w={40} h={40} r={10} className="fill-accent-soft" />
       <path

@@ -10,7 +10,7 @@ Most apps list records the reader searches, filters, sorts and pages through, su
 Pick by how the records read best:
 
 - **[DataTable](/docs/composites/data-table)** for records the reader compares across the same columns, such as orders or invoices.
-- **[DataGrid](/docs/composites/data-grid)** for records that read better as cards, such as products with a photo. It takes the same paging, loading and busy props as DataTable, but no `list`, so you draw its search and filters yourself from [useListControls](/docs/utilities/use-list-controls).
+- **[CardGrid](/docs/composites/card-grid)** for records that read better as cards, such as products with a photo. It takes the same paging, loading and busy props as DataTable, but no `list`, so you draw its search and filters yourself from [useListControls](/docs/utilities/use-list-controls).
 - **[Pagination](/docs/composites/pagination)** with your own markup, for any other list split into pages.
 
 ## Describe the columns
@@ -167,5 +167,5 @@ These go on the same DataTable, each covered on its page:
 
 - [DataTable](/docs/composites/data-table) lists every prop, slot and token the table takes.
 - [useListControls](/docs/utilities/use-list-controls) covers cursor paging, filters with several values and a search that runs on submit.
-- [DataGrid](/docs/composites/data-grid) shows the same paged records as cards.
+- [CardGrid](/docs/composites/card-grid) shows the same paged records as cards.
 - [Connect your router](/docs/guides/connect-your-router) makes the row links open through your router.

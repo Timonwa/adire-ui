@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { IconBadge } from "@/ui/base/icon-badge";
+import { IconTile } from "@/ui/base/icon-tile";
 import { StatePanel, type StatePanelProps } from "@/ui/composites/state-shared";
 
 /* Lucide `inbox`: the generic "nothing has arrived here" icon. */
@@ -50,9 +50,9 @@ export function EmptyState({
       media={
         media ??
         (icon === false ? undefined : (
-          <IconBadge variant="soft" tone="neutral" size={size}>
+          <IconTile variant="soft" tone="neutral" size={size}>
             {icon ?? DEFAULT_ICON}
-          </IconBadge>
+          </IconTile>
         ))
       }
       {...props}

@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import { Link } from "@/ui/base/link";
-import { ThemeToggle } from "@/ui/composites/theme-toggle";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 import { fetchStarCount } from "@/lib/server";
 import { formatStarCount } from "@/lib/utils";
 import { GitHubMark } from "@/ui/assets/GitHubMark";
@@ -28,7 +28,7 @@ export async function Navbar() {
         <NavbarLinks />
         <div className="ms-auto flex items-center gap-1.5">
           <SearchButton />
-          <ThemeToggle
+          <ThemeModeToggle
             variant="button"
             modes={["light", "dark"]}
             size="sm"

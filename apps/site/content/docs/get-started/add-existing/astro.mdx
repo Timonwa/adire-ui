@@ -1,7 +1,7 @@
 ---
 title: "Add Adire UI to an existing Astro app"
 sidebarTitle: "Astro"
-description: "Set Adire UI up in an Astro site you already have: run `init`, make sure every page imports the stylesheet and ThemeScript, then render components as islands."
+description: "Set Adire UI up in an Astro site you already have: run `init`, make sure every page imports the stylesheet and ThemeModeScript, then render components as islands."
 ---
 
 This page adds Adire UI to an Astro site that you already have. You end with Adire UI's components rendering in your theme and a light and dark toggle. Astro renders React components to HTML, and only the ones you mark with a `client:` directive run in the browser. You need Node.js 22 or later.
@@ -35,16 +35,16 @@ npx adire-ui init
 @import "./adire-ui/index.css";
 ```
 
-It also installs [ThemeScript](/docs/theme-modes/theme-script) and renders it first in the `<head>` of your layout, or of your page when the site has no layout. When your site has a `.vscode/` folder, it writes `.vscode/mcp.json` with Adire UI's [MCP server](/docs/cli/mcp), in the same plan. Delete it if you don't want it.
+It also installs [ThemeModeScript](/docs/theme-modes/theme-mode-script) and renders it first in the `<head>` of your layout, or of your page when the site has no layout. When your site has a `.vscode/` folder, it writes `.vscode/mcp.json` with Adire UI's [MCP server](/docs/cli/mcp), in the same plan. Delete it if you don't want it.
 
 </Step>
 <Step>
 
-### Import the stylesheet and ThemeScript on every page
+### Import the stylesheet and ThemeModeScript on every page
 
-Every page needs both the stylesheet import and `ThemeScript` in its `<head>`. Where `init` puts them depends on your site:
+Every page needs both the stylesheet import and `ThemeModeScript` in its `<head>`. Where `init` puts them depends on your site:
 
-- **A site with a layout,** such as `src/layouts/Layout.astro`: `init` adds `ThemeScript` to the layout but doesn't import the stylesheet. Without the import, the site ships no CSS and every component renders unstyled. Add it to the layout's frontmatter.
+- **A site with a layout,** such as `src/layouts/Layout.astro`: `init` adds `ThemeModeScript` to the layout but doesn't import the stylesheet. Without the import, the site ships no CSS and every component renders unstyled. Add it to the layout's frontmatter.
 - **A site with no layout:** `init` adds both to `src/pages/index.astro` only. Move them into a layout that every page uses, or add them to each page.
 
 The layout's frontmatter then starts like this. Adjust the stylesheet path to where your layout sits:
@@ -52,11 +52,11 @@ The layout's frontmatter then starts like this. Adjust the stylesheet path to wh
 ```astro title="src/layouts/Layout.astro"
 ---
 import '../styles/global.css';
-import { ThemeScript } from "@/ui/base/theme-script";
+import { ThemeModeScript } from "@/ui/base/theme-mode-script";
 ---
 ```
 
-Render `<ThemeScript />` as the first child of the layout's `<head>`.
+Render `<ThemeModeScript />` as the first child of the layout's `<head>`.
 
 </Step>
 <Step>
@@ -66,7 +66,7 @@ Render `<ThemeScript />` as the first child of the layout's `<head>`.
 Add a button and a light and dark toggle. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge` with your package manager:
 
 ```bash
-npx adire-ui add button theme-toggle
+npx adire-ui add button theme-mode-toggle
 ```
 
 </Step>
@@ -78,19 +78,19 @@ Each Astro island is its own React root, so a provider in an `.astro` page can't
 
 ```tsx title="src/composites/ModeControls.tsx"
 import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
-import { ThemeToggle } from "@/ui/composites/theme-toggle";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 
 // Each Astro island is its own React root, so the provider goes inside the island.
 export function ModeControls() {
   return (
     <ThemeModeProvider>
-      <ThemeToggle />
+      <ThemeModeToggle />
     </ThemeModeProvider>
   );
 }
 ```
 
-Keep any component with state in one island with what controls it, such as a Dialog and the button that opens it.
+Keep any component with state in one island with what controls it, such as a AlertDialog and the button that opens it.
 
 </Step>
 <Step>

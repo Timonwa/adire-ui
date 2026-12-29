@@ -2,7 +2,7 @@
   "name": "busy-shared",
   "type": "registry:ui",
   "title": "Busy overlay (shared)",
-  "description": "The busy state for data being replaced. The content on screen stays, dimmed and inert, while a live region announces the wait. DataTable, DataGrid, PhotoGrid, ListFilterMenu, Dialog, Modal and Drawer install it.",
+  "description": "The busy state for data being replaced. The content on screen stays, dimmed and inert, while a live region announces the wait. DataTable, CardGrid, PhotoGrid, ListFilterMenu, AlertDialog, Modal and Drawer install it.",
   "registryDependencies": [
     "@adire-ui/cn",
     "@adire-ui/focus",

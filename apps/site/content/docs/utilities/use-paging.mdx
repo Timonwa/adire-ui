@@ -5,7 +5,7 @@ description: "Works out which page of a list to show, its items and its range li
 
 ## Install
 
-`usePaging` ships in the `paging` item, with `PageBar`, the bar of page controls it feeds. [DataTable](/docs/composites/data-table) and [DataGrid](/docs/composites/data-grid) install it for you. To add it on its own, run:
+`usePaging` ships in the `paging` item, with `PageBar`, the bar of page controls it feeds. [DataTable](/docs/composites/data-table) and [CardGrid](/docs/composites/card-grid) install it for you. To add it on its own, run:
 
 ```bash
 npx adire-ui add paging
@@ -31,7 +31,7 @@ const paging = usePaging(patterns, { rowsPerPage: 4 });
 
 Use `usePaging` for a list of your own that pages. It keeps the count line, the page controls and the items on one page. These use it, or cover a wider or narrower need:
 
-- **[DataTable](/docs/composites/data-table)** and **[DataGrid](/docs/composites/data-grid)** run on `usePaging` and `PageBar`, and take the same paging props. Use them for rows or cards and leave the paging to them.
+- **[DataTable](/docs/composites/data-table)** and **[CardGrid](/docs/composites/card-grid)** run on `usePaging` and `PageBar`, and take the same paging props. Use them for rows or cards and leave the paging to them.
 - **[useListControls](/docs/utilities/use-list-controls)** keeps search, filters and sort as well as the page, and gives `params` for your fetch.
 - **[Pagination](/docs/composites/pagination)** is the page controls alone, for a list whose page you track yourself.
 
@@ -138,7 +138,7 @@ Without `onRowsPerPageChange`, `rowsPerPage` sets only the starting size. A late
 </p>
 ```
 
-A `rangeLabel` you pass to `usePaging` replaces the announced text, and `false` keeps the default range. DataTable and DataGrid pass `announcement` to the live region their busy state renders.
+A `rangeLabel` you pass to `usePaging` replaces the announced text, and `false` keeps the default range. DataTable and CardGrid pass `announcement` to the live region their busy state renders.
 
 ## API reference
 
@@ -155,7 +155,7 @@ A `rangeLabel` you pass to `usePaging` replaces the announced text, and `false` 
   <Card title="DataTable" href="/docs/composites/data-table">
     Rows of records in a table, paged by this hook.
   </Card>
-  <Card title="DataGrid" href="/docs/composites/data-grid">
+  <Card title="CardGrid" href="/docs/composites/card-grid">
     Records as a grid of your own cards, paged by this hook.
   </Card>
   <Card title="Pagination" href="/docs/composites/pagination">

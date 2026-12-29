@@ -46,7 +46,8 @@ function makeRegistry(): string {
     "src/css/themes/river.css": ":root { --accent: teal; }\n",
     "src/base/button.tsx": `/* kept */\nimport { cn } from "@/lib/utils/cn";\nexport const Button = () => null;\n`,
     "src/lib/cn.ts": "export const cn = () => '';\n",
-    "src/base/theme-script.tsx": "export const ThemeScript = () => null;\n",
+    "src/base/theme-mode-script.tsx":
+      "export const ThemeModeScript = () => null;\n",
     "package.json": JSON.stringify({ version: "0.3.0" }),
     "registry.json": JSON.stringify({
       name: "adire-ui",
@@ -75,11 +76,13 @@ function makeRegistry(): string {
           ],
         })),
         {
-          name: "theme-script",
+          name: "theme-mode-script",
           type: "registry:ui",
           title: "Theme script",
           description: "Sets the mode before paint.",
-          files: [{ path: "src/base/theme-script.tsx", type: "registry:ui" }],
+          files: [
+            { path: "src/base/theme-mode-script.tsx", type: "registry:ui" },
+          ],
         },
         {
           name: "cn",
@@ -153,9 +156,11 @@ describe("runInit", () => {
       `@import "./themes/river.css";`,
     );
     expect(read(app, "src/app/adire-ui/themes/river.css")).toContain("teal");
-    expect(read(app, "src/ui/base/theme-script.tsx")).toContain("ThemeScript");
+    expect(read(app, "src/ui/base/theme-mode-script.tsx")).toContain(
+      "ThemeModeScript",
+    );
     expect(read(app, "src/app/layout.tsx")).toBe(
-      `import "./globals.css";\nimport { ThemeScript } from "@/ui/base/theme-script";\n\nexport default function RootLayout({ children }) {\n  return (\n    <html suppressHydrationWarning lang="en">\n      <head>\n        <ThemeScript />\n      </head>\n      <body>{children}</body>\n    </html>\n  );\n}\n`,
+      `import "./globals.css";\nimport { ThemeModeScript } from "@/ui/base/theme-mode-script";\n\nexport default function RootLayout({ children }) {\n  return (\n    <html suppressHydrationWarning lang="en">\n      <head>\n        <ThemeModeScript />\n      </head>\n      <body>{children}</body>\n    </html>\n  );\n}\n`,
     );
     expect(readConfig(app)).toEqual({
       theme: "river",
@@ -167,7 +172,7 @@ describe("runInit", () => {
       installed: {
         css: at("0.3.0"),
         "theme-river": at("0.3.0"),
-        "theme-script": at("0.3.0"),
+        "theme-mode-script": at("0.3.0"),
       },
     });
   });
@@ -614,11 +619,11 @@ describe("runList and runDiff", () => {
     const list = makeIo();
     expect(await runList({ cwd: app, registry }, list.io)).toBe(0);
     expect(list.logs[0]?.split("\n")).toEqual([
-      "button        0.3.0  differs from Adire UI's (adire-ui diff button)",
-      "cn            0.3.0  up to date",
-      "css           0.3.0  up to date",
-      "theme-sand    0.3.0  up to date",
-      "theme-script  0.3.0  up to date",
+      "button             0.3.0  differs from Adire UI's (adire-ui diff button)",
+      "cn                 0.3.0  up to date",
+      "css                0.3.0  up to date",
+      "theme-mode-script  0.3.0  up to date",
+      "theme-sand         0.3.0  up to date",
     ]);
 
     const diff = makeIo();
@@ -649,7 +654,7 @@ describe("runList and runDiff", () => {
     writeFileSync(join(app, "adire-ui.json"), JSON.stringify(config));
     const { io, logs } = makeIo();
     await runList({ cwd: app, registry }, io);
-    expect(logs[0]).toContain("button        0.2.0  0.3.0 available");
+    expect(logs[0]).toContain("button             0.2.0  0.3.0 available");
   });
 });
 

@@ -9,7 +9,7 @@ In an app without React Server Components, such as a Vite app, `"use client"` ha
 
 ## Which components run on the client
 
-A component that needs state, effects or event handlers starts with `"use client"`, such as [Button](/docs/base/button), [Input](/docs/base/input), [Dialog](/docs/composites/dialog) and [DataTable](/docs/composites/data-table). The rest have no `"use client"` line and render on the server with no JavaScript of their own, such as [Badge](/docs/base/badge), [Card](/docs/composites/card), [Pagination](/docs/composites/pagination) and [Stepper](/docs/composites/stepper).
+A component that needs state, effects or event handlers starts with `"use client"`, such as [Button](/docs/base/button), [Input](/docs/base/input), [AlertDialog](/docs/composites/alert-dialog) and [DataTable](/docs/composites/data-table). The rest have no `"use client"` line and render on the server with no JavaScript of their own, such as [Badge](/docs/base/badge), [Card](/docs/composites/card), [Pagination](/docs/composites/pagination) and [Stepper](/docs/composites/stepper).
 
 To check a component, open its file in your `ui` folder and look at its first line.
 
@@ -20,12 +20,12 @@ Pass a client component strings, numbers, booleans, plain objects or JSX from a 
 ```tsx title="app/page.tsx"
 import { Button } from "@/ui/base/button";
 import { Image } from "@/ui/base/image";
-import { ThemeToggle } from "@/ui/composites/theme-toggle";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 
 export default function Home() {
   return (
     <main className="flex flex-col gap-4 p-8">
-      <ThemeToggle />
+      <ThemeModeToggle />
       <Button href="/patterns">See the patterns</Button>
       <Image
         src="/cloth.png"
@@ -38,18 +38,18 @@ export default function Home() {
 }
 ```
 
-A Button with `href` needs no handler, so it renders from the server page as it is. ThemeToggle needs a `ThemeModeProvider` around it, which goes in the providers file from [Put providers in a client file](#put-providers-in-a-client-file).
+A Button with `href` needs no handler, so it renders from the server page as it is. ThemeModeToggle needs a `ThemeModeProvider` around it, which goes in the providers file from [Put providers in a client file](#put-providers-in-a-client-file).
 
 ## Put handlers and state in a client file
 
-A function prop, such as `onClick` or `onValueChange`, can't cross from a server page to a client component, and a server page can't hold state. Move the part that needs them into a file of your own that starts with `"use client"`, and render that from the page. A Dialog keeps whether it's open in state, so its opener goes in a client file:
+A function prop, such as `onClick` or `onValueChange`, can't cross from a server page to a client component, and a server page can't hold state. Move the part that needs them into a file of your own that starts with `"use client"`, and render that from the page. A AlertDialog keeps whether it's open in state, so its opener goes in a client file:
 
 ```tsx title="app/dye-dialog.tsx"
 "use client";
 
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
-import { Dialog } from "@/ui/composites/dialog";
+import { AlertDialog } from "@/ui/composites/alert-dialog";
 
 export function DyeDialog() {
   const [open, setOpen] = useState(false);
@@ -57,7 +57,7 @@ export function DyeDialog() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Dye the cloth</Button>
-      <Dialog
+      <AlertDialog
         open={open}
         onClose={() => setOpen(false)}
         title="Dye this cloth indigo?"
@@ -164,10 +164,10 @@ export function Providers({ children }: { children: ReactNode }) {
 }
 ```
 
-[ThemeScript](/docs/theme-modes/theme-script) is server-safe and goes straight into the root layout's `<head>`, where it sets the mode before the first paint. [Connect your router](/docs/guides/connect-your-router) and [Use your image component](/docs/guides/images) cover the two providers.
+[ThemeModeScript](/docs/theme-modes/theme-mode-script) is server-safe and goes straight into the root layout's `<head>`, where it sets the mode before the first paint. [Connect your router](/docs/guides/connect-your-router) and [Use your image component](/docs/guides/images) cover the two providers.
 
 ## Next steps
 
 - [Connect your router](/docs/guides/connect-your-router) sets the link every Adire UI link renders through.
-- [ThemeScript](/docs/theme-modes/theme-script) covers setting the mode before the first paint in a server-rendered app.
+- [ThemeModeScript](/docs/theme-modes/theme-mode-script) covers setting the mode before the first paint in a server-rendered app.
 - [Show records in a table](/docs/guides/tables) builds a full table from your API.

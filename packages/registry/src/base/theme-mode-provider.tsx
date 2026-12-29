@@ -11,18 +11,18 @@ import {
   type ReactNode,
 } from "react";
 import {
-  MODE_KEY,
+  MODE_STORAGE_KEY,
   applyMode,
   readStoredMode,
   readSystemMode,
-  reflectMode,
+  setModeAttribute,
+  type ResolvedThemeMode,
   type ThemeMode,
-} from "@/ui/base/theme-script";
+} from "@/ui/base/theme-mode-script";
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
-/** The mode on screen: `light` or `dark`, with `system` already resolved. */
-export type ResolvedThemeMode = "light" | "dark";
+export type { ResolvedThemeMode };
 
 /** What `useThemeMode` returns: the reader's choice, the mode on screen, and a way to change it. */
 export interface ThemeModeContextValue {
@@ -61,10 +61,10 @@ function subscribeToSystem(onChange: () => void) {
 export interface ThemeModeProviderProps {
   /** The part of your app that reads or changes the mode, usually the whole app. */
   children: ReactNode;
-  /** Used when nothing is stored yet. Must match the `<ThemeScript>` in `<head>`. */
+  /** Used when nothing is stored yet. Must match the `<ThemeModeScript>` in `<head>`. */
   defaultMode?: ThemeMode;
   /**
-   * The `localStorage` key the choice is saved under. Defaults to the same one `ThemeScript` reads.
+   * The `localStorage` key the choice is saved under. Defaults to the same one `ThemeModeScript` reads.
    * @default "adire-ui-mode"
    */
   storageKey?: string;
@@ -79,7 +79,7 @@ export interface ThemeModeProviderProps {
 
 /**
  * Owns the `data-mode` attribute the stylesheets read, so an app does not have
- * to. `ThemeScript` has already painted the right mode before hydration; this
+ * to. `ThemeModeScript` has already painted the right mode before hydration; this
  * keeps it current and gives a toggle something to call.
  *
  * The stored choice and the OS preference are both external stores, so each is
@@ -89,7 +89,7 @@ export interface ThemeModeProviderProps {
 export function ThemeModeProvider({
   children,
   defaultMode = "system",
-  storageKey = MODE_KEY,
+  storageKey = MODE_STORAGE_KEY,
   mode: controlledMode,
   onModeChange,
 }: ThemeModeProviderProps) {
@@ -109,10 +109,10 @@ export function ThemeModeProvider({
   /* Reflect only — never `applyMode`, which also persists. Hydration renders the
 	   SERVER snapshot (`defaultMode`) first: persisting it would overwrite the stored
 	   choice on every load, and writing `resolvedMode` would flash the wrong mode over
-	   ThemeScript's — so the stores are read here directly. Only setMode persists. */
+	   ThemeModeScript's — so the stores are read here directly. Only setMode persists. */
   useEffect(() => {
     const chosen = controlledMode ?? readStoredMode(storageKey, defaultMode);
-    reflectMode(chosen === "system" ? readSystemMode() : chosen);
+    setModeAttribute(chosen === "system" ? readSystemMode() : chosen);
   }, [resolvedMode, controlledMode, storageKey, defaultMode]);
 
   /* Memoized, as in @timonwa/react-hooks, so an app without the React Compiler doesn't
